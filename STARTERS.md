@@ -26,9 +26,10 @@ Generic (worth sending back to the starters):
 - `Core.Client/package.json` (`predev`), `Core.Client/vite.config.ts` (`strictPort`).
 - `Core.Test/ClientHostingTests.cs`: tests for the above.
 - `Core.Infrastructure.csproj`, `Core.Application.csproj`: redundant package references removed.
+- Root `Dockerfile` (client-build stage, `SkipClientBuild`), `.dockerignore`, `docker-compose.yml`: one image serves the client. The client's own `Dockerfile`, `docker-compose.yml` and `.dockerignore` were deleted (the nginx image is no longer used; `Core.Client/nginx/` stays, its `security-headers.inc` is tested against the API).
 
 Project-specific (skip when porting back): ports (API 7125/5121, Vite 5273), database, container, volume, JWT
-names and dev key, `docker-compose.yml`, `run-starter.*`, `.github/workflows/`, root docs.
+names and dev key, `docker-compose.yml`, `.env.example`, `run-starter.*`, `.github/workflows/`, root docs.
 
 ## Taking a starter update
 

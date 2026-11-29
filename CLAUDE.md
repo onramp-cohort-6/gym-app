@@ -40,6 +40,7 @@ Ports differ from the guides too: API https 7125 and http 5121 (guides: 7025, 51
 - No secrets in the repository: no real keys, passwords or tokens, in code, config or history.
 - Every new .NET test has `/// <summary>` XML docs.
 - `dotnet test` and `dotnet ef` must never need or start npm.
+- `.dockerignore`: never exclude `Core.Client/docs/` or `Core.Client/.claude/` (Tailwind scans them; the CSS changes). Re-check the CSS hash after any change (see README, Docker).
 
 ## Serving the client (published app)
 

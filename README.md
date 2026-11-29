@@ -61,6 +61,31 @@ missing) and copies the result into `out/wwwroot`. Run it with `dotnet out/Core.
   `-p:SkipClientPublish=true` publishes the API alone. Without a client build the publish fails with a clear message.
 - Without `wwwroot/index.html` (development) the API runs alone and nothing above applies.
 
+## Docker
+
+One root `Dockerfile` builds the whole app. Stages: `client-build` (Node: `npm ci` with a cache mount, then the
+Vite build with `/api/v1`), `build` (.NET SDK: `.csproj` files, then restore, then publish with
+`SkipClientBuild`, so npm never runs there), `ef-tool` (`dotnet-ef` on its own), `migrator` (EF migration
+bundle) and `runtime` (non-root, no SDK and no Node). A plain `docker build .` produces `runtime`.
+
+```bash
+cp .env.example .env                      # fill in POSTGRES_PASSWORD, JWT_KEY, SEED_ADMIN_PASSWORD (.env is git-ignored)
+docker compose up --build                 # db, then the migrator (applies the migrations and exits), then the app
+```
+
+- App: http://localhost:5210 (`APP_PORT` changes it). The database is on `127.0.0.1:5451`, apart from the
+  development database on 5450.
+- Sign in with `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`. You are asked to set a new email and password.
+- Browsers send the `Secure` refresh cookie over plain `http://localhost` (Chrome, Firefox); anywhere else, put
+  HTTPS in front of the app.
+- `docker compose down -v` also wipes the database volume.
+- **Changing `.dockerignore`:** Tailwind v4 scans the client folders for class names, so what reaches the build
+  decides the CSS. `Core.Client/docs/` and `Core.Client/.claude/` must stay in the context: excluding them
+  changed `index-BA6kUbBu.css` into `index-CHdf7aYE.css`. After any change, build the client from a clean
+  checkout and from the image and compare the hash-named files (they must match).
+- CI (`ci-docker.yml`) builds both targets with the GitHub Actions layer cache (`type=gha`) and validates the
+  compose file.
+
 ## Verify
 
 ```bash
