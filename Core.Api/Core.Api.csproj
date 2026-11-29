@@ -6,6 +6,20 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <!--
+    Development only: the https launch profile of `dotnet run` also starts the React dev server (Vite, with hot
+    reload) from Core.Client through Microsoft.AspNetCore.SpaProxy. The package only writes spa.proxy.json at
+    build time (it never runs npm, and it is never published); the proxy itself is switched on by
+    ASPNETCORE_HOSTINGSTARTUPASSEMBLIES in the https launch profile, so dotnet test, dotnet ef and
+    dotnet publish never start npm. The client's own `predev` script installs the npm packages when missing.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <SpaRoot>..\Core.Client\</SpaRoot>
+    <SpaProxyServerUrl>http://localhost:5273</SpaProxyServerUrl>
+    <SpaProxyLaunchCommand>npm run dev</SpaProxyLaunchCommand>
+    <SpaProxyTimeoutInSeconds>300</SpaProxyTimeoutInSeconds>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Core.Application\Core.Application.csproj" />
     <ProjectReference Include="..\Core.Infrastructure\Core.Infrastructure.csproj" />
@@ -19,6 +33,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.SpaProxy" Version="11.0.0" Condition="'$(Configuration)' == 'Debug'" />
     <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
     <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
   </ItemGroup>
