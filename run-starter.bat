@@ -2,26 +2,26 @@
 setlocal EnableDelayedExpansion
 
 rem ---------------------------------------------------------------------------
-rem  Starts mono-reactnet-starter locally: Postgres (docker) -> migrations -> API -> client.
+rem  Starts mono-reactnet-starter locally: Postgres (docker) -> migrations -> API + client.
+rem  One dotnet run starts both: Core.Api's SpaProxy launches the React dev server from Core.Client.
 rem  Paths are relative to this script (repository root; the client is Core.Client\).
 rem
 rem  The project gets its OWN Postgres container on DB_PORT (default 5450), so it
 rem  never connects to another project's database that happens to own 5432 or 5440.
-rem  Anything already running (DB container, API on 7025, frontend on 5173) is
+rem  Anything already running (DB container; API on 7125 stops the script) is
 rem  reused instead of started twice.
 rem ---------------------------------------------------------------------------
 
 set BACKEND_DIR=%~dp0
 if "%BACKEND_DIR:~-1%"=="\" set BACKEND_DIR=%BACKEND_DIR:~0,-1%
-set FRONTEND_DIR=%BACKEND_DIR%\Core.Client
 
 set DB_CONTAINER=mono-reactnet-postgres
 set DB_VOLUME=mono-reactnet-pgdata
 set DB_PORT=5450
 set DB_NAME=mono-reactnet-db
 set DB_PASSWORD=123
-set API_URL=https://localhost:7025
-set FRONTEND_PORT=5173
+set API_URL=https://localhost:7125
+set FRONTEND_PORT=5273
 
 rem Inherited by the API window and by "dotnet ef" below.
 set ConnectionStrings__CoreDb=Host=localhost;Port=%DB_PORT%;Database=%DB_NAME%;Username=postgres;Password=%DB_PASSWORD%
@@ -85,16 +85,16 @@ if errorlevel 1 (
 popd
 
 echo ============================================
-echo  3/4 Backend (Core.Api) on %API_URL%
+echo  3/3 API on %API_URL% and client on port %FRONTEND_PORT% (one dotnet run)
 echo ============================================
-netstat -ano | findstr /C:":7025 " | findstr /C:"LISTENING" >nul
+netstat -ano | findstr /C:":7125 " | findstr /C:"LISTENING" >nul
 if %errorlevel%==0 (
-    echo Port 7025 is already in use - assuming the API is already running.
-    goto api_wait
+    echo Port 7125 is already in use - stop the other process first.
+    pause
+    exit /b 1
 )
-rem --urls binds 7025 only: the https launch profile also binds :5120, which
-rem another project's API may already hold on this machine.
-start "mono-reactnet API" cmd /k "cd /d "%BACKEND_DIR%" && dotnet run --project Core.Api --launch-profile https -- --urls %API_URL%"
+rem The https launch profile also starts the React dev server (SpaProxy) and opens the browser.
+start "mono-reactnet" cmd /k "cd /d "%BACKEND_DIR%" && dotnet run --project Core.Api --launch-profile https"
 
 :api_wait
 echo Waiting for the API to report healthy (first build can take a minute)...
@@ -109,34 +109,25 @@ exit /b 1
 :api_ready
 echo API is healthy.
 
-echo ============================================
-echo  4/4 Client (Core.Client) on port %FRONTEND_PORT%
-echo ============================================
-netstat -ano | findstr /C:":%FRONTEND_PORT% " | findstr /C:"LISTENING" >nul
-if %errorlevel%==0 (
-    echo Port %FRONTEND_PORT% is already in use - assuming the frontend is already running.
-    goto done
+echo Waiting for the client (first run installs the npm packages)...
+for /L %%i in (1,1,150) do (
+    curl -s -o nul -w "%%{http_code}" http://localhost:%FRONTEND_PORT%/ 2>nul | findstr 200 >nul && goto done
+    timeout /t 2 /nobreak >nul
 )
-if not exist "%FRONTEND_DIR%\node_modules" (
-    echo Installing frontend packages ^(first run only, takes a few minutes^)...
-    pushd "%FRONTEND_DIR%"
-    call npm ci --no-audit --no-fund
-    popd
-)
-start "mono-reactnet client" cmd /k "cd /d "%FRONTEND_DIR%" && npm run dev -- --port %FRONTEND_PORT%"
-timeout /t 5 /nobreak >nul
+echo The client did not start within 5 minutes - check the mono-reactnet window for errors.
+pause
+exit /b 1
 
 :done
 echo.
 echo mono-reactnet-starter is up:
-echo   - app      -^> http://localhost:%FRONTEND_PORT%
+echo   - app      -^> http://localhost:%FRONTEND_PORT%   (opening %API_URL% redirects here)
 echo   - API      -^> %API_URL%   (Swagger: %API_URL%/swagger)
 echo   - database -^> localhost:%DB_PORT% / %DB_NAME% (docker container %DB_CONTAINER%)
 echo.
 echo Sign in as admin@example.com / Admin@1234 - on first sign-in you'll be asked
 echo to set a new email and password.
 echo.
-echo Stop the API and frontend by closing their windows (or Ctrl+C in them).
+echo Stop the API and the client together by closing the mono-reactnet window (or Ctrl+C in it).
 echo Stop the database with: docker stop %DB_CONTAINER%
-start "" http://localhost:%FRONTEND_PORT%
 endlocal

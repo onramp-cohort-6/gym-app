@@ -24,6 +24,7 @@ docs/backend/                                                               back
 
 Where a starter guide still says `backend/`, `frontend/` or "one repository with `git subtree`", the
 paths in this file win: the backend is at the repository root and the client is `Core.Client/`.
+Ports differ from the guides too: API https 7125 and http 5121 (guides: 7025, 5120), Vite 5273 (guide: 5173).
 
 ## Rules
 
@@ -47,6 +48,9 @@ paths in this file win: the backend is at the repository root and the client is 
 dotnet build BackendStarter.slnx
 dotnet test BackendStarter.slnx          # needs Docker (Testcontainers)
 cd Core.Client && npm ci && npm run lint && npm run build
+
+# Development: API + Vite with hot reload in one command (needs the database up; see run-starter.sh)
+dotnet run --project Core.Api --launch-profile https
 ```
 
 ## Starter updates
