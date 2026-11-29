@@ -13,6 +13,9 @@ export default defineConfig({
     },
   },
   server: {
+    // Fixed port: Core.Api's SpaProxy redirects the browser here (SpaProxyServerUrl in Core.Api.csproj).
+    port: 5273,
+    strictPort: true,
     proxy: {
       // Proxied (same-origin from the browser's point of view) rather than
       // called directly cross-origin — the backend's refresh-token cookie is
@@ -21,7 +24,7 @@ export default defineConfig({
       // cross-scheme dev call can never satisfy. Going through this proxy
       // makes every request look same-origin locally too.
       '/api': {
-        target: 'https://localhost:7025',
+        target: 'https://localhost:7125',
         changeOrigin: true,
         secure: false, // self-signed local dev cert
         ws: true, // SignalR hub negotiation/upgrade
@@ -32,7 +35,7 @@ export default defineConfig({
       // instead of the backend and 404s. Cloudflare-backed URLs (Phase 11)
       // are absolute and never go through this proxy at all.
       '/uploads': {
-        target: 'https://localhost:7025',
+        target: 'https://localhost:7125',
         changeOrigin: true,
         secure: false, // self-signed local dev cert
       }
