@@ -2,14 +2,16 @@
 # Starts the API and a PostgreSQL database together with a single command:
 #   docker compose up --build
 #
-# The API is available at http://localhost:5000
-# The database is available at localhost:5432
+# The API is available at http://localhost:5210
+# The database is available at localhost:5450
 #
 # To stop and remove containers:
 #   docker compose down
 #
 # To stop and remove containers AND the data volume (wipes the database):
 #   docker compose down -v
+
+name: mono-reactnet
 
 services:
 
@@ -23,9 +25,9 @@ services:
       dockerfile: Dockerfile
 
     # Map host port 5000 to container port 8080 (the ASPNETCORE_URLS port).
-    # Access the API at http://localhost:5000
+    # Access the API at http://localhost:5210
     ports:
-      - "5000:8080"
+      - "5210:8080"
 
     # Do not start until the database container is running.
     # Note: "depends_on" only waits for the container to start, not for
@@ -40,13 +42,13 @@ services:
     environment:
       # Override the connection string to point to the db service defined below.
       # "db" resolves to the database container's IP on the Docker bridge network.
-      - ConnectionStrings__CoreDb=Host=db;Port=5432;Database=starter-db;Username=postgres;Password=postgres
+      - ConnectionStrings__CoreDb=Host=db;Port=5432;Database=mono-reactnet-db;Username=postgres;Password=postgres
 
       # JWT settings — override the development placeholder key.
       # In a real deployment, set Jwt__Key from a secret manager, not here.
       - Jwt__Key=local-dev-jwt-signing-key-minimum-32-characters!!
-      - Jwt__Issuer=Core.Api
-      - Jwt__Audience=Core.Api
+      - Jwt__Issuer=MonoReactNet.Api
+      - Jwt__Audience=MonoReactNet.Web
       - Jwt__ExpiresInMinutes=15
 
       # Allow the default frontend dev ports.
@@ -56,7 +58,7 @@ services:
 
       # Redis cache for permission names and feature switches (optional: remove this line to read PostgreSQL every time).
       - Redis__ConnectionString=redis:6379,password=dev-redis-password
-      - Redis__KeyPrefix=starter-dev
+      - Redis__KeyPrefix=mono-reactnet-dev
 
       # Use local file storage for avatars.
       # Switch to "Cloudflare" once the cloudflare-storage integration row is configured.
@@ -78,7 +80,7 @@ services:
     image: redis:7-alpine
     command: ["redis-server", "--requirepass", "dev-redis-password", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
     ports:
-      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:6381:6379"
     restart: unless-stopped
 
   # -------------------------------------------------------------------------
@@ -88,16 +90,16 @@ services:
     # Use the official lightweight Alpine-based PostgreSQL 17 image.
     image: postgres:17-alpine
 
-    # Map host port 5432 to container port 5432 so you can connect with
-    # a local psql client or pgAdmin at localhost:5432.
+    # Map host port 5450 to container port 5432 so you can connect with
+    # a local psql client or pgAdmin at localhost:5450.
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:5450:5432"
 
     # PostgreSQL configuration via environment variables.
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: starter-db
+      POSTGRES_DB: mono-reactnet-db
 
     # Persist database data in a named Docker volume.
     # Without this, all data is lost when the container is removed.

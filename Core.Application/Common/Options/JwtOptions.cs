@@ -12,7 +12,7 @@ public sealed class JwtOptions
     /// setup. Accepted only in the Development environment — the startup guard rejects it
     /// everywhere else.
     /// </summary>
-    public const string DevelopmentKey = "dev-only-jwt-key-do-not-use-outside-development!!";
+    public const string DevelopmentKey = "mono-reactnet-dev-only-d6a301e53700a0adb23fd345-not-for-production";
 
     /// <summary>
     /// The placeholder this template used to ship in <c>appsettings.json</c>. It is public
