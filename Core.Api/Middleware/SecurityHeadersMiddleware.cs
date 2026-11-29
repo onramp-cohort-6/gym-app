@@ -1,10 +1,12 @@
+using Core.Api.Spa;
+
 namespace Core.Api.Middleware;
 
 // A middleware is a class that plugs into the HTTP pipeline.
 // Every request passes through it on the way IN, and every response passes through it on the way OUT.
 // This one's only job is to attach three security headers to every response the API sends,
 // regardless of whether the response is 200, 401, 429, or 500.
-public sealed class SecurityHeadersMiddleware(RequestDelegate next)
+public sealed class SecurityHeadersMiddleware(RequestDelegate next, bool clientIsServed = false)
 // RequestDelegate is a pointer to the NEXT middleware in the pipeline.
 // Calling next(context) means: "I'm done, pass this request along to whoever comes after me."
 // If you never call next(context), the request stops here — nothing else in the pipeline runs.
@@ -36,7 +38,13 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
         // token-bearing auth responses out of any shared or browser cache. Swagger UI (dev/staging)
         // needs scripts, so the strict CSP skips it.
         var path = context.Request.Path;
-        if (!path.StartsWithSegments("/swagger"))
+        if (clientIsServed && !SpaHosting.IsServerPath(path))
+        {
+            // The React client (index.html and its assets) is served by this app too: a document needs
+            // scripts and styles, so it gets the same policy as Core.Client/nginx/security-headers.inc.
+            context.Response.Headers["Content-Security-Policy"] = SpaHosting.ClientContentSecurityPolicy;
+        }
+        else if (!path.StartsWithSegments("/swagger"))
         {
             context.Response.Headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
         }

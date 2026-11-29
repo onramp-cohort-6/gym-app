@@ -20,6 +20,7 @@ using Core.Api.Hubs;
 using Core.Api.Middleware;
 using Core.Api.OpenApi;
 using Core.Api.Services;
+using Core.Api.Spa;
 using Core.Application;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Options;
@@ -269,7 +270,10 @@ app.UseExceptionHandler(errorApp =>
     });
 });
 
-app.UseMiddleware<SecurityHeadersMiddleware>();
+// The React client is served from wwwroot when a published build is there (see Spa/SpaHosting.cs).
+var spa = SpaHosting.Detect(app.Environment);
+
+app.UseMiddleware<SecurityHeadersMiddleware>(spa.Enabled);
 app.UseCors();
 app.UseRateLimiter();
 
@@ -293,6 +297,7 @@ app.UseSerilogRequestLogging(options =>
 
 app.UseStatusCodePages();
 app.UseHttpsRedirection();
+app.UseClientFiles(spa);
 app.UseAuthentication();
 
 // Runs after auth — pushes UserId and WorkspaceId from JWT claims into Serilog LogContext
@@ -325,6 +330,9 @@ app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.Health
         [HealthStatus.Unhealthy] = StatusCodes.Status503ServiceUnavailable
     }
 });
+
+// Client routes (/, /users/42): index.html for GET/HEAD only, never for API, health, docs or uploads paths.
+app.MapClientFallback(spa);
 
 // The first platform admin. Development falls back to the well-known dev credentials; every other
 // environment must set Seed__AdminEmail and Seed__AdminPassword — a public staging/production
