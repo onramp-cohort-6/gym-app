@@ -16,6 +16,20 @@ this repository in git (no subtree, no submodule, no remote). Updates are ported
   workflows). Each is its own commit; skip them when porting back to a starter.
 - Target framework and packages moved to .NET 11 (own commit).
 
+## Starter files changed in this repository
+
+Generic (worth sending back to the starters):
+- `Core.Api/Middleware/SecurityHeadersMiddleware.cs`: client policy when the client is served.
+- `Core.Api/Program.cs`, new `Core.Api/Spa/`: serve the client from `wwwroot` (uploads hidden, fallback rules).
+- `Core.Api/Core.Api.csproj`: SpaProxy (Debug), `PublishClient` target.
+- `Core.Api/Properties/launchSettings.json`: https profile starts the client.
+- `Core.Client/package.json` (`predev`), `Core.Client/vite.config.ts` (`strictPort`).
+- `Core.Test/ClientHostingTests.cs`: tests for the above.
+- `Core.Infrastructure.csproj`, `Core.Application.csproj`: redundant package references removed.
+
+Project-specific (skip when porting back): ports (API 7125/5121, Vite 5273), database, container, volume, JWT
+names and dev key, `docker-compose.yml`, `run-starter.*`, `.github/workflows/`, root docs.
+
 ## Taking a starter update
 
 1. In a clone of the starter, list what changed: `git log --oneline <imported commit>..origin/stage`.

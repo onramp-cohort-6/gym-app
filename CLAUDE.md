@@ -12,7 +12,7 @@ docs/backend/                                                               back
 ```
 
 - Runtime target: React at `/`, the API at `/api/v1`. One server in production, one `dotnet run` in development.
-- Hosting code (static files, SPA fallback, dev proxy) goes in `Core.Api` only. `Core.Domain`,
+- Hosting code (static files, SPA fallback, dev proxy) goes in `Core.Api` only (`Core.Api/Spa/`). `Core.Domain`,
   `Core.Application` and `Core.Infrastructure` never know the client exists.
 - The client talks to the API over HTTP only (`Core.Client/src/infrastructure/api/`).
 
@@ -40,6 +40,16 @@ Ports differ from the guides too: API https 7125 and http 5121 (guides: 7025, 51
 - No secrets in the repository: no real keys, passwords or tokens, in code, config or history.
 - Every new .NET test has `/// <summary>` XML docs.
 - `dotnet test` and `dotnet ef` must never need or start npm.
+
+## Serving the client (published app)
+
+`dotnet publish Core.Api` builds `Core.Client` and puts it in `wwwroot`. `Core.Api/Spa/SpaHosting.cs` then serves it:
+static files with `wwwroot/uploads` hidden (uploads must never be reachable by URL), and an `index.html` fallback
+for client routes only (GET/HEAD; never under `/api`, `/health`, `/openapi`, `/swagger`, `/uploads`, `/assets`, and
+never for a path that looks like a file). Hashed `/assets/*` are immutable for a year, `index.html` is `no-cache`.
+`SecurityHeadersMiddleware` keeps `default-src 'none'` for server paths and gives client responses the headers of
+`Core.Client/nginx/security-headers.inc`; change one, change the other (`ClientHostingTests` compares them).
+The local file storage provider still does not serve uploaded files; that is unchanged from the starter.
 
 ## Commands
 
