@@ -2,24 +2,23 @@
 setlocal EnableDelayedExpansion
 
 rem ---------------------------------------------------------------------------
-rem  Starts the full starter locally: Postgres (docker) -> migrations -> API -> frontend.
-rem  Paths are relative to this script, so it works wherever the two repos sit
-rem  side by side (dotnet-backend-starter\ and react-admin-starter\).
+rem  Starts mono-reactnet-starter locally: Postgres (docker) -> migrations -> API -> client.
+rem  Paths are relative to this script (repository root; the client is Core.Client\).
 rem
-rem  The starter gets its OWN Postgres container on DB_PORT (default 5440), so it
-rem  never connects to another project's database that happens to own 5432.
+rem  The project gets its OWN Postgres container on DB_PORT (default 5450), so it
+rem  never connects to another project's database that happens to own 5432 or 5440.
 rem  Anything already running (DB container, API on 7025, frontend on 5173) is
 rem  reused instead of started twice.
 rem ---------------------------------------------------------------------------
 
 set BACKEND_DIR=%~dp0
 if "%BACKEND_DIR:~-1%"=="\" set BACKEND_DIR=%BACKEND_DIR:~0,-1%
-for %%I in ("%BACKEND_DIR%\..\react-admin-starter") do set FRONTEND_DIR=%%~fI
+set FRONTEND_DIR=%BACKEND_DIR%\Core.Client
 
-set DB_CONTAINER=starter-postgres-demo
-set DB_VOLUME=starter-pgdata
-set DB_PORT=5440
-set DB_NAME=starter-db
+set DB_CONTAINER=mono-reactnet-postgres
+set DB_VOLUME=mono-reactnet-pgdata
+set DB_PORT=5450
+set DB_NAME=mono-reactnet-db
 set DB_PASSWORD=123
 set API_URL=https://localhost:7025
 set FRONTEND_PORT=5173
@@ -95,7 +94,7 @@ if %errorlevel%==0 (
 )
 rem --urls binds 7025 only: the https launch profile also binds :5120, which
 rem another project's API may already hold on this machine.
-start "dotnet-backend-starter API" cmd /k "cd /d "%BACKEND_DIR%" && dotnet run --project Core.Api --launch-profile https -- --urls %API_URL%"
+start "mono-reactnet API" cmd /k "cd /d "%BACKEND_DIR%" && dotnet run --project Core.Api --launch-profile https -- --urls %API_URL%"
 
 :api_wait
 echo Waiting for the API to report healthy (first build can take a minute)...
@@ -111,7 +110,7 @@ exit /b 1
 echo API is healthy.
 
 echo ============================================
-echo  4/4 Frontend (react-admin-starter) on port %FRONTEND_PORT%
+echo  4/4 Client (Core.Client) on port %FRONTEND_PORT%
 echo ============================================
 netstat -ano | findstr /C:":%FRONTEND_PORT% " | findstr /C:"LISTENING" >nul
 if %errorlevel%==0 (
@@ -124,12 +123,12 @@ if not exist "%FRONTEND_DIR%\node_modules" (
     call npm ci --no-audit --no-fund
     popd
 )
-start "react-admin-starter" cmd /k "cd /d "%FRONTEND_DIR%" && npm run dev -- --port %FRONTEND_PORT%"
+start "mono-reactnet client" cmd /k "cd /d "%FRONTEND_DIR%" && npm run dev -- --port %FRONTEND_PORT%"
 timeout /t 5 /nobreak >nul
 
 :done
 echo.
-echo Starter is up:
+echo mono-reactnet-starter is up:
 echo   - app      -^> http://localhost:%FRONTEND_PORT%
 echo   - API      -^> %API_URL%   (Swagger: %API_URL%/swagger)
 echo   - database -^> localhost:%DB_PORT% / %DB_NAME% (docker container %DB_CONTAINER%)
