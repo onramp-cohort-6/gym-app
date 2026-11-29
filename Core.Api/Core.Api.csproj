@@ -20,6 +20,32 @@
     <SpaProxyTimeoutInSeconds>300</SpaProxyTimeoutInSeconds>
   </PropertyGroup>
 
+  <!--
+    dotnet publish builds the React client and copies it into the published wwwroot, so one app serves both.
+    It only runs on publish: build, test and dotnet ef never touch npm.
+      -p:SkipClientBuild=true  use an existing Core.Client/build (the Docker SDK stage, where a Node stage built it)
+      -p:SkipClientPublish=true publish the API alone, without any client files
+    The client is built with VITE_API_BASE_URL=/api/v1 so it calls the API on its own origin.
+  -->
+  <PropertyGroup>
+    <ClientRoot>$(MSBuildProjectDirectory)\..\Core.Client\</ClientRoot>
+  </PropertyGroup>
+  <Target Name="PublishClient" AfterTargets="ComputeFilesToPublish" Condition="'$(SkipClientPublish)' != 'true'">
+    <Exec WorkingDirectory="$(ClientRoot)" Command="npm ci --no-audit --no-fund"
+          Condition="'$(SkipClientBuild)' != 'true' And !Exists('$(ClientRoot)node_modules')" />
+    <Exec WorkingDirectory="$(ClientRoot)" Command="npm run build"
+          EnvironmentVariables="VITE_API_BASE_URL=/api/v1"
+          Condition="'$(SkipClientBuild)' != 'true'" />
+    <Error Condition="!Exists('$(ClientRoot)build\index.html')"
+           Text="The client build was not found at $(ClientRoot)build\index.html. Build Core.Client first, or pass -p:SkipClientPublish=true to publish the API without it." />
+    <ItemGroup>
+      <_ClientBuildFile Include="$(ClientRoot)build\**\*" />
+      <ResolvedFileToPublish Include="@(_ClientBuildFile)"
+                             RelativePath="wwwroot\%(RecursiveDir)%(Filename)%(Extension)"
+                             CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <ProjectReference Include="..\Core.Application\Core.Application.csproj" />
     <ProjectReference Include="..\Core.Infrastructure\Core.Infrastructure.csproj" />
