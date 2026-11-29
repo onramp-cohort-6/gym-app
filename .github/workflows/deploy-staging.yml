@@ -19,12 +19,12 @@
 # The server's own .env (copy of deploy/staging/.env.example) is created once by hand and is
 # never touched by this workflow.
 # =============================================================================
-name: Deploy staging
+name: Deploy Staging (disabled)
 
+# DISABLED for this repository: there is no push trigger. It can only be started by hand, and every
+# job is skipped unless STAGING_DEPLOY_ENABLED is "true". Re-enable the push trigger only after the
+# root Dockerfile (Stage 4) and the deploy paths below have been reviewed.
 on:
-  push:
-    branches:
-      - stage
   workflow_dispatch:
 
 concurrency:
@@ -32,8 +32,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE_API: ghcr.io/${{ github.repository_owner }}/dotnet-backend-starter
-  IMAGE_MIGRATOR: ghcr.io/${{ github.repository_owner }}/dotnet-backend-starter-migrator
+  IMAGE_API: ghcr.io/${{ github.repository_owner }}/mono-reactnet
+  IMAGE_MIGRATOR: ghcr.io/${{ github.repository_owner }}/mono-reactnet-migrator
 
 jobs:
   build-and-push:

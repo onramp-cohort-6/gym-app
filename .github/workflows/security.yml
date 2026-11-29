@@ -8,7 +8,7 @@
 # Update packages with known vulnerabilities immediately.
 # Update outdated packages as part of your regular maintenance cycle.
 # =============================================================================
-name: Security Scan
+name: Security Scan Backend
 
 on:
   schedule:

@@ -1,25 +1,46 @@
 # =============================================================================
-# Continuous Integration
+# Continuous Integration: backend (.NET)
 #
-# Runs on every push to main or stage, and on every pull request targeting
-# those branches. Ensures the codebase always builds and all tests pass
-# before code is merged.
+# Runs on every push to main, stage or development, and on every pull request
+# targeting those branches, but only when backend files changed (the React client
+# has its own workflow, ci-client.yml). Working directory: the repository root,
+# where BackendStarter.slnx lives.
 # =============================================================================
-name: CI
+name: CI Backend
 
 on:
   push:
     branches:
       - main
       - stage
+      - development
+    paths:
+      - 'Core.Api/**'
+      - 'Core.Application/**'
+      - 'Core.Domain/**'
+      - 'Core.Infrastructure/**'
+      - 'Core.Test/**'
+      - 'BackendStarter.slnx'
+      - 'Dockerfile'
+      - '.github/workflows/ci-backend.yml'
   pull_request:
     branches:
       - main
       - stage
+      - development
+    paths:
+      - 'Core.Api/**'
+      - 'Core.Application/**'
+      - 'Core.Domain/**'
+      - 'Core.Infrastructure/**'
+      - 'Core.Test/**'
+      - 'BackendStarter.slnx'
+      - 'Dockerfile'
+      - '.github/workflows/ci-backend.yml'
 
 jobs:
   build-and-test:
-    name: Build and Test
+    name: Backend build and test
     # ubuntu-latest includes Docker, which Testcontainers requires to spin
     # up a postgres:17-alpine container for the integration tests.
     # Do NOT add a "services.postgres" block here — Testcontainers manages
