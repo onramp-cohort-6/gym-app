@@ -1,0 +1,22 @@
+meta {
+  name: Create Tenant
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/tenants
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Acme Corp",
+    "parentTenantId": null
+  }
+}

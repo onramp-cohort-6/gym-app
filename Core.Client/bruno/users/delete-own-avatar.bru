@@ -1,0 +1,15 @@
+meta {
+  name: Delete Own Avatar
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/users/me/avatar
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

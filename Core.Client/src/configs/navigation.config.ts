@@ -1,0 +1,114 @@
+import {
+    NAV_ITEM_TYPE_ITEM,
+    NAV_ITEM_TYPE_COLLAPSE,
+} from '@/domain/constants/navigation.constant'
+import type { NavigationTree } from '@/kit/types/navigation'
+
+/**
+ * The application's navigation tree — app-owned, like routes.config.
+ *
+ * Products built on this starter add/remove/reorder their own nav entries
+ * HERE, not inside `src/kit/`. The kit file
+ * `src/kit/configs/navigation.config/index.ts` is a compatibility shim that
+ * re-exports this default export for the kit nav templates — do not move
+ * entries back into it.
+ *
+ * Icon keys (`icon`) resolve through `@/configs/navigation-icon.config`;
+ * `translateKey` falls back to `title` when no locale entry exists.
+ * `authority` gates visibility the same way route `authority` gates access.
+ */
+const navigationConfig: NavigationTree[] = [
+    {
+        key: 'dashboard',
+        path: '/dashboard',
+        title: 'Dashboard',
+        translateKey: 'nav.dashboard',
+        icon: 'dashboard',
+        type: NAV_ITEM_TYPE_ITEM,
+        authority: [],
+        subMenu: [],
+    },
+    {
+        key: 'userManagement',
+        path: '',
+        title: 'User Management',
+        translateKey: 'nav.userManagement',
+        icon: 'userManagement',
+        type: NAV_ITEM_TYPE_COLLAPSE,
+        authority: [],
+        subMenu: [
+            {
+                key: 'userManagement.users',
+                path: '/users',
+                title: 'Users',
+                translateKey: 'nav.users',
+                icon: 'users',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [],
+                subMenu: [],
+            },
+            {
+                key: 'userManagement.platform',
+                path: '/platform',
+                title: 'Platform',
+                translateKey: 'nav.platform',
+                icon: 'permissions',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: ['super_admin'],
+                subMenu: [],
+            },
+            {
+                key: 'userManagement.permissions',
+                path: '/permissions',
+                title: 'Permissions',
+                translateKey: 'nav.permissions',
+                icon: 'permissions',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: ['super_admin'],
+                subMenu: [],
+            },
+            {
+                key: 'userManagement.roles',
+                path: '/roles',
+                title: 'Roles',
+                translateKey: 'nav.roles',
+                icon: 'roles',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: ['super_admin'],
+                subMenu: [],
+            },
+            {
+                key: 'userManagement.rolesPermissions',
+                path: '/account/roles-permissions',
+                title: 'Roles & Permissions',
+                translateKey: 'nav.accountRolesPermissions',
+                icon: 'accountRolesPermissions',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [],
+                subMenu: [],
+            },
+        ],
+    },
+    {
+        key: 'notifications',
+        path: '/notifications',
+        title: 'Notifications',
+        translateKey: 'nav.notifications',
+        icon: 'notifications',
+        type: NAV_ITEM_TYPE_ITEM,
+        authority: [],
+        subMenu: [],
+    },
+    {
+        key: 'activityLog',
+        path: '/activity-log',
+        title: 'Activity Log',
+        translateKey: 'nav.activityLog',
+        icon: 'activityLog',
+        type: NAV_ITEM_TYPE_ITEM,
+        authority: ['super_admin', 'admin'],
+        subMenu: [],
+    },
+]
+
+export default navigationConfig

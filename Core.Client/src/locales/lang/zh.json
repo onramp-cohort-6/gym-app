@@ -1,0 +1,272 @@
+{
+    "nav": {
+        "dashboard": {
+            "dashboard": "仪表盘",
+            "ecommerce": "电子商务",
+            "analytic": "分析",
+            "project": "项目",
+            "marketing": "营销"
+        },
+        "concepts": "概念",
+        "conceptsAi": {
+            "ai": "人工智能",
+            "chat": "聊天",
+            "image": "图片"
+        },
+        "conceptsProducts": {
+            "products": "产品",
+            "productList": "列表",
+            "productEdit": "编辑",
+            "productCreate": "创建"
+        },
+        "conceptsProjects": {
+            "scrumBoard": "看板",
+            "projects": "项目",
+            "projectList": "列表",
+            "projectDetails": "详情",
+            "projectTasks": "任务",
+            "projectIssue": "问题"
+        },
+        "conceptsOrders": {
+            "orders": "订单",
+            "orderList": "列表",
+            "orderEdit": "编辑",
+            "orderDetails": "详情",
+            "orderCreate": "创建"
+        },
+        "conceptsAccount": {
+            "account": "账户",
+            "settings": "设置",
+            "activityLog": "活动日志",
+            "pricing": "定价",
+            "rolesPermissions": "角色与权限"
+        },
+        "conceptsHelpCenter": {
+            "helpCenter": "帮助中心",
+            "supportHub": "支持中心",
+            "article": "文章",
+            "editArticle": "编辑文章",
+            "manageArticle": "管理文章",
+            "faq": "常见问题"
+        },
+        "calendar": "日历",
+        "fileManager": "文件管理器",
+        "mail": "邮件",
+        "chat": "聊天",
+        "uiComponents": "UI 组件",
+        "uiComponentsCommon": {
+            "common": "通用",
+            "grid": "网格",
+            "button": "按钮",
+            "typography": "排版",
+            "icons": "图标"
+        },
+        "uiComponentsFeedback": {
+            "feedback": "反馈",
+            "alert": "警报",
+            "dialog": "对话框",
+            "drawer": "抽屉",
+            "progress": "进度",
+            "skeleton": "骨架",
+            "spinner": "加载器",
+            "toast": "提示"
+        },
+        "uiComponentsDataDisplay": {
+            "dataDisplay": "数据展示",
+            "avatar": "头像",
+            "badge": "徽章",
+            "calendar": "日历",
+            "cards": "卡片",
+            "carousel": "轮播",
+            "table": "表格",
+            "tag": "标签",
+            "timeline": "时间线",
+            "tooltip": "工具提示"
+        },
+        "uiComponentsForms": {
+            "forms": "表单",
+            "checkbox": "复选框",
+            "datePicker": "日期选择器",
+            "formControl": "表单控件",
+            "input": "输入框",
+            "inputGroup": "输入组",
+            "radio": "单选框",
+            "segment": "段",
+            "select": "选择",
+            "slider": "滑动输入",
+            "switcher": "切换器",
+            "timeInput": "时间输入",
+            "upload": "上传"
+        },
+        "uiComponentsNavigation": {
+            "navigation": "导航",
+            "dropdown": "下拉菜单",
+            "menu": "菜单",
+            "pagination": "分页",
+            "steps": "步骤",
+            "tabs": "选项卡"
+        },
+        "uiComponentsGraph": {
+            "graph": "图表",
+            "charts": "图表",
+            "maps": "地图"
+        },
+        "pages": {
+            "pages": "页面",
+            "welcome": "欢迎",
+            "accessDenied": "拒绝访问"
+        },
+        "authentication": {
+            "authentication": "身份验证",
+            "signIn": "登录",
+            "signInSimple": "简单版",
+            "signInSide": "侧边版",
+            "signInSplit": "分屏版",
+            "signUp": "注册",
+            "signUpSimple": "简单版",
+            "signUpSide": "侧边版",
+            "signUpSplit": "分屏版",
+            "forgotPassword": "忘记密码",
+            "forgotPasswordSimple": "简单版",
+            "forgotPasswordSide": "侧边版",
+            "forgotPasswordSplit": "分屏版",
+            "resetPassword": "重置密码",
+            "resetPasswordSimple": "简单版",
+            "resetPasswordSide": "侧边版",
+            "resetPasswordSplit": "分屏版",
+            "otpVerification": "OTP 验证",
+            "otpVerificationSimple": "简单版",
+            "otpVerificationSide": "侧边版",
+            "otpVerificationSplit": "分屏版"
+        },
+        "others": {
+            "others": "其他",
+            "accessDenied": "拒绝访问",
+            "accessDeniedDesc": "拒绝访问页面",
+            "landing": "首页",
+            "landingDesc": "首页"
+        },
+        "guide": {
+            "guide": "指南",
+            "documentation": "文档",
+            "sharedComponentDoc": "共享组件",
+            "utilsDoc": "工具文档",
+            "changeLog": "更新日志"
+        },
+        "platform": "平台"
+    },
+    "signIn": {
+        "identifier": "邮箱或用户名",
+        "identifierRequired": "请输入您的邮箱或用户名",
+        "invalidCredentials": "邮箱、用户名或密码错误。"
+    },
+    "username": {
+        "label": "用户名",
+        "hint": "可选 — 3–50 个字符：字母、数字、点、下划线或连字符",
+        "tooShort": "用户名至少需要 3 个字符",
+        "tooLong": "用户名最多 50 个字符",
+        "invalidCharacters": "用户名只能包含字母、数字、点、下划线和连字符"
+    },
+    "forcePassword": {
+        "title": "选择新密码",
+        "subtitle": "您的密码由管理员设置或重置，或您的组织要求更换密码。请选择您自己的密码以继续。",
+        "signOut": "退出登录",
+        "current": "当前密码",
+        "new": "新密码",
+        "confirm": "确认新密码",
+        "submit": "更新密码",
+        "updating": "更新中...",
+        "currentRequired": "请输入当前密码",
+        "confirmRequired": "请确认新密码",
+        "mismatch": "两次输入的密码不一致",
+        "mustDiffer": "请选择与当前密码不同的密码",
+        "failed": "无法更新密码"
+    },
+    "platform": {
+        "title": "平台",
+        "mfa": {
+            "title": "MFA 渠道",
+            "subtitle": "为所有人开启或关闭每种登录方式。如果会让某人无法登录，关闭将被拒绝；您可以改为先逐步停用。",
+            "loading": "加载中…",
+            "loadFailed": "无法加载 MFA 渠道",
+            "saveFailed": "无法更改 MFA 渠道",
+            "on": "开启",
+            "off": "关闭",
+            "serviceInactive": "发送服务未启用",
+            "retiringUntil": "停用至 {{date}}",
+            "turnOn": "开启",
+            "turnOff": "关闭",
+            "reason": {
+                "Mfa.ServiceInactive": "其发送服务未启用，因此无法开启。",
+                "Mfa.FeatureOff": "整个平台已关闭 MFA。"
+            },
+            "result": {
+                "Enabled": "渠道已开启",
+                "Disabled": "渠道已关闭",
+                "Retiring": "渠道将被停用"
+            },
+            "dialog": {
+                "onTitle": "开启",
+                "offTitle": "关闭",
+                "impact": "{{affected}} 人使用此方式；{{stranded}} 人将没有其他方式也没有恢复码。",
+                "retireHint": "您可以改为逐步停用：它将继续工作 {{days}} 天，用户会看到通知。",
+                "password": "您的密码",
+                "cancel": "取消",
+                "confirm": "确认",
+                "retire": "逐步停用（{{days}} 天）"
+            },
+            "banner": {
+                "title": "某种登录方式即将停用",
+                "body": "{{channel}} 将于 {{date}} 停止工作。请在此之前添加其他方式（例如验证器应用），以免被锁定。"
+            }
+        },
+        "support": {
+            "title": "支持会话",
+            "subtitle": "以所选角色进入某个组织，帮助在其中工作的人。",
+            "notice": "支持会话时间短，会完整记录您的姓名和所扮演的角色，且不能更改密码、邮箱或双重验证设置。",
+            "organisation": "组织",
+            "role": "角色",
+            "password": "您的密码",
+            "start": "开始支持会话",
+            "rolesFailed": "无法加载角色",
+            "startFailed": "无法开始支持会话"
+        },
+        "assistants": {
+            "title": "支持用户",
+            "subtitle": "支持用户协助日常支持。他们只能进入你授予的组织和角色组合,且永远不能操作你的账户。",
+            "email": "邮箱(可选)",
+            "username": "用户名(可选)",
+            "firstName": "名",
+            "lastName": "姓",
+            "password": "初始密码",
+            "create": "创建支持用户",
+            "loading": "加载中…",
+            "empty": "还没有支持用户。",
+            "inactive": "已停用",
+            "noGrants": "尚未授予访问权限。",
+            "remove": "移除",
+            "addGrant": "添加访问权限",
+            "created": "支持用户已创建",
+            "grantsSaved": "访问权限已保存",
+            "loadFailed": "无法加载支持用户",
+            "createFailed": "无法创建支持用户",
+            "grantsFailed": "无法保存访问权限"
+        },
+        "domains": {
+            "title": "允许的邮箱域名",
+            "subtitle": "仅限托管组织。精确域名,不支持通配符。名单之外的现有成员会被标记,不会被移除。",
+            "placeholder": "example.com, example.org",
+            "save": "保存域名",
+            "flagged": "被标记的成员",
+            "noFlagged": "没有被标记的成员。",
+            "saved": "域名已保存",
+            "loadFailed": "无法加载被标记的成员",
+            "saveFailed": "无法保存域名"
+        }
+    },
+    "supportSession": {
+        "banner": "支持会话：您正以其他角色操作",
+        "minutesLeft_other": "还剩 {{count}} 分钟",
+        "end": "结束会话"
+    }
+}

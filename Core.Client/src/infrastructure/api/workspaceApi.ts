@@ -1,0 +1,217 @@
+import endpointConfig from '@/configs/endpoint.config'
+import { apiClient, handleResponse } from '@/core'
+import type { ApiResponse } from '@/core'
+import { normalizeList } from './utils/normalizeList'
+import type { IWorkspace, IWorkspaceAdminSummary } from '@/domain/interfaces/IWorkspace'
+
+/**
+ * GET /workspaces wire shape — `admins` may be omitted, so toWorkspace()
+ * fills it in.
+ */
+interface WorkspaceWire {
+    id: string
+    name: string
+    isActive: boolean
+    admins?: IWorkspaceAdminSummary[]
+}
+
+function toWorkspace(wire: WorkspaceWire): IWorkspace {
+    return {
+        id: wire.id,
+        name: wire.name,
+        isActive: wire.isActive,
+        admins: wire.admins ?? [],
+    }
+}
+
+export async function apiGetWorkspaces() {
+    const raw = await apiClient.get<WorkspaceWire[]>(endpointConfig.workspaces)
+    const result = handleResponse<ApiResponse<WorkspaceWire[]>>(raw)
+    return { ...result, data: normalizeList(result.data).map(toWorkspace) }
+}
+
+/** Matches `WorkspaceMembershipResponse` (`GetMyWorkspacesQuery.cs`). */
+export interface WorkspaceMembership {
+    workspaceId: string
+    workspaceName: string
+    roleId: string
+    roleName: string
+    roleLevel: number
+    isCurrent: boolean
+    isWorkspaceActive: boolean
+}
+
+export async function apiGetMyWorkspaces() {
+    const raw = await apiClient.get<WorkspaceMembership[]>(
+        endpointConfig.myWorkspaces,
+    )
+    return handleResponse<ApiResponse<WorkspaceMembership[]>>(raw)
+}
+
+/**
+ * Verifies membership via the refresh-token cookie (same trust model as a normal token
+ * refresh) and mints a token scoped to `workspaceId` — see `SwitchWorkspaceCommand.cs`.
+ */
+export async function apiSwitchWorkspace(workspaceId: string) {
+    const raw = await apiClient.post<{ accessToken: string }>(
+        endpointConfig.switchWorkspace,
+        { workspaceId },
+    )
+    return handleResponse<ApiResponse<{ accessToken: string }>>(raw)
+}
+
+export interface CreateWorkspaceResult {
+    workspaceId: string
+    workspaceName: string
+    roleId: string
+    roleName: string
+}
+
+/**
+ * Self-service workspace creation (Phase 20) — any authenticated user can spin up a brand-new,
+ * standalone workspace and becomes its sole Admin member. See `CreateWorkspaceCommand.cs`.
+ * Does not switch the caller into it — the create page decides whether to call
+ * `apiSwitchWorkspace` with the returned id.
+ */
+export async function apiCreateWorkspace(name: string) {
+    const raw = await apiClient.post<CreateWorkspaceResult>(
+        endpointConfig.workspaces,
+        { name },
+    )
+    return handleResponse<ApiResponse<CreateWorkspaceResult>>(raw)
+}
+
+export interface AddWorkspaceMemberResult {
+    userId: string
+    userEmail: string
+    workspaceId: string
+    roleId: string
+    roleName: string
+}
+
+/**
+ * Adds an existing account (by email) to a workspace with the given role — see
+ * `AddWorkspaceMemberCommand.cs`. There is no invite-a-new-person path yet (Phase 20);
+ * the email must already belong to a real account.
+ */
+export async function apiAddWorkspaceMember(
+    workspaceId: string,
+    email: string,
+    roleId: string,
+) {
+    const raw = await apiClient.post<AddWorkspaceMemberResult>(
+        `${endpointConfig.workspaces}/${workspaceId}/members`,
+        { email, roleId },
+    )
+    return handleResponse<ApiResponse<AddWorkspaceMemberResult>>(raw)
+}
+
+/** Rename a workspace — see `UpdateWorkspaceCommand.cs`. */
+export async function apiUpdateWorkspace(workspaceId: string, name: string) {
+    const raw = await apiClient.put<null>(`${endpointConfig.workspaces}/${workspaceId}`, { name })
+    return handleResponse<ApiResponse<null>>(raw)
+}
+
+/** Permanently delete a workspace — see `DeleteWorkspaceCommand.cs`. */
+export async function apiDeleteWorkspace(workspaceId: string) {
+    const raw = await apiClient.del<null>(`${endpointConfig.workspaces}/${workspaceId}`)
+    return handleResponse<ApiResponse<null>>(raw)
+}
+
+/** Leave a workspace you're a member of — see `LeaveWorkspaceCommand.cs`. */
+export async function apiLeaveWorkspace(workspaceId: string) {
+    const raw = await apiClient.post<null>(`${endpointConfig.workspaces}/${workspaceId}/leave`)
+    return handleResponse<ApiResponse<null>>(raw)
+}
+
+/** Matches `WorkspaceRoleResponse` (`GetWorkspaceAssignableRolesQuery.cs`) — every
+ * non-SuperAdmin role assignable *within a specific workspace* (Admin included). This is the
+ * only assignable-roles source now, so any role picker scopes by workspace first. */
+export interface WorkspaceRole {
+    id: string
+    name: string
+    level: number
+}
+
+export async function apiGetWorkspaceAssignableRoles(workspaceId: string) {
+    const raw = await apiClient.get<WorkspaceRole[]>(`${endpointConfig.workspaces}/${workspaceId}/assignable-roles`)
+    return handleResponse<ApiResponse<WorkspaceRole[]>>(raw)
+}
+
+/** Matches `WorkspaceMemberResponse` (`GetWorkspaceMembersQuery.cs`). */
+export interface WorkspaceMember {
+    userId: string
+    email: string
+    firstName: string | null
+    lastName: string | null
+    roleId: string
+    roleName: string
+    roleLevel: number
+    isActive: boolean
+    joinedAt: string
+}
+
+export async function apiGetWorkspaceMembers(workspaceId: string) {
+    const raw = await apiClient.get<WorkspaceMember[]>(`${endpointConfig.workspaces}/${workspaceId}/members`)
+    return handleResponse<ApiResponse<WorkspaceMember[]>>(raw)
+}
+
+export async function apiUpdateWorkspaceMemberRole(workspaceId: string, userId: string, roleId: string) {
+    const raw = await apiClient.put<null>(`${endpointConfig.workspaces}/${workspaceId}/members/${userId}`, { roleId })
+    return handleResponse<ApiResponse<null>>(raw)
+}
+
+export async function apiRemoveWorkspaceMember(workspaceId: string, userId: string) {
+    const raw = await apiClient.del<null>(`${endpointConfig.workspaces}/${workspaceId}/members/${userId}`)
+    return handleResponse<ApiResponse<null>>(raw)
+}
+
+export interface InviteWorkspaceMemberResult {
+    wasExistingAccount: boolean
+    userId: string | null
+    email: string
+    roleId: string
+    roleName: string
+}
+
+/**
+ * "As a normal user, invite people who don't have an account yet" — adds an existing account
+ * immediately, or emails a real accept-invite link for a genuinely new address. See
+ * `InviteWorkspaceMemberCommand.cs`.
+ */
+export async function apiInviteWorkspaceMember(workspaceId: string, email: string, roleId: string) {
+    const raw = await apiClient.post<InviteWorkspaceMemberResult>(
+        `${endpointConfig.workspaces}/${workspaceId}/invites`,
+        { email, roleId },
+    )
+    return handleResponse<ApiResponse<InviteWorkspaceMemberResult>>(raw)
+}
+
+export interface WorkspaceInvitePreview {
+    email: string
+    workspaceName: string
+    roleName: string
+}
+
+/** Public — renders the accept-invite page before asking for a name/password. */
+export async function apiGetWorkspaceInvite(token: string) {
+    const raw = await apiClient.get<WorkspaceInvitePreview>(endpointConfig.workspaceInvite(token))
+    return handleResponse<ApiResponse<WorkspaceInvitePreview>>(raw)
+}
+
+/** Public — accepts an invite, creating a new account (or attaching to an existing one if it
+ * was created separately in the meantime). See `AcceptWorkspaceInviteCommand.cs`. */
+export async function apiAcceptWorkspaceInvite(
+    token: string,
+    body: { firstName?: string; lastName?: string; password?: string },
+) {
+    const raw = await apiClient.post<string>(`${endpointConfig.workspaceInvite(token)}/accept`, body)
+    return handleResponse<ApiResponse<string>>(raw)
+}
+
+/** SuperAdmin-only — "click on any user, see his workspaces and role in each". Same response
+ * shape as {@link apiGetMyWorkspaces}. See `GetUserWorkspacesQuery.cs`. */
+export async function apiGetUserWorkspaces(userId: string) {
+    const raw = await apiClient.get<WorkspaceMembership[]>(endpointConfig.userWorkspaces(userId))
+    return handleResponse<ApiResponse<WorkspaceMembership[]>>(raw)
+}

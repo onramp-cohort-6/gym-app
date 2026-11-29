@@ -1,0 +1,26 @@
+meta {
+  name: Add Address
+  type: http
+  seq: 26
+}
+
+post {
+  url: {{baseUrl}}/api/v1/account/addresses
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "label": "Home",
+    "street": "456 Side Rd",
+    "floor": null,
+    "city": "Manchester",
+    "postalCode": "M1",
+    "country": "GB"
+  }
+}

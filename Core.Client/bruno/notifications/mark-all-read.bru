@@ -1,0 +1,15 @@
+meta {
+  name: Mark All Notifications Read
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/v1/notifications/read-all
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

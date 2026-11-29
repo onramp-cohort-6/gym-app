@@ -1,0 +1,15 @@
+meta {
+  name: Get My Permissions
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/permissions/mine
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

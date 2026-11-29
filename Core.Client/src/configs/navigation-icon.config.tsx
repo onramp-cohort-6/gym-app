@@ -1,0 +1,34 @@
+import {
+    PiUsersDuotone,
+    PiUsersThreeDuotone,
+    PiKeyDuotone,
+    PiBuildingsDuotone,
+    PiChartBarDuotone,
+    PiShieldStarDuotone,
+} from 'react-icons/pi'
+import { TbActivity, TbShield, TbBell } from 'react-icons/tb'
+import type { JSX } from 'react'
+
+export type NavigationIcons = Record<string, JSX.Element>
+
+/**
+ * Icon key → element map for nav entries in `@/configs/navigation.config`.
+ *
+ * App-owned like the tree itself: a product registers its own icon keys here
+ * instead of editing `src/kit/configs/navigation-icon.config.tsx`, which
+ * re-exports this map for the kit menu/search templates. Keys with no entry
+ * render no icon (the templates tolerate a missing key).
+ */
+const navigationIcon: NavigationIcons = {
+    userManagement: <PiUsersThreeDuotone />,
+    users: <PiUsersDuotone />,
+    permissions: <PiKeyDuotone />,
+    roles: <TbShield />,
+    workspaces: <PiBuildingsDuotone />,
+    dashboard: <PiChartBarDuotone />,
+    notifications: <TbBell />,
+    activityLog: <TbActivity />,
+    accountRolesPermissions: <PiShieldStarDuotone />,
+}
+
+export default navigationIcon

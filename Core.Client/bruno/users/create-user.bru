@@ -1,0 +1,26 @@
+meta {
+  name: Create User
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/users
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "email": "newuser@example.com",
+    "password": "User@1234",
+    "firstName": "New",
+    "lastName": "User",
+    "roleId": "{{roleId}}",
+    "tenantId": null
+  }
+}

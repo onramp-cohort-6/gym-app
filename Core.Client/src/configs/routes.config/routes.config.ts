@@ -1,0 +1,176 @@
+import { lazy } from 'react'
+import { lazyFeature } from '@/components/FeatureGuard/lazyFeature'
+import { FEATURE_KEYS } from '@/configs/featureKeys'
+import authRoute from './authRoute'
+import othersRoute from './othersRoute'
+import type { Routes } from '@/kit/types/routes'
+
+export const publicRoutes: Routes = [...authRoute]
+
+export const protectedRoutes: Routes = [
+    {
+        key: 'users',
+        path: '/users',
+        component: lazyFeature(
+            FEATURE_KEYS.users,
+            () => import('@/features/users'),
+        ),
+        authority: [],
+    },
+    {
+        key: 'userDetails',
+        path: '/users/:id',
+        component: lazyFeature(
+            FEATURE_KEYS.users,
+            () => import('@/features/users/details'),
+        ),
+        authority: [],
+        meta: { pageBackgroundType: 'plain', pageContainerType: 'contained' },
+    },
+    {
+        key: 'userCreate',
+        path: '/users/new',
+        component: lazyFeature(
+            FEATURE_KEYS.users,
+            () => import('@/features/users/create'),
+        ),
+        authority: ['super_admin'],
+        meta: { pageContainerType: 'gutterless' },
+    },
+    {
+        key: 'userEdit',
+        path: '/users/:id/edit',
+        component: lazyFeature(
+            FEATURE_KEYS.users,
+            () => import('@/features/users/edit'),
+        ),
+        authority: ['super_admin'],
+        meta: { pageContainerType: 'gutterless' },
+    },
+    {
+        key: 'setup',
+        path: '/setup',
+        component: lazy(() => import('@/features/setup')),
+        authority: ['super_admin'],
+    },
+    {
+        key: 'platform',
+        path: '/platform',
+        component: lazyFeature(
+            FEATURE_KEYS.platformPage,
+            () => import('@/features/platform'),
+        ),
+        authority: ['super_admin'],
+    },
+    {
+        key: 'permissions',
+        path: '/permissions',
+        component: lazyFeature(
+            FEATURE_KEYS.permissions,
+            () => import('@/features/permissions'),
+        ),
+        authority: ['super_admin'],
+    },
+    {
+        key: 'roles',
+        path: '/roles',
+        component: lazyFeature(
+            FEATURE_KEYS.roles,
+            () => import('@/features/roles'),
+        ),
+        authority: ['super_admin'],
+    },
+    {
+        key: 'workspaces',
+        path: '/workspaces',
+        component: lazy(() => import('@/features/workspaces')),
+        authority: ['super_admin'],
+    },
+    {
+        key: 'workspaceCreate',
+        path: '/workspaces/new',
+        component: lazyFeature(
+            FEATURE_KEYS.workspaceCreation,
+            () => import('@/features/workspaces/create'),
+        ),
+        authority: [],
+    },
+    // Account
+    {
+        key: 'accountSettings',
+        path: '/account/settings',
+        component: lazy(() => import('@/features/account/settings')),
+        authority: [],
+        meta: { pageContainerType: 'gutterless' },
+    },
+    {
+        key: 'accountActivityLog',
+        path: '/account/activity-log',
+        component: lazy(() => import('@/features/account/activity-log')),
+        authority: [],
+    },
+    {
+        key: 'accountRolesPermissions',
+        path: '/account/roles-permissions',
+        component: lazy(() => import('@/features/account/roles-permissions')),
+        authority: [],
+    },
+    {
+        key: 'notifications',
+        path: '/notifications',
+        component: lazyFeature(
+            FEATURE_KEYS.notificationsInbox,
+            () => import('@/features/notifications'),
+        ),
+        authority: [],
+    },
+    {
+        key: 'notificationsCompose',
+        path: '/notifications/compose',
+        component: lazyFeature(
+            FEATURE_KEYS.notificationsCompose,
+            () => import('@/features/notifications/compose'),
+        ),
+        authority: ['admin', 'super_admin'],
+    },
+    {
+        key: 'notificationsSent',
+        path: '/notifications/sent',
+        component: lazyFeature(
+            FEATURE_KEYS.notificationsSent,
+            () => import('@/features/notifications/sent'),
+        ),
+        authority: ['admin', 'super_admin'],
+    },
+    {
+        key: 'activityLog',
+        path: '/activity-log',
+        component: lazyFeature(
+            FEATURE_KEYS.activityLog,
+            () => import('@/features/activity-log'),
+        ),
+        authority: ['super_admin', 'admin'],
+    },
+    // Dashboard
+    {
+        key: 'dashboard',
+        path: '/dashboard',
+        component: lazyFeature(
+            FEATURE_KEYS.dashboard,
+            () => import('@/features/dashboard/analytic'),
+        ),
+        authority: [],
+    },
+    // Changelog
+    {
+        key: 'changelog',
+        path: '/changelog',
+        component: lazyFeature(
+            FEATURE_KEYS.changelog,
+            () => import('@/features/changelog'),
+        ),
+        authority: [],
+        meta: { pageBackgroundType: 'plain', pageContainerType: 'contained' },
+    },
+    ...othersRoute,
+]

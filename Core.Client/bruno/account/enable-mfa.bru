@@ -1,0 +1,21 @@
+meta {
+  name: Enable MFA
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/api/v1/account/mfa/enable
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "channel": 0
+  }
+}

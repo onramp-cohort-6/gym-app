@@ -1,0 +1,19 @@
+meta {
+  name: Get Assignable Roles
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/roles/assignable
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  ~tenantId: {{tenantId}}
+}

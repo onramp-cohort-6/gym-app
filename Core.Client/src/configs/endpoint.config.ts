@@ -1,0 +1,160 @@
+export const apiPrefix = '/api'
+
+const endpointConfig = {
+    // Auth
+    signIn: '/auth/login',
+    signOut: '/auth/logout',
+    signUp: '/auth/register',
+    refreshToken: '/auth/refresh',
+    forgotPassword: '/auth/forgot-password',
+    resetPassword: '/auth/reset-password',
+
+    // Email verification (S9, signed-in; reachable while the sign-in gate is on)
+    emailVerify: '/account/email/verify',
+    emailResendVerification: '/account/email/resend-verification',
+    emailCorrect: '/account/email/correct',
+
+    // Platform admin / support users: email verification override (S9)
+    platformUserEmail: (userId: string) => `/platform/users/${userId}/email`,
+
+    // Workspace switching (Phase 19)
+    myWorkspaces: '/auth/my-workspaces',
+    switchWorkspace: '/auth/switch-workspace',
+
+    // MFA challenge (pre-auth, presented a challenge token instead of a session)
+    mfaSendCode: '/auth/mfa/send-code',
+    mfaVerify: '/auth/mfa/verify',
+
+    // App settings (feature-flag-ish flags read on boot — GET /settings)
+    appSettings: '/settings',
+
+    // What the signed-in user can use right now (capabilities + MFA channels) — GET /me/policy
+    mePolicy: '/me/policy',
+
+    // Platform admin (S7): MFA channel switches
+    platformFeatures: '/platform/features',
+    platformFeature: (key: string) => `/platform/features/${key}`,
+    platformWorkspaceFeatures: (workspaceId: string) =>
+        `/platform/workspaces/${workspaceId}/features`,
+    platformWorkspaceFeature: (workspaceId: string, key: string) =>
+        `/platform/workspaces/${workspaceId}/features/${key}`,
+    workspaceMemberFeatures: (workspaceId: string, userId: string) =>
+        `/workspaces/${workspaceId}/members/${userId}/features`,
+    workspaceMemberFeature: (
+        workspaceId: string,
+        userId: string,
+        key: string,
+    ) => `/workspaces/${workspaceId}/members/${userId}/features/${key}`,
+    platformSetup: '/platform/setup',
+    platformSetupComplete: '/platform/setup/complete',
+    platformMfaChannels: '/platform/mfa/channels',
+    platformMfaChannelImpact: (channel: number) =>
+        `/platform/mfa/channels/${channel}/impact`,
+    platformMfaChannel: (channel: number) =>
+        `/platform/mfa/channels/${channel}`,
+
+    // Platform admin / support users (S6): support sessions
+    platformRevokeAllSessions: '/platform/sessions/revoke-all',
+    platformSupportSessions: '/platform/support-sessions',
+    platformSupportSessionsEnd: '/platform/support-sessions/end',
+    platformAssistants: '/platform/assistants',
+    platformAssistantGrants: (userId: string) =>
+        `/platform/assistants/${userId}/grants`,
+    workspaceAllowedDomains: (workspaceId: string) =>
+        `/workspaces/${workspaceId}/allowed-domains`,
+    workspaceFlaggedMembers: (workspaceId: string) =>
+        `/workspaces/${workspaceId}/flagged-members`,
+
+    // Users
+    users: '/users',
+    userById: (id: string) => `/users/${id}`,
+    userResetPassword: (id: string) => `/users/${id}/reset-password`,
+    userRestore: (id: string) => `/users/${id}/restore`,
+    myAvatar: '/users/me/avatar',
+    userAvatar: (id: string) => `/users/${id}/avatar`,
+    myEmail: '/users/me/email',
+
+    // Roles
+    roles: '/roles',
+    roleById: (id: string) => `/roles/${id}`,
+    rolePermissions: (id: string) => `/roles/${id}/permissions`,
+
+    // Permissions
+    permissions: '/permissions',
+    myPermissions: '/permissions/mine',
+
+    // Workspaces (the "Workspaces" feature's flat list — see @/features/workspaces).
+    // Self-service creation (Phase 20) POSTs to the same path — any authenticated user.
+    workspaces: '/workspaces',
+
+    // Public workspace-invite accept flow — no auth
+    workspaceInvite: (token: string) => `/invites/${token}`,
+
+    // SuperAdmin-only — another user's workspaces/roles
+    userWorkspaces: (userId: string) => `/users/${userId}/workspaces`,
+
+    // Settings
+    settingsTheme: '/settings/theme',
+
+    // Activity Log
+    activity: '/activity',
+    userActivity: (userId: string) => `/activity/users/${userId}`,
+    entityActivity: (type: string, id: string) =>
+        `/activity/entities/${type}/${id}`,
+
+    // Account credentials — one-shot initial rotation for sessions flagged
+    // must_change_credentials (seeded admin). Single atomic replacement for
+    // the old PUT /users/me/email + POST /users/me/change-password pair.
+    accountCredentialsInitial: '/account/credentials/initial',
+
+    // Account Settings
+    accountProfile: '/account/profile',
+    accountSecurity: '/account/security',
+    accountNotifications: '/account/notifications',
+    accountBilling: '/account/billing',
+    // Not actually account-scoped on the backend — IntegrationsController.cs
+    // is a top-level "api/v1/integrations" route (app-wide, SuperAdmin-write),
+    // not "api/v1/account/integrations". Kept the name for now since callers
+    // already use it as if it were part of the account settings group.
+    accountIntegrations: '/integrations',
+
+    // Account phone numbers — a separate resource, not nested in accountProfile
+    accountPhoneNumbers: '/account/phone-numbers',
+    accountPhoneNumberById: (id: string) => `/account/phone-numbers/${id}`,
+
+    // Account addresses — a separate resource, not nested in accountProfile
+    accountAddresses: '/account/addresses',
+    accountAddressById: (id: string) => `/account/addresses/${id}`,
+
+    // Account Activity Log
+    accountLogs: '/account/logs',
+
+    // Account MFA management
+    accountMfaEnable: '/account/mfa/enable',
+    accountMfaConfirm: '/account/mfa/confirm',
+    accountMfaDisable: '/account/mfa/disable',
+    accountMfaRecoveryCodesRegenerate: '/account/mfa/recovery-codes/regenerate',
+
+    // Account sessions
+    accountSessions: '/account/sessions',
+    accountSessionsOthers: '/account/sessions/others',
+    accountSessionById: (id: string) => `/account/sessions/${id}`,
+
+    // Notifications (user inbox)
+    notifications: '/notifications',
+    notificationsUnreadCount: '/notifications/unread-count',
+    notificationsReadAll: '/notifications/read-all',
+    notificationRead: (id: string) => `/notifications/${id}/read`,
+    notificationArchive: (id: string) => `/notifications/${id}/archive`,
+    notificationById: (id: string) => `/notifications/${id}`,
+
+    // Notifications (admin)
+    notificationsSend: '/notifications/send',
+    notificationsSent: '/notifications/sent',
+    notificationsSentById: (id: string) => `/notifications/sent/${id}`,
+
+    // SignalR hub
+    notificationsHub: '/hubs/notifications',
+}
+
+export default endpointConfig

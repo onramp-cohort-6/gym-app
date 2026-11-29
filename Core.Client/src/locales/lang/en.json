@@ -1,0 +1,173 @@
+{
+    "nav": {
+        "home": "Home",
+        "users": "Users",
+        "roles": "Roles",
+        "permissions": "Permissions",
+        "workspaces": "Workspaces",
+        "activityLog": "Activity Log",
+        "singleMenuItem": "Single menu item",
+        "collapseMenu": {
+            "collapseMenu": "Collapse menu item",
+            "item1": "Collapse menu item 1",
+            "item2": "Collapse menu item 2"
+        },
+        "groupMenu": {
+            "groupMenu": "Group menu",
+            "single": "Group single menu item",
+            "collapse": {
+                "collapse": "Group collapse menu",
+                "item1": "Group collapse menu item 1",
+                "item2": "Group collapse menu item 2"
+            }
+        },
+        "platform": "Platform"
+    },
+    "policy": {
+        "featureDisabled": "This feature isn't available right now.",
+        "mfa": {
+            "currentlyUnavailable": "Currently unavailable",
+            "noneOffered": "Two-factor methods can't be added right now.",
+            "unavailableHint": "These methods are currently unavailable. If one is already on for your account, you can still turn it off below."
+        },
+        "compose": {
+            "deliveryNote": "Email, SMS and WhatsApp aren't sent from here yet. Messages go to the in-app inbox."
+        },
+        "members": {
+            "addTitle": "Add a member",
+            "addDescription": "An existing account is added right away. Only people who already have an account can be added.",
+            "addAction": "Add",
+            "added": "{{email}} added to {{workspace}}",
+            "addFailed": "Unable to add that person"
+        }
+    },
+    "signIn": {
+        "identifier": "Email or username",
+        "identifierRequired": "Please enter your email or username",
+        "invalidCredentials": "Incorrect email, username or password."
+    },
+    "username": {
+        "label": "Username",
+        "hint": "Optional — 3–50 characters: letters, numbers, dots, underscores or hyphens",
+        "tooShort": "Username must be at least 3 characters",
+        "tooLong": "Username must be at most 50 characters",
+        "invalidCharacters": "Username can only contain letters, numbers, dots, underscores and hyphens"
+    },
+    "forcePassword": {
+        "title": "Choose a new password",
+        "subtitle": "Your password was set or reset by an administrator, or your organisation requires a new one. Choose your own password to continue.",
+        "signOut": "Sign out",
+        "current": "Current password",
+        "new": "New password",
+        "confirm": "Confirm new password",
+        "submit": "Update password",
+        "updating": "Updating...",
+        "currentRequired": "Please enter your current password",
+        "confirmRequired": "Please confirm your new password",
+        "mismatch": "Passwords do not match",
+        "mustDiffer": "Choose a different password than the current one",
+        "failed": "Unable to update the password"
+    },
+    "platform": {
+        "title": "Platform",
+        "revokeAll": {
+            "title": "Sign out every session",
+            "subtitle": "Emergency only. Every user is signed out on every device, and every account must sign in again. You stay signed in.",
+            "button": "Sign out every session",
+            "dialogTitle": "Sign out every session?",
+            "warning": "This signs out all users immediately. Use it only after a suspected compromise.",
+            "password": "Your password",
+            "code": "Authenticator code",
+            "codeHint": "Only if MFA is on",
+            "cancel": "Cancel",
+            "confirm": "Sign out everyone",
+            "done": "All other sessions were signed out",
+            "failed": "Could not sign out every session. Check your password and code."
+        },
+        "mfa": {
+            "title": "MFA channels",
+            "subtitle": "Switch each sign-in method on or off for everyone. Switching a method off is refused if someone would be left with no way in; you can retire it first instead.",
+            "loading": "Loading…",
+            "loadFailed": "Could not load the MFA channels",
+            "saveFailed": "Could not change the MFA channel",
+            "on": "On",
+            "off": "Off",
+            "serviceInactive": "Delivery service not active",
+            "retiringUntil": "Retiring until {{date}}",
+            "turnOn": "Turn on",
+            "turnOff": "Turn off",
+            "reason": {
+                "Mfa.ServiceInactive": "Its delivery service is not active, so it cannot be turned on.",
+                "Mfa.FeatureOff": "MFA is switched off for the whole platform."
+            },
+            "result": {
+                "Enabled": "Channel turned on",
+                "Disabled": "Channel turned off",
+                "Retiring": "Channel will be retired"
+            },
+            "dialog": {
+                "onTitle": "Turn on",
+                "offTitle": "Turn off",
+                "impact": "{{affected}} people use this method; {{stranded}} would be left with no other method and no recovery code.",
+                "retireHint": "You can retire it instead: it keeps working for {{days}} days and its users see a notice.",
+                "password": "Your password",
+                "cancel": "Cancel",
+                "confirm": "Confirm",
+                "retire": "Retire it ({{days}} days)"
+            },
+            "banner": {
+                "title": "A sign-in method is being retired",
+                "body": "{{channel}} will stop working on {{date}}. Add another method (for example an authenticator app) before then so you are not locked out."
+            }
+        },
+        "support": {
+            "title": "Support session",
+            "subtitle": "Enter an organisation as a chosen role to help the people who work there.",
+            "notice": "A support session is short, fully logged with your name and the role you act as, and cannot change passwords, email or two-factor settings.",
+            "organisation": "Organisation",
+            "role": "Role",
+            "password": "Your password",
+            "start": "Start support session",
+            "rolesFailed": "Could not load the roles",
+            "startFailed": "Could not start the support session"
+        },
+        "assistants": {
+            "title": "Support users",
+            "subtitle": "Support users help with daily support. They enter only the organisation and role pairs you grant, and can never act on your account.",
+            "email": "Email (optional)",
+            "username": "Username (optional)",
+            "firstName": "First name",
+            "lastName": "Last name",
+            "password": "Initial password",
+            "create": "Create support user",
+            "loading": "Loading…",
+            "empty": "No support users yet.",
+            "inactive": "inactive",
+            "noGrants": "No access granted yet.",
+            "remove": "Remove",
+            "addGrant": "Add access",
+            "created": "Support user created",
+            "grantsSaved": "Access saved",
+            "loadFailed": "Could not load support users",
+            "createFailed": "Could not create the support user",
+            "grantsFailed": "Could not save the access"
+        },
+        "domains": {
+            "title": "Allowed email domains",
+            "subtitle": "Managed organisations only. Exact domains, no wildcards. Existing members outside the list are flagged, never removed.",
+            "placeholder": "example.com, example.org",
+            "save": "Save domains",
+            "flagged": "Flagged members",
+            "noFlagged": "No flagged members.",
+            "saved": "Domains saved",
+            "loadFailed": "Could not load flagged members",
+            "saveFailed": "Could not save the domains"
+        }
+    },
+    "supportSession": {
+        "banner": "Support session: you are acting as another role",
+        "minutesLeft_one": "{{count}} minute left",
+        "minutesLeft_other": "{{count}} minutes left",
+        "end": "End session"
+    }
+}

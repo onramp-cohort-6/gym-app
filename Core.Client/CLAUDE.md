@@ -1,0 +1,172 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Goal
+
+React admin starter, now fully wired to a real backend (no mock layer). `src/features/` contains a complete reference app — auth, users, roles, permissions, workspaces (Super Admin's all-workspaces console, formerly "tenants" — see `src/features/workspace-switcher/` for the everyday per-user switcher), admin/account activity logs, account settings, real-time notifications, dashboard — all following the same feature anatomy. Use these as the pattern when adding new features.
+
+## Inheriting this starter into a new project
+
+The two starters (`dotnet-backend-starter`, `react-admin-starter`) stay separate and are the source of truth. The owner chooses one or two repositories per project — ask if it was not stated. Inherit from `stage`. Full commands: README → "One repository or two". This section takes precedence over older notes about how to copy the starter or where to take updates from.
+
+- **One repository:** `git subtree add --squash` the starters into `backend/` and `frontend/`. Move workflows to the root `.github/workflows/` (unique names, path filters, working directories), fix deployment paths and `run-starter.bat`, and add a root `CLAUDE.md`. Updates: `git subtree pull --squash` on a `chore/starter-update` branch, merged with a merge commit (never squash or rebase). The apps still run separately: serving React from .NET is not built into the starters yet.
+- **Two repositories:** clone each starter (keep the history), rename its remote to `upstream`, disable pushing to it, and add the project's own `origin`. Updates: `git fetch upstream`, then `git merge upstream/stage` on a `chore/starter-update` branch.
+- **After every update:** resolve conflicts keeping project behaviour, then build and test. If the backend contract changed, run the `api-client-sync` skill.
+- **Fixes back to the starter:** one isolated `fix(starter):` commit without project code. One-repository project: `git format-patch -1 <sha> --relative=frontend`, then `git am -3` in the starter. Two repositories: fetch the project and `git cherry-pick`. Open a pull request into the starter's `development`; projects receive it once it reaches `stage`. Never use `git subtree push` or merge a project branch into a starter.
+
+## Commands
+
+| Command          | Purpose                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| `npm run dev`    | Dev server at http://localhost:5173 (proxies `/api` → `https://localhost:7025`, self-signed local dev cert) |
+| `npm run build`  | Production build (output: `build/`)                                                                         |
+| `npm run lint`   | ESLint                                                                                                      |
+| `npm run format` | Prettier fix + ESLint fix                                                                                   |
+
+No test suite exists.
+
+## Path Alias
+
+`@/` maps to `src/`. Use it everywhere — no relative `../` imports across feature boundaries.
+
+## Architecture Overview
+
+```
+src/
+  @types/          — shared TypeScript types (auth, theme, navigation, routes, common)
+  auth/            — AuthContext, AuthProvider, useAuth hook (wraps signIn/signOut; also
+                     drives the seeded-admin forced credential rotation — sessions whose
+                     access token carries `must_change_credentials` are routed to
+                     /force-change-credentials and the API rejects everything else) +
+                     sessionLifecycle — the onSessionLifecycleEvent registry that drops
+                     user/workspace-scoped caches at sign-in/sign-out/workspace-change
+                     (listeners are not awaited — resets must be synchronous)
+  components/      — app-level shared components (ComingSoon)
+  configs/         — app.config, endpoint.config, features.config, firebase.config,
+                     routes.config, navigation.config + navigation-icon.config (the
+                     app-owned nav tree and icon map — the kit files only re-export them)
+  core/            — ApiClient/ApiResponse/TokenProvider interfaces + re-exports (do not modify)
+  infrastructure/  — HTTP client (ApiClient, ApiProvider, BaseService, HandleResponse), AuthService, API functions
+  domain/          — business interfaces (IUser, IRole, etc.), base entities, constants
+  features/        — all app pages
+  hooks/           — shared hooks (useNotificationHub.ts)
+  routing/         — AllRoutes, guards (ProtectedRoute, PublicRoute, AuthorityGuard)
+  store/           — Zustand stores: authStore, themeStore, localeStore, routeKeyStore, notificationStore
+  utils/           — shared utility functions
+  kit/             — UI component library (never modify)
+```
+
+`src/domain/mock/` still exists on disk but is dead code left over from an earlier mock-API phase — nothing imports it. Don't reintroduce mocking through it; the app now runs against the real backend exclusively (see Data Layer below).
+
+## Feature Anatomy
+
+Every feature follows this exact structure:
+
+```
+src/features/[Name]/
+  index.tsx              — page shell: composes sections, passes hook state as props, no logic
+  hooks/index.ts         — single hook returning a typed State interface (all state + actions)
+  interfaces/index.ts    — State interface, all section props interfaces, form value types
+  sections/[Name]/       — UI blocks that receive props only, no direct API calls
+```
+
+The hook in `hooks/index.ts` owns all `useState`, API calls, and business logic. It returns a single object typed against the `State` interface in `interfaces/index.ts`. Sections are purely presentational.
+
+Multi-page domains nest this same anatomy per sub-page instead of flattening it:
+
+- List/CRUD domains (`users`) keep the list page at the feature root and put `create/`, `edit/`, `details/` as sibling folders, each with its own `index.tsx` + `hooks/` + `interfaces/`. `src/features/users/form/` is a shared folder (`UserForm.tsx`, `UserCreateForm.tsx`, and section files) imported by both `users/create/` and `users/edit/`, not a page in its own right.
+- Grouped domains (`account/settings`, `account/activity-log`, `account/roles-permissions`, `dashboard/analytic`, `notifications/compose`, `notifications/sent`) put each sub-page in its own folder under the parent, same rules apply. `account/roles-permissions` deviates from the standard anatomy: `constants.ts`/`types.ts` at the feature root instead of `interfaces/index.ts`, multiple named hook files (`useRolePermissionsRoles.ts`, `useRolePermissionsUsers.ts`) instead of a single `hooks/index.ts`, plus an extra `store/rolePermissionsStore.ts` (local Zustand store).
+
+## HTTP / API Layer
+
+All API calls flow through `apiClient` from `@/core`:
+
+```ts
+import { apiClient, handleResponse } from '@/core'
+import type { ApiResponse } from '@/core'
+
+const raw = await apiClient.get<IFoo[]>(endpointConfig.foos)
+return handleResponse<ApiResponse<IFoo[]>>(raw)
+// returns ServiceResult<ApiResponse<IFoo[]>> — access data via .data
+```
+
+`handleResponse` throws typed errors on non-2xx: `BadRequestError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`, `UnprocessableEntityError`, `TooManyRequestsError`, `ServerError` — all importable from `@/core`.
+
+API functions live in `src/infrastructure/api/` only. One file per domain (e.g. `userApi.ts`, `roleApi.ts`). Export DTOs and async functions named `api[Verb][Resource]`.
+
+Endpoints are defined in `src/configs/endpoint.config.ts`.
+
+## Data Layer
+
+There is no mock layer — `enableMock` in `src/configs/app.config.ts` is `false` and `MockApiClient` has been removed. All features call the real backend through the `Api` client pointing to `VITE_API_BASE_URL` (falls back to `/api`, proxied to `https://localhost:7025` in dev, self-signed local dev cert). Set `VITE_API_BASE_URL` in `.env` for a non-default backend, otherwise rely on the Vite proxy.
+
+Two views still show static demo data instead of calling the backend — both carry a visible "Demo data" badge: the dashboard (`src/features/dashboard/analytic/hooks/index.ts` returns a hardcoded inline object — no endpoint, no API file) and the changelog page (`src/features/changelog/index.tsx` renders a hardcoded array — `GET /api/v1/changelog` exists on the backend but isn't wired here yet). `GET /account/billing` is the inverse: it answers, but with fixed stub values, so the Billing settings tab renders a coming-soon notice instead. The full list lives in `features.config.ts` (below) and the README's coming-soon table.
+
+## Feature Flags — "Coming soon"
+
+`src/configs/features.config.ts` is the single switchboard for features that exist in the UI but aren't usable yet — backend endpoint missing, provider logging-only by default, or the view renders demo/stub data. It's a typed map `featureKey → { status: 'available' | 'comingSoon', phase?, message, devNote }`; `isFeatureAvailable(key)` and `featureFlag(key)` are the helpers. No env vars — an inheriting app flips entries to `'available'` in this file as its backend phases land.
+
+`message` is the only text users ever see (badge tooltip, notice body). Write one short friendly sentence in plain language — _what_ + _coming soon_, plus an optional "meanwhile" hint when one exists (e.g. "Use an authenticator app for now."). Never mention endpoints, HTTP codes, config keys, phase numbers, or blame ("would 404", "left over"). `devNote` holds the technical reason for developers and `phase` the backend `Plan.md` phase — neither is ever rendered.
+
+`src/components/ComingSoon/` provides the two kit-only primitives used to mark them:
+
+- `ComingSoonBadge` — inline `Tag` ("Coming soon", or "Demo data" for demo views) with a `Tooltip` showing the flag's `message`. Sits beside the disabled control.
+- `ComingSoonNotice` — block-level panel that replaces a whole page/section whose flow can't run at all (e.g. `/forgot-password`), so the route still answers but never fires the missing endpoint.
+
+Rules for flagged features, enforced everywhere they appear:
+
+- The control stays visible — disabled with the badge — so the roadmap shows in a demo. Whole dead flows get the notice instead.
+- **No API call may fire for a `comingSoon` feature** — no 404s in the network log. This includes load-time calls (e.g. `useGlobalThemeSync` skips `GET/PUT /settings/theme` — that route doesn't exist; the settings hook skips `apiGetBillingSettings`).
+- A new unfinished feature gets a `comingSoon` entry here at birth. **Never ship a button that 404s or a form that silently no-ops.**
+- When flipping to `'available'`, verify the backend endpoint AND its provider/data are real — not just that the route answers (billing answers, but with stub values — that stays `comingSoon`).
+
+## Real-time Notifications
+
+`src/hooks/useNotificationHub.ts` opens a SignalR connection (`@microsoft/signalr`) to the hub at `endpointConfig.notificationsHub`, authenticated via `tokenProvider`. It pushes unread-count/new/deleted events into `useNotificationStore` (Zustand) and exposes `markRead`/`markAllRead` invocations. The `features/notifications` feature (inbox, `compose`, `sent`) and account settings both build on top of this plus `notificationApi.ts`.
+
+## Email Verification Gate (S9) and Password Reset (S10)
+
+`GET /me/policy` carries `mustVerifyEmail` (`useMePolicy`). `ProtectedRoute` and the post-login layout route such a user to `/verify-email` (after the credentials and forced-password gates); a 403 `Auth.EmailVerificationRequired` from any call fires the browser event `app:email-verification-required` (from `throwMappedApiError`) and the policy hook re-reads. `/forgot-password` and `/reset-password` use the emailed-code endpoints; the sign-in link shows only when the public `GET /settings` flag `passwordResetByEmail` is true (`useAppSettings`). The platform page switches the gate itself (`forceEmailVerificationAtSignIn`, off by default).
+
+## Feature Registry (feature switches)
+
+`GET /me/policy` returns `features`: the registry keys that are on for the signed-in user in the session organisation (platform, organisation and membership switches combined by the backend). `useMePolicy` exposes `features` and `isFeatureEnabled(key)`; keys are listed in `src/configs/featureKeys.ts` (`FEATURE_KEYS`). This is separate from the "coming soon" flags in `features.config.ts`.
+
+- **Routes**: wrap a protected route in `lazyFeature(FEATURE_KEYS.x, () => import(...))` (`src/components/FeatureGuard/`); a hidden feature redirects to `/access-denied` and nothing renders while the policy loads.
+- **Navigation**: `useNavigationTree` filters the nav tree by `NAVIGATION_FEATURES` (nav key to feature key) and drops empty groups; the four kit nav templates read it.
+- **Sign-up**: the sign-in "Sign up" link and `/sign-up` follow the public `GET /settings` flag `signUpOpen` (`useAppSettings`).
+- **No installation mode**: there is no Single/Multi concept any more; everything is a feature switch. Public sign-up is the `signUp` switch, self-service organisation creation is `workspaceCreation`, adding people directly is `usersForceAdd`, invites are `inviteByEmail`.
+- **Workspace switcher**: the list to switch between needs the `workspaceSwitcher` key and more than one organisation; "Add or invite" (`inviteByEmail`) and "Create new workspace" (`workspaceCreation`) follow their own keys, so they stay reachable with one organisation.
+- **Admin screens** (`src/components/FeatureSwitches/`): the platform page lists every feature with a platform switch; the workspaces console has an organisation features drawer; the member drawers have a per-member features drawer (organisation admin or platform admin).
+- **Setup wizard**: `/setup` (platform admin) runs while `/me/policy` reports `setupRequired`; `ProtectedRoute` routes there until `POST /platform/setup/complete`.
+
+## Adding a New Page
+
+1. Create `src/features/[Name]/index.tsx` (page shell — composes sections, no logic)
+2. Create `src/features/[Name]/hooks/index.ts` (state hook)
+3. Create `src/features/[Name]/interfaces/index.ts` (State + section props types)
+4. Add to `protectedRoutes` in `src/configs/routes.config/routes.config.ts`
+5. Add nav entry in `src/configs/navigation.config.ts` (app-owned; `src/kit/configs/navigation.config/index.ts` is a re-export shim — do not add entries there)
+6. Add icon in `src/configs/navigation-icon.config.tsx` (the kit file re-exports it)
+
+The `authority` field on a route is `[]` for any authenticated user, or a string array of required roles.
+
+## Rules (mandatory)
+
+- **No Axios. No direct `fetch` in components.**
+- All HTTP calls via `apiClient` from `@/core`, wrapped with `handleResponse<ApiResponse<T>>(raw)`.
+- HTTP functions go in `src/infrastructure/api/` only.
+- Never use `any`. Export every component's props interface from its own `interfaces/index.ts`.
+- Do not restructure `src/core/` or `src/kit/`.
+- Page components (`features/*/index.tsx`) must not contain state or API calls — delegate to the feature hook.
+- A feature whose backend/provider isn't real gets a `comingSoon` entry in `src/configs/features.config.ts` and is gated via `ComingSoonBadge`/`ComingSoonNotice` — never ship a control that 404s or silently no-ops, and never fire an API call for a flagged feature.
+
+## Branches and sync (owner rules, 2026-11-16)
+
+- Branch from `development`. Only `main`, `stage` and `development` are long-lived. Never create a branch unless it is needed; merge it into `development` and delete it (local and remote) as soon as it is merged.
+- Never switch or check out a branch with uncommitted changes. Commit first, then switch.
+- Commit and push every change before ending a session. Several devices work on the same branches, so unpushed work is invisible to the others.
+- Before deleting a branch, confirm its tip is an ancestor of `development`, and re-fetch first to catch new pushes.
+- Commit explicit paths only (rule 37). Never commit secrets, `.env`, `bin/`, `obj/` or `node_modules/`.
+- Do not run the full test suite while implementing; run it once, right before merging to `stage`. Build (or type-check) is allowed at any time.

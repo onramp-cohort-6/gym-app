@@ -1,0 +1,16 @@
+# Requires: changelog.write
+meta {
+  name: Delete Changelog Entry
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/changelog/{{releaseId}}/entries/{{entryId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

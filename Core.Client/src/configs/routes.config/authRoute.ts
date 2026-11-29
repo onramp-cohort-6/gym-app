@@ -1,0 +1,68 @@
+import { lazy } from 'react'
+import { lazySignUpOpen } from '@/components/FeatureGuard/lazySignUpOpen'
+import type { Routes } from '@/kit/types/routes'
+
+const authRoute: Routes = [
+    {
+        key: 'signIn',
+        path: `/sign-in`,
+        component: lazy(() => import('@/features/auth/SignIn')),
+        authority: [],
+    },
+    {
+        key: 'signUp',
+        path: `/sign-up`,
+        component: lazySignUpOpen(() => import('@/features/auth/SignUp')),
+        authority: [],
+    },
+    {
+        key: 'forgotPassword',
+        path: `/forgot-password`,
+        component: lazy(() => import('@/features/auth/ForgotPassword')),
+        authority: [],
+    },
+    {
+        key: 'resetPassword',
+        path: `/reset-password`,
+        component: lazy(() => import('@/features/auth/ResetPassword')),
+        authority: [],
+    },
+    {
+        key: 'otpVerification',
+        path: `/otp-verification`,
+        component: lazy(() => import('@/features/auth/OtpVerification')),
+        authority: [],
+    },
+    {
+        key: 'mfaVerify',
+        path: `/mfa-verify`,
+        component: lazy(() => import('@/features/auth/MfaVerify')),
+        authority: [],
+    },
+    {
+        key: 'acceptInvite',
+        path: `/invite/:token`,
+        component: lazy(() => import('@/features/auth/AcceptInvite')),
+        authority: [],
+    },
+    {
+        key: 'forceChangeCredentials',
+        path: `/force-change-credentials`,
+        component: lazy(() => import('@/features/auth/ForceChangeCredentials')),
+        authority: [],
+    },
+    {
+        key: 'verifyEmail',
+        path: `/verify-email`,
+        component: lazy(() => import('@/features/auth/VerifyEmail')),
+        authority: [],
+    },
+    {
+        key: 'forceChangePassword',
+        path: `/force-change-password`,
+        component: lazy(() => import('@/features/auth/ForceChangePassword')),
+        authority: [],
+    },
+]
+
+export default authRoute

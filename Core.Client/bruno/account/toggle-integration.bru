@@ -1,0 +1,21 @@
+meta {
+  name: Toggle Integration
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/api/v1/account/integrations/{{integrationId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "active": true
+  }
+}

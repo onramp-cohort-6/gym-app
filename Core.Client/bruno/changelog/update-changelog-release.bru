@@ -1,0 +1,23 @@
+# Requires: changelog.write
+meta {
+  name: Update Changelog Release
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/v1/changelog/{{releaseId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "version": "1.3.11",
+    "releasedAt": "2026-05-02T00:00:00Z"
+  }
+}

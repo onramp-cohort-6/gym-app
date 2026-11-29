@@ -1,0 +1,21 @@
+meta {
+  name: Update Ticket Status
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/v1/tickets/{{ticketId}}/status
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "status": 1
+  }
+}

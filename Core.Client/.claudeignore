@@ -1,0 +1,71 @@
+# --- REACT & TYPESCRIPT ---
+
+# Lock files (Crucial: These are massive and will eat your token limits. Claude only needs package.json)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build & Output Directories
+dist/
+build/
+out/
+.next/ # (If you are using Next.js)
+
+# Dependencies (Usually in .gitignore, but good to ensure)
+node_modules/
+
+# Logs and Coverage
+*.log
+coverage/
+
+# Environment Variables (Keep your secrets safe!)
+.env
+.env.local
+.env.development
+.env.production
+
+# Large Media / Static Assets (Claude can't read these anyway, stop it from trying)
+public/assets/images/
+*.svg
+*.png
+*.jpg
+*.mp4
+
+# --- .NET CORE / C# ---
+
+# Compiled Output & Build Caches
+[Bb]in/
+[Oo]bj/
+
+# IDE & User Specific Files
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+
+# Test Results
+TestResults/
+
+# Local Configurations & Secrets
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+
+# NuGet Packages (If stored locally)
+packages/
+
+# --- GENERAL AI IGNORES ---
+
+# Large Data Sets (Don't let Claude read a 50MB JSON file of mock data)
+*.csv
+*.tsv
+mock-data/*.json
+
+# Minified files
+*.min.js
+*.min.css
+
+# Documentation (Unless you want Claude to write it)
+docs/
+CHANGELOG.md

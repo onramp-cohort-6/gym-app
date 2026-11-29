@@ -1,0 +1,224 @@
+# React Admin Starter
+
+The reference frontend for the Starter platform — a React 19 admin app wired to a real .NET backend (`dotnet-backend-starter`, API at `https://localhost:7025`). Every tenant project's frontend is copied from this repo, so it doubles as both the working app and the pattern library: auth, users, roles, permissions, workspaces, notifications, activity logs, account settings, dashboard — all built on the same feature anatomy described below.
+
+There is no mock layer (`enableMock: false` in `src/configs/app.config.ts`) — every screen talks to the real API.
+
+## What works today
+
+Everything in this list works end-to-end against the backend's default dev setup — no extra providers or config needed:
+
+- **Sign in / sign out / session refresh** — JWT access token + rotating HttpOnly refresh-cookie session.
+- **Sign up** — `POST /api/v1/auth/register` creates the account, then you sign in.
+- **First-run credential rotation** — the seeded admin (`admin@example.com` / `Admin@1234`) must change both its email and its password before anything else; the app routes to `/force-change-credentials` automatically.
+- **Dashboard** — the landing page. Its analytic charts are demo data (see below).
+- **Users** — list, detail, create, edit, deactivate, plus the all-workspaces user console for platform admins.
+- **Roles & Permissions** — role CRUD, permission assignment, per-user permission views.
+- **Workspaces** — create, list, switch (per session — two devices can sit in different workspaces), member management.
+- **Notifications** — real-time in-app inbox over SignalR, compose (internal channel), sent history, mark read/unread.
+- **Activity log** — admin and per-account audit trails.
+- **Email verification and password reset by emailed code (S9/S10)** — when the platform requires verification and the email service is active, an unverified user is sent to `/verify-email` (6-digit code, resend with cooldown, "Wrong email?" correction, sign out); the sign-in page shows "Forgot password" only when the public settings report `passwordResetByEmail`, and `/forgot-password` then `/reset-password` use the emailed code. The sign-in gate itself is a platform switch (default off).
+- **Account settings** — profile, security (password/email change), two-factor via authenticator app (TOTP), session list/revocation, notification preferences, language (English), integrations registry (platform admin), workspace membership view.
+- **Theme preferences** — mode/schema/direction/layout persist locally via the theme store.
+
+## Coming soon — unfinished features are labeled, not hidden
+
+Some UI exists ahead of its backend or ahead of a configured provider. Owner decision (2026-11-03): **every feature that isn't usable yet shows "Coming soon" instead of pretending to work** — the control stays visible (so a demo still shows the roadmap), is disabled or replaced by a notice, and makes **no API call**.
+
+One switch per feature lives in [`src/configs/features.config.ts`](src/configs/features.config.ts). Flip an entry to `'available'` once its backend phase is built or its provider is configured. The badge/notice components are in `src/components/ComingSoon/`.
+
+Each entry has a `message` — the only text users see (badge tooltip, notice body). Keep it to one short friendly sentence in plain language: _what_ + _coming soon_, with an optional "meanwhile" hint when one exists — never endpoints, HTTP codes, config keys, phase numbers, or blame. The technical reason goes in `devNote`, which is never rendered (the table below is that developer view).
+
+| Feature | Where in the UI | Why it's coming soon | Backend phase |
+|---|---|---|---|
+| Email verification gate switch | Platform page: switch `forceEmailVerificationAtSignIn` | Off by default on purpose: while on, unverified users are blocked until they enter the emailed code, so turn it on only once email works and users were told | 9 |
+| OTP verification page | `/otp-verification` (notice replaces the form) | Leftover template page — simulated success on a timer, no endpoint. Real MFA verify lives at `/mfa-verify` | — |
+| Username sign-in | Profile tab's Username field (disabled + badge) | Sign-in is email-only; the profile endpoint doesn't accept username yet | 5 |
+| Social sign-in | No buttons rendered | No external providers yet — Google lands first | 9 |
+| Invite by email | Add-member dialog (badge; honest copy) | The invite is created but nothing is emailed — the accept link only goes to the API console log. List/resend/revoke come later | 2 (delivery) / 12 (management) |
+| MFA — Email channel | Settings › Two-Factor (disabled + badge) | Codes are only written to the API log — enabling it would lock you out of the next sign-in | 2 |
+| MFA — SMS channel | Settings › Two-Factor (disabled + badge) | SMS is a logging stub until real Twilio credentials are configured | 6 |
+| MFA — WhatsApp channel | Settings › Two-Factor (disabled + badge) | Shares the Twilio stub | 10 |
+| MFA — Push channel | Settings › Two-Factor (disabled + badge) | No device-push registration or real Firebase delivery yet | 7 |
+| Notify by Email / SMS / WhatsApp | Compose form (disabled + badge) | Internal (in-app) delivery works; these need their providers | 2 / 6 / 10 |
+| Dashboard analytics | `/dashboard` ("Demo data" badge) | Every metric and chart is a hardcoded object — no analytics endpoint | — |
+| Changelog page | `/changelog` ("Demo data" badge) | Renders the original template's release notes; `GET /changelog` exists on the backend but isn't wired here | — |
+| Billing tab | Settings › Billing (notice replaces the panel) | `GET /account/billing` returns fixed stub values — no billing system | — |
+| Profile photo / user avatars | Profile tab, user create/edit forms (disabled + badge) | Uploads succeed but stored image URLs 404 — the Local storage provider doesn't serve files yet | 1 (serve fix) / 4 (R2) |
+| Server theme sync | — (no UI; calls suppressed) | `GET/PUT /settings/theme` doesn't exist — theme stays local | — |
+| Role deletion | Roles table (disabled + badge) | `DELETE /api/v1/roles/{id}` doesn't exist — the button would 404 | — |
+
+## Using this starter in your project
+
+1. **Rename the app** — `<title>` in `index.html`, the logo files in `public/img/logo/`, and `"name"` in `package.json`.
+2. **Point it at your API** — set `VITE_API_BASE_URL` in `.env` (default falls back to `/api`), and update the dev proxy `target` in `vite.config.ts` (two places, both currently `https://localhost:7025`).
+3. **Sign in** with the seeded admin `admin@example.com` / `Admin@1234` and complete the forced email + password change — every other request is rejected until you do.
+4. **Switch features on** in `src/configs/features.config.ts` as your backend phases land or providers get configured — one flag per feature, no env vars.
+5. **Keep `src/kit/` and `src/core/` untouched** — they're the shared foundation; fixes go upstream into this starter, not into your copy.
+6. **Pull later starter updates** by keeping this repo as a git remote and merging/cherry-picking from its `stage` branch. The less you touch `kit/`/`core`, the cheaper that merge stays.
+
+### One repository or two
+
+`dotnet-backend-starter` and `react-admin-starter` stay separate and are the **source of truth**. Choose the layout for each new project, and inherit from the `stage` branch.
+
+This section takes precedence over any step that suggests copying the code without its Git history.
+
+| Choose | When |
+|---|---|
+| One repository | Same team, changes usually touch both sides, released together |
+| Two repositories | Separate teams, access or release schedules, or one side is reused alone |
+
+#### One repository (`backend/` + `frontend/`)
+
+Create it with `git subtree`:
+
+```bash
+git init -b main my-project
+cd my-project
+git commit --allow-empty -m "chore: initial commit"
+git subtree add --prefix=backend https://github.com/yasserbraidy/dotnet-backend-starter.git stage --squash
+git subtree add --prefix=frontend https://github.com/yasserbraidy/react-admin-starter.git stage --squash
+git remote add origin <your-repo-url>
+git push -u origin main
+git switch -c stage
+git push -u origin stage
+git switch -c development
+git push -u origin development
+```
+
+Then adjust the new project:
+
+- Move the workflows to the root `.github/workflows/`, give them unique names, and add `paths:` filters and working directories. GitHub ignores workflows in subfolders.
+- Update deployment paths (Docker context, copied files, `strip_components`).
+- `run-starter.bat` expects two sibling folders with the starter names. Point it at `backend/` and `frontend/`.
+- Add a short root `CLAUDE.md` that points to `backend/CLAUDE.md` and `frontend/CLAUDE.md`. Keep each folder's `.gitignore` and `.claude/`.
+- The two apps still run and deploy separately. Serving React from the .NET app (`wwwroot`) is **not built into the starters yet**.
+
+Take starter updates (clean working tree; pull only the side that changed):
+
+```bash
+git switch development
+git switch -c chore/starter-update
+git subtree pull --prefix=backend https://github.com/yasserbraidy/dotnet-backend-starter.git stage --squash
+git subtree pull --prefix=frontend https://github.com/yasserbraidy/react-admin-starter.git stage --squash
+```
+
+Merge that pull request with a **merge commit**. Squash or rebase merging can break later subtree pulls.
+
+#### Two repositories
+
+Clone each starter and keep it as the `upstream` remote. Do not use "Use this template", a ZIP download or a fresh `git init`: they drop the shared history. For this repository (repeat in the other starter):
+
+```bash
+git clone https://github.com/yasserbraidy/react-admin-starter.git my-project-frontend
+cd my-project-frontend
+git remote rename origin upstream
+git remote set-url --push upstream DISABLED
+git remote add origin <your-repo-url>
+git switch --no-track -C main upstream/stage
+git push -u origin main
+git switch -c stage
+git push -u origin stage
+git switch -c development
+git push -u origin development
+```
+
+Take starter updates:
+
+```bash
+git switch development
+git switch -c chore/starter-update
+git fetch upstream
+git merge upstream/stage
+```
+
+#### After every update
+
+- Resolve conflicts, keeping the project's own behaviour, then build and test.
+- If the backend contract changed, run the `api-client-sync` skill.
+
+#### Sending a fix back to the starter
+
+Put each shared fix in its **own commit**, titled `fix(starter): ...`, with no project-specific code. In the starter, create a branch from `development`, then:
+
+- **From a one-repository project**, export the commit in the project and apply it in the starter:
+
+  ```bash
+  # in the project root
+  git format-patch -1 <sha> --relative=frontend -o ../starter-patches
+  # in the starter
+  git am -3 <path-to-the-patch-file>
+  ```
+
+- **From a two-repository project**, in the starter:
+
+  ```bash
+  git fetch <project-repo-url> development
+  git cherry-pick <sha>
+  ```
+
+Open a pull request into `development`. Projects receive the fix after it reaches `stage`. Do not use `git subtree push`, and never merge a project branch into a starter: both can carry project code with them.
+
+## Stack
+
+- React 19, TypeScript, Vite
+- Tailwind CSS v4, React Router v7
+- Zustand (state), React Hook Form + Zod (forms)
+- @microsoft/signalr ^10.0.0 (real-time notifications)
+- ApexCharts, react-simple-maps, react-csv
+
+## Setup
+
+```
+npm install
+npm run dev       # dev server at http://localhost:5173 (proxies /api → https://localhost:7025)
+npm run build     # production build (vite build, output: build/)
+npm run lint      # ESLint
+npm run format    # Prettier fix + ESLint fix
+```
+
+No test suite exists.
+
+## Architecture
+
+```
+src/
+  @types/         — shared TypeScript types (auth, theme, navigation, routes, common)
+  auth/           — AuthContext, AuthProvider, useAuth hook (drives the forced credential rotation)
+  components/     — app-level shared components (ComingSoon)
+  configs/        — app.config, endpoint.config, features.config, firebase.config, routes.config
+  core/           — ApiClient/ApiResponse/TokenProvider interfaces + re-exports (do not modify)
+  infrastructure/ — HTTP client (ApiClient, ApiProvider, HandleResponse), AuthService, API functions
+  domain/         — business interfaces, base entities, constants (domain/mock is dead code)
+  features/       — one folder per page/feature (see anatomy below)
+  hooks/          — shared hooks (useNotificationHub.ts)
+  routing/        — route guards and AllRoutes
+  store/          — Zustand stores
+  utils/          — shared utility functions
+  kit/            — UI component library (do not modify)
+```
+
+## Feature anatomy
+
+Every feature follows the same structure — page shell + hook + interfaces + presentational sections:
+
+```
+src/features/[Name]/
+  index.tsx              — page shell: composes sections, passes hook state as props, no logic
+  hooks/index.ts         — single hook returning a typed State interface (all state + actions)
+  interfaces/index.ts    — State interface, section props, form value types
+  sections/[Name]/       — UI blocks that receive props only, no direct API calls
+```
+
+All HTTP goes through `apiClient` from `@/core` (wrapped in `handleResponse<ApiResponse<T>>`); API functions live in `src/infrastructure/api/`; endpoint paths live in `src/configs/endpoint.config.ts`.
+
+## Adding a Feature
+
+1. Create `src/features/[Name]/index.tsx`
+2. Create `src/features/[Name]/hooks/index.ts`
+3. Create `src/features/[Name]/interfaces/index.ts`
+4. Add to `protectedRoutes` in `src/configs/routes.config/routes.config.ts`
+5. Add nav entry in `src/configs/navigation.config.ts` (app-owned; `src/kit/configs/navigation.config` is a re-export shim — do not add entries there)
+6. Add icon in `src/configs/navigation-icon.config.tsx` (the kit file re-exports it)
+
+If the feature's backend doesn't exist yet: add it to `src/configs/features.config.ts` as `comingSoon` and gate its controls — never ship a button that 404s.
