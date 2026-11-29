@@ -54,7 +54,7 @@ services:
       # Allow the default frontend dev ports.
       # Add more entries (Cors__AllowedOrigins__1, etc.) as needed.
       - Cors__AllowedOrigins__0=http://localhost:3000
-      - Cors__AllowedOrigins__1=http://localhost:5173
+      - Cors__AllowedOrigins__1=http://localhost:5273
 
       # Redis cache for permission names and feature switches (optional: remove this line to read PostgreSQL every time).
       - Redis__ConnectionString=redis:6379,password=dev-redis-password

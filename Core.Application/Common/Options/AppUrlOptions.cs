@@ -5,5 +5,5 @@ namespace Core.Application.Common.Options;
 /// configuration.</summary>
 public sealed class AppUrlOptions
 {
-    public string FrontendBaseUrl { get; init; } = "http://localhost:5173";
+    public string FrontendBaseUrl { get; init; } = "http://localhost:5273";
 }
