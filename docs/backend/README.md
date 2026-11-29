@@ -643,21 +643,21 @@ dotnet-backend-starter/
 
 | Package | Version | Purpose |
 |---|---|---|
-| .NET / ASP.NET Core | 10.0 | Web framework, DI, middleware |
-| Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.1 | PostgreSQL driver + EF Core provider |
-| Microsoft.EntityFrameworkCore | 10.0.14 | ORM, migrations, interceptors |
-| Microsoft.AspNetCore.OpenApi | 10.0.14 | OpenAPI document generation |
-| Swashbuckle.AspNetCore.SwaggerUI | 10.0.1 | Swagger UI served over the generated OpenAPI document |
+| .NET / ASP.NET Core | 11.0 | Web framework, DI, middleware |
+| Npgsql.EntityFrameworkCore.PostgreSQL | 11.0.0 | PostgreSQL driver + EF Core provider |
+| Microsoft.EntityFrameworkCore | 11.0.0 | ORM, migrations, interceptors |
+| Microsoft.AspNetCore.OpenApi | 11.0.0 | OpenAPI document generation |
+| Swashbuckle.AspNetCore.SwaggerUI | 11.0.1 | Swagger UI served over the generated OpenAPI document |
 
 ### Authentication & Security
 
 | Package | Version | Purpose |
 |---|---|---|
-| Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.14 | JWT middleware |
+| Microsoft.AspNetCore.Authentication.JwtBearer | 11.0.0 | JWT middleware |
 | System.IdentityModel.Tokens.Jwt | 8.0.1 | Token generation & validation |
 | Microsoft.IdentityModel.Tokens | 8.0.1 | Signing keys, symmetric security key |
 | Otp.NET | 1.4.0 | TOTP code generation/validation for MFA |
-| Microsoft.AspNetCore.DataProtection.EntityFrameworkCore | 10.0.14 | Persists Data Protection keys so encrypted TOTP secrets survive restarts |
+| Microsoft.AspNetCore.DataProtection.EntityFrameworkCore | 11.0.0 | Persists Data Protection keys so encrypted TOTP secrets survive restarts |
 
 ### Application Layer
 
@@ -1823,11 +1823,11 @@ Returns `200 OK` when healthy/degraded, `503 Service Unavailable` when unhealthy
 
 ### Dockerfile (multi-stage)
 
-**Stage 1 — build** (`mcr.microsoft.com/dotnet/sdk:10.0`, ~800 MB, discarded after build):
+**Stage 1 — build** (`mcr.microsoft.com/dotnet/sdk:11.0`, ~800 MB, discarded after build):
 1. Copy only `.csproj` files → `dotnet restore` (layer cached until a csproj changes)
 2. Copy source → `dotnet publish -c Release`
 
-**Stage 2 — runtime** (`mcr.microsoft.com/dotnet/aspnet:10.0`, ~250 MB):
+**Stage 2 — runtime** (`mcr.microsoft.com/dotnet/aspnet:11.0`, ~250 MB):
 1. Create non-root `appuser` — never run as root
 2. Copy published output from Stage 1
 3. Create `wwwroot/uploads/avatars` with correct ownership
@@ -1924,7 +1924,7 @@ Review the scan output weekly in the GitHub Actions tab. Patch any flagged packa
 
 | Requirement | Version | Notes |
 |---|---|---|
-| .NET SDK | 10.0+ | [dotnet.microsoft.com](https://dotnet.microsoft.com/download) |
+| .NET SDK | 11.0+ | [dotnet.microsoft.com](https://dotnet.microsoft.com/download) |
 | PostgreSQL | 14+ | Local install, or use docker-compose |
 | Docker | 24+ | Required for docker-compose and integration tests |
 | EF Core CLI | Latest | `dotnet tool install -g dotnet-ef` |

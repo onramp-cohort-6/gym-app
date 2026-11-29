@@ -3,7 +3,7 @@
 # Uses the full .NET SDK image so we can restore packages, compile, and publish.
 # The SDK image is ~800 MB and is NOT included in the final image.
 # =============================================================================
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 
 # Set the working directory inside the build container.
 WORKDIR /src
@@ -40,8 +40,8 @@ RUN dotnet publish Core.Api/Core.Api.csproj \
     -o /app/publish
 
 # dotnet-ef has its own stage, so a source change never reinstalls it.
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS ef-tool
-RUN dotnet tool install dotnet-ef --version 10.0.7 --tool-path /tools
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS ef-tool
+RUN dotnet tool install dotnet-ef --version 11.0.0 --tool-path /tools
 
 # =============================================================================
 # Stage 1b: EF Core migration bundle (target "migrator")
@@ -62,7 +62,7 @@ RUN dotnet ef migrations bundle \
     --context CoreDbContext \
     --force
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS migrator
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS migrator
 RUN apt-get update && apt-get install -y --no-install-recommends libgssapi-krb5-2 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=migrations-build /app/efbundle .
@@ -76,12 +76,12 @@ ENTRYPOINT ["./efbundle"]
 # Uses the lean ASP.NET Core runtime image (~250 MB) — no SDK, no build tools.
 # Only the published output from Stage 1 is copied into this image.
 # =============================================================================
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 
 # Create a non-root user and group for the application process.
 # Running as root inside a container is a security risk: if the app is
 # compromised, the attacker has root privileges on the container filesystem.
-# The aspnet:10.0 base image moved from Debian to Ubuntu, which doesn't ship
+# The aspnet:11.0 base image moved from Debian to Ubuntu, which doesn't ship
 # the Debian-specific addgroup/adduser wrapper scripts — use the underlying
 # shadow-utils commands (groupadd/useradd) directly instead.
 RUN groupadd --system appgroup && useradd --system --gid appgroup --no-create-home appuser
