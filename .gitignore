@@ -48,3 +48,18 @@ Logs/
 
 ## Git worktrees (agent-managed isolated workspaces)
 /.worktrees/
+
+## Node / React client (Core.Client has its own .gitignore too)
+node_modules/
+Core.Client/build/
+Core.Client/dist/
+Core.Client/.vite-cache/
+# Core.Client/.env.development only sets VITE_API_BASE_URL; it is tracked on purpose.
+!Core.Client/.env.development
+
+## React build copied into the API at publish time (never committed)
+/Core.Api/wwwroot/
+
+## Personal Claude Code settings (never shared)
+.claude/settings.local.json
+Core.Client/.claude/settings.local.json

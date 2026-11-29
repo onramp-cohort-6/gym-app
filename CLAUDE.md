@@ -1,0 +1,58 @@
+# CLAUDE.md
+
+Project rules for Claude Code in **mono-reactnet-starter**: one repository, one app. The .NET API
+and the React client are built and run together.
+
+## Layout
+
+```
+Core.Api/ Core.Application/ Core.Domain/ Core.Infrastructure/ Core.Test/   .NET backend (Clean Architecture)
+Core.Client/                                                                React client (the UI layer)
+docs/backend/                                                               backend starter README and CLAUDE.md
+```
+
+- Runtime target: React at `/`, the API at `/api/v1`. One server in production, one `dotnet run` in development.
+- Hosting code (static files, SPA fallback, dev proxy) goes in `Core.Api` only. `Core.Domain`,
+  `Core.Application` and `Core.Infrastructure` never know the client exists.
+- The client talks to the API over HTTP only (`Core.Client/src/infrastructure/api/`).
+
+## Guides (read before changing code in that area)
+
+- Backend: @docs/backend/CLAUDE.md (full guide: `docs/backend/README.md`)
+- Client: @Core.Client/CLAUDE.md
+- Where the code came from and how to take starter updates: `STARTERS.md`
+
+Where a starter guide still says `backend/`, `frontend/` or "one repository with `git subtree`", the
+paths in this file win: the backend is at the repository root and the client is `Core.Client/`.
+
+## Rules
+
+- Do not rename `Core.*` projects or namespaces. Keep changes to starter code small, so porting
+  starter updates stays easy. Project settings (names, ports, JWT, workflows, Docker) go in their own commits.
+- No gym (or any other) domain features yet. This is still a starter.
+- Verify facts in the code. If a stated fact is wrong, stop and say so instead of working around it.
+- Work in stages: show the plan, wait for approval, implement, verify, report, commit a checkpoint.
+- Ask before every `git push`. Never deploy. Never push to the two source starter repositories
+  (`dotnet-backend-starter`, `react-admin-starter`).
+- Commits: Conventional Commits, explicit paths (never `git add -A` or `git add .`), no `--no-verify`.
+  No AI attribution lines (no `Co-Authored-By`, no "Generated with").
+- No secrets in the repository: no real keys, passwords or tokens, in code, config or history.
+- Every new .NET test has `/// <summary>` XML docs.
+- `dotnet test` and `dotnet ef` must never need or start npm.
+
+## Commands
+
+```bash
+# .NET 11 SDK and dotnet-ef 11 are expected on PATH (Linux: export DOTNET_ROOT=$HOME/.dotnet).
+dotnet build BackendStarter.slnx
+dotnet test BackendStarter.slnx          # needs Docker (Testcontainers)
+cd Core.Client && npm ci && npm run lint && npm run build
+```
+
+## Starter updates
+
+The starters are the source of truth and nothing links this repository to them in git. To take an
+update, ask Claude to compare the starter's `stage` branch with the commit recorded in `STARTERS.md`,
+port the relevant changes by hand, build and test, then update the recorded commit. To send a fix back,
+make one isolated `fix(starter):` commit without project code, and open a pull request in the starter;
+never push to its `stage`, `main` or `development` directly.
