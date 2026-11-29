@@ -1,116 +1,83 @@
-# Docker Compose for local development.
-# Starts the API and a PostgreSQL database together with a single command:
+# One app (API + React client) and PostgreSQL, built from the root Dockerfile.
+#
+#   cp .env.example .env     # then fill in the secrets (the file is git-ignored)
 #   docker compose up --build
 #
-# The API is available at http://localhost:5210
-# The database is available at localhost:5450
+# App: http://localhost:5210   (override with APP_PORT in .env)
+# Database for psql/pgAdmin: localhost:5451 (127.0.0.1 only)
 #
-# To stop and remove containers:
-#   docker compose down
+#   docker compose down        stop and remove the containers (data is kept)
+#   docker compose down -v     also wipe the database volume
 #
-# To stop and remove containers AND the data volume (wipes the database):
-#   docker compose down -v
-
+# The API never migrates on startup. The `migrator` service applies the EF migrations and exits;
+# the app starts only after it succeeded.
 name: mono-reactnet
 
 services:
 
-  # -------------------------------------------------------------------------
-  # api — the Backend Starter API
-  # -------------------------------------------------------------------------
-  api:
-    # Build from the Dockerfile in the current directory.
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: mono-reactnet-db
+    ports:
+      - "127.0.0.1:5451:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mono-reactnet-db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrator:
     build:
       context: .
       dockerfile: Dockerfile
-
-    # Map host port 5000 to container port 8080 (the ASPNETCORE_URLS port).
-    # Access the API at http://localhost:5210
-    ports:
-      - "5210:8080"
-
-    # Do not start until the database container is running.
-    # Note: "depends_on" only waits for the container to start, not for
-    # PostgreSQL to be ready to accept connections. The API handles
-    # connection retries via EF Core's built-in retry policy.
+      target: migrator
+    image: mono-reactnet-migrator:local
+    command:
+      - --connection
+      - Host=db;Port=5432;Database=mono-reactnet-db;Username=postgres;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+    restart: "no"
 
-    # Environment variables override appsettings.json values at runtime.
-    # ASP.NET Core maps double-underscore (__) to the colon (:) separator.
-    environment:
-      # Override the connection string to point to the db service defined below.
-      # "db" resolves to the database container's IP on the Docker bridge network.
-      - ConnectionStrings__CoreDb=Host=db;Port=5432;Database=mono-reactnet-db;Username=postgres;Password=postgres
-
-      # JWT settings — override the development placeholder key.
-      # In a real deployment, set Jwt__Key from a secret manager, not here.
-      - Jwt__Key=local-dev-jwt-signing-key-minimum-32-characters!!
-      - Jwt__Issuer=MonoReactNet.Api
-      - Jwt__Audience=MonoReactNet.Web
-      - Jwt__ExpiresInMinutes=15
-
-      # Allow the default frontend dev ports.
-      # Add more entries (Cors__AllowedOrigins__1, etc.) as needed.
-      - Cors__AllowedOrigins__0=http://localhost:3000
-      - Cors__AllowedOrigins__1=http://localhost:5273
-
-      # Redis cache for permission names and feature switches (optional: remove this line to read PostgreSQL every time).
-      - Redis__ConnectionString=redis:6379,password=dev-redis-password
-      - Redis__KeyPrefix=mono-reactnet-dev
-
-      # Use local file storage for avatars.
-      # Switch to "Cloudflare" once the cloudflare-storage integration row is configured.
-      - FileStorage__Provider=Local
-      - FileStorage__Local__BasePath=wwwroot/uploads/avatars
-      - FileStorage__Local__BaseUrl=/uploads/avatars
-
-      # ASP.NET Core environment — controls which appsettings file is loaded
-      # and whether the OpenAPI spec is exposed.
-      - ASPNETCORE_ENVIRONMENT=Development
-
-    # Restart the container automatically if it crashes.
-    restart: unless-stopped
-
-  # -------------------------------------------------------------------------
-  # redis — cache only (no persistence); losing it just means one slow request per key
-  # -------------------------------------------------------------------------
-  redis:
-    image: redis:7-alpine
-    command: ["redis-server", "--requirepass", "dev-redis-password", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: mono-reactnet:local
     ports:
-      - "127.0.0.1:6381:6379"
-    restart: unless-stopped
-
-  # -------------------------------------------------------------------------
-  # db — PostgreSQL 17
-  # -------------------------------------------------------------------------
-  db:
-    # Use the official lightweight Alpine-based PostgreSQL 17 image.
-    image: postgres:17-alpine
-
-    # Map host port 5450 to container port 5432 so you can connect with
-    # a local psql client or pgAdmin at localhost:5450.
-    ports:
-      - "127.0.0.1:5450:5432"
-
-    # PostgreSQL configuration via environment variables.
+      - "${APP_PORT:-5210}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
+    # ASP.NET Core maps a double underscore (__) to the colon (:) of appsettings keys.
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: mono-reactnet-db
-
-    # Persist database data in a named Docker volume.
-    # Without this, all data is lost when the container is removed.
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-
-    # Restart the database automatically if it stops unexpectedly.
+      ConnectionStrings__CoreDb: Host=db;Port=5432;Database=mono-reactnet-db;Username=postgres;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # Signing key for access tokens. Never commit a real one: generate it with `openssl rand -base64 48`.
+      Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env (at least 32 random characters)}
+      Jwt__Issuer: MonoReactNet.Api
+      Jwt__Audience: MonoReactNet.Web
+      Jwt__ExpiresInMinutes: "15"
+      # The first platform admin, created only while none exists. The first sign-in forces a new email and password.
+      Seed__AdminEmail: ${SEED_ADMIN_EMAIL:-admin@example.com}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:?set SEED_ADMIN_PASSWORD in .env}
+      # Base URL for links in emails.
+      App__FrontendBaseUrl: http://localhost:${APP_PORT:-5210}
+      # The client and the API share one origin, so no CORS origins are needed.
+      FileStorage__Provider: Local
+      FileStorage__Local__BasePath: wwwroot/uploads/avatars
+      FileStorage__Local__BaseUrl: /uploads/avatars
+      Swagger__Enabled: ${SWAGGER_ENABLED:-false}
     restart: unless-stopped
 
-# Named volume for PostgreSQL data persistence.
-# Docker manages this volume; it survives container restarts and rebuilds.
-# Remove it with: docker compose down -v
 volumes:
   pgdata:
