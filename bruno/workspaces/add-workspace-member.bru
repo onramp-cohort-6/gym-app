@@ -1,0 +1,24 @@
+# Adds an existing account to the workspace directly (workspace-admin or platform-admin only;
+# checked in the handler, not a PermissionCatalog policy).
+meta {
+  name: Add Workspace Member
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "email": "teammate@example.com",
+    "roleId": "{{roleId}}"
+  }
+}

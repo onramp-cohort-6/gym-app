@@ -1,0 +1,22 @@
+meta {
+  name: Add Social Link
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/account/social-links
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Facebook",
+    "link": "fb.com/jsmith"
+  }
+}

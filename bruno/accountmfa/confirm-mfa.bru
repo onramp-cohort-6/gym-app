@@ -1,0 +1,22 @@
+meta {
+  name: Confirm MFA
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/account/mfa/confirm
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "channel": 0,
+    "code": "123456"
+  }
+}

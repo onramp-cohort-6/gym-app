@@ -1,0 +1,16 @@
+# Requires: workspace admin (handler-gated)
+meta {
+  name: Get Member Features
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members/{{userId}}/features
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

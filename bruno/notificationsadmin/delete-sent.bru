@@ -1,0 +1,17 @@
+# Requires: notifications.manage
+
+meta {
+  name: Delete Sent Notification
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/notifications/sent/{{notificationId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

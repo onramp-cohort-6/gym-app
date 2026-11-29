@@ -1,0 +1,15 @@
+meta {
+  name: Archive Notification
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/v1/notifications/{{notificationId}}/archive
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

@@ -1,0 +1,30 @@
+# Requires: platform admin, or a support user for members of granted organisations (checked in handler)
+meta {
+  name: Set User Email Verification
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/platform/users/{{userId}}/email
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "email": null,
+    "markVerified": true
+  }
+}
+
+docs {
+  Support override. markVerified alone marks the current email verified. email replaces the address:
+  it stays unverified (and gets a new code when email is active) unless markVerified is also true.
+  403 Email.OverrideNotAllowed (outside granted organisations), 403 Users.TargetIsPlatformAdmin,
+  409 User.EmailTaken. Logged as EmailVerificationOverride.
+}

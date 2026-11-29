@@ -1,0 +1,27 @@
+meta {
+  name: Verify Email Code
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/account/email/verify
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "code": "123456"
+  }
+}
+
+docs {
+  Confirms the caller's email with the 6-digit code from the verification email. Reachable while the
+  sign-in gate is on. 401 Auth.InvalidVerificationCode for a wrong, expired or burned code (5 wrong
+  guesses burn it - request a new one). 403 Feature.Disabled while email is inactive.
+}

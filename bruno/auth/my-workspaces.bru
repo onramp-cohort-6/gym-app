@@ -1,0 +1,16 @@
+# Every workspace the signed-in identity belongs to — populates the workspace switcher.
+meta {
+  name: Get My Workspaces
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/v1/auth/my-workspaces
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

@@ -1,0 +1,70 @@
+# =============================================================================
+# Weekly Security Scan
+#
+# Runs every Monday at 08:00 UTC to catch newly disclosed CVEs and stale
+# package versions. Also runnable on demand via workflow_dispatch.
+#
+# Review the output in the GitHub Actions run summary each week.
+# Update packages with known vulnerabilities immediately.
+# Update outdated packages as part of your regular maintenance cycle.
+# =============================================================================
+name: Security Scan
+
+on:
+  schedule:
+    # Cron syntax: minute hour day-of-month month day-of-week
+    # "0 8 * * 1" = every Monday at 08:00 UTC
+    - cron: '0 8 * * 1'
+  # Allow triggering the scan manually from the GitHub Actions UI.
+  workflow_dispatch:
+
+jobs:
+  security-scan:
+    name: Vulnerability and Outdated Package Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      # -----------------------------------------------------------------------
+      # 1. Check out the repository so dotnet can read the .csproj files.
+      # -----------------------------------------------------------------------
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # -----------------------------------------------------------------------
+      # 2. Install the .NET 10 SDK.
+      # -----------------------------------------------------------------------
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # -----------------------------------------------------------------------
+      # 3. Restore NuGet packages.
+      # Required before running "dotnet list package" — the command reads the
+      # restored package graph, not just the .csproj references.
+      # -----------------------------------------------------------------------
+      - name: Restore dependencies
+        run: dotnet restore
+
+      # -----------------------------------------------------------------------
+      # 4. Check for packages with known CVEs.
+      # --vulnerable queries the NuGet vulnerability database.
+      # --include-transitive checks indirect (transitive) dependencies, not
+      # just the packages you directly reference. Attackers exploit transitive
+      # vulnerabilities as often as direct ones.
+      #
+      # Exit code 0 = no vulnerabilities found.
+      # Exit code non-zero = vulnerabilities found (workflow step fails).
+      # -----------------------------------------------------------------------
+      - name: Check for vulnerable packages
+        run: dotnet list package --vulnerable --include-transitive
+
+      # -----------------------------------------------------------------------
+      # 5. Check for outdated packages.
+      # Reports packages where a newer version is available on NuGet.
+      # This step always succeeds (exit 0) — outdated packages are informational,
+      # not a blocking error. Review the output and update on your schedule.
+      # -----------------------------------------------------------------------
+      - name: Check for outdated packages
+        run: dotnet list package --outdated
+        continue-on-error: true

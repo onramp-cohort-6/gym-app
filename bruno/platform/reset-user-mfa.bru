@@ -1,0 +1,17 @@
+# Requires: platform admin (checked in handler)
+meta {
+  name: Reset User MFA
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/platform/users/{{userId}}/mfa/reset
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+

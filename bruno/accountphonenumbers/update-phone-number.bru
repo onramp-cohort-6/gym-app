@@ -1,0 +1,23 @@
+meta {
+  name: Update Phone Number
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/v1/account/phone-numbers/{{phoneNumberId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Mobile",
+    "dialCode": "+1",
+    "number": "555 0199"
+  }
+}

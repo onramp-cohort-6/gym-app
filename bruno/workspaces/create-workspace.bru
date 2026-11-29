@@ -1,0 +1,23 @@
+# Self-service: any authenticated user can create a brand-new, standalone workspace and
+# becomes its sole Admin member. Not permission-gated — see CreateWorkspaceCommand.cs.
+meta {
+  name: Create Workspace
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "My Second Workspace"
+  }
+}

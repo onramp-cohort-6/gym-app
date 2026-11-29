@@ -1,0 +1,23 @@
+meta {
+  name: Disable MFA
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/account/mfa/disable
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "channel": 0,
+    "password": "Admin@1234",
+    "code": null
+  }
+}

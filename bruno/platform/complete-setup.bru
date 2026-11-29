@@ -1,0 +1,16 @@
+# Requires: platform admin
+meta {
+  name: Complete Setup
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{baseUrl}}/api/v1/platform/setup/complete
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

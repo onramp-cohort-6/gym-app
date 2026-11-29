@@ -1,0 +1,27 @@
+meta {
+  name: Get Activity Log
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/activity
+  body: none
+  auth: bearer
+}
+
+params:query {
+  page: 1
+  pageSize: 50
+  ~userId: 
+  ~workspaceId: 
+  ~entityType: 
+  ~entityId: 
+  ~action: 
+  ~from: 
+  ~to: 
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

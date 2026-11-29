@@ -1,0 +1,22 @@
+# Requires: platform admin
+meta {
+  name: Set Platform Feature
+  type: http
+  seq: 16
+}
+
+put {
+  url: {{baseUrl}}/api/v1/platform/features/signUp
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "enabled": false
+  }
+}

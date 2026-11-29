@@ -1,0 +1,25 @@
+# Requires: platform admin (checked in handler)
+meta {
+  name: Set MFA Channel
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/platform/mfa/channels/WhatsApp
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "enabled": false,
+    "password": "{{password}}",
+    "retireFirst": false,
+    "retireDays": 14
+  }
+}

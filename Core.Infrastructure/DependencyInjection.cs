@@ -1,0 +1,159 @@
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Core.Application.Common.Interfaces;
+using Core.Application.Common.Interfaces.Notifications;
+using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Limits;
+using Core.Infrastructure.Audit;
+using Core.Infrastructure.FileStorage;
+using Core.Infrastructure.Identity;
+using Core.Infrastructure.Persistence;
+using Core.Infrastructure.Persistence.Repositories;
+using Core.Infrastructure.Services;
+
+namespace Core.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("CoreDb");
+
+        services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
+        services.AddScoped<ICallerContextService, CallerContextService>();
+        services.AddScoped<ISessionWorkspaceResolver, SessionWorkspaceResolver>();
+        services.AddScoped<AuditableEntityInterceptor>();
+
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
+        services.AddScoped<IWorkspaceMembershipRepository, WorkspaceMembershipRepository>();
+        services.AddScoped<IFeatureSwitchRepository, FeatureSwitchRepository>();
+
+        // Redis cache for permission names and feature-switch rows. No connection string = no cache
+        // (every read goes to PostgreSQL), which is also what the test suite runs with.
+        services.Configure<Caching.RedisCacheOptions>(configuration.GetSection(Caching.RedisCacheOptions.SectionName));
+        if (!string.IsNullOrWhiteSpace(configuration[$"{Caching.RedisCacheOptions.SectionName}:ConnectionString"]))
+            services.AddSingleton<IAuthCache, Caching.RedisAuthCache>();
+        else
+            services.AddSingleton<IAuthCache, Caching.NoOpAuthCache>();
+        services.AddScoped<IFeatureGate, FeatureGate>();
+        services.AddScoped<IWorkspaceInviteRepository, WorkspaceInviteRepository>();
+        services.AddScoped<IRoleRepository, RoleRepository>();
+        services.AddScoped<IPermissionRepository, PermissionRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IRecoveryCodeRepository, RecoveryCodeRepository>();
+        services.AddScoped<IEmailVerificationTokenRepository, EmailVerificationTokenRepository>();
+        services.AddScoped<IChannelLimitsProvider, ChannelLimitsProvider>();
+        services.AddScoped<IResendTemplateCatalog, ResendTemplateCatalog>();
+        services.AddScoped<IPasswordResetCodeRepository, PasswordResetCodeRepository>();
+        services.AddScoped<IMfaOneTimeCodeRepository, MfaOneTimeCodeRepository>();
+        services.AddScoped<IUserQueryRepository, UserQueryRepository>();
+        services.AddScoped<IActivityLogRepository, ActivityLogRepository>();
+        services.AddScoped<IActivityLogService, ActivityLogService>();
+        services.AddScoped<IUserActivityGroupRepository, UserActivityGroupRepository>();
+        services.AddScoped<IAppIntegrationRepository, AppIntegrationRepository>();
+        services.AddScoped<IAppIntegrationSecretProtector, AppIntegrationSecretProtector>();
+        services.AddScoped<IAppIntegrationSettingsProvider, AppIntegrationSettingsProvider>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<INotificationQueryRepository, NotificationQueryRepository>();
+        services.AddScoped<INotificationPusher, NullNotificationPusher>();
+        services.AddScoped<ISessionRevocationSignal, NullSessionRevocationSignal>();
+        services.AddScoped<ITicketRepository, TicketRepository>();
+        services.AddScoped<IChangelogRepository, ChangelogRepository>();
+        services.AddScoped<IAppSettingsRepository, AppSettingsRepository>();
+        services.AddScoped<IInstallationSettingsWriter, InstallationSettingsWriter>();
+        services.AddScoped<IMfaChannelSettingsWriter, MfaChannelSettingsWriter>();
+        services.AddScoped<IAssistantGrantRepository, AssistantGrantRepository>();
+        services.AddScoped<IUserActivityTimelineService, UserActivityTimelineService>();
+
+        services.AddDbContext<CoreDbContext>((sp, options) =>
+        {
+            options.UseNpgsql(connectionString, npgsqlOptions =>
+                npgsqlOptions
+                    .MigrationsAssembly(typeof(CoreDbContext).Assembly.FullName)
+                    // Transient connection drops are retried; no code opens a manual transaction.
+                    .EnableRetryOnFailure(maxRetryCount: 3)
+                    .CommandTimeout(30));
+            options.AddInterceptors(sp.GetRequiredService<AuditableEntityInterceptor>());
+        });
+
+        services.Configure<RetentionOptions>(configuration.GetSection(RetentionOptions.SectionName));
+        services.AddHostedService<DataRetentionService>();
+
+        services.AddScoped<IApplicationDbContext>(
+            sp => sp.GetRequiredService<CoreDbContext>());
+
+        services.AddScoped<IJwtTokenProvider, JwtTokenProvider>();
+        // Singleton: JWT validation reads the revocation cutoff on every request and the
+        // value is cached in memory for a few seconds — never a per-request DB read.
+        services.AddSingleton<IAccessTokenCutoff, AccessTokenCutoff>();
+        services.AddScoped<IRefreshTokenGenerator, RefreshTokenGenerator>();
+        services.AddScoped<ITokenHasher, TokenHasher>();
+        services.AddScoped<IPasswordHasher, PasswordHasher>();
+        services.AddScoped<ITokenIssuanceService, TokenIssuanceService>();
+        services.AddHttpClient();
+
+        if ((configuration["Email:Provider"] ?? "Logging").Equals("Resend", StringComparison.OrdinalIgnoreCase))
+            services.AddScoped<IEmailSender, ResendEmailSender>();
+        else
+            services.AddScoped<IEmailSender, LoggingEmailSender>();
+
+        if ((configuration["Sms:Provider"] ?? "Logging").Equals("Twilio", StringComparison.OrdinalIgnoreCase))
+            services.AddScoped<ISmsSender, TwilioSmsSender>();
+        else
+            services.AddScoped<ISmsSender, LoggingSmsSender>();
+
+        if ((configuration["WhatsApp:Provider"] ?? "Logging").Equals("Twilio", StringComparison.OrdinalIgnoreCase))
+            services.AddScoped<IWhatsAppSender, TwilioWhatsAppSender>();
+        else
+            services.AddScoped<IWhatsAppSender, LoggingWhatsAppSender>();
+
+        if ((configuration["Push:Provider"] ?? "Logging").Equals("Firebase", StringComparison.OrdinalIgnoreCase))
+            services.AddScoped<IPushNotificationSender, FirebasePushSender>();
+        else
+            services.AddScoped<IPushNotificationSender, LoggingPushNotificationSender>();
+        services.AddScoped<INotificationStrategy, EmailNotificationStrategy>();
+        services.AddScoped<INotificationStrategy, SmsNotificationStrategy>();
+        services.AddScoped<INotificationStrategy, WhatsAppNotificationStrategy>();
+        services.AddScoped<INotificationStrategy, PushNotificationStrategy>();
+        services.AddScoped<INotificationDispatcher, NotificationDispatcher>();
+        services.AddScoped<ITotpService, TotpService>();
+        services.AddScoped<IRecoveryCodeIssuer, RecoveryCodeIssuer>();
+        services.AddScoped<ITotpSecretProtector, TotpSecretProtector>();
+        services.AddScoped<IMfaChallengeTokenService, MfaChallengeTokenService>();
+        services.AddScoped<ISecurityAlertDispatcher, SecurityAlertDispatcher>();
+
+        // The keys protect TOTP seeds and integration secrets. Stored beside the data they protect they
+        // are worthless in a DB dump, so when a certificate is configured the key ring is encrypted with it.
+        // Keys live in the database (shared by every host that uses this DB). The application name is fixed:
+        // by default it is the content-root path, so running the API from another folder would isolate the
+        // protectors and make already-stored integration/TOTP secrets unreadable.
+        // Configurable via DataProtection:ApplicationName so a deployment can pin its own value.
+        var dataProtection = services.AddDataProtection()
+            .SetApplicationName(configuration["DataProtection:ApplicationName"] ?? "Core.Api")
+            .PersistKeysToDbContext<CoreDbContext>();
+        var certPath = configuration["DataProtection:CertificatePath"];
+        if (!string.IsNullOrWhiteSpace(certPath))
+        {
+            var cert = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12FromFile(
+                certPath, configuration["DataProtection:CertificatePassword"]);
+            dataProtection.ProtectKeysWithCertificate(cert);
+        }
+
+        services.AddScoped<IImageProcessor, ImageProcessor>();
+
+        var storageProvider = configuration["FileStorage:Provider"] ?? "Local";
+        if (storageProvider.Equals("Cloudflare", StringComparison.OrdinalIgnoreCase))
+            services.AddScoped<IFileStorageService, CloudflareFileStorageService>();
+        else
+            services.AddScoped<IFileStorageService, LocalFileStorageService>();
+
+        return services;
+    }
+}

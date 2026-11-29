@@ -1,0 +1,114 @@
+# Docker Compose for local development.
+# Starts the API and a PostgreSQL database together with a single command:
+#   docker compose up --build
+#
+# The API is available at http://localhost:5000
+# The database is available at localhost:5432
+#
+# To stop and remove containers:
+#   docker compose down
+#
+# To stop and remove containers AND the data volume (wipes the database):
+#   docker compose down -v
+
+services:
+
+  # -------------------------------------------------------------------------
+  # api — the Backend Starter API
+  # -------------------------------------------------------------------------
+  api:
+    # Build from the Dockerfile in the current directory.
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    # Map host port 5000 to container port 8080 (the ASPNETCORE_URLS port).
+    # Access the API at http://localhost:5000
+    ports:
+      - "5000:8080"
+
+    # Do not start until the database container is running.
+    # Note: "depends_on" only waits for the container to start, not for
+    # PostgreSQL to be ready to accept connections. The API handles
+    # connection retries via EF Core's built-in retry policy.
+    depends_on:
+      - db
+      - redis
+
+    # Environment variables override appsettings.json values at runtime.
+    # ASP.NET Core maps double-underscore (__) to the colon (:) separator.
+    environment:
+      # Override the connection string to point to the db service defined below.
+      # "db" resolves to the database container's IP on the Docker bridge network.
+      - ConnectionStrings__CoreDb=Host=db;Port=5432;Database=starter-db;Username=postgres;Password=postgres
+
+      # JWT settings — override the development placeholder key.
+      # In a real deployment, set Jwt__Key from a secret manager, not here.
+      - Jwt__Key=local-dev-jwt-signing-key-minimum-32-characters!!
+      - Jwt__Issuer=Core.Api
+      - Jwt__Audience=Core.Api
+      - Jwt__ExpiresInMinutes=15
+
+      # Allow the default frontend dev ports.
+      # Add more entries (Cors__AllowedOrigins__1, etc.) as needed.
+      - Cors__AllowedOrigins__0=http://localhost:3000
+      - Cors__AllowedOrigins__1=http://localhost:5173
+
+      # Redis cache for permission names and feature switches (optional: remove this line to read PostgreSQL every time).
+      - Redis__ConnectionString=redis:6379,password=dev-redis-password
+      - Redis__KeyPrefix=starter-dev
+
+      # Use local file storage for avatars.
+      # Switch to "Cloudflare" once the cloudflare-storage integration row is configured.
+      - FileStorage__Provider=Local
+      - FileStorage__Local__BasePath=wwwroot/uploads/avatars
+      - FileStorage__Local__BaseUrl=/uploads/avatars
+
+      # ASP.NET Core environment — controls which appsettings file is loaded
+      # and whether the OpenAPI spec is exposed.
+      - ASPNETCORE_ENVIRONMENT=Development
+
+    # Restart the container automatically if it crashes.
+    restart: unless-stopped
+
+  # -------------------------------------------------------------------------
+  # redis — cache only (no persistence); losing it just means one slow request per key
+  # -------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "dev-redis-password", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    restart: unless-stopped
+
+  # -------------------------------------------------------------------------
+  # db — PostgreSQL 17
+  # -------------------------------------------------------------------------
+  db:
+    # Use the official lightweight Alpine-based PostgreSQL 17 image.
+    image: postgres:17-alpine
+
+    # Map host port 5432 to container port 5432 so you can connect with
+    # a local psql client or pgAdmin at localhost:5432.
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    # PostgreSQL configuration via environment variables.
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: starter-db
+
+    # Persist database data in a named Docker volume.
+    # Without this, all data is lost when the container is removed.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+    # Restart the database automatically if it stops unexpectedly.
+    restart: unless-stopped
+
+# Named volume for PostgreSQL data persistence.
+# Docker manages this volume; it survives container restarts and rebuilds.
+# Remove it with: docker compose down -v
+volumes:
+  pgdata:

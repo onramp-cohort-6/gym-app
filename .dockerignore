@@ -1,0 +1,24 @@
+# Build output and intermediate artifacts — these are platform-specific
+# (Windows dev machines produce NuGet asset files that reference Windows-only
+# paths, e.g. "C:\Program Files (x86)\...\NuGetPackages" as a fallback folder).
+# Copying them into the Linux build stage clobbers the container's own
+# `dotnet restore` output and breaks `dotnet publish --no-restore`.
+**/[Bb]in/
+**/[Oo]bj/
+
+# IDE / editor metadata
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Git metadata
+.git/
+.gitignore
+
+# Local file storage uploads (dev-only, not part of the image)
+Core.Api/wwwroot/uploads/
+
+# Docs and non-build files not needed inside the image
+*.md
+postman/

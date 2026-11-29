@@ -1,0 +1,24 @@
+meta {
+  name: Update Role
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/v1/roles/{{roleId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Manager",
+    "description": "Updated description",
+    "level": 2,
+    "workspaceId": null
+  }
+}

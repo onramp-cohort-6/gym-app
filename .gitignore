@@ -1,0 +1,50 @@
+## Build results
+[Bb]in/
+[Oo]bj/
+
+## Visual Studio
+.vs/
+*.user
+*.userosscache
+*.suo
+*.cache
+*.log
+
+## Visual Studio Code
+.vscode/
+
+## JetBrains Rider / ReSharper
+.idea/
+*.sln.iml
+_ReSharper*/
+*.[Rr]e[Ss]harper
+
+## Test
+TestResults/
+
+## NuGet
+*.nupkg
+*.snupkg
+packages/
+
+## Publish output / artifacts
+artifacts/
+publish/
+
+## OS files
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+## Environment
+.env
+.env.*
+!.env.example
+
+## Serilog file sink output
+Logs/
+
+/net-commander
+
+## Git worktrees (agent-managed isolated workspaces)
+/.worktrees/

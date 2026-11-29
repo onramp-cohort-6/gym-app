@@ -1,0 +1,29 @@
+# Multi mode: needs the users.force-add permission (403 Users.ForceAddNotAllowed otherwise: invite by email instead). Single mode: platform admin only.
+# "email" may be null only when "username" is given (username-only user, platform admin only)
+meta {
+  name: Create User
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/users
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "email": "newuser@example.com",
+    "password": "User@1234",
+    "firstName": "New",
+    "lastName": "User",
+    "roleId": "{{roleId}}",
+    "workspaceId": null,
+    "username": null
+  }
+}

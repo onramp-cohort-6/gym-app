@@ -1,0 +1,130 @@
+# =============================================================================
+# Deploy to staging (Plan.md Phase 9)
+#
+# On every push to `stage`: build the API image and the migrator image, push both to GHCR,
+# copy deploy/staging/ to the server over SSH, then pull and restart the stack there
+# (the migrator runs first; the API starts only if migrations succeed).
+#
+# Inert until the owner turns it on — every job is skipped unless the repository variable
+# STAGING_DEPLOY_ENABLED is "true". Required setup (Settings → Secrets and variables → Actions):
+#   variable  STAGING_DEPLOY_ENABLED = true
+#   secret    STAGING_HOST           server hostname or IP
+#   secret    STAGING_USER           SSH user (member of the docker group)
+#   secret    STAGING_SSH_KEY        private key whose public half is in that user's authorized_keys
+#   secret    STAGING_SSH_FINGERPRINT the server's SSH host key fingerprint (SHA256) — the runner
+#                                    refuses any other host: ssh-keyscan <host> | ssh-keygen -lf -
+#   secret    STAGING_GHCR_TOKEN     token with read:packages, so the server can pull the images
+#                                    (not needed if the GHCR packages are made public)
+#   variable  STAGING_DIR (optional) remote folder, default ~/starter-staging
+# The server's own .env (copy of deploy/staging/.env.example) is created once by hand and is
+# never touched by this workflow.
+# =============================================================================
+name: Deploy staging
+
+on:
+  push:
+    branches:
+      - stage
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+env:
+  IMAGE_API: ghcr.io/${{ github.repository_owner }}/dotnet-backend-starter
+  IMAGE_MIGRATOR: ghcr.io/${{ github.repository_owner }}/dotnet-backend-starter-migrator
+
+jobs:
+  build-and-push:
+    name: Build and push images
+    if: ${{ vars.STAGING_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          push: true
+          tags: |
+            ${{ env.IMAGE_API }}:stage
+            ${{ env.IMAGE_API }}:${{ github.sha }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max,ignore-error=true
+
+      - name: Build and push migrator image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: migrator
+          push: true
+          tags: |
+            ${{ env.IMAGE_MIGRATOR }}:stage
+            ${{ env.IMAGE_MIGRATOR }}:${{ github.sha }}
+          cache-from: type=gha,scope=migrator
+          cache-to: type=gha,scope=migrator,mode=max,ignore-error=true
+
+  deploy:
+    name: Deploy to the staging server
+    needs: build-and-push
+    if: ${{ vars.STAGING_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      STAGING_DIR: ${{ vars.STAGING_DIR || '~/starter-staging' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Copy the stack definition to the server
+        uses: appleboy/scp-action@917f8b81dfc1ccd331fef9e2d61bdc6c8be94634 # v0.1.7
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          fingerprint: ${{ secrets.STAGING_SSH_FINGERPRINT }}
+          source: "deploy/staging/docker-compose.staging.yml,deploy/staging/Caddyfile"
+          target: ${{ env.STAGING_DIR }}
+          strip_components: 2
+
+      - name: Pull and restart the stack
+        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17 # v1.2.0
+        env:
+          GHCR_TOKEN: ${{ secrets.STAGING_GHCR_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          fingerprint: ${{ secrets.STAGING_SSH_FINGERPRINT }}
+          envs: GHCR_TOKEN,GHCR_USER,STAGING_DIR
+          script: |
+            set -e
+            cd "$(eval echo "$STAGING_DIR")"
+            test -f .env || { echo "Missing .env in $PWD — create it from .env.example first"; exit 1; }
+            if [ -n "$GHCR_TOKEN" ]; then echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin; fi
+            docker compose -f docker-compose.staging.yml pull
+            docker compose -f docker-compose.staging.yml up -d --remove-orphans
+            docker image prune -f
+            for i in $(seq 1 30); do
+              if docker compose -f docker-compose.staging.yml exec -T api true 2>/dev/null; then break; fi
+              sleep 2
+            done
+            docker compose -f docker-compose.staging.yml ps

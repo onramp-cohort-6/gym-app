@@ -1,0 +1,23 @@
+meta {
+  name: Get Entity History
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/activity/entities/{{entityType}}/{{entityId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  ~workspaceId:
+  ~from:
+  ~to:
+  page: 1
+  pageSize: 50
+}

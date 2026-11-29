@@ -1,0 +1,16 @@
+# Requires: platform admin
+meta {
+  name: Get Organisation Features
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/api/v1/platform/workspaces/{{workspaceId}}/features
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

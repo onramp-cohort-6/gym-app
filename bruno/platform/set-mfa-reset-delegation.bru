@@ -1,0 +1,22 @@
+# Requires: platform admin (checked in handler)
+meta {
+  name: Set MFA Reset Delegation
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/platform/workspaces/{{workspaceId}}/mfa-reset-delegation
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "delegated": true
+  }
+}

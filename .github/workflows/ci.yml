@@ -1,0 +1,75 @@
+# =============================================================================
+# Continuous Integration
+#
+# Runs on every push to main or stage, and on every pull request targeting
+# those branches. Ensures the codebase always builds and all tests pass
+# before code is merged.
+# =============================================================================
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - stage
+  pull_request:
+    branches:
+      - main
+      - stage
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    # ubuntu-latest includes Docker, which Testcontainers requires to spin
+    # up a postgres:17-alpine container for the integration tests.
+    # Do NOT add a "services.postgres" block here — Testcontainers manages
+    # its own container lifecycle entirely; a pre-started service container
+    # would just waste resources and not be used by the tests.
+    runs-on: ubuntu-latest
+
+    steps:
+      # -----------------------------------------------------------------------
+      # 1. Check out the repository at the commit that triggered the workflow.
+      # -----------------------------------------------------------------------
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # -----------------------------------------------------------------------
+      # 2. Install the .NET 10 SDK.
+      # The version must match TargetFramework in the .csproj files (net10.0).
+      # -----------------------------------------------------------------------
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # -----------------------------------------------------------------------
+      # 3. Restore NuGet packages.
+      # Separated from build so the cache is distinct and the CI log is clear.
+      # -----------------------------------------------------------------------
+      - name: Restore dependencies
+        run: dotnet restore
+
+      # -----------------------------------------------------------------------
+      # 4. Build in Release configuration.
+      # --no-restore skips a redundant restore since we just did it above.
+      # Building in Release catches any conditional compilation issues that
+      # would not appear in a Debug build.
+      # -----------------------------------------------------------------------
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      # -----------------------------------------------------------------------
+      # 5. Run all tests.
+      # --no-build skips recompilation since we just built above.
+      # -c Release ensures tests run against the Release build.
+      #
+      # TESTCONTAINERS_RYUK_DISABLED=false keeps Ryuk (the Testcontainers
+      # resource reaper) enabled. Ryuk ensures all containers started during
+      # the test run are torn down even if the test process crashes or is
+      # killed — critical in CI where orphaned containers waste disk and memory.
+      # -----------------------------------------------------------------------
+      - name: Test
+        run: dotnet test -c Release --no-build
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: 'false'

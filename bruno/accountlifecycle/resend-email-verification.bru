@@ -1,0 +1,15 @@
+meta {
+  name: Resend Email Verification
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/account/email/resend-verification
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

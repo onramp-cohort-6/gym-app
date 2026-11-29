@@ -1,0 +1,50 @@
+using Core.Domain.Identity;
+
+namespace Core.Application.Common.Interfaces.Repositories;
+
+public interface IWorkspaceMembershipRepository
+{
+    /// <summary>All active memberships for a user, with Workspace and Role loaded — powers the
+    /// workspace switcher (<c>GetMyWorkspacesQuery</c>) and the SuperAdmin "this user's
+    /// workspaces" view (<c>GetUserWorkspacesQuery</c>).</summary>
+    Task<List<WorkspaceMembership>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>The specific membership a switch-workspace call is verifying against.</summary>
+    Task<WorkspaceMembership?> GetAsync(Guid userId, Guid workspaceId, CancellationToken cancellationToken = default);
+
+    /// <summary>Tracked, with User and Role loaded — every workspace-scoped member mutation
+    /// (remove, change role, leave, delete-workspace cascade) fetches the full member list this
+    /// way so it can both find the target row and count remaining admins in one query.</summary>
+    Task<List<WorkspaceMembership>> GetByWorkspaceIdAsync(Guid workspaceId, CancellationToken cancellationToken = default);
+
+    /// <summary>Every active Admin-level (Role.Level &lt;= 1) membership a user holds, Workspace
+    /// included — used to cascade-deactivate/reactivate workspaces when the user is
+    /// deactivated/reactivated.</summary>
+    Task<List<WorkspaceMembership>> GetActiveAdminMembershipsByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Every active Admin-level membership across a set of workspaces, User included —
+    /// powers the SuperAdmin "all workspaces with their admins" list.</summary>
+    Task<List<WorkspaceMembership>> GetAdminsByWorkspaceIdsAsync(IEnumerable<Guid> workspaceIds, CancellationToken cancellationToken = default);
+
+    Task<bool> ExistsForUserAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>True when the user holds an active membership in a Managed workspace (password-only forced change applies).</summary>
+    Task<bool> HasActiveMembershipInManagedWorkspaceAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Distinct ids of active, non-deleted users holding an active membership in any
+    /// of <paramref name="workspaceIds"/> — the membership-based recipient/scope set that
+    /// replaces <c>UserRepository.GetActiveUserIdsByWorkspaceIdsAsync</c>'s legacy
+    /// <c>User.WorkspaceId</c> mirror lookups (Stage A batches A3/A4).</summary>
+    Task<List<Guid>> GetActiveUserIdsByWorkspaceIdsAsync(IEnumerable<Guid> workspaceIds, CancellationToken cancellationToken = default);
+
+    /// <summary>Distinct ids of users who share at least one active workspace membership with
+    /// <paramref name="userId"/> — the Users page's "connections" scope for a non-SuperAdmin
+    /// caller (replaces workspace-hierarchy visibility). Pass <paramref name="workspaceId"/> to
+    /// narrow "shares a workspace with me" down to "shares specifically this one" (the Users
+    /// page's workspace filter).</summary>
+    Task<List<Guid>> GetConnectedUserIdsAsync(Guid userId, Guid? workspaceId, CancellationToken cancellationToken = default);
+
+    void Add(WorkspaceMembership membership);
+    void Remove(WorkspaceMembership membership);
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

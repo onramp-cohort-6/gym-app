@@ -1,0 +1,27 @@
+# Requires: platform admin (IsPlatformAdmin)
+meta {
+  name: Update Integration
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/api/v1/integrations/{{integrationId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Cloudflare R2",
+    "description": "Media storage for avatars and integration icons",
+    "category": "ImageStorage",
+    "isEnabled": true,
+    "secret": null,
+    "settingsJson": "{\"accountId\":\"...\",\"bucketName\":\"...\",\"accessKeyId\":\"...\",\"publicBaseUrl\":\"https://media.example.com\"}"
+  }
+}

@@ -1,0 +1,16 @@
+# Requires: platform admin (IsPlatformAdmin)
+meta {
+  name: Delete Integration Icon
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/integrations/{{integrationId}}/icon
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

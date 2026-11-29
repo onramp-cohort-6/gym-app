@@ -1,0 +1,23 @@
+# Requires: platform admin (IsPlatformAdmin, checked in handler — not a PermissionCatalog policy)
+meta {
+  name: Update App Settings
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/api/v1/settings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "requireEmailVerification": false,
+    "mfaFeatureEnabled": false
+  }
+}

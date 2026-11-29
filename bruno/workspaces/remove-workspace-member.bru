@@ -1,0 +1,17 @@
+# Not for removing yourself — use Leave Workspace. Refused if the target has no other
+# workspace, or would leave the workspace with zero Admins.
+meta {
+  name: Remove Workspace Member
+  type: http
+  seq: 11
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members/{{userId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

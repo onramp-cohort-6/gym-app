@@ -1,0 +1,27 @@
+meta {
+  name: Correct Email
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/v1/account/email/correct
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "newEmail": "me@example.com"
+  }
+}
+
+docs {
+  Replaces a still-unverified email (typo) and sends a new code to the new address; old codes stop
+  working. 409 Email.AlreadyVerified once verified, 409 User.EmailTaken, 422 Email.Unchanged.
+  Reachable while the sign-in gate is on. 403 Feature.Disabled while email is inactive.
+}

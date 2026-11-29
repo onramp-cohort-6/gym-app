@@ -1,0 +1,15 @@
+meta {
+  name: Revoke Other Sessions
+  type: http
+  seq: 2
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/account/sessions/others
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

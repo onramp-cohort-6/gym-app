@@ -1,0 +1,17 @@
+# Requires: platform admin (checked in handler)
+meta {
+  name: Get MFA Channel Impact
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/platform/mfa/channels/WhatsApp/impact
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+

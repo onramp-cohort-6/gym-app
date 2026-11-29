@@ -1,0 +1,22 @@
+meta {
+  name: Change My Email
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/api/v1/users/me/email
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "newEmail": {{ad-email}},
+    "password": {{ad-password}}
+  }
+}

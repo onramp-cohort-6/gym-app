@@ -1,0 +1,25 @@
+# Verifies membership via the refresh-token cookie/body, then mints a token scoped to workspaceId.
+meta {
+  name: Switch Workspace
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/switch-workspace
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "workspaceId": "{{workspaceId}}",
+    "refreshToken": null
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setEnvVar("accessToken", res.body.payload.accessToken);
+  }
+}

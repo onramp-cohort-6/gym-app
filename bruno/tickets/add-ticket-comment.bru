@@ -1,0 +1,21 @@
+meta {
+  name: Add Ticket Comment
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/tickets/{{ticketId}}/comments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "body": "Example comment"
+  }
+}

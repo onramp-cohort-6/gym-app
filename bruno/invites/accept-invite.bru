@@ -1,0 +1,21 @@
+# Public — creates the account (or attaches to an existing one if it was created separately
+# in the meantime) and marks the invite accepted.
+meta {
+  name: Accept Workspace Invite
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/invites/{{inviteToken}}/accept
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "firstName": "New",
+    "lastName": "Person",
+    "password": "P@ssw0rd1234!"
+  }
+}

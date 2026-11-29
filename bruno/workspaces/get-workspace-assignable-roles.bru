@@ -1,0 +1,17 @@
+# Every non-platform role assignable *within this workspace* (Admin included) — replaces
+# the removed GET /roles/assignable, which used the old tenant-hierarchy level rule.
+meta {
+  name: Get Workspace Assignable Roles
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/assignable-roles
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

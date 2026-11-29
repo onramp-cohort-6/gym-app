@@ -1,0 +1,24 @@
+# Existing account -> added immediately. New email -> a real accept-invite email is sent
+# instead (Phase 20), see the Invites folder for the accept flow.
+meta {
+  name: Invite Workspace Member
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/invites
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "email": "teammate@example.com",
+    "roleId": "{{roleId}}"
+  }
+}

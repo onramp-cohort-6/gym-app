@@ -1,0 +1,20 @@
+# Requires: authentication (any user). A UI hint — the API gate is the truth.
+# Response payload: { capabilities: { emailVerification, mfaTotp, mfaEmail, mfaSms, mfaWhatsApp, mfaPush,
+#   notificationEmail, notificationSms, notificationWhatsApp, notificationPush, securityAlertEmails,
+#   invites, sendTestEmail }, mfaChannels: ["Totp", ...] }. Default config (Logging providers): only
+#   mfaTotp is true. Gated features answer 403 Feature.Disabled while their service is inactive.
+meta {
+  name: Get My Policy
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/me/policy
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

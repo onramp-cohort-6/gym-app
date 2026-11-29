@@ -1,0 +1,16 @@
+# Requires: platform admin
+meta {
+  name: Get Setup Status
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/api/v1/platform/setup
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

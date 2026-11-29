@@ -1,0 +1,22 @@
+# Platform admin or workspace admin; Managed organisations only.
+meta {
+  name: Set Allowed Domains
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/allowed-domains
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "domains": ["example.com"]
+  }
+}

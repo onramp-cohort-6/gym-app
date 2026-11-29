@@ -1,0 +1,15 @@
+meta {
+  name: Get Social Links
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/account/social-links
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

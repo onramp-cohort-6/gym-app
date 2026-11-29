@@ -1,0 +1,19 @@
+meta {
+  name: Upload User Avatar
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/users/{{userId}}/avatar
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:multipart {
+  file: @file()
+}

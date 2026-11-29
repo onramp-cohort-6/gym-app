@@ -1,0 +1,17 @@
+# Requires: platform admin (checked in handler)
+meta {
+  name: Get MFA Channels
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/platform/mfa/channels
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+

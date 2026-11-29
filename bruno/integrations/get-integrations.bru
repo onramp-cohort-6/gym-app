@@ -1,0 +1,16 @@
+# Requires: platform admin (IsPlatformAdmin)
+meta {
+  name: Get Integrations
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/integrations
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

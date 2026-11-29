@@ -1,0 +1,10 @@
+# Caddy terminates TLS for the staging API and proxies to the api container.
+# With a real domain whose DNS points at this server, Caddy gets a Let's Encrypt certificate
+# automatically (ports 80 and 443 must be reachable). With STAGING_API_DOMAIN=localhost it uses
+# its own local CA instead — fine for a smoke test.
+
+{$STAGING_API_DOMAIN} {
+	encode gzip
+	# Also proxies the SignalR hub (/api/v1/hubs/notifications) — Caddy handles WebSocket upgrades.
+	reverse_proxy api:8080
+}

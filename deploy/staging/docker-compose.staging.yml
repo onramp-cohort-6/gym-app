@@ -1,0 +1,119 @@
+# Staging stack (Plan.md Phase 9): PostgreSQL + one-shot migrations + API + Caddy (automatic TLS).
+#
+# On the server, in the folder holding this file, the Caddyfile and a filled-in .env
+# (copy .env.example):
+#   docker compose -f docker-compose.staging.yml pull
+#   docker compose -f docker-compose.staging.yml up -d
+#
+# Only Caddy publishes ports (80/443). The API and the database are reachable only on the
+# compose network — required, because the API trusts X-Forwarded-* headers from its upstream.
+#
+# Images come from GHCR (pushed by .github/workflows/deploy-staging.yml). For a local smoke test
+# without GHCR, `docker compose -f docker-compose.staging.yml build` builds them from this repo.
+
+services:
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-starter}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-starter}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-starter} -d ${POSTGRES_DB:-starter}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Cache only: no persistence, bounded memory, password-protected, not published to the host.
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    restart: unless-stopped
+
+  # Applies every pending EF Core migration, then exits. The API starts only after it succeeds.
+  migrate:
+    image: ${IMAGE_MIGRATOR:-ghcr.io/yasserbraidy/dotnet-backend-starter-migrator:stage}
+    build:
+      context: ../..
+      target: migrator
+    command:
+      - --connection
+      - Host=db;Port=5432;Database=${POSTGRES_DB:-starter};Username=${POSTGRES_USER:-starter};Password=${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    image: ${IMAGE_API:-ghcr.io/yasserbraidy/dotnet-backend-starter:stage}
+    build:
+      context: ../..
+      target: runtime
+    environment:
+      ASPNETCORE_ENVIRONMENT: Staging
+      ConnectionStrings__CoreDb: Host=db;Port=5432;Database=${POSTGRES_DB:-starter};Username=${POSTGRES_USER:-starter};Password=${POSTGRES_PASSWORD}
+      Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env (at least 32 random characters)}
+      Cors__AllowedOrigins__0: ${CORS_ORIGIN_0:?set CORS_ORIGIN_0 in .env (the staging frontend URL)}
+      Cors__AllowedOrigins__1: ${CORS_ORIGIN_1:-http://localhost:5173}
+      ForwardedHeaders__Enabled: "true"
+      Seed__AdminEmail: ${SEED_ADMIN_EMAIL:-}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-}
+      FileStorage__Provider: ${FILE_STORAGE_PROVIDER:-Local}
+      # Base URL of the frontend, used to build the links in emails (verify, reset, invite).
+      App__FrontendBaseUrl: ${FRONTEND_BASE_URL:?set FRONTEND_BASE_URL in .env (the public frontend URL)}
+      # Delivery providers: Logging (default, nothing is sent) or the real one; their credentials are
+      # entered on the Integrations settings page, not here.
+      Email__Provider: ${EMAIL_PROVIDER:-Logging}
+      Sms__Provider: ${SMS_PROVIDER:-Logging}
+      WhatsApp__Provider: ${WHATSAPP_PROVIDER:-Logging}
+      Push__Provider: ${PUSH_PROVIDER:-Logging}
+      # The "auth" limiter (login, refresh, switch-workspace, register...) is per client IP.
+      RateLimiting__Auth__PermitLimit: ${AUTH_RATE_LIMIT_PER_MINUTE:-30}
+      # Staging is internet-facing: Swagger is off unless explicitly enabled (set SWAGGER_ENABLED=true).
+      Swagger__Enabled: ${SWAGGER_ENABLED:-false}
+      # Optional: encrypt the Data Protection key ring (TOTP seeds, integration secrets) with a PKCS#12 cert.
+      # DATAPROTECTION_CERT_FILE is the file NAME inside ./secrets (mounted read-only at /run/secrets).
+      DataProtection__CertificatePath: ${DATAPROTECTION_CERT_FILE:+/run/secrets/}${DATAPROTECTION_CERT_FILE:-}
+      DataProtection__CertificatePassword: ${DATAPROTECTION_CERT_PASSWORD:-}
+      # Redis cache for permission names and feature switches. Fails open: if Redis is down the API reads PostgreSQL.
+      Redis__ConnectionString: redis:6379,password=${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+      Redis__KeyPrefix: ${REDIS_KEY_PREFIX:-starter}
+      Redis__TtlSeconds: ${REDIS_TTL_SECONDS:-120}
+      # Data retention (days; 0 keeps forever). Expired tokens/codes are always purged.
+      Retention__ActivityLogDays: ${RETENTION_ACTIVITY_LOG_DAYS:-365}
+      Retention__NotificationDays: ${RETENTION_NOTIFICATION_DAYS:-180}
+      Retention__BatchSize: ${RETENTION_BATCH_SIZE:-5000}
+    volumes:
+      - uploads:/app/wwwroot/uploads
+      - ./secrets:/run/secrets:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      STAGING_API_DOMAIN: ${STAGING_API_DOMAIN:?set STAGING_API_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:

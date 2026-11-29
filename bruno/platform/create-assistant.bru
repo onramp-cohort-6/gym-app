@@ -1,0 +1,26 @@
+# Platform admin only. Email or username required.
+meta {
+  name: Create Assistant
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/v1/platform/assistants
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "email": "help@example.com",
+    "username": null,
+    "password": "Str0ng!Passw0rd#1",
+    "firstName": "Help",
+    "lastName": "Desk"
+  }
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Update Workspace (Rename)
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Renamed Workspace"
+  }
+}

@@ -1,0 +1,12 @@
+# Public — renders the accept-invite page before asking for a name/password.
+meta {
+  name: Get Workspace Invite
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/invites/{{inviteToken}}
+  body: none
+  auth: none
+}

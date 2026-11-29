@@ -1,0 +1,30 @@
+# Requires: platform admin (IsPlatformAdmin, checked in handler — not a PermissionCatalog policy)
+meta {
+  name: Revoke All Sessions
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/platform/sessions/revoke-all
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "password": "{{ad-password}}",
+    "code": null
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const data = res.body.payload;
+    bru.setEnvVar("accessToken", data.accessToken);
+  }
+}

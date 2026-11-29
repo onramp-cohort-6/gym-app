@@ -1,0 +1,24 @@
+# Platform admin only. Replaces the whole grant set.
+meta {
+  name: Set Assistant Grants
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{baseUrl}}/api/v1/platform/assistants/{{userId}}/grants
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "grants": [
+      { "workspaceId": "{{workspaceId}}", "roleId": "{{roleId}}" }
+    ]
+  }
+}

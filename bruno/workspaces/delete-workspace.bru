@@ -1,0 +1,16 @@
+# Refuses if any member would be left with zero remaining workspaces.
+meta {
+  name: Delete Workspace
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

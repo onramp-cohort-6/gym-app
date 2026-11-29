@@ -1,0 +1,16 @@
+# Refuses if it's your only workspace, or if you're the sole Admin while others remain.
+meta {
+  name: Leave Workspace
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/leave
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

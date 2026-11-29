@@ -1,0 +1,22 @@
+# Requires: notifications.manage
+
+meta {
+  name: Get Sent Notifications
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/notifications/sent
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  page: 1
+  pageSize: 20
+}

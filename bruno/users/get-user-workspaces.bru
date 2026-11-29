@@ -1,0 +1,16 @@
+# Platform-admin only — "click on any user, see his workspaces and role in each".
+meta {
+  name: Get User Workspaces
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/v1/users/{{userId}}/workspaces
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

@@ -1,0 +1,16 @@
+using Core.Application.Common.Cqrs;
+
+namespace Core.Application.Features.Auth.Queries.GetMyWorkspaces;
+
+public sealed record GetMyWorkspacesQuery : IQuery<IReadOnlyList<WorkspaceMembershipResponse>>;
+
+/// <summary>Populates the workspace-switcher dropdown — every workspace the caller belongs to,
+/// plus which one their current token is scoped to.</summary>
+public sealed record WorkspaceMembershipResponse(
+    Guid WorkspaceId,
+    string WorkspaceName,
+    Guid RoleId,
+    string RoleName,
+    int RoleLevel,
+    bool IsCurrent,
+    bool IsWorkspaceActive);

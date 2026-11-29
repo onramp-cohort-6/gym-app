@@ -1,0 +1,22 @@
+meta {
+  name: Update Social Link
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/v1/account/social-links/{{socialLinkId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Facebook",
+    "link": "fb.com/johnsmith"
+  }
+}

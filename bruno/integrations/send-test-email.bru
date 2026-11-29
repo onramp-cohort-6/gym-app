@@ -1,0 +1,30 @@
+# Requires: platform admin (IsPlatformAdmin). integrationId must be the resend-email row.
+meta {
+  name: Send Test Email
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/integrations/{{integrationId}}/send-test-email
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "to": "you@example.com",
+    "subject": "Test email from React Admin Starter",
+    "body": "This is a test email — if you received it, Resend is configured correctly."
+  }
+}
+
+docs {
+  Template check: send {"to": "you@example.com", "useCodeTemplate": true} (Subject and Body are then ignored).
+  It sends the shared one-time-code template with the sample code 123456, so one request proves the API key,
+  the from-address and the published template alias (Email:CodeTemplateAlias). Needs Email:SupportEmail and App:FrontendBaseUrl.
+}

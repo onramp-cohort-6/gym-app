@@ -1,0 +1,16 @@
+# Platform admin only.
+meta {
+  name: Get Assistants
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/v1/platform/assistants
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

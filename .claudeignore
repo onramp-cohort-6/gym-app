@@ -1,0 +1,53 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# .claudeignore
+#
+# Files and directories Claude should not read or include in context.
+# Syntax mirrors .gitignore (globs, ** wildcards, leading / for root-relative).
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Build output ──────────────────────────────────────────────────────────────
+# Compiled binaries and intermediate build artefacts.
+**/bin/
+**/obj/
+
+# ── EF Core migrations ────────────────────────────────────────────────────────
+# Auto-generated designer files. Claude reads them only when explicitly asked.
+# The plain migration .cs files (not Designer.cs) are useful for reviews.
+**/*.Designer.cs
+**/Migrations/*ModelSnapshot.cs
+
+# ── Runtime logs ──────────────────────────────────────────────────────────────
+Logs/
+*.log
+
+# ── User-uploaded content ─────────────────────────────────────────────────────
+**/wwwroot/uploads/
+
+# ── Secrets & environment-specific config ─────────────────────────────────────
+# Claude works from appsettings.json (dev defaults).
+# Production / staging overrides may contain real secrets.
+**/appsettings.Production.json
+**/appsettings.Staging.json
+**/appsettings.Local.json
+**/*.env
+**/.env.*
+
+# ── IDE & tooling artefacts ───────────────────────────────────────────────────
+**/*.user
+**/*.suo
+**/.vs/
+**/.idea/
+
+# ── NuGet cache ───────────────────────────────────────────────────────────────
+**/.nuget/
+**/packages/
+
+# ── Test results & coverage ───────────────────────────────────────────────────
+**/TestResults/
+**/coverage/
+**/*.trx
+**/*.coverage
+
+# ── OS noise ──────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

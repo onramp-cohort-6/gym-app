@@ -1,0 +1,16 @@
+# Call with the support-session access token.
+meta {
+  name: End Support Session
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/v1/platform/support-sessions/end
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

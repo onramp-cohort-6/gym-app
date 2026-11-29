@@ -1,0 +1,31 @@
+meta {
+  name: Update User
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/v1/users/{{userId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "firstName": null,
+    "lastName": null,
+    "roleId": null,
+    "workspaceId": null,
+    "profilePicUrl": null,
+    "isActive": null,
+    "username": null,
+    "dateOfBirth": null,
+    "addresses": null,
+    "socialLinks": null,
+    "phoneNumbers": null
+  }
+}

@@ -1,0 +1,29 @@
+meta {
+  name: Assign Role Permissions
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/v1/roles/{{roleId}}/permissions
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "permissionNames": [
+      "users.read",
+      "users.create",
+      "users.manage",
+      "users.delete",
+      "roles.manage",
+      "permissions.read",
+      "activity.read"
+    ]
+  }
+}

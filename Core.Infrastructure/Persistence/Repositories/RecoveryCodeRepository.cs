@@ -1,0 +1,79 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Core.Application.Common.Interfaces.Repositories;
+using Core.Domain.Identity;
+
+namespace Core.Infrastructure.Persistence.Repositories;
+
+public sealed class RecoveryCodeRepository(CoreDbContext dbContext, ILogger<RecoveryCodeRepository> logger) : IRecoveryCodeRepository
+{
+    public async Task<RecoveryCode?> GetUnusedByHashAsync(Guid userId, string codeHash, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await dbContext.RecoveryCodes
+                .FirstOrDefaultAsync(x => x.UserId == userId && x.CodeHash == codeHash && x.UsedAt == null, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. UserId={UserId}", nameof(RecoveryCodeRepository), nameof(GetUnusedByHashAsync), userId);
+            throw;
+        }
+    }
+
+    public async Task<bool> HasAnyUnusedAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await dbContext.RecoveryCodes.AnyAsync(x => x.UserId == userId && x.UsedAt == null, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. UserId={UserId}", nameof(RecoveryCodeRepository), nameof(HasAnyUnusedAsync), userId);
+            throw;
+        }
+    }
+
+    public async Task RemoveAllForUserAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var codes = await dbContext.RecoveryCodes
+                .Where(x => x.UserId == userId)
+                .ToListAsync(cancellationToken);
+
+            dbContext.RecoveryCodes.RemoveRange(codes);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. UserId={UserId}", nameof(RecoveryCodeRepository), nameof(RemoveAllForUserAsync), userId);
+            throw;
+        }
+    }
+
+    public void AddRange(IEnumerable<RecoveryCode> codes)
+    {
+        try
+        {
+            dbContext.RecoveryCodes.AddRange(codes);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed", nameof(RecoveryCodeRepository), nameof(AddRange));
+            throw;
+        }
+    }
+
+    public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed", nameof(RecoveryCodeRepository), nameof(SaveChangesAsync));
+            throw;
+        }
+    }
+}

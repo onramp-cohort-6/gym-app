@@ -1,0 +1,22 @@
+# Requires: platform admin
+meta {
+  name: Set Organisation Feature
+  type: http
+  seq: 18
+}
+
+put {
+  url: {{baseUrl}}/api/v1/platform/workspaces/{{workspaceId}}/features/tickets
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "enabled": false
+  }
+}

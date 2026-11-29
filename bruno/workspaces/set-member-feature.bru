@@ -1,0 +1,22 @@
+# Requires: workspace admin (handler-gated)
+meta {
+  name: Set Member Feature
+  type: http
+  seq: 16
+}
+
+put {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members/{{userId}}/features/tickets
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "enabled": false
+  }
+}
