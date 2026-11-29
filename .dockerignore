@@ -1,24 +1,51 @@
-# Build output and intermediate artifacts — these are platform-specific
-# (Windows dev machines produce NuGet asset files that reference Windows-only
-# paths, e.g. "C:\Program Files (x86)\...\NuGetPackages" as a fallback folder).
-# Copying them into the Linux build stage clobbers the container's own
-# `dotnet restore` output and breaks `dotnet publish --no-restore`.
+# Keeps the build context small, so unrelated edits do not invalidate cached layers.
+# Patterns are relative to the repository root (the build context).
+
+# Build output and intermediates. They are platform-specific (a Windows machine writes NuGet asset files
+# with Windows-only paths) and would clobber the container's own restore and publish.
 **/[Bb]in/
 **/[Oo]bj/
+**/node_modules
+Core.Client/build/
+Core.Client/dist/
+Core.Client/coverage/
+Core.Api/wwwroot/
 
-# IDE / editor metadata
+# IDE and editor metadata
 .vs/
 .vscode/
 .idea/
 *.user
 
-# Git metadata
+# Git, CI and deployment files
 .git/
-.gitignore
+.github/
+deploy/
 
-# Local file storage uploads (dev-only, not part of the image)
-Core.Api/wwwroot/uploads/
-
-# Docs and non-build files not needed inside the image
+# Not needed to build either image (root level only)
 *.md
+docs/
 postman/
+bruno/
+starter-workspace/
+.claude/
+.claudeignore
+.windsurfignore
+run-starter.bat
+run-starter.sh
+docker-compose*.yml
+Dockerfile
+.dockerignore
+.env
+.env.*
+!.env.example
+
+# Client folders that never reach the build. Safe to exclude: checked that the built output stays
+# byte-for-byte identical to a clean checkout.
+Core.Client/bruno/
+Core.Client/starter-workspace/
+Core.Client/.phases/
+
+# Core.Client/docs/ and Core.Client/.claude/ are deliberately NOT excluded. Tailwind v4 scans the client's
+# project folders for class names, markdown included, and excluding these two changed the built CSS
+# (index-BA6kUbBu.css became index-CHdf7aYE.css). Re-check the CSS hash if you change this file; see README.

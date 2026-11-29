@@ -1,42 +1,62 @@
+# syntax=docker/dockerfile:1
 # =============================================================================
-# Stage 1: build
-# Uses the full .NET SDK image so we can restore packages, compile, and publish.
-# The SDK image is ~800 MB and is NOT included in the final image.
+# One image, one app: the .NET API serves the built React client from wwwroot.
+#
+#   client-build   Node: builds Core.Client with VITE_API_BASE_URL=/api/v1
+#   build          .NET SDK: restores, then publishes the API and drops the client build into wwwroot
+#   ef-tool        dotnet-ef in its own stage, so a source change never reinstalls it
+#   migrations-build / migrator   EF migration bundle image (run once before the app)
+#   runtime        lean ASP.NET image, non-root. The LAST stage: a plain `docker build .` produces it.
+#
+#   docker build --target runtime  -t mono-reactnet .
+#   docker build --target migrator -t mono-reactnet-migrator .
+# =============================================================================
+
+# =============================================================================
+# Stage 1: build the React client (Node)
+# =============================================================================
+FROM node:20-alpine AS client-build
+WORKDIR /client
+
+# package*.json first: the npm ci layer is reused until a dependency changes. The cache mount keeps
+# downloaded packages between builds (BuildKit, the default), so a changed lockfile installs faster too.
+COPY Core.Client/package.json Core.Client/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+
+# The whole client folder. Tailwind v4 scans the project folders for class names, so what is copied here
+# (see .dockerignore: docs/ and .claude/ stay in) decides the built CSS.
+COPY Core.Client/ ./
+# The browser calls the API on its own origin.
+ENV VITE_API_BASE_URL=/api/v1
+RUN npm run build
+
+# =============================================================================
+# Stage 2: build the API (full .NET SDK, ~800 MB, not part of the final image)
 # =============================================================================
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
-
-# Set the working directory inside the build container.
 WORKDIR /src
 
-# Copy every .csproj file first, maintaining the folder structure.
-# Docker caches each RUN layer. By copying .csproj files and restoring
-# before copying source code, the restore layer is only invalidated when
-# a .csproj changes — not on every code change. This dramatically speeds
-# up repeated builds during development.
-COPY Core.Domain/Core.Domain.csproj           Core.Domain/
-COPY Core.Application/Core.Application.csproj Core.Application/
+# .csproj files first, then restore: this layer is invalidated only when a .csproj changes,
+# not on every code change.
+COPY Core.Domain/Core.Domain.csproj                 Core.Domain/
+COPY Core.Application/Core.Application.csproj       Core.Application/
 COPY Core.Infrastructure/Core.Infrastructure.csproj Core.Infrastructure/
-COPY Core.Api/Core.Api.csproj                 Core.Api/
-
-# Restore NuGet packages for all projects.
-# --locked-mode ensures the build fails if packages.lock.json is stale
-# rather than silently pulling different versions than what was tested.
+COPY Core.Api/Core.Api.csproj                       Core.Api/
 RUN dotnet restore Core.Api/Core.Api.csproj
 
-# Copy the full source code now that packages are restored.
-# This layer is invalidated on any source file change, but the restore
-# layer above is still cached.
+# Source code (invalidates this layer and the ones after it, but not the restore above).
 COPY Core.Domain/           Core.Domain/
 COPY Core.Application/      Core.Application/
 COPY Core.Infrastructure/   Core.Infrastructure/
 COPY Core.Api/              Core.Api/
 
-# Publish the API project in Release configuration.
-# --no-restore skips restore since we already did it above.
-# -o /app/publish sets the output directory inside the build container.
+# Publish needs the client build where the publish step looks for it. It is copied from the Node stage,
+# so SkipClientBuild keeps npm out of the SDK stage.
+COPY --from=client-build /client/build Core.Client/build
 RUN dotnet publish Core.Api/Core.Api.csproj \
     -c Release \
     --no-restore \
+    -p:SkipClientBuild=true \
     -o /app/publish
 
 # dotnet-ef has its own stage, so a source change never reinstalls it.
@@ -44,12 +64,11 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS ef-tool
 RUN dotnet tool install dotnet-ef --version 11.0.0 --tool-path /tools
 
 # =============================================================================
-# Stage 1b: EF Core migration bundle (target "migrator")
+# Stage 2b: EF Core migration bundle (target "migrator")
 # The API never migrates on startup, so deployments run this image once before
-# starting the API:  docker build --target migrator -t <image>-migrator .
-#                    docker run --rm <image>-migrator --connection "<conn string>"
-# The bundle applies every pending migration and exits; already-applied ones are
-# skipped. A plain `docker build .` still produces the API image (last stage).
+# starting the app:  docker run --rm <image>-migrator --connection "<conn string>"
+# The bundle applies every pending migration and exits; already-applied ones are skipped.
+# Building the API does not run npm, so the bundle needs no client.
 # =============================================================================
 FROM build AS migrations-build
 COPY --from=ef-tool /tools /tools
@@ -72,49 +91,31 @@ COPY --from=build /app/publish/appsettings.json .
 ENTRYPOINT ["./efbundle"]
 
 # =============================================================================
-# Stage 2: runtime
-# Uses the lean ASP.NET Core runtime image (~250 MB) — no SDK, no build tools.
-# Only the published output from Stage 1 is copied into this image.
+# Stage 3: runtime (lean ASP.NET Core image, ~250 MB, no SDK and no Node)
 # =============================================================================
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 
-# Create a non-root user and group for the application process.
-# Running as root inside a container is a security risk: if the app is
-# compromised, the attacker has root privileges on the container filesystem.
-# The aspnet:11.0 base image moved from Debian to Ubuntu, which doesn't ship
-# the Debian-specific addgroup/adduser wrapper scripts — use the underlying
-# shadow-utils commands (groupadd/useradd) directly instead.
+# Non-root user: if the app is compromised, the attacker does not get root in the container.
+# The aspnet:11.0 base image is Ubuntu-based and has no addgroup/adduser wrappers,
+# so use groupadd/useradd directly.
 RUN groupadd --system appgroup && useradd --system --gid appgroup --no-create-home appuser
 
 WORKDIR /app
 
-# Copy only the published output from the build stage.
-# Nothing from the SDK or the source tree is included.
+# The published API plus the client in wwwroot.
 COPY --from=build /app/publish .
 
-# Create the local avatar upload directory and give the app user write access.
-# This is only used when FileStorage:Provider = "Local".
-# In production, prefer Cloudflare R2 (FileStorage:Provider = "Cloudflare").
+# Local avatar uploads (FileStorage:Provider = "Local"). The app never serves wwwroot/uploads by URL;
+# in production prefer Cloudflare R2 (FileStorage:Provider = "Cloudflare").
 RUN mkdir -p wwwroot/uploads/avatars \
     && chown -R appuser:appgroup wwwroot
 
-# Switch to the non-root user.
 USER appuser
 
-# Tell ASP.NET Core to listen on port 8080 over plain HTTP.
-# The reverse proxy (nginx, Caddy, ALB, etc.) handles TLS termination externally.
-# Port 8080 is used instead of 80 so the process does not need root privileges
-# (Linux requires root to bind ports below 1024).
+# Plain HTTP on 8080 (no root needed). A reverse proxy or load balancer terminates TLS.
 ENV ASPNETCORE_URLS=http://+:8080
-
-# Set the environment to Production so:
-#   - The OpenAPI spec endpoint (/openapi/v1.json) is disabled.
-#   - Serilog picks up appsettings.Production.json overrides.
-#   - Exception details are not exposed in error responses.
+# Production: no OpenAPI/Swagger unless Swagger:Enabled=true, no exception details in responses.
 ENV ASPNETCORE_ENVIRONMENT=Production
 
-# Expose the port so Docker and orchestrators know the app listens here.
 EXPOSE 8080
-
-# The entry point: run the compiled API binary.
 ENTRYPOINT ["dotnet", "Core.Api.dll"]
