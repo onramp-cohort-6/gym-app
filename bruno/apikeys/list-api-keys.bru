@@ -1,0 +1,17 @@
+# Workspace admin (session workspace). Every key: Active/Expired/Revoked, prefix, scopes, last used. Never the key itself.
+# Feature apiKeys must be on.
+meta {
+  name: List API Keys
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces/mine/api-keys
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
