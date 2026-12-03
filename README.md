@@ -51,7 +51,7 @@ missing) and copies the result into `out/wwwroot`. Run it with `dotnet out/Core.
 | `/`, `/users/42`, any client route | `index.html` (GET and HEAD only), `Cache-Control: no-cache` |
 | `/assets/<name>-<hash>.js`, `.css` | the build output, `public, max-age=31536000, immutable` |
 | `/api/...`, `/health`, `/openapi`, `/swagger` | the API; unknown paths are 404, never `index.html` |
-| `/uploads/...` | **never served**: `wwwroot/uploads` is hidden from the static files |
+| `/uploads/avatars/<name>.webp` | the `Local` storage provider's own folder (`FileStorage:Local:BasePath`), `.webp` only, no listing; the rest of `wwwroot/uploads` is hidden from the client static files |
 
 - Client responses carry the headers of `Core.Client/nginx/security-headers.inc`. API responses keep
   `Content-Security-Policy: default-src 'none'`. A test keeps the two in step.

@@ -45,12 +45,12 @@ Ports differ from the guides too: API https 7125 and http 5121 (guides: 7025, 51
 ## Serving the client (published app)
 
 `dotnet publish Core.Api` builds `Core.Client` and puts it in `wwwroot`. `Core.Api/Spa/SpaHosting.cs` then serves it:
-static files with `wwwroot/uploads` hidden (uploads must never be reachable by URL), and an `index.html` fallback
+static files with `wwwroot/uploads` hidden (the client static files never expose uploads; the storage provider's own `.webp`-only mapping does), and an `index.html` fallback
 for client routes only (GET/HEAD; never under `/api`, `/health`, `/openapi`, `/swagger`, `/uploads`, `/assets`, and
 never for a path that looks like a file). Hashed `/assets/*` are immutable for a year, `index.html` is `no-cache`.
 `SecurityHeadersMiddleware` keeps `default-src 'none'` for server paths and gives client responses the headers of
 `Core.Client/nginx/security-headers.inc`; change one, change the other (`ClientHostingTests` compares them).
-The local file storage provider still does not serve uploaded files; that is unchanged from the starter.
+The local file storage provider serves its uploads through its own mapping (`Core.Api/Spa/LocalUploadsHosting.cs`): only `FileStorage:Local:BasePath`, at `FileStorage:Local:BaseUrl`, `.webp` files with flat generated names, no listing, only while the provider is `Local`. That mapping is separate from the client static files, so `wwwroot/uploads` stays hidden from them. Both storage providers delete only URLs under their own base.
 
 ## Commands
 

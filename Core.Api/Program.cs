@@ -304,6 +304,7 @@ app.UseSerilogRequestLogging(options =>
 app.UseStatusCodePages();
 app.UseHttpsRedirection();
 app.UseClientFiles(spa);
+app.UseLocalUploads(); // FileStorage:Provider=Local only: serves BasePath at BaseUrl, .webp only (Spa/LocalUploadsHosting.cs)
 app.UseAuthentication();
 
 // Runs after auth — pushes UserId and WorkspaceId from JWT claims into Serilog LogContext
