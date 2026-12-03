@@ -59,6 +59,12 @@ export const FEATURE_FLAGS = {
         9,
     ),
 
+    phoneConfirmation: comingSoon(
+        'Confirming a phone number by text message is coming soon. It switches on once your administrator connects an SMS service.',
+        'Phase 6 is built and tested against a fake SMS sender and a fake Twilio HTTP handler; a real Twilio round trip was never run. The UI is driven by the policy capability phoneVerification (false while the SMS service is inactive): the Confirm button is hidden, this badge shows, and no request is made. Flip to available after verifying a real SMS round trip.',
+        6,
+    ),
+
     // ─── Demo-data views ───────────────────────────────────────────────────────
     dashboardAnalytics: comingSoon(
         'Sample data \u2014 live figures are coming soon.',

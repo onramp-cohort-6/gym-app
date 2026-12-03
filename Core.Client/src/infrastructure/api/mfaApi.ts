@@ -44,6 +44,8 @@ export interface MfaStatusDto {
     preferredChannel: MfaChannelValue
     recoveryCodesRemaining: number
     hasPhoneNumber: boolean
+    /** SMS and WhatsApp can only use a number confirmed with an SMS code (Phase 6). */
+    hasConfirmedPhoneNumber?: boolean
     hasDevicePushToken: boolean
     hasEmail: boolean
 }

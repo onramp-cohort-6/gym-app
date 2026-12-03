@@ -58,6 +58,11 @@ const MfaSection = ({
             return t('policy.mfaSetup.needsEmail')
         if ((channel === 2 || channel === 3) && !status.hasPhoneNumber)
             return t('policy.mfaSetup.needsPhone')
+        if (
+            (channel === 2 || channel === 3) &&
+            status.hasConfirmedPhoneNumber === false
+        )
+            return t('policy.mfaSetup.needsPhoneConfirmed')
         if (channel === 4 && !status.hasDevicePushToken)
             return t('policy.mfaSetup.needsPush')
         return null

@@ -10,4 +10,6 @@ export interface IPhoneNumber {
     name: string
     dialCode: string
     number: string
+    /** True once the number was confirmed with an SMS code (Phase 6). Changing the number clears it. */
+    isVerified: boolean
 }
