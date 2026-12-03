@@ -2,7 +2,10 @@ import endpointConfig from '@/configs/endpoint.config'
 import { apiClient, handleResponse } from '@/core'
 import type { ApiResponse } from '@/core'
 import { normalizeList } from './utils/normalizeList'
-import type { IWorkspace, IWorkspaceAdminSummary } from '@/domain/interfaces/IWorkspace'
+import type {
+    IWorkspace,
+    IWorkspaceAdminSummary,
+} from '@/domain/interfaces/IWorkspace'
 
 /**
  * GET /workspaces wire shape — `admins` may be omitted, so toWorkspace()
@@ -12,6 +15,9 @@ interface WorkspaceWire {
     id: string
     name: string
     isActive: boolean
+    isSuspended?: boolean
+    suspendedAt?: string | null
+    suspensionReason?: string | null
     admins?: IWorkspaceAdminSummary[]
 }
 
@@ -20,6 +26,9 @@ function toWorkspace(wire: WorkspaceWire): IWorkspace {
         id: wire.id,
         name: wire.name,
         isActive: wire.isActive,
+        isSuspended: wire.isSuspended ?? false,
+        suspendedAt: wire.suspendedAt ?? null,
+        suspensionReason: wire.suspensionReason ?? null,
         admins: wire.admins ?? [],
     }
 }
@@ -108,19 +117,50 @@ export async function apiAddWorkspaceMember(
 
 /** Rename a workspace — see `UpdateWorkspaceCommand.cs`. */
 export async function apiUpdateWorkspace(workspaceId: string, name: string) {
-    const raw = await apiClient.put<null>(`${endpointConfig.workspaces}/${workspaceId}`, { name })
+    const raw = await apiClient.put<null>(
+        `${endpointConfig.workspaces}/${workspaceId}`,
+        { name },
+    )
+    return handleResponse<ApiResponse<null>>(raw)
+}
+
+/**
+ * Platform admin only: suspend a workspace directly — see `SuspendWorkspaceCommand.cs`.
+ * Members are refused like those of an inactive workspace; data stays intact.
+ */
+export async function apiSuspendWorkspace(
+    workspaceId: string,
+    reason?: string,
+) {
+    const raw = await apiClient.post<null>(
+        endpointConfig.workspaceSuspend(workspaceId),
+        { reason: reason?.trim() ? reason.trim() : null },
+    )
+    return handleResponse<ApiResponse<null>>(raw)
+}
+
+/** Platform admin only: lift a direct suspension — see `ReactivateWorkspaceCommand.cs`. */
+export async function apiReactivateWorkspace(workspaceId: string) {
+    const raw = await apiClient.post<null>(
+        endpointConfig.workspaceReactivate(workspaceId),
+        {},
+    )
     return handleResponse<ApiResponse<null>>(raw)
 }
 
 /** Permanently delete a workspace — see `DeleteWorkspaceCommand.cs`. */
 export async function apiDeleteWorkspace(workspaceId: string) {
-    const raw = await apiClient.del<null>(`${endpointConfig.workspaces}/${workspaceId}`)
+    const raw = await apiClient.del<null>(
+        `${endpointConfig.workspaces}/${workspaceId}`,
+    )
     return handleResponse<ApiResponse<null>>(raw)
 }
 
 /** Leave a workspace you're a member of — see `LeaveWorkspaceCommand.cs`. */
 export async function apiLeaveWorkspace(workspaceId: string) {
-    const raw = await apiClient.post<null>(`${endpointConfig.workspaces}/${workspaceId}/leave`)
+    const raw = await apiClient.post<null>(
+        `${endpointConfig.workspaces}/${workspaceId}/leave`,
+    )
     return handleResponse<ApiResponse<null>>(raw)
 }
 
@@ -134,7 +174,9 @@ export interface WorkspaceRole {
 }
 
 export async function apiGetWorkspaceAssignableRoles(workspaceId: string) {
-    const raw = await apiClient.get<WorkspaceRole[]>(`${endpointConfig.workspaces}/${workspaceId}/assignable-roles`)
+    const raw = await apiClient.get<WorkspaceRole[]>(
+        `${endpointConfig.workspaces}/${workspaceId}/assignable-roles`,
+    )
     return handleResponse<ApiResponse<WorkspaceRole[]>>(raw)
 }
 
@@ -152,17 +194,31 @@ export interface WorkspaceMember {
 }
 
 export async function apiGetWorkspaceMembers(workspaceId: string) {
-    const raw = await apiClient.get<WorkspaceMember[]>(`${endpointConfig.workspaces}/${workspaceId}/members`)
+    const raw = await apiClient.get<WorkspaceMember[]>(
+        `${endpointConfig.workspaces}/${workspaceId}/members`,
+    )
     return handleResponse<ApiResponse<WorkspaceMember[]>>(raw)
 }
 
-export async function apiUpdateWorkspaceMemberRole(workspaceId: string, userId: string, roleId: string) {
-    const raw = await apiClient.put<null>(`${endpointConfig.workspaces}/${workspaceId}/members/${userId}`, { roleId })
+export async function apiUpdateWorkspaceMemberRole(
+    workspaceId: string,
+    userId: string,
+    roleId: string,
+) {
+    const raw = await apiClient.put<null>(
+        `${endpointConfig.workspaces}/${workspaceId}/members/${userId}`,
+        { roleId },
+    )
     return handleResponse<ApiResponse<null>>(raw)
 }
 
-export async function apiRemoveWorkspaceMember(workspaceId: string, userId: string) {
-    const raw = await apiClient.del<null>(`${endpointConfig.workspaces}/${workspaceId}/members/${userId}`)
+export async function apiRemoveWorkspaceMember(
+    workspaceId: string,
+    userId: string,
+) {
+    const raw = await apiClient.del<null>(
+        `${endpointConfig.workspaces}/${workspaceId}/members/${userId}`,
+    )
     return handleResponse<ApiResponse<null>>(raw)
 }
 
@@ -179,7 +235,11 @@ export interface InviteWorkspaceMemberResult {
  * immediately, or emails a real accept-invite link for a genuinely new address. See
  * `InviteWorkspaceMemberCommand.cs`.
  */
-export async function apiInviteWorkspaceMember(workspaceId: string, email: string, roleId: string) {
+export async function apiInviteWorkspaceMember(
+    workspaceId: string,
+    email: string,
+    roleId: string,
+) {
     const raw = await apiClient.post<InviteWorkspaceMemberResult>(
         `${endpointConfig.workspaces}/${workspaceId}/invites`,
         { email, roleId },
@@ -195,7 +255,9 @@ export interface WorkspaceInvitePreview {
 
 /** Public — renders the accept-invite page before asking for a name/password. */
 export async function apiGetWorkspaceInvite(token: string) {
-    const raw = await apiClient.get<WorkspaceInvitePreview>(endpointConfig.workspaceInvite(token))
+    const raw = await apiClient.get<WorkspaceInvitePreview>(
+        endpointConfig.workspaceInvite(token),
+    )
     return handleResponse<ApiResponse<WorkspaceInvitePreview>>(raw)
 }
 
@@ -205,13 +267,18 @@ export async function apiAcceptWorkspaceInvite(
     token: string,
     body: { firstName?: string; lastName?: string; password?: string },
 ) {
-    const raw = await apiClient.post<string>(`${endpointConfig.workspaceInvite(token)}/accept`, body)
+    const raw = await apiClient.post<string>(
+        `${endpointConfig.workspaceInvite(token)}/accept`,
+        body,
+    )
     return handleResponse<ApiResponse<string>>(raw)
 }
 
 /** SuperAdmin-only — "click on any user, see his workspaces and role in each". Same response
  * shape as {@link apiGetMyWorkspaces}. See `GetUserWorkspacesQuery.cs`. */
 export async function apiGetUserWorkspaces(userId: string) {
-    const raw = await apiClient.get<WorkspaceMembership[]>(endpointConfig.userWorkspaces(userId))
+    const raw = await apiClient.get<WorkspaceMembership[]>(
+        endpointConfig.userWorkspaces(userId),
+    )
     return handleResponse<ApiResponse<WorkspaceMembership[]>>(raw)
 }

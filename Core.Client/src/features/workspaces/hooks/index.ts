@@ -1,14 +1,12 @@
-import {
-    useState,
-    useEffect,
-    useCallback,
-    useMemo,
-    createElement,
-} from 'react'
+import { useState, useEffect, useCallback, useMemo, createElement } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
     apiGetWorkspaces,
     apiCreateWorkspace,
+    apiSuspendWorkspace,
+    apiReactivateWorkspace,
 } from '@/infrastructure/api/workspaceApi'
+import { showApiErrorToast } from '@/utils/apiErrorToast'
 import { emitWorkspaceSessionEvent } from '@/infrastructure/http/client/ApiClient'
 import toast from '@/kit/ui/toast'
 import Notification from '@/kit/ui/Notification'
@@ -23,12 +21,27 @@ import type { WorkspacesState, WorkspaceFormValues } from '../interfaces'
  * switcher).
  */
 export default function useWorkspacesState(): WorkspacesState {
+    const { t } = useTranslation()
     const [allWorkspaces, setAllWorkspaces] = useState<IWorkspace[]>([])
     const [loading, setLoading] = useState(false)
     const [isFormOpen, setFormOpen] = useState(false)
-    const [managingMemberFor, setManagingMemberFor] = useState<{ id: string; name: string } | null>(null)
-    const [viewingMembersFor, setViewingMembersFor] = useState<{ id: string; name: string } | null>(null)
-    const [featuresFor, setFeaturesFor] = useState<{ id: string; name: string } | null>(null)
+    const [managingMemberFor, setManagingMemberFor] = useState<{
+        id: string
+        name: string
+    } | null>(null)
+    const [viewingMembersFor, setViewingMembersFor] = useState<{
+        id: string
+        name: string
+    } | null>(null)
+    const [featuresFor, setFeaturesFor] = useState<{
+        id: string
+        name: string
+    } | null>(null)
+    const [suspensionFor, setSuspensionFor] = useState<{
+        workspace: IWorkspace
+        mode: 'suspend' | 'reactivate'
+    } | null>(null)
+    const [suspensionBusy, setSuspensionBusy] = useState(false)
     const [tableData, setTableData] = useState({
         pageIndex: 1,
         pageSize: 10,
@@ -60,8 +73,16 @@ export default function useWorkspacesState(): WorkspacesState {
 
         if (tableData.sort.key) {
             result = [...result].sort((a, b) => {
-                const aVal = String((a as unknown as Record<string, unknown>)[tableData.sort.key] ?? '')
-                const bVal = String((b as unknown as Record<string, unknown>)[tableData.sort.key] ?? '')
+                const aVal = String(
+                    (a as unknown as Record<string, unknown>)[
+                        tableData.sort.key
+                    ] ?? '',
+                )
+                const bVal = String(
+                    (b as unknown as Record<string, unknown>)[
+                        tableData.sort.key
+                    ] ?? '',
+                )
                 return tableData.sort.order === 'asc'
                     ? aVal.localeCompare(bVal)
                     : bVal.localeCompare(aVal)
@@ -97,6 +118,36 @@ export default function useWorkspacesState(): WorkspacesState {
         emitWorkspaceSessionEvent({ type: 'workspace-memberships-changed' })
     }
 
+    const confirmSuspension = async (reason: string) => {
+        if (!suspensionFor) return
+        const { workspace, mode } = suspensionFor
+        setSuspensionBusy(true)
+        try {
+            if (mode === 'suspend') {
+                await apiSuspendWorkspace(workspace.id, reason)
+            } else {
+                await apiReactivateWorkspace(workspace.id)
+            }
+            setSuspensionFor(null)
+            toast.push(
+                createElement(Notification, {
+                    title: t(
+                        mode === 'suspend'
+                            ? 'workspaceSuspension.suspended'
+                            : 'workspaceSuspension.reactivated',
+                    ),
+                    type: 'success',
+                }),
+                { placement: 'top-center' },
+            )
+            await load()
+        } catch (err) {
+            showApiErrorToast(err, t('workspaceSuspension.failed'))
+        } finally {
+            setSuspensionBusy(false)
+        }
+    }
+
     const handleSearch = (query: string) =>
         setTableData((prev) => ({ ...prev, query, pageIndex: 1 }))
 
@@ -116,9 +167,19 @@ export default function useWorkspacesState(): WorkspacesState {
         managingMemberFor,
         viewingMembersFor,
         featuresFor,
-        openFeatures: (workspace) => setFeaturesFor({ id: workspace.id, name: workspace.name }),
+        suspensionFor,
+        suspensionBusy,
+        openSuspend: (workspace) =>
+            setSuspensionFor({ workspace, mode: 'suspend' }),
+        openReactivate: (workspace) =>
+            setSuspensionFor({ workspace, mode: 'reactivate' }),
+        closeSuspension: () => setSuspensionFor(null),
+        confirmSuspension,
+        openFeatures: (workspace) =>
+            setFeaturesFor({ id: workspace.id, name: workspace.name }),
         closeFeatures: () => setFeaturesFor(null),
-        openViewMembers: (workspace) => setViewingMembersFor({ id: workspace.id, name: workspace.name }),
+        openViewMembers: (workspace) =>
+            setViewingMembersFor({ id: workspace.id, name: workspace.name }),
         closeViewMembers: () => setViewingMembersFor(null),
         openCreate: () => setFormOpen(true),
         openManageMembers: (workspace) =>

@@ -269,5 +269,20 @@
         "minutesLeft_one": "queda {{count}} minuto",
         "minutesLeft_other": "quedan {{count}} minutos",
         "end": "Terminar sesión"
+    },
+    "workspaceSuspension": {
+        "tag": "Suspendido",
+        "deactivatedTag": "Desactivado",
+        "suspend": "Suspender espacio de trabajo",
+        "reactivate": "Reactivar espacio de trabajo",
+        "suspendTitle": "Suspender espacio de trabajo",
+        "suspendBody": "Los miembros de {{name}} pierden el acceso en su siguiente solicitud. No se elimina nada y puede reactivarse en cualquier momento.",
+        "reactivateTitle": "Reactivar espacio de trabajo",
+        "reactivateBody": "Los miembros de {{name}} recuperan el acceso de inmediato.",
+        "reasonLabel": "Motivo (opcional)",
+        "reasonPlaceholder": "¿Por qué se suspende?",
+        "suspended": "Espacio de trabajo suspendido",
+        "reactivated": "Espacio de trabajo reactivado",
+        "failed": "No se pudo actualizar el espacio de trabajo"
     }
 }

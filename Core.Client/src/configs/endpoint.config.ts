@@ -86,6 +86,11 @@ const endpointConfig = {
     // Workspaces (the "Workspaces" feature's flat list — see @/features/workspaces).
     // Self-service creation (Phase 20) POSTs to the same path — any authenticated user.
     workspaces: '/workspaces',
+    // Platform admin: suspend / reactivate a workspace directly (Phase 17)
+    workspaceSuspend: (workspaceId: string) =>
+        `/workspaces/${workspaceId}/suspend`,
+    workspaceReactivate: (workspaceId: string) =>
+        `/workspaces/${workspaceId}/reactivate`,
 
     // Public workspace-invite accept flow — no auth
     workspaceInvite: (token: string) => `/invites/${token}`,

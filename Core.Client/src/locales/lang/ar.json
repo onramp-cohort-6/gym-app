@@ -273,5 +273,20 @@
         "minutesLeft_many": "تبقّت {{count}} دقيقة",
         "minutesLeft_other": "تبقّت {{count}} دقيقة",
         "end": "إنهاء الجلسة"
+    },
+    "workspaceSuspension": {
+        "tag": "معلّق",
+        "deactivatedTag": "معطّل",
+        "suspend": "تعليق مساحة العمل",
+        "reactivate": "إعادة تفعيل مساحة العمل",
+        "suspendTitle": "تعليق مساحة العمل",
+        "suspendBody": "سيفقد أعضاء {{name}} إمكانية الوصول عند طلبهم التالي. لا يتم حذف أي شيء ويمكن إعادة التفعيل في أي وقت.",
+        "reactivateTitle": "إعادة تفعيل مساحة العمل",
+        "reactivateBody": "سيستعيد أعضاء {{name}} إمكانية الوصول فورًا.",
+        "reasonLabel": "السبب (اختياري)",
+        "reasonPlaceholder": "لماذا يتم التعليق؟",
+        "suspended": "تم تعليق مساحة العمل",
+        "reactivated": "تمت إعادة تفعيل مساحة العمل",
+        "failed": "تعذر تحديث مساحة العمل"
     }
 }

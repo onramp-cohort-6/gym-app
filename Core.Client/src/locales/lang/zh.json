@@ -268,5 +268,20 @@
         "banner": "支持会话：您正以其他角色操作",
         "minutesLeft_other": "还剩 {{count}} 分钟",
         "end": "结束会话"
+    },
+    "workspaceSuspension": {
+        "tag": "已暂停",
+        "deactivatedTag": "已停用",
+        "suspend": "暂停工作区",
+        "reactivate": "恢复工作区",
+        "suspendTitle": "暂停工作区",
+        "suspendBody": "{{name}} 的成员将在下一次请求时失去访问权限。不会删除任何数据，可随时恢复。",
+        "reactivateTitle": "恢复工作区",
+        "reactivateBody": "{{name}} 的成员将立即恢复访问权限。",
+        "reasonLabel": "原因（可选）",
+        "reasonPlaceholder": "为什么要暂停？",
+        "suspended": "工作区已暂停",
+        "reactivated": "工作区已恢复",
+        "failed": "无法更新工作区"
     }
 }

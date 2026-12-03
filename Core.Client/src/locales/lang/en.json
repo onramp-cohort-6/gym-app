@@ -169,5 +169,20 @@
         "minutesLeft_one": "{{count}} minute left",
         "minutesLeft_other": "{{count}} minutes left",
         "end": "End session"
+    },
+    "workspaceSuspension": {
+        "tag": "Suspended",
+        "deactivatedTag": "Deactivated",
+        "suspend": "Suspend workspace",
+        "reactivate": "Reactivate workspace",
+        "suspendTitle": "Suspend workspace",
+        "suspendBody": "Members of {{name}} lose access on their next request. Nothing is deleted, and you can reactivate it at any time.",
+        "reactivateTitle": "Reactivate workspace",
+        "reactivateBody": "Members of {{name}} regain access immediately.",
+        "reasonLabel": "Reason (optional)",
+        "reasonPlaceholder": "Why is it being suspended?",
+        "suspended": "Workspace suspended",
+        "reactivated": "Workspace reactivated",
+        "failed": "Unable to update the workspace"
     }
 }
