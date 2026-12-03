@@ -1,9 +1,12 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Models;
+using Core.Application.Common.Notifications;
+using Core.Application.Common.Options;
 using Core.Domain.Identity;
 using Core.Domain.Notifications;
 
@@ -15,6 +18,8 @@ public sealed class SendNotificationCommandHandler(
     INotificationRepository notificationRepository,
     IUserRepository userRepository,
     INotificationPusher notificationPusher,
+    INotificationOutboxScheduler outboxScheduler,
+    IOptions<NotificationOutboxOptions> outboxOptions,
     ILogger<SendNotificationCommandHandler> logger) : IRequestHandler<SendNotificationCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> Handle(SendNotificationCommand request, CancellationToken cancellationToken)
@@ -116,12 +121,23 @@ public sealed class SendNotificationCommandHandler(
                 DeliveredAt    = now
             }));
 
+        // WhatsApp (Plan.md Phase 10): one outbox row per recipient with a usable phone number, saved in the same transaction as the
+        // notification. The job engine sends them, retries failures with backoff and dead-letters the rest.
+        var queuedWhatsApp = 0;
+        if (request.Channels.HasFlag(NotificationChannel.WhatsApp))
+        {
+            queuedWhatsApp = await QueueWhatsAppAsync(notification, recipientUserIds, now, cancellationToken);
+        }
+
         await notificationRepository.SaveChangesAsync(cancellationToken);
 
-        if ((request.Channels & ~NotificationChannel.Internal) != NotificationChannel.None)
+        if (queuedWhatsApp > 0)
+            outboxScheduler.EnqueueDispatch();
+
+        if ((request.Channels & ~(NotificationChannel.Internal | NotificationChannel.WhatsApp)) != NotificationChannel.None)
         {
             logger.LogWarning(
-                "Notification {NotificationId} has non-Internal channels ({Channels}) — no-op until Phase 2",
+                "Notification {NotificationId} has channels that are not delivered yet ({Channels}) — Email and SMS stay no-ops",
                 notification.Id, request.Channels);
         }
 
@@ -146,5 +162,43 @@ public sealed class SendNotificationCommandHandler(
             notification.Id, recipientUserIds.Count, caller.UserId);
 
         return Result<Guid>.Success(notification.Id);
+    }
+
+    private async Task<int> QueueWhatsAppAsync(
+        Notification notification, List<Guid> recipientUserIds, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        if (recipientUserIds.Count == 0)
+            return 0;
+
+        var phones = await userRepository.GetFirstPhoneNumbersAsync(recipientUserIds, cancellationToken);
+        var body = NotificationTemplates.RenderWhatsApp(
+            notification.Type, notification.Title, notification.Body, notification.Link, outboxOptions.Value.WhatsAppTemplates);
+
+        var messages = new List<NotificationOutboxMessage>();
+        foreach (var phone in phones)
+        {
+            if (!WhatsAppAddress.TryNormalize(phone.DialCode, phone.Number, out var e164))
+                continue;   // a number we cannot turn into E.164 is never guessed at
+
+            messages.Add(new NotificationOutboxMessage
+            {
+                Id = Guid.NewGuid(),
+                NotificationId = notification.Id,
+                UserId = phone.UserId,
+                Channel = NotificationChannel.WhatsApp,
+                Recipient = e164,
+                Body = body,
+                Status = NotificationOutboxStatus.Pending,
+                AttemptCount = 0,
+                NextAttemptAt = now,
+                CreatedAt = now
+            });
+        }
+
+        notificationRepository.AddOutboxMessages(messages);
+        logger.LogInformation(
+            "Notification {NotificationId}: {Queued} WhatsApp message(s) queued, {Skipped} recipient(s) skipped (no usable phone number)",
+            notification.Id, messages.Count, recipientUserIds.Count - messages.Count);
+        return messages.Count;
     }
 }

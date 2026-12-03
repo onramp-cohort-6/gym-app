@@ -196,7 +196,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Sc
 | 7 | Push notifications | Device registration + real Firebase delivery |
 | 8 | 2FA rollout | Auto-send rules, three stacked recovery paths, `docs/auth.md` |
 | 9 | Social login — Google | External identity linking with callback hardening |
-| 10 | WhatsApp channel | Twilio templates + retry/outbox for failed sends |
+| 10 | WhatsApp channel | Done in code: per-type templates, retrying outbox + dead-letter, hardened Twilio sender (real sandbox sends need credentials: not yet run) |
 | 11 | Workspace branding | Done: display name, logo, timezone, currency per workspace (`/workspaces/mine/settings`, `/workspaces/mine/logo`) |
 | 12 | Invite management | List / resend / revoke pending invites — **done** |
 | 13 | Workspace API keys | `X-Api-Key` server auth — read-only scopes, revocable, hashed at rest — **done** |
@@ -569,7 +569,7 @@ dotnet-backend-starter/
 │   │   ├── SecurityAlertDispatcher.cs
 │   │   ├── SmsNotificationStrategy.cs
 │   │   ├── TwilioSmsSender.cs              # Real SMS — wired when Sms:Provider="Twilio"
-│   │   ├── TwilioWhatsAppSender.cs         # Real WhatsApp — wired when WhatsApp:Provider="Twilio"
+│   │   ├── TwilioWhatsAppSender.cs         # Real WhatsApp — wired when WhatsApp:Provider="Twilio"; classifies failures, no secrets in logs
 │   │   ├── UserActivityTimelineService.cs
 │   │   └── WhatsAppNotificationStrategy.cs
 │   └── DependencyInjection.cs
@@ -840,12 +840,15 @@ MfaOneTimeCode                       ← 6-digit code for a dispatch-based MFA c
 Notification (aggregate root)
   ├── Title, Body: string
   ├── Type: NotificationType          ← Info/Success/Warning/Error/Announcement
-  ├── Channels: NotificationChannel   ← [Flags] Internal/Email/SMS/WhatsApp
+  ├── Channels: NotificationChannel   ← [Flags] Internal 1/Email 2/SMS 4/WhatsApp 8 (only Internal and WhatsApp are delivered)
   ├── TargetScope: TargetScope        ← All/ByWorkspace/ByUser
   ├── CreatedByUserId: Guid
   ├── IsDeleted: bool
   ├── Recipients: List<NotificationRecipient>
   └── UserNotifications: List<UserNotification>
+
+NotificationOutboxMessage            ← WhatsApp outbox (Phase 10): NotificationId (cascade), UserId, Channel, Recipient (E.164), Body,
+                                          Status Pending/Sent/DeadLetter, AttemptCount, NextAttemptAt, LockedUntil, LastErrorCode, LastError, CreatedAt, CompletedAt
 
 UserNotification                     ← per-recipient inbox state
   ├── NotificationId, UserId: Guid
@@ -1531,7 +1534,7 @@ That is the default config (Logging providers). Each capability that needs Email
 | PUT | `/notifications/read-all` | Authenticated | Mark all own notifications read |
 | PUT | `/notifications/{id}/archive` | Authenticated | Archive a notification |
 | DELETE | `/notifications/{id}` | Authenticated | Delete own notification |
-| POST | `/notifications/send` | `notifications.manage` | Compose and send a notification |
+| POST | `/notifications/send` | `notifications.manage` | Compose and send a notification. `channels` is a flags number: Internal 1, Email 2, SMS 4, WhatsApp 8. WhatsApp (8) queues one outbox message per recipient with a phone number; 403 `Feature.Disabled` while the WhatsApp service is inactive |
 | GET | `/notifications/sent` | `notifications.manage` | List sent notifications (paginated) |
 | GET | `/notifications/sent/{id}` | `notifications.manage` | Get a sent notification by id |
 | DELETE | `/notifications/sent/{id}` | `notifications.manage` | Delete a sent notification |
@@ -1721,6 +1724,33 @@ unchanged). Schedules live in the `JobDefinitions` table, not in `appsettings.js
 - **Client**: "Webhooks" section of the manage-workspace drawer (create with one-time secret, edit, enable/disable, test, rotate,
   delete, delivery log).
 
+#### WhatsApp notification outbox (Phase 10)
+
+- **What**: `POST /notifications/send` with the WhatsApp flag (`channels` + 8) also sends each recipient's notification on WhatsApp.
+  The in-app inbox is unchanged. The channel is refused with 403 `Feature.Disabled` while the WhatsApp service is not active
+  (`SendNotificationCommand` implements `ICapabilityRequest`: `Capability.NotificationWhatsApp`; the MFA-WhatsApp switch does not affect it).
+- **Recipients and numbers**: each recipient's first (oldest) saved phone number, normalised to E.164 (`WhatsAppAddress`: spaces, dashes and
+  brackets removed, `00` becomes `+`, a separate dial code is joined, the national trunk zero is dropped). A recipient without a number, or
+  with one that cannot be made E.164 (no country information), is skipped and counted in the log; a country is never guessed.
+- **Templates**: one per `NotificationType` with `{title}`, `{body}`, `{link}`, `{type}` placeholders (single-pass substitution, cut to 1500
+  characters); override a type with `NotificationOutbox:WhatsAppTemplates:<Type>`.
+- **Outbox**: one `NotificationOutboxMessage` row per recipient (table `NotificationOutboxMessages`, migration `AddNotificationOutbox`), saved in
+  the same transaction as the notification. States: `Pending` to `Sent` or `DeadLetter`. An immediate Hangfire job (`NotificationOutboxJobs`)
+  sends right away; the tracked `NotificationOutboxDispatch` job (id `…1940`, every minute) sends what is due, retries and purges. Each message
+  is claimed with a short lease (`ClaimLeaseSeconds`) first, so two workers never send it twice.
+- **Retry and dead-letter**: a failure that a later attempt may fix (rate limit, Twilio 5xx, network, timeout, rejected credentials, service switched
+  off, unexpected error) stays `Pending` with backoff 1 min, 5 min, 30 min, 2 h, 6 h; a failure no retry can fix (invalid or unreachable
+  recipient, recipient not in the sandbox, outside the 24-hour window, opted out), a message whose notification was deleted or expired, or the
+  last allowed attempt (`MaxAttempts`, default 5) ends as `DeadLetter` with `LastErrorCode` and a sanitised `LastError`. Finished rows are kept
+  `RetentionDays` (30) and then purged by the job. There is no admin view or API for the outbox yet: the job's run log shows the counts and the
+  table holds the records.
+- **Twilio sender** (`TwilioWhatsAppSender`, `WhatsApp:Provider="Twilio"`, the shared `twilio` row): `whatsapp:` + E.164 on both numbers, a 30 s
+  timeout, failures thrown as `WhatsAppSendException` (`IsTransient`, `HttpStatus`, `ProviderCode`) classified by `TwilioErrorClassifier`. Logs carry
+  the Twilio error code and a masked number only: never the credentials, the message text or Twilio's raw response.
+- **Config** (`NotificationOutbox:*`): `MaxAttempts` 5, `DispatchBatchSize` 100, `ClaimLeaseSeconds` 120, `RetentionDays` 30, `WhatsAppTemplates` {}.
+- **Not done**: real sends against the Twilio WhatsApp sandbox need real credentials and were not run (the sender is tested with a fake HTTP handler);
+  WhatsApp template messages (needed outside the 24-hour window) are not supported; Email and SMS notification channels are still stored only.
+
 #### Background jobs engine
 
 - **Entities** (`Core.Domain/Jobs/`): `JobDefinition` (key, name, cron, `TimeZoneId`, `IsEnabled`, `LogRetentionDays`,
@@ -1734,7 +1764,8 @@ unchanged). Schedules live in the `JobDefinitions` table, not in `appsettings.js
   (`Core.Api/Jobs/JobsHosting.cs`) turns the enabled definitions into Hangfire recurring jobs; `PUT .../schedule` re-syncs.
 - **Sample jobs**: `JobRunLogRetention` (id `…1903`, daily 02:00 UTC, deletes logs older than each definition's retention)
   and `SampleHeartbeat` (id `…1920`, hourly, writes a few log lines and progress steps). `WebhookDeliveryDispatch` (id `…1930`,
-  every minute) retries due webhook deliveries (Phase 14).
+  every minute) retries due webhook deliveries (Phase 14). `NotificationOutboxDispatch` (id `…1940`, every minute) sends due WhatsApp
+  outbox messages (Phase 10).
 - **Adding a job**: a command + handler that logs through `IJobExecutionContextAccessor`, a method on `StarterRecurringJobs`,
   a case in `HangfireJobScheduler` (manual + recurring + `IsKnownKey`), and a seeded `JobDefinition` row (migration).
 - **Real time**: `JobsHub` (`/api/v1/hubs/jobs`, JWT via `access_token` query string, platform admin only) — clients call
@@ -2263,7 +2294,7 @@ section — set them via environment or your own appsettings):
 {
   "Email":    { "Provider": "Logging" },   // "Logging" | "Resend"    → resend-email integration row
   "Sms":      { "Provider": "Logging" },   // "Logging" | "Twilio"    → twilio integration row
-  "WhatsApp": { "Provider": "Logging" },   // "Logging" | "Twilio"    → twilio integration row
+  "WhatsApp": { "Provider": "Logging" },   // "Logging" | "Twilio"    → twilio integration row (notification delivery tuning: NotificationOutbox:* in appsettings.json)
   "Push":     { "Provider": "Logging" },   // "Logging" | "Firebase"  → firebase-push integration row
   "FileStorage": { "Provider": "Local" }   // "Local"   | "Cloudflare" → cloudflare-storage row
 }
@@ -2319,6 +2350,9 @@ Test classes cover:
 - `ActivityLogScopingTests` — log entries visible only within scope
 - `AvatarUploadTests` — upload, replace, delete
 - `AccountMfaTests` — TOTP setup/login/disable, Email/SMS/WhatsApp/Push enable-confirm-verify, recovery codes, the challenge-token audience defense, and the live-DB re-check that stops a stale `available_channels` claim from bypassing a since-disabled channel
+- `NotificationOutboxTests` — WhatsApp queueing per usable phone number, send, transient retry with growing backoff, permanent and exhausted dead-letter, service-inactive refusal and waiting, deleted notification skipped, claim lease, purge, the dispatcher job
+- `TwilioWhatsAppSenderTests` — the real Twilio sender against a fake HTTP handler: addressing, classification, no secrets in logs
+- `NotificationTemplateAndAddressTests` — E.164 normalisation, per-type templates, Twilio error classification
 - `AccountDeactivationTests` — deactivate own account, revokes all sessions
 - `AccountDataExportTests` — export scoped to the caller only
 

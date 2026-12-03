@@ -1,5 +1,6 @@
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
+using Core.Application.Common.Models;
 using Core.Domain.Identity;
 
 namespace Core.Application.Common.Interfaces.Repositories;
@@ -34,6 +35,9 @@ public interface IUserRepository
     Task<List<string>> GetPermissionNamesByRoleIdAsync(Guid roleId, CancellationToken cancellationToken = default);
     Task<List<Guid>> GetAllActiveUserIdsAsync(CancellationToken cancellationToken = default);
     Task<List<Guid>> GetActiveUserIdsByIdsAsync(IReadOnlyList<Guid> userIds, CancellationToken cancellationToken = default);
+
+    /// <summary>The first (oldest) phone number of each of the given users that has one; users without a number are absent.</summary>
+    Task<List<UserPhoneContact>> GetFirstPhoneNumbersAsync(IReadOnlyList<Guid> userIds, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Counts active, non-deleted users carrying <see cref="User.IsPlatformAdmin"/>, excluding

@@ -22,6 +22,7 @@ public sealed class HangfireJobScheduler(IBackgroundJobClient client) : IJobSche
             "JobRunLogRetention" => job => job.RunJobRunLogRetentionAsync(runId, CancellationToken.None),
             "SampleHeartbeat" => job => job.RunSampleHeartbeatAsync(runId, CancellationToken.None),
             "WebhookDeliveryDispatch" => job => job.RunWebhookDeliveryDispatchAsync(runId, CancellationToken.None),
+            "NotificationOutboxDispatch" => job => job.RunNotificationOutboxDispatchAsync(runId, CancellationToken.None),
             _ => throw new ArgumentOutOfRangeException(nameof(key))
         };
 
@@ -31,11 +32,12 @@ public sealed class HangfireJobScheduler(IBackgroundJobClient client) : IJobSche
             "JobRunLogRetention" => job => job.RunJobRunLogRetentionAsync(null, CancellationToken.None),
             "SampleHeartbeat" => job => job.RunSampleHeartbeatAsync(null, CancellationToken.None),
             "WebhookDeliveryDispatch" => job => job.RunWebhookDeliveryDispatchAsync(null, CancellationToken.None),
+            "NotificationOutboxDispatch" => job => job.RunNotificationOutboxDispatchAsync(null, CancellationToken.None),
             _ => throw new ArgumentOutOfRangeException(nameof(key))
         };
 
     internal static bool IsKnownKey(string key)
     {
-        return key is "JobRunLogRetention" or "SampleHeartbeat" or "WebhookDeliveryDispatch";
+        return key is "JobRunLogRetention" or "SampleHeartbeat" or "WebhookDeliveryDispatch" or "NotificationOutboxDispatch";
     }
 }

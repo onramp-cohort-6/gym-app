@@ -1,4 +1,5 @@
 # Requires: notifications.manage
+# channels is a flags number: Internal 1, Email 2, SMS 4, WhatsApp 8 (use 9 for in-app plus WhatsApp). WhatsApp queues one outbox message per recipient with a saved phone number (retried with backoff, then dead-lettered); it answers 403 Feature.Disabled while the WhatsApp service is inactive. Email and SMS are stored but not delivered yet.
 
 meta {
   name: Send Notification
