@@ -30,6 +30,7 @@ public sealed class CloudflareFileStorageService(
     public async Task<string> UploadAsync(Stream stream, string fileName, string contentType, CancellationToken cancellationToken = default)
     {
         var (client, settings) = await GetClientAsync(cancellationToken);
+        using var _ = client;
 
         await client.PutObjectAsync(new PutObjectRequest
         {
@@ -46,7 +47,14 @@ public sealed class CloudflareFileStorageService(
     public async Task DeleteAsync(string url, CancellationToken cancellationToken = default)
     {
         var (client, settings) = await GetClientAsync(cancellationToken);
-        var key = url.Split('/').Last();
+        using var _ = client;
+
+        // Only delete a key this provider created: under our own public base URL, one flat .webp name.
+        if (!StorageUrlOwnership.TryGetOwnedFileName(url, settings.PublicBaseUrl, out var key))
+        {
+            logger.LogWarning("CloudflareFileStorageService refused to delete a URL that is not under its own public base URL");
+            return;
+        }
 
         try
         {
