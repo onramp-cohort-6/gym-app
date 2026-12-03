@@ -5,7 +5,8 @@ public enum SecurityAlertType
     SessionBreachDetected,
     MfaDisabled,
     AccountDeactivated,
-    PasswordResetByEmail
+    PasswordResetByEmail,
+    SessionAnomalyDetected
 }
 
 /// <summary>

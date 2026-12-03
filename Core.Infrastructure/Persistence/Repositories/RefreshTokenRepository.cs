@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Core.Application.Common;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Domain.Identity;
 
@@ -129,6 +130,29 @@ public sealed class RefreshTokenRepository(CoreDbContext dbContext, ILogger<Refr
         catch (Exception ex)
         {
             logger.LogError(ex, "{Repository}.{Method} failed", nameof(RefreshTokenRepository), nameof(RevokeAllActiveAsync));
+            throw;
+        }
+    }
+
+    public async Task<List<SessionRotationSample>> GetRotationSamplesAsync(
+        Guid userId, IReadOnlyCollection<Guid> sessionIds, DateTimeOffset since, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            if (sessionIds.Count == 0)
+                return [];
+
+            return await dbContext.RefreshTokens
+                .AsNoTracking()
+                .Where(x => x.UserId == userId && sessionIds.Contains(x.SessionId) && x.CreatedAt >= since)
+                .OrderByDescending(x => x.CreatedAt)
+                .Take(5000)
+                .Select(x => new SessionRotationSample(x.SessionId, x.IpAddress, x.UserAgent, x.CreatedAt))
+                .ToListAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. UserId={UserId}", nameof(RefreshTokenRepository), nameof(GetRotationSamplesAsync), userId);
             throw;
         }
     }

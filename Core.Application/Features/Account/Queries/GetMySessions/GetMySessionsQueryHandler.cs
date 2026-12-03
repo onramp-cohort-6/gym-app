@@ -18,14 +18,25 @@ public sealed class GetMySessionsQueryHandler(
         var caller = callerResult.Value!;
         var sessions = await refreshTokenRepository.GetActiveByUserIdAsync(caller.UserId, cancellationToken);
 
+        var now = DateTimeOffset.UtcNow;
+        var samples = await refreshTokenRepository.GetRotationSamplesAsync(
+            caller.UserId, sessions.Select(s => s.SessionId).ToList(), now - SessionAnomalyRule.Window, cancellationToken);
+        var chains = samples.ToLookup(x => x.SessionId);
+
         var response = sessions
-            .Select(s => new SessionResponse(
-                s.SessionId,
-                s.IpAddress,
-                s.UserAgent,
-                s.CreatedAt,
-                s.ExpiresAt,
-                IsCurrentSession: caller.SessionId.HasValue && s.SessionId == caller.SessionId.Value))
+            .Select(s =>
+            {
+                var reasons = SessionAnomalyRule.Evaluate(chains[s.SessionId], now);
+                return new SessionResponse(
+                    s.SessionId,
+                    s.IpAddress,
+                    s.UserAgent,
+                    s.CreatedAt,
+                    s.ExpiresAt,
+                    IsCurrentSession: caller.SessionId.HasValue && s.SessionId == caller.SessionId.Value,
+                    IsSuspicious: reasons.Count > 0,
+                    AnomalyReasons: reasons);
+            })
             .ToList();
 
         return Result<IReadOnlyList<SessionResponse>>.Success(response);
