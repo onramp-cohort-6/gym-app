@@ -48,6 +48,65 @@ export interface WorkspaceMembership {
     roleLevel: number
     isCurrent: boolean
     isWorkspaceActive: boolean
+    /** Branding (Phase 11): null until a workspace admin sets it. */
+    displayName?: string | null
+    logoUrl?: string | null
+    timeZone?: string | null
+    currency?: string | null
+}
+
+/** Matches `WorkspaceSettingsResponse` (`GetWorkspaceSettingsQuery.cs`) — the session workspace's branding. */
+export interface WorkspaceSettings {
+    workspaceId: string
+    name: string
+    displayName: string | null
+    logoUrl: string | null
+    /** IANA time zone id, for example `Asia/Beirut`. */
+    timeZone: string | null
+    /** ISO 4217 currency code, for example `USD`. */
+    currency: string | null
+}
+
+export interface UpdateWorkspaceSettingsInput {
+    displayName: string | null
+    timeZone: string | null
+    currency: string | null
+}
+
+/** Phase 11 — settings of the caller's session workspace (workspace admin only). */
+export async function apiGetMyWorkspaceSettings() {
+    const raw = await apiClient.get<WorkspaceSettings>(
+        endpointConfig.workspaceMySettings,
+    )
+    return handleResponse<ApiResponse<WorkspaceSettings>>(raw)
+}
+
+/** Replaces display name, time zone and currency; a blank value clears that setting. */
+export async function apiUpdateMyWorkspaceSettings(
+    input: UpdateWorkspaceSettingsInput,
+) {
+    const raw = await apiClient.put<WorkspaceSettings>(
+        endpointConfig.workspaceMySettings,
+        input,
+    )
+    return handleResponse<ApiResponse<WorkspaceSettings>>(raw)
+}
+
+/** Uploads the session workspace's logo; resolves to the stored logo URL. */
+export async function apiUploadMyWorkspaceLogo(file: File) {
+    const form = new FormData()
+    form.append('file', file)
+    const raw = await apiClient.sendFormData<string>(
+        'POST',
+        endpointConfig.workspaceMyLogo,
+        form,
+    )
+    return handleResponse<ApiResponse<string>>(raw)
+}
+
+export async function apiDeleteMyWorkspaceLogo() {
+    const raw = await apiClient.del<null>(endpointConfig.workspaceMyLogo)
+    return handleResponse<ApiResponse<null>>(raw)
 }
 
 export async function apiGetMyWorkspaces() {
