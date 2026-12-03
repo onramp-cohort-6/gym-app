@@ -6,5 +6,7 @@
 /public
 /src/assets/styles
 /src/index.css
+/src/kit
+/src/core
 package.json
 package.lock.json
