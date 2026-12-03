@@ -1,0 +1,16 @@
+# Branding and settings of the session workspace: { workspaceId, name, displayName, logoUrl, timeZone, currency }. Workspace admin only (403 Workspace.NotAdmin).
+meta {
+  name: Get Workspace Settings
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces/mine/settings
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
