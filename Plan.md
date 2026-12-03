@@ -31,7 +31,7 @@ sequence has gaps on purpose.
 | 4 Cloudflare R2 rollout | Open | Needs real credentials |
 | 5 Username login | Done | — |
 | 6 Phone & SMS | Partly | `TwilioSmsSender` exists; phone confirmation, login by phone, MFA lock, real send missing |
-| 7 Push | Partly | `FirebasePushSender` exists; device registration, test-send, real credentials missing |
+| 7 Push | Done in code | Device registry (`PushDevices`, migration `AddPushDevices`), register/list/remove/test-send under `/account/push-devices`, FCM error classification that prunes dead tokens, MFA push over registered devices, client "Push devices" tab (flagged coming soon). A real Firebase send was not run (no credentials); getting a token in the browser (Firebase web SDK, service worker) is not built |
 | 8 Two-factor rollout | Partly | Engine, channel switches, recovery codes (any channel), platform MFA reset, `GET /account/mfa`, client enrol/disable/recovery/challenge screens and `docs/backend/auth.md` built; delayed email recovery (needs a table) and real SMS/WhatsApp/Push round-trips (need credentials) missing |
 | 9 Google login | Done | ID-token flow (no redirect); off until `GoogleSignIn:ClientId` is set; real Google round-trip still to verify with a real client id |
 | 10 WhatsApp | Done in code | Per-type templates, outbox table with retry/backoff/dead-letter on the jobs engine (migration `AddNotificationOutbox`), hardened Twilio sender; the real sandbox send still needs credentials (not run) |
@@ -281,6 +281,17 @@ endpoint.
 
 **Out of scope**: web-push VAPID as a second provider — FCM covers web + mobile with one
 account.
+
+**Built in code (not yet verified against Firebase)**: table `PushDevices` (migration `AddPushDevices`);
+`GET/POST /account/push-devices`, `DELETE /account/push-devices/{id}`, `POST /account/push-devices/test` (own devices
+only; register and test are capability-gated, list and remove are not). Routes differ from the sketch above on purpose:
+the registry is per user, the test send never takes a raw token or another user's id, and no `/settings/push` route is
+needed. `FirebasePushSender` throws a `PushSendException` classified by `FcmErrorClassifier`; `PushDeliveryService`
+prunes devices whose token Firebase reports dead. MFA push enable and send use the registered devices (the old single
+`DevicePushToken` is only a fallback). Client: settings tab "Push devices" (list, remove, test), flagged `comingSoon`
+(`pushDevices`) so no request is made until the project flips it. **Still open**: a real Firebase project and a real send
+(an in-code test only proves the provider call is made and failures are handled), requesting permission and obtaining
+the device token in the browser, and a cleanup of devices that were not seen for a long time.
 
 **Depends on**: nothing code-wise; needs a real Firebase project.
 

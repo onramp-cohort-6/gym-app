@@ -1,0 +1,23 @@
+meta {
+  name: Send Test Push
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/account/push-devices/test
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "deviceId": null,
+    "title": "Test notification",
+    "body": "Hello from the API collection"
+  }
+}

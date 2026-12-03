@@ -5,6 +5,7 @@ using Google.Apis.Auth.OAuth2;
 using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces;
+using Core.Application.Common.Notifications;
 
 namespace Core.Infrastructure.Services;
 
@@ -78,11 +79,14 @@ public sealed class FirebasePushSender(
         if (!response.IsSuccessStatusCode)
         {
             var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
-            logger.LogError("Firebase push send failed — Status={Status} Device={Device} Body={Body}", response.StatusCode, deviceToken, responseBody);
-            throw new InvalidOperationException($"Firebase returned {(int)response.StatusCode}: {responseBody}");
+            var failure = FcmErrorClassifier.Classify((int)response.StatusCode, responseBody);
+            // The device token and Firebase's raw body (which can echo the token) are never logged or put in the message.
+            logger.LogWarning("Firebase push send failed — Status={Status} Code={Code} TokenInvalid={TokenInvalid} Device={Device}",
+                response.StatusCode, failure.ProviderCode, failure.IsTokenInvalid, PushRecipient.Hint(deviceToken));
+            throw failure;
         }
 
-        logger.LogInformation("Push notification sent via Firebase — Device={Device}", deviceToken);
+        logger.LogInformation("Push notification sent via Firebase — Device={Device}", PushRecipient.Hint(deviceToken));
     }
 
     private sealed record FirebaseSettings(string ProjectId);

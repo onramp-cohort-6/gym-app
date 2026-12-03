@@ -16,7 +16,8 @@ namespace Core.Application.Features.Account.Commands.EnableMfa;
 /// TOTP-only flow). Email flips on immediately — <see cref="IRequireVerifiedEmail"/> on the
 /// command already proves ownership via Phase 8.7's email verification, no extra step needed.
 /// Sms/WhatsApp send a code to the phone on file, pending confirmation. Push requires a
-/// <see cref="MfaSettings.DevicePushToken"/> already on the account and flips on immediately.
+/// registered push device (<c>POST /account/push-devices</c>, or the older <see cref="MfaSettings.DevicePushToken"/>)
+/// already on the account and flips on immediately.
 /// </summary>
 public sealed class EnableMfaCommandHandler(
     ICallerContextService callerContextService,
@@ -29,6 +30,7 @@ public sealed class EnableMfaCommandHandler(
     IRecoveryCodeIssuer recoveryCodeIssuer,
     IActivityLogService activityLogService,
     INotificationDispatcher notificationDispatcher,
+    IPushDeviceRepository pushDeviceRepository,
     IOrganisationPolicy policy,
     ILogger<EnableMfaCommandHandler> logger) : IRequestHandler<EnableMfaCommand, Result<EnableMfaResponse>>
 {
@@ -134,7 +136,8 @@ public sealed class EnableMfaCommandHandler(
         if (user.Mfa.IsPushMfaEnabled)
             return Result<EnableMfaResponse>.Failure(Error.Conflict("Mfa.AlreadyEnabled", "Push MFA is already enabled."));
 
-        if (string.IsNullOrWhiteSpace(user.Mfa.DevicePushToken))
+        if (string.IsNullOrWhiteSpace(user.Mfa.DevicePushToken)
+            && await pushDeviceRepository.CountByUserAsync(user.Id, cancellationToken) == 0)
             return Result<EnableMfaResponse>.Failure(Error.Failure("Mfa.DeviceTokenRequired", "Register a device push token first."));
 
         user.Mfa.IsPushMfaEnabled = true;

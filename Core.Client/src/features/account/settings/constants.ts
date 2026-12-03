@@ -6,4 +6,5 @@ import type { FeatureKey } from '@/configs/features.config'
 // Shared by SettingsMenu (badge) and SettingsMobileMenu (label suffix).
 export const viewFeatureFlags: Partial<Record<SettingsView, FeatureKey>> = {
     billing: 'billingPage',
+    pushDevices: 'pushDevices',
 }

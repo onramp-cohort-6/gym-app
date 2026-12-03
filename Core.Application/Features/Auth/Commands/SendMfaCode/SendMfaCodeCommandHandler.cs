@@ -6,6 +6,7 @@ using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Notifications;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Limits;
+using Core.Application.Common.Notifications;
 using Core.Domain.Identity;
 
 namespace Core.Application.Features.Auth.Commands.SendMfaCode;
@@ -21,6 +22,7 @@ public sealed class SendMfaCodeCommandHandler(
     ITokenHasher tokenHasher,
     IMfaOneTimeCodeRepository mfaOneTimeCodeRepository,
     INotificationDispatcher notificationDispatcher,
+    IPushDeviceRepository pushDeviceRepository,
     IChannelLimitsProvider limitsProvider,
     ILogger<SendMfaCodeCommandHandler> logger) : IRequestHandler<SendMfaCodeCommand, Result>
 {
@@ -55,7 +57,9 @@ public sealed class SendMfaCodeCommandHandler(
             return Result.Failure(Error.Forbidden("Mfa.ChannelNotEnabled", "This channel is not enabled for your account."));
         }
 
-        var recipient = ResolveRecipient(user, request.Channel);
+        var recipient = request.Channel == MfaChannel.PushNotification
+            ? await ResolvePushRecipientAsync(user, cancellationToken)
+            : ResolveRecipient(user, request.Channel);
         if (string.IsNullOrWhiteSpace(recipient))
             return Result.Failure(Error.Failure("Mfa.RecipientMissing", "No delivery address is configured for this channel."));
 
@@ -126,9 +130,16 @@ public sealed class SendMfaCodeCommandHandler(
         MfaChannel.Email => user.Email,
         MfaChannel.Sms => user.PhoneNumbers.FirstOrDefault()?.Number,
         MfaChannel.WhatsApp => user.PhoneNumbers.FirstOrDefault()?.Number,
-        MfaChannel.PushNotification => user.Mfa.DevicePushToken,
         _ => null
     };
+
+    /// <summary>Registered devices win (every one of them gets the code); the old single token is the fallback.</summary>
+    private async Task<string?> ResolvePushRecipientAsync(User user, CancellationToken cancellationToken)
+    {
+        if (await pushDeviceRepository.CountByUserAsync(user.Id, cancellationToken) > 0)
+            return PushRecipient.ForUser(user.Id);
+        return user.Mfa.DevicePushToken;
+    }
 
     private static string GenerateNumericCode() =>
         RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");

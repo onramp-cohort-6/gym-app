@@ -19,6 +19,7 @@ export type SettingsView =
     | 'language'
     | 'workspaces'
     | 'connected'
+    | 'pushDevices'
 
 export interface SettingsState {
     currentView: SettingsView

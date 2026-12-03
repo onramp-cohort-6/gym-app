@@ -154,6 +154,10 @@ The manage-workspace drawer (`features/account/settings/sections/Workspaces/`) h
 
 `GET /settings` carries `googleSignIn` and `googleClientId` (`useAppSettings`). `src/components/GoogleSignIn/` holds `googleIdentity.ts` (lazy loader of Google Identity Services, injected only when a button mounts), `GoogleSignInButton` and `GoogleContinue` (divider + button, renders nothing and loads no script unless `googleSignIn` is true). Sign-in and sign-up render it; the credential goes to `apiSignInWithGoogle` (`POST /auth/external/google`) through `AuthProvider.signInWithGoogle`, which shares the finish-sign-in path with password login, including the MFA challenge. Settings has a Connected accounts tab (`sections/ConnectedAccounts`, `externalLoginApi.ts`) to link and unlink; it shows the `socialLogin` coming-soon notice and fires no request while Google is off. The `socialLogin` entry in `features.config.ts` stays `comingSoon` for that reason.
 
+## Push devices (Phase 7)
+
+Settings has a Push devices tab (`sections/PushDevices`, `usePushDevices.tsx`, `pushDeviceApi.ts`): list the registered devices (`GET /account/push-devices`, the token is never returned, only `tokenHint`), remove one, and send a test push to own devices (`POST /account/push-devices/test`). The `pushDevices` entry in `features.config.ts` stays `comingSoon` until a real Firebase send has been verified, so the tab shows the notice and fires NO request while flagged; once it is `available` the tab also needs `useMePolicy().isEnabled('notificationPush')`, otherwise it shows a short "not switched on" note and still makes no request. Registering a device from the browser (Firebase web SDK, service worker, permission prompt) is not built.
+
 ## Feature Registry (feature switches)
 
 `GET /me/policy` returns `features`: the registry keys that are on for the signed-in user in the session organisation (platform, organisation and membership switches combined by the backend). `useMePolicy` exposes `features` and `isFeatureEnabled(key)`; keys are listed in `src/configs/featureKeys.ts` (`FEATURE_KEYS`). This is separate from the "coming soon" flags in `features.config.ts`.

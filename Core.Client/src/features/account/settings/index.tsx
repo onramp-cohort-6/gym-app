@@ -10,6 +10,7 @@ import BillingSection from './sections/Billing'
 import IntegrationSection from './sections/Integration'
 import LanguageSection from './sections/Language'
 import ConnectedAccountsSection from './sections/ConnectedAccounts'
+import PushDevicesSection from './sections/PushDevices'
 import WorkspacesSection from './sections/Workspaces'
 import Loading from '@/kit/shared/Loading'
 import Container from '@/kit/shared/Container'
@@ -106,6 +107,8 @@ const Settings = () => {
                 )
             case 'connected':
                 return <ConnectedAccountsSection />
+            case 'pushDevices':
+                return <PushDevicesSection />
             case 'workspaces':
                 return <WorkspacesSection />
             case 'language':

@@ -59,6 +59,12 @@ export const FEATURE_FLAGS = {
         9,
     ),
 
+    pushDevices: comingSoon(
+        'Managing your push devices is coming soon. It switches on once your administrator connects push notifications.',
+        'Phase 7 is built and tested against a fake sender, but a real Firebase send was never run (no credentials). The settings "Push devices" tab lists and removes devices (GET/DELETE /account/push-devices) and sends a test push; this page makes no request while flagged. Registering a device from the browser (Firebase web SDK, service worker) is not built. Flip to available after a real send arrives on a real device.',
+        7,
+    ),
+
     // ─── Demo-data views ───────────────────────────────────────────────────────
     dashboardAnalytics: comingSoon(
         'Sample data \u2014 live figures are coming soon.',

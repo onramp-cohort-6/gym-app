@@ -8,6 +8,7 @@ const menuItems: { key: SettingsView; label: string }[] = [
     { key: 'mfa', label: 'Two-Factor Auth' },
     { key: 'sessions', label: 'Sessions' },
     { key: 'connected', label: 'Connected accounts' },
+    { key: 'pushDevices', label: 'Push devices' },
     { key: 'notification', label: 'Notification' },
     { key: 'billing', label: 'Billing' },
     { key: 'integration', label: 'Integration' },
