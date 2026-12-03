@@ -12,6 +12,7 @@ import { FormItem } from '@/kit/ui/Form'
 import { showFeatureAwareErrorToast as showErrorToast } from '@/utils/featureDisabled'
 import { useMePolicy } from '@/hooks/useMePolicy'
 import AddMemberDialog from '@/features/workspace-switcher/AddMemberDialog'
+import PendingInvites from './PendingInvites'
 import {
     apiUpdateWorkspace,
     apiDeleteWorkspace,
@@ -61,6 +62,7 @@ const ManageWorkspaceDrawer = ({
     const [isLoadingMembers, setIsLoadingMembers] = useState(false)
     const [pendingUserIds, setPendingUserIds] = useState<Set<string>>(new Set())
     const [isAddMemberOpen, setIsAddMemberOpen] = useState(false)
+    const [invitesRefreshKey, setInvitesRefreshKey] = useState(0)
     const [featuresFor, setFeaturesFor] = useState<{
         userId: string
         label: string
@@ -302,6 +304,14 @@ const ManageWorkspaceDrawer = ({
                         )}
                     </div>
 
+                    {canInvite && (
+                        <PendingInvites
+                            workspaceId={workspaceId}
+                            open={open}
+                            refreshKey={invitesRefreshKey}
+                        />
+                    )}
+
                     <div className="pt-4 border-t border-gray-200 dark:border-gray-600">
                         {isConfirmingDelete ? (
                             <div className="flex flex-col gap-2">
@@ -360,7 +370,10 @@ const ManageWorkspaceDrawer = ({
                 workspaceId={workspaceId}
                 workspaceName={workspaceName}
                 onClose={() => setIsAddMemberOpen(false)}
-                onAdded={loadMembers}
+                onAdded={() => {
+                    loadMembers()
+                    setInvitesRefreshKey((k) => k + 1)
+                }}
             />
         </>
     )

@@ -217,6 +217,57 @@ export async function apiInviteWorkspaceMember(
     return handleResponse<ApiResponse<InviteWorkspaceMemberResult>>(raw)
 }
 
+/** One open (not yet accepted) invitation — GET /workspaces/{id}/invites. `status` is `Pending` or `Expired`;
+ *  the dates arrive in the backend's `ddMMyyyy HH:mm:ss` format (use `parseApiDate`). */
+export interface WorkspaceInviteSummary {
+    id: string
+    email: string
+    roleId: string
+    roleName: string
+    invitedByUserId: string
+    invitedByName: string | null
+    createdAt: string
+    lastSentAt: string
+    expiresAt: string
+    status: 'Pending' | 'Expired'
+}
+
+/** Phase 12 — the workspace's open invites (workspace admin or platform admin). */
+export async function apiGetWorkspaceInvites(workspaceId: string) {
+    const raw = await apiClient.get<WorkspaceInviteSummary[]>(
+        endpointConfig.workspaceInvites(workspaceId),
+    )
+    return handleResponse<ApiResponse<WorkspaceInviteSummary[]>>(raw)
+}
+
+export interface ResendWorkspaceInviteResult {
+    id: string
+    email: string
+    expiresAt: string
+}
+
+/** Sends an open invite again: new link, fresh 7-day expiry; the old link stops working. */
+export async function apiResendWorkspaceInvite(
+    workspaceId: string,
+    inviteId: string,
+) {
+    const raw = await apiClient.post<ResendWorkspaceInviteResult>(
+        endpointConfig.workspaceInviteResend(workspaceId, inviteId),
+    )
+    return handleResponse<ApiResponse<ResendWorkspaceInviteResult>>(raw)
+}
+
+/** Revokes an open invite; its link stops working. */
+export async function apiRevokeWorkspaceInvite(
+    workspaceId: string,
+    inviteId: string,
+) {
+    const raw = await apiClient.del<null>(
+        endpointConfig.workspaceInviteById(workspaceId, inviteId),
+    )
+    return handleResponse<ApiResponse<null>>(raw)
+}
+
 export interface WorkspaceInvitePreview {
     email: string
     workspaceName: string
