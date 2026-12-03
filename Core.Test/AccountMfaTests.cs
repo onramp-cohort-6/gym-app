@@ -650,7 +650,7 @@ public sealed class AccountMfaTests(PgContainerFixture pg) : IntegrationTestBase
 
         if (phoneNumber is not null)
         {
-            user.PhoneNumbers.Add(new PhoneNumber { Id = Guid.NewGuid(), UserId = user.Id, Number = phoneNumber });
+            user.PhoneNumbers.Add(new PhoneNumber { Id = Guid.NewGuid(), UserId = user.Id, Number = phoneNumber, IsVerified = true });
         }
 
         // MFA-verified logins issue a real session — that needs a usable workspace

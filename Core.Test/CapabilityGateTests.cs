@@ -310,7 +310,7 @@ public sealed class CapabilityGateTests(PgContainerFixture pg) : IntegrationTest
             Notifications = new NotificationSettings { UserId = id }
         };
         if (phone is not null)
-            user.PhoneNumbers.Add(new PhoneNumber { Id = Guid.NewGuid(), UserId = id, Number = phone });
+            user.PhoneNumbers.Add(new PhoneNumber { Id = Guid.NewGuid(), UserId = id, Number = phone, IsVerified = true });
 
         if (totpSecret is not null)
         {
