@@ -13,6 +13,7 @@ import { showFeatureAwareErrorToast as showErrorToast } from '@/utils/featureDis
 import { useMePolicy } from '@/hooks/useMePolicy'
 import AddMemberDialog from '@/features/workspace-switcher/AddMemberDialog'
 import PendingInvites from './PendingInvites'
+import Webhooks from './Webhooks'
 import {
     apiUpdateWorkspace,
     apiDeleteWorkspace,
@@ -311,6 +312,8 @@ const ManageWorkspaceDrawer = ({
                             refreshKey={invitesRefreshKey}
                         />
                     )}
+
+                    <Webhooks workspaceId={workspaceId} open={open} />
 
                     <div className="pt-4 border-t border-gray-200 dark:border-gray-600">
                         {isConfirmingDelete ? (
