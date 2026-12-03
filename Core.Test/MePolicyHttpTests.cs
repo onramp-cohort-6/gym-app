@@ -27,7 +27,7 @@ public sealed class MePolicyHttpTests(PgContainerFixture pg) : IntegrationTestBa
     [
         "emailVerification", "mfaTotp", "mfaEmail", "mfaSms", "mfaWhatsApp", "mfaPush",
         "notificationEmail", "notificationSms", "notificationWhatsApp", "notificationPush",
-        "securityAlertEmails", "invites", "sendTestEmail", "passwordResetEmail", "googleSignIn",
+        "securityAlertEmails", "invites", "sendTestEmail", "passwordResetEmail", "googleSignIn", "phoneVerification",
     ];
 
     [Fact]
@@ -99,6 +99,27 @@ public sealed class MePolicyHttpTests(PgContainerFixture pg) : IntegrationTestBa
         Assert.False(doc.RootElement.GetProperty("status").GetBoolean());
         foreach (var forbidden in new[] { "resend", "twilio", "firebase", "apikey", "defaultfrom", "logging", "smtp" })
             Assert.DoesNotContain(forbidden, body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Phase 6: both phone-confirmation endpoints answer 403 <c>Feature.Disabled</c> through the real pipeline while the SMS service is inactive.</summary>
+    [Theory]
+    [InlineData("send-code", null)]
+    [InlineData("confirm", """{"code":"123456"}""")]
+    public async Task Phone_confirmation_endpoints_return_403_Feature_Disabled_when_sms_is_inactive(string action, string? json)
+    {
+        await using var api = await ApiHost.StartAsync(pg.ConnectionString);
+        var token = await SeedUserAndTokenAsync();
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/account/phone-numbers/{Guid.NewGuid()}/{action}")
+        {
+            Content = new StringContent(json ?? "{}", System.Text.Encoding.UTF8, "application/json")
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var response = await api.Client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("Feature.Disabled", doc.RootElement.GetProperty("code").GetString());
     }
 
     // ── helpers ─────────────────────────────────────────────────────────────

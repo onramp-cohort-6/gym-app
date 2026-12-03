@@ -30,7 +30,7 @@ sequence has gaps on purpose.
 | 3 Forgot / reset password | Done (S10) | — |
 | 4 Cloudflare R2 rollout | Open | Needs real credentials |
 | 5 Username login | Done | — |
-| 6 Phone & SMS | Partly | `TwilioSmsSender` exists; phone confirmation, login by phone, MFA lock, real send missing |
+| 6 Phone & SMS | Done in code (login by phone open) | Phone confirmation by SMS code (migration `AddPhoneVerification`), SMS/WhatsApp MFA only on a confirmed number, the MFA number lock (decision #12), hardened Twilio SMS sender, client confirm step. Open: login by phone, the `twilio` test-send endpoint, and a real Twilio round trip (no credentials; everything is tested against fakes only) |
 | 7 Push | Done in code | Device registry (`PushDevices`, migration `AddPushDevices`), register/list/remove/test-send under `/account/push-devices`, FCM error classification that prunes dead tokens, MFA push over registered devices, client "Push devices" tab (flagged coming soon). A real Firebase send was not run (no credentials); getting a token in the browser (Firebase web SDK, service worker) is not built |
 | 8 Two-factor rollout | Partly | Engine, channel switches, recovery codes (any channel), platform MFA reset, `GET /account/mfa`, client enrol/disable/recovery/challenge screens and `docs/backend/auth.md` built; delayed email recovery (needs a table) and real SMS/WhatsApp/Push round-trips (need credentials) missing |
 | 9 Google login | Done | ID-token flow (no redirect); off until `GoogleSignIn:ClientId` is set; real Google round-trip still to verify with a real client id |
@@ -252,6 +252,14 @@ deletes run against a real bucket).
 CRUD pages already exist — this adds the confirm step); phone as a sign-in identifier.
 
 **Out of scope**: WhatsApp sending (Phase 10 shares the `twilio` account/row).
+
+**Built (code side)**: `PhoneNumber.IsVerified`/`VerifiedAt` and a `PhoneVerificationCodes` table (migration `AddPhoneVerification`, which
+marks the number of users who already run SMS or WhatsApp MFA as confirmed); `POST /account/phone-numbers/{id}/send-code` and `/confirm`
+behind the new `phoneVerification` capability (403 `Feature.Disabled` while the SMS service is inactive); SMS and WhatsApp MFA deliver to and
+require a confirmed number (`Mfa.PhoneNotConfirmed`) and that number is locked while either channel is on (`PhoneNumber.LockedByMfa`); a
+changed number is unconfirmed again; `TwilioSmsSender` hardened like the WhatsApp sender; the client confirm step with a coming-soon badge while
+the capability is off. **Not built**: login by phone (the `Identifier` login path is untouched), the unique-number rule that login would need,
+the `twilio` test-send endpoint, and a real Twilio SMS round trip (no credentials exist, so nothing here was sent for real).
 
 **Depends on**: Phase 5 (extends the alternate-identifier login shape it introduces).
 

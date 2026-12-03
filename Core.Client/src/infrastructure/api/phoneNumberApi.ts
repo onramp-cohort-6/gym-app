@@ -34,6 +34,24 @@ export async function apiUpdatePhoneNumber(id: string, data: PhoneNumberDto) {
     return handleResponse<ApiResponse<null>>(raw)
 }
 
+/** Texts a 6-digit confirmation code to the number. Only call while `useMePolicy().isEnabled('phoneVerification')`. */
+export async function apiSendPhoneCode(id: string) {
+    const raw = await apiClient.post<null>(
+        endpointConfig.accountPhoneNumberSendCode(id),
+        {},
+    )
+    return handleResponse<ApiResponse<null>>(raw)
+}
+
+/** Confirms the number with the code that was texted to it. */
+export async function apiConfirmPhoneNumber(id: string, code: string) {
+    const raw = await apiClient.post<null>(
+        endpointConfig.accountPhoneNumberConfirm(id),
+        { code },
+    )
+    return handleResponse<ApiResponse<null>>(raw)
+}
+
 export async function apiDeletePhoneNumber(id: string) {
     const raw = await apiClient.del<null>(
         endpointConfig.accountPhoneNumberById(id),

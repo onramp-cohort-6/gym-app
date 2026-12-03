@@ -3,6 +3,10 @@ import Input from '@/kit/ui/Input'
 import Button from '@/kit/ui/Button'
 import Select from '@/kit/ui/Select'
 import Tooltip from '@/kit/ui/Tooltip'
+import Tag from '@/kit/ui/Tag'
+import { ComingSoonBadge } from '@/components/ComingSoon'
+import { useMePolicy } from '@/hooks/useMePolicy'
+import PhoneConfirm from './PhoneConfirm'
 import AdaptiveCard from '@/kit/shared/AdaptiveCard'
 import Notification from '@/kit/ui/Notification'
 import toast from '@/kit/ui/toast'
@@ -46,6 +50,9 @@ const emptyDraft = (): Draft => ({
  * the Profile form's Save button.
  */
 const PhoneNumbersFields = () => {
+    // Confirming by SMS needs the SMS service; while it is off the row shows the coming-soon badge and no request is made.
+    const { isEnabled } = useMePolicy()
+    const canConfirm = isEnabled('phoneVerification')
     const [phoneNumbers, setPhoneNumbers] = useState<IPhoneNumber[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [savingKey, setSavingKey] = useState<string | null>(null)
@@ -120,9 +127,8 @@ const PhoneNumbersFields = () => {
         setSavingKey(id)
         try {
             await apiUpdatePhoneNumber(id, editDraft)
-            setPhoneNumbers((prev) =>
-                prev.map((p) => (p.id === id ? { ...p, ...editDraft } : p)),
-            )
+            // A changed number is unconfirmed again on the server; reload so the row shows the stored state.
+            await load()
             cancelEdit()
         } catch (error) {
             showApiErrorToast(error, 'Unable to update phone number')
@@ -267,6 +273,20 @@ const PhoneNumbersFields = () => {
                                 <p className="text-sm text-gray-500">
                                     {entry.dialCode} {entry.number}
                                 </p>
+                            </div>
+                            <div className="flex items-center gap-2 ml-auto">
+                                {entry.isVerified ? (
+                                    <Tag className="text-xs bg-emerald-100 text-emerald-700">
+                                        Confirmed
+                                    </Tag>
+                                ) : canConfirm ? (
+                                    <PhoneConfirm
+                                        phoneNumberId={entry.id}
+                                        onConfirmed={load}
+                                    />
+                                ) : (
+                                    <ComingSoonBadge feature="phoneConfirmation" />
+                                )}
                             </div>
                             <div className="flex items-center gap-1">
                                 <Button

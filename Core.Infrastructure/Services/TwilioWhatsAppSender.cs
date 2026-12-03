@@ -151,6 +151,15 @@ public static class TwilioErrorClassifier
         "63015", // sandbox: the recipient has not joined the sandbox
         "63016", // outside the 24-hour window and no approved template
         "63024", // invalid message recipient
+        // SMS (Phase 6): the number, the handset or the route will not work however often it is retried.
+        "21215", // geographic permission not enabled for this region
+        "21606", // 'From' number is not an SMS-capable number of this account
+        "21608", // trial account: the recipient number is not verified in Twilio
+        "21611", // 'From' number has no capacity for this message
+        "30003", // unreachable handset
+        "30004", // message blocked
+        "30005", // unknown destination handset
+        "30006", // landline or unreachable carrier
     ];
 
     // Twilio error codes that are about volume, not about the message: a later attempt may go through.
@@ -173,16 +182,23 @@ public static class TwilioErrorClassifier
     }
 
     /// <summary>A short, safe sentence (no raw provider text, no numbers) for the outbox's <c>LastError</c>.</summary>
-    public static string Describe(int httpStatus, string? twilioCode)
+    public static string Describe(int httpStatus, string? twilioCode) => Describe(httpStatus, twilioCode, "WhatsApp");
+
+    /// <summary>Same, worded for <paramref name="channel"/> (<c>"WhatsApp"</c> or <c>"SMS"</c>).</summary>
+    public static string Describe(int httpStatus, string? twilioCode, string channel)
     {
         var reason = twilioCode switch
         {
-            "21211" or "21214" or "21614" or "63024" or "63003" => "the recipient number is not valid or cannot be reached on WhatsApp",
+            "21211" or "21214" or "21614" or "63024" or "63003" => $"the recipient number is not valid or cannot be reached on {channel}",
             "63015" => "the recipient has not joined the WhatsApp sandbox",
             "63016" => "the message is outside the 24-hour conversation window and needs an approved template",
             "21610" => "the recipient opted out",
-            "21408" or "21612" => "sending to this region is not enabled",
+            "21408" or "21612" or "21215" => "sending to this region is not enabled",
             "63007" => "the WhatsApp sender number is not set up in Twilio",
+            "21606" or "21611" => "the SMS sender number is not set up for this message in Twilio",
+            "21608" => "the Twilio trial account can only text verified numbers",
+            "30003" or "30005" or "30006" => "the handset cannot be reached by text message",
+            "30004" => "the message was blocked",
             "20429" or "63018" or "63038" => "Twilio's rate or daily limit was reached",
             _ => httpStatus switch
             {
@@ -193,7 +209,7 @@ public static class TwilioErrorClassifier
             }
         };
         return twilioCode is null
-            ? $"WhatsApp send failed (HTTP {httpStatus}): {reason}."
-            : $"WhatsApp send failed (HTTP {httpStatus}, Twilio error {twilioCode}): {reason}.";
+            ? $"{channel} send failed (HTTP {httpStatus}): {reason}."
+            : $"{channel} send failed (HTTP {httpStatus}, Twilio error {twilioCode}): {reason}.";
     }
 }

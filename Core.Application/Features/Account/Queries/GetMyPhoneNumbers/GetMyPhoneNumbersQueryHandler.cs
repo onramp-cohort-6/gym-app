@@ -20,7 +20,7 @@ public sealed class GetMyPhoneNumbersQueryHandler(
             return Result<IReadOnlyList<PhoneNumberResponse>>.Failure(Error.NotFound("User.NotFound", "User not found."));
 
         IReadOnlyList<PhoneNumberResponse> response = user.PhoneNumbers
-            .Select(p => new PhoneNumberResponse(p.Id, p.Name, p.DialCode, p.Number))
+            .Select(p => new PhoneNumberResponse(p.Id, p.Name, p.DialCode, p.Number, p.IsVerified))
             .ToList();
 
         return Result<IReadOnlyList<PhoneNumberResponse>>.Success(response);

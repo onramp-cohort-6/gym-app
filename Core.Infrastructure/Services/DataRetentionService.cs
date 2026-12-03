@@ -65,6 +65,7 @@ public sealed class DataRetentionService(
             .ExecuteDeleteAsync(ct);
         var verifications = await db.EmailVerificationTokens.Where(t => t.ExpiresAt < day).ExecuteDeleteAsync(ct);
         var resets = await db.PasswordResetCodes.Where(c => c.ExpiresAt < day).ExecuteDeleteAsync(ct);
+        var phoneCodes = await db.PhoneVerificationCodes.Where(c => c.ExpiresAt < day).ExecuteDeleteAsync(ct);
         var mfaCodes = await db.MfaOneTimeCodes.Where(c => c.ExpiresAt < day).ExecuteDeleteAsync(ct);
         var invites = await db.WorkspaceInvites.Where(i => i.ExpiresAt < month).ExecuteDeleteAsync(ct);
 
@@ -93,8 +94,8 @@ public sealed class DataRetentionService(
         }
 
         logger.LogInformation(
-            "Data retention sweep — RefreshTokens={Tokens} Verifications={Verifications} ResetCodes={Resets} MfaCodes={MfaCodes} Invites={Invites} ActivityLogs={Activity} Notifications={Notifications}",
-            tokens, verifications, resets, mfaCodes, invites, activity, notifications);
+            "Data retention sweep — RefreshTokens={Tokens} Verifications={Verifications} ResetCodes={Resets} PhoneCodes={PhoneCodes} MfaCodes={MfaCodes} Invites={Invites} ActivityLogs={Activity} Notifications={Notifications}",
+            tokens, verifications, resets, phoneCodes, mfaCodes, invites, activity, notifications);
     }
 
     /// <summary>

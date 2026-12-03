@@ -64,6 +64,7 @@
             "codeSent": "Enter the code we just sent to confirm this method.",
             "needsEmail": "Add an email address to your account first.",
             "needsPhone": "Add a phone number to your profile first.",
+            "needsPhoneConfirmed": "Confirm your phone number in your profile first.",
             "needsPush": "Register a device for push notifications first.",
             "noneOffered": "No methods can be added right now.",
             "disableTitle": "Turn off {{channel}}",

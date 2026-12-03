@@ -161,6 +161,11 @@ const endpointConfig = {
     // Account phone numbers — a separate resource, not nested in accountProfile
     accountPhoneNumbers: '/account/phone-numbers',
     accountPhoneNumberById: (id: string) => `/account/phone-numbers/${id}`,
+    // Phase 6: confirm a number with an SMS code (403 Feature.Disabled while the SMS service is inactive)
+    accountPhoneNumberSendCode: (id: string) =>
+        `/account/phone-numbers/${id}/send-code`,
+    accountPhoneNumberConfirm: (id: string) =>
+        `/account/phone-numbers/${id}/confirm`,
 
     // Account addresses — a separate resource, not nested in accountProfile
     accountAddresses: '/account/addresses',

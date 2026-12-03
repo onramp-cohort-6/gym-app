@@ -51,7 +51,7 @@ challenge rather than being locked out; the platform's retire-before-off flow wa
 | Channel | Enable | Confirm |
 |---|---|---|
 | Totp | returns the secret and an `otpauth://` URI (the client draws the QR code) | `POST /account/mfa/confirm` with a code from the app |
-| Sms, WhatsApp | sends a code to the first phone number on the profile | `confirm` with that code |
+| Sms, WhatsApp | sends a code to the oldest confirmed phone number (409 `Mfa.PhoneNotConfirmed` until one is confirmed by SMS; that number is then locked while the channel is on) | `confirm` with that code |
 | Email | switches on at once (needs an email address and, when required, a verified one) | none |
 | Push | switches on at once (needs a registered device token) | none |
 

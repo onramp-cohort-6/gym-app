@@ -7,6 +7,7 @@ using Core.Application.Common.Interfaces.Notifications;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Limits;
 using Core.Application.Common.Notifications;
+using Core.Application.Common.Phone;
 using Core.Domain.Identity;
 
 namespace Core.Application.Features.Auth.Commands.SendMfaCode;
@@ -128,8 +129,7 @@ public sealed class SendMfaCodeCommandHandler(
     private static string? ResolveRecipient(User user, MfaChannel channel) => channel switch
     {
         MfaChannel.Email => user.Email,
-        MfaChannel.Sms => user.PhoneNumbers.FirstOrDefault()?.Number,
-        MfaChannel.WhatsApp => user.PhoneNumbers.FirstOrDefault()?.Number,
+        MfaChannel.Sms or MfaChannel.WhatsApp => PhoneNumberRules.GetMfaRecipient(user),
         _ => null
     };
 

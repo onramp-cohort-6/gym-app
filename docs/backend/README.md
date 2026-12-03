@@ -192,7 +192,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Sc
 | 3 | Forgot / reset password | Public reset flow — single-use token, kills all sessions |
 | 4 | Cloudflare R2 rollout | Real credentials + smoke test; flip `FileStorage:Provider` |
 | 5 | Username login | `User.Username` as an alternate sign-in identifier |
-| 6 | Phone & SMS | Confirmable phone number, login-by-phone, real Twilio sends |
+| 6 | Phone & SMS | Done in code: confirmable phone number (SMS code), MFA number lock, hardened Twilio SMS sender. Open: login-by-phone, a real Twilio round trip (no credentials, nothing sent for real) |
 | 7 | Push notifications | Done in code: device registry (`/account/push-devices`: register, list, remove, test-send), Firebase error classification that prunes dead tokens, MFA push over registered devices. A real Firebase send was not run (no credentials) and getting a token in the browser (Firebase web SDK) is not built |
 | 8 | 2FA rollout | Auto-send rules, three stacked recovery paths, `docs/auth.md` |
 | 9 | Social login — Google | **Done**: Google ID-token sign-in, link/unlink, last-method guard; set `GoogleSignIn:ClientId` to turn it on |
@@ -769,7 +769,7 @@ User
   ├── Gender: Gender?                ← enum { Male, Female } — binary by design, no third option
   ├── Addresses: List<Address>       ← Label, Street, Floor, City, PostalCode, Country
   ├── SocialLinks: List<SocialLink>  ← Name, Link
-  ├── PhoneNumbers: List<PhoneNumber> ← Name?, DialCode?, Number
+  ├── PhoneNumbers: List<PhoneNumber> ← Name?, DialCode?, Number, IsVerified, VerifiedAt? (SMS-code confirmation, Phase 6)
   ├── Mfa: MfaSettings               ← own table ("MfaSettings"), one row per user, UserId is
   │                                     both its PK and its FK to Users.Id — user.Mfa.*
   │     ├── IsTotpMfaEnabled: bool
@@ -1483,7 +1483,9 @@ All routes are prefixed with `/api/v1`.
 | GET | `/account/phone-numbers` | Authenticated | List caller's own phone numbers |
 | POST | `/account/phone-numbers` | Authenticated | Add a phone number |
 | PUT | `/account/phone-numbers/{phoneNumberId}` | Authenticated | Update a phone number |
-| DELETE | `/account/phone-numbers/{phoneNumberId}` | Authenticated | Delete a phone number |
+| DELETE | `/account/phone-numbers/{phoneNumberId}` | Authenticated | Delete a phone number (409 `PhoneNumber.LockedByMfa` for the number SMS/WhatsApp MFA uses) |
+| POST | `/account/phone-numbers/{phoneNumberId}/send-code` | Authenticated, SMS service active | Text a 6-digit code (10 min, hashed, cooldown and hourly cap); 403 `Feature.Disabled` while SMS is inactive |
+| POST | `/account/phone-numbers/{phoneNumberId}/confirm` | Authenticated, SMS service active | Body `{ code }`; confirms the number (5 wrong guesses burn the code) |
 | GET | `/account/addresses` | Authenticated | List caller's own addresses |
 | POST | `/account/addresses` | Authenticated | Add an address |
 | PUT | `/account/addresses/{addressId}` | Authenticated | Update an address |
@@ -1735,6 +1737,22 @@ unchanged). Schedules live in the `JobDefinitions` table, not in `appsettings.js
   All keys are under `Webhooks:*` in `appsettings.json`.
 - **Client**: "Webhooks" section of the manage-workspace drawer (create with one-time secret, edit, enable/disable, test, rotate,
   delete, delivery log).
+
+#### Phone confirmation by SMS (Phase 6)
+
+- **What**: a phone number can be confirmed with an SMS code. `POST /account/phone-numbers/{id}/send-code` texts a 6-digit code
+  (stored hashed, valid 10 minutes, SMS cooldown and hourly cap from the `twilio` integration limits, a new code retires the
+  open ones); `POST /account/phone-numbers/{id}/confirm { code }` checks it (constant-time, the code burns after 5 wrong guesses,
+  every failure is 401 `Phone.InvalidCode`). Both are rate-limited and refused 403 `Feature.Disabled` while the SMS service is
+  inactive (the Logging provider never sends).
+- **MFA**: SMS and WhatsApp MFA use only the oldest confirmed number (409 `Mfa.PhoneNotConfirmed` otherwise). While one of them is
+  on, that number cannot be changed or removed (409 `PhoneNumber.LockedByMfa`); editing a number's digits clears its confirmation.
+  The migration `AddPhoneVerification` starts the oldest number of users who already had SMS or WhatsApp MFA on as confirmed.
+- **Sender**: `TwilioSmsSender` is hardened like the WhatsApp one: E.164 addressing, 30 s timeout, `SmsSendException` with
+  `IsTransient`, Twilio error classification, masked numbers and no secrets in logs.
+- **Not built**: login by phone, and a real Twilio round trip (no credentials; tests use fakes).
+- **Client**: Confirm action and "Confirmed" tag on the phone numbers list in account settings; a coming-soon badge and no request
+  while the SMS capability is off.
 
 #### WhatsApp notification outbox (Phase 10)
 

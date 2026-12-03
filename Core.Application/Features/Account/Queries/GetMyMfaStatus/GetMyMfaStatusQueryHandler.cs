@@ -38,6 +38,7 @@ public sealed class GetMyMfaStatusQueryHandler(
             HasPhoneNumber: user.PhoneNumbers.Any(p => !string.IsNullOrWhiteSpace(p.Number)),
             HasDevicePushToken: !string.IsNullOrWhiteSpace(user.Mfa.DevicePushToken)
                 || await pushDeviceRepository.CountByUserAsync(user.Id, cancellationToken) > 0,
-            HasEmail: !string.IsNullOrWhiteSpace(user.Email)));
+            HasEmail: !string.IsNullOrWhiteSpace(user.Email),
+            HasConfirmedPhoneNumber: user.GetMfaPhoneNumber() is not null));
     }
 }

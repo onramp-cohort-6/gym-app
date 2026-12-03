@@ -1,0 +1,15 @@
+meta {
+  name: Send Phone Verification Code
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/account/phone-numbers/{{phoneNumberId}}/send-code
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

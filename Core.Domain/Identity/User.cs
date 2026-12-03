@@ -123,4 +123,14 @@ public sealed class User : AuditableEntity
     public List<Address> Addresses { get; set; } = [];
     public List<SocialLink> SocialLinks { get; set; } = [];
     public List<PhoneNumber> PhoneNumbers { get; set; } = [];
+
+    /// <summary>
+    /// The number every phone-based MFA channel (SMS, WhatsApp) delivers to: the oldest CONFIRMED number, or null when none is
+    /// confirmed. Needs <see cref="PhoneNumbers"/> loaded. One rule for enabling, sending and the lock below.
+    /// </summary>
+    public PhoneNumber? GetMfaPhoneNumber() =>
+        PhoneNumbers.Where(p => p.IsVerified).OrderBy(p => p.CreatedAt).ThenBy(p => p.Id).FirstOrDefault();
+
+    /// <summary>True while SMS or WhatsApp MFA is on. Needs <see cref="Mfa"/> loaded.</summary>
+    public bool HasPhoneMfaEnabled => Mfa is not null && (Mfa.IsSmsMfaEnabled || Mfa.IsWhatsAppMfaEnabled);
 }

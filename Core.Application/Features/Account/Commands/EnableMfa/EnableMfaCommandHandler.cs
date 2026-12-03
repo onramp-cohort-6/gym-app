@@ -6,6 +6,7 @@ using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Notifications;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Phone;
 using Core.Application.Common.Policy;
 using Core.Domain.Identity;
 
@@ -105,9 +106,14 @@ public sealed class EnableMfaCommandHandler(
         if (alreadyEnabled)
             return Result<EnableMfaResponse>.Failure(Error.Conflict("Mfa.AlreadyEnabled", $"{channel} MFA is already enabled."));
 
-        var phoneNumber = user.PhoneNumbers.FirstOrDefault()?.Number;
-        if (string.IsNullOrWhiteSpace(phoneNumber))
+        if (user.PhoneNumbers.Count == 0)
             return Result<EnableMfaResponse>.Failure(Error.Failure("Mfa.PhoneNumberRequired", "Add a phone number to your profile first."));
+
+        // Phase 6: only a number confirmed by an SMS code may receive MFA codes (and is then locked, see PhoneNumberRules).
+        var phoneNumber = PhoneNumberRules.GetMfaRecipient(user);
+        if (phoneNumber is null)
+            return Result<EnableMfaResponse>.Failure(Error.Conflict(
+                "Mfa.PhoneNotConfirmed", "Confirm your phone number with the code we text you before using it for two-factor sign-in."));
 
         var rawCode = GenerateNumericCode();
         mfaOneTimeCodeRepository.Add(new MfaOneTimeCode
