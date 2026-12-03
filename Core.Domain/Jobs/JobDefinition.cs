@@ -1,0 +1,21 @@
+using Core.Domain.Common;
+
+namespace Core.Domain.Jobs;
+
+public sealed class JobDefinition : Entity
+{
+    /// <summary>Generic retention sweep: deletes each job's old per-run logs (same id and key as the PMS project).</summary>
+    public static readonly Guid JobRunLogRetentionId = Guid.Parse("00000000-0000-0000-0000-000000001903");
+
+    /// <summary>Harmless sample job that writes a few log lines and progress, so the Jobs page has run logs to show.</summary>
+    public static readonly Guid SampleHeartbeatId = Guid.Parse("00000000-0000-0000-0000-000000001920");
+
+    public string Key { get; set; } = null!;
+    public string Name { get; set; } = null!;
+    public string Description { get; set; } = null!;
+    public string CronExpression { get; set; } = null!;
+    public string TimeZoneId { get; set; } = "UTC";
+    public bool IsEnabled { get; set; } = true;
+    public int LogRetentionDays { get; set; } = 45;
+    public int MaxLogLinesPerRun { get; set; } = 20_000;
+}

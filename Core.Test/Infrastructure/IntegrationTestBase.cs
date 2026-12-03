@@ -263,6 +263,11 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         services.AddScoped<CapturingSessionRevocationSignal>();
         services.AddScoped<ISessionRevocationSignal>(sp => sp.GetRequiredService<CapturingSessionRevocationSignal>());
 
+        // Jobs engine: Hangfire is wired in Core.Api, not here, so the scheduler and the schedule synchronizer
+        // are test doubles that record the call instead of enqueueing anything.
+        services.Replace(ServiceDescriptor.Scoped<IJobScheduleSynchronizer, TestJobScheduleSynchronizer>());
+        services.Replace(ServiceDescriptor.Scoped<IJobScheduler, TestJobScheduler>());
+
         return new TestContext(services.BuildServiceProvider());
     }
 

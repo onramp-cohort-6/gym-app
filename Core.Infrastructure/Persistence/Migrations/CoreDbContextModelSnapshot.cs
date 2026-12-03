@@ -2103,6 +2103,183 @@ namespace Core.Infrastructure.Persistence.Migrations
                     b.ToTable("WorkspaceMemberships", (string)null);
                 });
 
+            modelBuilder.Entity("Core.Domain.Jobs.JobDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CronExpression")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("LogRetentionDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(45);
+
+                    b.Property<int>("MaxLogLinesPerRun")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(20000);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("JobDefinitions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001903"),
+                            CronExpression = "0 2 * * *",
+                            Description = "Delete old per-run job logs based on each job's retention policy",
+                            IsEnabled = true,
+                            Key = "JobRunLogRetention",
+                            LogRetentionDays = 45,
+                            MaxLogLinesPerRun = 20000,
+                            Name = "Job log retention",
+                            TimeZoneId = "UTC"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001920"),
+                            CronExpression = "0 * * * *",
+                            Description = "Harmless sample job: writes a few log lines and progress steps so run logs can be inspected",
+                            IsEnabled = true,
+                            Key = "SampleHeartbeat",
+                            LogRetentionDays = 45,
+                            MaxLogLinesPerRun = 20000,
+                            Name = "Sample heartbeat",
+                            TimeZoneId = "UTC"
+                        });
+                });
+
+            modelBuilder.Entity("Core.Domain.Jobs.JobRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid>("JobDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("LogCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<int?>("ProcessedItems")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProgressMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int?>("ProgressPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("ScheduledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TotalItems")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("TriggeredBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobDefinitionId", "ScheduledAt");
+
+                    b.HasIndex("JobDefinitionId", "Status");
+
+                    b.ToTable("JobRuns");
+                });
+
+            modelBuilder.Entity("Core.Domain.Jobs.JobRunLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Data")
+                        .HasColumnType("jsonb");
+
+                    b.Property<long>("ElapsedMs")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Exception")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("JobRunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTimeOffset>("Timestamp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobRunId", "Sequence")
+                        .IsUnique();
+
+                    b.HasIndex("JobRunId", "Level", "Sequence");
+
+                    b.ToTable("JobRunLogs");
+                });
+
             modelBuilder.Entity("Core.Domain.Notifications.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2578,6 +2755,28 @@ namespace Core.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
 
                     b.Navigation("Workspace");
+                });
+
+            modelBuilder.Entity("Core.Domain.Jobs.JobRun", b =>
+                {
+                    b.HasOne("Core.Domain.Jobs.JobDefinition", "JobDefinition")
+                        .WithMany()
+                        .HasForeignKey("JobDefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("JobDefinition");
+                });
+
+            modelBuilder.Entity("Core.Domain.Jobs.JobRunLog", b =>
+                {
+                    b.HasOne("Core.Domain.Jobs.JobRun", "JobRun")
+                        .WithMany()
+                        .HasForeignKey("JobRunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JobRun");
                 });
 
             modelBuilder.Entity("Core.Domain.Notifications.NotificationRecipient", b =>

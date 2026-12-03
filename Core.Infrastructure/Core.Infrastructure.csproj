@@ -36,6 +36,13 @@
          system packages (fontconfig and friends) for image processing to work. -->
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.154.0" />
     <PackageReference Include="Otp.NET" Version="1.4.0" />
+    <!-- Background jobs engine: Hangfire.Core only (scheduling + recurring jobs). The storage provider and the
+         server are configured in Core.Api, where Hangfire.AspNetCore and Hangfire.PostgreSql live. -->
+    <PackageReference Include="Hangfire.Core" Version="1.8.0" />
+    <PackageReference Include="CronExpressionDescriptor" Version="2.34.0" />
+    <PackageReference Include="Cronos" Version="0.10.0" />
+    <PackageReference Include="TimeZoneConverter" Version="7.2.0" />
+    <PackageReference Include="Serilog" Version="4.0.1" />
   </ItemGroup>
 
 </Project>

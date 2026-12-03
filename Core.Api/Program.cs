@@ -17,6 +17,7 @@ using Core.Api.Authorization;
 using Core.Api.Common.Serialization;
 using Core.Api.Health;
 using Core.Api.Hubs;
+using Core.Api.Jobs;
 using Core.Api.Middleware;
 using Core.Api.OpenApi;
 using Core.Api.Services;
@@ -51,6 +52,10 @@ builder.Services.AddInfrastructure(builder.Configuration);
 // abort live hub connections. Registering earlier would silently lose to the Null defaults.
 builder.Services.AddScoped<INotificationPusher, SignalRNotificationPusher>();
 builder.Services.AddScoped<ISessionRevocationSignal, SignalRSessionRevocationSignal>();
+
+// Background jobs: Hangfire (PostgreSQL storage + server) and the SignalR publisher that overrides the
+// Infrastructure no-op IJobRunEventPublisher (so it must also come after AddInfrastructure).
+builder.Services.AddJobsEngine(builder.Configuration);
 
 // JWT options are bound once and validated eagerly at host startup — every environment must
 // supply a real signing key (Jwt__Key), never the committed development key or a placeholder.
@@ -103,7 +108,8 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
             {
                 var token = context.Request.Query["access_token"].ToString();
                 if (!string.IsNullOrEmpty(token) &&
-                    context.HttpContext.Request.Path.StartsWithSegments(NotificationHub.Path))
+                    (context.HttpContext.Request.Path.StartsWithSegments(NotificationHub.Path)
+                     || context.HttpContext.Request.Path.StartsWithSegments(JobsHub.Path)))
                 {
                     context.Token = token;
                 }
@@ -306,6 +312,7 @@ app.UseMiddleware<UserContextEnrichmentMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHub<NotificationHub>(NotificationHub.Path);
+app.MapHub<JobsHub>(JobsHub.Path);
 
 // Liveness: is the process alive?
 app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
@@ -358,5 +365,8 @@ else
     await Core.Infrastructure.Persistence.DatabaseSeeder.SeedSuperAdminAsync(
         db, hasher, seedAdminEmail, seedAdminPassword);
 }
+
+// One Hangfire recurring job per enabled JobDefinition row (after the database exists and is seeded).
+await app.SyncJobSchedulesAsync();
 
 app.Run();
