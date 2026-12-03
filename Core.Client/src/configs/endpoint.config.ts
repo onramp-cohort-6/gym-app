@@ -86,6 +86,13 @@ const endpointConfig = {
     // Workspaces (the "Workspaces" feature's flat list — see @/features/workspaces).
     // Self-service creation (Phase 20) POSTs to the same path — any authenticated user.
     workspaces: '/workspaces',
+    // Invite management (Phase 12) — pending invites of one workspace: list, resend, revoke.
+    workspaceInvites: (workspaceId: string) =>
+        `/workspaces/${workspaceId}/invites`,
+    workspaceInviteById: (workspaceId: string, inviteId: string) =>
+        `/workspaces/${workspaceId}/invites/${inviteId}`,
+    workspaceInviteResend: (workspaceId: string, inviteId: string) =>
+        `/workspaces/${workspaceId}/invites/${inviteId}/resend`,
 
     // Public workspace-invite accept flow — no auth
     workspaceInvite: (token: string) => `/invites/${token}`,

@@ -36,7 +36,7 @@ sequence has gaps on purpose.
 | 9 Google login | Open | — |
 | 10 WhatsApp | Partly | Sender and channel exist; templates, outbox/retry, real sends missing |
 | 11 Workspace branding | Open | — |
-| 12 Invite management | Open | List / resend / revoke |
+| 12 Invite management | Done | List / resend / revoke (no schema change; revoke deletes the row) |
 | 13 API keys | Open | — |
 | 14 Webhooks | Open | — |
 | 15 Impersonation | Replaced by S6 | Support sessions |

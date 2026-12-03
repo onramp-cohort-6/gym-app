@@ -198,7 +198,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Sc
 | 9 | Social login — Google | External identity linking with callback hardening |
 | 10 | WhatsApp channel | Twilio templates + retry/outbox for failed sends |
 | 11 | Workspace branding | Per-workspace name, logo, timezone, currency |
-| 12 | Invite management | List / resend / revoke pending invites |
+| 12 | Invite management | List / resend / revoke pending invites — **done** |
 | 13 | Workspace API keys | `X-Api-Key` server auth — scoped, revocable |
 | 14 | Outbound webhooks | HMAC-signed event delivery with retries + dead-letter |
 | 15 | Admin impersonation | Time-boxed, fully audited "act as user" |
@@ -250,7 +250,7 @@ Everything below documents the starter as it exists — architecture, endpoints,
 | **MFA engine** | TOTP (works today) + Email/SMS/WhatsApp/Push channels (deliver once a provider is configured) |
 | **Multi-tenancy** | Flat workspaces; all queries scoped via WorkspaceMembership |
 | **RBAC** | Permission-based authorization with 16 built-in permissions; platform admin via `User.IsPlatformAdmin` |
-| **Workspace invites** | Email invite → preview → accept (join or create account) |
+| **Workspace invites** | Email invite → preview → accept (join or create account); admins list, resend and revoke open invites (Phase 12) |
 | **Account self-service** | Profile, addresses, phone numbers, social links, sessions, data export, deactivation |
 | **Notifications** | In-app inbox + SignalR real-time push; admin compose/send |
 | **Integrations store** | `AppIntegration` rows hold provider credentials, secrets encrypted at rest |
@@ -618,6 +618,7 @@ dotnet-backend-starter/
 │   ├── SessionWorkspaceTests.cs
 │   ├── SocialLinkManagementTests.cs
 │   ├── WorkspaceDeactivationCascadeTests.cs
+│   ├── WorkspaceInviteManagementTests.cs
 │   ├── WorkspaceInviteTests.cs
 │   ├── WorkspaceManagementTests.cs
 │   ├── WorkspaceMemberManagementTests.cs
@@ -1363,6 +1364,9 @@ All routes are prefixed with `/api/v1`.
 | POST | `/auth/mfa/verify` | Public (rate-limited) | Complete login with a TOTP/recovery/dispatched code, returns JWT + sets refresh cookie — 403 `Feature.Disabled` for a non-Totp channel whose service is inactive |
 | POST | `/auth/refresh` | Cookie | Rotate refresh token, returns new JWT |
 | POST | `/auth/forgot-password` | Public | Email a 6-digit password-reset code (identifier = email or username) — always 200, never reveals whether the account exists; 403 `Feature.Disabled` while email is inactive |
+| GET | `/workspaces/{workspaceId}/invites` | Workspace admin | Open (not yet accepted) invites, newest first, each `Pending` or `Expired` — 403 `Feature.Disabled` while `inviteByEmail` is off |
+| POST | `/workspaces/{workspaceId}/invites/{inviteId}/resend` | Workspace admin | Resend: new token, fresh 7-day expiry, old link dies, branded email sent again — 409 `Invites.TooSoon` (same cooldown as sending), 409 `Invite.AlreadyAccepted`, 404 `Invite.NotFound`, 403 `Feature.Disabled` |
+| DELETE | `/workspaces/{workspaceId}/invites/{inviteId}` | Workspace admin | Revoke: deletes the invite (its link answers invalid/expired); not behind `inviteByEmail`, so it still works when invites are switched off |
 | POST | `/auth/reset-password` | Public | Choose a new password with the emailed code (5 wrong guesses burn it, every session is signed out) — 401 `Auth.InvalidResetCode`; 403 `Feature.Disabled` while email is inactive |
 | POST | `/auth/verify-email` | Public | Consume a pre-S9 email-verification link token (never a 6-digit code) — 403 `Feature.Disabled` while email is inactive |
 | POST | `/auth/logout` | Cookie | Revoke refresh token, clear cookie |

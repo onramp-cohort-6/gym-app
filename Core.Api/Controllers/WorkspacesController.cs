@@ -8,6 +8,9 @@ using Core.Application.Features.Workspaces.Commands.AddWorkspaceMember;
 using Core.Application.Features.Workspaces.Commands.CreateWorkspace;
 using Core.Application.Features.Workspaces.Commands.DeleteWorkspace;
 using Core.Application.Features.Workspaces.Commands.InviteWorkspaceMember;
+using Core.Application.Features.Workspaces.Commands.ResendWorkspaceInvite;
+using Core.Application.Features.Workspaces.Commands.RevokeWorkspaceInvite;
+using Core.Application.Features.Workspaces.Queries.GetWorkspaceInvites;
 using Core.Application.Features.Workspaces.Commands.LeaveWorkspace;
 using Core.Application.Features.Workspaces.Commands.RemoveWorkspaceMember;
 using Core.Application.Features.Workspaces.Commands.SetPasswordChangeRequired;
@@ -159,6 +162,31 @@ public sealed class WorkspacesController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> Invite(Guid workspaceId, [FromBody] InviteWorkspaceMemberBody body, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new InviteWorkspaceMemberCommand(workspaceId, body.Email, body.RoleId), cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    /// <summary>The workspace's open (not yet accepted) invites, each Pending or Expired — workspace admin
+    /// or platform admin.</summary>
+    [HttpGet("{workspaceId:guid}/invites")]
+    public async Task<IActionResult> GetInvites(Guid workspaceId, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetWorkspaceInvitesQuery(workspaceId), cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    /// <summary>Sends an open invite again: new token, fresh 7-day expiry, the old link stops working.</summary>
+    [HttpPost("{workspaceId:guid}/invites/{inviteId:guid}/resend")]
+    public async Task<IActionResult> ResendInvite(Guid workspaceId, Guid inviteId, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ResendWorkspaceInviteCommand(workspaceId, inviteId), cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    /// <summary>Cancels an open invite; its link stops working.</summary>
+    [HttpDelete("{workspaceId:guid}/invites/{inviteId:guid}")]
+    public async Task<IActionResult> RevokeInvite(Guid workspaceId, Guid inviteId, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new RevokeWorkspaceInviteCommand(workspaceId, inviteId), cancellationToken);
         return this.ToActionResult(result);
     }
 }

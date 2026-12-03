@@ -44,6 +44,53 @@ public sealed class WorkspaceInviteRepository(
         }
     }
 
+    public async Task<WorkspaceInvite?> GetByIdAsync(Guid workspaceId, Guid inviteId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await dbContext.WorkspaceInvites
+                .Include(i => i.Workspace)
+                .Include(i => i.Role)
+                .FirstOrDefaultAsync(i => i.Id == inviteId && i.WorkspaceId == workspaceId, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. WorkspaceId={WorkspaceId}", nameof(WorkspaceInviteRepository), nameof(GetByIdAsync), workspaceId);
+            throw;
+        }
+    }
+
+    public async Task<List<WorkspaceInvite>> ListOpenByWorkspaceAsync(Guid workspaceId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await dbContext.WorkspaceInvites
+                .AsNoTracking()
+                .Include(i => i.Role)
+                .Where(i => i.WorkspaceId == workspaceId && i.AcceptedAt == null)
+                .OrderByDescending(i => i.CreatedAt)
+                .ToListAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. WorkspaceId={WorkspaceId}", nameof(WorkspaceInviteRepository), nameof(ListOpenByWorkspaceAsync), workspaceId);
+            throw;
+        }
+    }
+
+    public void Remove(WorkspaceInvite invite)
+    {
+        try
+        {
+            dbContext.WorkspaceInvites.Remove(invite);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. InviteId={InviteId}", nameof(WorkspaceInviteRepository), nameof(Remove), invite.Id);
+            throw;
+        }
+    }
+
     public void Add(WorkspaceInvite invite)
     {
         try

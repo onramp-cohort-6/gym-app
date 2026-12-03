@@ -40,6 +40,22 @@
             "addAction": "Add",
             "added": "{{email}} added to {{workspace}}",
             "addFailed": "Unable to add that person"
+        },
+        "invites": {
+            "title": "Pending invites",
+            "statusPending": "Pending",
+            "statusExpired": "Expired",
+            "expiresOn": "Expires {{date}}",
+            "expiredOn": "Expired {{date}}",
+            "resend": "Resend invite",
+            "revoke": "Revoke invite",
+            "cancel": "Cancel",
+            "resent": "Invite sent again to {{email}}",
+            "resendFailed": "Unable to resend that invite",
+            "revoked": "Invite to {{email}} revoked",
+            "revokeFailed": "Unable to revoke that invite",
+            "revokeConfirmTitle": "Revoke this invite?",
+            "revokeConfirmBody": "The link sent to {{email}} will stop working. You can invite them again later."
         }
     },
     "signIn": {

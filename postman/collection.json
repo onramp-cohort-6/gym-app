@@ -28,6 +28,10 @@
       "value": ""
     },
     {
+      "key": "inviteId",
+      "value": ""
+    },
+    {
       "key": "workspaceId",
       "value": ""
     },
@@ -2567,6 +2571,75 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Get Workspace Invites",
+          "description": "Open (not yet accepted) invites of the workspace, newest first, each Pending or Expired. Requires workspace admin or platform admin; 403 Feature.Disabled while inviteByEmail is off.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/invites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "invites"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Resend Workspace Invite",
+          "description": "Sends an open invite again: new token, fresh 7-day expiry, the old link stops working. Works for expired invites. 409 Invites.TooSoon inside the cooldown, 409 Invite.AlreadyAccepted, 404 Invite.NotFound. Workspace admin or platform admin.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/invites/{{inviteId}}/resend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "invites",
+                "{{inviteId}}",
+                "resend"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Revoke Workspace Invite",
+          "description": "Deletes an open invite; its link stops working. Not behind the inviteByEmail feature. 409 Invite.AlreadyAccepted, 404 Invite.NotFound. Workspace admin or platform admin.",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/invites/{{inviteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "invites",
+                "{{inviteId}}"
+              ],
+              "query": []
             }
           }
         },
