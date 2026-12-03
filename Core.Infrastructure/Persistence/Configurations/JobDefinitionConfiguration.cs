@@ -56,6 +56,18 @@ public sealed class JobDefinitionConfiguration : IEntityTypeConfiguration<JobDef
                 IsEnabled = true,
                 LogRetentionDays = 7,
                 MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.NotificationOutboxDispatchId,
+                Key = "NotificationOutboxDispatch",
+                Name = "Notification outbox dispatch",
+                Description = "Send WhatsApp notification messages that are due (retries with backoff), dead-letter exhausted ones and purge old outbox rows",
+                CronExpression = "* * * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 7,
+                MaxLogLinesPerRun = 5000
             });
     }
 }

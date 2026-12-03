@@ -279,6 +279,10 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         services.AddScoped<TestWebhookDeliveryScheduler>();
         services.Replace(ServiceDescriptor.Scoped<IWebhookDeliveryScheduler>(sp => sp.GetRequiredService<TestWebhookDeliveryScheduler>()));
 
+        // Notification outbox (Phase 10): the immediate dispatch request is recorded; tests run the processor explicitly.
+        services.AddScoped<TestNotificationOutboxScheduler>();
+        services.Replace(ServiceDescriptor.Scoped<INotificationOutboxScheduler>(sp => sp.GetRequiredService<TestNotificationOutboxScheduler>()));
+
         return new TestContext(services.BuildServiceProvider());
     }
 

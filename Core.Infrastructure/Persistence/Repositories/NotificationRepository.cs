@@ -46,6 +46,19 @@ public sealed class NotificationRepository(CoreDbContext dbContext, ILogger<Noti
         }
     }
 
+    public void AddOutboxMessages(IEnumerable<NotificationOutboxMessage> messages)
+    {
+        try
+        {
+            dbContext.NotificationOutboxMessages.AddRange(messages);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed", nameof(NotificationRepository), nameof(AddOutboxMessages));
+            throw;
+        }
+    }
+
     public async Task<Notification?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         try
