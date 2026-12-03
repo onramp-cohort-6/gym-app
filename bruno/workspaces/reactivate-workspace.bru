@@ -1,0 +1,16 @@
+# Requires: platform admin only. Lifts a direct suspension; members regain access on their next request. 409 if the workspace is not suspended.
+meta {
+  name: Reactivate Workspace
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/reactivate
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

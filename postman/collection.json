@@ -2599,6 +2599,64 @@
           }
         },
         {
+          "name": "Suspend Workspace",
+          "description": "Platform admin only. Suspends the workspace directly (separate from the user-deactivation cascade): members are refused like in an inactive workspace, data stays intact. Optional reason (max 500). 409 Workspace.AlreadySuspended, 409 Workspace.CannotSuspendOwn, 403 Workspace.SuspendNotAllowed.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/suspend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "suspend"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Billing hold\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reactivate Workspace",
+          "description": "Platform admin only. Lifts a direct suspension; members regain access on their next request. 409 Workspace.NotSuspended.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/reactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "reactivate"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
           "name": "Set Allowed Domains",
           "description": "Managed organisations only: exact email domains accepted for new members. Platform admin or workspace admin.",
           "request": {

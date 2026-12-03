@@ -1,0 +1,22 @@
+# Requires: platform admin only. Suspends the workspace directly (separate from the user-deactivation cascade): members are refused like in an inactive workspace, data stays intact. Optional reason (max 500). 409 if already suspended or if it is your own session workspace.
+meta {
+  name: Suspend Workspace
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/suspend
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "reason": "Billing hold"
+  }
+}
