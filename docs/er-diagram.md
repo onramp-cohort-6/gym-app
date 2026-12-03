@@ -30,7 +30,11 @@ erDiagram
     bool IsSuspended "direct platform-admin suspension"
     timestamptz SuspendedAt
     uuid SuspendedBy
-    varchar500 SuspensionReason }
+    varchar500 SuspensionReason
+    varchar200 DisplayName "branding, nullable"
+    varchar500 LogoUrl "nullable"
+    varchar100 TimeZone "IANA id, nullable"
+    varchar3 Currency "ISO 4217, nullable" }
   WorkspaceMemberships { uuid Id PK
     uuid UserId FK "cascade"
     uuid WorkspaceId FK "cascade"

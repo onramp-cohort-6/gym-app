@@ -197,6 +197,8 @@ Since Stage A, platform administration is carried by `User.IsPlatformAdmin` — 
 
 ### Workspace suspension
 
+**Workspace branding and settings (Phase 11)** — `Workspace.DisplayName` (max 200), `LogoUrl` (max 500), `TimeZone` (IANA id, max 100), `Currency` (ISO 4217, 3 chars), all nullable (migration `AddWorkspaceBranding`). `GET`/`PUT /workspaces/mine/settings` (`GetWorkspaceSettingsQuery`, `UpdateWorkspaceSettingsCommand`) and `POST`/`DELETE /workspaces/mine/logo` (`UploadWorkspaceLogoCommand`, `DeleteWorkspaceLogoCommand`) act on `CallerContext.WorkspaceId` (the session workspace, never an id from the URL) and are gated by `WorkspaceAdminGuard` (403 `Workspace.NotAdmin`). All values go through `WorkspaceSettingsRules` (trim, blank = null, currency upper-cased; the validator checks the time zone with `TimeZoneInfo` and the currency shape). The logo reuses `IImageProcessor.ProcessAvatarAsync` and `IFileStorageService` (upload new, save, then delete the old file; a rejected image changes nothing). Activity log: `SettingsChanged` (only when a value changed), `LogoChanged`, `LogoRemoved`. Read paths for members: `GetMyWorkspaces` and `GetWorkspaces` carry the four fields. No feature key: it is an admin function, not a switchable feature.
+
 **Workspace suspension (Phase 17)** — `POST /workspaces/{id}/suspend` `{ reason? }` and `POST /workspaces/{id}/reactivate` (platform admin only, a support session is refused; `SuspendWorkspaceCommand`/`ReactivateWorkspaceCommand`, both activity-logged as `WorkspaceSuspended`/`WorkspaceReactivated`). Suspension is its OWN flag on the workspace (`Workspace.IsSuspended` plus `SuspendedAt`, `SuspendedBy`, `SuspensionReason`), deliberately separate from `IsActive`, which only the user-deactivation cascade writes (`UpdateUserCommandHandler`, unchanged). So reactivating a user never lifts a suspension, suspending never touches a user row, and reactivating a workspace never undoes the cascade (a workspace that is both suspended and cascade-deactivated needs both lifted). For access a suspended workspace behaves exactly like an inactive one through the single in-memory rule `Workspace.IsUsable` (`IsActive && !IsSuspended`; queries spell out both columns): `CallerContextService` answers 401 `Auth.WorkspaceAccessRevoked` on the member's very next request (also for a support session into it, and `StartSupportSession` refuses it), sign-in/MFA verify/refresh skip it through `SessionWorkspaceResolver` (landing in another usable workspace, else 403 `Auth.WorkspaceDeactivated` at login / `Auth.NoUsableWorkspace` at refresh), `POST /auth/switch-workspace` answers 403 `Auth.WorkspaceDeactivated`, and `POST /invites/{token}/accept` answers 403 `Workspace.Suspended` without creating anything. Tokens are not revoked; data stays intact and reactivation restores access on the next request. Refusals: 409 `Workspace.AlreadySuspended`/`Workspace.NotSuspended`, 409 `Workspace.CannotSuspendOwn` (the caller's own session workspace, which also guarantees the acting platform admin keeps a usable workspace, so the last-platform-admin lock-out cannot happen), 403 `Workspace.SuspendNotAllowed`. `GET /workspaces` returns `isSuspended`, `suspendedAt`, `suspensionReason` next to `isActive`; the member-facing switcher lists (`GET /auth/my-workspaces`, `GET /users/{id}/workspaces`) report `isWorkspaceActive` as the effective `IsUsable`. Platform-admin `AddWorkspaceMember`/`InviteWorkspaceMember` into a suspended workspace are not blocked (the member simply has no access until reactivation).
 
 ### Platform-admin safeguards
@@ -250,6 +252,7 @@ Workspace (aggregate root)
   ├── Kind: WorkspaceKind (Personal | Managed) — fixed at creation, no update path
   ├── PasswordChangeRequiredSince?: DateTimeOffset — Managed only; members whose password predates it must change it
   ├── IsSuspended / SuspendedAt / SuspendedBy / SuspensionReason — direct platform-admin suspension (Phase 17); separate from IsActive (cascade); IsUsable = IsActive && !IsSuspended
+  ├── DisplayName? / LogoUrl? / TimeZone? / Currency? — branding and settings (Phase 11), all null until a workspace admin sets them
   ├── MfaResetDelegated: bool — platform admin delegated MFA reset to this organisation's admins (off by default)
   ├── AllowedDomains: List<string> — Managed only; exact email domains accepted for NEW members
   └── (members via WorkspaceMembership) — flat, no parent/child tree (removed in Stage B)
@@ -372,6 +375,10 @@ Populated automatically by `AuditableEntityInterceptor` — never set manually.
 | Workspaces | GET | `/api/v1/workspaces/{workspaceId}/allowed-domains` | platform admin or workspace admin; returns `{ isManaged, domains }` |
 | Workspaces | PUT | `/api/v1/workspaces/{workspaceId}/allowed-domains` | platform admin or workspace admin (Managed only) |
 | Workspaces | GET | `/api/v1/workspaces/{workspaceId}/flagged-members` | platform admin or workspace admin |
+| Workspaces | GET | `/api/v1/workspaces/mine/settings` | workspace admin of the session workspace (handler-gated); `{ workspaceId, name, displayName, logoUrl, timeZone, currency }` |
+| Workspaces | PUT | `/api/v1/workspaces/mine/settings` | workspace admin (handler-gated); body `{ displayName?, timeZone?, currency? }`, blank clears |
+| Workspaces | POST | `/api/v1/workspaces/mine/logo` | workspace admin (handler-gated); multipart `file`, returns the URL |
+| Workspaces | DELETE | `/api/v1/workspaces/mine/logo` | workspace admin (handler-gated) |
 | Workspaces | POST | `/api/v1/workspaces/{workspaceId}/suspend` | platform-admin only (handler-gated); body `{ reason? }` |
 | Workspaces | POST | `/api/v1/workspaces/{workspaceId}/reactivate` | platform-admin only (handler-gated) |
 | Activity | GET | `/api/v1/activity` | `activity.read` |
@@ -611,7 +618,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Th
 | 8 | Two-factor authentication rollout | Partly (engine built) |
 | 9 | Social login — Google (GitHub/Facebook as their own later phases if wanted) | — |
 | 10 | WhatsApp notification channel | Partly (sender exists) |
-| 11 | Workspace branding / settings | — |
+| 11 | Workspace branding / settings | Done |
 | 12 | Invite management — list / resend / revoke pending invites | Done |
 | 13 | Per-workspace API keys | — |
 | 14 | Outbound webhooks | — |
