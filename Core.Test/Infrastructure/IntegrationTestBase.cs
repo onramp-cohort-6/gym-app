@@ -183,7 +183,7 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
             return workspaceId;
         }
 
-        var usable = allActive.Where(m => m.Workspace.IsActive).ToList();
+        var usable = allActive.Where(m => m.Workspace.IsUsable).ToList();
 
         // Member of only deactivated workspaces → resolve to one anyway so the caller
         // gets the honest Auth.WorkspaceAccessRevoked, like the real auth path would.

@@ -10,9 +10,34 @@ public sealed class Workspace : AuditableEntity
     /// False when the workspace is suspended — blocks login/switch into it. Set automatically
     /// when a SuperAdmin deactivates a user who holds an Admin-level membership here (cascades
     /// regardless of whether other members remain), and reversed when that user is reactivated.
-    /// Also settable directly by a SuperAdmin (workspace suspension, Plan.md Phase 20).
+    /// Not touched by direct suspension: see <see cref="IsSuspended"/>.
     /// </summary>
     public bool IsActive { get; set; } = true;
+
+    /// <summary>
+    /// True when a platform admin suspended this workspace directly (Plan.md Phase 17). A flag of
+    /// its own, deliberately separate from <see cref="IsActive"/>: the user-deactivation cascade
+    /// flips only <see cref="IsActive"/>, so reactivating a user never lifts a suspension, and
+    /// suspending never touches any user row. For access purposes a suspended workspace behaves
+    /// like an inactive one (<see cref="IsUsable"/>). Data stays intact; reactivation restores
+    /// access on the very next request.
+    /// </summary>
+    public bool IsSuspended { get; set; }
+
+    /// <summary>When the direct suspension was applied (UTC); null while not suspended.</summary>
+    public DateTimeOffset? SuspendedAt { get; set; }
+
+    /// <summary>The platform admin who suspended it; null while not suspended.</summary>
+    public Guid? SuspendedBy { get; set; }
+
+    /// <summary>Optional note recorded with the suspension; null while not suspended.</summary>
+    public string? SuspensionReason { get; set; }
+
+    /// <summary>
+    /// The one in-memory access rule: members may use the workspace only while it is neither
+    /// deactivated (cascade) nor suspended (direct). Not mapped; queries spell out both flags.
+    /// </summary>
+    public bool IsUsable => IsActive && !IsSuspended;
 
     /// <summary>
     /// Personal (public sign-up) or Managed (platform-admin created for a client).

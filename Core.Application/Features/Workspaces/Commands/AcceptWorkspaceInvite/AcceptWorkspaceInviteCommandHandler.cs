@@ -9,6 +9,7 @@ namespace Core.Application.Features.Workspaces.Commands.AcceptWorkspaceInvite;
 
 public sealed class AcceptWorkspaceInviteCommandHandler(
     IWorkspaceInviteRepository workspaceInviteRepository,
+    IWorkspaceRepository workspaceRepository,
     IUserRepository userRepository,
     IWorkspaceMembershipRepository workspaceMembershipRepository,
     IPasswordHasher passwordHasher,
@@ -22,6 +23,14 @@ public sealed class AcceptWorkspaceInviteCommandHandler(
         if (invite is null || invite.AcceptedAt is not null || invite.ExpiresAt < DateTimeOffset.UtcNow)
         {
             return Result<Guid>.Failure(Error.NotFound("Invite.InvalidOrExpired", "This invite link is invalid or has expired."));
+        }
+
+        // A suspended workspace takes nobody in until a platform admin reactivates it.
+        var inviteWorkspace = await workspaceRepository.GetByIdAsync(invite.WorkspaceId, cancellationToken);
+        if (inviteWorkspace is { IsSuspended: true })
+        {
+            return Result<Guid>.Failure(Error.Forbidden(
+                "Workspace.Suspended", "This workspace is suspended. Contact the platform administrator."));
         }
 
         var existingUser = await userRepository.GetByEmailAsync(invite.Email, cancellationToken);

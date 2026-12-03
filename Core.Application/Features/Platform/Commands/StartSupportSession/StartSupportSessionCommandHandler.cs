@@ -46,7 +46,7 @@ public sealed class StartSupportSessionCommandHandler(
                 "Auth.InvalidCredentials", "Current password is required."));
 
         var workspace = await workspaceRepository.GetByIdAsync(request.WorkspaceId, cancellationToken);
-        if (workspace is null || !workspace.IsActive)
+        if (workspace is null || !workspace.IsUsable)
             return Result<StartSupportSessionResponse>.Failure(Error.NotFound("Workspace.NotFound", "Workspace not found."));
 
         var role = await roleRepository.GetByIdAsync(request.RoleId, cancellationToken);

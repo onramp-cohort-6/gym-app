@@ -27,7 +27,7 @@ public sealed class GetMyWorkspacesQueryHandler(
                 m.Role.Name,
                 m.Role.Level,
                 m.WorkspaceId == caller.WorkspaceId,
-                m.Workspace.IsActive))
+                m.Workspace.IsUsable))
             .ToList();
 
         return Result<IReadOnlyList<WorkspaceMembershipResponse>>.Success(response);
