@@ -221,6 +221,9 @@ Needs the email service (S8) active (capability `PasswordResetEmail`); with it o
 ### Invite or force add
 `POST /users` creates an account directly with a password ("force add"). A platform admin may always do it. Anyone else needs the `usersForceAdd` feature to be on for them AND the explicit permission `users.force-add` (`PermissionCatalog`, id `…0505`; platform admins hold every catalog permission, the seeded Admin role does NOT get it, a role gets it only when the platform admin grants it): a caller without both is refused 403 `Users.ForceAddNotAllowed` ("Invite the person by email instead."), and a holder who is not a platform admin may only add to a workspace they administer (403 `Workspace.NotAdmin`). Everybody else invites by email through `POST /workspaces/{id}/invites` (the `inviteByEmail` feature), which also adds an existing account directly.
 
+### Invite management (Phase 12)
+An open invite is a `WorkspaceInvite` with `AcceptedAt` null; no schema change. `GET /workspaces/{id}/invites` lists open invites (`status` `Pending` or `Expired`, `lastSentAt` = `UpdatedAt ?? CreatedAt`; the token is never returned). `POST .../{inviteId}/resend` replaces the token hash and sets a fresh 7-day expiry (old link dies), then sends the same `InviteEmail`; it works for expired invites and is held back by the same per-recipient `Invites.TooSoon` cooldown measured from the last send. `DELETE .../{inviteId}` hard-deletes the row (the accept link then answers `Invite.InvalidOrExpired`); accepted invites answer 409 `Invite.AlreadyAccepted`, an id from another workspace 404 `Invite.NotFound`. All three use `WorkspaceAdminGuard`; list and resend carry `[RequiresFeature(InviteByEmail)]`, resend also `[RequiresCapability(Capability.Invites)]`; revoke is deliberately ungated so an admin can always kill an outstanding link. Resend and revoke write `WorkspaceInvite` activity-log rows (`Resent`, `Revoked`).
+
 ### Email layout (code-built, no provider template)
 Every non-code email goes through ONE layout, `BrandedEmail` (`Core.Application/Common/Email/BrandedEmail.cs`): `BrandedEmail.Build(BrandedEmailMessage, EmailOptions)` returns `BrandedEmailContent(Subject, Html, Text)`. The message is plain data (`Subject`, optional `Heading`, `Paragraphs` of `EmailRun`s with optional bold, optional single `EmailButton(label, url)` printed again as a plain link, optional `Footnote`, optional `Preheader`); the builder HTML-encodes every value, adds the brand header from `Email:BrandName` (default `PMS`), the support line from `Email:SupportEmail`, a dark-mode style block and a plain-text twin. No images and no tracking pixels (that, plus sending HTML + text together, is what keeps it out of Gmail's Promotions tab). It is sent through the multipart `IEmailSender.SendAsync(to, subject, html, plainText, ct)`. Users of it: `InviteEmail` (workspace invitation) and `EmailNotificationStrategy` (dispatched notifications such as the MFA email code: subject = heading, body paragraphs split on blank lines, single line breaks kept). It does NOT replace the provider template used for one-time-code emails (`CodeEmail`: verification and password reset codes). Render previews live in `docs/email-previews/` (`invite.*`, `notification.*`). A new email type builds a `BrandedEmailMessage`; never hand-write email HTML in a handler.
 
@@ -357,6 +360,9 @@ Populated automatically by `AuditableEntityInterceptor` — never set manually.
 | Workspaces | DELETE | `/api/v1/workspaces/{workspaceId}/members/{userId}` | workspace admin |
 | Workspaces | GET | `/api/v1/workspaces/{workspaceId}/assignable-roles` | workspace admin |
 | Workspaces | POST | `/api/v1/workspaces/{workspaceId}/invites` | workspace admin |
+| Workspaces | GET | `/api/v1/workspaces/{workspaceId}/invites` | workspace admin (handler-gated, `inviteByEmail` feature) |
+| Workspaces | POST | `/api/v1/workspaces/{workspaceId}/invites/{inviteId}/resend` | workspace admin (handler-gated, `inviteByEmail` feature + invites capability) |
+| Workspaces | DELETE | `/api/v1/workspaces/{workspaceId}/invites/{inviteId}` | workspace admin (handler-gated) |
 | Workspaces | POST | `/api/v1/workspaces/{workspaceId}/password-change-required` | platform admin or workspace admin (Managed only) |
 | Workspaces | GET | `/api/v1/workspaces/{workspaceId}/allowed-domains` | platform admin or workspace admin; returns `{ isManaged, domains }` |
 | Workspaces | PUT | `/api/v1/workspaces/{workspaceId}/allowed-domains` | platform admin or workspace admin (Managed only) |
@@ -597,7 +603,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Th
 | 9 | Social login — Google (GitHub/Facebook as their own later phases if wanted) | — |
 | 10 | WhatsApp notification channel | Partly (sender exists) |
 | 11 | Workspace branding / settings | — |
-| 12 | Invite management — list / resend / revoke pending invites | — |
+| 12 | Invite management — list / resend / revoke pending invites | Done |
 | 13 | Per-workspace API keys | — |
 | 14 | Outbound webhooks | — |
 | 15 | Platform-admin impersonation | Replaced by S6 support sessions |
