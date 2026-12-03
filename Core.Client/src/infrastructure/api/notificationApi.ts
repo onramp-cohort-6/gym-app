@@ -45,11 +45,7 @@ const SCOPE_TO_WIRE: Record<TargetScope, number> = {
     ByUser: 2,
 }
 
-const SCOPE_FROM_WIRE: readonly TargetScope[] = [
-    'All',
-    'ByWorkspace',
-    'ByUser',
-]
+const SCOPE_FROM_WIRE: readonly TargetScope[] = ['All', 'ByWorkspace', 'ByUser']
 
 type NotificationTypeWire = number | NotificationType
 type TargetScopeWire = number | TargetScope
@@ -62,17 +58,18 @@ interface NotificationPageWire extends Omit<INotificationPage, 'items'> {
     items: NotificationWire[]
 }
 
-interface SentNotificationWire
-    extends Omit<ISentNotification, 'type' | 'targetScope'> {
+interface SentNotificationWire extends Omit<
+    ISentNotification,
+    'type' | 'targetScope'
+> {
     type: NotificationTypeWire
     targetScope: TargetScopeWire
 }
 
-interface SentNotificationDetailWire
-    extends Omit<
-        ISentNotificationDetail,
-        'type' | 'targetScope' | 'recipientCount'
-    > {
+interface SentNotificationDetailWire extends Omit<
+    ISentNotificationDetail,
+    'type' | 'targetScope' | 'recipientCount'
+> {
     type: NotificationTypeWire
     targetScope: TargetScopeWire
     /** Wire name for ISentNotificationDetail.recipientCount — the detail
@@ -149,7 +146,9 @@ export async function apiGetNotifications(params: NotificationListParams = {}) {
         data: result.data
             ? {
                   ...result.data,
-                  items: normalizeList(result.data.items).map(toAppNotification),
+                  items: normalizeList(result.data.items).map(
+                      toAppNotification,
+                  ),
               }
             : result.data,
     }
@@ -173,7 +172,9 @@ export async function apiMarkAllRead() {
 }
 
 export async function apiArchiveNotification(id: string) {
-    const raw = await apiClient.put<void>(endpointConfig.notificationArchive(id))
+    const raw = await apiClient.put<void>(
+        endpointConfig.notificationArchive(id),
+    )
     return handleResponse<ApiResponse<void>>(raw)
 }
 
@@ -201,7 +202,10 @@ export async function apiGetSentNotifications() {
         endpointConfig.notificationsSent,
     )
     const result = handleResponse<ApiResponse<SentNotificationWire[]>>(raw)
-    return { ...result, data: normalizeList(result.data).map(toSentNotification) }
+    return {
+        ...result,
+        data: normalizeList(result.data).map(toSentNotification),
+    }
 }
 
 export async function apiGetSentNotificationDetail(id: string) {
@@ -216,6 +220,8 @@ export async function apiGetSentNotificationDetail(id: string) {
 }
 
 export async function apiDeleteSentNotification(id: string) {
-    const raw = await apiClient.del<void>(endpointConfig.notificationsSentById(id))
+    const raw = await apiClient.del<void>(
+        endpointConfig.notificationsSentById(id),
+    )
     return handleResponse<ApiResponse<void>>(raw)
 }

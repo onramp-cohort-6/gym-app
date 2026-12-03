@@ -17,7 +17,10 @@ const Notifications = () => {
                         Unread: {state.unreadCount}
                     </div>
                 </div>
-                <Button variant="solid" onClick={() => void state.handleMarkAllRead()}>
+                <Button
+                    variant="solid"
+                    onClick={() => void state.handleMarkAllRead()}
+                >
                     Mark all as read
                 </Button>
             </div>

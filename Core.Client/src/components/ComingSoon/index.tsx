@@ -42,7 +42,9 @@ export const ComingSoonNotice = ({
                 <Tag className="text-xs">Coming soon</Tag>
             </div>
             <h4 className="mb-2">{title}</h4>
-            <p className="text-sm text-gray-500">{featureFlag(feature).message}</p>
+            <p className="text-sm text-gray-500">
+                {featureFlag(feature).message}
+            </p>
             {children}
         </div>
     )

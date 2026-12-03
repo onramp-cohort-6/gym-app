@@ -3,7 +3,12 @@ import Dialog from '@/kit/ui/Dialog'
 import Button from '@/kit/ui/Button'
 import type { DeleteRoleModalProps } from '../../interfaces'
 
-const DeleteRoleModal = ({ open, role, onClose, onConfirm }: DeleteRoleModalProps) => {
+const DeleteRoleModal = ({
+    open,
+    role,
+    onClose,
+    onConfirm,
+}: DeleteRoleModalProps) => {
     const [submitting, setSubmitting] = useState(false)
 
     const handleConfirm = async () => {
@@ -17,14 +22,20 @@ const DeleteRoleModal = ({ open, role, onClose, onConfirm }: DeleteRoleModalProp
 
     return (
         <Dialog isOpen={open} onClose={onClose} width={420}>
-            <h5 className="mb-2 text-lg font-semibold text-red-600">Delete Role</h5>
+            <h5 className="mb-2 text-lg font-semibold text-red-600">
+                Delete Role
+            </h5>
             <p className="text-gray-600 mb-6">
                 Are you sure you want to delete{' '}
-                <span className="font-medium text-gray-900">{role?.name}</span>
-                ? This action cannot be undone.
+                <span className="font-medium text-gray-900">{role?.name}</span>?
+                This action cannot be undone.
             </p>
             <div className="flex justify-end gap-2">
-                <Button variant="default" onClick={onClose} disabled={submitting}>
+                <Button
+                    variant="default"
+                    onClick={onClose}
+                    disabled={submitting}
+                >
                     Cancel
                 </Button>
                 <Button

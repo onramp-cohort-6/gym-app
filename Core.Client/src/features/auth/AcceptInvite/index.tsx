@@ -48,7 +48,9 @@ const AcceptInvite = () => {
             })
             .catch((error) => {
                 setLoadError(
-                    error instanceof ApiError ? error.message : 'This invite link is invalid or has expired.',
+                    error instanceof ApiError
+                        ? error.message
+                        : 'This invite link is invalid or has expired.',
                 )
             })
             .finally(() => setIsLoading(false))
@@ -59,7 +61,11 @@ const AcceptInvite = () => {
         setIsSubmitting(true)
         setPasswordRuleErrors([])
         try {
-            await apiAcceptWorkspaceInvite(token, { firstName, lastName, password })
+            await apiAcceptWorkspaceInvite(token, {
+                firstName,
+                lastName,
+                password,
+            })
             setIsAccepted(true)
         } catch (error) {
             if (error instanceof UnprocessableEntityError && error.errors) {
@@ -100,7 +106,12 @@ const AcceptInvite = () => {
     return (
         <>
             <div className="mb-8">
-                <Logo type="streamline" mode={mode} imgClass="mx-auto" logoWidth={60} />
+                <Logo
+                    type="streamline"
+                    mode={mode}
+                    imgClass="mx-auto"
+                    logoWidth={60}
+                />
             </div>
 
             {isLoading ? (
@@ -152,15 +163,27 @@ const AcceptInvite = () => {
                                 <Input value={preview?.email ?? ''} disabled />
                             </FormItem>
                             <FormItem label="First name">
-                                <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+                                <Input
+                                    value={firstName}
+                                    onChange={(e) =>
+                                        setFirstName(e.target.value)
+                                    }
+                                />
                             </FormItem>
                             <FormItem label="Last name">
-                                <Input value={lastName} onChange={(e) => setLastName(e.target.value)} />
+                                <Input
+                                    value={lastName}
+                                    onChange={(e) =>
+                                        setLastName(e.target.value)
+                                    }
+                                />
                             </FormItem>
                             <FormItem label="Password">
                                 <PasswordInput
                                     value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
+                                    onChange={(e) =>
+                                        setPassword(e.target.value)
+                                    }
                                 />
                                 <PasswordRuleErrors
                                     messages={passwordRuleErrors}

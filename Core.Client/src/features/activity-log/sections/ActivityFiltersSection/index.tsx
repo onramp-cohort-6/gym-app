@@ -3,10 +3,20 @@ import dayjs from 'dayjs'
 import Button from '@/kit/ui/Button'
 import Input from '@/kit/ui/Input'
 import DatePicker from '@/kit/ui/DatePicker'
-import type { ActivityLogFilters, ActivityFiltersSectionProps } from '../../interfaces'
+import type {
+    ActivityLogFilters,
+    ActivityFiltersSectionProps,
+} from '../../interfaces'
 
-const ActivityFiltersSection = ({ filtersOpen, filters, onApply, onClear, onToggle }: ActivityFiltersSectionProps) => {
-    const [localFilters, setLocalFilters] = useState<ActivityLogFilters>(filters)
+const ActivityFiltersSection = ({
+    filtersOpen,
+    filters,
+    onApply,
+    onClear,
+    onToggle,
+}: ActivityFiltersSectionProps) => {
+    const [localFilters, setLocalFilters] =
+        useState<ActivityLogFilters>(filters)
 
     useEffect(() => {
         setLocalFilters(filters)
@@ -34,26 +44,39 @@ const ActivityFiltersSection = ({ filtersOpen, filters, onApply, onClear, onTogg
                     value={localFilters.userId}
                     placeholder="Actor Email"
                     onChange={(e) =>
-                        setLocalFilters((prev) => ({ ...prev, userId: e.target.value }))
+                        setLocalFilters((prev) => ({
+                            ...prev,
+                            userId: e.target.value,
+                        }))
                     }
                 />
                 <Input
                     value={localFilters.entityType}
                     placeholder="Entity Type"
                     onChange={(e) =>
-                        setLocalFilters((prev) => ({ ...prev, entityType: e.target.value }))
+                        setLocalFilters((prev) => ({
+                            ...prev,
+                            entityType: e.target.value,
+                        }))
                     }
                 />
                 <Input
                     value={localFilters.action}
                     placeholder="Action"
                     onChange={(e) =>
-                        setLocalFilters((prev) => ({ ...prev, action: e.target.value }))
+                        setLocalFilters((prev) => ({
+                            ...prev,
+                            action: e.target.value,
+                        }))
                     }
                 />
 
                 <DatePicker
-                    value={localFilters.from ? dayjs(localFilters.from).toDate() : null}
+                    value={
+                        localFilters.from
+                            ? dayjs(localFilters.from).toDate()
+                            : null
+                    }
                     placeholder="From"
                     onChange={(value) =>
                         setLocalFilters((prev) => ({
@@ -63,7 +86,9 @@ const ActivityFiltersSection = ({ filtersOpen, filters, onApply, onClear, onTogg
                     }
                 />
                 <DatePicker
-                    value={localFilters.to ? dayjs(localFilters.to).toDate() : null}
+                    value={
+                        localFilters.to ? dayjs(localFilters.to).toDate() : null
+                    }
                     placeholder="To"
                     onChange={(value) =>
                         setLocalFilters((prev) => ({

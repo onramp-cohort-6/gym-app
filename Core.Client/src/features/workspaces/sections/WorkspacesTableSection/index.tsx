@@ -30,9 +30,13 @@ const WorkspacesTableSection = ({
                 header: 'Name',
                 cell: ({ row }) => (
                     <div className="flex items-center gap-2">
-                        <span className="font-medium text-sm">{row.original.name}</span>
+                        <span className="font-medium text-sm">
+                            {row.original.name}
+                        </span>
                         {!row.original.isActive && (
-                            <Tag className="text-xs bg-red-100 text-red-700">Suspended</Tag>
+                            <Tag className="text-xs bg-red-100 text-red-700">
+                                Suspended
+                            </Tag>
                         )}
                     </div>
                 ),
@@ -43,13 +47,19 @@ const WorkspacesTableSection = ({
                 cell: ({ row }) => {
                     const admins = row.original.admins
                     if (admins.length === 0) {
-                        return <span className="text-gray-400 italic text-sm">—</span>
+                        return (
+                            <span className="text-gray-400 italic text-sm">
+                                —
+                            </span>
+                        )
                     }
                     return (
                         <div className="flex flex-col">
                             {admins.map((admin) => (
                                 <span key={admin.userId} className="text-sm">
-                                    {[admin.firstName, admin.lastName].filter(Boolean).join(' ') || admin.email}
+                                    {[admin.firstName, admin.lastName]
+                                        .filter(Boolean)
+                                        .join(' ') || admin.email}
                                 </span>
                             ))}
                         </div>
@@ -100,7 +110,10 @@ const WorkspacesTableSection = ({
             noData={workspaces.length === 0}
             onPaginationChange={onPageChange}
             onSort={(param) =>
-                onSort({ key: String(param.key), order: param.order as 'asc' | 'desc' })
+                onSort({
+                    key: String(param.key),
+                    order: param.order as 'asc' | 'desc',
+                })
             }
             pagingData={{
                 total,

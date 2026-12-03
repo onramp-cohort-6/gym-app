@@ -29,7 +29,9 @@ const ResetPasswordModal = ({
             return
         }
         if (password.length < PASSWORD_MIN_LENGTH) {
-            setError(`Password must be at least ${PASSWORD_MIN_LENGTH} characters`)
+            setError(
+                `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+            )
             return
         }
         setSubmitting(true)

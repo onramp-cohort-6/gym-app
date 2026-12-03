@@ -49,7 +49,9 @@ const emptyDraft = (): Draft => ({
 })
 
 function isDraftComplete(draft: Draft): boolean {
-    return Boolean(draft.street.trim() && draft.city.trim() && draft.country.trim())
+    return Boolean(
+        draft.street.trim() && draft.city.trim() && draft.country.trim(),
+    )
 }
 
 /**
@@ -193,7 +195,9 @@ const AddressesFields = () => {
                     size="sm"
                     className="max-w-[200px] font-semibold"
                     placeholder="Address name — e.g. Home, Work"
-                    onChange={(e) => onChange({ ...value, label: e.target.value })}
+                    onChange={(e) =>
+                        onChange({ ...value, label: e.target.value })
+                    }
                 />
                 <div className="flex items-center gap-1">
                     <Tooltip
@@ -225,27 +229,39 @@ const AddressesFields = () => {
                     value={value.street}
                     className="col-span-2"
                     placeholder="Street — 123 Main St"
-                    onChange={(e) => onChange({ ...value, street: e.target.value })}
+                    onChange={(e) =>
+                        onChange({ ...value, street: e.target.value })
+                    }
                 />
                 <Input
                     value={value.floor}
                     placeholder="Floor / Apt"
-                    onChange={(e) => onChange({ ...value, floor: e.target.value })}
+                    onChange={(e) =>
+                        onChange({ ...value, floor: e.target.value })
+                    }
                 />
                 <Input
                     value={value.city}
                     placeholder="City — New York"
-                    onChange={(e) => onChange({ ...value, city: e.target.value })}
+                    onChange={(e) =>
+                        onChange({ ...value, city: e.target.value })
+                    }
                 />
                 <Input
                     value={value.postalCode}
                     placeholder="Postal Code (optional)"
-                    onChange={(e) => onChange({ ...value, postalCode: e.target.value })}
+                    onChange={(e) =>
+                        onChange({ ...value, postalCode: e.target.value })
+                    }
                 />
                 <Select<CountryOption>
                     isSearchable
                     options={countryNameOptions}
-                    value={countryNameOptions.find((o) => o.value === value.country) ?? null}
+                    value={
+                        countryNameOptions.find(
+                            (o) => o.value === value.country,
+                        ) ?? null
+                    }
                     filterOption={filterCountryOption}
                     formatOptionLabel={formatCountryOptionLabel}
                     onChange={(opt) => {
@@ -312,14 +328,20 @@ const AddressesFields = () => {
                             <div>
                                 <p className="font-semibold text-sm">
                                     {entry.label || (
-                                        <span className="text-gray-400 italic">—</span>
+                                        <span className="text-gray-400 italic">
+                                            —
+                                        </span>
                                     )}
                                 </p>
                                 <p className="text-sm text-gray-500">
                                     {entry.street}
-                                    {entry.floor ? `, ${entry.floor}` : ''}, {entry.city}
-                                    {entry.postalCode ? ` ${entry.postalCode}` : ''},{' '}
-                                    {entry.country}
+                                    {entry.floor
+                                        ? `, ${entry.floor}`
+                                        : ''}, {entry.city}
+                                    {entry.postalCode
+                                        ? ` ${entry.postalCode}`
+                                        : ''}
+                                    , {entry.country}
                                 </p>
                             </div>
                             <div className="flex items-center gap-1 shrink-0">

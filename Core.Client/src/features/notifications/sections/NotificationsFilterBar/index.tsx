@@ -8,7 +8,10 @@ const tabs: Array<{ key: NotificationFilter; label: string }> = [
     { key: 'archived', label: 'Archived' },
 ]
 
-const NotificationsFilterBar = ({ filter, onChange }: NotificationsFilterBarProps) => {
+const NotificationsFilterBar = ({
+    filter,
+    onChange,
+}: NotificationsFilterBarProps) => {
     return (
         <div className="flex items-center gap-2">
             {tabs.map((t) => (

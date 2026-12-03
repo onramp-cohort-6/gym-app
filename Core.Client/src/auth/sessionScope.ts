@@ -55,7 +55,8 @@ function extractUserFromJwt(accessToken: string): ExtractedClaims {
         mustChangePassword: claims['must_change_password'] === 'true',
         supportSession: claims['support_session'] === 'true',
         supportSessionEndsAt:
-            claims['support_session'] === 'true' && typeof claims['exp'] === 'number'
+            claims['support_session'] === 'true' &&
+            typeof claims['exp'] === 'number'
                 ? claims['exp']
                 : null,
     }

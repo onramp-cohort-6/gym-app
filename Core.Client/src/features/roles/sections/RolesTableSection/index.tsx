@@ -35,7 +35,9 @@ const RolesTableSection = ({
                 id: 'name',
                 header: 'Name',
                 cell: ({ row }) => (
-                    <span className="font-medium text-sm">{row.original.name}</span>
+                    <span className="font-medium text-sm">
+                        {row.original.name}
+                    </span>
                 ),
             },
             {
@@ -53,7 +55,9 @@ const RolesTableSection = ({
                 id: 'level',
                 header: 'Level',
                 cell: ({ row }) => (
-                    <span className="text-sm">{getLevelLabel(row.original.level)}</span>
+                    <span className="text-sm">
+                        {getLevelLabel(row.original.level)}
+                    </span>
                 ),
             },
             {

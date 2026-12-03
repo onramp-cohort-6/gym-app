@@ -22,7 +22,9 @@ const PublicRoute = () => {
     const { authenticated } = useAuth()
     const { pathname } = useLocation()
 
-    const isExempt = EXEMPT_FROM_REDIRECT.some((pattern) => matchPath(pattern, pathname))
+    const isExempt = EXEMPT_FROM_REDIRECT.some((pattern) =>
+        matchPath(pattern, pathname),
+    )
 
     return authenticated && !isExempt ? (
         <Navigate to={authenticatedEntryPath} />

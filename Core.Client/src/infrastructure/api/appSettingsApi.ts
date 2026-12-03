@@ -18,6 +18,9 @@ export async function apiUpdateAppSettings(body: {
     mfaFeatureEnabled: boolean
     forceEmailVerificationAtSignIn?: boolean
 }) {
-    const raw = await apiClient.put<IAppSettings>(endpointConfig.appSettings, body)
+    const raw = await apiClient.put<IAppSettings>(
+        endpointConfig.appSettings,
+        body,
+    )
     return handleResponse<ApiResponse<IAppSettings>>(raw)
 }

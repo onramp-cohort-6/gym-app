@@ -121,7 +121,9 @@ const UserAction = () => {
                             [
                                 'select-control',
                                 '!bg-white dark:!bg-gray-700 !border-gray-200 dark:!border-gray-600',
-                                state.isFocused ? 'ring-1 ring-primary !border-primary' : '',
+                                state.isFocused
+                                    ? 'ring-1 ring-primary !border-primary'
+                                    : '',
                             ]
                                 .filter(Boolean)
                                 .join(' '),
@@ -142,7 +144,9 @@ const UserAction = () => {
                             [
                                 'select-control',
                                 '!bg-white dark:!bg-gray-700 !border-gray-200 dark:!border-gray-600',
-                                state.isFocused ? 'ring-1 ring-primary !border-primary' : '',
+                                state.isFocused
+                                    ? 'ring-1 ring-primary !border-primary'
+                                    : '',
                             ]
                                 .filter(Boolean)
                                 .join(' '),

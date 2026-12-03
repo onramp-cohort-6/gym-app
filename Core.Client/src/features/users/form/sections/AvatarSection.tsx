@@ -63,7 +63,11 @@ const AvatarSection = ({ userId }: AvatarSectionProps) => {
                         disabled={uploading || !photoAvailable}
                         onChange={handleFileChange}
                     >
-                        <button type="button" className="text-sm text-primary" disabled={uploading || !photoAvailable}>
+                        <button
+                            type="button"
+                            className="text-sm text-primary"
+                            disabled={uploading || !photoAvailable}
+                        >
                             {uploading ? 'Uploading…' : 'Upload photo'}
                         </button>
                     </Upload>

@@ -62,8 +62,13 @@ export function throwMappedApiError(
         case 401:
             throw new UnauthorizedError(errorMessage, fieldErrors, code)
         case 403:
-            if (code === EMAIL_VERIFICATION_REQUIRED_CODE && typeof window !== 'undefined') {
-                window.dispatchEvent(new Event(EMAIL_VERIFICATION_REQUIRED_EVENT))
+            if (
+                code === EMAIL_VERIFICATION_REQUIRED_CODE &&
+                typeof window !== 'undefined'
+            ) {
+                window.dispatchEvent(
+                    new Event(EMAIL_VERIFICATION_REQUIRED_EVENT),
+                )
             }
             throw new ForbiddenError(errorMessage, fieldErrors, code)
         case 404:

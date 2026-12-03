@@ -15,7 +15,11 @@ import {
 import type { WorkspaceMembership } from '@/infrastructure/api/workspaceApi'
 import ManageWorkspaceDrawer from './ManageWorkspaceDrawer'
 import SuperAdminWorkspaces from '@/features/workspaces'
-import { PiPlusCircleDuotone, PiGearDuotone, PiSignOutDuotone } from 'react-icons/pi'
+import {
+    PiPlusCircleDuotone,
+    PiGearDuotone,
+    PiSignOutDuotone,
+} from 'react-icons/pi'
 
 /**
  * "I want the workspaces to be in the settings for all users and super admins" — every user's
@@ -30,7 +34,10 @@ const WorkspacesSection = () => {
     const [isLoading, setIsLoading] = useState(false)
     const [switchingId, setSwitchingId] = useState<string | null>(null)
     const [leavingId, setLeavingId] = useState<string | null>(null)
-    const [managing, setManaging] = useState<{ id: string; name: string } | null>(null)
+    const [managing, setManaging] = useState<{
+        id: string
+        name: string
+    } | null>(null)
     // Bumped whenever a rename/delete/leave here should be reflected in the Super Admin
     // "All Workspaces" console below — remounting it (via `key`) is the simplest way to force
     // its own independent fetch to re-run, since the two sections were built separately and
@@ -75,7 +82,13 @@ const WorkspacesSection = () => {
                 window.location.href = '/'
                 return
             }
-            toast.push(<Notification title={`Left ${workspace.workspaceName}`} type="success" />, { placement: 'top-center' })
+            toast.push(
+                <Notification
+                    title={`Left ${workspace.workspaceName}`}
+                    type="success"
+                />,
+                { placement: 'top-center' },
+            )
             load()
         } catch (error) {
             showErrorToast(error, 'Unable to leave workspace')
@@ -91,11 +104,15 @@ const WorkspacesSection = () => {
                     <div>
                         <h4 className="mb-1">My Workspaces</h4>
                         <p className="text-sm text-gray-500">
-                            Every workspace you belong to, and your role in each.
+                            Every workspace you belong to, and your role in
+                            each.
                         </p>
                     </div>
                     <Link to="/workspaces/new">
-                        <Button variant="default" icon={<PiPlusCircleDuotone />}>
+                        <Button
+                            variant="default"
+                            icon={<PiPlusCircleDuotone />}
+                        >
                             Create new workspace
                         </Button>
                     </Link>
@@ -111,13 +128,23 @@ const WorkspacesSection = () => {
                             >
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <p className="font-medium truncate">{w.workspaceName}</p>
-                                        {w.isCurrent && <Tag className="text-xs">Current</Tag>}
+                                        <p className="font-medium truncate">
+                                            {w.workspaceName}
+                                        </p>
+                                        {w.isCurrent && (
+                                            <Tag className="text-xs">
+                                                Current
+                                            </Tag>
+                                        )}
                                         {!w.isWorkspaceActive && (
-                                            <Tag className="text-xs bg-red-100 text-red-700">Suspended</Tag>
+                                            <Tag className="text-xs bg-red-100 text-red-700">
+                                                Suspended
+                                            </Tag>
                                         )}
                                     </div>
-                                    <p className="text-xs text-gray-500">{w.roleName}</p>
+                                    <p className="text-xs text-gray-500">
+                                        {w.roleName}
+                                    </p>
                                 </div>
                                 <div className="flex items-center gap-1 shrink-0">
                                     {!w.isCurrent && (
@@ -125,8 +152,12 @@ const WorkspacesSection = () => {
                                             size="sm"
                                             variant="default"
                                             disabled={!w.isWorkspaceActive}
-                                            loading={switchingId === w.workspaceId}
-                                            onClick={() => void handleSwitch(w.workspaceId)}
+                                            loading={
+                                                switchingId === w.workspaceId
+                                            }
+                                            onClick={() =>
+                                                void handleSwitch(w.workspaceId)
+                                            }
                                         >
                                             Switch
                                         </Button>
@@ -136,7 +167,12 @@ const WorkspacesSection = () => {
                                             size="sm"
                                             variant="plain"
                                             icon={<PiGearDuotone />}
-                                            onClick={() => setManaging({ id: w.workspaceId, name: w.workspaceName })}
+                                            onClick={() =>
+                                                setManaging({
+                                                    id: w.workspaceId,
+                                                    name: w.workspaceName,
+                                                })
+                                            }
                                         >
                                             Manage
                                         </Button>
@@ -155,7 +191,9 @@ const WorkspacesSection = () => {
                         )
                     })}
                     {!isLoading && workspaces.length === 0 && (
-                        <p className="text-center text-gray-400 py-8">No workspaces found.</p>
+                        <p className="text-center text-gray-400 py-8">
+                            No workspaces found.
+                        </p>
                     )}
                 </div>
             </div>

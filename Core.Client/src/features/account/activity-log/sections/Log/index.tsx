@@ -58,7 +58,7 @@ const Log = ({
                                                 shape="circle"
                                             />
                                         ) : (
-                                            eventIcon[event.type] ?? '•'
+                                            (eventIcon[event.type] ?? '•')
                                         )}
                                     </div>
                                     <div className="flex-1">
@@ -84,30 +84,32 @@ const Log = ({
                                                 {event.comment}
                                             </p>
                                         )}
-                                        {event.tags && event.tags.length > 0 && (
-                                            <div className="flex gap-1 mt-1">
-                                                {event.tags.map((tag) => (
-                                                    <span
-                                                        key={tag}
-                                                        className="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded"
-                                                    >
-                                                        {tag}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        )}
-                                        {event.files && event.files.length > 0 && (
-                                            <div className="flex gap-1 mt-1">
-                                                {event.files.map((file) => (
-                                                    <span
-                                                        key={file}
-                                                        className="text-xs text-primary"
-                                                    >
-                                                        {file}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        )}
+                                        {event.tags &&
+                                            event.tags.length > 0 && (
+                                                <div className="flex gap-1 mt-1">
+                                                    {event.tags.map((tag) => (
+                                                        <span
+                                                            key={tag}
+                                                            className="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded"
+                                                        >
+                                                            {tag}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        {event.files &&
+                                            event.files.length > 0 && (
+                                                <div className="flex gap-1 mt-1">
+                                                    {event.files.map((file) => (
+                                                        <span
+                                                            key={file}
+                                                            className="text-xs text-primary"
+                                                        >
+                                                            {file}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            )}
                                         {event.assignee && (
                                             <p className="text-xs text-gray-500 mt-1">
                                                 Assigned to{' '}

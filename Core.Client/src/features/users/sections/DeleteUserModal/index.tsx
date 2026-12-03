@@ -28,8 +28,8 @@ const DeleteUserModal = ({
             </h5>
             <p className="text-gray-600 mb-6">
                 Are you sure you want to delete{' '}
-                <span className="font-medium text-gray-900">{user?.email}</span>?
-                {!isSuperAdmin && ' This action cannot be undone.'}
+                <span className="font-medium text-gray-900">{user?.email}</span>
+                ?{!isSuperAdmin && ' This action cannot be undone.'}
             </p>
             <div className="flex justify-end gap-2">
                 <Button

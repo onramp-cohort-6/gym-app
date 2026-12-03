@@ -86,24 +86,34 @@ export default function useSettingsState(): SettingsState {
         }
     }, [searchParams])
     const [profile, setProfile] = useState<ProfileFormValues | null>(null)
-    const [notificationSettings, setNotificationSettings] = useState<NotificationSettings | null>(null)
-    const [billingSettings, setBillingSettings] = useState<BillingSettings | null>(null)
+    const [notificationSettings, setNotificationSettings] =
+        useState<NotificationSettings | null>(null)
+    const [billingSettings, setBillingSettings] =
+        useState<BillingSettings | null>(null)
     const [integrations, setIntegrations] = useState<Integration[]>([])
     const [sessions, setSessions] = useState<ISession[]>([])
     const [isLoading, setIsLoading] = useState(false)
     const [isProfileSubmitting, setIsProfileSubmitting] = useState(false)
     const [isSecuritySubmitting, setIsSecuritySubmitting] = useState(false)
-    const [isNotificationSubmitting, setIsNotificationSubmitting] = useState(false)
+    const [isNotificationSubmitting, setIsNotificationSubmitting] =
+        useState(false)
     const [isAvatarUploading, setIsAvatarUploading] = useState(false)
     const [isEmailSubmitting, setIsEmailSubmitting] = useState(false)
     const [isSessionsLoading, setIsSessionsLoading] = useState(false)
-    const [revokingSessionId, setRevokingSessionId] = useState<string | null>(null)
+    const [revokingSessionId, setRevokingSessionId] = useState<string | null>(
+        null,
+    )
     const [isRevokingOthers, setIsRevokingOthers] = useState(false)
     const [isMfaBusy, setIsMfaBusy] = useState(false)
-    const [mfaPendingChannel, setMfaPendingChannel] = useState<MfaChannelValue | null>(null)
-    const [mfaProvisioningUri, setMfaProvisioningUri] = useState<string | null>(null)
+    const [mfaPendingChannel, setMfaPendingChannel] =
+        useState<MfaChannelValue | null>(null)
+    const [mfaProvisioningUri, setMfaProvisioningUri] = useState<string | null>(
+        null,
+    )
     const [mfaTotpSecret, setMfaTotpSecret] = useState<string | null>(null)
-    const [mfaRecoveryCodes, setMfaRecoveryCodes] = useState<string[] | null>(null)
+    const [mfaRecoveryCodes, setMfaRecoveryCodes] = useState<string[] | null>(
+        null,
+    )
 
     // Each tab's data loads independently — one endpoint being unavailable
     // (e.g. billing/integrations not live yet) must not stop the Profile tab
@@ -244,10 +254,9 @@ export default function useSettingsState(): SettingsState {
         try {
             const res = await apiUploadMyAvatar(file)
             if (res.data) setSessionUser({ avatar: res.data })
-            toast.push(
-                <Notification title="Photo updated" type="success" />,
-                { placement: 'top-center' },
-            )
+            toast.push(<Notification title="Photo updated" type="success" />, {
+                placement: 'top-center',
+            })
         } catch (error) {
             showErrorToast(error, 'Unable to upload photo')
         } finally {
@@ -260,10 +269,9 @@ export default function useSettingsState(): SettingsState {
         try {
             await apiDeleteMyAvatar()
             setSessionUser({ avatar: null })
-            toast.push(
-                <Notification title="Photo removed" type="success" />,
-                { placement: 'top-center' },
-            )
+            toast.push(<Notification title="Photo removed" type="success" />, {
+                placement: 'top-center',
+            })
         } catch (error) {
             showErrorToast(error, 'Unable to remove photo')
         } finally {
@@ -279,11 +287,12 @@ export default function useSettingsState(): SettingsState {
         try {
             await apiChangeEmail(values)
             setSessionUser({ email: values.newEmail })
-            setProfile((prev) => (prev ? { ...prev, email: values.newEmail } : prev))
-            toast.push(
-                <Notification title="Email updated" type="success" />,
-                { placement: 'top-center' },
+            setProfile((prev) =>
+                prev ? { ...prev, email: values.newEmail } : prev,
             )
+            toast.push(<Notification title="Email updated" type="success" />, {
+                placement: 'top-center',
+            })
         } catch (error) {
             showErrorToast(error, 'Unable to update email')
             throw error
@@ -335,7 +344,10 @@ export default function useSettingsState(): SettingsState {
             } else {
                 // Email/Push activate immediately — no confirm step.
                 toast.push(
-                    <Notification title="Two-factor method enabled" type="success" />,
+                    <Notification
+                        title="Two-factor method enabled"
+                        type="success"
+                    />,
                     { placement: 'top-center' },
                 )
             }
@@ -357,7 +369,10 @@ export default function useSettingsState(): SettingsState {
                 setMfaRecoveryCodes(res.data.recoveryCodes)
             } else {
                 toast.push(
-                    <Notification title="Two-factor method enabled" type="success" />,
+                    <Notification
+                        title="Two-factor method enabled"
+                        type="success"
+                    />,
                     { placement: 'top-center' },
                 )
             }
@@ -383,7 +398,10 @@ export default function useSettingsState(): SettingsState {
         try {
             await apiDisableMfa(channel, password, code)
             toast.push(
-                <Notification title="Two-factor method disabled" type="success" />,
+                <Notification
+                    title="Two-factor method disabled"
+                    type="success"
+                />,
                 { placement: 'top-center' },
             )
         } catch (error) {
@@ -401,7 +419,8 @@ export default function useSettingsState(): SettingsState {
         setIsMfaBusy(true)
         try {
             const res = await apiRegenerateRecoveryCodes(password, totpCode)
-            if (res.data?.recoveryCodes) setMfaRecoveryCodes(res.data.recoveryCodes)
+            if (res.data?.recoveryCodes)
+                setMfaRecoveryCodes(res.data.recoveryCodes)
         } catch (error) {
             showErrorToast(error, 'Unable to regenerate recovery codes')
             throw error

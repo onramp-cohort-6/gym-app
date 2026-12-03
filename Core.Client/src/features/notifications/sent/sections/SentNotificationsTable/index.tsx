@@ -5,16 +5,23 @@ import Tag from '@/kit/ui/Tag'
 import Tooltip from '@/kit/ui/Tooltip'
 import { PiEyeDuotone, PiTrashDuotone } from 'react-icons/pi'
 import type { ColumnDef } from '@tanstack/react-table'
-import type { ISentNotification, NotificationType, TargetScope } from '@/domain/interfaces/INotification'
+import type {
+    ISentNotification,
+    NotificationType,
+    TargetScope,
+} from '@/domain/interfaces/INotification'
 import type { SentNotificationsTableProps } from '../../interfaces'
 import { formatApiDateTime } from '@/utils/parseApiDate'
 
 const typeClass: Record<NotificationType, string> = {
     Info: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-200',
-    Success: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
-    Warning: 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200',
+    Success:
+        'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
+    Warning:
+        'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200',
     Error: 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200',
-    Announcement: 'border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-800 dark:bg-purple-950 dark:text-purple-200',
+    Announcement:
+        'border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-800 dark:bg-purple-950 dark:text-purple-200',
 }
 
 const scopeLabel: Record<TargetScope, string> = {
@@ -23,7 +30,12 @@ const scopeLabel: Record<TargetScope, string> = {
     ByUser: 'By User',
 }
 
-const SentNotificationsTable = ({ notifications, loading, onView, onDelete }: SentNotificationsTableProps) => {
+const SentNotificationsTable = ({
+    notifications,
+    loading,
+    onView,
+    onDelete,
+}: SentNotificationsTableProps) => {
     const columns: ColumnDef<ISentNotification>[] = useMemo(
         () => [
             {
@@ -62,7 +74,9 @@ const SentNotificationsTable = ({ notifications, loading, onView, onDelete }: Se
                 id: 'recipients',
                 header: 'Recipients',
                 cell: ({ row }) => (
-                    <span className="text-sm">{row.original.recipientCount}</span>
+                    <span className="text-sm">
+                        {row.original.recipientCount}
+                    </span>
                 ),
             },
             {
@@ -70,7 +84,10 @@ const SentNotificationsTable = ({ notifications, loading, onView, onDelete }: Se
                 header: 'Read %',
                 cell: ({ row }) => {
                     const total = row.original.recipientCount || 0
-                    const pct = total === 0 ? 0 : Math.round((row.original.readCount / total) * 100)
+                    const pct =
+                        total === 0
+                            ? 0
+                            : Math.round((row.original.readCount / total) * 100)
                     return <span className="text-sm">{pct}%</span>
                 },
             },
@@ -119,7 +136,11 @@ const SentNotificationsTable = ({ notifications, loading, onView, onDelete }: Se
             data={notifications}
             loading={loading}
             noData={notifications.length === 0}
-            pagingData={{ total: notifications.length, pageIndex: 1, pageSize: 50 }}
+            pagingData={{
+                total: notifications.length,
+                pageIndex: 1,
+                pageSize: 50,
+            }}
         />
     )
 }

@@ -4,7 +4,10 @@ import {
     apiGetSentNotificationDetail,
     apiGetSentNotifications,
 } from '@/infrastructure/api/notificationApi'
-import type { ISentNotification, ISentNotificationDetail } from '@/domain/interfaces/INotification'
+import type {
+    ISentNotification,
+    ISentNotificationDetail,
+} from '@/domain/interfaces/INotification'
 import type { NotificationsSentState } from '../interfaces'
 
 export default function useNotificationsSentState(): NotificationsSentState {

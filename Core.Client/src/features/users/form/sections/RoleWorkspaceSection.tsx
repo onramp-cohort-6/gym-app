@@ -15,7 +15,11 @@ type Props = {
     onWorkspaceChange: (workspaceId: string) => void
 }
 
-const RoleWorkspaceSection = ({ roles, memberships, onWorkspaceChange }: Props) => {
+const RoleWorkspaceSection = ({
+    roles,
+    memberships,
+    onWorkspaceChange,
+}: Props) => {
     const {
         control,
         setValue,
@@ -54,10 +58,20 @@ const RoleWorkspaceSection = ({ roles, memberships, onWorkspaceChange }: Props) 
                         render={({ field }) => (
                             <Select
                                 options={roleOptions}
-                                value={roleOptions.find((o) => o.value === field.value) ?? null}
-                                placeholder={workspaceId ? 'Select role' : 'Select a workspace first'}
+                                value={
+                                    roleOptions.find(
+                                        (o) => o.value === field.value,
+                                    ) ?? null
+                                }
+                                placeholder={
+                                    workspaceId
+                                        ? 'Select role'
+                                        : 'Select a workspace first'
+                                }
                                 isDisabled={!workspaceId}
-                                onChange={(opt) => field.onChange(opt?.value ?? '')}
+                                onChange={(opt) =>
+                                    field.onChange(opt?.value ?? '')
+                                }
                             />
                         )}
                     />
@@ -69,7 +83,11 @@ const RoleWorkspaceSection = ({ roles, memberships, onWorkspaceChange }: Props) 
                         render={({ field }) => (
                             <Select
                                 options={workspaceOptions}
-                                value={workspaceOptions.find((o) => o.value === field.value) ?? null}
+                                value={
+                                    workspaceOptions.find(
+                                        (o) => o.value === field.value,
+                                    ) ?? null
+                                }
                                 placeholder="Select a workspace"
                                 onChange={(opt) => {
                                     field.onChange(opt?.value ?? '')

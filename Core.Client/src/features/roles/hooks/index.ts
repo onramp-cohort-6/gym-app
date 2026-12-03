@@ -1,5 +1,12 @@
 import { createElement, useCallback, useEffect, useMemo, useState } from 'react'
-import { apiGetRoles, apiCreateRole, apiUpdateRole, apiAssignRolePermissions, apiGetRolePermissions, apiDeleteRole } from '@/infrastructure/api/roleApi'
+import {
+    apiGetRoles,
+    apiCreateRole,
+    apiUpdateRole,
+    apiAssignRolePermissions,
+    apiGetRolePermissions,
+    apiDeleteRole,
+} from '@/infrastructure/api/roleApi'
 import { apiGetPermissions } from '@/infrastructure/api/permissionApi'
 import toast from '@/kit/ui/toast'
 import Notification from '@/kit/ui/Notification'
@@ -10,7 +17,9 @@ import type { RoleFormValues, RolesState } from '../interfaces'
 export default function useRolesState(): RolesState {
     const [allRoles, setAllRoles] = useState<IRole[]>([])
     const [allPermissions, setAllPermissions] = useState<IPermission[]>([])
-    const [currentPermissionNames, setCurrentPermissionNames] = useState<string[]>([])
+    const [currentPermissionNames, setCurrentPermissionNames] = useState<
+        string[]
+    >([])
     const [loading, setLoading] = useState(false)
     const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -61,12 +70,14 @@ export default function useRolesState(): RolesState {
         if (tableData.sort.key) {
             result = [...result].sort((a, b) => {
                 const aVal = String(
-                    (a as unknown as Record<string, unknown>)[tableData.sort.key] ??
-                        '',
+                    (a as unknown as Record<string, unknown>)[
+                        tableData.sort.key
+                    ] ?? '',
                 )
                 const bVal = String(
-                    (b as unknown as Record<string, unknown>)[tableData.sort.key] ??
-                        '',
+                    (b as unknown as Record<string, unknown>)[
+                        tableData.sort.key
+                    ] ?? '',
                 )
 
                 return tableData.sort.order === 'asc'

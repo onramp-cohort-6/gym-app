@@ -6,7 +6,15 @@ import type { IActivityLog } from '@/domain/interfaces/IActivityLog'
 import type { ActivityTableSectionProps } from '../../interfaces'
 import { parseApiDate } from '@/utils/parseApiDate'
 
-const ActivityTableSection = ({ logs, total, loading, tableData, onSort, onPageChange, onPageSizeChange }: ActivityTableSectionProps) => {
+const ActivityTableSection = ({
+    logs,
+    total,
+    loading,
+    tableData,
+    onSort,
+    onPageChange,
+    onPageSizeChange,
+}: ActivityTableSectionProps) => {
     const columns: ColumnDef<IActivityLog>[] = useMemo(
         () => [
             {
@@ -30,17 +38,23 @@ const ActivityTableSection = ({ logs, total, loading, tableData, onSort, onPageC
             {
                 id: 'action',
                 header: 'Action',
-                cell: ({ row }) => <span className="text-sm">{row.original.action}</span>,
+                cell: ({ row }) => (
+                    <span className="text-sm">{row.original.action}</span>
+                ),
             },
             {
                 id: 'entityType',
                 header: 'Entity Type',
-                cell: ({ row }) => <span className="text-sm">{row.original.entityType}</span>,
+                cell: ({ row }) => (
+                    <span className="text-sm">{row.original.entityType}</span>
+                ),
             },
             {
                 id: 'entityId',
                 header: 'Entity ID',
-                cell: ({ row }) => <span className="text-sm">{row.original.entityId}</span>,
+                cell: ({ row }) => (
+                    <span className="text-sm">{row.original.entityId}</span>
+                ),
             },
             {
                 id: 'ipAddress',
@@ -58,7 +72,9 @@ const ActivityTableSection = ({ logs, total, loading, tableData, onSort, onPageC
                 header: 'Date/Time',
                 cell: ({ row }) => (
                     <span className="text-sm text-gray-500">
-                        {dayjs(parseApiDate(row.original.createdAt)).format('YYYY-MM-DD HH:mm')}
+                        {dayjs(parseApiDate(row.original.createdAt)).format(
+                            'YYYY-MM-DD HH:mm',
+                        )}
                     </span>
                 ),
             },
@@ -75,7 +91,10 @@ const ActivityTableSection = ({ logs, total, loading, tableData, onSort, onPageC
             onPaginationChange={onPageChange}
             onSelectChange={onPageSizeChange}
             onSort={(param) =>
-                onSort({ key: String(param.key), order: param.order as 'asc' | 'desc' })
+                onSort({
+                    key: String(param.key),
+                    order: param.order as 'asc' | 'desc',
+                })
             }
             pagingData={{
                 total,

@@ -41,7 +41,10 @@ const groupByDate = (logs: IActivityLog[]) => {
     return groups
 }
 
-const UserActivitySection = ({ activityLog, loading }: UserActivitySectionProps) => {
+const UserActivitySection = ({
+    activityLog,
+    loading,
+}: UserActivitySectionProps) => {
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
     if (loading) {
@@ -76,9 +79,14 @@ const UserActivitySection = ({ activityLog, loading }: UserActivitySectionProps)
                         {logs.map((log) => (
                             <div key={log.id} className="flex items-center">
                                 <span className="font-semibold w-[100px] text-sm shrink-0">
-                                    {dayjs(parseApiDate(log.createdAt)).format('h:mm A')}
+                                    {dayjs(parseApiDate(log.createdAt)).format(
+                                        'h:mm A',
+                                    )}
                                 </span>
-                                <Card className="max-w-[600px] w-full" bodyClass="py-3">
+                                <Card
+                                    className="max-w-[600px] w-full"
+                                    bodyClass="py-3"
+                                >
                                     <div className="flex items-center gap-4">
                                         <div className="text-primary text-3xl">
                                             <ActionIcon action={log.action} />
@@ -88,8 +96,12 @@ const UserActivitySection = ({ activityLog, loading }: UserActivitySectionProps)
                                                 {log.entityType} {log.action}
                                             </h6>
                                             <p className="font-semibold text-sm text-gray-500">
-                                                {log.actorDisplayName ?? log.actorEmail ?? 'System'}
-                                                {log.ipAddress ? ` · IP: ${log.ipAddress}` : ''}
+                                                {log.actorDisplayName ??
+                                                    log.actorEmail ??
+                                                    'System'}
+                                                {log.ipAddress
+                                                    ? ` · IP: ${log.ipAddress}`
+                                                    : ''}
                                             </p>
                                         </div>
                                     </div>
@@ -101,7 +113,9 @@ const UserActivitySection = ({ activityLog, loading }: UserActivitySectionProps)
             ))}
             <div className="text-center mt-4">
                 {hasMore ? (
-                    <Button onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}>
+                    <Button
+                        onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                    >
                         Load More
                     </Button>
                 ) : (

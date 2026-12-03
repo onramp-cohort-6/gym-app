@@ -47,7 +47,11 @@ export default function useUsersState(): UsersState {
         query: '',
         sort: { key: '', order: 'asc' as 'asc' | 'desc' },
     })
-    const [filterData, setFilterData] = useState<UsersFilterData>({ status: [], workspaceId: [], roleId: [] })
+    const [filterData, setFilterData] = useState<UsersFilterData>({
+        status: [],
+        workspaceId: [],
+        roleId: [],
+    })
     const [filterOpen, setFilterOpen] = useState(false)
     const [selectedUsers, setSelectedUsers] = useState<string[]>([])
     // Restore and toggle-active fire straight from the row button with no
@@ -55,7 +59,10 @@ export default function useUsersState(): UsersState {
     // to track "this user's action is in flight" for the button to show it.
     const [pendingUserIds, setPendingUserIds] = useState<Set<string>>(new Set())
 
-    const withPendingUser = async (userId: string, action: () => Promise<void>) => {
+    const withPendingUser = async (
+        userId: string,
+        action: () => Promise<void>,
+    ) => {
         setPendingUserIds((prev) => new Set(prev).add(userId))
         try {
             await action()
@@ -89,7 +96,9 @@ export default function useUsersState(): UsersState {
     }, [load])
 
     const filtered = useMemo(() => {
-        let result = isSuperAdmin ? allUsers : allUsers.filter((u) => !u.isDeleted)
+        let result = isSuperAdmin
+            ? allUsers
+            : allUsers.filter((u) => !u.isDeleted)
 
         if (filterData.status.length) {
             result = result.filter((u) =>
@@ -99,7 +108,9 @@ export default function useUsersState(): UsersState {
 
         if (filterData.workspaceId.length) {
             result = result.filter((u) =>
-                u.workspaceId ? filterData.workspaceId.includes(u.workspaceId) : false,
+                u.workspaceId
+                    ? filterData.workspaceId.includes(u.workspaceId)
+                    : false,
             )
         }
 
@@ -119,8 +130,16 @@ export default function useUsersState(): UsersState {
 
         if (tableData.sort.key) {
             result = [...result].sort((a, b) => {
-                const aVal = String((a as unknown as Record<string, unknown>)[tableData.sort.key] ?? '')
-                const bVal = String((b as unknown as Record<string, unknown>)[tableData.sort.key] ?? '')
+                const aVal = String(
+                    (a as unknown as Record<string, unknown>)[
+                        tableData.sort.key
+                    ] ?? '',
+                )
+                const bVal = String(
+                    (b as unknown as Record<string, unknown>)[
+                        tableData.sort.key
+                    ] ?? '',
+                )
                 return tableData.sort.order === 'asc'
                     ? aVal.localeCompare(bVal)
                     : bVal.localeCompare(aVal)
@@ -156,9 +175,12 @@ export default function useUsersState(): UsersState {
         withPendingUser(targetUser.id, async () => {
             try {
                 await apiRestoreUser(targetUser.id)
-                toast.push(<Notification title="User restored" type="success" />, {
-                    placement: 'top-center',
-                })
+                toast.push(
+                    <Notification title="User restored" type="success" />,
+                    {
+                        placement: 'top-center',
+                    },
+                )
                 await load()
             } catch (error) {
                 showErrorToast(error, 'Unable to restore user')
@@ -215,7 +237,9 @@ export default function useUsersState(): UsersState {
                 toast.push(
                     <Notification
                         title={
-                            targetUser.isActive ? 'User deactivated' : 'User activated'
+                            targetUser.isActive
+                                ? 'User deactivated'
+                                : 'User activated'
                         }
                         type="success"
                     />,

@@ -66,7 +66,9 @@ const UserProfileSection = ({
                     />
                     <div className="xl:text-center">
                         <h4 className="font-bold">{user.displayName ?? '—'}</h4>
-                        <p className="text-sm text-gray-500 mt-1">{user.email}</p>
+                        <p className="text-sm text-gray-500 mt-1">
+                            {user.email}
+                        </p>
                     </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-y-7 gap-x-4 mt-10">
@@ -87,54 +89,78 @@ const UserProfileSection = ({
                     <InfoField title="Username" value={user.username} />
                     <InfoField title="Phone" value={user.phoneNumber} />
                     <InfoField title="Date of Birth" value={user.dateOfBirth} />
-                    <InfoField title="Gender" value={genderLabel(user.gender)} />
+                    <InfoField
+                        title="Gender"
+                        value={genderLabel(user.gender)}
+                    />
                     <InfoField
                         title="Last Online"
                         value={
                             user.lastOnline
-                                ? dayjs.unix(user.lastOnline).format('DD MMM YYYY hh:mm A')
+                                ? dayjs
+                                      .unix(user.lastOnline)
+                                      .format('DD MMM YYYY hh:mm A')
                                 : null
                         }
                     />
                     <InfoField title="Role" value={role?.name ?? user.roleId} />
                     <InfoField
                         title="Role Level"
-                        value={user.roleLevel != null ? String(user.roleLevel) : undefined}
+                        value={
+                            user.roleLevel != null
+                                ? String(user.roleLevel)
+                                : undefined
+                        }
                     />
-                    <InfoField title="Workspace" value={user.workspaceId ?? 'None'} />
+                    <InfoField
+                        title="Workspace"
+                        value={user.workspaceId ?? 'None'}
+                    />
                     <div className="mb-2">
                         <span className="font-semibold">Social</span>
                         <div className="flex mt-4 gap-2">
                             <Button
                                 size="sm"
-                                icon={<FaFacebookF className="text-[#2259f2]" />}
+                                icon={
+                                    <FaFacebookF className="text-[#2259f2]" />
+                                }
                                 disabled={!user.facebook}
                                 onClick={() =>
-                                    user.facebook && handleSocialNavigate(user.facebook)
+                                    user.facebook &&
+                                    handleSocialNavigate(user.facebook)
                                 }
                             />
                             <Button
                                 size="sm"
-                                icon={<FaXTwitter className="text-black dark:text-white" />}
+                                icon={
+                                    <FaXTwitter className="text-black dark:text-white" />
+                                }
                                 disabled={!user.twitter}
                                 onClick={() =>
-                                    user.twitter && handleSocialNavigate(user.twitter)
+                                    user.twitter &&
+                                    handleSocialNavigate(user.twitter)
                                 }
                             />
                             <Button
                                 size="sm"
-                                icon={<FaLinkedinIn className="text-[#155fb8]" />}
+                                icon={
+                                    <FaLinkedinIn className="text-[#155fb8]" />
+                                }
                                 disabled={!user.linkedIn}
                                 onClick={() =>
-                                    user.linkedIn && handleSocialNavigate(user.linkedIn)
+                                    user.linkedIn &&
+                                    handleSocialNavigate(user.linkedIn)
                                 }
                             />
                             <Button
                                 size="sm"
-                                icon={<FaPinterestP className="text-[#df0018]" />}
+                                icon={
+                                    <FaPinterestP className="text-[#df0018]" />
+                                }
                                 disabled={!user.pinterest}
                                 onClick={() =>
-                                    user.pinterest && handleSocialNavigate(user.pinterest)
+                                    user.pinterest &&
+                                    handleSocialNavigate(user.pinterest)
                                 }
                             />
                         </div>
@@ -159,7 +185,9 @@ const UserProfileSection = ({
                             }
                             onClick={onToggleActiveClick}
                         >
-                            {user.isActive ? 'Deactivate User' : 'Activate User'}
+                            {user.isActive
+                                ? 'Deactivate User'
+                                : 'Activate User'}
                         </Button>
                     )}
                     {isSuperAdmin && (

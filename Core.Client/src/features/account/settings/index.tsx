@@ -57,8 +57,12 @@ const Settings = () => {
                         onConfirm={state.handleConfirmMfa}
                         onCancelEnrollment={state.handleCancelMfaEnrollment}
                         onDisable={state.handleDisableMfa}
-                        onRegenerateRecoveryCodes={state.handleRegenerateRecoveryCodes}
-                        onDismissRecoveryCodes={state.handleDismissRecoveryCodes}
+                        onRegenerateRecoveryCodes={
+                            state.handleRegenerateRecoveryCodes
+                        }
+                        onDismissRecoveryCodes={
+                            state.handleDismissRecoveryCodes
+                        }
                     />
                 )
             case 'sessions':
@@ -77,7 +81,9 @@ const Settings = () => {
                     <NotificationSection
                         settings={state.notificationSettings}
                         isSubmitting={state.isNotificationSubmitting}
-                        emailNotificationsAvailable={state.emailNotificationsAvailable}
+                        emailNotificationsAvailable={
+                            state.emailNotificationsAvailable
+                        }
                         onSubmit={state.handleNotificationSubmit}
                     />
                 )

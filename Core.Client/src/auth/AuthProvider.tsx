@@ -95,7 +95,9 @@ function deriveUserFields(accessToken: string): {
     const mustChangePassword = claims['must_change_password'] === 'true'
     const supportSession = claims['support_session'] === 'true'
     const supportSessionEndsAt =
-        supportSession && typeof claims['exp'] === 'number' ? claims['exp'] : null
+        supportSession && typeof claims['exp'] === 'number'
+            ? claims['exp']
+            : null
     return {
         userId,
         authority,

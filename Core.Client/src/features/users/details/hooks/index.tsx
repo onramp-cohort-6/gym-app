@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router'
-import { apiGetUserById, apiDeleteUser, apiToggleUserActive } from '@/infrastructure/api/userApi'
+import {
+    apiGetUserById,
+    apiDeleteUser,
+    apiToggleUserActive,
+} from '@/infrastructure/api/userApi'
 import { apiGetRoles } from '@/infrastructure/api/roleApi'
 import { apiGetActivity } from '@/infrastructure/api/activityApi'
 import { useAuth } from '@/auth'
@@ -55,10 +59,9 @@ export default function useUserDetails(): UserDetailsState {
         if (!id) return
         await apiDeleteUser(id)
         setDeleteDialogOpen(false)
-        toast.push(
-            <Notification title="User deleted" type="success" />,
-            { placement: 'top-center' },
-        )
+        toast.push(<Notification title="User deleted" type="success" />, {
+            placement: 'top-center',
+        })
         navigate('/users')
     }
 
@@ -72,7 +75,7 @@ export default function useUserDetails(): UserDetailsState {
             />,
             { placement: 'top-center' },
         )
-        setUser((prev) => prev ? { ...prev, isActive: !prev.isActive } : prev)
+        setUser((prev) => (prev ? { ...prev, isActive: !prev.isActive } : prev))
     }
 
     return {

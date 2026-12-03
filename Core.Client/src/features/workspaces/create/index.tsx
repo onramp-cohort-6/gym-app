@@ -23,12 +23,13 @@ const CreateWorkspace = () => {
                         <PiCheckCircleDuotone className="text-5xl text-emerald-500" />
                         <div>
                             <h4 className="mb-1">
-                                &ldquo;{state.createdWorkspace.name}&rdquo; is ready
+                                &ldquo;{state.createdWorkspace.name}&rdquo; is
+                                ready
                             </h4>
                             <p className="text-sm text-gray-500">
-                                You&apos;re its Admin. Switch into it now, or keep
-                                working here and switch later from the workspace
-                                menu in the header.
+                                You&apos;re its Admin. Switch into it now, or
+                                keep working here and switch later from the
+                                workspace menu in the header.
                             </p>
                         </div>
                         <div className="flex gap-2">
@@ -51,8 +52,8 @@ const CreateWorkspace = () => {
                             <h4>Create a new workspace</h4>
                         </div>
                         <p className="text-sm text-gray-500 mb-6">
-                            A workspace is its own space with its own members and
-                            settings. You&apos;ll be its Admin.
+                            A workspace is its own space with its own members
+                            and settings. You&apos;ll be its Admin.
                         </p>
                         <Form
                             onSubmit={(e) => {
@@ -65,7 +66,9 @@ const CreateWorkspace = () => {
                                     autoFocus
                                     placeholder="e.g. Acme Marketing"
                                     value={state.name}
-                                    onChange={(e) => state.setName(e.target.value)}
+                                    onChange={(e) =>
+                                        state.setName(e.target.value)
+                                    }
                                 />
                             </FormItem>
                             <div className="flex justify-end gap-2 mt-6">

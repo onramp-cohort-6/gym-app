@@ -2,7 +2,11 @@ import Button from '@/kit/ui/Button'
 import StickyFooter from '@/kit/shared/StickyFooter'
 import type { UsersSelectedProps } from '../../interfaces'
 
-const UsersSelected = ({ selectedUsers, onDelete, onClear }: UsersSelectedProps) => {
+const UsersSelected = ({
+    selectedUsers,
+    onDelete,
+    onClear,
+}: UsersSelectedProps) => {
     if (selectedUsers.length === 0) return null
 
     return (
@@ -17,7 +21,9 @@ const UsersSelected = ({ selectedUsers, onDelete, onClear }: UsersSelectedProps)
             <div className="flex items-center gap-3">
                 <Button
                     size="sm"
-                    customColorClass={() => 'text-red-500 border-red-500 hover:bg-red-50'}
+                    customColorClass={() =>
+                        'text-red-500 border-red-500 hover:bg-red-50'
+                    }
                     onClick={onDelete}
                 >
                     Delete
