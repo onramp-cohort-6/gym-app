@@ -1065,6 +1065,27 @@
       "name": "Account MFA",
       "item": [
         {
+          "name": "Get MFA Status",
+          "description": "Requires authentication. The caller's own two-factor state: enabledChannels, preferredChannel, recoveryCodesRemaining, hasPhoneNumber, hasDevicePushToken, hasEmail.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/account/mfa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "account",
+                "mfa"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
           "name": "Enable MFA",
           "description": "Requires authentication (email-verified).",
           "request": {
@@ -1174,7 +1195,7 @@
         },
         {
           "name": "Regenerate Recovery Codes",
-          "description": "Requires authentication. Re-auth gated (password or TOTP code).",
+          "description": "Requires authentication. Re-auth gated (password or TOTP code). The codes work on any MFA channel at sign-in.",
           "request": {
             "method": "POST",
             "header": [
