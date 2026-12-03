@@ -1,6 +1,6 @@
 # Backend Starter — Master Plan
 
-Architecture: Clean Architecture · DDD · CQRS (MediatR) · PostgreSQL · .NET 10
+Architecture: Clean Architecture · DDD · CQRS (MediatR) · PostgreSQL · .NET 11
 
 The starter itself is **not deployed anywhere** — it is the reference template that tenant
 projects copy, and each project owns its own deployment (and its own release cadence). A phase
@@ -14,8 +14,36 @@ to production."
 | Branch | Purpose |
 |--------|---------|
 | `main` | Production-ready releases only |
-| `stage` | Active development — current working branch |
-| `feature/*` | Short-lived, merged into `stage` |
+| `stage` | Release candidate; the full test suite runs once before merging here |
+| `development` | Active development — branch from here |
+| short-lived branches | Merged into `development` and deleted at once |
+
+Phase numbers keep their original values. Phases 2, 3, 5, 15 and 16 are done or replaced, so the
+sequence has gaps on purpose.
+
+## Status (reconciled with the code, 2026-12-03)
+
+| Phase | State | What is left |
+|---|---|---|
+| 1 File storage fixes | Open | Serve local uploads, safe delete check, dispose S3 client |
+| 2 Email verification | Done (6-digit codes, S9) | — |
+| 3 Forgot / reset password | Done (S10) | — |
+| 4 Cloudflare R2 rollout | Open | Needs real credentials |
+| 5 Username login | Done | — |
+| 6 Phone & SMS | Partly | `TwilioSmsSender` exists; phone confirmation, login by phone, MFA lock, real send missing |
+| 7 Push | Partly | `FirebasePushSender` exists; device registration, test-send, real credentials missing |
+| 8 Two-factor rollout | Partly | Engine, channel switches, recovery codes, platform MFA reset built; auto-send rule, delayed email recovery, `docs/auth.md` missing |
+| 9 Google login | Open | — |
+| 10 WhatsApp | Partly | Sender and channel exist; templates, outbox/retry, real sends missing |
+| 11 Workspace branding | Open | — |
+| 12 Invite management | Open | List / resend / revoke |
+| 13 API keys | Open | — |
+| 14 Webhooks | Open | — |
+| 15 Impersonation | Replaced by S6 | Support sessions |
+| 16 PlatformSupport | Replaced by S6 | Support users and grants |
+| 17 Workspace suspend | Open | — |
+| 18 Rotation anomaly signal | Open, optional | — |
+| 19 Security checkup | Open, last | Must also cover support sessions and the feature registry |
 
 ---
 
@@ -35,6 +63,11 @@ One line per finished phase — see git history for the full record.
 - **Old 8.7 — Account & profile expansion** — multi-channel MFA engine (Totp/Email/Sms/WhatsApp/Push), session/device management, email-verification tokens, self-service deactivation, data export, security alerts, `AppSettings` toggles. (The account-deletion sweeper built here was removed 2026-08-16.)
 - **Old 8.8 — Notifications & integrations** — notification center + SignalR hub, `AppIntegration` encrypted credential store. (The Customers/CRM module built here was removed 2026-08-09.)
 - **Old 19 — Identity / membership split** — workspaces + `WorkspaceMembership`, platform admin via `User.IsPlatformAdmin` (role level 0 retired), flat workspaces, session-scoped workspace switching, workspace invites, `Tenant`→`Workspace` rename end-to-end.
+- **Old 2 / Email verification (S9)** — 6-digit emailed code (not a link), authenticated verify, optional sign-in gate (`ForceEmailVerificationAtSignIn`), correct-address, send-failure suspension, platform-admin override.
+- **Old 3 / Forgot and reset password (S10)** — emailed-code reset, same answer for every identifier, revokes all sessions, security alert; the sign-in link follows `passwordResetByEmail`.
+- **Old 5 / Username login** — `UsernameRules`, unique normalised index, username-only users, sign-in by email or username.
+- **Old 15 + 16 / Support access (S6)** — support sessions (short token, acting role, every write logged as a support session) and support users with `AssistantGrant`. Replaces both impersonation and PlatformSupport (owner decision 2026-12-03).
+- **Also built since the plan was written** — feature registry (platform / organisation / membership switches), setup wizard, MFA channel switches with retire-before-off, managed organisations (allowed domains, forced password change).
 - **2026-11-02 template fixes** — JWT signing-key guard at startup (no unsafe keys outside Development), vulnerable packages bumped to patched versions, image processing moved from ImageSharp to SkiaSharp (MIT), the frontend's fake social sign-in buttons removed, and `AppSettings.RequireEmailVerification` seeded **off** by default.
 
 Deployment is per tenant project — each project that copies the starter owns its own hosting,
@@ -166,80 +199,6 @@ round-trip (Phase 4, needs credentials).
 
 ---
 
-## Phase 2 — Email verification flow
-
-**Goal**: give the already-built verification engine (`EmailVerificationToken`,
-`POST /auth/verify-email`, `POST /account/email/resend-verification`, the
-`IRequireVerifiedEmail` gate) a usable end-user flow — link-style emails and the screens to
-consume them. The gate itself stays **seeded off**: a project flips `RequireEmailVerification`
-on (platform-admin `PUT /api/v1/settings`) once its email provider is configured and these
-screens are in place.
-
-**Scope — backend**
-- Send the verification email as a **link**, not a bare code: `{App:FrontendBaseUrl}/verify-email?token={rawToken}`
-  — new `App:FrontendBaseUrl` config key — in both the register and resend paths.
-- Keep create-then-verify registration (decision #13 — already built/tested; the gate covers
-  the real risk since an unverified account can do nothing sensitive once enabled).
-- Optional: a short resend cooldown so the resend endpoint can't be hammered.
-
-**Scope — frontend**
-- `/verify-email` route that reads the token from the link, calls
-  `POST /api/v1/auth/verify-email`, and renders success/failure.
-- A "verify your email" banner for unverified signed-in users, with a resend button calling
-  `POST /api/v1/account/email/resend-verification`.
-
-**Out of scope**: flipping `RequireEmailVerification` on in the starter (per-project switch);
-verify-before-create registration; real provider credentials — Resend is the chosen provider,
-`ResendEmailSender` + the `resend-email` `AppIntegration` + `POST /api/v1/integrations/{id}/send-test-email`
-already exist; each project enters its own API key and confirms a test send.
-
-**Depends on**: nothing — works with the logging email sender in dev, real sending once the
-project configures Resend.
-
-**Exit criteria**
-- Register → email contains a working link → verify → a gated command succeeds, all
-  integration-tested (capturing sender + real token round-trip).
-- Frontend route + banner + resend wired and manually verified.
-- Tests green, `docs-sync` + `api-collection-sync` run, tagged release of the starter.
-
----
-
-## Phase 3 — Forgot / reset password
-
-**Goal**: back the frontend's existing forgot/reset-password screens — they already call
-`POST /forgot-password` and `POST /reset-password`, which 404 today.
-
-**Scope — backend**
-- New `PasswordResetToken` table: `UserId`, `TokenHash` (SHA-256, never plaintext), short
-  expiry (~1h), `UsedAt` — single use.
-- `POST /api/v1/auth/forgot-password { email }` — public, rate-limited (IP-partitioned, like
-  the MFA endpoints). Always returns the same generic success whether the email exists or not
-  — **no user enumeration**. When the account does exist, issue a token and send a reset link
-  (`{App:FrontendBaseUrl}/reset-password?token={rawToken}`).
-- `POST /api/v1/auth/reset-password { token, newPassword }` — public, rate-limited. Validates
-  the token (exists, unexpired, unused), enforces `PasswordPolicy`, marks it used, updates the
-  hash, and **revokes every session** for that user (all `RefreshToken`s) — a reset must kill
-  every device.
-- Wire the frontend's paths: either expose the routes it already calls or fix its
-  `endpoint.config.ts` to the final `/api/v1/auth/*` paths.
-
-**Scope — frontend**: pass the token from the reset link through to the reset call — the form
-currently submits only `{ password }`.
-
-**Out of scope**: the existing admin `POST /users/{id}/reset-password` (unchanged);
-email-verification gating (a user who forgot their password can't be asked to verify first —
-the reset link *is* the verification); OTP-style short codes.
-
-**Depends on**: Phase 2 (`App:FrontendBaseUrl` + real email sending for the reset link).
-
-**Exit criteria**
-- Full flow works: forgot → link email → reset → all old sessions dead, new password logs in.
-- Identical responses for known/unknown emails verified; single-use and expiry enforced;
-  rate limit active.
-- Tests green, `docs-sync` + `api-collection-sync` run, tagged release of the starter.
-
----
-
 ## Phase 4 — Cloudflare R2 storage rollout
 
 **Goal**: prove the already-built `CloudflareFileStorageService` end-to-end against a real R2
@@ -266,31 +225,6 @@ deletes run against a real bucket).
 
 **Exit criteria**
 - Real upload round-trips against the real bucket, documented with the account used.
-- Tests green, `docs-sync` + `api-collection-sync` run, tagged release of the starter.
-
----
-
-## Phase 5 — Username as alternate login identifier
-
-**Goal**: let users sign in with a username instead of an email address.
-
-**Scope — backend**
-- `User.Username` — unique, nullable; existing users aren't forced to set one.
-- `RegisterCommand` and the profile-update command accept an optional username; uniqueness
-  enforced at write time (plus a DB unique index).
-- `LoginQuery` accepts an `Identifier` field that may be an email or a username — try the
-  email lookup first, fall back to username when the input isn't email-shaped.
-
-**Scope — frontend**: username field on the sign-in form (label "Email or username") and in
-registration/profile.
-
-**Out of scope**: username-only accounts with no email at all (decision #17 — parked).
-
-**Depends on**: nothing.
-
-**Exit criteria**
-- Register + login via username works end-to-end with tests; email-based login regression-
-  tested, not just "didn't break the build."
 - Tests green, `docs-sync` + `api-collection-sync` run, tagged release of the starter.
 
 ---
@@ -548,67 +482,6 @@ invite accepted, etc.).
 
 ---
 
-## Phase 15 — Platform-admin impersonation
-
-**Goal**: "log in as this user" for support debugging — powerful, therefore tightly boxed.
-
-**Scope — backend**
-- Platform-admin-only start endpoint minting a **time-boxed** impersonation token (short
-  expiry, flagged claim), fully activity-logged (`Action: "Impersonation.Started"` +
-  `.Ended`, `PerformedBy` = the real admin, `metadata` = target user).
-- Impersonated sessions are visibly marked (claim the frontend can show a banner for) and
-  cannot themselves start another impersonation.
-- End/revert endpoint restoring the admin's own session.
-
-**Scope — frontend**: start/stop UI on the user-management surface + impersonation banner.
-
-**Out of scope**: impersonating into elevated actions the admin wouldn't otherwise have —
-the token acts *as the target user*, with their rights only.
-
-**Depends on**: nothing — but it is one of the highest-risk surfaces in the roadmap; Phase 19
-explicitly re-audits it before any project should ship it.
-
-**Exit criteria**
-- Start → act-as-user → end round-trip works and is fully audit-logged; time-box and
-  no-reimpersonation enforced — test-covered.
-- Tests green, `docs-sync` + `api-collection-sync` run, tagged release of the starter.
-
----
-
-## Phase 16 — PlatformSupport — audited cross-workspace access
-
-**Goal**: let a designated support agent access a workspace's own data **as themselves** —
-distinct from impersonation (Phase 15, which acts *as a specific user*). Deliberately **not**
-an ambient bypass inside normal query handlers (a flag that silently changes what ordinary
-screens return is indistinguishable from a bug).
-
-**Scope — backend**
-- `PlatformSupport` grant as its own row (`UserId`, granted-by, optional expiry) — separate
-  from `IsPlatformAdmin` and from `WorkspaceMembership`; a user can hold it without being a
-  member of the supported workspace.
-- A wholly separate `[Authorize]`-gated, admin-only endpoint surface for cross-workspace
-  reads/actions.
-- Mandatory reason/ticket-reference field on every access; writes an `ActivityLog` entry
-  visible in **both** the agent's own log **and** the affected workspace's log — nothing
-  happens silently on either side.
-- After-the-fact logging by default (no pre-approval from the workspace owner — matches how
-  impersonation works); revisit only if a real incident shows that isn't enough.
-
-**Scope — frontend**: support-console surface using the dedicated endpoints, always showing
-the reason prompt.
-
-**Out of scope**: embedding support access into the normal controllers/handlers (rejected
-above).
-
-**Depends on**: nothing — same risk note as Phase 15 applies.
-
-**Exit criteria**
-- Grant/revoke works; access without a reason is refused; dual-side audit entries verified —
-  test-covered.
-- Tests green, `docs-sync` + `api-collection-sync` run, tagged release of the starter.
-
----
-
 ## Phase 17 — Standalone workspace suspend / reactivate
 
 **Goal**: an explicit platform-admin "suspend this workspace" action — `Workspace.IsActive`
@@ -694,7 +567,7 @@ re-checks the largest surface (media storage, MFA, social login, multi-tenant es
     rate-limiting, mass assignment, misconfiguration, injection, asset management, logging.
 13. **Concurrency/load test** — hammer a hot endpoint (login, notification send, invite
     accept) and confirm no double-processing.
-14. **High-risk features re-audit** — impersonation (Phase 15), PlatformSupport (Phase 16),
+14. **High-risk features re-audit** — support sessions and support users (S6),
     API keys (Phase 13), webhooks (Phase 14) each get a named pass/fail.
 
 **Depends on**: every phase above — it exists to audit them.
