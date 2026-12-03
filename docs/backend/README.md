@@ -203,7 +203,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Sc
 | 14 | Outbound webhooks | HMAC-signed event delivery with retries + dead-letter |
 | 15 | Admin impersonation | Time-boxed, fully audited "act as user" |
 | 16 | PlatformSupport | Audited cross-workspace support access, mandatory reason |
-| 17 | Workspace suspend/reactivate | Direct platform-admin suspend switch |
+| 17 | Workspace suspend/reactivate | Done: direct platform-admin suspend switch, separate from the user-deactivation cascade |
 | 18 | Rotation anomaly signal (optional) | Read-only per-session refresh-rotation view |
 | 19 | Security checkup | 14-point audit + sign-off — the gate over the risky phases above |
 
@@ -614,6 +614,7 @@ dotnet-backend-starter/
 │   ├── WorkspaceDeactivationCascadeTests.cs
 │   ├── WorkspaceInviteTests.cs
 │   ├── WorkspaceManagementTests.cs
+│   ├── WorkspaceSuspensionTests.cs
 │   ├── WorkspaceMemberManagementTests.cs
 │   ├── WorkspaceRenameContractTests.cs
 │   ├── WorkspaceScopingTests.cs
@@ -735,6 +736,10 @@ Workspace (aggregate root)
   ├── Name: string                   ← workspaces are flat, names are not unique
   ├── Kind: WorkspaceKind            ← Personal (public sign-up) or Managed (platform-admin
   │                                     created for a client); init-only, fixed at creation
+  ├── IsActive: bool                 ← false only through the user-deactivation cascade
+  ├── IsSuspended / SuspendedAt / SuspendedBy / SuspensionReason
+  │                                  ← direct platform-admin suspension (Phase 17), its own flag;
+  │                                     access needs IsActive && !IsSuspended
   └── (members via WorkspaceMembership)
 
 User
@@ -1388,6 +1393,8 @@ All routes are prefixed with `/api/v1`.
 | DELETE | `/workspaces/{workspaceId}/members/{userId}` | Workspace admin | Remove a member |
 | GET | `/workspaces/{workspaceId}/assignable-roles` | Workspace admin | Roles assignable within this workspace |
 | POST | `/workspaces/{workspaceId}/invites` | Workspace admin | Invite someone by email — 403 `Feature.Disabled` while email is inactive |
+| POST | `/workspaces/{workspaceId}/suspend` | Platform admin | Suspend a workspace directly (`{ reason? }`): members are refused like in an inactive workspace, data stays intact; 409 for the caller's own session workspace |
+| POST | `/workspaces/{workspaceId}/reactivate` | Platform admin | Lift a direct suspension; access returns on the next request |
 
 ### Activity
 
@@ -1552,6 +1559,14 @@ update path. There is no installation mode; what a deployment offers is decided 
 `workspaceCreation` gates self-service `POST /workspaces` (403 `Feature.Disabled` while off; a platform
 admin always may and creates Managed organisations). Switching a feature off never moves, hides or
 deletes any data.
+
+Direct suspension (Phase 17): `POST /workspaces/{id}/suspend` / `reactivate` (platform admin only) set
+`Workspace.IsSuspended`, a flag separate from `IsActive` (which only the user-deactivation cascade writes), so
+reactivating a user never lifts a suspension and suspending never touches a user row. A suspended workspace is
+refused like an inactive one: members get 401 `Auth.WorkspaceAccessRevoked` on their next request, sign-in,
+refresh and switch skip it (403 `Auth.WorkspaceDeactivated` / `Auth.NoUsableWorkspace` when nowhere is left),
+and accepting an invite into it is 403 `Workspace.Suspended`. Data stays intact; reactivation restores access
+immediately. A platform admin cannot suspend the workspace they are working in (409 `Workspace.CannotSuspendOwn`).
 
 Two platform-admin safeguards ride along with it:
 

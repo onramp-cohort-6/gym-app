@@ -628,6 +628,13 @@ as a side effect of deactivating a user who admins the workspace.
 
 **Depends on**: nothing.
 
+**Status: done** (owner decision: suspension is its own flag). `Workspace.IsSuspended` / `SuspendedAt` /
+`SuspendedBy` / `SuspensionReason` (migration `WorkspaceSuspension`), separate from `IsActive`, which only the
+user-deactivation cascade writes: reactivating a user never lifts a suspension, suspending never touches a
+user row, reactivating a workspace never undoes the cascade. Access is refused through the one in-memory rule
+`Workspace.IsUsable`. A platform admin cannot suspend the workspace they are working in. See
+`docs/backend/CLAUDE.md` "Workspace suspension".
+
 **Exit criteria**
 - Direct suspend blocks login/switch for all members; reactivate restores; cascade interplay
   specified and test-covered.
