@@ -12,6 +12,13 @@ public interface IWorkspaceInviteRepository
     /// <summary>When the newest invite to this email in this workspace was created (any state), or null. Used for the configurable per-recipient invite cooldown.</summary>
     Task<DateTimeOffset?> GetLatestCreatedAtAsync(Guid workspaceId, string email, CancellationToken cancellationToken = default);
 
+    /// <summary>Tracked, with Workspace and Role loaded, scoped to the workspace so an id from another workspace is simply not found. Used by resend and revoke.</summary>
+    Task<WorkspaceInvite?> GetByIdAsync(Guid workspaceId, Guid inviteId, CancellationToken cancellationToken = default);
+
+    /// <summary>Every not-yet-accepted invite of the workspace (expired ones included), newest first, with Role loaded, untracked.</summary>
+    Task<List<WorkspaceInvite>> ListOpenByWorkspaceAsync(Guid workspaceId, CancellationToken cancellationToken = default);
+
+    void Remove(WorkspaceInvite invite);
     void Add(WorkspaceInvite invite);
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
