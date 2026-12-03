@@ -123,7 +123,7 @@ Rules for flagged features, enforced everywhere they appear:
 
 ## Real-time Notifications
 
-`src/hooks/useNotificationHub.ts` opens a SignalR connection (`@microsoft/signalr`) to the hub at `endpointConfig.notificationsHub`, authenticated via `tokenProvider`. It pushes unread-count/new/deleted events into `useNotificationStore` (Zustand) and exposes `markRead`/`markAllRead` invocations. The `features/notifications` feature (inbox, `compose`, `sent`) and account settings both build on top of this plus `notificationApi.ts`.
+`src/hooks/useNotificationHub.ts` opens a SignalR connection (`@microsoft/signalr`) to the hub at `endpointConfig.notificationsHub`, authenticated via `tokenProvider`. It pushes unread-count/new/deleted events into `useNotificationStore` (Zustand) and exposes `markRead`/`markAllRead` invocations. The `features/notifications` feature (inbox, `compose`, `sent`) and account settings both build on top of this plus `notificationApi.ts`. The compose form sends `channels` as flags (Internal 1, WhatsApp 8); its WhatsApp checkbox is shown only while `isFeatureAvailable('notificationWhatsAppChannel')` (the backend policy capability) is true, so no WhatsApp request is ever made while the service is inactive.
 
 ## Jobs (platform admin)
 
