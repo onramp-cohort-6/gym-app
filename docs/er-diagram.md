@@ -49,6 +49,15 @@ erDiagram
   WorkspaceInvites { uuid WorkspaceId FK "cascade"
     uuid RoleId FK "restrict"
     uuid InvitedByUserId "no FK" }
+  WebhookSubscriptions { uuid WorkspaceId FK "cascade"
+    text SecretEncrypted "Data Protection"
+    text_array EventTypes }
+  WebhookDeliveries { uuid WebhookSubscriptionId FK "cascade"
+    uuid EventId
+    int Status "Pending, Succeeded, DeadLetter; indexed with NextAttemptAt"
+    tstz LockedUntil "claim lease" }
+  WebhookDeliveryAttempts { uuid WebhookDeliveryId FK "cascade"
+    int AttemptNumber "unique per delivery" }
   RefreshTokens { uuid UserId FK "cascade"
     text TokenHash "unique"
     tstz ExpiresAt "indexed, retention"
@@ -102,6 +111,9 @@ erDiagram
   Roles ||--o{ AssistantGrants : as
   Workspaces ||--o{ WorkspaceInvites : has
   Roles ||--o{ WorkspaceInvites : offers
+  Workspaces ||--o{ WebhookSubscriptions : has
+  WebhookSubscriptions ||--o{ WebhookDeliveries : queues
+  WebhookDeliveries ||--o{ WebhookDeliveryAttempts : records
   Users ||--o{ RefreshTokens : owns
   Users ||--o{ RecoveryCodes : owns
   Users ||--o{ EmailVerificationTokens : owns

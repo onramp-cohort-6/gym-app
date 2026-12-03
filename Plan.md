@@ -38,7 +38,7 @@ sequence has gaps on purpose.
 | 11 Workspace branding | Open | — |
 | 12 Invite management | Done | List / resend / revoke (no schema change; revoke deletes the row) |
 | 13 API keys | Open | — |
-| 14 Webhooks | Open | — |
+| 14 Webhooks | Done | Signed, retried, SSRF-guarded deliveries on the jobs engine (migration `AddWebhooks`) |
 | 15 Impersonation | Replaced by S6 | Support sessions |
 | 16 PlatformSupport | Replaced by S6 | Support users and grants |
 | 17 Workspace suspend | Open | — |
@@ -472,6 +472,14 @@ invite accepted, etc.).
 
 **Out of scope**: inbound webhooks, a full event-bus refactor — hook the dispatcher where
 `ActivityLogService` events are already emitted.
+
+**Status: done.** Delivered as `WebhookSubscription` / `WebhookDelivery` (outbox) / `WebhookDeliveryAttempt`, an
+immediate per-delivery Hangfire job plus the tracked per-minute `WebhookDeliveryDispatch` job for retries, HMAC-SHA256
+signature (`X-Webhook-Signature: v1=<hex>` over `timestamp.body`), a send-time SSRF guard that pins the connection to the
+validated IP, a one-time secret, a test-event action, delivery log endpoints and a Webhooks section in the manage-workspace
+drawer. Deviations from the sketch: no new permission or feature key (workspace-admin handler gate like invites), event
+types limited to the 11 listed in `docs/backend/CLAUDE.md` (mapped from existing activity-log entries). See
+`docs/backend/CLAUDE.md` "Outbound webhooks".
 
 **Depends on**: nothing.
 
