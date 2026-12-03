@@ -168,6 +168,7 @@ const endpointConfig = {
     accountLogs: '/account/logs',
 
     // Account MFA management
+    accountMfaStatus: '/account/mfa',
     accountMfaEnable: '/account/mfa/enable',
     accountMfaConfirm: '/account/mfa/confirm',
     accountMfaDisable: '/account/mfa/disable',
