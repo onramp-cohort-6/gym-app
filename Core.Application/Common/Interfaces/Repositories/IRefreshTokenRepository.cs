@@ -1,3 +1,4 @@
+using Core.Application.Common;
 using Core.Domain.Identity;
 
 namespace Core.Application.Common.Interfaces.Repositories;
@@ -28,6 +29,14 @@ public interface IRefreshTokenRepository
     /// False means another request already rotated it — the caller treats that as reuse.
     /// </summary>
     Task<bool> TryRevokeAsync(Guid tokenId, DateTimeOffset revokedAt, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The rotation chain rows (login and every refresh) of the given sessions of ONE user since
+    /// <paramref name="since"/>, newest first and capped — read-only input for the session anomaly
+    /// rule. Scoped to <paramref name="userId"/>, so it can never return another user's rows.
+    /// </summary>
+    Task<List<SessionRotationSample>> GetRotationSamplesAsync(
+        Guid userId, IReadOnlyCollection<Guid> sessionIds, DateTimeOffset since, CancellationToken cancellationToken = default);
 
     void Add(RefreshToken refreshToken);
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
