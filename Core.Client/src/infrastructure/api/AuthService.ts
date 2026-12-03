@@ -15,6 +15,15 @@ export async function apiSignIn(data: SignInCredential) {
     return handleResponse<ApiResponse<SignInResult>>(raw)
 }
 
+/** Google sign-in: the ID token from Google Identity Services. Answers like `apiSignIn` (token or MFA challenge). */
+export async function apiSignInWithGoogle(idToken: string) {
+    const raw = await apiClient.post<SignInResult>(
+        endpointConfig.signInWithGoogle,
+        { idToken },
+    )
+    return handleResponse<ApiResponse<SignInResult>>(raw)
+}
+
 /** Creates the account only — does not sign the user in (no token is returned). */
 export async function apiSignUp(data: SignUpCredential) {
     const raw = await apiClient.post<SignUpResponse>(

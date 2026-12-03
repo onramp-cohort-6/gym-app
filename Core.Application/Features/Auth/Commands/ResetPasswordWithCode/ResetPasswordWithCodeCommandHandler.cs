@@ -45,6 +45,7 @@ public sealed class ResetPasswordWithCodeCommandHandler(
         }
 
         user.PasswordHash = passwordHasher.HashPassword(request.NewPassword!);
+        user.HasLocalPassword = true;   // a Google-created account has now chosen a password (Phase 9)
         user.PasswordChangedAt = DateTimeOffset.UtcNow;
         user.MustChangePassword = false;   // they just chose it themselves
         user.EmailVerified = true;         // the code proved they control the mailbox

@@ -49,6 +49,10 @@ public static class DependencyInjection
         services.AddScoped<IFeatureGate, FeatureGate>();
         services.AddScoped<IWorkspaceInviteRepository, WorkspaceInviteRepository>();
         services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
+        services.AddScoped<IExternalLoginRepository, ExternalLoginRepository>();
+        // Google sign-in (Phase 9): empty GoogleSignIn:ClientId = off. The ClientId is public, not a secret.
+        services.Configure<GoogleSignInOptions>(configuration.GetSection(GoogleSignInOptions.SectionName));
+        services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
         services.AddScoped<IApiKeyService, ApiKeyService>();
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IPermissionRepository, PermissionRepository>();

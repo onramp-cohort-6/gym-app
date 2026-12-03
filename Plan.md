@@ -33,7 +33,7 @@ sequence has gaps on purpose.
 | 6 Phone & SMS | Partly | `TwilioSmsSender` exists; phone confirmation, login by phone, MFA lock, real send missing |
 | 7 Push | Partly | `FirebasePushSender` exists; device registration, test-send, real credentials missing |
 | 8 Two-factor rollout | Partly | Engine, channel switches, recovery codes (any channel), platform MFA reset, `GET /account/mfa`, client enrol/disable/recovery/challenge screens and `docs/backend/auth.md` built; delayed email recovery (needs a table) and real SMS/WhatsApp/Push round-trips (need credentials) missing |
-| 9 Google login | Open | — |
+| 9 Google login | Done | ID-token flow (no redirect); off until `GoogleSignIn:ClientId` is set; real Google round-trip still to verify with a real client id |
 | 10 WhatsApp | Done in code | Per-type templates, outbox table with retry/backoff/dead-letter on the jobs engine (migration `AddNotificationOutbox`), hardened Twilio sender; the real sandbox send still needs credentials (not run) |
 | 11 Workspace branding | Done | Display name, logo (image pipeline), time zone, currency; admin UI in the manage-workspace drawer |
 | 12 Invite management | Done | List / resend / revoke (no schema change; revoke deletes the row) |
@@ -196,6 +196,8 @@ round-trip (Phase 4, needs credentials).
 - `/uploads/avatars/..\..\x.webp`, `/uploads/avatars/../x.webp`, `https://evil.example/<key>.webp`,
   empty string → nothing deleted, no exception; own URL → deleted.
 - Tests green, `docs-sync` + `api-collection-sync` run, tagged release of the starter.
+
+**Built (2026-12-04)** — deviations from the scope above: the flow is Google Identity Services ID token posted to `POST /auth/external/google` (no redirect, callback or `state`, so no redirect-URI allowlist); the client id is config (`GoogleSignIn:ClientId`), not an integration row; `ExternalLogin` stores `Subject` and `Email`; added `User.HasLocalPassword` for the unlink guard; linking a Google account with a different email from settings needs the current password; auto-link on sign-in is refused for unverified accounts, platform admins and support users. Not done: a set-password endpoint for Google-only users (they use forgot-password) and the real Google round-trip.
 
 ---
 

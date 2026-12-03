@@ -1,0 +1,23 @@
+meta {
+  name: Sign In With Google
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/external/google
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "idToken": "<Google ID token from Google Identity Services>"
+  }
+}
+
+script:post-response {
+  if (res.status === 200 && res.body.payload && res.body.payload.accessToken) {
+    bru.setEnvVar("accessToken", res.body.payload.accessToken);
+  }
+}

@@ -27,6 +27,9 @@ const useAppSettings = () => {
         passwordResetByEmail: data?.passwordResetByEmail === true,
         /** Public sign-up is open; reported as closed while loading or on error. */
         signUpOpen: data?.signUpOpen === true,
+        /** Google sign-in is on (a client id is configured); reported as off while loading or on error. */
+        googleSignIn: data?.googleSignIn === true && !!data.googleClientId,
+        googleClientId: data?.googleClientId ?? null,
         refresh: mutate,
     }
 }

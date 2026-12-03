@@ -42,6 +42,9 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.Property(x => x.IsAssistant).IsRequired().HasDefaultValue(false);
 
+        // No model default: the migration backfills existing rows with true; new rows always carry the value.
+        builder.Property(x => x.HasLocalPassword).IsRequired();
+
         builder.Property(x => x.MustChangePassword)
             .IsRequired()
             .HasDefaultValue(false);

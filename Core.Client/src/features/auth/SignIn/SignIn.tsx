@@ -4,6 +4,7 @@ import SignInForm from './components/SignInForm'
 import ActionLink from '@/kit/shared/ActionLink'
 import useTimeOutMessage from '@/kit/hooks/useTimeOutMessage'
 import useAppSettings from '@/hooks/useAppSettings'
+import GoogleContinue from '@/components/GoogleSignIn/GoogleContinue'
 import { useThemeStore } from '@/store/themeStore'
 
 type SignInProps = {
@@ -61,6 +62,7 @@ export const SignInBase = ({
                     ) : undefined
                 }
             />
+            <GoogleContinue text="signin_with" setMessage={setMessage} />
             {signUpOpen && (
                 <div>
                     <div className="mt-6 text-center">

@@ -4,6 +4,7 @@ import SignUpForm from './components/SignUpForm'
 import ActionLink from '@/kit/shared/ActionLink'
 import useTimeOutMessage from '@/kit/hooks/useTimeOutMessage'
 import { useThemeStore } from '@/store/themeStore'
+import GoogleContinue from '@/components/GoogleSignIn/GoogleContinue'
 
 type SignUpProps = {
     disableSubmit?: boolean
@@ -40,6 +41,7 @@ export const SignUpBase = ({
                 </Alert>
             )}
             <SignUpForm disableSubmit={disableSubmit} setMessage={setMessage} />
+            <GoogleContinue text="signup_with" setMessage={setMessage} />
             <div>
                 <div className="mt-6 text-center">
                     <span>Already have an account? </span>

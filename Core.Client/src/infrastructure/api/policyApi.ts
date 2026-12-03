@@ -19,6 +19,7 @@ export const CAPABILITY_NAMES = [
     'invites',
     'sendTestEmail',
     'passwordResetEmail',
+    'googleSignIn',
 ] as const
 
 export type CapabilityName = (typeof CAPABILITY_NAMES)[number]

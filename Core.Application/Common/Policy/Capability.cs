@@ -19,5 +19,6 @@ public enum Capability
     SecurityAlertEmails,
     Invites,
     SendTestEmail,
-    PasswordResetEmail
+    PasswordResetEmail,
+    GoogleSignIn
 }

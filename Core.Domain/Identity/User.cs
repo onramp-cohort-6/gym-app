@@ -95,6 +95,14 @@ public sealed class User : AuditableEntity
 
     public bool EmailVerified { get; set; }
 
+    /// <summary>
+    /// False for an account created by an external sign-in (Phase 9) that never chose a password: its stored
+    /// hash is random and unknowable, so password login cannot work. Set back to true by every path that lets
+    /// the user choose a password (reset by email, admin reset). The "never lose your last sign-in method"
+    /// guard on unlinking reads this.
+    /// </summary>
+    public bool HasLocalPassword { get; set; } = true;
+
     public Gender? Gender { get; set; }
 
     /// <summary>

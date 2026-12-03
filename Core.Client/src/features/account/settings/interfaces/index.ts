@@ -18,6 +18,7 @@ export type SettingsView =
     | 'mfa'
     | 'language'
     | 'workspaces'
+    | 'connected'
 
 export interface SettingsState {
     currentView: SettingsView

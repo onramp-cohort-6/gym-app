@@ -127,5 +127,5 @@ public sealed class UsernameMigrationTests(PgContainerFixture pg) : IntegrationT
     private static async Task<bool> ScalarAsync(CoreDbContext db, string sql) => (bool)(await RawAsync(db, sql))!;
     private static async Task<string?> TextAsync(CoreDbContext db, string sql) => (string?)await RawAsync(db, sql);
     private static Task<string?> RowJsonAsync(CoreDbContext db, Guid id) =>
-        TextAsync(db, $"SELECT (to_jsonb(u) - 'UsernameNormalized' - 'MustChangePassword' - 'PasswordChangedAt' - 'IsAssistant' - 'FailedLoginCount' - 'LockedUntil')::text FROM \"Users\" u WHERE u.\"Id\"='{id}'");
+        TextAsync(db, $"SELECT (to_jsonb(u) - 'UsernameNormalized' - 'MustChangePassword' - 'PasswordChangedAt' - 'IsAssistant' - 'FailedLoginCount' - 'LockedUntil' - 'HasLocalPassword')::text FROM \"Users\" u WHERE u.\"Id\"='{id}'");
 }

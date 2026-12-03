@@ -15,6 +15,8 @@ type Auth = {
     settings: IAppSettings | null
     user: User
     signIn: (values: SignInCredential) => AuthResult
+    /** Google sign-in / sign-up with the ID token from Google Identity Services (answers like signIn). */
+    signInWithGoogle: (idToken: string) => AuthResult
     signUp: (values: SignUpCredential) => AuthResult
     signOut: () => void
     /** Finishes a sign-in that went through the MFA challenge branch — called
@@ -43,6 +45,7 @@ const AuthContext = createContext<Auth>({
     settings: null,
     user: {},
     signIn: async () => defaultFunctionPlaceHolder(),
+    signInWithGoogle: async () => defaultFunctionPlaceHolder(),
     signUp: async () => defaultFunctionPlaceHolder(),
     signOut: () => {},
     completeMfaSignIn: () => {},

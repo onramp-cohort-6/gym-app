@@ -21,6 +21,7 @@ export const FEATURE_KEYS = {
     dashboard: 'dashboard',
     changelog: 'changelog',
     apiKeys: 'apiKeys',
+    socialLogin: 'socialLogin',
 } as const
 
 export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS]

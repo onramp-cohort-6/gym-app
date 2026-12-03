@@ -27,7 +27,7 @@ public sealed class MePolicyHttpTests(PgContainerFixture pg) : IntegrationTestBa
     [
         "emailVerification", "mfaTotp", "mfaEmail", "mfaSms", "mfaWhatsApp", "mfaPush",
         "notificationEmail", "notificationSms", "notificationWhatsApp", "notificationPush",
-        "securityAlertEmails", "invites", "sendTestEmail", "passwordResetEmail",
+        "securityAlertEmails", "invites", "sendTestEmail", "passwordResetEmail", "googleSignIn",
     ];
 
     [Fact]
@@ -62,7 +62,8 @@ public sealed class MePolicyHttpTests(PgContainerFixture pg) : IntegrationTestBa
             await using var api = await ApiHost.StartAsync(
                 pg.ConnectionString,
                 ("Email__Provider", "Resend"), ("Sms__Provider", "Twilio"),
-                ("WhatsApp__Provider", "Twilio"), ("Push__Provider", "Firebase"));
+                ("WhatsApp__Provider", "Twilio"), ("Push__Provider", "Firebase"),
+                ("GoogleSignIn__ClientId", "test-client.apps.googleusercontent.test"));
 
             var adminToken = await SeedUserAndTokenAsync(platformAdmin: true);
             await ConfigureIntegrationAsync(api, adminToken, "resend-email", "re_test_key", new { defaultFrom = "no-reply@test.local" });

@@ -96,7 +96,6 @@
       "value": ""
     },
     {
-      "key": "deliveryId",
       "key": "apiKeyId",
       "value": ""
     },
@@ -282,6 +281,59 @@
                 "exec": [
                   "if (pm.response.code === 200) {",
                   "  pm.collectionVariables.set('accessToken', pm.response.json().payload.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign In With Google",
+          "description": "Public, rate-limited. Body carries the Google ID token from Google Identity Services. Returns tokens + refresh cookie, or an MFA challenge like Login. 403 Feature.Disabled while GoogleSignIn:ClientId is empty.",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/external/google",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "external",
+                "google"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"<Google ID token from Google Identity Services>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().payload;",
+                  "  if (data && data.accessToken) { pm.collectionVariables.set(\"accessToken\", data.accessToken); }",
                   "}"
                 ]
               }
@@ -1295,6 +1347,90 @@
                 "account",
                 "sessions",
                 "{{sessionId}}"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Account External Logins",
+      "item": [
+        {
+          "name": "Get External Logins",
+          "description": "Requires authentication. Returns { hasPassword, canUnlink, logins[] }.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/account/external-logins",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "account",
+                "external-logins"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Link Google Account",
+          "description": "Requires authentication. currentPassword is needed only when the Google email differs from the account email. Not available in a support session.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/account/external-logins/google",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "account",
+                "external-logins",
+                "google"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"<Google ID token>\",\n  \"currentPassword\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Unlink External Login",
+          "description": "Requires authentication. 409 ExternalLogin.LastSignInMethod when it is the only way to sign in.",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/account/external-logins/google",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "account",
+                "external-logins",
+                "google"
               ],
               "query": []
             }
