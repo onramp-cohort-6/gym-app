@@ -568,29 +568,29 @@ One feature per phase, each shipped as its own tagged release of the starter. Th
 **not deployed** — deployment is per tenant project. Finished phases (old 1–8.8 + 19) live in
 `Plan.md`'s "Already built" section.
 
-| Phase | Goal | Status |
+| Phase | Goal | Status (— = not started) |
 |---|---|---|
 | 1 | File storage fixes — serve local uploads, delete only our own files, dispose the S3 client | — |
-| 2 | Email verification flow — link emails, verify-email page, banner + resend | — |
-| 3 | Forgot / reset password | — |
+| 2 | Email verification flow | Done (6-digit codes, S9) |
+| 3 | Forgot / reset password | Done (S10) |
 | 4 | Cloudflare R2 storage rollout | — |
-| 5 | Username as alternate login identifier | — |
-| 6 | Phone number & SMS | — |
-| 7 | Push notifications | — |
-| 8 | Two-factor authentication rollout | — |
+| 5 | Username as alternate login identifier | Done |
+| 6 | Phone number & SMS | Partly (Twilio sender exists) |
+| 7 | Push notifications | Partly (Firebase sender exists) |
+| 8 | Two-factor authentication rollout | Partly (engine built) |
 | 9 | Social login — Google (GitHub/Facebook as their own later phases if wanted) | — |
-| 10 | WhatsApp notification channel | — |
+| 10 | WhatsApp notification channel | Partly (sender exists) |
 | 11 | Workspace branding / settings | — |
 | 12 | Invite management — list / resend / revoke pending invites | — |
 | 13 | Per-workspace API keys | — |
 | 14 | Outbound webhooks | — |
-| 15 | Platform-admin impersonation | — |
-| 16 | PlatformSupport — audited cross-workspace access | — |
+| 15 | Platform-admin impersonation | Replaced by S6 support sessions |
+| 16 | PlatformSupport — audited cross-workspace access | Replaced by S6 support users |
 | 17 | Standalone workspace suspend / reactivate | — |
 | 18 | Session-rotation anomaly signal (optional) | — |
 | 19 | Security checkup & hardening audit | — |
 
-Full detail in `Plan.md`. Finance-specific features (expenses, income, personal subscriptions,
+Full detail and the current status table are in `Plan.md`. Finance-specific features (expenses, income, personal subscriptions,
 CSV export) are **not** part of this starter — they live in `pms-plan.md`, a separate plan for the
 project built on top of this starter.
 
