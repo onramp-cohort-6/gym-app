@@ -13,6 +13,7 @@ public sealed class CallerContextService(
     IWorkspaceRepository workspaceRepository,
     IRoleRepository roleRepository,
     IAssistantGrantRepository assistantGrantRepository,
+    IApiKeyService apiKeyService,
     ILogger<CallerContextService> logger) : ICallerContextService
 {
     private Task<Result<CallerContext>>? _cached;
@@ -25,6 +26,11 @@ public sealed class CallerContextService(
 
     private async Task<Result<CallerContext>> LoadAsync(CancellationToken cancellationToken)
     {
+        // Phase 13: a principal built by the API-key handler. Resolved from the live key row, never from
+        // claims, and never mixed with the user/membership path below.
+        if (currentUserService.ApiKeyId is { } apiKeyId)
+            return await LoadApiKeyAsync(apiKeyId, cancellationToken);
+
         var userId = currentUserService.UserId;
 
         // S4b: a username-only user has no email, so the token may carry none — the user id is
@@ -95,6 +101,42 @@ public sealed class CallerContextService(
                 membership.Workspace.Kind, membership.Workspace.PasswordChangeRequiredSince),
             IsAssistant: user.IsAssistant));
     }
+
+    // Phase 13: an API key acts as its workspace with the key's effective permissions only. The key is
+    // re-evaluated from the database (revoked, expired, creator or workspace gone → 401), the workspace comes
+    // from the KEY (a mismatching claim is refused), and the context can never be a platform admin or an admin
+    // of anything: least-privileged role level, no role, no email, no session.
+    private async Task<Result<CallerContext>> LoadApiKeyAsync(Guid apiKeyId, CancellationToken ct)
+    {
+        var unauthorized = Result<CallerContext>.Failure(Error.Unauthorized("Auth.Unauthorized", "Unauthorized."));
+
+        var auth = await apiKeyService.ResolveAsync(apiKeyId, ct);
+        if (auth.Access is not { } access)
+        {
+            logger.LogWarning("Caller context refused for API key {ApiKeyId} ({Reason})", apiKeyId, auth.Denial);
+            return unauthorized;
+        }
+
+        if (currentUserService.WorkspaceId != access.WorkspaceId || currentUserService.UserId != access.CreatedByUserId)
+            return unauthorized;
+
+        return Result<CallerContext>.Success(new CallerContext(
+            access.CreatedByUserId,
+            Email: null,
+            IsPlatformAdmin: false,
+            access.WorkspaceId,
+            RoleId: Guid.Empty,
+            RoleLevel: ApiKeyRoleLevel,
+            access.Permissions,
+            SessionId: null,
+            EmailVerified: true,
+            MustChangeCredentials: false,
+            MustChangePassword: false,
+            ApiKeyId: access.KeyId));
+    }
+
+    /// <summary>Numerically above any real role level, so every "only below my own level" rule treats a key as the least privileged caller.</summary>
+    private const int ApiKeyRoleLevel = 10_000;
 
     // S6: a support-session token acts as a CHOSEN ROLE in an organisation the real user is not a
     // member of. Every request re-checks, from the live DB, that the real user may still do this

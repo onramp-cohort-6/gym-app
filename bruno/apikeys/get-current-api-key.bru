@@ -1,0 +1,17 @@
+# Authenticates with X-Api-Key (no bearer token): the workspace, name, prefix, effective permissions and expiry of the calling key.
+# A user token gets 403 ApiKey.NotAnApiKeyCall. Bad/revoked/expired key: generic 401.
+meta {
+  name: Get Current API Key
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/api-key/me
+  body: none
+  auth: none
+}
+
+headers {
+  X-Api-Key: {{apiKey}}
+}

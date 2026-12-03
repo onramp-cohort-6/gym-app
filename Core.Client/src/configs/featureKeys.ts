@@ -20,6 +20,7 @@ export const FEATURE_KEYS = {
     workspaceSwitcher: 'workspaceSwitcher',
     dashboard: 'dashboard',
     changelog: 'changelog',
+    apiKeys: 'apiKeys',
 } as const
 
 export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS]

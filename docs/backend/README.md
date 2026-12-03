@@ -199,7 +199,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Sc
 | 10 | WhatsApp channel | Twilio templates + retry/outbox for failed sends |
 | 11 | Workspace branding | Done: display name, logo, timezone, currency per workspace (`/workspaces/mine/settings`, `/workspaces/mine/logo`) |
 | 12 | Invite management | List / resend / revoke pending invites — **done** |
-| 13 | Workspace API keys | `X-Api-Key` server auth — scoped, revocable |
+| 13 | Workspace API keys | `X-Api-Key` server auth — read-only scopes, revocable, hashed at rest — **done** |
 | 14 | Outbound webhooks | HMAC-signed event delivery with retries + dead-letter |
 | 15 | Admin impersonation | Time-boxed, fully audited "act as user" |
 | 16 | PlatformSupport | Audited cross-workspace support access, mandatory reason |
@@ -251,6 +251,7 @@ Everything below documents the starter as it exists — architecture, endpoints,
 | **Multi-tenancy** | Flat workspaces; all queries scoped via WorkspaceMembership |
 | **RBAC** | Permission-based authorization with 16 built-in permissions; platform admin via `User.IsPlatformAdmin` |
 | **Workspace invites** | Email invite → preview → accept (join or create account); admins list, resend and revoke open invites (Phase 12) |
+| **Workspace API keys** | Admins mint hashed, scoped, expirable keys (secret shown once); `X-Api-Key` authenticates as the workspace on an explicit allow-list of read endpoints only (Phase 13) |
 | **Account self-service** | Profile, addresses, phone numbers, social links, sessions, data export, deactivation |
 | **Notifications** | In-app inbox + SignalR real-time push; admin compose/send |
 | **Integrations store** | `AppIntegration` rows hold provider credentials, secrets encrypted at rest |
@@ -618,6 +619,8 @@ dotnet-backend-starter/
 │   ├── SessionWorkspaceTests.cs
 │   ├── SocialLinkManagementTests.cs
 │   ├── WorkspaceDeactivationCascadeTests.cs
+│   ├── ApiKeyHttpTests.cs
+│   ├── ApiKeyTests.cs
 │   ├── WorkspaceInviteManagementTests.cs
 │   ├── WorkspaceInviteTests.cs
 │   ├── WorkspaceManagementTests.cs
@@ -1372,6 +1375,11 @@ All routes are prefixed with `/api/v1`.
 | GET | `/workspaces/{workspaceId}/invites` | Workspace admin | Open (not yet accepted) invites, newest first, each `Pending` or `Expired` — 403 `Feature.Disabled` while `inviteByEmail` is off |
 | POST | `/workspaces/{workspaceId}/invites/{inviteId}/resend` | Workspace admin | Resend: new token, fresh 7-day expiry, old link dies, branded email sent again — 409 `Invites.TooSoon` (same cooldown as sending), 409 `Invite.AlreadyAccepted`, 404 `Invite.NotFound`, 403 `Feature.Disabled` |
 | DELETE | `/workspaces/{workspaceId}/invites/{inviteId}` | Workspace admin | Revoke: deletes the invite (its link answers invalid/expired); not behind `inviteByEmail`, so it still works when invites are switched off |
+| GET | `/workspaces/mine/api-keys` | Workspace admin (user session) | The session workspace's API keys: Active/Expired/Revoked, prefix, scopes, last used — never the key; 403 `Feature.Disabled` while `apiKeys` is off |
+| GET | `/workspaces/mine/api-keys/scopes` | Workspace admin | The read-only scopes a key may have (`activity.read`, `changelog.read`) and whether you can grant each |
+| POST | `/workspaces/mine/api-keys` | Workspace admin | `{ name, scopes[], expiresInDays? }` — returns the plaintext `key` ONCE (`wsk_…`); 422 scope not allowed, 403 `ApiKey.ScopeNotHeld`, 409 `ApiKey.LimitReached` (25 active) |
+| DELETE | `/workspaces/mine/api-keys/{apiKeyId}` | Workspace admin | Revoke (soft): refused from the next request; 404 `ApiKey.NotFound`, 409 `ApiKey.AlreadyRevoked`; not behind the feature |
+| GET | `/api-key/me` | `X-Api-Key` | Workspace, name, prefix, effective permissions and expiry of the calling key; 403 for a user token; every bad key is one generic 401 (throttled with 429) |
 | POST | `/auth/reset-password` | Public | Choose a new password with the emailed code (5 wrong guesses burn it, every session is signed out) — 401 `Auth.InvalidResetCode`; 403 `Feature.Disabled` while email is inactive |
 | POST | `/auth/verify-email` | Public | Consume a pre-S9 email-verification link token (never a 6-digit code) — 403 `Feature.Disabled` while email is inactive |
 | POST | `/auth/logout` | Cookie | Revoke refresh token, clear cookie |

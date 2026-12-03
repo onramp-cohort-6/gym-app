@@ -53,6 +53,10 @@ erDiagram
   WorkspaceInvites { uuid WorkspaceId FK "cascade"
     uuid RoleId FK "restrict"
     uuid InvitedByUserId "no FK" }
+  ApiKeys { uuid WorkspaceId FK "cascade"
+    text KeyHash "unique, SHA-256"
+    text Prefix "public"
+    uuid CreatedByUserId "no FK" }
   RefreshTokens { uuid UserId FK "cascade"
     text TokenHash "unique"
     tstz ExpiresAt "indexed, retention"
@@ -105,6 +109,7 @@ erDiagram
   Workspaces ||--o{ AssistantGrants : in
   Roles ||--o{ AssistantGrants : as
   Workspaces ||--o{ WorkspaceInvites : has
+  Workspaces ||--o{ ApiKeys : has
   Roles ||--o{ WorkspaceInvites : offers
   Users ||--o{ RefreshTokens : owns
   Users ||--o{ RecoveryCodes : owns

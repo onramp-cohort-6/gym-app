@@ -1,6 +1,8 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Core.Api.Authentication;
 using Core.Api.Common.Mapping;
 using Core.Application.Features.ActivityLog.Queries.GetActivityLog;
 using Core.Domain.Identity;
@@ -13,6 +15,7 @@ namespace Core.Api.Controllers;
 public sealed class ActivityController(IMediator mediator) : ControllerBase
 {
     [HttpGet]
+    [AcceptsApiKey, EnableRateLimiting(ApiKeyDefaults.RateLimitPolicy)]
     [Authorize(Policy = PermissionCatalog.Policies.ActivityRead)]
     public async Task<IActionResult> Get(
         [FromQuery] Guid? userId,

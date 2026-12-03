@@ -1,0 +1,17 @@
+# Workspace admin. The key is refused from the next request on. Not behind the apiKeys feature.
+# 404 ApiKey.NotFound; 409 ApiKey.AlreadyRevoked.
+meta {
+  name: Revoke API Key
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/workspaces/mine/api-keys/{{apiKeyId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

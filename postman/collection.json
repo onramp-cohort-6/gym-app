@@ -90,6 +90,14 @@
     {
       "key": "jobRunId",
       "value": ""
+    },
+    {
+      "key": "apiKeyId",
+      "value": ""
+    },
+    {
+      "key": "apiKey",
+      "value": ""
     }
   ],
   "item": [
@@ -4737,6 +4745,172 @@
                 "platform",
                 "setup",
                 "complete"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ApiKeys",
+      "item": [
+        {
+          "name": "List API Keys",
+          "description": "Workspace admin (session workspace). Every key: Active/Expired/Revoked, prefix, scopes, last used. Never the key itself. Feature apiKeys must be on.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/mine/api-keys",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "mine",
+                "api-keys"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Get API Key Scopes",
+          "description": "Workspace admin. The read-only scopes a key may have; canGrant = the caller holds it.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/mine/api-keys/scopes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "mine",
+                "api-keys",
+                "scopes"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Create API Key",
+          "description": "Workspace admin; not in a support session. The plaintext key in payload is returned ONCE; store it as {{apiKey}}. 422 scope not in the allow-list; 403 ApiKey.ScopeNotHeld; 409 ApiKey.LimitReached (25 active).",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Billing sync\",\n  \"scopes\": [\n    \"activity.read\",\n    \"changelog.read\"\n  ],\n  \"expiresInDays\": 90\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/mine/api-keys",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "mine",
+                "api-keys"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Revoke API Key",
+          "description": "Workspace admin. The key is refused from the next request on. Not behind the apiKeys feature. 404 ApiKey.NotFound; 409 ApiKey.AlreadyRevoked.",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/mine/api-keys/{{apiKeyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "mine",
+                "api-keys",
+                "{{apiKeyId}}"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Get Current API Key",
+          "description": "Authenticates with X-Api-Key (no bearer token): workspace, name, prefix, effective permissions and expiry of the calling key. A user token gets 403 ApiKey.NotAnApiKeyCall; a bad/revoked/expired key a generic 401.",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/api-key/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "api-key",
+                "me"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Get Activity With API Key",
+          "description": "X-Api-Key with the activity.read scope; confined to the key workspace. GET /changelog also accepts a key (changelog.read).",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/activity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "activity"
               ],
               "query": []
             }

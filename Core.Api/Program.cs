@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Core.Api.Authentication;
 using Core.Api.Authorization;
 using Core.Api.Common.Serialization;
 using Core.Api.Health;
@@ -84,7 +85,8 @@ var maxFileSize = builder.Configuration.GetValue<long>("ImageProcessing:MaxFileS
 builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = maxFileSize);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer();
+    .AddJwtBearer()
+    .AddApiKeyAuthentication(); // Phase 13: only endpoints that name ApiKeyDefaults.BearerOrApiKeyScheme accept X-Api-Key
 
 builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
     .Configure<IOptions<JwtOptions>>((options, jwtOptions) =>
@@ -200,6 +202,8 @@ builder.Services.AddRateLimiter(options =>
             QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
             QueueLimit = 0
         }));
+
+    options.AddApiKeyRateLimit(builder.Configuration);
 
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 });

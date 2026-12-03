@@ -1,0 +1,25 @@
+# Workspace admin; not in a support session. The plaintext "key" in payload is returned ONCE - store it as {{apiKey}}.
+# 422 scope not in the allow-list; 403 ApiKey.ScopeNotHeld; 409 ApiKey.LimitReached (25 active).
+meta {
+  name: Create API Key
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces/mine/api-keys
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Billing sync",
+    "scopes": ["activity.read", "changelog.read"],
+    "expiresInDays": 90
+  }
+}
