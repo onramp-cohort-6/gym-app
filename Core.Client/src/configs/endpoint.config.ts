@@ -93,6 +93,24 @@ const endpointConfig = {
         `/workspaces/${workspaceId}/invites/${inviteId}`,
     workspaceInviteResend: (workspaceId: string, inviteId: string) =>
         `/workspaces/${workspaceId}/invites/${inviteId}/resend`,
+    // Outbound webhooks (Phase 14) — endpoints of one workspace, test event, delivery log.
+    webhooks: (workspaceId: string) => `/workspaces/${workspaceId}/webhooks`,
+    webhookEventTypes: (workspaceId: string) =>
+        `/workspaces/${workspaceId}/webhooks/event-types`,
+    webhookById: (workspaceId: string, webhookId: string) =>
+        `/workspaces/${workspaceId}/webhooks/${webhookId}`,
+    webhookRotateSecret: (workspaceId: string, webhookId: string) =>
+        `/workspaces/${workspaceId}/webhooks/${webhookId}/rotate-secret`,
+    webhookTest: (workspaceId: string, webhookId: string) =>
+        `/workspaces/${workspaceId}/webhooks/${webhookId}/test`,
+    webhookDeliveries: (workspaceId: string, webhookId: string) =>
+        `/workspaces/${workspaceId}/webhooks/${webhookId}/deliveries`,
+    webhookDeliveryById: (
+        workspaceId: string,
+        webhookId: string,
+        deliveryId: string,
+    ) =>
+        `/workspaces/${workspaceId}/webhooks/${webhookId}/deliveries/${deliveryId}`,
     // Per-workspace API keys (Phase 13) — always the SESSION workspace ("mine"): list/create, scopes, revoke.
     workspaceApiKeys: '/workspaces/mine/api-keys',
     workspaceApiKeyScopes: '/workspaces/mine/api-keys/scopes',

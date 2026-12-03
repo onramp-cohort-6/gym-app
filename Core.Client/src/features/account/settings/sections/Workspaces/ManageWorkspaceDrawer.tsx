@@ -16,6 +16,7 @@ import { useSessionUser } from '@/store/authStore'
 import { FEATURE_KEYS } from '@/configs/featureKeys'
 import ApiKeys from './ApiKeys'
 import PendingInvites from './PendingInvites'
+import Webhooks from './Webhooks'
 import Branding from './Branding'
 import {
     apiUpdateWorkspace,
@@ -336,6 +337,8 @@ const ManageWorkspaceDrawer = ({
                             refreshKey={invitesRefreshKey}
                         />
                     )}
+
+                    <Webhooks workspaceId={workspaceId} open={open} />
 
                     <div className="pt-4 border-t border-gray-200 dark:border-gray-600">
                         {isConfirmingDelete ? (

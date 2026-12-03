@@ -9,6 +9,7 @@ using Core.Domain.Identity;
 using Core.Domain.Jobs;
 using Core.Domain.Notifications;
 using Core.Domain.Tickets;
+using Core.Domain.Webhooks;
 
 namespace Core.Infrastructure.Persistence;
 
@@ -55,6 +56,9 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<JobDefinition> JobDefinitions => Set<JobDefinition>();
     public DbSet<JobRun> JobRuns => Set<JobRun>();
     public DbSet<JobRunLog> JobRunLogs => Set<JobRunLog>();
+    public DbSet<WebhookSubscription> WebhookSubscriptions => Set<WebhookSubscription>();
+    public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
+    public DbSet<WebhookDeliveryAttempt> WebhookDeliveryAttempts => Set<WebhookDeliveryAttempt>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

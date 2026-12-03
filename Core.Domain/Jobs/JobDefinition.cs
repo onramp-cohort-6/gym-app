@@ -10,6 +10,9 @@ public sealed class JobDefinition : Entity
     /// <summary>Harmless sample job that writes a few log lines and progress, so the Jobs page has run logs to show.</summary>
     public static readonly Guid SampleHeartbeatId = Guid.Parse("00000000-0000-0000-0000-000000001920");
 
+    /// <summary>Delivers due outbound webhook deliveries (first attempts that missed their immediate job, and every retry) and purges old ones.</summary>
+    public static readonly Guid WebhookDeliveryDispatchId = Guid.Parse("00000000-0000-0000-0000-000000001930");
+
     public string Key { get; set; } = null!;
     public string Name { get; set; } = null!;
     public string Description { get; set; } = null!;

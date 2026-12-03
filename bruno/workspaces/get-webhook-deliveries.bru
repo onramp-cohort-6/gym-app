@@ -1,0 +1,16 @@
+# Workspace admin. Paged delivery log; status filter Pending | Succeeded | DeadLetter (empty = all).
+meta {
+  name: Get Webhook Deliveries
+  type: http
+  seq: 28
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/{{webhookId}}/deliveries?status=&page=1&pageSize=20
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

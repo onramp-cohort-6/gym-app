@@ -1,0 +1,16 @@
+# Workspace admin. One delivery with its payload and every attempt; 404 Webhook.DeliveryNotFound.
+meta {
+  name: Get Webhook Delivery
+  type: http
+  seq: 29
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/{{webhookId}}/deliveries/{{deliveryId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

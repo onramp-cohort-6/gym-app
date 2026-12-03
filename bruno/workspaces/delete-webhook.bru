@@ -1,0 +1,16 @@
+# Workspace admin. Removes the endpoint with its deliveries.
+meta {
+  name: Delete Webhook
+  type: http
+  seq: 25
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/{{webhookId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

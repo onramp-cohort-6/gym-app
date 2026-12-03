@@ -240,7 +240,7 @@ public sealed class SupportSessionTests(PgContainerFixture pg) : IntegrationTest
         ], "test"));
         var accessor = new HttpContextAccessor { HttpContext = new DefaultHttpContext { User = principal } };
         var repo = new CapturingActivityLogRepository();
-        var service = new ActivityLogService(accessor, repo);
+        var service = new ActivityLogService(accessor, repo, new Core.Test.Infrastructure.NoOpWebhookEventPublisher());
 
         await service.LogAsync(Guid.NewGuid(), Guid.NewGuid(), "X", Guid.NewGuid(), "Something", "{\"a\":1}");
 
@@ -255,7 +255,7 @@ public sealed class SupportSessionTests(PgContainerFixture pg) : IntegrationTest
     {
         var accessor = new HttpContextAccessor { HttpContext = new DefaultHttpContext() };
         var repo = new CapturingActivityLogRepository();
-        await new ActivityLogService(accessor, repo).LogAsync(null, null, "X", Guid.NewGuid(), "Plain", "{\"a\":1}");
+        await new ActivityLogService(accessor, repo, new Core.Test.Infrastructure.NoOpWebhookEventPublisher()).LogAsync(null, null, "X", Guid.NewGuid(), "Plain", "{\"a\":1}");
         Assert.Equal("{\"a\":1}", Assert.Single(repo.Added).Metadata);
     }
 

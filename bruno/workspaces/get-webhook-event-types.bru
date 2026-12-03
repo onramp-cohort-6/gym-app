@@ -1,0 +1,16 @@
+# Workspace admin. The event catalog (key, title, description) a webhook can subscribe to.
+meta {
+  name: Get Webhook Event Types
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/event-types
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

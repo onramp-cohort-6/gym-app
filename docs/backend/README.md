@@ -200,7 +200,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Sc
 | 11 | Workspace branding | Done: display name, logo, timezone, currency per workspace (`/workspaces/mine/settings`, `/workspaces/mine/logo`) |
 | 12 | Invite management | List / resend / revoke pending invites — **done** |
 | 13 | Workspace API keys | `X-Api-Key` server auth — read-only scopes, revocable, hashed at rest — **done** |
-| 14 | Outbound webhooks | HMAC-signed event delivery with retries + dead-letter |
+| 14 | Outbound webhooks | HMAC-signed event delivery with retries + dead-letter — **done** |
 | 15 | Admin impersonation | Time-boxed, fully audited "act as user" |
 | 16 | PlatformSupport | Audited cross-workspace support access, mandatory reason |
 | 17 | Workspace suspend/reactivate | Done: direct platform-admin suspend switch, separate from the user-deactivation cascade |
@@ -1375,6 +1375,16 @@ All routes are prefixed with `/api/v1`.
 | GET | `/workspaces/{workspaceId}/invites` | Workspace admin | Open (not yet accepted) invites, newest first, each `Pending` or `Expired` — 403 `Feature.Disabled` while `inviteByEmail` is off |
 | POST | `/workspaces/{workspaceId}/invites/{inviteId}/resend` | Workspace admin | Resend: new token, fresh 7-day expiry, old link dies, branded email sent again — 409 `Invites.TooSoon` (same cooldown as sending), 409 `Invite.AlreadyAccepted`, 404 `Invite.NotFound`, 403 `Feature.Disabled` |
 | DELETE | `/workspaces/{workspaceId}/invites/{inviteId}` | Workspace admin | Revoke: deletes the invite (its link answers invalid/expired); not behind `inviteByEmail`, so it still works when invites are switched off |
+| GET | `/workspaces/{workspaceId}/webhooks/event-types` | Workspace admin | Event catalog (key, title, description) |
+| GET | `/workspaces/{workspaceId}/webhooks` | Workspace admin | Endpoints of the workspace (never the secret) |
+| POST | `/workspaces/{workspaceId}/webhooks` | Workspace admin | Create `{ name, url, eventTypes }`; returns `{ webhook, secret }` once |
+| GET | `/workspaces/{workspaceId}/webhooks/{webhookId}` | Workspace admin | One endpoint |
+| PUT | `/workspaces/{workspaceId}/webhooks/{webhookId}` | Workspace admin | Update `{ name, url, eventTypes, isEnabled }`; enabling clears the failure counter |
+| DELETE | `/workspaces/{workspaceId}/webhooks/{webhookId}` | Workspace admin | Delete with its deliveries |
+| POST | `/workspaces/{workspaceId}/webhooks/{webhookId}/rotate-secret` | Workspace admin | New secret, shown once; the old one stops working |
+| POST | `/workspaces/{workspaceId}/webhooks/{webhookId}/test` | Workspace admin | Send one `webhook.test` event now (5 per minute); returns the delivery |
+| GET | `/workspaces/{workspaceId}/webhooks/{webhookId}/deliveries` | Workspace admin | Paged delivery log, filter `status` (Pending/Succeeded/DeadLetter), `page`, `pageSize` |
+| GET | `/workspaces/{workspaceId}/webhooks/{webhookId}/deliveries/{deliveryId}` | Workspace admin | One delivery with payload and attempts |
 | GET | `/workspaces/mine/api-keys` | Workspace admin (user session) | The session workspace's API keys: Active/Expired/Revoked, prefix, scopes, last used — never the key; 403 `Feature.Disabled` while `apiKeys` is off |
 | GET | `/workspaces/mine/api-keys/scopes` | Workspace admin | The read-only scopes a key may have (`activity.read`, `changelog.read`) and whether you can grant each |
 | POST | `/workspaces/mine/api-keys` | Workspace admin | `{ name, scopes[], expiresInDays? }` — returns the plaintext `key` ONCE (`wsk_…`); 422 scope not allowed, 403 `ApiKey.ScopeNotHeld`, 409 `ApiKey.LimitReached` (25 active) |
@@ -1689,6 +1699,27 @@ unchanged). Schedules live in the `JobDefinitions` table, not in `appsettings.js
 | GET | `/jobs/runs/{runId}/logs/export` | platform-admin only (handler-gated) | Run logs as a `text/plain` file download |
 | POST | `/jobs/{key}/trigger` | platform-admin only (handler-gated) | Queue a manual run (works while the job is disabled); returns `{ runId }` |
 
+#### Outbound webhooks (Phase 14)
+
+- **What**: a workspace admin registers HTTPS endpoints that receive HMAC-signed events (`user.created`, `user.updated`,
+  `user.deleted`, `user.restored`, `invite.accepted`, `member.removed`, `member.left`, `member.role_changed`,
+  `workspace.renamed`, `workspace.suspended`, `workspace.reactivated`; catalog at `GET /workspaces/{id}/webhooks/event-types`).
+  Events come from the same places that write the activity log; a failing webhook never fails the business action.
+- **Delivery**: each event becomes a `WebhookDelivery` row (the outbox) plus a Hangfire job; the tracked `WebhookDeliveryDispatch`
+  job (id `…1930`, every minute) re-sends what is due. Backoff 1 min, 5 min, 30 min, 2 h, 6 h, then dead-letter; 10 dead letters in a row
+  auto-disable the endpoint. Every attempt is logged (status, duration, error, capped response snippet) and listed by
+  `GET .../webhooks/{id}/deliveries`.
+- **Signature**: headers `X-Webhook-Timestamp`, `X-Webhook-Signature: v1=<hex>` (HMAC-SHA256 over `"{timestamp}.{body}"`),
+  `X-Webhook-Event`, `X-Webhook-Delivery`. Reject timestamps older than about 5 minutes.
+- **Secret**: `whsec_…`, Data Protection encrypted, shown once by create and rotate-secret, never returned again (only a hint).
+- **SSRF**: https required (http only with `Webhooks:AllowInsecureHttp`, on in Development); private, loopback, link-local,
+  metadata, CGNAT and other reserved addresses refused at configure time AND at send time (the sender connects to the validated IP,
+  so DNS rebinding cannot swap it); no redirects, no proxy, 10 s timeout.
+- **Limits**: 10 endpoints per workspace, 1000 pending deliveries per endpoint, 64 KiB payload, 5 test events per minute.
+  All keys are under `Webhooks:*` in `appsettings.json`.
+- **Client**: "Webhooks" section of the manage-workspace drawer (create with one-time secret, edit, enable/disable, test, rotate,
+  delete, delivery log).
+
 #### Background jobs engine
 
 - **Entities** (`Core.Domain/Jobs/`): `JobDefinition` (key, name, cron, `TimeZoneId`, `IsEnabled`, `LogRetentionDays`,
@@ -1701,7 +1732,8 @@ unchanged). Schedules live in the `JobDefinitions` table, not in `appsettings.js
   flushes them with short-lived contexts from `IDbContextFactory<CoreDbContext>`. At startup `SyncJobSchedulesAsync`
   (`Core.Api/Jobs/JobsHosting.cs`) turns the enabled definitions into Hangfire recurring jobs; `PUT .../schedule` re-syncs.
 - **Sample jobs**: `JobRunLogRetention` (id `…1903`, daily 02:00 UTC, deletes logs older than each definition's retention)
-  and `SampleHeartbeat` (id `…1920`, hourly, writes a few log lines and progress steps).
+  and `SampleHeartbeat` (id `…1920`, hourly, writes a few log lines and progress steps). `WebhookDeliveryDispatch` (id `…1930`,
+  every minute) retries due webhook deliveries (Phase 14).
 - **Adding a job**: a command + handler that logs through `IJobExecutionContextAccessor`, a method on `StarterRecurringJobs`,
   a case in `HangfireJobScheduler` (manual + recurring + `IsKnownKey`), and a seeded `JobDefinition` row (migration).
 - **Real time**: `JobsHub` (`/api/v1/hubs/jobs`, JWT via `access_token` query string, platform admin only) — clients call
