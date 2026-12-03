@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text.Json;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common;
@@ -24,6 +25,9 @@ public sealed class EnableMfaCommandHandler(
     ITotpSecretProtector totpSecretProtector,
     ITokenHasher tokenHasher,
     IMfaOneTimeCodeRepository mfaOneTimeCodeRepository,
+    IRecoveryCodeRepository recoveryCodeRepository,
+    IRecoveryCodeIssuer recoveryCodeIssuer,
+    IActivityLogService activityLogService,
     INotificationDispatcher notificationDispatcher,
     IOrganisationPolicy policy,
     ILogger<EnableMfaCommandHandler> logger) : IRequestHandler<EnableMfaCommand, Result<EnableMfaResponse>>
@@ -52,10 +56,10 @@ public sealed class EnableMfaCommandHandler(
         return request.Channel switch
         {
             MfaChannel.Totp => await EnableTotpAsync(user, cancellationToken),
-            MfaChannel.Email => await EnableEmailAsync(user, cancellationToken),
+            MfaChannel.Email => await EnableEmailAsync(user, caller, cancellationToken),
             MfaChannel.Sms => await EnablePhoneChannelAsync(user, MfaChannel.Sms, cancellationToken),
             MfaChannel.WhatsApp => await EnablePhoneChannelAsync(user, MfaChannel.WhatsApp, cancellationToken),
-            MfaChannel.PushNotification => await EnablePushAsync(user, cancellationToken),
+            MfaChannel.PushNotification => await EnablePushAsync(user, caller, cancellationToken),
             _ => Result<EnableMfaResponse>.Failure(Error.Failure("Mfa.ChannelNotSupported", "Unsupported channel."))
         };
     }
@@ -74,7 +78,7 @@ public sealed class EnableMfaCommandHandler(
             RequiresConfirmation: true, Secret: secret, ProvisioningUri: provisioningUri));
     }
 
-    private async Task<Result<EnableMfaResponse>> EnableEmailAsync(User user, CancellationToken cancellationToken)
+    private async Task<Result<EnableMfaResponse>> EnableEmailAsync(User user, CallerContext caller, CancellationToken cancellationToken)
     {
         if (user.Mfa.IsEmailMfaEnabled)
             return Result<EnableMfaResponse>.Failure(Error.Conflict("Mfa.AlreadyEnabled", "Email MFA is already enabled."));
@@ -85,10 +89,12 @@ public sealed class EnableMfaCommandHandler(
             return Result<EnableMfaResponse>.Failure(Error.Conflict("Mfa.EmailRequired", "Email MFA needs an email address on the account."));
 
         user.Mfa.IsEmailMfaEnabled = true;
+        var recoveryCodes = await IssueRecoveryCodesIfNoneAsync(user.Id, cancellationToken);
         await userRepository.SaveChangesAsync(cancellationToken);
+        await LogEnabledAsync(caller, MfaChannel.Email, cancellationToken);
 
         logger.LogInformation("Email MFA enabled — UserId={UserId}", user.Id);
-        return Result<EnableMfaResponse>.Success(new EnableMfaResponse(RequiresConfirmation: false));
+        return Result<EnableMfaResponse>.Success(new EnableMfaResponse(RequiresConfirmation: false, RecoveryCodes: recoveryCodes));
     }
 
     private async Task<Result<EnableMfaResponse>> EnablePhoneChannelAsync(User user, MfaChannel channel, CancellationToken cancellationToken)
@@ -123,7 +129,7 @@ public sealed class EnableMfaCommandHandler(
         return Result<EnableMfaResponse>.Success(new EnableMfaResponse(RequiresConfirmation: true));
     }
 
-    private async Task<Result<EnableMfaResponse>> EnablePushAsync(User user, CancellationToken cancellationToken)
+    private async Task<Result<EnableMfaResponse>> EnablePushAsync(User user, CallerContext caller, CancellationToken cancellationToken)
     {
         if (user.Mfa.IsPushMfaEnabled)
             return Result<EnableMfaResponse>.Failure(Error.Conflict("Mfa.AlreadyEnabled", "Push MFA is already enabled."));
@@ -132,11 +138,35 @@ public sealed class EnableMfaCommandHandler(
             return Result<EnableMfaResponse>.Failure(Error.Failure("Mfa.DeviceTokenRequired", "Register a device push token first."));
 
         user.Mfa.IsPushMfaEnabled = true;
+        var recoveryCodes = await IssueRecoveryCodesIfNoneAsync(user.Id, cancellationToken);
         await userRepository.SaveChangesAsync(cancellationToken);
+        await LogEnabledAsync(caller, MfaChannel.PushNotification, cancellationToken);
 
         logger.LogInformation("Push MFA enabled — UserId={UserId}", user.Id);
-        return Result<EnableMfaResponse>.Success(new EnableMfaResponse(RequiresConfirmation: false));
+        return Result<EnableMfaResponse>.Success(new EnableMfaResponse(RequiresConfirmation: false, RecoveryCodes: recoveryCodes));
     }
+
+    /// <summary>
+    /// Email and Push switch on without a confirm step, so this is the only moment a user whose
+    /// first channel is one of them can be given recovery codes (same rule as ConfirmMfa: only
+    /// when no unused set exists, so a second channel never silently invalidates the first set).
+    /// </summary>
+    private async Task<IReadOnlyList<string>?> IssueRecoveryCodesIfNoneAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        if (await recoveryCodeRepository.HasAnyUnusedAsync(userId, cancellationToken))
+            return null;
+        return recoveryCodeIssuer.IssueNewSet(userId);
+    }
+
+    private Task LogEnabledAsync(CallerContext caller, MfaChannel channel, CancellationToken cancellationToken) =>
+        activityLogService.LogAsync(
+            userId: caller.UserId,
+            workspaceId: caller.WorkspaceId,
+            entityType: "User",
+            entityId: caller.UserId,
+            action: "MfaChannelEnabled",
+            metadata: JsonSerializer.Serialize(new { channel = channel.ToString() }),
+            cancellationToken: cancellationToken);
 
     private static string GenerateNumericCode() =>
         RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");

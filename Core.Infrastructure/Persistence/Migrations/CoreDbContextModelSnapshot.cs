@@ -2341,6 +2341,18 @@ namespace Core.Infrastructure.Persistence.Migrations
                             MaxLogLinesPerRun = 5000,
                             Name = "Webhook delivery dispatch",
                             TimeZoneId = "UTC"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001940"),
+                            CronExpression = "* * * * *",
+                            Description = "Send WhatsApp notification messages that are due (retries with backoff), dead-letter exhausted ones and purge old outbox rows",
+                            IsEnabled = true,
+                            Key = "NotificationOutboxDispatch",
+                            LogRetentionDays = 7,
+                            MaxLogLinesPerRun = 5000,
+                            Name = "Notification outbox dispatch",
+                            TimeZoneId = "UTC"
                         });
                 });
 
@@ -2517,6 +2529,70 @@ namespace Core.Infrastructure.Persistence.Migrations
                     b.HasIndex("CreatedByUserId", "CreatedAt");
 
                     b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("Core.Domain.Notifications.NotificationOutboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("AttemptCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("Channel")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("LastAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("LastErrorCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTimeOffset?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("NotificationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Recipient")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NotificationId");
+
+                    b.HasIndex("Status", "NextAttemptAt");
+
+                    b.ToTable("NotificationOutboxMessages");
                 });
 
             modelBuilder.Entity("Core.Domain.Notifications.NotificationRecipient", b =>
@@ -3139,6 +3215,17 @@ namespace Core.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("JobRun");
+                });
+
+            modelBuilder.Entity("Core.Domain.Notifications.NotificationOutboxMessage", b =>
+                {
+                    b.HasOne("Core.Domain.Notifications.Notification", "Notification")
+                        .WithMany()
+                        .HasForeignKey("NotificationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Notification");
                 });
 
             modelBuilder.Entity("Core.Domain.Notifications.NotificationRecipient", b =>

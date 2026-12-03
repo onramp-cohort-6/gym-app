@@ -6,6 +6,7 @@ import type {
 } from '@/domain/interfaces/IAccountSettings'
 import type { ISession } from '@/domain/interfaces/ISession'
 import type { MfaChannelValue } from '@/domain/constants/mfaChannel.constant'
+import type { MfaStatusDto } from '@/infrastructure/api/mfaApi'
 
 export type SettingsView =
     | 'profile'
@@ -72,6 +73,8 @@ export interface SettingsState {
     mfaProvisioningUri: string | null
     mfaTotpSecret: string | null
     mfaRecoveryCodes: string[] | null
+    /** Which methods are on for this account (GET /account/mfa); null until it has loaded. */
+    mfaStatus: MfaStatusDto | null
     handleEnableMfa: (channel: MfaChannelValue) => Promise<void>
     handleConfirmMfa: (channel: MfaChannelValue, code: string) => Promise<void>
     handleCancelMfaEnrollment: () => void
@@ -158,12 +161,18 @@ export interface SessionsSectionProps {
     onRevokeOthers: () => Promise<void>
 }
 
+export interface RecoveryCodesPanelProps {
+    codes: string[]
+    onDismiss: () => void
+}
+
 export interface MfaSectionProps {
     isBusy: boolean
     pendingChannel: MfaChannelValue | null
     provisioningUri: string | null
     totpSecret: string | null
     recoveryCodes: string[] | null
+    status: MfaStatusDto | null
     onEnable: (channel: MfaChannelValue) => Promise<void>
     onConfirm: (channel: MfaChannelValue, code: string) => Promise<void>
     onCancelEnrollment: () => void

@@ -37,7 +37,27 @@ export async function apiVerifyMfa(data: VerifyMfaDto) {
 
 // ── Account MFA management (authenticated) ──────────────────────────────────
 
+/** The caller's own two-factor state (`GET /account/mfa`). */
+export interface MfaStatusDto {
+    /** The user's own switches; whether a channel is usable at sign-in is the policy's call. */
+    enabledChannels: MfaChannelValue[]
+    preferredChannel: MfaChannelValue
+    recoveryCodesRemaining: number
+    hasPhoneNumber: boolean
+    hasDevicePushToken: boolean
+    hasEmail: boolean
+}
+
+export async function apiGetMfaStatus() {
+    const raw = await apiClient.get<MfaStatusDto>(
+        endpointConfig.accountMfaStatus,
+    )
+    return handleResponse<ApiResponse<MfaStatusDto>>(raw)
+}
+
 export interface EnableMfaResult {
+    /** Email/Push only: the recovery codes, issued once when this was the user's first channel. */
+    recoveryCodes?: string[] | null
     requiresConfirmation: boolean
     /** Populated for MfaChannel.Totp only. */
     secret?: string | null

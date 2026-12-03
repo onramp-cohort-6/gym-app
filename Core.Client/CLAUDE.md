@@ -123,7 +123,7 @@ Rules for flagged features, enforced everywhere they appear:
 
 ## Real-time Notifications
 
-`src/hooks/useNotificationHub.ts` opens a SignalR connection (`@microsoft/signalr`) to the hub at `endpointConfig.notificationsHub`, authenticated via `tokenProvider`. It pushes unread-count/new/deleted events into `useNotificationStore` (Zustand) and exposes `markRead`/`markAllRead` invocations. The `features/notifications` feature (inbox, `compose`, `sent`) and account settings both build on top of this plus `notificationApi.ts`.
+`src/hooks/useNotificationHub.ts` opens a SignalR connection (`@microsoft/signalr`) to the hub at `endpointConfig.notificationsHub`, authenticated via `tokenProvider`. It pushes unread-count/new/deleted events into `useNotificationStore` (Zustand) and exposes `markRead`/`markAllRead` invocations. The `features/notifications` feature (inbox, `compose`, `sent`) and account settings both build on top of this plus `notificationApi.ts`. The compose form sends `channels` as flags (Internal 1, WhatsApp 8); its WhatsApp checkbox is shown only while `isFeatureAvailable('notificationWhatsAppChannel')` (the backend policy capability) is true, so no WhatsApp request is ever made while the service is inactive.
 
 ## Jobs (platform admin)
 
@@ -132,6 +132,10 @@ Platform-admin console for the background job engine. `/jobs` lists the register
 ## Email Verification Gate (S9) and Password Reset (S10)
 
 `GET /me/policy` carries `mustVerifyEmail` (`useMePolicy`). `ProtectedRoute` and the post-login layout route such a user to `/verify-email` (after the credentials and forced-password gates); a 403 `Auth.EmailVerificationRequired` from any call fires the browser event `app:email-verification-required` (from `throwMappedApiError`) and the policy hook re-reads. `/forgot-password` and `/reset-password` use the emailed-code endpoints; the sign-in link shows only when the public `GET /settings` flag `passwordResetByEmail` is true (`useAppSettings`). The platform page switches the gate itself (`forceEmailVerificationAtSignIn`, off by default).
+
+## Two-factor authentication (Phase 8)
+
+Account settings › Two-Factor (`features/account/settings/sections/Mfa/`: `index.tsx` + `RecoveryCodesPanel.tsx`; state in the settings hook) reads `GET /account/mfa` (`apiGetMfaStatus`, only while the tab is open and after each change) to show which methods are on. Every channel is listed; Enable is active only for channels the policy offers (`useMePolicy().mfaChannels`) and whose prerequisite exists (email address, phone number, push device token, all from the status), otherwise it stays disabled with a hint, so no call fires for an unavailable channel (this dynamic policy replaces static `comingSoon` flags for SMS/WhatsApp/Push). TOTP enrolment draws the `otpauth://` URI as a QR code (`qrcode.react`) with the key shown as a fallback; a disable needs the password or a current code and signs the user out everywhere. Recovery codes (issued on the first confirmed method, or by `enable` for Email/Push) are shown once with copy and download and then dropped from memory; the section also shows how many are left and regenerates them behind the same re-auth. The sign-in challenge (`features/auth/MfaVerify/`) lets the user choose a channel, sends a code with a cooldown, **auto-sends** when the account's only method is one delivered channel (never when TOTP is also offered), and has a recovery-code entry that always goes through the Totp channel (the backend accepts a recovery code there even when TOTP is not enabled). Strings are under `policy.mfaSetup` and `policy.mfaVerify` in `en.json` (other locales fall back to English).
 
 ## Workspace suspension (Phase 17)
 

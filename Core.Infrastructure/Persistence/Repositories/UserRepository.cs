@@ -4,6 +4,7 @@ using Npgsql;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Models;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -279,6 +280,27 @@ public sealed class UserRepository : IUserRepository
         catch (Exception ex)
         {
             _logger.LogError(ex, "{Repository}.{Method} failed. UserIdCount={UserIdCount}", nameof(UserRepository), nameof(GetActiveUserIdsByIdsAsync), userIds.Count);
+            throw;
+        }
+    }
+
+    public async Task<List<UserPhoneContact>> GetFirstPhoneNumbersAsync(
+        IReadOnlyList<Guid> userIds,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var rows = await _dbContext.PhoneNumbers
+                .AsNoTracking()
+                .Where(p => userIds.Contains(p.UserId))
+                .OrderBy(p => p.CreatedAt)
+                .Select(p => new UserPhoneContact(p.UserId, p.DialCode, p.Number))
+                .ToListAsync(cancellationToken);
+            return rows.GroupBy(r => r.UserId).Select(g => g.First()).ToList();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "{Repository}.{Method} failed. UserIdCount={UserIdCount}", nameof(UserRepository), nameof(GetFirstPhoneNumbersAsync), userIds.Count);
             throw;
         }
     }

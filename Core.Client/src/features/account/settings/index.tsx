@@ -51,6 +51,7 @@ const Settings = () => {
                         provisioningUri={state.mfaProvisioningUri}
                         totpSecret={state.mfaTotpSecret}
                         recoveryCodes={state.mfaRecoveryCodes}
+                        status={state.mfaStatus}
                         offeredChannels={state.mfaOfferedChannels}
                         unavailableChannels={state.mfaUnavailableChannels}
                         retiringChannel={state.mfaChannelRetiring}

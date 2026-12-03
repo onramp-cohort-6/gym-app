@@ -6,4 +6,8 @@ export interface ISession {
     createdAt: string
     expiresAt: string
     isCurrentSession: boolean
+    /** Rotation anomaly signal (advisory only; the session is never signed out by it). */
+    isSuspicious: boolean
+    /** Any of 'UserAgentChanged', 'RotationBurst', 'NetworkHopping'. */
+    anomalyReasons: string[]
 }

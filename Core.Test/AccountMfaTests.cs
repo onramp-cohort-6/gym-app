@@ -8,6 +8,7 @@ using Core.Application.Features.Account.Commands.ConfirmMfa;
 using Core.Application.Features.Account.Commands.DisableMfa;
 using Core.Application.Features.Account.Commands.EnableMfa;
 using Core.Application.Features.Account.Commands.RegenerateRecoveryCodes;
+using Core.Application.Features.Account.Queries.GetMyMfaStatus;
 using Core.Application.Features.Auth.Commands.SendMfaCode;
 using Core.Application.Features.Auth.Commands.VerifyMfa;
 using Core.Application.Features.Auth.Queries.Login;
@@ -485,6 +486,147 @@ public sealed class AccountMfaTests(PgContainerFixture pg) : IntegrationTestBase
         await using var verifyCtx = AsAnon();
         var verify = await verifyCtx.Sender.Send(new VerifyMfaCommand(login.Value!.MfaChallengeToken, oldCode, MfaChannel.Totp));
         Assert.False(verify.IsSuccess);
+    }
+
+    // ── Phase 8 rollout: recovery codes on every channel, status read ────────
+
+    /// <summary>
+    /// Email switches on without a confirm step, so it must hand out the recovery codes itself the
+    /// first time; a second immediately-active channel must not issue (or invalidate) another set.
+    /// </summary>
+    [Fact]
+    public async Task EnableMfa_email_as_first_channel_returns_recovery_codes_and_a_second_channel_does_not()
+    {
+        var user = await SeedVerifiedUserAsync();
+        await using (var db = SeedDb())
+        {
+            db.Users.Include(u => u.Mfa).Single(u => u.Id == user.Id).Mfa.DevicePushToken = "device-token-p8";
+            await db.SaveChangesAsync();
+        }
+
+        await using var ctx1 = As(user.Id, user.Email);
+        var email = await ctx1.Sender.Send(new EnableMfaCommand(MfaChannel.Email));
+        Assert.True(email.IsSuccess, $"Expected success but got: {email.Error.Message}");
+        Assert.Equal(8, email.Value!.RecoveryCodes!.Count);
+
+        await using var ctx2 = As(user.Id, user.Email);
+        var push = await ctx2.Sender.Send(new EnableMfaCommand(MfaChannel.PushNotification));
+        Assert.True(push.IsSuccess);
+        Assert.Null(push.Value!.RecoveryCodes);
+
+        await using var db2 = SeedDb();
+        Assert.Equal(8, db2.RecoveryCodes.Count(c => c.UserId == user.Id && c.UsedAt == null));
+        Assert.Contains(db2.ActivityLogs, a => a.EntityId == user.Id && a.Action == "MfaChannelEnabled");
+    }
+
+    /// <summary>
+    /// A user whose only channel is Email must still be able to sign in with a recovery code when
+    /// the email cannot be delivered: the Totp entry accepts it although TOTP itself is not enabled,
+    /// and it is single-use.
+    /// </summary>
+    [Fact]
+    public async Task VerifyMfa_recovery_code_signs_in_an_email_only_user_through_the_totp_entry_exactly_once()
+    {
+        var user = await SeedVerifiedUserAsync();
+        await using var enableCtx = As(user.Id, user.Email);
+        var enable = await enableCtx.Sender.Send(new EnableMfaCommand(MfaChannel.Email));
+        var recoveryCode = enable.Value!.RecoveryCodes![0];
+
+        await using var loginCtx = AsAnon();
+        var login = await loginCtx.Sender.Send(new LoginQuery(user.Email, KnownPassword));
+        Assert.True(login.Value!.RequiresMfa);
+
+        await using var verifyCtx = AsAnon();
+        var verify = await verifyCtx.Sender.Send(new VerifyMfaCommand(login.Value.MfaChallengeToken, recoveryCode, MfaChannel.Totp));
+        Assert.True(verify.IsSuccess, $"Expected success but got: {verify.Error.Message}");
+
+        await using var login2Ctx = AsAnon();
+        var login2 = await login2Ctx.Sender.Send(new LoginQuery(user.Email, KnownPassword));
+        await using var again = AsAnon();
+        var second = await again.Sender.Send(new VerifyMfaCommand(login2.Value!.MfaChallengeToken, recoveryCode, MfaChannel.Totp));
+        Assert.False(second.IsSuccess);
+        Assert.Equal("Auth.InvalidMfaCode", second.Error.Code);
+    }
+
+    /// <summary>A recovery code is also accepted when the user picked the Email channel at the challenge.</summary>
+    [Fact]
+    public async Task VerifyMfa_recovery_code_is_accepted_on_the_email_channel_as_a_fallback()
+    {
+        var user = await SeedVerifiedUserAsync();
+        await using var enableCtx = As(user.Id, user.Email);
+        var enable = await enableCtx.Sender.Send(new EnableMfaCommand(MfaChannel.Email));
+
+        await using var loginCtx = AsAnon();
+        var login = await loginCtx.Sender.Send(new LoginQuery(user.Email, KnownPassword));
+
+        await using var verifyCtx = AsAnon();
+        var verify = await verifyCtx.Sender.Send(new VerifyMfaCommand(login.Value!.MfaChallengeToken, enable.Value!.RecoveryCodes![0], MfaChannel.Email));
+        Assert.True(verify.IsSuccess, $"Expected success but got: {verify.Error.Message}");
+    }
+
+    /// <summary>
+    /// Disabling TOTP while Email stays on must keep the recovery codes (they are the user's
+    /// fallback for the remaining channel); disabling the last channel removes them.
+    /// </summary>
+    [Fact]
+    public async Task DisableMfa_keeps_recovery_codes_while_another_channel_is_on_and_removes_them_with_the_last()
+    {
+        var user = await SeedVerifiedUserAsync();
+        await using var e1 = As(user.Id, user.Email);
+        var enableTotp = await e1.Sender.Send(new EnableMfaCommand(MfaChannel.Totp));
+        await using var c1 = As(user.Id, user.Email);
+        await c1.Sender.Send(new ConfirmMfaCommand(MfaChannel.Totp, GenerateTotpCode(enableTotp.Value!.Secret!)));
+        await using var e2 = As(user.Id, user.Email);
+        var enableEmail = await e2.Sender.Send(new EnableMfaCommand(MfaChannel.Email));
+        Assert.Null(enableEmail.Value!.RecoveryCodes);
+
+        await using var d1 = As(user.Id, user.Email);
+        Assert.True((await d1.Sender.Send(new DisableMfaCommand(MfaChannel.Totp, KnownPassword, null))).IsSuccess);
+        await using (var db = SeedDb())
+            Assert.Equal(8, db.RecoveryCodes.Count(c => c.UserId == user.Id));
+
+        await using var d2 = As(user.Id, user.Email);
+        Assert.True((await d2.Sender.Send(new DisableMfaCommand(MfaChannel.Email, KnownPassword, null))).IsSuccess);
+        await using (var db = SeedDb())
+            Assert.Equal(0, db.RecoveryCodes.Count(c => c.UserId == user.Id));
+    }
+
+    /// <summary>A recovery-code guess against an account with no MFA at all is refused as an invalid challenge path, not a bypass.</summary>
+    [Fact]
+    public async Task VerifyMfa_via_totp_entry_is_refused_for_a_user_with_no_channel_enabled()
+    {
+        var user = await SeedVerifiedUserAsync();
+        await using var ctx = AsAnon();
+        var token = ctx.Get<IMfaChallengeTokenService>().GenerateChallengeToken(user.Id, [MfaChannel.Totp], MfaChannel.Totp);
+
+        await using var verifyCtx = AsAnon();
+        var verify = await verifyCtx.Sender.Send(new VerifyMfaCommand(token, "ABCDEF1234", MfaChannel.Totp));
+        Assert.False(verify.IsSuccess);
+        Assert.Equal("Auth.InvalidMfaChallenge", verify.Error.Code);
+    }
+
+    /// <summary>The status read reports the caller's own switches, recovery codes left and what can be enabled.</summary>
+    [Fact]
+    public async Task GetMyMfaStatus_reports_enabled_channels_and_remaining_recovery_codes()
+    {
+        var user = await SeedVerifiedUserAsync(phoneNumber: "+15550004444");
+
+        await using var before = As(user.Id, user.Email);
+        var empty = await before.Sender.Send(new GetMyMfaStatusQuery());
+        Assert.True(empty.IsSuccess);
+        Assert.Empty(empty.Value!.EnabledChannels);
+        Assert.Equal(0, empty.Value.RecoveryCodesRemaining);
+        Assert.True(empty.Value.HasPhoneNumber);
+        Assert.False(empty.Value.HasDevicePushToken);
+        Assert.True(empty.Value.HasEmail);
+
+        await using var enable = As(user.Id, user.Email);
+        await enable.Sender.Send(new EnableMfaCommand(MfaChannel.Email));
+
+        await using var after = As(user.Id, user.Email);
+        var status = await after.Sender.Send(new GetMyMfaStatusQuery());
+        Assert.Equal([MfaChannel.Email], status.Value!.EnabledChannels);
+        Assert.Equal(8, status.Value.RecoveryCodesRemaining);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

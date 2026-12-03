@@ -54,6 +54,11 @@ erDiagram
   WorkspaceInvites { uuid WorkspaceId FK "cascade"
     uuid RoleId FK "restrict"
     uuid InvitedByUserId "no FK" }
+  NotificationOutboxMessages { uuid NotificationId FK "cascade"
+    uuid UserId "no FK"
+    text Recipient "E.164"
+    int Status "Pending, Sent, DeadLetter; indexed with NextAttemptAt"
+    tstz LockedUntil "claim lease" }
   WebhookSubscriptions { uuid WorkspaceId FK "cascade"
     text SecretEncrypted "Data Protection"
     text_array EventTypes }
@@ -135,6 +140,7 @@ erDiagram
   Users ||--o{ MfaOneTimeCodes : owns
   Notifications ||--o{ NotificationRecipients : targets
   Notifications ||--o{ UserNotifications : delivered
+  Notifications ||--o{ NotificationOutboxMessages : queues
   Users ||--o{ UserNotifications : receives
   Workspaces ||--o{ Tickets : has
   Tickets ||--o{ TicketComments : has

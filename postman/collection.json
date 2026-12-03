@@ -1117,6 +1117,27 @@
       "name": "Account MFA",
       "item": [
         {
+          "name": "Get MFA Status",
+          "description": "Requires authentication. The caller's own two-factor state: enabledChannels, preferredChannel, recoveryCodesRemaining, hasPhoneNumber, hasDevicePushToken, hasEmail.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/account/mfa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "account",
+                "mfa"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
           "name": "Enable MFA",
           "description": "Requires authentication (email-verified).",
           "request": {
@@ -1226,7 +1247,7 @@
         },
         {
           "name": "Regenerate Recovery Codes",
-          "description": "Requires authentication. Re-auth gated (password or TOTP code).",
+          "description": "Requires authentication. Re-auth gated (password or TOTP code). The codes work on any MFA channel at sign-in.",
           "request": {
             "method": "POST",
             "header": [
@@ -1268,7 +1289,7 @@
       "item": [
         {
           "name": "Get Sessions",
-          "description": "Requires authentication.",
+          "description": "Requires authentication. Each session carries the rotation anomaly signal (advisory only, never signs anything out): isSuspicious plus anomalyReasons, any of UserAgentChanged, RotationBurst, NetworkHopping.",
           "request": {
             "method": "GET",
             "header": [],
@@ -2125,7 +2146,7 @@
       "item": [
         {
           "name": "Send Notification",
-          "description": "Requires permission: notifications.manage",
+          "description": "Requires permission: notifications.manage. channels is a flags number: Internal 1, Email 2, SMS 4, WhatsApp 8 (use 9 for in-app plus WhatsApp). WhatsApp queues one outbox message per recipient with a saved phone number (retried with backoff, then dead-lettered); it answers 403 Feature.Disabled while the WhatsApp service is inactive. Email and SMS are stored but not delivered yet.",
           "request": {
             "method": "POST",
             "header": [

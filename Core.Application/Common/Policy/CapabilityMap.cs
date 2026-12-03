@@ -18,6 +18,17 @@ public static class CapabilityMap
         _ => null
     };
 
+    /// <summary>The capability of sending an ordinary notification over a channel (not an MFA code); <c>null</c> when none applies.
+    /// Unlike <see cref="ForMfaChannel"/> it ignores the per-channel MFA switches: switching WhatsApp off for MFA must not stop notifications.</summary>
+    public static Capability? ForNotificationChannel(MfaChannel channel) => channel switch
+    {
+        MfaChannel.Email => Capability.NotificationEmail,
+        MfaChannel.Sms => Capability.NotificationSms,
+        MfaChannel.WhatsApp => Capability.NotificationWhatsApp,
+        MfaChannel.PushNotification => Capability.NotificationPush,
+        _ => null
+    };
+
     /// <summary>The capability an MFA channel needs; <c>null</c> for Totp (governed by <c>MfaFeatureEnabled</c> only).</summary>
     public static Capability? ForMfaChannel(MfaChannel channel) => channel switch
     {

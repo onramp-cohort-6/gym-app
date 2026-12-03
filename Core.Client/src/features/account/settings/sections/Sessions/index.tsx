@@ -1,5 +1,6 @@
 import Button from '@/kit/ui/Button'
 import Tag from '@/kit/ui/Tag'
+import Tooltip from '@/kit/ui/Tooltip'
 import Table from '@/kit/ui/Table'
 import AdaptiveCard from '@/kit/shared/AdaptiveCard'
 import Loading from '@/kit/shared/Loading'
@@ -9,6 +10,15 @@ import type { SessionsSectionProps } from '../../interfaces'
 const { Tr, Th, Td, THead, TBody } = Table
 
 const formatDate = (iso: string) => formatApiDateTime(iso)
+
+const ANOMALY_TEXT: Record<string, string> = {
+    UserAgentChanged: 'a different browser or app used this session',
+    RotationBurst: 'an unusually high number of renewals',
+    NetworkHopping: 'used from several different networks',
+}
+
+const describeAnomaly = (reasons: string[]) =>
+    `Unusual activity: ${reasons.map((r) => ANOMALY_TEXT[r] ?? r).join('; ')}. Sign out this session if you do not recognise it.`
 
 const SessionsSection = ({
     sessions,
@@ -58,6 +68,17 @@ const SessionsSection = ({
                                                 <Tag className="text-xs bg-primary-subtle text-primary border-0">
                                                     This device
                                                 </Tag>
+                                            )}
+                                            {session.isSuspicious && (
+                                                <Tooltip
+                                                    title={describeAnomaly(
+                                                        session.anomalyReasons,
+                                                    )}
+                                                >
+                                                    <Tag className="text-xs bg-red-100 text-red-600 border-0">
+                                                        Unusual activity
+                                                    </Tag>
+                                                </Tooltip>
                                             )}
                                         </div>
                                         <div className="text-xs text-gray-400">

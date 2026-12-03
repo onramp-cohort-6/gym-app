@@ -9,6 +9,7 @@ using Core.Application.Common.Interfaces.Notifications;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Limits;
 using Core.Application.Common.Options;
+using Core.Infrastructure.Notifications;
 using Core.Infrastructure.Webhooks;
 using Core.Infrastructure.Audit;
 using Core.Infrastructure.FileStorage;
@@ -103,6 +104,12 @@ public static class DependencyInjection
         services.AddScoped<WebhookJobs>();
         // Singleton: owns the pooled, SSRF-guarded HttpClient.
         services.AddSingleton<IWebhookSender, WebhookSender>();
+
+        // WhatsApp notification outbox (Plan.md Phase 10): rows in PostgreSQL, sent (retried, dead-lettered) by the job engine.
+        services.Configure<NotificationOutboxOptions>(configuration.GetSection(NotificationOutboxOptions.SectionName));
+        services.AddScoped<INotificationOutboxProcessor, NotificationOutboxProcessor>();
+        services.AddScoped<INotificationOutboxScheduler, HangfireNotificationOutboxScheduler>();
+        services.AddScoped<NotificationOutboxJobs>();
 
         services.AddDbContext<CoreDbContext>((sp, options) =>
         {

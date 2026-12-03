@@ -33,7 +33,9 @@ import {
     apiConfirmMfa,
     apiDisableMfa,
     apiRegenerateRecoveryCodes,
+    apiGetMfaStatus,
 } from '@/infrastructure/api/mfaApi'
+import type { MfaStatusDto } from '@/infrastructure/api/mfaApi'
 import { isFeatureAvailable } from '@/configs/features.config'
 import type { SettingsState, SettingsView } from '../interfaces'
 import type {
@@ -115,6 +117,22 @@ export default function useSettingsState(): SettingsState {
     const [mfaRecoveryCodes, setMfaRecoveryCodes] = useState<string[] | null>(
         null,
     )
+    const [mfaStatus, setMfaStatus] = useState<MfaStatusDto | null>(null)
+
+    // Which methods are on for this account (GET /account/mfa). Read only while the two-factor
+    // tab is open, and again after every change.
+    const refreshMfaStatus = useCallback(async () => {
+        try {
+            const res = await apiGetMfaStatus()
+            if (res.data) setMfaStatus(res.data)
+        } catch {
+            // The status only decorates the list; the actions below still work without it.
+        }
+    }, [])
+
+    useEffect(() => {
+        if (currentView === 'mfa') void refreshMfaStatus()
+    }, [currentView, refreshMfaStatus])
 
     // Each tab's data loads independently — one endpoint being unavailable
     // (e.g. billing/integrations not live yet) must not stop the Profile tab
@@ -343,14 +361,20 @@ export default function useSettingsState(): SettingsState {
                 setMfaProvisioningUri(res.data.provisioningUri ?? null)
                 setMfaTotpSecret(res.data.secret ?? null)
             } else {
-                // Email/Push activate immediately — no confirm step.
-                toast.push(
-                    <Notification
-                        title="Two-factor method enabled"
-                        type="success"
-                    />,
-                    { placement: 'top-center' },
-                )
+                // Email/Push activate immediately — no confirm step. When it was the first
+                // method, the backend hands the recovery codes over right here.
+                if (res.data?.recoveryCodes?.length) {
+                    setMfaRecoveryCodes(res.data.recoveryCodes)
+                } else {
+                    toast.push(
+                        <Notification
+                            title="Two-factor method enabled"
+                            type="success"
+                        />,
+                        { placement: 'top-center' },
+                    )
+                }
+                void refreshMfaStatus()
             }
         } catch (error) {
             showErrorToast(error, 'Unable to enable this method')
@@ -366,6 +390,7 @@ export default function useSettingsState(): SettingsState {
             setMfaPendingChannel(null)
             setMfaProvisioningUri(null)
             setMfaTotpSecret(null)
+            void refreshMfaStatus()
             if (res.data?.recoveryCodes?.length) {
                 setMfaRecoveryCodes(res.data.recoveryCodes)
             } else {
@@ -398,6 +423,7 @@ export default function useSettingsState(): SettingsState {
         setIsMfaBusy(true)
         try {
             await apiDisableMfa(channel, password, code)
+            void refreshMfaStatus()
             toast.push(
                 <Notification
                     title="Two-factor method disabled"
@@ -422,6 +448,7 @@ export default function useSettingsState(): SettingsState {
             const res = await apiRegenerateRecoveryCodes(password, totpCode)
             if (res.data?.recoveryCodes)
                 setMfaRecoveryCodes(res.data.recoveryCodes)
+            void refreshMfaStatus()
         } catch (error) {
             showErrorToast(error, 'Unable to regenerate recovery codes')
             throw error
@@ -481,6 +508,7 @@ export default function useSettingsState(): SettingsState {
         mfaProvisioningUri,
         mfaTotpSecret,
         mfaRecoveryCodes,
+        mfaStatus,
         handleEnableMfa,
         handleConfirmMfa,
         handleCancelMfaEnrollment,

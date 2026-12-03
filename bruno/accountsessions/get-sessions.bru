@@ -13,3 +13,7 @@ get {
 auth:bearer {
   token: {{accessToken}}
 }
+
+docs {
+  Requires authentication. Each session carries the rotation anomaly signal (advisory only, never signs anything out): isSuspicious plus anomalyReasons, any of UserAgentChanged, RotationBurst, NetworkHopping.
+}
