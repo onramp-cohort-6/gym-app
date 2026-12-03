@@ -12,9 +12,11 @@ using Core.Application.Features.Workspaces.Commands.ResendWorkspaceInvite;
 using Core.Application.Features.Workspaces.Commands.RevokeWorkspaceInvite;
 using Core.Application.Features.Workspaces.Queries.GetWorkspaceInvites;
 using Core.Application.Features.Workspaces.Commands.LeaveWorkspace;
+using Core.Application.Features.Workspaces.Commands.ReactivateWorkspace;
 using Core.Application.Features.Workspaces.Commands.RemoveWorkspaceMember;
 using Core.Application.Features.Workspaces.Commands.SetPasswordChangeRequired;
 using Core.Application.Features.Workspaces.Commands.SetWorkspaceDomains;
+using Core.Application.Features.Workspaces.Commands.SuspendWorkspace;
 using Core.Application.Features.Workspaces.Queries.GetWorkspaceDomains;
 using Core.Application.Features.Workspaces.Queries.GetWorkspaceFlaggedMembers;
 using Core.Application.Features.Workspaces.Commands.UpdateWorkspace;
@@ -56,6 +58,24 @@ public sealed class WorkspacesController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> Update(Guid workspaceId, UpdateWorkspaceCommand command, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(command with { WorkspaceId = workspaceId }, cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    /// <summary>Platform admin only: suspend a workspace directly. Members are refused like those of an
+    /// inactive workspace; data stays intact. Body (optional): <c>{ reason }</c>. 409 when already suspended,
+    /// or when it is the caller's own session workspace.</summary>
+    [HttpPost("{workspaceId:guid}/suspend")]
+    public async Task<IActionResult> Suspend(Guid workspaceId, [FromBody] SuspendWorkspaceBody? body, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new SuspendWorkspaceCommand(workspaceId, body?.Reason), cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    /// <summary>Platform admin only: lift a direct suspension; members regain access on their next request.</summary>
+    [HttpPost("{workspaceId:guid}/reactivate")]
+    public async Task<IActionResult> Reactivate(Guid workspaceId, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ReactivateWorkspaceCommand(workspaceId), cancellationToken);
         return this.ToActionResult(result);
     }
 
@@ -194,4 +214,5 @@ public sealed class WorkspacesController(IMediator mediator) : ControllerBase
 public sealed record UpdateWorkspaceMemberRoleBody(Guid RoleId);
 public sealed record InviteWorkspaceMemberBody(string Email, Guid RoleId);
 public sealed record SetPasswordChangeRequiredBody(bool Required);
+public sealed record SuspendWorkspaceBody(string? Reason);
 public sealed record SetAllowedDomainsBody(IReadOnlyList<string> Domains);

@@ -1,9 +1,12 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import DataTable from '@/kit/shared/DataTable'
 import Button from '@/kit/ui/Button'
 import Tag from '@/kit/ui/Tag'
 import Tooltip from '@/kit/ui/Tooltip'
 import {
+    PiPauseCircleDuotone,
+    PiPlayCircleDuotone,
     PiToggleRightDuotone,
     PiUserPlusDuotone,
     PiUsersDuotone,
@@ -20,9 +23,12 @@ const WorkspacesTableSection = ({
     onManageMembers,
     onViewMembers,
     onManageFeatures,
+    onSuspend,
+    onReactivate,
     onSort,
     onPageChange,
 }: WorkspacesTableSectionProps) => {
+    const { t } = useTranslation()
     const columns: ColumnDef<IWorkspace>[] = useMemo(
         () => [
             {
@@ -33,9 +39,21 @@ const WorkspacesTableSection = ({
                         <span className="font-medium text-sm">
                             {row.original.name}
                         </span>
+                        {row.original.isSuspended && (
+                            <Tooltip
+                                title={
+                                    row.original.suspensionReason ||
+                                    t('workspaceSuspension.tag')
+                                }
+                            >
+                                <Tag className="text-xs bg-red-100 text-red-700">
+                                    {t('workspaceSuspension.tag')}
+                                </Tag>
+                            </Tooltip>
+                        )}
                         {!row.original.isActive && (
-                            <Tag className="text-xs bg-red-100 text-red-700">
-                                Suspended
+                            <Tag className="text-xs bg-amber-100 text-amber-700">
+                                {t('workspaceSuspension.deactivatedTag')}
                             </Tag>
                         )}
                     </div>
@@ -87,6 +105,27 @@ const WorkspacesTableSection = ({
                                 onClick={() => onManageFeatures(row.original)}
                             />
                         </Tooltip>
+                        {row.original.isSuspended ? (
+                            <Tooltip
+                                title={t('workspaceSuspension.reactivate')}
+                            >
+                                <Button
+                                    size="sm"
+                                    variant="plain"
+                                    icon={<PiPlayCircleDuotone />}
+                                    onClick={() => onReactivate(row.original)}
+                                />
+                            </Tooltip>
+                        ) : (
+                            <Tooltip title={t('workspaceSuspension.suspend')}>
+                                <Button
+                                    size="sm"
+                                    variant="plain"
+                                    icon={<PiPauseCircleDuotone />}
+                                    onClick={() => onSuspend(row.original)}
+                                />
+                            </Tooltip>
+                        )}
                         <Tooltip title="Add member">
                             <Button
                                 size="sm"
@@ -99,7 +138,14 @@ const WorkspacesTableSection = ({
                 ),
             },
         ],
-        [onManageMembers, onViewMembers, onManageFeatures],
+        [
+            onManageMembers,
+            onViewMembers,
+            onManageFeatures,
+            onSuspend,
+            onReactivate,
+            t,
+        ],
     )
 
     return (

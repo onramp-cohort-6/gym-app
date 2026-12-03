@@ -17,6 +17,12 @@ public sealed class WorkspaceConfiguration : IEntityTypeConfiguration<Workspace>
 
         builder.Property(x => x.Name).IsRequired().HasMaxLength(200);
 
+        builder.Property(x => x.IsSuspended).IsRequired().HasDefaultValue(false);
+        builder.Property(x => x.SuspendedAt);
+        builder.Property(x => x.SuspendedBy);
+        builder.Property(x => x.SuspensionReason).HasMaxLength(500);
+        builder.Ignore(x => x.IsUsable);
+
         builder.Property(x => x.PasswordChangeRequiredSince);
         builder.Property(x => x.MfaResetDelegated).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.AllowedDomains)

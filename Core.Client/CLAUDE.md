@@ -133,6 +133,15 @@ Platform-admin console for the background job engine. `/jobs` lists the register
 
 `GET /me/policy` carries `mustVerifyEmail` (`useMePolicy`). `ProtectedRoute` and the post-login layout route such a user to `/verify-email` (after the credentials and forced-password gates); a 403 `Auth.EmailVerificationRequired` from any call fires the browser event `app:email-verification-required` (from `throwMappedApiError`) and the policy hook re-reads. `/forgot-password` and `/reset-password` use the emailed-code endpoints; the sign-in link shows only when the public `GET /settings` flag `passwordResetByEmail` is true (`useAppSettings`). The platform page switches the gate itself (`forceEmailVerificationAtSignIn`, off by default).
 
+## Workspace suspension (Phase 17)
+
+The platform workspaces console (`src/features/workspaces`) lets a platform admin suspend and reactivate a
+workspace (`POST /workspaces/{id}/suspend|reactivate`, `apiSuspendWorkspace`/`apiReactivateWorkspace`) through
+`WorkspaceSuspensionDialog` (confirmation, optional reason). `GET /workspaces` returns `isSuspended`,
+`suspendedAt`, `suspensionReason`; the table shows a "Suspended" tag (reason as tooltip) and, separately, a
+"Deactivated" tag for the user-deactivation cascade (`isActive: false`). Strings are in the
+`workspaceSuspension.*` locale keys. The member-facing switcher's `isWorkspaceActive` already folds suspension in.
+
 ## Feature Registry (feature switches)
 
 `GET /me/policy` returns `features`: the registry keys that are on for the signed-in user in the session organisation (platform, organisation and membership switches combined by the backend). `useMePolicy` exposes `features` and `isFeatureEnabled(key)`; keys are listed in `src/configs/featureKeys.ts` (`FEATURE_KEYS`). This is separate from the "coming soon" flags in `features.config.ts`.

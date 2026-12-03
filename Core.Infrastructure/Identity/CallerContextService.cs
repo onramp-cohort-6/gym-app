@@ -57,7 +57,7 @@ public sealed class CallerContextService(
             ? null
             : await workspaceMembershipRepository.GetAsync(user.Id, workspaceId.Value, cancellationToken);
 
-        if (membership is null || !membership.IsActive || !membership.Workspace.IsActive)
+        if (membership is null || !membership.IsActive || !membership.Workspace.IsUsable)
         {
             logger.LogWarning(
                 "Caller context resolution failed — UserId={UserId} has no active membership in session WorkspaceId={WorkspaceId} (or workspace is inactive)",
@@ -121,7 +121,7 @@ public sealed class CallerContextService(
 
         var workspace = await workspaceRepository.GetByIdAsync(workspaceId.Value, ct);
         var role = await roleRepository.GetByIdAsync(roleId.Value, ct);
-        if (workspace is null || !workspace.IsActive || role is null || (role.WorkspaceId is not null && role.WorkspaceId != workspaceId))
+        if (workspace is null || !workspace.IsUsable || role is null || (role.WorkspaceId is not null && role.WorkspaceId != workspaceId))
             return revoked;
 
         var permissionNames = await userRepository.GetPermissionNamesByRoleIdAsync(role.Id, ct);

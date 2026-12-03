@@ -93,6 +93,11 @@ const endpointConfig = {
         `/workspaces/${workspaceId}/invites/${inviteId}`,
     workspaceInviteResend: (workspaceId: string, inviteId: string) =>
         `/workspaces/${workspaceId}/invites/${inviteId}/resend`,
+    // Platform admin: suspend / reactivate a workspace directly (Phase 17)
+    workspaceSuspend: (workspaceId: string) =>
+        `/workspaces/${workspaceId}/suspend`,
+    workspaceReactivate: (workspaceId: string) =>
+        `/workspaces/${workspaceId}/reactivate`,
 
     // Public workspace-invite accept flow — no auth
     workspaceInvite: (token: string) => `/invites/${token}`,

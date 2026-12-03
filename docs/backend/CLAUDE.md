@@ -195,6 +195,10 @@ Handlers that need the authenticated user's full context inject `ICallerContextS
 ### Platform admin vs workspace roles
 Since Stage A, platform administration is carried by `User.IsPlatformAdmin` — a boolean on the identity, independent of any workspace membership. Platform admins get every `PermissionCatalog` permission in both their token and their `CallerContext`, and bypass the role-level/scope checks ordinary members face. Role Level 0 is retired: no Level-0 role may be created or assigned (handlers reject it), and `role_level` claims are never 0.
 
+### Workspace suspension
+
+**Workspace suspension (Phase 17)** — `POST /workspaces/{id}/suspend` `{ reason? }` and `POST /workspaces/{id}/reactivate` (platform admin only, a support session is refused; `SuspendWorkspaceCommand`/`ReactivateWorkspaceCommand`, both activity-logged as `WorkspaceSuspended`/`WorkspaceReactivated`). Suspension is its OWN flag on the workspace (`Workspace.IsSuspended` plus `SuspendedAt`, `SuspendedBy`, `SuspensionReason`), deliberately separate from `IsActive`, which only the user-deactivation cascade writes (`UpdateUserCommandHandler`, unchanged). So reactivating a user never lifts a suspension, suspending never touches a user row, and reactivating a workspace never undoes the cascade (a workspace that is both suspended and cascade-deactivated needs both lifted). For access a suspended workspace behaves exactly like an inactive one through the single in-memory rule `Workspace.IsUsable` (`IsActive && !IsSuspended`; queries spell out both columns): `CallerContextService` answers 401 `Auth.WorkspaceAccessRevoked` on the member's very next request (also for a support session into it, and `StartSupportSession` refuses it), sign-in/MFA verify/refresh skip it through `SessionWorkspaceResolver` (landing in another usable workspace, else 403 `Auth.WorkspaceDeactivated` at login / `Auth.NoUsableWorkspace` at refresh), `POST /auth/switch-workspace` answers 403 `Auth.WorkspaceDeactivated`, and `POST /invites/{token}/accept` answers 403 `Workspace.Suspended` without creating anything. Tokens are not revoked; data stays intact and reactivation restores access on the next request. Refusals: 409 `Workspace.AlreadySuspended`/`Workspace.NotSuspended`, 409 `Workspace.CannotSuspendOwn` (the caller's own session workspace, which also guarantees the acting platform admin keeps a usable workspace, so the last-platform-admin lock-out cannot happen), 403 `Workspace.SuspendNotAllowed`. `GET /workspaces` returns `isSuspended`, `suspendedAt`, `suspensionReason` next to `isActive`; the member-facing switcher lists (`GET /auth/my-workspaces`, `GET /users/{id}/workspaces`) report `isWorkspaceActive` as the effective `IsUsable`. Platform-admin `AddWorkspaceMember`/`InviteWorkspaceMember` into a suspended workspace are not blocked (the member simply has no access until reactivation).
+
 ### Platform-admin safeguards
 - **Revoke all sessions** — `POST /api/v1/platform/sessions/revoke-all` (`RevokeAllSessionsCommand`, platform-admin only, `auth` rate-limit policy). Re-authenticates with the caller's password plus a valid MFA code whenever any MFA channel is enabled (same primitives as `DisableMfaCommandHandler`; the app-wide MFA switch is read through `IOrganisationPolicy`, never `AppSettings` directly). Order matters: it persists the cutoff via `IAccessTokenCutoff.SetValidAfterAsync` (which commits `AppSettings.TokensValidAfter` through a fresh scope and refreshes the in-process cache atomically), then revokes every refresh token in one `ExecuteUpdate`, then issues the caller's fresh pair via `ITokenIssuanceService` — so the new refresh row postdates the UPDATE and the new access token's `iat` is at-or-after the cutoff second. JWT validation (`Program.cs` `OnTokenValidated` → `IAccessTokenCutoff`, ~5s in-memory cache, no per-request DB read) rejects tokens whose `iat` second predates the cutoff second (`AccessTokenCutoffRule`); a null cutoff revokes nothing, and a token with no `iat` sorts as oldest. `JwtTokenProvider` writes `iat` explicitly — the `JwtSecurityToken` convenience ctor does not. Broadcasts `session.revoked` over SignalR and aborts live hub connections via `ISessionRevocationSignal`/`HubConnectionRegistry`; writes an `AllSessionsRevoked` activity-log row with the revoked count.
 - **Last platform admin** — `PlatformAdminLastOneRule` (`PlatformAdmin.LastOne`, 409) refuses to unflag/deactivate/delete the last active, non-deleted `IsPlatformAdmin` user; applied in `UpdateUserCommandHandler`, `DeleteUserCommandHandler`, `DeactivateAccountCommandHandler`. No endpoint sets or clears `IsPlatformAdmin` — it is only ever assigned by `DatabaseSeeder` and tests.
@@ -245,6 +249,7 @@ Generic engine, ported from the PMS project with the same behaviour and API. **E
 Workspace (aggregate root)
   ├── Kind: WorkspaceKind (Personal | Managed) — fixed at creation, no update path
   ├── PasswordChangeRequiredSince?: DateTimeOffset — Managed only; members whose password predates it must change it
+  ├── IsSuspended / SuspendedAt / SuspendedBy / SuspensionReason — direct platform-admin suspension (Phase 17); separate from IsActive (cascade); IsUsable = IsActive && !IsSuspended
   ├── MfaResetDelegated: bool — platform admin delegated MFA reset to this organisation's admins (off by default)
   ├── AllowedDomains: List<string> — Managed only; exact email domains accepted for NEW members
   └── (members via WorkspaceMembership) — flat, no parent/child tree (removed in Stage B)
@@ -367,6 +372,8 @@ Populated automatically by `AuditableEntityInterceptor` — never set manually.
 | Workspaces | GET | `/api/v1/workspaces/{workspaceId}/allowed-domains` | platform admin or workspace admin; returns `{ isManaged, domains }` |
 | Workspaces | PUT | `/api/v1/workspaces/{workspaceId}/allowed-domains` | platform admin or workspace admin (Managed only) |
 | Workspaces | GET | `/api/v1/workspaces/{workspaceId}/flagged-members` | platform admin or workspace admin |
+| Workspaces | POST | `/api/v1/workspaces/{workspaceId}/suspend` | platform-admin only (handler-gated); body `{ reason? }` |
+| Workspaces | POST | `/api/v1/workspaces/{workspaceId}/reactivate` | platform-admin only (handler-gated) |
 | Activity | GET | `/api/v1/activity` | `activity.read` |
 | Activity | GET | `/api/v1/activity/users/{userId}` | `activity.read` |
 | Activity | GET | `/api/v1/activity/entities/{type}/{id}` | `activity.read` |
@@ -610,7 +617,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Th
 | 14 | Outbound webhooks | — |
 | 15 | Platform-admin impersonation | Replaced by S6 support sessions |
 | 16 | PlatformSupport — audited cross-workspace access | Replaced by S6 support users |
-| 17 | Standalone workspace suspend / reactivate | — |
+| 17 | Standalone workspace suspend / reactivate | Done |
 | 18 | Session-rotation anomaly signal (optional) | — |
 | 19 | Security checkup & hardening audit | — |
 

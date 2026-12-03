@@ -15,6 +15,9 @@ interface WorkspaceWire {
     id: string
     name: string
     isActive: boolean
+    isSuspended?: boolean
+    suspendedAt?: string | null
+    suspensionReason?: string | null
     admins?: IWorkspaceAdminSummary[]
 }
 
@@ -23,6 +26,9 @@ function toWorkspace(wire: WorkspaceWire): IWorkspace {
         id: wire.id,
         name: wire.name,
         isActive: wire.isActive,
+        isSuspended: wire.isSuspended ?? false,
+        suspendedAt: wire.suspendedAt ?? null,
+        suspensionReason: wire.suspensionReason ?? null,
         admins: wire.admins ?? [],
     }
 }
@@ -114,6 +120,30 @@ export async function apiUpdateWorkspace(workspaceId: string, name: string) {
     const raw = await apiClient.put<null>(
         `${endpointConfig.workspaces}/${workspaceId}`,
         { name },
+    )
+    return handleResponse<ApiResponse<null>>(raw)
+}
+
+/**
+ * Platform admin only: suspend a workspace directly — see `SuspendWorkspaceCommand.cs`.
+ * Members are refused like those of an inactive workspace; data stays intact.
+ */
+export async function apiSuspendWorkspace(
+    workspaceId: string,
+    reason?: string,
+) {
+    const raw = await apiClient.post<null>(
+        endpointConfig.workspaceSuspend(workspaceId),
+        { reason: reason?.trim() ? reason.trim() : null },
+    )
+    return handleResponse<ApiResponse<null>>(raw)
+}
+
+/** Platform admin only: lift a direct suspension — see `ReactivateWorkspaceCommand.cs`. */
+export async function apiReactivateWorkspace(workspaceId: string) {
+    const raw = await apiClient.post<null>(
+        endpointConfig.workspaceReactivate(workspaceId),
+        {},
     )
     return handleResponse<ApiResponse<null>>(raw)
 }

@@ -15,7 +15,7 @@ public sealed class SessionWorkspaceResolver(
     {
         // Active memberships in an active workspace — one query; the repo loads Workspace+Role.
         var usable = (await workspaceMembershipRepository.GetByUserIdAsync(user.Id, cancellationToken))
-            .Where(m => m.Workspace.IsActive)
+            .Where(m => m.Workspace.IsUsable)
             .ToList();
 
         return usable.FirstOrDefault(m => m.WorkspaceId == preferredWorkspaceId)

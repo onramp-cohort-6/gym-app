@@ -121,7 +121,7 @@ public sealed class WorkspaceMembershipRepository(
         {
             return await dbContext.WorkspaceMemberships
                 .AsNoTracking()
-                .AnyAsync(m => m.UserId == userId && m.IsActive && m.Workspace.IsActive
+                .AnyAsync(m => m.UserId == userId && m.IsActive && m.Workspace.IsActive && !m.Workspace.IsSuspended
                                && m.Workspace.Kind == WorkspaceKind.Managed, cancellationToken);
         }
         catch (Exception ex)

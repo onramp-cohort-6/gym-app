@@ -26,7 +26,11 @@ erDiagram
   Workspaces { uuid Id PK
     varchar200 Name
     int Kind "Personal or Managed"
-    bool IsActive }
+    bool IsActive "user-deactivation cascade"
+    bool IsSuspended "direct platform-admin suspension"
+    timestamptz SuspendedAt
+    uuid SuspendedBy
+    varchar500 SuspensionReason }
   WorkspaceMemberships { uuid Id PK
     uuid UserId FK "cascade"
     uuid WorkspaceId FK "cascade"

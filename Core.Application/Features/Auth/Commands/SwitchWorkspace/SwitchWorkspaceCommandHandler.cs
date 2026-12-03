@@ -47,7 +47,7 @@ public sealed class SwitchWorkspaceCommandHandler(
                 Error.Forbidden("Auth.NoMembership", "You don't have access to that workspace."));
         }
 
-        if (!membership.Workspace.IsActive)
+        if (!membership.Workspace.IsUsable)
         {
             logger.LogWarning(
                 "Workspace switch denied — WorkspaceId={WorkspaceId} is deactivated", request.WorkspaceId);

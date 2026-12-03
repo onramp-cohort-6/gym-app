@@ -3,6 +3,7 @@ import WorkspacesTableSection from './sections/WorkspacesTableSection'
 import WorkspacesTableTools from './sections/WorkspacesTableTools'
 import WorkspaceFormModal from './sections/WorkspaceFormModal'
 import WorkspaceMembersDrawer from './sections/WorkspaceMembersDrawer'
+import WorkspaceSuspensionDialog from './sections/WorkspaceSuspensionDialog'
 import AddMemberDialog from '@/features/workspace-switcher/AddMemberDialog'
 import Container from '@/kit/shared/Container'
 import AdaptiveCard from '@/kit/shared/AdaptiveCard'
@@ -43,6 +44,8 @@ const Workspaces = () => {
                     onManageMembers={state.openManageMembers}
                     onViewMembers={state.openViewMembers}
                     onManageFeatures={state.openFeatures}
+                    onSuspend={state.openSuspend}
+                    onReactivate={state.openReactivate}
                     onSort={state.handleSort}
                     onPageChange={state.handlePageChange}
                 />
@@ -66,6 +69,14 @@ const Workspaces = () => {
                 workspaceId={state.featuresFor?.id ?? null}
                 workspaceName={state.featuresFor?.name ?? ''}
                 onClose={state.closeFeatures}
+            />
+
+            <WorkspaceSuspensionDialog
+                workspace={state.suspensionFor?.workspace ?? null}
+                mode={state.suspensionFor?.mode ?? 'suspend'}
+                busy={state.suspensionBusy}
+                onClose={state.closeSuspension}
+                onConfirm={state.confirmSuspension}
             />
 
             <WorkspaceMembersDrawer

@@ -22,6 +22,16 @@ export interface WorkspacesState {
     viewingMembersFor: { id: string; name: string } | null
     // Platform admin: the organisation's feature switches (FeatureSwitchDrawer).
     featuresFor: { id: string; name: string } | null
+    // Platform admin: the workspace awaiting suspend / reactivate confirmation.
+    suspensionFor: {
+        workspace: IWorkspace
+        mode: 'suspend' | 'reactivate'
+    } | null
+    suspensionBusy: boolean
+    openSuspend: (workspace: IWorkspace) => void
+    openReactivate: (workspace: IWorkspace) => void
+    closeSuspension: () => void
+    confirmSuspension: (reason: string) => Promise<void>
     openFeatures: (workspace: IWorkspace) => void
     closeFeatures: () => void
     openCreate: () => void
@@ -50,12 +60,22 @@ export interface WorkspacesTableSectionProps {
     onManageMembers: (workspace: IWorkspace) => void
     onViewMembers: (workspace: IWorkspace) => void
     onManageFeatures: (workspace: IWorkspace) => void
+    onSuspend: (workspace: IWorkspace) => void
+    onReactivate: (workspace: IWorkspace) => void
     onSort: (sort: { key: string; order: 'asc' | 'desc' }) => void
     onPageChange: (page: number) => void
 }
 
 export interface WorkspacesTableToolsProps {
     onSearch: (query: string) => void
+}
+
+export interface WorkspaceSuspensionDialogProps {
+    workspace: IWorkspace | null
+    mode: 'suspend' | 'reactivate'
+    busy: boolean
+    onClose: () => void
+    onConfirm: (reason: string) => Promise<void>
 }
 
 export interface WorkspaceFormModalProps {
