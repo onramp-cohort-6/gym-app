@@ -1,9 +1,13 @@
 ---
 name: security-audit
-description: Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons. Use for security questions, focused reviews, vulnerability research, security audits, or pen tests. Run the complete workflow only for explicit codebase audit or pen-test requests, full/comprehensive/end-to-end reviews, or requested report artifacts.
+description: Scope: the React client in Core.Client/ only (src/, vite config, package.json and lockfile, nginx/security-headers.inc); the .NET backend has its own copy of this skill in the repository root .claude/skills. Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons. Use for security questions, focused reviews, vulnerability research, security audits, or pen tests. Run the complete workflow only for explicit codebase audit or pen-test requests, full/comprehensive/end-to-end reviews, or requested report artifacts.
 ---
 
 # Security Audit
+
+## Repository scope (local addition, not part of the vendored skill)
+
+This copy audits the **React client in `Core.Client/`** only: `src/` (features, auth, infrastructure/api, store, routing), `vite.config.ts`, `package.json` and the lockfile, `nginx/security-headers.inc` and `.env*` files (names only, never print values). Set `scope_paths` to `Core.Client/`; the backend is a separate target with its own skill copy, and the API is only an untrusted boundary seen from here. `src/kit/` and `src/core/` are vendored UI/infrastructure code that nobody modifies: report findings in them, never patch them. Read-only against the repository: output goes to the output directory outside the target, never into the repo; never commit or push. Check client-specific points rather than assuming: where the access token is persisted (`accessTokenPersistStrategy` in `src/configs/app.config.ts`, used by `src/store/authStore.ts`: weigh `localStorage`/`sessionStorage` against XSS exposure) and that no secrets are bundled (the refresh token is an HttpOnly cookie the client cannot read), no `dangerouslySetInnerHTML` on API data, all HTTP through `apiClient` (no Axios, no direct `fetch`), route guards are UX only (the server enforces), and `VITE_*` variables never carry secrets.
 
 Find vulnerabilities that violate a real trust boundary, then give owners the source evidence, safe reproduction, priority, and smallest effective fix. This is a defensive, source-first workflow. A candidate without a concrete affected principal, resource, or security outcome is not a confirmed finding.
 

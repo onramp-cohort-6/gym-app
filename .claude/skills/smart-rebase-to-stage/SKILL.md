@@ -4,9 +4,11 @@ description: >
   Rebases the current branch onto the latest `stage`, resolving conflicts commit-by-commit by
   reading both sides' actual intent rather than blindly picking a merge strategy, then reports
   exactly what was auto-resolved versus what needs a human look before pushing. Use when asked to
-  rebase onto stage, update a branch with stage, or fix rebase conflicts. Triggers on "smart
-  rebase", "rebase to stage", "rebase my branch onto stage", "rebase everything and fix the
-  conflicts", "bring my branch up to date with stage", "update my branch from stage".
+  rebase onto stage, update a branch with stage, or fix rebase conflicts anywhere in this
+  repository (backend at the root and Core.Client/; the client-only variant is the Core.Client
+  smart-rebase-to-stage skill). Triggers on "smart rebase", "rebase to stage", "rebase my branch
+  onto stage", "rebase everything and fix the conflicts", "bring my branch up to date with stage",
+  "update my branch from stage". Edits git history; never pushes without explicit confirmation.
 ---
 
 # smart-rebase-to-stage
@@ -18,8 +20,12 @@ exactly three points: not starting over a dirty tree, never silently guessing on
 encodes a real business-logic decision, and never pushing the rewritten history without a final
 explicit confirmation.
 
-**Pushed branches that others review.** Work in this repo is often done on `ws/*` / `fix/*`
-branches that an architect reviews by commit hash. Rebasing such a branch after it was pushed
+**Branch model.** Only `main`, `stage` and `development` are long-lived; work branches start from
+`development` and are deleted once merged (root CLAUDE.md). Rebasing `stage` or `development`
+themselves is never in scope.
+
+**Pushed branches that others review.** Work in this repo is sometimes done on branches that a
+reviewer follows by commit hash. Rebasing such a branch after it was pushed
 rewrites every hash under the reviewer's feet. If the branch is already on origin, say so in the
 Step 1 preview and suggest merging `stage` into the branch instead (`git merge origin/stage`) —
 only rebase if the user still wants it.
@@ -37,7 +43,7 @@ git rev-parse --abbrev-ref HEAD
   these changes (`git stash push -u`) before rebasing, commit them first, or cancel?" Never rebase
   over a dirty tree — a conflict resolution could silently clobber uncommitted work with no way to
   tell the two apart afterward.
-- If `HEAD` is already `stage` (or `main`), stop and tell the user there's nothing to rebase onto
+- If `HEAD` is already `stage`, `development` or `main`, stop and tell the user there's nothing to rebase onto
   itself.
 - Confirm a remote `stage` branch actually exists (`git ls-remote --exit-code origin stage`). If
   it doesn't, stop and say so — don't silently substitute a different target branch.
@@ -56,14 +62,14 @@ git ls-remote --heads origin "$(git rev-parse --abbrev-ref HEAD)"   # already pu
 Show both lists to the user:
 
 ```
-Rebasing ws/stage-a-2 onto origin/stage.
+Rebasing feat/jobs-engine onto origin/stage.
 
 origin/stage has 4 new commit(s) you don't have:
-  a1b2c3d feat(workspace): A2 resolve caller context through membership
+  a1b2c3d feat(workspaces): resolve caller context through membership
   ...
 
 Your branch has 6 commit(s) that will be replayed on top:
-  e4f5g6h feat(workspace): A3 scope roles, activity, tickets and users through memberships
+  e4f5g6h feat(workspaces): scope roles, activity, tickets and users through memberships
   ...
 
 This branch is already on origin — rebasing rewrites hashes a reviewer may be using.
@@ -107,10 +113,12 @@ specific commit. Work through it like this, repeating until no commits are left 
      stop and ask the user how to resolve that specific conflict — never guess at a business-rule
      or authorization decision.
    - **Generated / snapshot-like** — EF migration snapshots (`CoreDbContextModelSnapshot.cs`,
-     `*.Designer.cs`), `postman/collection.json`, or any lockfile. Never hand-merge conflict
-     markers in these. For the EF snapshot, take one side wholesale and then regenerate: if both
+     `*.Designer.cs`), `postman/collection.json`, `bruno/` files generated from the controllers,
+     or any lockfile (`Core.Client/package-lock.json`). Never hand-merge conflict
+     markers in these. For `package-lock.json`, take stage's, then run `npm install` in `Core.Client/`
+     to re-apply the branch's `package.json` changes. For the EF snapshot, take one side wholesale and then regenerate: if both
      sides added migrations, the branch's own migration usually needs to be re-created on top of
-     stage's (`dotnet ef migrations remove` + `add`, both flags) so its Designer/snapshot match —
+     stage's (`dotnet ef migrations remove` + `add`, always with `--project Core.Infrastructure --startup-project Core.Api`) so its Designer/snapshot match —
      tell the user before doing that. For `postman/collection.json`, take either side and re-run
      the `api-collection-sync` skill afterwards.
 4. Stage the resolved file(s) explicitly: `git add <file>` — never `git add -A` or `git add .`,
@@ -128,10 +136,17 @@ migrations, or validation rules encode real decisions only the user can make cor
 ## Step 4 — Verify before finishing
 
 ```bash
-dotnet build
-dotnet test
+dotnet build BackendStarter.slnx
 dotnet ef migrations list --project Core.Infrastructure --startup-project Core.Api
+# Only if the rebase touched Core.Client/ (a rebase onto stage is the "right before merging to stage" moment):
+cd Core.Client && npm ci && npm run lint && npm run build
 ```
+
+Root CLAUDE.md says the full test suite runs once, right before merging to `stage`, not while
+implementing. A rebase onto `stage` is that moment, so also run `dotnet test BackendStarter.slnx`
+(needs Docker for Testcontainers) when the replayed commits touch backend code; if Docker is not
+available, say so in the report instead of skipping silently. `dotnet test` and `dotnet ef` never
+need npm. Never edit `Core.Client/src/kit` or `src/core` to make a conflict go away.
 
 The migrations list must show one linear chain with no duplicate timestamps or orphaned
 migrations. If build or tests fail in a way plausibly caused by a conflict resolution (as opposed
@@ -145,7 +160,7 @@ afterward — keep every replayed commit buildable on its own.
 ## Step 5 — Report and push
 
 ```
-Rebase complete: ws/stage-a-2 onto origin/stage (4 new stage commits incorporated).
+Rebase complete: feat/jobs-engine onto origin/stage (4 new stage commits incorporated).
 
 Conflicts resolved (3 files, 2 commits):
   ✓ Core.Application/Features/Users/Queries/GetUsers/UserResponse.cs — mechanical (both sides
@@ -156,7 +171,7 @@ Conflicts resolved (3 files, 2 commits):
   ✓ Core.Infrastructure/Persistence/Migrations/CoreDbContextModelSnapshot.cs — took stage's
     version, re-created this branch's migration on top
 
-Build: ✓ passed. Tests: ✓ 452/452 passed. Migrations: ✓ linear.
+Build: ✓ passed. Tests: ✓ all passed (or: not run, Docker unavailable). Client lint/build: ✓. Migrations: ✓ linear.
 ```
 
 Then ask: **"Reply yes to push (`git push --force-with-lease`), no to leave it local for you to
@@ -170,7 +185,7 @@ review first."** Never push without this explicit confirmation, and never use pl
 - **Never** start Step 2 over a dirty working tree — stash or commit first (Step 0).
 - **Never** rebase onto anything other than `stage` without the user explicitly naming a different
   target branch.
-- **Never** rebase `stage` or `main` themselves.
+- **Never** rebase `stage`, `development` or `main` themselves, and never push to the source starter repositories.
 - **Never** resolve a semantic conflict by silently discarding one side's change — merge both
   intents when they compose, or stop and ask when they don't.
 - **Never** hand-edit a generated/snapshot file's conflict markers — take one side wholesale and

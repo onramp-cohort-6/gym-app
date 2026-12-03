@@ -1,11 +1,24 @@
 ---
 name: docs-sync
-description: Updates README.md and CLAUDE.md to reflect the current state of the codebase. Run after any change — new feature, new endpoint, new entity, new config key, new test, new package, or completed roadmap phase. Triggers on phrases like "update the docs", "update readme", "sync the docs", "update claude.md", "docs are out of date", "reflect the changes in the readme", "update documentation", or "keep docs in sync".
+description: Updates the backend prose docs (docs/backend/README.md and docs/backend/CLAUDE.md) and, when run, layout or rules changed, the root README.md and CLAUDE.md, to reflect the current state of the .NET backend. Edits only documentation, and only after the user approves the list of sections. Run after any backend change — new feature, new endpoint, new entity, new config key, new test, new package, or completed roadmap phase. Not for the React client docs (use the docs-sync skill under Core.Client/.claude/skills) and not for the Bruno/Postman collections (use api-collection-sync); docs-api-sync runs these in order. Triggers on phrases like "update the docs", "update readme", "sync the docs", "update claude.md", "docs are out of date", "reflect the changes in the readme", "update documentation", or "keep docs in sync".
 ---
 
 # Docs Sync
 
-Keeps `README.md` and `CLAUDE.md` accurate after code changes. Reads the actual codebase — never guesses or halluculates content.
+Keeps the backend docs accurate after code changes. Reads the actual codebase — never guesses or hallucinates content.
+
+## Which files this skill edits
+
+| File | What it is | Edited by this skill |
+|---|---|---|
+| `docs/backend/README.md` | Backend starter README (endpoints reference, domain model, tech stack, project structure, configuration reference, testing, ...). Every "README" section named below means this file. | Yes |
+| `docs/backend/CLAUDE.md` | Authoritative backend guide for Claude (architecture, endpoints table, domain model, DI composition, configuration keys, roadmap). Every "CLAUDE.md" section named below means this file. | Yes |
+| `README.md` (repo root) | Run / publish / Docker / verify for the one-app repository | Only when the run commands, ports, Docker or publish flow changed |
+| `CLAUDE.md` (repo root) | Project rules for this repository (layout, hosting, rules, commands) | Only when the owner asks or the layout/commands changed; never add or reword a rule on your own |
+| `STARTERS.md` | Which starter commit this code came from and the deliberate differences | Only to record a starter update or a new starter-file change, never otherwise |
+| `Core.Client/` docs and `Core.Client/CLAUDE.md` | React client | No (Core.Client docs-sync skill) |
+
+Where a section name below says README or CLAUDE.md, it means the `docs/backend/` file. Inheriting-app rule: features listed in the Delivery Roadmap stay "Coming soon" until their phase ships; do not document them as working and do not add endpoints or collections ahead of the phase. When a phase lands, update both docs and the Bruno/Postman collections in the same change (api-collection-sync).
 
 ---
 
@@ -28,6 +41,8 @@ From the diff, build a change inventory:
 | New DI registration | Changes in `DependencyInjection.cs` |
 | New infrastructure service | New file in `Core.Infrastructure/Identity/` or `FileStorage/` |
 | New middleware | New file in `Core.Api/Middleware/` |
+| Client hosting change | `Core.Api/Spa/`, `Core.Api/Core.Api.csproj` (SpaProxy / PublishClient), `Dockerfile`, `docker-compose.yml` — goes to the root README/CLAUDE.md and STARTERS.md |
+| New CI / deploy workflow | `.github/workflows/` |
 
 Only process sections affected by what actually changed. Do not rewrite sections that weren't touched.
 
@@ -40,13 +55,14 @@ For each affected section, read the relevant source files **before** writing any
 | Section to update | Read these files |
 |---|---|
 | API Endpoints (README + CLAUDE.md) | All `Core.Api/Controllers/*.cs` — scan `[HttpGet]`, `[HttpPost]`, `[HttpPut]`, `[HttpDelete]` attributes + `[Authorize]` policies |
-| Domain Model | `Core.Domain/Identity/*.cs`, `Core.Domain/Audit/*.cs`, `Core.Domain/Common/*.cs` |
+| Domain Model | Every folder under `Core.Domain/` (Identity, Audit, Common, Changelog, ...); list it with Glob, do not rely on a fixed folder list |
 | Permission Catalog | `Core.Domain/Identity/PermissionCatalog.cs` |
 | Tech Stack & Libraries | All `*.csproj` files — extract `<PackageReference>` entries |
 | Configuration Reference | `Core.Api/appsettings.json` + all `*Options.cs` files |
 | Project Structure | File system — `Core.Api/`, `Core.Application/`, `Core.Infrastructure/`, `Core.Domain/`, `Core.Test/` |
 | DI Composition (CLAUDE.md) | `Core.Application/DependencyInjection.cs`, `Core.Infrastructure/DependencyInjection.cs` |
-| Test classes | All `Core.Test/*Tests.cs` files |
+| Test classes | All `Core.Test/*Tests.cs` files (and `Core.Test/Infrastructure/`) |
+| Run / publish / Docker commands (root README.md) | `Core.Api/Properties/launchSettings.json`, `run-starter.*`, `Dockerfile`, `docker-compose.yml`, `.github/workflows/` |
 
 Never infer content from the diff alone — always read the actual files to get accurate names, signatures, and routes.
 
@@ -99,7 +115,7 @@ After approval, update each section precisely. Rules:
 
 **§ Domain Model**
 - Show all entity properties with their types and a `←` comment for non-obvious ones
-- Group entities under their aggregate (Tenant → User, etc.)
+- Group entities under their aggregate (Workspace → WorkspaceMembership, User, etc.; the tenant tree no longer exists)
 - Permission Catalog table: one row per permission, `Name | What it allows`
 
 **§ Tech Stack & Libraries**
@@ -134,7 +150,7 @@ After approval, update each section precisely. Rules:
 - List the key services registered — add new ones in the right bullet
 
 **§ Delivery Roadmap**
-- When a phase is completed, change `—` to `✅ Done`
+- When a phase is completed, change its Status cell (`—` or `Partly`) to `Done` in the same style the other finished rows use
 - Only change status if the user explicitly confirms a phase is done
 
 ---
@@ -175,4 +191,4 @@ Use these anchors to find sections fast when editing:
 | DI composition | CLAUDE.md | `## DI Composition` |
 | Config keys | CLAUDE.md | `## Configuration Keys` |
 
-Both files live at the repo root: `README.md` and `CLAUDE.md`.
+The two main files live in `docs/backend/`; the root `README.md` and `CLAUDE.md` are the short repository-level files described at the top of this skill. Never use `git add -A`/`git add .` afterwards: this skill edits files, it does not commit (git-chunk-commits does, with explicit paths).

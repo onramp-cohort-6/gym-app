@@ -1,6 +1,6 @@
 ---
 name: test-maintenance
-description: Use when asked to audit, update, or expand test files — checking whether existing tests still reflect the current implementation, discovering untested scenarios, or adding new coverage. Triggers on: "add more tests", "expand test coverage", "add scenarios for every feature", "what tests are missing", "add tests to all features", "improve test coverage", "audit the tests". Run proactively after any new feature is added.
+description: Use when asked to audit, update, or expand the .NET integration tests in Core.Test/ (Testcontainers PostgreSQL, xUnit) — checking whether existing tests still reflect the current implementation, discovering untested scenarios, or adding new coverage. Never writes a test before the user approves the proposal table. Does not cover the React client (it has no test suite). Triggers on: "add more tests", "expand test coverage", "add scenarios for every feature", "what tests are missing", "add tests to all features", "improve test coverage", "audit the tests". Run proactively after any new feature is added, together with the arch-audit skill (the quality-audit skill runs both).
 ---
 
 # Test Maintenance
@@ -38,8 +38,7 @@ Core.Test/
   RoleLevelConstraintTests.cs   — Role level hierarchy enforcement
   PermissionQueryTests.cs       — GetPermissions, GetMyPermissions
   PermissionDelegationTests.cs  — Admins can only delegate permissions they hold
-  TenantManagementTests.cs      — CreateTenant (tenant tree; deleted with the tree in Stage B)
-  TenantScopingTests.cs         — Scoping by workspace (renamed WorkspaceScopingTests in Stage C)
+  WorkspaceScopingTests.cs      — Scoping by workspace (session workspace and shared memberships)
   ActivityLogScopingTests.cs    — GetActivityLog scoped to the caller's session workspace
   AvatarManagementTests.cs      — UploadAvatar, DeleteAvatar for another user (platform admin)
   AvatarUploadTests.cs          — UploadOwnAvatar, DeleteOwnAvatar (self-service)
@@ -50,16 +49,18 @@ Core.Test/
   WorkspaceMemberManagementTests.cs — Members list, change member role, remove member, zero-Admin guard
   WorkspaceInviteTests.cs       — Invite, preview, accept (new and existing accounts)
   WorkspaceDeactivationCascadeTests.cs — User deactivation suspends workspaces they Admin
-  (plus Account*, Address/Phone/SocialLink, Notification, Ticket, Changelog, AppSettings tests)
+  (plus Account*, Address/Phone/SocialLink, Notification, Ticket, Changelog, AppSettings, SupportSession, Platform* and
+   ArchitectureTests; list the folder with Glob rather than trusting this snapshot, it is only an orientation)
 ```
 
-**The access model these tests must reflect** (Plan.md Phase 19, design spec
-`docs/superpowers/specs/2026-10-25-workspace-migration-design.md`):
+**The access model these tests must reflect** (`docs/backend/CLAUDE.md`, "Authentication & Authorization" and "Domain Model"; the original design spec is `docs/superpowers/specs/2026-10-25-workspace-migration-design.md`):
 - A user is a global identity; their role lives on a `WorkspaceMembership` per workspace.
-- The caller's current workspace is per session (`RefreshToken.CurrentWorkspaceId` → `workspace_id` claim → `CallerContext.TenantId`), and their role/permissions come from the membership there.
+- The caller's current workspace is per session (`RefreshToken.CurrentWorkspaceId` → `workspace_id` claim → `CallerContext.WorkspaceId`), and their role/permissions come from the membership there.
 - Platform administration is `User.IsPlatformAdmin`, independent of any membership. Role level 0 / the SuperAdmin role no longer exist.
-- Workspaces are flat (the parent/child tenant tree is being removed in Stage B). Never write new tests that rely on parent/child visibility.
-- `User.TenantId`/`User.RoleId` are legacy mirrors until batch A5 drops them. Seed a `WorkspaceMembership` for every user a test relies on; never rely on the mirrors for scoping.
+- Workspaces are flat (the parent/child tenant tree was removed). Never write tests that rely on parent/child visibility.
+- `User` has no `TenantId`/`RoleId` any more (the mirrors were dropped). Seed a `WorkspaceMembership` for every user a test relies on.
+
+**Running tests (root CLAUDE.md):** `dotnet test` needs Docker (Testcontainers) and never needs or starts npm. Do not run the full suite while implementing: verify new tests with a targeted run (`dotnet test Core.Test --filter "FullyQualifiedName~<Class>"`, or the solution `BackendStarter.slnx`); the full suite runs once, right before merging to `stage`. Every new .NET test needs `/// <summary>` XML docs. The starter has no gym or other domain features, so do not write tests for any.
 
 ---
 
@@ -110,7 +111,7 @@ Use the implementation as source of truth. For each feature, check every scenari
 | **Partial update** | Null fields must not overwrite existing values |
 | **Full replace** | Collections (e.g. addresses) must be fully replaced, not merged |
 | **Other-workspace block** | Caller whose session is in workspace A cannot act on a resource of workspace B → `*.OutOfScope` |
-| **Membership, not mirror** | A member of workspace W who is currently switched into another workspace is still treated as a member of W (seed the membership, set the mirror to the other workspace) |
+| **Membership, not mirror** | A member of workspace W who is currently switched into another workspace is still treated as a member of W (seed the membership, point the session at the other workspace with `As(userId, email, workspaceId: otherWs)`) |
 | **Self-action block** | Actions where acting on yourself is forbidden (delete self, demote self) |
 | **Platform admin** | `IsPlatformAdmin` caller bypasses workspace scope even when their membership in the session workspace is a plain User |
 | **Platform admin as target** | A non-platform caller cannot modify a platform admin's identity |
@@ -148,7 +149,7 @@ Use the implementation as source of truth. For each feature, check every scenari
 | **Register password policy** | Weak password rejected by validator |
 | **Register personal workspace** | Registration creates a "Personal" workspace + Admin membership and sets `LastWorkspaceId` |
 | **Login workspace choice** | Login lands in `LastWorkspaceId` when usable, else the oldest active membership; no usable workspace → `Auth.NoUsableWorkspace` / `Auth.WorkspaceDeactivated` |
-| **Token claims** | `workspace_id` (= `tenant_id`), `role_level` from the membership (never 0), `platform_admin` only for platform admins |
+| **Token claims** | `workspace_id`, `role_level` from the membership (never 0), `platform_admin` only for platform admins |
 | **Refresh carries workspace** | Rotation keeps `CurrentWorkspaceId`; a removed/deactivated/deleted workspace falls back to another; no membership left → 401 without looping |
 | **Revoked access** | A request after the session's membership or workspace is deactivated → `Auth.WorkspaceAccessRevoked` |
 
@@ -159,11 +160,11 @@ Use the implementation as source of truth. For each feature, check every scenari
 | **Level constraint — assign** | Admin cannot assign a role at or above their own level |
 | **Level constraint — create** | Admin cannot create a role at or above their own level |
 | **Permission delegation** | Admin cannot assign a permission they don't hold |
-| **Global vs workspace role** | `TenantId = null` (system template, platform-admin editable only) vs a custom role of one workspace |
+| **Global vs workspace role** | `Role.WorkspaceId = null` (system template, platform-admin editable only) vs a custom role of one workspace |
 | **Cross-workspace role** | A custom role of workspace A is invisible and not editable from a session in workspace B |
 | **No level 0** | Creating/updating a role with `Level <= 0` is rejected |
 | **Duplicate name** | Same name within the same workspace → conflict error |
-| **Assignable roles scoped** | `GET /tenants/{id}/assignable-roles` only returns roles assignable in that workspace |
+| **Assignable roles scoped** | `GET /workspaces/{id}/assignable-roles` only returns roles assignable in that workspace |
 
 #### Workspace management (CreateWorkspaceTests, WorkspaceManagementTests, WorkspaceMemberManagementTests, WorkspaceInviteTests)
 
@@ -176,7 +177,7 @@ Use the implementation as source of truth. For each feature, check every scenari
 | **Invite new vs existing** | A new email gets a `WorkspaceInvite`; an existing account gets a membership immediately |
 | **Invite accept** | Accepting creates the account with email verified and no extra Personal workspace; expired/used tokens rejected |
 | **Suspension** | An inactive workspace blocks switching into it and revokes sessions in it on their next request |
-| **No tree** | Do not add tests for parent/child workspaces — the tree is removed in Stage B |
+| **No tree** | Do not add tests for parent/child workspaces — workspaces are flat |
 
 #### Permission features (PermissionQueryTests, PermissionDelegationTests)
 
@@ -285,7 +286,7 @@ If a test exercises existing correct behavior, write "No change needed — tests
 // Seeded role GUIDs (stable, never change)
 AdminRoleId      = 00000000-0000-0000-0000-000000000001   // Level 1
 UserRoleId       = 00000000-0000-0000-0000-000000000002   // Level 2
-SuperAdminRoleId = Guid.Empty   // role row no longer exists (A1). Kept only as a marker the user
+SuperAdminRoleId = Guid.Empty   // role row no longer exists. Kept only as a marker the user
                                 // factories translate to AdminRoleId + IsPlatformAdmin = true.
                                 // For new tests, seed IsPlatformAdmin = true explicitly instead.
 
@@ -331,9 +332,10 @@ await db.Addresses.CountAsync(a => a.UserId == userId)
 | Missing `/// <summary>` on existing methods | Audit ALL methods, not just new ones |
 | Asserting only `IsSuccess` on happy path | Also assert return value or read DB |
 | Using hardcoded `new Guid("...")` for roles | Use the named constants from `IntegrationTestBase` |
-| Seeding only `User.TenantId`/`RoleId` for access | Seed a `WorkspaceMembership`; the mirrors don't grant anything since A2 |
+| Seeding access without a membership | Seed a `WorkspaceMembership` (user, workspace, role); nothing else grants access |
 | Testing "SuperAdmin" via role level 0 | Seed `IsPlatformAdmin = true` with a normal Admin/User membership |
-| Writing parent/child workspace tests | The tree is being removed; test flat workspaces only |
+| Writing parent/child workspace tests | The tree is gone; test flat workspaces only |
+| Running the whole suite after every change | Targeted `--filter` runs while implementing; full suite once before merging to `stage` |
 | `[Theory]` with only one `[InlineData]` | Use `[Fact]` instead |
 | Forgetting stale-test audit | Step 2 is mandatory before Step 3 |
 | Reporting Step 6 vaguely | Pin file path and line number for each required change |
