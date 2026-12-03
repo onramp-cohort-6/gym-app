@@ -1,0 +1,22 @@
+meta {
+  name: Link Google Account
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/account/external-logins/google
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "idToken": "<Google ID token>",
+    "currentPassword": null
+  }
+}

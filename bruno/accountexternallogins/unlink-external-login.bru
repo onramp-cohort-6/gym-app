@@ -1,0 +1,15 @@
+meta {
+  name: Unlink External Login
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/account/external-logins/google
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
