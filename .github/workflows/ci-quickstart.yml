@@ -1,0 +1,111 @@
+# =============================================================================
+# Continuous Integration: quick start
+#
+# Proves the app starts from a clean checkout, the way the README describes:
+# empty database -> migrations -> API up -> the seeded admin can sign in.
+# No client, no npm: the API runs from its Release build, where SpaProxy is not
+# even referenced, and the Development launch profile (which starts Vite) is not used.
+# =============================================================================
+name: CI Quick start
+
+on:
+  push:
+    branches: [main, stage, development]
+    paths:
+      - 'Core.Api/**'
+      - 'Core.Application/**'
+      - 'Core.Domain/**'
+      - 'Core.Infrastructure/**'
+      - 'BackendStarter.slnx'
+      - '.github/workflows/ci-quickstart.yml'
+  pull_request:
+    branches: [main, stage, development]
+    paths:
+      - 'Core.Api/**'
+      - 'Core.Application/**'
+      - 'Core.Domain/**'
+      - 'Core.Infrastructure/**'
+      - 'BackendStarter.slnx'
+      - '.github/workflows/ci-quickstart.yml'
+
+jobs:
+  quickstart:
+    name: Clean checkout to first sign-in
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: quickstart
+          POSTGRES_DB: quickstart-db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    env:
+      # Inherited by dotnet ef and by the API. A throwaway database, not a secret.
+      ConnectionStrings__CoreDb: Host=localhost;Port=5432;Database=quickstart-db;Username=postgres;Password=quickstart
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      # Same version the Dockerfile installs.
+      - name: Install dotnet-ef
+        run: dotnet tool install --global dotnet-ef --version 11.0.0
+
+      - name: Build the API (Release)
+        run: dotnet build Core.Api -c Release
+
+      - name: Apply migrations
+        run: dotnet ef database update --project Core.Infrastructure --startup-project Core.Api --configuration Release --no-build
+
+      # Development gives the documented seed admin and the dev-only Jwt key. --no-launch-profile means
+      # no SpaProxy and therefore no Vite; --project makes Core.Api the content root, so its appsettings load.
+      - name: Start the API
+        run: |
+          nohup dotnet run --project Core.Api -c Release --no-build --no-launch-profile > api.log 2>&1 &
+          echo "API_PID=$!" >> "$GITHUB_ENV"
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://localhost:5121
+
+      - name: Wait for /health/ready
+        run: |
+          for i in $(seq 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:5121/health/ready || true)
+            [ "$code" = 200 ] && { echo "API is ready."; exit 0; }
+            kill -0 "$API_PID" 2>/dev/null || { echo "The API stopped."; exit 1; }
+            sleep 2
+          done
+          echo "The API did not become ready within 60 seconds."
+          exit 1
+
+      - name: Sign in as the seed admin
+        run: |
+          body=$(curl -s -f -X POST http://localhost:5121/api/v1/auth/login \
+            -H 'Content-Type: application/json' \
+            -d '{"identifier":"admin@example.com","password":"Admin@1234"}')
+          # Never print the token itself.
+          echo "$body" | sed -E 's/("accessToken" *: *")[^"]+/\1<token>/I'
+          echo "$body" | grep -Eiq '"accessToken" *: *"[^"]+"' || { echo "No access token in the response."; exit 1; }
+          echo "$body" | grep -Eiq '"mustChangeCredentials" *: *true' || { echo "mustChangeCredentials is not true."; exit 1; }
+
+      - name: API log
+        if: failure()
+        run: cat api.log
+
+      - name: Stop the API
+        if: always()
+        run: kill "$API_PID" 2>/dev/null || true
