@@ -1,0 +1,22 @@
+meta {
+  name: Trigger Job
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/jobs/{{jobKey}}/trigger
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+docs {
+  Requires: authenticated platform admin
+
+  200 response payload:
+  { "runId": "00000000-0000-0000-0000-000000000000" }
+}

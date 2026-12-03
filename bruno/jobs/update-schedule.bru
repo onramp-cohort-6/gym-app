@@ -1,0 +1,29 @@
+meta {
+  name: Update Job Schedule
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/api/v1/jobs/{{jobKey}}/schedule
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "cronExpression": "0 0 9 * * *",
+    "timeZoneId": "Asia/Beirut",
+    "isEnabled": true,
+    "logRetentionDays": 30,
+    "maxLogLinesPerRun": 20000
+  }
+}
+
+docs {
+  Requires: authenticated platform admin
+}

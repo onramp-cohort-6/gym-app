@@ -1,0 +1,26 @@
+meta {
+  name: Describe Cron
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/jobs/cron/describe
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "cronExpression": "0 0 9 * * *",
+    "timeZoneId": "Asia/Beirut"
+  }
+}
+
+docs {
+  Requires: authenticated platform admin
+}

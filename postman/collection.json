@@ -78,6 +78,14 @@
     {
       "key": "entityId",
       "value": ""
+    },
+    {
+      "key": "jobKey",
+      "value": "RecurringPaymentGeneration"
+    },
+    {
+      "key": "jobRunId",
+      "value": ""
     }
   ],
   "item": [
@@ -3593,6 +3601,332 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"to\": \"you@example.com\",\n  \"subject\": \"Test email from React Admin Starter\",\n  \"body\": \"This is a test email — if you received it, Resend is configured correctly.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        {
+          "name": "Get Jobs",
+          "request": {
+            "method": "GET",
+            "description": "Authenticated platform admin only",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Job",
+          "request": {
+            "method": "GET",
+            "description": "Authenticated platform admin only",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/jobs/{{jobKey}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "jobs",
+                "{{jobKey}}"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Job Runs",
+          "request": {
+            "method": "GET",
+            "description": "Authenticated platform admin only",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/jobs/{{jobKey}}/runs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "jobs",
+                "{{jobKey}}",
+                "runs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "status",
+                  "value": "Succeeded",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Job Run",
+          "request": {
+            "method": "GET",
+            "description": "Authenticated platform admin only",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/jobs/runs/{{jobRunId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "jobs",
+                "runs",
+                "{{jobRunId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Job Run Logs",
+          "request": {
+            "method": "GET",
+            "description": "Authenticated platform admin only",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/jobs/runs/{{jobRunId}}/logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "jobs",
+                "runs",
+                "{{jobRunId}}",
+                "logs"
+              ],
+              "query": [
+                {
+                  "key": "afterSequence",
+                  "value": "0"
+                },
+                {
+                  "key": "take",
+                  "value": "500"
+                },
+                {
+                  "key": "minLevel",
+                  "value": "Information",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Export Job Run Logs",
+          "request": {
+            "method": "GET",
+            "description": "Authenticated platform admin only; returns text/plain",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/jobs/runs/{{jobRunId}}/logs/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "jobs",
+                "runs",
+                "{{jobRunId}}",
+                "logs",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "minLevel",
+                  "value": "Information",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Describe Cron",
+          "request": {
+            "method": "POST",
+            "description": "Authenticated platform admin only",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/jobs/cron/describe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "jobs",
+                "cron",
+                "describe"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cronExpression\": \"0 0 9 * * *\",\n  \"timeZoneId\": \"Asia/Beirut\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Trigger Job",
+          "request": {
+            "method": "POST",
+            "description": "Authenticated platform admin only; no body",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/jobs/{{jobKey}}/trigger",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "jobs",
+                "{{jobKey}}",
+                "trigger"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/jobs/{{jobKey}}/trigger",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "jobs",
+                    "{{jobKey}}",
+                    "trigger"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": true,\n  \"message\": \"Operation completed successfully\",\n  \"errors\": null,\n  \"code\": null,\n  \"payload\": {\n    \"runId\": \"00000000-0000-0000-0000-000000000000\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Job Schedule",
+          "request": {
+            "method": "PUT",
+            "description": "Authenticated platform admin only",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/jobs/{{jobKey}}/schedule",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "jobs",
+                "{{jobKey}}",
+                "schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cronExpression\": \"0 0 9 * * *\",\n  \"timeZoneId\": \"Asia/Beirut\",\n  \"isEnabled\": true,\n  \"logRetentionDays\": 30,\n  \"maxLogLinesPerRun\": 20000\n}",
               "options": {
                 "raw": {
                   "language": "json"
