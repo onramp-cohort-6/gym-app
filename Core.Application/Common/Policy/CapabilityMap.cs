@@ -14,6 +14,7 @@ public static class CapabilityMap
         Capability.MfaSms or Capability.NotificationSms => ServiceKind.Sms,
         Capability.MfaWhatsApp or Capability.NotificationWhatsApp => ServiceKind.WhatsApp,
         Capability.MfaPush or Capability.NotificationPush => ServiceKind.Push,
+        Capability.GoogleSignIn => ServiceKind.GoogleSignIn,
         _ => null
     };
 

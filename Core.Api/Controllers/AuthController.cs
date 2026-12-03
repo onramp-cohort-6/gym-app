@@ -10,6 +10,7 @@ using Core.Application.Features.Auth.Commands.Refresh;
 using Core.Application.Features.Auth.Commands.Register;
 using Core.Application.Features.Auth.Commands.ResetPasswordWithCode;
 using Core.Application.Features.Auth.Commands.SendMfaCode;
+using Core.Application.Features.Auth.Commands.SignInWithGoogle;
 using Core.Application.Features.Auth.Commands.SwitchWorkspace;
 using Core.Application.Features.Auth.Commands.VerifyEmail;
 using Core.Application.Features.Auth.Commands.VerifyMfa;
@@ -46,6 +47,35 @@ public sealed class AuthController : ControllerBase
     public async Task<IActionResult> Login(LoginQuery query, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(query, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return this.ToActionResult(result);
+        }
+
+        if (result.Value!.RequiresMfa)
+        {
+            return this.ToActionResult(Result<MfaChallengeResponse>.Success(
+                new MfaChallengeResponse(
+                    result.Value!.MfaChallengeToken!,
+                    result.Value.AvailableChannels!,
+                    result.Value.PreferredChannel!.Value)));
+        }
+
+        SetRefreshTokenCookie(result.Value!.RefreshToken);
+        return this.ToActionResult(Result<AccessTokenResponse>.Success(
+            new AccessTokenResponse(result.Value!.AccessToken, result.Value!.MustChangeCredentials, result.Value!.MustChangePassword)));
+    }
+
+    /// <summary>
+    /// Signs in (or signs up) with a Google ID token from Google Identity Services. Same answer as <c>login</c>: an
+    /// access token plus the refresh cookie, or an MFA challenge when the account has MFA (never skipped).
+    /// 403 <c>Feature.Disabled</c> while no Google client id is configured.
+    /// </summary>
+    [HttpPost("external/google")]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> SignInWithGoogle(SignInWithGoogleCommand command, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(command, cancellationToken);
         if (!result.IsSuccess)
         {
             return this.ToActionResult(result);

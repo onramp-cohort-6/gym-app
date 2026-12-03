@@ -266,6 +266,10 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         services.AddScoped<CapturingPushNotificationSender>(_ => new CapturingPushNotificationSender { Active = servicesActive });
         services.AddScoped<IPushNotificationSender>(sp => sp.GetRequiredService<CapturingPushNotificationSender>());
 
+        // Phase 9: the Google token validator is a fake (no network); active unless the services are inactive.
+        services.RemoveAll<IGoogleTokenValidator>();
+        services.AddSingleton<IGoogleTokenValidator>(new FakeGoogleTokenValidator { Active = servicesActive });
+
         services.RemoveAll<ISessionRevocationSignal>();
         services.AddScoped<CapturingSessionRevocationSignal>();
         services.AddScoped<ISessionRevocationSignal>(sp => sp.GetRequiredService<CapturingSessionRevocationSignal>());

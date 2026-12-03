@@ -13,4 +13,6 @@ public sealed record AppSettingsResponse(
     bool MfaFeatureEnabled,
     bool SignUpOpen,
     bool PasswordResetByEmail = false,
-    bool ForceEmailVerificationAtSignIn = false);
+    bool ForceEmailVerificationAtSignIn = false,
+    bool GoogleSignIn = false,
+    string? GoogleClientId = null);

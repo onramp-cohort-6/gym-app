@@ -1230,6 +1230,51 @@ namespace Core.Infrastructure.Persistence.Migrations
                     b.ToTable("EmailVerificationTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Core.Domain.Identity.ExternalLogin", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Provider", "Subject")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "Provider")
+                        .IsUnique();
+
+                    b.ToTable("ExternalLogins", (string)null);
+                });
+
             modelBuilder.Entity("Core.Domain.Identity.MfaOneTimeCode", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1905,6 +1950,9 @@ namespace Core.Infrastructure.Persistence.Migrations
                     b.Property<int?>("Gender")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("HasLocalPassword")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -1992,6 +2040,7 @@ namespace Core.Infrastructure.Persistence.Migrations
                             EmailVerified = false,
                             FailedLoginCount = 0,
                             FirstName = "Seed",
+                            HasLocalPassword = true,
                             IsActive = true,
                             IsAssistant = false,
                             IsDeleted = false,
@@ -2873,6 +2922,17 @@ namespace Core.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Core.Domain.Identity.EmailVerificationToken", b =>
+                {
+                    b.HasOne("Core.Domain.Identity.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Core.Domain.Identity.ExternalLogin", b =>
                 {
                     b.HasOne("Core.Domain.Identity.User", "User")
                         .WithMany()

@@ -13,7 +13,7 @@ public sealed class MePolicyTests(PgContainerFixture pg) : IntegrationTestBase(p
     [
         "emailVerification", "mfaTotp", "mfaEmail", "mfaSms", "mfaWhatsApp", "mfaPush",
         "notificationEmail", "notificationSms", "notificationWhatsApp", "notificationPush",
-        "securityAlertEmails", "invites", "sendTestEmail", "passwordResetEmail",
+        "securityAlertEmails", "invites", "sendTestEmail", "passwordResetEmail", "googleSignIn",
     ];
 
     [Fact]

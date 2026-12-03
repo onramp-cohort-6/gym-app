@@ -6,7 +6,8 @@ public sealed class ServiceRegistry(
     IEmailSender emailSender,
     ISmsSender smsSender,
     IWhatsAppSender whatsAppSender,
-    IPushNotificationSender pushSender) : IServiceRegistry
+    IPushNotificationSender pushSender,
+    IGoogleTokenValidator googleTokenValidator) : IServiceRegistry
 {
     private Task<IReadOnlySet<ServiceKind>>? _active;
 
@@ -23,6 +24,8 @@ public sealed class ServiceRegistry(
         if (smsSender.DeliversExternally && await smsSender.HasValidSettingsAsync(ct)) active.Add(ServiceKind.Sms);
         if (whatsAppSender.DeliversExternally && await whatsAppSender.HasValidSettingsAsync(ct)) active.Add(ServiceKind.WhatsApp);
         if (pushSender.DeliversExternally && await pushSender.HasValidSettingsAsync(ct)) active.Add(ServiceKind.Push);
+        // Not a delivery service, but the same question: is the external provider configured? (a client id is set)
+        if (googleTokenValidator.IsConfigured) active.Add(ServiceKind.GoogleSignIn);
         return active;
     }
 }

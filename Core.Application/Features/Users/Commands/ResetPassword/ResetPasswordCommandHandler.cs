@@ -38,6 +38,7 @@ public sealed class ResetPasswordCommandHandler(
         }
 
         targetUser.PasswordHash = passwordHasher.HashPassword(request.NewPassword);
+        targetUser.HasLocalPassword = true;
         targetUser.PasswordChangedAt = DateTimeOffset.UtcNow;
         // D8: a reset by an admin means the admin knows the new password: the user must choose
         // their own at next sign-in when they belong to a Managed organisation.

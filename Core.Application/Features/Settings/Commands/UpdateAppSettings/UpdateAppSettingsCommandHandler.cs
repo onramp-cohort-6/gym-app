@@ -19,6 +19,7 @@ public sealed class UpdateAppSettingsCommandHandler(
     IAppSettingsRepository appSettingsRepository,
     IOrganisationPolicy policy,
     IFeatureGate featureGate,
+    IGoogleTokenValidator googleTokenValidator,
     IActivityLogService activityLogService,
     ILogger<UpdateAppSettingsCommandHandler> logger) : IRequestHandler<UpdateAppSettingsCommand, Result<AppSettingsResponse>>
 {
@@ -61,11 +62,15 @@ public sealed class UpdateAppSettingsCommandHandler(
             caller.UserId, settings.RequireEmailVerification, settings.MfaFeatureEnabled);
 
         var snapshot = await policy.GetSnapshotAsync(cancellationToken);
+        var googleOn = snapshot.IsEnabled(Capability.GoogleSignIn)
+            && await featureGate.IsPlatformEnabledAsync(FeatureRegistry.Keys.SocialLogin, cancellationToken);
         return Result<AppSettingsResponse>.Success(new AppSettingsResponse(
             settings.RequireEmailVerification,
             settings.MfaFeatureEnabled,
             await featureGate.IsPlatformEnabledAsync(FeatureRegistry.Keys.SignUp, cancellationToken),
             snapshot.IsEnabled(Capability.PasswordResetEmail),
-            settings.ForceEmailVerificationAtSignIn));
+            settings.ForceEmailVerificationAtSignIn,
+            GoogleSignIn: googleOn,
+            GoogleClientId: googleOn ? googleTokenValidator.ClientId : null));
     }
 }
