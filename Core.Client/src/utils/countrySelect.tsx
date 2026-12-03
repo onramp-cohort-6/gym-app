@@ -7,7 +7,8 @@ export type CountryOption = {
     countryCode: string
 }
 
-export const flagSrc = (countryCode: string) => `/img/countries/${countryCode}.png`
+export const flagSrc = (countryCode: string) =>
+    `/img/countries/${countryCode}.png`
 
 /** One entry per country, value = dial code (e.g. "+961") — for phone dial-code pickers. */
 export const dialCodeOptions: CountryOption[] = countryList.map((c) => ({

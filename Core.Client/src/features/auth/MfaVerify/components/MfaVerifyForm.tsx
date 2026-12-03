@@ -142,7 +142,9 @@ const MfaVerifyForm = (props: MfaVerifyFormProps) => {
                                         ? 'solid'
                                         : 'default'
                                 }
-                                onClick={() => handleChannelChange(option.value)}
+                                onClick={() =>
+                                    handleChannelChange(option.value)
+                                }
                             >
                                 {mfaChannelLabel(option.value)}
                             </Button>

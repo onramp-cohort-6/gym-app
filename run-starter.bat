@@ -26,8 +26,34 @@ set FRONTEND_PORT=5273
 rem Inherited by the API window and by "dotnet ef" below.
 set ConnectionStrings__CoreDb=Host=localhost;Port=%DB_PORT%;Database=%DB_NAME%;Username=postgres;Password=%DB_PASSWORD%
 
+rem Required tools (npm is used by the client dev server that the API starts).
+for %%T in (docker dotnet npm curl) do (
+    where %%T >nul 2>&1
+    if errorlevel 1 (
+        echo Missing: %%T. Install it and run this script again.
+        pause
+        exit /b 1
+    )
+)
+dotnet ef --version >nul 2>&1
+if errorlevel 1 (
+    echo dotnet-ef is missing. Install it with: dotnet tool install --global dotnet-ef
+    pause
+    exit /b 1
+)
+
+rem Another project's API or client on these ports would be reused by mistake, so stop instead.
+for %%P in (7125 5121 %FRONTEND_PORT%) do (
+    netstat -ano | findstr /C:":%%P " | findstr /C:"LISTENING" >nul
+    if not errorlevel 1 (
+        echo Port %%P is already in use - another project, or this one already running. Stop it first.
+        pause
+        exit /b 1
+    )
+)
+
 echo ============================================
-echo  1/4 Postgres (container %DB_CONTAINER% on port %DB_PORT%)
+echo  1/3 Postgres (container %DB_CONTAINER% on port %DB_PORT%)
 echo ============================================
 docker info >nul 2>&1
 if errorlevel 1 (
@@ -72,7 +98,7 @@ docker exec %DB_CONTAINER% psql -U postgres -tAc "SELECT 1 FROM pg_database WHER
 if errorlevel 1 docker exec %DB_CONTAINER% psql -U postgres -c "CREATE DATABASE \"%DB_NAME%\"" >nul
 
 echo ============================================
-echo  2/4 Applying database migrations
+echo  2/3 Applying database migrations
 echo ============================================
 pushd "%BACKEND_DIR%"
 dotnet ef database update --project Core.Infrastructure --startup-project Core.Api
@@ -87,12 +113,6 @@ popd
 echo ============================================
 echo  3/3 API on %API_URL% and client on port %FRONTEND_PORT% (one dotnet run)
 echo ============================================
-netstat -ano | findstr /C:":7125 " | findstr /C:"LISTENING" >nul
-if %errorlevel%==0 (
-    echo Port 7125 is already in use - stop the other process first.
-    pause
-    exit /b 1
-)
 rem The https launch profile also starts the React dev server (SpaProxy) and opens the browser.
 start "mono-reactnet" cmd /k "cd /d "%BACKEND_DIR%" && dotnet run --project Core.Api --launch-profile https"
 

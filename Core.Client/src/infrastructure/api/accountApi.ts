@@ -24,7 +24,10 @@ export async function apiUpdateAccountProfile(data: ProfileFormValues) {
     // a separate, password-confirmed endpoint (PUT /users/me/email).
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { email, ...payload } = data
-    const raw = await apiClient.put<null>(endpointConfig.accountProfile, payload)
+    const raw = await apiClient.put<null>(
+        endpointConfig.accountProfile,
+        payload,
+    )
     return handleResponse<ApiResponse<null>>(raw)
 }
 
@@ -86,10 +89,13 @@ export async function apiUpdateIntegrationSettings(
     // `secret` is only sent when the admin actually typed a new one — AppIntegration
     // has a single encrypted-at-rest secret slot (SecretEncrypted), separate from the
     // non-secret `settings` values, which round-trip through SettingsJson instead.
-    const raw = await apiClient.put<Integration>(`${endpointConfig.accountIntegrations}/${id}`, {
-        settingsJson: JSON.stringify(settings),
-        ...(secret ? { secret } : {}),
-    })
+    const raw = await apiClient.put<Integration>(
+        `${endpointConfig.accountIntegrations}/${id}`,
+        {
+            settingsJson: JSON.stringify(settings),
+            ...(secret ? { secret } : {}),
+        },
+    )
     return handleResponse<ApiResponse<Integration>>(raw)
 }
 
@@ -123,7 +129,10 @@ export interface SendTestEmailResult {
  * one-time-code template (`useCodeTemplate`), or a published template by `templateAlias` with
  * optional `variables` and a `subject` override.
  */
-export async function apiSendTestEmail(id: string, payload: SendTestEmailPayload) {
+export async function apiSendTestEmail(
+    id: string,
+    payload: SendTestEmailPayload,
+) {
     const raw = await apiClient.post<SendTestEmailResult>(
         `${endpointConfig.accountIntegrations}/${id}/send-test-email`,
         payload,

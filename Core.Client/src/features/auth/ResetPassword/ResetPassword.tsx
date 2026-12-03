@@ -27,8 +27,8 @@ export const ResetPasswordBase = ({
     const navigate = useNavigate()
     const location = useLocation()
     const initialIdentifier =
-        (location.state as { identifier?: string | null } | null)
-            ?.identifier ?? ''
+        (location.state as { identifier?: string | null } | null)?.identifier ??
+        ''
 
     const backToSignIn = (
         <div className="mt-4 text-center">

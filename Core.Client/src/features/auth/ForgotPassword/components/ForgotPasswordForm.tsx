@@ -49,7 +49,10 @@ const ForgotPasswordForm = (props: ForgotPasswordFormProps) => {
             await apiForgotPassword<null>({ identifier })
             onRequested?.(identifier)
         } catch (error) {
-            if (error instanceof ApiError && error.code === 'Feature.Disabled') {
+            if (
+                error instanceof ApiError &&
+                error.code === 'Feature.Disabled'
+            ) {
                 setMessage?.(
                     'Password reset by email is not available right now.',
                 )

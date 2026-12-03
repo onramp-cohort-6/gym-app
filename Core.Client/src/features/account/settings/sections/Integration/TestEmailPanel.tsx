@@ -135,10 +135,11 @@ const TestEmailPanel = ({
                 <div className="mb-3 rounded-lg border border-amber-300 px-3 py-2 text-sm">
                     {isEnabled ? (
                         <p>
-                            The email service is not active yet. Check that the key is entered
-                            (re-enter it if the page says it cannot be read), the Default From address is
-                            set, this integration is on, and the server has the Email provider
-                            set to Resend. Then save again.
+                            The email service is not active yet. Check that the
+                            key is entered (re-enter it if the page says it
+                            cannot be read), the Default From address is set,
+                            this integration is on, and the server has the Email
+                            provider set to Resend. Then save again.
                         </p>
                     ) : (
                         <div className="flex items-center justify-between gap-3">

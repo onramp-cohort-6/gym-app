@@ -20,9 +20,16 @@ import {
     apiRemoveWorkspaceMember,
     apiGetWorkspaceAssignableRoles,
 } from '@/infrastructure/api/workspaceApi'
-import type { WorkspaceMember, WorkspaceRole } from '@/infrastructure/api/workspaceApi'
+import type {
+    WorkspaceMember,
+    WorkspaceRole,
+} from '@/infrastructure/api/workspaceApi'
 import MemberFeaturesDrawer from '@/components/FeatureSwitches/MemberFeaturesDrawer'
-import { PiPlusDuotone, PiToggleRightDuotone, PiTrashDuotone } from 'react-icons/pi'
+import {
+    PiPlusDuotone,
+    PiToggleRightDuotone,
+    PiTrashDuotone,
+} from 'react-icons/pi'
 
 export interface ManageWorkspaceDrawerProps {
     open: boolean
@@ -54,7 +61,10 @@ const ManageWorkspaceDrawer = ({
     const [isLoadingMembers, setIsLoadingMembers] = useState(false)
     const [pendingUserIds, setPendingUserIds] = useState<Set<string>>(new Set())
     const [isAddMemberOpen, setIsAddMemberOpen] = useState(false)
-    const [featuresFor, setFeaturesFor] = useState<{ userId: string; label: string } | null>(null)
+    const [featuresFor, setFeaturesFor] = useState<{
+        userId: string
+        label: string
+    } | null>(null)
     const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
     const [isDeleting, setIsDeleting] = useState(false)
 
@@ -79,7 +89,10 @@ const ManageWorkspaceDrawer = ({
 
     const roleOptions = roles.map((r) => ({ value: r.id, label: r.name }))
 
-    const withPendingMember = async (userId: string, action: () => Promise<void>) => {
+    const withPendingMember = async (
+        userId: string,
+        action: () => Promise<void>,
+    ) => {
         setPendingUserIds((prev) => new Set(prev).add(userId))
         try {
             await action()
@@ -97,7 +110,10 @@ const ManageWorkspaceDrawer = ({
         setIsRenaming(true)
         try {
             await apiUpdateWorkspace(workspaceId, name.trim())
-            toast.push(<Notification title="Workspace renamed" type="success" />, { placement: 'top-center' })
+            toast.push(
+                <Notification title="Workspace renamed" type="success" />,
+                { placement: 'top-center' },
+            )
             onChanged()
         } catch (error) {
             showErrorToast(error, 'Unable to rename workspace')
@@ -120,7 +136,10 @@ const ManageWorkspaceDrawer = ({
         withPendingMember(userId, async () => {
             try {
                 await apiRemoveWorkspaceMember(workspaceId, userId)
-                toast.push(<Notification title="Member removed" type="success" />, { placement: 'top-center' })
+                toast.push(
+                    <Notification title="Member removed" type="success" />,
+                    { placement: 'top-center' },
+                )
                 loadMembers()
             } catch (error) {
                 showErrorToast(error, 'Unable to remove member')
@@ -131,7 +150,10 @@ const ManageWorkspaceDrawer = ({
         setIsDeleting(true)
         try {
             await apiDeleteWorkspace(workspaceId)
-            toast.push(<Notification title="Workspace deleted" type="success" />, { placement: 'top-center' })
+            toast.push(
+                <Notification title="Workspace deleted" type="success" />,
+                { placement: 'top-center' },
+            )
             onChanged()
             onClose()
         } catch (error) {
@@ -143,15 +165,26 @@ const ManageWorkspaceDrawer = ({
 
     return (
         <>
-            <Drawer isOpen={open} onClose={onClose} onRequestClose={onClose} title="Manage workspace" width={440}>
+            <Drawer
+                isOpen={open}
+                onClose={onClose}
+                onRequestClose={onClose}
+                title="Manage workspace"
+                width={440}
+            >
                 <div className="flex flex-col gap-6 p-1">
                     <FormItem label="Workspace name">
                         <div className="flex gap-2">
-                            <Input value={name} onChange={(e) => setName(e.target.value)} />
+                            <Input
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                            />
                             <Button
                                 variant="solid"
                                 loading={isRenaming}
-                                disabled={!name.trim() || name === workspaceName}
+                                disabled={
+                                    !name.trim() || name === workspaceName
+                                }
                                 onClick={() => void handleRename()}
                             >
                                 Save
@@ -168,7 +201,9 @@ const ManageWorkspaceDrawer = ({
                                 icon={<PiPlusDuotone />}
                                 onClick={() => setIsAddMemberOpen(true)}
                             >
-                                {canInvite ? 'Add or invite' : t('policy.members.addAction')}
+                                {canInvite
+                                    ? 'Add or invite'
+                                    : t('policy.members.addAction')}
                             </Button>
                         </div>
                         {isLoadingMembers ? (
@@ -184,21 +219,48 @@ const ManageWorkspaceDrawer = ({
                                     >
                                         <div className="min-w-0">
                                             <p className="text-sm font-medium truncate">
-                                                {[member.firstName, member.lastName].filter(Boolean).join(' ') || member.email}
+                                                {[
+                                                    member.firstName,
+                                                    member.lastName,
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(' ') || member.email}
                                             </p>
-                                            <p className="text-xs text-gray-500 truncate">{member.email}</p>
-                                            {!member.isActive && <Tag className="text-xs mt-1">Inactive</Tag>}
+                                            <p className="text-xs text-gray-500 truncate">
+                                                {member.email}
+                                            </p>
+                                            {!member.isActive && (
+                                                <Tag className="text-xs mt-1">
+                                                    Inactive
+                                                </Tag>
+                                            )}
                                         </div>
                                         <div className="flex items-center gap-1 shrink-0">
                                             <Select
                                                 size="sm"
                                                 className="w-32"
                                                 options={roleOptions}
-                                                value={roleOptions.find((o) => o.value === member.roleId) ?? null}
-                                                isDisabled={pendingUserIds.has(member.userId)}
+                                                value={
+                                                    roleOptions.find(
+                                                        (o) =>
+                                                            o.value ===
+                                                            member.roleId,
+                                                    ) ?? null
+                                                }
+                                                isDisabled={pendingUserIds.has(
+                                                    member.userId,
+                                                )}
                                                 onChange={(opt) => {
-                                                    const value = (opt as { value: string } | null)?.value
-                                                    if (value) void handleRoleChange(member.userId, value)
+                                                    const value = (
+                                                        opt as {
+                                                            value: string
+                                                        } | null
+                                                    )?.value
+                                                    if (value)
+                                                        void handleRoleChange(
+                                                            member.userId,
+                                                            value,
+                                                        )
                                                 }}
                                             />
                                             <Button
@@ -209,7 +271,14 @@ const ManageWorkspaceDrawer = ({
                                                 onClick={() =>
                                                     setFeaturesFor({
                                                         userId: member.userId,
-                                                        label: [member.firstName, member.lastName].filter(Boolean).join(' ') || member.email,
+                                                        label:
+                                                            [
+                                                                member.firstName,
+                                                                member.lastName,
+                                                            ]
+                                                                .filter(Boolean)
+                                                                .join(' ') ||
+                                                            member.email,
                                                     })
                                                 }
                                             />
@@ -217,8 +286,14 @@ const ManageWorkspaceDrawer = ({
                                                 size="sm"
                                                 variant="plain"
                                                 icon={<PiTrashDuotone />}
-                                                loading={pendingUserIds.has(member.userId)}
-                                                onClick={() => void handleRemoveMember(member.userId)}
+                                                loading={pendingUserIds.has(
+                                                    member.userId,
+                                                )}
+                                                onClick={() =>
+                                                    void handleRemoveMember(
+                                                        member.userId,
+                                                    )
+                                                }
                                             />
                                         </div>
                                     </li>
@@ -231,20 +306,25 @@ const ManageWorkspaceDrawer = ({
                         {isConfirmingDelete ? (
                             <div className="flex flex-col gap-2">
                                 <p className="text-sm text-red-500">
-                                    Delete &ldquo;{workspaceName}&rdquo; permanently? This can&apos;t be undone.
+                                    Delete &ldquo;{workspaceName}&rdquo;
+                                    permanently? This can&apos;t be undone.
                                 </p>
                                 <div className="flex gap-2">
                                     <Button
                                         size="sm"
                                         variant="default"
-                                        onClick={() => setIsConfirmingDelete(false)}
+                                        onClick={() =>
+                                            setIsConfirmingDelete(false)
+                                        }
                                     >
                                         Cancel
                                     </Button>
                                     <Button
                                         size="sm"
                                         variant="solid"
-                                        customColorClass={() => 'bg-red-500 hover:bg-red-600'}
+                                        customColorClass={() =>
+                                            'bg-red-500 hover:bg-red-600'
+                                        }
                                         loading={isDeleting}
                                         onClick={() => void handleDelete()}
                                     >
@@ -257,7 +337,9 @@ const ManageWorkspaceDrawer = ({
                                 size="sm"
                                 variant="plain"
                                 icon={<PiTrashDuotone />}
-                                customColorClass={() => 'text-red-500 hover:text-red-600 hover:bg-red-50'}
+                                customColorClass={() =>
+                                    'text-red-500 hover:text-red-600 hover:bg-red-50'
+                                }
                                 onClick={() => setIsConfirmingDelete(true)}
                             >
                                 Delete workspace

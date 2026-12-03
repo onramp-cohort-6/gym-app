@@ -33,7 +33,9 @@ const validationSchema = z
         }),
         newPassword: z
             .string()
-            .min(PASSWORD_MIN_LENGTH, { message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters` })
+            .min(PASSWORD_MIN_LENGTH, {
+                message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+            })
             .regex(/[A-Z]/, {
                 message: 'Password must contain an uppercase letter',
             })

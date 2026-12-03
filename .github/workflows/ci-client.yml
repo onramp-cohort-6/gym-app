@@ -21,7 +21,7 @@ on:
 
 jobs:
   lint-and-build:
-    name: Client lint and build
+    name: Client format, lint and build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -40,6 +40,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check formatting
+        run: npm run prettier
 
       - name: Lint
         run: npm run lint

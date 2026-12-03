@@ -1,4 +1,9 @@
-import { useFormContext, useFieldArray, useWatch, Controller } from 'react-hook-form'
+import {
+    useFormContext,
+    useFieldArray,
+    useWatch,
+    Controller,
+} from 'react-hook-form'
 import AdaptiveCard from '@/kit/shared/AdaptiveCard'
 import Input from '@/kit/ui/Input'
 import Button from '@/kit/ui/Button'
@@ -16,14 +21,20 @@ import type { CountryOption } from '@/utils/countrySelect'
 import type { UserEditFormValues } from '../UserForm'
 
 // Required fields per the backend's Addresses table (label/floor/postalCode are optional there).
-function isAddressComplete(address: {
-    street?: string
-    city?: string
-    country?: string
-} | undefined): boolean {
+function isAddressComplete(
+    address:
+        | {
+              street?: string
+              city?: string
+              country?: string
+          }
+        | undefined,
+): boolean {
     if (!address) return false
     return Boolean(
-        address.street?.trim() && address.city?.trim() && address.country?.trim(),
+        address.street?.trim() &&
+        address.city?.trim() &&
+        address.country?.trim(),
     )
 }
 
@@ -43,7 +54,8 @@ const AddressesSection = () => {
     // pass) — used purely to decide whether a new blank row is allowed yet.
     const watchedAddresses = useWatch({ control, name: 'addresses' })
     const canAddAnother =
-        fields.length === 0 || isAddressComplete(watchedAddresses?.[fields.length - 1])
+        fields.length === 0 ||
+        isAddressComplete(watchedAddresses?.[fields.length - 1])
 
     const addAddress = () => {
         if (!canAddAnother) return
@@ -123,13 +135,17 @@ const AddressesSection = () => {
                                     errorMessage={addrErrors?.street?.message}
                                 >
                                     <Input
-                                        {...register(`addresses.${index}.street`)}
+                                        {...register(
+                                            `addresses.${index}.street`,
+                                        )}
                                         placeholder="123 Main St"
                                     />
                                 </FormItem>
                                 <FormItem label="Floor / Apt">
                                     <Input
-                                        {...register(`addresses.${index}.floor`)}
+                                        {...register(
+                                            `addresses.${index}.floor`,
+                                        )}
                                         placeholder="Floor 3, Apt 4B"
                                     />
                                 </FormItem>
@@ -145,7 +161,9 @@ const AddressesSection = () => {
                                 </FormItem>
                                 <FormItem label="Postal Code (optional)">
                                     <Input
-                                        {...register(`addresses.${index}.postalCode`)}
+                                        {...register(
+                                            `addresses.${index}.postalCode`,
+                                        )}
                                         placeholder="10001"
                                     />
                                 </FormItem>
@@ -168,7 +186,9 @@ const AddressesSection = () => {
                                                             countryField.value,
                                                     ) ?? null
                                                 }
-                                                filterOption={filterCountryOption}
+                                                filterOption={
+                                                    filterCountryOption
+                                                }
                                                 formatOptionLabel={
                                                     formatCountryOptionLabel
                                                 }

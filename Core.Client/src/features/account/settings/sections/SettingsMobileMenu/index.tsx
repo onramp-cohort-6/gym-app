@@ -19,14 +19,19 @@ const options = baseOptions.map((o) =>
     viewFeatureFlags[o.value] ? { ...o, label: `${o.label} (coming soon)` } : o,
 )
 
-const SettingsMobileMenu = ({ currentView, onChangeView }: SettingsMenuProps) => {
+const SettingsMobileMenu = ({
+    currentView,
+    onChangeView,
+}: SettingsMenuProps) => {
     return (
         <Select
             options={options}
             value={options.find((o) => o.value === currentView)}
             onChange={(opt) => {
                 if (opt && 'value' in opt) {
-                    onChangeView((opt as { value: SettingsView; label: string }).value)
+                    onChangeView(
+                        (opt as { value: SettingsView; label: string }).value,
+                    )
                 }
             }}
         />

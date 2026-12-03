@@ -86,10 +86,7 @@ const UserTable = (props: UserTableProps) => {
             }
             return user
         })
-        mutate(
-            { list: newUserList, total: userListTotal },
-            false,
-        )
+        mutate({ list: newUserList, total: userListTotal }, false)
     }
 
     const columns: ColumnDef<User>[] = useMemo(
@@ -131,11 +128,14 @@ const UserTable = (props: UserTableProps) => {
                 accessorKey: 'lastOnline',
                 cell: (props) => {
                     const row = props.row.original
-                    if (!row.lastOnline) return <span className="text-gray-400">—</span>
+                    if (!row.lastOnline)
+                        return <span className="text-gray-400">—</span>
                     return (
                         <div className="flex flex-col">
                             <span className="font-semibold">
-                                {dayjs.unix(row.lastOnline).format('MMMM, D YYYY')}
+                                {dayjs
+                                    .unix(row.lastOnline)
+                                    .format('MMMM, D YYYY')}
                             </span>
                             <small>
                                 {dayjs.unix(row.lastOnline).format('hh:mm A')}
@@ -158,7 +158,9 @@ const UserTable = (props: UserTableProps) => {
                                     role="button"
                                 >
                                     <span className="font-bold heading-text">
-                                        {roleList.find((role) => role.id === row.role)?.name ?? row.role}
+                                        {roleList.find(
+                                            (role) => role.id === row.role,
+                                        )?.name ?? row.role}
                                     </span>
                                     <TbChevronDown />
                                 </div>
@@ -170,7 +172,9 @@ const UserTable = (props: UserTableProps) => {
                                     <Dropdown.Item
                                         key={role.id}
                                         eventKey={role.id}
-                                        onClick={() => handleRoleChange(role.id, row.id)}
+                                        onClick={() =>
+                                            handleRoleChange(role.id, row.id)
+                                        }
                                     >
                                         {role.name}
                                     </Dropdown.Item>

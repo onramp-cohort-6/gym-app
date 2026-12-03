@@ -1,10 +1,4 @@
-import {
-    useState,
-    useEffect,
-    useCallback,
-    useMemo,
-    createElement,
-} from 'react'
+import { useState, useEffect, useCallback, useMemo, createElement } from 'react'
 import {
     apiGetWorkspaces,
     apiCreateWorkspace,
@@ -26,9 +20,18 @@ export default function useWorkspacesState(): WorkspacesState {
     const [allWorkspaces, setAllWorkspaces] = useState<IWorkspace[]>([])
     const [loading, setLoading] = useState(false)
     const [isFormOpen, setFormOpen] = useState(false)
-    const [managingMemberFor, setManagingMemberFor] = useState<{ id: string; name: string } | null>(null)
-    const [viewingMembersFor, setViewingMembersFor] = useState<{ id: string; name: string } | null>(null)
-    const [featuresFor, setFeaturesFor] = useState<{ id: string; name: string } | null>(null)
+    const [managingMemberFor, setManagingMemberFor] = useState<{
+        id: string
+        name: string
+    } | null>(null)
+    const [viewingMembersFor, setViewingMembersFor] = useState<{
+        id: string
+        name: string
+    } | null>(null)
+    const [featuresFor, setFeaturesFor] = useState<{
+        id: string
+        name: string
+    } | null>(null)
     const [tableData, setTableData] = useState({
         pageIndex: 1,
         pageSize: 10,
@@ -60,8 +63,16 @@ export default function useWorkspacesState(): WorkspacesState {
 
         if (tableData.sort.key) {
             result = [...result].sort((a, b) => {
-                const aVal = String((a as unknown as Record<string, unknown>)[tableData.sort.key] ?? '')
-                const bVal = String((b as unknown as Record<string, unknown>)[tableData.sort.key] ?? '')
+                const aVal = String(
+                    (a as unknown as Record<string, unknown>)[
+                        tableData.sort.key
+                    ] ?? '',
+                )
+                const bVal = String(
+                    (b as unknown as Record<string, unknown>)[
+                        tableData.sort.key
+                    ] ?? '',
+                )
                 return tableData.sort.order === 'asc'
                     ? aVal.localeCompare(bVal)
                     : bVal.localeCompare(aVal)
@@ -116,9 +127,11 @@ export default function useWorkspacesState(): WorkspacesState {
         managingMemberFor,
         viewingMembersFor,
         featuresFor,
-        openFeatures: (workspace) => setFeaturesFor({ id: workspace.id, name: workspace.name }),
+        openFeatures: (workspace) =>
+            setFeaturesFor({ id: workspace.id, name: workspace.name }),
         closeFeatures: () => setFeaturesFor(null),
-        openViewMembers: (workspace) => setViewingMembersFor({ id: workspace.id, name: workspace.name }),
+        openViewMembers: (workspace) =>
+            setViewingMembersFor({ id: workspace.id, name: workspace.name }),
         closeViewMembers: () => setViewingMembersFor(null),
         openCreate: () => setFormOpen(true),
         openManageMembers: (workspace) =>

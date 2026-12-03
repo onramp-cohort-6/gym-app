@@ -54,10 +54,10 @@ const logData: Log[] = [
         version: '1.3.5',
         date: '29 Sep 2025',
         updateContent: [
-            "[Fixed] Slider incorrectly working in rtl.",
-            "[Fixed] SideNav menu border incorrectly aligned in rtl.",
-            "[Fixed] Landing page side nav closed immediately after opening in mobile view.",
-            "[Fixed] AI chat history gets cleared when closing the history panel in mobile view.",
+            '[Fixed] Slider incorrectly working in rtl.',
+            '[Fixed] SideNav menu border incorrectly aligned in rtl.',
+            '[Fixed] Landing page side nav closed immediately after opening in mobile view.',
+            '[Fixed] AI chat history gets cleared when closing the history panel in mobile view.',
             "[Added] 'lockView' prop to Datepicker & Calendar component to prevent view switching.",
         ],
     },
@@ -170,7 +170,7 @@ const logData: Log[] = [
         version: '1.0.8',
         date: '15 Dec 2024',
         updateContent: [
-            "[Updated] Various dependencies to their latest versions.",
+            '[Updated] Various dependencies to their latest versions.',
             "[Added] New field 'activeNavTranslation' to app config.tsx to control navigation translation activation.",
             '[Fixed] Translation key typo and missing translation in demo',
             '[Fixed] fullWidth prop warning from DatePicker component',
@@ -236,7 +236,9 @@ const logData: Log[] = [
 
 const LogItem = ({ version, date, border, children }: LogItemProps) => {
     return (
-        <div className={`py-4${border ? ' border-b border-gray-200 dark:border-gray-700' : ''}`}>
+        <div
+            className={`py-4${border ? ' border-b border-gray-200 dark:border-gray-700' : ''}`}
+        >
             <div className="flex items-center gap-3">
                 <h5 className="font-normal mb-0">{version}</h5>
                 <code className="text-sm">{date}</code>

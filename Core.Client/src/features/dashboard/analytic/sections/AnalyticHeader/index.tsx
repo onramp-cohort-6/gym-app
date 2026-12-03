@@ -34,7 +34,10 @@ const AnalyticHeader = ({
                     className="w-[150px]"
                     size="sm"
                     placeholder="Select period"
-                    value={periodOptions.find((o) => o.value === selectedPeriod) ?? null}
+                    value={
+                        periodOptions.find((o) => o.value === selectedPeriod) ??
+                        null
+                    }
                     options={periodOptions}
                     isSearchable={false}
                     onChange={(option) => {

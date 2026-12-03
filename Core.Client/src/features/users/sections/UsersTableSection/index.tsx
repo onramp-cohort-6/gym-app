@@ -65,9 +65,7 @@ const UsersTableSection = ({
                                   checked={selectedUsers.includes(
                                       row.original.id,
                                   )}
-                                  onChange={() =>
-                                      onSelectOne(row.original.id)
-                                  }
+                                  onChange={() => onSelectOne(row.original.id)}
                               />
                           ),
                       } satisfies ColumnDef<IUser>,
@@ -77,7 +75,10 @@ const UsersTableSection = ({
                 id: 'firstName',
                 header: 'User',
                 cell: ({ row }) => {
-                    const fullName = [row.original.firstName, row.original.lastName]
+                    const fullName = [
+                        row.original.firstName,
+                        row.original.lastName,
+                    ]
                         .filter(Boolean)
                         .join(' ')
                     return (
@@ -91,7 +92,9 @@ const UsersTableSection = ({
                                 <div className="flex items-center gap-2">
                                     <p className="font-medium text-sm">
                                         {fullName || (
-                                            <span className="text-gray-400 italic">—</span>
+                                            <span className="text-gray-400 italic">
+                                                —
+                                            </span>
                                         )}
                                     </p>
                                     {row.original.isPlatformAdmin && (
@@ -100,7 +103,9 @@ const UsersTableSection = ({
                                         </Tag>
                                     )}
                                 </div>
-                                <p className="text-xs text-gray-500">{row.original.email}</p>
+                                <p className="text-xs text-gray-500">
+                                    {row.original.email}
+                                </p>
                             </div>
                         </div>
                     )
@@ -111,7 +116,8 @@ const UsersTableSection = ({
                 header: 'Role',
                 cell: ({ row }) => (
                     <span className="text-sm">
-                        {roleMap.get(row.original.roleId) ?? row.original.roleId}
+                        {roleMap.get(row.original.roleId) ??
+                            row.original.roleId}
                     </span>
                 ),
             },
@@ -120,9 +126,12 @@ const UsersTableSection = ({
                 header: 'Workspace',
                 cell: ({ row }) => (
                     <span className="text-sm">
-                        {row.original.workspaceId
-                            ? (workspaceMap.get(row.original.workspaceId) ?? row.original.workspaceId)
-                            : <span className="text-gray-400 italic">—</span>}
+                        {row.original.workspaceId ? (
+                            (workspaceMap.get(row.original.workspaceId) ??
+                            row.original.workspaceId)
+                        ) : (
+                            <span className="text-gray-400 italic">—</span>
+                        )}
                     </span>
                 ),
             },
@@ -183,7 +192,13 @@ const UsersTableSection = ({
                                 </Tooltip>
                             )}
                             {isSuperAdmin && (
-                                <Tooltip title={isTargetSuperAdmin ? "Platform admin accounts cannot be reset from here" : "Reset Password"}>
+                                <Tooltip
+                                    title={
+                                        isTargetSuperAdmin
+                                            ? 'Platform admin accounts cannot be reset from here'
+                                            : 'Reset Password'
+                                    }
+                                >
                                     <Button
                                         size="sm"
                                         variant="plain"
@@ -201,8 +216,8 @@ const UsersTableSection = ({
                                         isTargetSuperAdmin
                                             ? 'Platform admin accounts cannot be deactivated here'
                                             : isDeactivating && isSelf
-                                            ? 'You cannot deactivate your own account'
-                                            : isDeactivating
+                                              ? 'You cannot deactivate your own account'
+                                              : isDeactivating
                                                 ? 'Deactivate'
                                                 : 'Activate'
                                     }
@@ -210,7 +225,10 @@ const UsersTableSection = ({
                                     <Button
                                         size="sm"
                                         variant="plain"
-                                        disabled={isTargetSuperAdmin || (isDeactivating && isSelf)}
+                                        disabled={
+                                            isTargetSuperAdmin ||
+                                            (isDeactivating && isSelf)
+                                        }
                                         loading={isPending}
                                         customColorClass={() =>
                                             isDeactivating
@@ -218,11 +236,15 @@ const UsersTableSection = ({
                                                 : 'text-emerald-500 hover:text-emerald-600 hover:bg-emerald-50'
                                         }
                                         icon={
-                                            isDeactivating
-                                                ? <PiProhibitDuotone />
-                                                : <PiCheckCircleDuotone />
+                                            isDeactivating ? (
+                                                <PiProhibitDuotone />
+                                            ) : (
+                                                <PiCheckCircleDuotone />
+                                            )
                                         }
-                                        onClick={() => onToggleActive(row.original)}
+                                        onClick={() =>
+                                            onToggleActive(row.original)
+                                        }
                                     />
                                 </Tooltip>
                             )}
@@ -232,8 +254,8 @@ const UsersTableSection = ({
                                         isSelf
                                             ? 'You cannot delete your own account'
                                             : isTargetSuperAdmin
-                                                ? 'Super admins cannot be deleted'
-                                                : 'Delete'
+                                              ? 'Super admins cannot be deleted'
+                                              : 'Delete'
                                     }
                                 >
                                     <Button
@@ -254,7 +276,9 @@ const UsersTableSection = ({
                                         customColorClass={() =>
                                             'text-emerald-500 hover:text-emerald-600 hover:bg-emerald-50'
                                         }
-                                        icon={<PiArrowCounterClockwiseDuotone />}
+                                        icon={
+                                            <PiArrowCounterClockwiseDuotone />
+                                        }
                                         onClick={() => onRestore(row.original)}
                                     />
                                 </Tooltip>
@@ -289,7 +313,10 @@ const UsersTableSection = ({
             noData={users.length === 0}
             onPaginationChange={onPageChange}
             onSort={(param) =>
-                onSort({ key: String(param.key), order: param.order as 'asc' | 'desc' })
+                onSort({
+                    key: String(param.key),
+                    order: param.order as 'asc' | 'desc',
+                })
             }
             pagingData={{
                 total,

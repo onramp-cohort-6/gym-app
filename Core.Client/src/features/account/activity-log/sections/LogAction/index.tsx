@@ -34,7 +34,9 @@ const LogAction = ({
                         onChange={(e) => onUserFilterChange(e.target.value)}
                         className="max-w-xs"
                     />
-                    <span className="text-xs text-gray-400">Admin — viewing all users</span>
+                    <span className="text-xs text-gray-400">
+                        Admin — viewing all users
+                    </span>
                 </div>
             )}
             <div className="flex flex-wrap items-center gap-2">
@@ -42,7 +44,9 @@ const LogAction = ({
                     <Button
                         key={t.key}
                         size="sm"
-                        variant={selectedTypes.includes(t.key) ? 'solid' : 'default'}
+                        variant={
+                            selectedTypes.includes(t.key) ? 'solid' : 'default'
+                        }
                         onClick={() => onFilterChange(t.key)}
                     >
                         {t.label}

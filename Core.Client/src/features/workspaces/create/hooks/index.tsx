@@ -3,7 +3,10 @@ import Notification from '@/kit/ui/Notification'
 import toast from '@/kit/ui/toast'
 import { showApiErrorToast as showErrorToast } from '@/utils/apiErrorToast'
 import { tokenProvider } from '@/core'
-import { apiCreateWorkspace, apiSwitchWorkspace } from '@/infrastructure/api/workspaceApi'
+import {
+    apiCreateWorkspace,
+    apiSwitchWorkspace,
+} from '@/infrastructure/api/workspaceApi'
 import type { CreateWorkspaceState } from '../interfaces'
 
 /**
@@ -16,7 +19,10 @@ export default function useCreateWorkspaceState(): CreateWorkspaceState {
     const [name, setName] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [isSwitching, setIsSwitching] = useState(false)
-    const [createdWorkspace, setCreatedWorkspace] = useState<{ id: string; name: string } | null>(null)
+    const [createdWorkspace, setCreatedWorkspace] = useState<{
+        id: string
+        name: string
+    } | null>(null)
 
     const handleSubmit = async () => {
         if (!name.trim()) return
@@ -24,7 +30,10 @@ export default function useCreateWorkspaceState(): CreateWorkspaceState {
         try {
             const res = await apiCreateWorkspace(name.trim())
             if (res.data) {
-                setCreatedWorkspace({ id: res.data.workspaceId, name: res.data.workspaceName })
+                setCreatedWorkspace({
+                    id: res.data.workspaceId,
+                    name: res.data.workspaceName,
+                })
                 toast.push(
                     <Notification title="Workspace created" type="success" />,
                     { placement: 'top-center' },

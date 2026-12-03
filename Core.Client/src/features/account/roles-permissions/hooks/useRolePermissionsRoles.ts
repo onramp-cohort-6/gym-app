@@ -1,8 +1,17 @@
 import { useState, useEffect, useCallback } from 'react'
 import { apiGetRoles } from '@/infrastructure/api/roleApi'
-import type { Role, Roles, GetRolesPermissionsRolesResponse, MutateRolesPermissionsRolesResponse } from '../types'
+import type {
+    Role,
+    Roles,
+    GetRolesPermissionsRolesResponse,
+    MutateRolesPermissionsRolesResponse,
+} from '../types'
 
-function mapToRole(r: { id: string; name: string; description: string | null }): Role {
+function mapToRole(r: {
+    id: string
+    name: string
+    description: string | null
+}): Role {
     return {
         id: r.id,
         name: r.name,
@@ -24,7 +33,9 @@ export default function useRolePermissionsRoles() {
             const mapped = (result.data ?? []).map(mapToRole)
             setRoleList(mapped)
         } catch (err) {
-            setError(err instanceof Error ? err : new Error('Failed to fetch roles'))
+            setError(
+                err instanceof Error ? err : new Error('Failed to fetch roles'),
+            )
         } finally {
             setIsLoading(false)
         }
@@ -34,7 +45,9 @@ export default function useRolePermissionsRoles() {
         fetchRoles()
     }, [fetchRoles])
 
-    const mutate: MutateRolesPermissionsRolesResponse = (data: GetRolesPermissionsRolesResponse) => {
+    const mutate: MutateRolesPermissionsRolesResponse = (
+        data: GetRolesPermissionsRolesResponse,
+    ) => {
         setRoleList(data)
     }
 

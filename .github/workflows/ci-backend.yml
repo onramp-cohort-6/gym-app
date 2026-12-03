@@ -64,6 +64,14 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
+      # Cache the NuGet packages (keyed on the project files) so a warm run skips the download.
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
       # -----------------------------------------------------------------------
       # 3. Restore NuGet packages.
       # Separated from build so the cache is distinct and the CI log is clear.

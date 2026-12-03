@@ -32,9 +32,7 @@ const Workspaces = () => {
             </div>
             <AdaptiveCard>
                 <div className="mb-4">
-                    <WorkspacesTableTools
-                        onSearch={state.handleSearch}
-                    />
+                    <WorkspacesTableTools onSearch={state.handleSearch} />
                 </div>
                 <WorkspacesTableSection
                     workspaces={state.workspaces}

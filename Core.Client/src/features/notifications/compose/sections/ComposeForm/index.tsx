@@ -61,9 +61,12 @@ const ComposeForm = ({
 }: ComposeFormProps) => {
     const { t } = useTranslation()
     const hasDeliveryChannel =
-        deliveryChannels.email || deliveryChannels.sms || deliveryChannels.whatsApp
+        deliveryChannels.email ||
+        deliveryChannels.sms ||
+        deliveryChannels.whatsApp
     const workspaceOptions = useMemo<Option[]>(
-        () => workspaces.map((w) => ({ value: w.id, label: workspaceLabel(w) })),
+        () =>
+            workspaces.map((w) => ({ value: w.id, label: workspaceLabel(w) })),
         [workspaces],
     )
 
@@ -189,7 +192,9 @@ const ComposeForm = ({
 
                 {scope === 'ByWorkspace' && (
                     <div className="mt-3">
-                        <div className="text-sm font-medium mb-1">Workspaces</div>
+                        <div className="text-sm font-medium mb-1">
+                            Workspaces
+                        </div>
                         <Select<Option, true>
                             isMulti
                             options={workspaceOptions}

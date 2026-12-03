@@ -10,7 +10,11 @@ const UsersTableTools = ({ onSearch, onFilterOpen }: UsersTableToolsProps) => {
                 placeholder="Search users..."
                 onChange={(e) => onSearch(e.target.value)}
             />
-            <Button variant="default" icon={<PiFunnelDuotone />} onClick={onFilterOpen}>
+            <Button
+                variant="default"
+                icon={<PiFunnelDuotone />}
+                onClick={onFilterOpen}
+            >
                 Filter
             </Button>
         </div>

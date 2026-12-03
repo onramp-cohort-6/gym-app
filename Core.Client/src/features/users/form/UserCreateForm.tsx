@@ -13,7 +13,12 @@ import { PASSWORD_MIN_LENGTH } from '@/configs/passwordPolicy'
 
 const userCreateSchema = z.object({
     email: z.string().email('Valid email required'),
-    password: z.string().min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`),
+    password: z
+        .string()
+        .min(
+            PASSWORD_MIN_LENGTH,
+            `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+        ),
     displayName: z.string().optional(),
     username: optionalUsernameSchema,
     roleId: z.string().min(1, 'Role required'),

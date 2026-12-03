@@ -51,7 +51,8 @@ const SessionsSection = ({
                                     <Td>
                                         <div className="flex items-center gap-2">
                                             <span className="truncate max-w-[280px]">
-                                                {session.userAgent ?? 'Unknown device'}
+                                                {session.userAgent ??
+                                                    'Unknown device'}
                                             </span>
                                             {session.isCurrentSession && (
                                                 <Tag className="text-xs bg-primary-subtle text-primary border-0">

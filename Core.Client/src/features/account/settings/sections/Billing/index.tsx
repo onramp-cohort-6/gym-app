@@ -31,7 +31,9 @@ const BillingSection = ({ settings }: BillingSectionProps) => {
                     <p className="text-gray-500">
                         Next payment:{' '}
                         <span className="text-gray-700 font-medium">
-                            {dayjs.unix(settings.currentPlan.nextPaymentDate).format('D MMM YYYY')}
+                            {dayjs
+                                .unix(settings.currentPlan.nextPaymentDate)
+                                .format('D MMM YYYY')}
                         </span>
                     </p>
                     <p className="text-gray-500">
@@ -52,14 +54,18 @@ const BillingSection = ({ settings }: BillingSectionProps) => {
                             className="flex items-center justify-between p-3 border rounded-lg"
                         >
                             <div className="flex items-center gap-3">
-                                <span className="font-bold text-sm">{pm.cardType}</span>
+                                <span className="font-bold text-sm">
+                                    {pm.cardType}
+                                </span>
                                 <span>•••• {pm.last4Number}</span>
                                 <span className="text-gray-500 text-sm">
                                     {pm.expMonth}/{pm.expYear}
                                 </span>
                             </div>
                             {pm.primary && (
-                                <Tag className="bg-blue-100 text-blue-700">Primary</Tag>
+                                <Tag className="bg-blue-100 text-blue-700">
+                                    Primary
+                                </Tag>
                             )}
                         </div>
                     ))}
@@ -95,7 +101,9 @@ const BillingSection = ({ settings }: BillingSectionProps) => {
                                     </Tag>
                                 </Td>
                                 <Td>${tx.amount.toFixed(2)}</Td>
-                                <Td>{dayjs.unix(tx.date).format('D MMM YYYY')}</Td>
+                                <Td>
+                                    {dayjs.unix(tx.date).format('D MMM YYYY')}
+                                </Td>
                             </Tr>
                         ))}
                     </TBody>

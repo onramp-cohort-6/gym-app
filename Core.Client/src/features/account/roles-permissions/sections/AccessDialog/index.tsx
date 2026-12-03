@@ -119,7 +119,8 @@ const AccessDialog = ({ roleList, mutate }: AccessDialogProps) => {
                             key={module.id}
                             className={classNames(
                                 'flex flex-col md:flex-row md:items-center justify-between gap-4 py-6 border-gray-200 dark:border-gray-600',
-                                index !== accessModules.length - 1 && 'border-b',
+                                index !== accessModules.length - 1 &&
+                                    'border-b',
                             )}
                         >
                             <div className="flex items-center gap-4">
@@ -148,7 +149,10 @@ const AccessDialog = ({ roleList, mutate }: AccessDialogProps) => {
                                             key={module.id + access.value}
                                             value={access.value}
                                         >
-                                            {({ active, onSegmentItemClick }) => (
+                                            {({
+                                                active,
+                                                onSegmentItemClick,
+                                            }) => (
                                                 <Button
                                                     variant="default"
                                                     icon={
@@ -162,7 +166,9 @@ const AccessDialog = ({ roleList, mutate }: AccessDialogProps) => {
                                                     type="button"
                                                     className="md:min-w-[100px]"
                                                     size="sm"
-                                                    customColorClass={({ active: a }) =>
+                                                    customColorClass={({
+                                                        active: a,
+                                                    }) =>
                                                         classNames(
                                                             a &&
                                                                 'bg-transparent dark:bg-transparent text-primary border-primary ring-1 ring-primary',

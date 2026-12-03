@@ -39,10 +39,14 @@ export default function usePermissionsState(): PermissionsState {
         if (tableData.sort.key) {
             result = [...result].sort((a, b) => {
                 const aVal = String(
-                    (a as unknown as Record<string, unknown>)[tableData.sort.key] ?? '',
+                    (a as unknown as Record<string, unknown>)[
+                        tableData.sort.key
+                    ] ?? '',
                 )
                 const bVal = String(
-                    (b as unknown as Record<string, unknown>)[tableData.sort.key] ?? '',
+                    (b as unknown as Record<string, unknown>)[
+                        tableData.sort.key
+                    ] ?? '',
                 )
                 return tableData.sort.order === 'asc'
                     ? aVal.localeCompare(bVal)

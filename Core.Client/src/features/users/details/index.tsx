@@ -35,7 +35,9 @@ const UserDetails = () => {
                                 user={user}
                                 role={role}
                                 isSuperAdmin={isSuperAdmin}
-                                onEditClick={() => navigate(`/users/${id}/edit`)}
+                                onEditClick={() =>
+                                    navigate(`/users/${id}/edit`)
+                                }
                                 onDeleteClick={() => setDeleteDialogOpen(true)}
                                 onToggleActiveClick={onToggleActive}
                             />
@@ -68,8 +70,8 @@ const UserDetails = () => {
                 onConfirm={onDelete}
             >
                 <p>
-                    Are you sure you want to delete this user? This action cannot
-                    be undone.
+                    Are you sure you want to delete this user? This action
+                    cannot be undone.
                 </p>
             </ConfirmDialog>
         </>

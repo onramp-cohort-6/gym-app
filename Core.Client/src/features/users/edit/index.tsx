@@ -61,7 +61,9 @@ const UserEdit = () => {
 
     const handleChangePassword = async () => {
         if (newPassword.length < PASSWORD_MIN_LENGTH) {
-            setPasswordError(`Password must be at least ${PASSWORD_MIN_LENGTH} characters`)
+            setPasswordError(
+                `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+            )
             return
         }
         if (newPassword !== confirmPassword) {

@@ -80,7 +80,9 @@ const IntegrationSection = ({
                                     size="xs"
                                     variant="plain"
                                     icon={<PiGearDuotone />}
-                                    onClick={() => setConfiguringId(integration.id)}
+                                    onClick={() =>
+                                        setConfiguringId(integration.id)
+                                    }
                                 >
                                     Configure
                                 </Button>

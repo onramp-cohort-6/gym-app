@@ -3,7 +3,10 @@ import Dialog from '@/kit/ui/Dialog'
 import Button from '@/kit/ui/Button'
 import { FormItem } from '@/kit/ui/Form'
 import Input from '@/kit/ui/Input'
-import type { WorkspaceFormModalProps, WorkspaceFormValues } from '../../interfaces'
+import type {
+    WorkspaceFormModalProps,
+    WorkspaceFormValues,
+} from '../../interfaces'
 
 const WorkspaceFormModal = ({
     open,

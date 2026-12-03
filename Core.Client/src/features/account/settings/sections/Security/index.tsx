@@ -17,7 +17,12 @@ import { PASSWORD_MIN_LENGTH } from '@/configs/passwordPolicy'
 const passwordSchema = z
     .object({
         currentPassword: z.string().min(1, 'Current password required'),
-        newPassword: z.string().min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`),
+        newPassword: z
+            .string()
+            .min(
+                PASSWORD_MIN_LENGTH,
+                `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+            ),
         confirmNewPassword: z.string().min(1, 'Please confirm password'),
     })
     .refine((d) => d.newPassword === d.confirmNewPassword, {
@@ -161,7 +166,11 @@ const SecuritySection = ({
                             />
                         </FormItem>
                         <div className="flex justify-end mt-4">
-                            <Button type="submit" variant="solid" loading={isSubmitting}>
+                            <Button
+                                type="submit"
+                                variant="solid"
+                                loading={isSubmitting}
+                            >
                                 Update Password
                             </Button>
                         </div>

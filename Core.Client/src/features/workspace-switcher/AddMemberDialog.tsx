@@ -64,7 +64,11 @@ const AddMemberDialog = ({
         setSubmitting(true)
         try {
             if (!canInvite) {
-                const added = await apiAddWorkspaceMember(workspaceId, email, roleId)
+                const added = await apiAddWorkspaceMember(
+                    workspaceId,
+                    email,
+                    roleId,
+                )
                 if (added.data) {
                     toast.push(
                         <Notification
@@ -81,7 +85,11 @@ const AddMemberDialog = ({
                 }
                 return
             }
-            const res = await apiInviteWorkspaceMember(workspaceId, email, roleId)
+            const res = await apiInviteWorkspaceMember(
+                workspaceId,
+                email,
+                roleId,
+            )
             if (res.data) {
                 toast.push(
                     <Notification
@@ -113,7 +121,9 @@ const AddMemberDialog = ({
         <Dialog isOpen={open} width={440} onClose={onClose}>
             <div className="flex items-center gap-2 mb-1">
                 <h5 className="text-lg font-semibold">
-                    {canInvite ? 'Add or invite a member' : t('policy.members.addTitle')}
+                    {canInvite
+                        ? 'Add or invite a member'
+                        : t('policy.members.addTitle')}
                 </h5>
             </div>
             <p className="text-sm text-gray-500 mb-4">
@@ -140,9 +150,15 @@ const AddMemberDialog = ({
                     <FormItem label="Role">
                         <Select
                             options={roleOptions}
-                            value={roleOptions.find((o) => o.value === roleId) ?? null}
+                            value={
+                                roleOptions.find((o) => o.value === roleId) ??
+                                null
+                            }
                             onChange={(opt) =>
-                                setRoleId((opt as { value: string } | null)?.value ?? null)
+                                setRoleId(
+                                    (opt as { value: string } | null)?.value ??
+                                        null,
+                                )
                             }
                         />
                     </FormItem>
@@ -162,7 +178,9 @@ const AddMemberDialog = ({
                         loading={submitting}
                         disabled={!email || !roleId}
                     >
-                        {canInvite ? 'Add or invite' : t('policy.members.addAction')}
+                        {canInvite
+                            ? 'Add or invite'
+                            : t('policy.members.addAction')}
                     </Button>
                 </div>
             </Form>

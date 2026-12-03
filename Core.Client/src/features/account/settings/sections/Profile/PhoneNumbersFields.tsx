@@ -32,7 +32,11 @@ import type { IPhoneNumber } from '@/domain/interfaces/IPhoneNumber'
 
 type Draft = { name: string; dialCode: string; number: string }
 
-const emptyDraft = (): Draft => ({ name: '', dialCode: DEFAULT_DIAL_CODE, number: '' })
+const emptyDraft = (): Draft => ({
+    name: '',
+    dialCode: DEFAULT_DIAL_CODE,
+    number: '',
+})
 
 /**
  * Phone numbers are their own CRUD resource (GET/POST/PUT/DELETE
@@ -84,9 +88,12 @@ const PhoneNumbersFields = () => {
             // new entry shows its name, dial code and number exactly as stored.
             await load()
             setDraft(null)
-            toast.push(<Notification title="Phone number added" type="success" />, {
-                placement: 'top-center',
-            })
+            toast.push(
+                <Notification title="Phone number added" type="success" />,
+                {
+                    placement: 'top-center',
+                },
+            )
         } catch (error) {
             showApiErrorToast(error, 'Unable to add phone number')
         } finally {
@@ -96,7 +103,11 @@ const PhoneNumbersFields = () => {
 
     const startEdit = (entry: IPhoneNumber) => {
         setEditingId(entry.id)
-        setEditDraft({ name: entry.name, dialCode: entry.dialCode, number: entry.number })
+        setEditDraft({
+            name: entry.name,
+            dialCode: entry.dialCode,
+            number: entry.number,
+        })
     }
 
     const cancelEdit = () => {
@@ -152,7 +163,11 @@ const PhoneNumbersFields = () => {
                 <Select<CountryOption>
                     isSearchable
                     options={dialCodeOptions}
-                    value={dialCodeOptions.find((o) => o.value === value.dialCode) ?? null}
+                    value={
+                        dialCodeOptions.find(
+                            (o) => o.value === value.dialCode,
+                        ) ?? null
+                    }
                     filterOption={filterCountryOption}
                     formatOptionLabel={formatCountryOptionLabel}
                     onChange={(opt) => {
@@ -213,7 +228,8 @@ const PhoneNumbersFields = () => {
 
             {!isLoading && phoneNumbers.length === 0 && !draft && (
                 <p className="text-sm text-gray-400 text-center py-4">
-                    No phone numbers yet. Click &quot;Add Phone Number&quot; to add one.
+                    No phone numbers yet. Click &quot;Add Phone Number&quot; to
+                    add one.
                 </p>
             )}
 
@@ -243,7 +259,9 @@ const PhoneNumbersFields = () => {
                             <div>
                                 <p className="font-semibold text-sm">
                                     {entry.name || (
-                                        <span className="text-gray-400 italic">—</span>
+                                        <span className="text-gray-400 italic">
+                                            —
+                                        </span>
                                     )}
                                 </p>
                                 <p className="text-sm text-gray-500">
