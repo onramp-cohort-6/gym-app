@@ -13,8 +13,18 @@ internal sealed class CapturingPushNotificationSender : IPushNotificationSender
     public string? LastTitle { get; private set; }
     public string? LastMessage { get; private set; }
 
+    /// <summary>Every token a send was attempted for (including the ones that were made to fail), in order.</summary>
+    public List<string> Attempted { get; } = [];
+
+    /// <summary>Per-token failure to throw, to model Firebase rejecting a token or having an outage.</summary>
+    public Dictionary<string, Exception> FailWith { get; } = [];
+
     public Task SendAsync(string deviceToken, string title, string message, CancellationToken cancellationToken = default)
     {
+        Attempted.Add(deviceToken);
+        if (FailWith.TryGetValue(deviceToken, out var failure))
+            throw failure;
+
         LastDeviceToken = deviceToken;
         LastTitle = title;
         LastMessage = message;
