@@ -45,7 +45,8 @@ public sealed class GetWorkspacesQueryHandler(
             .Select(t => new WorkspaceResponse(
                 t.Id, t.Name, t.IsActive,
                 adminsByWorkspace.TryGetValue(t.Id, out var list) ? list : [],
-                t.IsSuspended, t.SuspendedAt, t.SuspensionReason))
+                t.IsSuspended, t.SuspendedAt, t.SuspensionReason,
+                t.DisplayName, t.LogoUrl, t.TimeZone, t.Currency))
             .OrderBy(t => t.Name)
             .ToList();
 

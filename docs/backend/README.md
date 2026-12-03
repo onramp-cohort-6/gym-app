@@ -197,7 +197,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Sc
 | 8 | 2FA rollout | Auto-send rules, three stacked recovery paths, `docs/auth.md` |
 | 9 | Social login — Google | External identity linking with callback hardening |
 | 10 | WhatsApp channel | Twilio templates + retry/outbox for failed sends |
-| 11 | Workspace branding | Per-workspace name, logo, timezone, currency |
+| 11 | Workspace branding | Done: display name, logo, timezone, currency per workspace (`/workspaces/mine/settings`, `/workspaces/mine/logo`) |
 | 12 | Invite management | List / resend / revoke pending invites — **done** |
 | 13 | Workspace API keys | `X-Api-Key` server auth — scoped, revocable |
 | 14 | Outbound webhooks | HMAC-signed event delivery with retries + dead-letter |
@@ -1430,6 +1430,10 @@ All routes are prefixed with `/api/v1`.
 | DELETE | `/workspaces/{workspaceId}/members/{userId}` | Workspace admin | Remove a member |
 | GET | `/workspaces/{workspaceId}/assignable-roles` | Workspace admin | Roles assignable within this workspace |
 | POST | `/workspaces/{workspaceId}/invites` | Workspace admin | Invite someone by email — 403 `Feature.Disabled` while email is inactive |
+| GET | `/workspaces/mine/settings` | Workspace admin | Branding and settings of the session workspace: `{ workspaceId, name, displayName, logoUrl, timeZone, currency }` |
+| PUT | `/workspaces/mine/settings` | Workspace admin | Replace `displayName` (max 200), `timeZone` (IANA id) and `currency` (ISO 4217); blank/null clears a value; 422 on a bad value |
+| POST | `/workspaces/mine/logo` | Workspace admin | Multipart `file`; same image pipeline as avatars (WebP); returns the logo URL |
+| DELETE | `/workspaces/mine/logo` | Workspace admin | Remove the logo (200 even when there is none) |
 | POST | `/workspaces/{workspaceId}/suspend` | Platform admin | Suspend a workspace directly (`{ reason? }`): members are refused like in an inactive workspace, data stays intact; 409 for the caller's own session workspace |
 | POST | `/workspaces/{workspaceId}/reactivate` | Platform admin | Lift a direct suspension; access returns on the next request |
 
@@ -1596,6 +1600,18 @@ update path. There is no installation mode; what a deployment offers is decided 
 `workspaceCreation` gates self-service `POST /workspaces` (403 `Feature.Disabled` while off; a platform
 admin always may and creates Managed organisations). Switching a feature off never moves, hides or
 deletes any data.
+
+Branding and settings (Phase 11): `Workspace` carries `DisplayName`, `LogoUrl`, `TimeZone` (IANA id) and `Currency`
+(ISO 4217), all null until set (migration `AddWorkspaceBranding`). `GET`/`PUT /workspaces/mine/settings` and
+`POST`/`DELETE /workspaces/mine/logo` act on the caller's session workspace and need a workspace admin (platform
+admin, an Admin-level member, or the acting Admin role of a support session; others get 403 `Workspace.NotAdmin`).
+`PUT` replaces all three values (blank clears; the validator checks the time zone against the runtime's zone list and
+the currency shape). The logo reuses `IImageProcessor` and `IFileStorageService`; a rejected image keeps the old logo,
+and the old file is deleted only after the new one is stored. Changes are activity-logged (`SettingsChanged`,
+`LogoChanged`, `LogoRemoved`; an identical save logs nothing). Every member sees the branding through
+`GET /auth/my-workspaces` and `GET /workspaces` (`displayName`, `logoUrl`, `timeZone`, `currency`). `Name` is still
+changed through `PUT /workspaces/{id}`. Timestamps stay UTC; the time zone is a display default for clients. Per-workspace
+policy toggles stay out of scope (decision 18).
 
 Direct suspension (Phase 17): `POST /workspaces/{id}/suspend` / `reactivate` (platform admin only) set
 `Workspace.IsSuspended`, a flag separate from `IsActive` (which only the user-deactivation cascade writes), so

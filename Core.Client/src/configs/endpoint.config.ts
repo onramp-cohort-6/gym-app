@@ -93,6 +93,9 @@ const endpointConfig = {
         `/workspaces/${workspaceId}/invites/${inviteId}`,
     workspaceInviteResend: (workspaceId: string, inviteId: string) =>
         `/workspaces/${workspaceId}/invites/${inviteId}/resend`,
+    // Branding and settings of the session workspace (Phase 11, workspace admin)
+    workspaceMySettings: '/workspaces/mine/settings',
+    workspaceMyLogo: '/workspaces/mine/logo',
     // Platform admin: suspend / reactivate a workspace directly (Phase 17)
     workspaceSuspend: (workspaceId: string) =>
         `/workspaces/${workspaceId}/suspend`,

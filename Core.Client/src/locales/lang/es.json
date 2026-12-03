@@ -318,5 +318,23 @@
         "suspended": "Espacio de trabajo suspendido",
         "reactivated": "Espacio de trabajo reactivado",
         "failed": "No se pudo actualizar el espacio de trabajo"
+    },
+    "workspaceBranding": {
+        "title": "Marca y ajustes",
+        "switchFirst": "Cambia a este espacio de trabajo para editar su marca, zona horaria y moneda.",
+        "logo": "Logotipo del espacio de trabajo",
+        "noLogo": "Sin logotipo",
+        "uploadLogo": "Subir logotipo",
+        "removeLogo": "Quitar",
+        "displayName": "Nombre visible",
+        "displayNameHint": "Se muestra a los miembros en lugar del nombre del espacio",
+        "timeZone": "Zona horaria",
+        "currency": "Moneda",
+        "save": "Guardar ajustes",
+        "saved": "Ajustes del espacio de trabajo guardados",
+        "saveFailed": "No se pudieron guardar los ajustes",
+        "logoSaved": "Logotipo actualizado",
+        "logoRemoved": "Logotipo quitado",
+        "logoFailed": "No se pudo cambiar el logotipo"
     }
 }

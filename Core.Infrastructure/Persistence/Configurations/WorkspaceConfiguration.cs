@@ -17,6 +17,11 @@ public sealed class WorkspaceConfiguration : IEntityTypeConfiguration<Workspace>
 
         builder.Property(x => x.Name).IsRequired().HasMaxLength(200);
 
+        builder.Property(x => x.DisplayName).HasMaxLength(200);
+        builder.Property(x => x.LogoUrl).HasMaxLength(500);
+        builder.Property(x => x.TimeZone).HasMaxLength(100);
+        builder.Property(x => x.Currency).HasMaxLength(3);
+
         builder.Property(x => x.IsSuspended).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.SuspendedAt);
         builder.Property(x => x.SuspendedBy);

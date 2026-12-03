@@ -13,6 +13,7 @@ import { showFeatureAwareErrorToast as showErrorToast } from '@/utils/featureDis
 import { useMePolicy } from '@/hooks/useMePolicy'
 import AddMemberDialog from '@/features/workspace-switcher/AddMemberDialog'
 import PendingInvites from './PendingInvites'
+import Branding from './Branding'
 import {
     apiUpdateWorkspace,
     apiDeleteWorkspace,
@@ -36,6 +37,8 @@ export interface ManageWorkspaceDrawerProps {
     open: boolean
     workspaceId: string
     workspaceName: string
+    /** True when this is the caller's session workspace — branding is editable only there. */
+    isCurrent: boolean
     onClose: () => void
     onChanged: () => void
 }
@@ -50,6 +53,7 @@ const ManageWorkspaceDrawer = ({
     open,
     workspaceId,
     workspaceName,
+    isCurrent,
     onClose,
     onChanged,
 }: ManageWorkspaceDrawerProps) => {
@@ -193,6 +197,13 @@ const ManageWorkspaceDrawer = ({
                             </Button>
                         </div>
                     </FormItem>
+
+                    <Branding
+                        workspaceId={workspaceId}
+                        open={open}
+                        isCurrent={isCurrent}
+                        onChanged={onChanged}
+                    />
 
                     <div>
                         <div className="flex items-center justify-between mb-2">
