@@ -34,7 +34,7 @@ sequence has gaps on purpose.
 | 7 Push | Partly | `FirebasePushSender` exists; device registration, test-send, real credentials missing |
 | 8 Two-factor rollout | Partly | Engine, channel switches, recovery codes, platform MFA reset built; auto-send rule, delayed email recovery, `docs/auth.md` missing |
 | 9 Google login | Open | — |
-| 10 WhatsApp | Partly | Sender and channel exist; templates, outbox/retry, real sends missing |
+| 10 WhatsApp | Done in code | Per-type templates, outbox table with retry/backoff/dead-letter on the jobs engine (migration `AddNotificationOutbox`), hardened Twilio sender; the real sandbox send still needs credentials (not run) |
 | 11 Workspace branding | Done | Display name, logo (image pipeline), time zone, currency; admin UI in the manage-workspace drawer |
 | 12 Invite management | Done | List / resend / revoke (no schema change; revoke deletes the row) |
 | 13 API keys | Done | Read-only scopes, opt-in `X-Api-Key` scheme (see Phase 13 notes) |
@@ -383,6 +383,15 @@ decision); revisit only if monetization is decided. A second WhatsApp provider.
 - Real WhatsApp sends succeed against the Twilio sandbox; failures land in the outbox and
   retry.
 - Tests green, `docs-sync` + `api-collection-sync` run, tagged release of the starter.
+
+**Status (code side done; sandbox send open)**: `POST /notifications/send` with the WhatsApp flag (`channels` + 8) queues a
+`NotificationOutboxMessage` per recipient with a usable phone number (migration `AddNotificationOutbox`), rendered from per-type
+templates; the tracked `NotificationOutboxDispatch` job (`…1940`, every minute) and an immediate Hangfire job send them through the
+existing strategy dispatcher, retry transient failures with backoff (1 min, 5 min, 30 min, 2 h, 6 h) and dead-letter permanent ones or
+the 5th failure. `TwilioWhatsAppSender` is hardened (E.164 `whatsapp:` addressing, classified `WhatsAppSendException`, no secrets in logs).
+The frontend compose form gets a WhatsApp checkbox (shown only while the WhatsApp service is active). Deviations: no outbox admin
+view or requeue endpoint (the plan does not ask for one); WhatsApp template messages for the 24-hour window are not built. The one
+open exit criterion is a real send against the Twilio sandbox, which needs credentials.
 
 ---
 
