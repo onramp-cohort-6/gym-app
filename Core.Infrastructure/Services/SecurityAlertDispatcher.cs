@@ -97,6 +97,10 @@ public sealed class SecurityAlertDispatcher(
             "Your password was reset",
             "Your password was just reset with an emailed code and every session was signed out. If you did not do this, secure your account immediately."),
 
+        SecurityAlertType.SessionAnomalyDetected => (
+            "Unusual activity on one of your sessions",
+            "One of your signed-in sessions behaved unusually (for example it was used from a different device or network). It was not signed out. Review your active sessions and sign out any you do not recognise; if this was not you, change your password."),
+
         _ => ("Security alert", "A security-relevant change was made to your account.")
     };
 }

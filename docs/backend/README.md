@@ -1487,7 +1487,7 @@ All routes are prefixed with `/api/v1`.
 | PUT | `/account/notifications` | Authenticated | Update caller's own notification preferences |
 | GET | `/account/billing` | Authenticated | Get caller's own billing summary |
 | GET | `/account/logs` | Authenticated | Get caller's own activity log (paginated) |
-| GET | `/account/sessions` | Authenticated | List caller's own active sessions/devices |
+| GET | `/account/sessions` | Authenticated | List caller's own active sessions/devices, each with the rotation anomaly signal (`isSuspicious`, `anomalyReasons`) |
 | DELETE | `/account/sessions/others` | Authenticated (email-verified) | Revoke every session except the current one |
 | DELETE | `/account/sessions/{sessionId}` | Authenticated (email-verified) | Revoke a specific session |
 | GET | `/account/mfa` | Authenticated | The caller's own MFA state: enabled channels, recovery codes left, whether SMS/Push can be enabled |

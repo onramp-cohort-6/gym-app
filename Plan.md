@@ -42,7 +42,7 @@ sequence has gaps on purpose.
 | 15 Impersonation | Replaced by S6 | Support sessions |
 | 16 PlatformSupport | Replaced by S6 | Support users and grants |
 | 17 Workspace suspend | Open | — |
-| 18 Rotation anomaly signal | Open, optional | — |
+| 18 Rotation anomaly signal | Done | Detection only: activity log + security alert + `isSuspicious`/`anomalyReasons` on `GET /account/sessions`; no schema change; admin view not built |
 | 19 Security checkup | Open, last | Must also cover support sessions and the feature registry |
 
 ---
@@ -554,6 +554,8 @@ exposed to platform admins.
 **Scope — frontend**: a small security dashboard view.
 
 **Out of scope**: automated lockout on the signal — detection only; response stays manual.
+
+**Built (as shipped)**: the signal is computed from the existing `RefreshToken` rows (no migration) by `SessionAnomalyRule` — client family change, rotation burst (30 in 2 h), network hopping (3 addresses in 24 h). It is logged (`SessionAnomalyDetected`), raises a security alert once per newly crossed reason and shows as a flag in the user's own session list (`GET /account/sessions`). The platform-admin rotations view above was not built; response stays manual.
 
 **Depends on**: nothing.
 

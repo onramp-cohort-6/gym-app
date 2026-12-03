@@ -151,6 +151,7 @@ return this.ToActionResult(result);         // ResultToActionResultMapper extens
 - Every `/auth/refresh` revokes the old token and issues a new pair (rotate-on-use)
 - **Reuse of an already-revoked refresh token** is treated as a stolen-token signal: `RefreshCommandHandler` revokes every session for that user (`RevokeAllForUserAsync`) before rejecting
 - Refresh tokens carry a stable `SessionId` (copied forward on every rotation, embedded as the `sid` claim) so `GET /account/sessions` can list devices and mark which one is current
+- **Session-rotation anomaly signal (Phase 18)** — detection only, never a refusal and never a sign-out. One pure rule, `SessionAnomalyRule` (`Core.Application/Common/`), reads the rotation chain of ONE session (the `RefreshToken` rows sharing a `SessionId`, their `IpAddress`/`UserAgent`/`CreatedAt`, last 24 h; no schema change) and returns reasons: `UserAgentChanged` (two client families in the window; digits are stripped so a browser version bump is not a change), `RotationBurst` (30 or more rotations in 2 h; an access token lives 15 min), `NetworkHopping` (3 or more distinct addresses in the window; one address change is ordinary). `RefreshCommandHandler` reads the chain before minting the replacement row and acts only on reasons the rotation itself newly causes (`SessionAnomalyRule.NewReasons`, so each is reported once): activity row `SessionAnomalyDetected` (entity `Session`, metadata `{ reasons }`, no raw IP/agent) plus `SecurityAlertType.SessionAnomalyDetected` through `ISecurityAlertDispatcher` (same capability gating as every alert: in-app always, email/SMS only when those services are active). Any failure in this path is logged and swallowed. `GET /account/sessions` evaluates the same rule per active session and returns `isSuspicious` and `anomalyReasons` (own sessions only; `IRefreshTokenRepository.GetRotationSamplesAsync` is scoped to the caller's user id). The thresholds are constants in the rule. There is no platform-admin rotation view (the Plan's optional admin dashboard is not built).
 - Refresh tokens also carry `CurrentWorkspaceId` (nullable, ON DELETE SET NULL) — the session's current workspace, set at login (`User.LastWorkspaceId` if usable, else oldest active membership), copied forward on every rotation, and rewritten by `POST /auth/switch-workspace`. Because it lives on the session token, two devices of the same user can sit in different workspaces at once — switching on one does not move the other. `User.LastWorkspaceId` records the fallback for the next login/refresh when the pointer is null or no longer usable.
 - Logout revokes the token and clears the cookie
 
@@ -290,7 +291,7 @@ Role → WorkspaceId? (null = global), Level (1=Admin, 2+=custom — 0 retired w
 
 ApiKey → WorkspaceId, Name, Prefix, KeyHash (SHA-256), Scopes, CreatedByUserId, ExpiresAt?, LastUsedAt?, RevokedAt? — per-workspace API key (Phase 13); the plaintext is never stored
 AssistantGrant → UserId, WorkspaceId, RoleId — the (organisation, role) pairs a support user may enter in a support session (unique per triple)
-RefreshToken → UserId, SessionId (stable across rotation), CurrentWorkspaceId?, TokenHash (SHA256), IpAddress, UserAgent, ExpiresAt, RevokedAt?
+RefreshToken → UserId, SessionId (stable across rotation), CurrentWorkspaceId?, TokenHash (SHA256), IpAddress, UserAgent, ExpiresAt, RevokedAt?  (the rows of one SessionId are the rotation chain read by the Phase 18 anomaly signal)
 RecoveryCode → UserId, CodeHash, UsedAt?                          — single-use MFA backup codes
 EmailVerificationToken → UserId, TokenHash, ExpiresAt, ConsumedAt?, IsCode (6-digit one-time code vs legacy link token), FailedAttempts
 MfaOneTimeCode → UserId, Channel (MfaChannel), CodeHash, ExpiresAt, UsedAt?  — dispatch-channel codes only, never Totp
@@ -662,7 +663,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Th
 | 15 | Platform-admin impersonation | Replaced by S6 support sessions |
 | 16 | PlatformSupport — audited cross-workspace access | Replaced by S6 support users |
 | 17 | Standalone workspace suspend / reactivate | Done |
-| 18 | Session-rotation anomaly signal (optional) | — |
+| 18 | Session-rotation anomaly signal (optional) | Done (user-facing flag + activity log + alert; no admin view) |
 | 19 | Security checkup & hardening audit | — |
 
 Full detail and the current status table are in `Plan.md`. Finance-specific features (expenses, income, personal subscriptions,
