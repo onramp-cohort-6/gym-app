@@ -60,6 +60,7 @@ const SETTINGS_VIEWS: readonly SettingsView[] = [
     'mfa',
     'language',
     'workspaces',
+    'connected',
 ]
 
 const toSettingsView = (value: string | null): SettingsView =>

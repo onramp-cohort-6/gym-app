@@ -5,6 +5,7 @@ import appConfig from '@/configs/app.config'
 import { useSessionUser } from '@/store/authStore'
 import {
     apiSignIn,
+    apiSignInWithGoogle,
     apiSignOut,
     apiSignUp,
 } from '@/infrastructure/api/AuthService'
@@ -29,6 +30,7 @@ import Spinner from '@/kit/ui/Spinner'
 import type {
     SignInCredential,
     SignUpCredential,
+    SignInResult,
     AuthResult,
 } from '@/@types/auth'
 import type { IAppSettings } from '@/domain/interfaces/IAppSettings'
@@ -328,77 +330,103 @@ function AuthProvider({ children }: AuthProviderProps) {
         navigatorRef.current?.navigate(appConfig.authenticatedEntryPath)
     }
 
+    // Shared by the password and the Google sign-in: both answer either an MFA
+    // challenge (detour to /mfa-verify) or an access token.
+    const finishSignIn = (
+        result: SignInResult,
+        identifier: string | undefined,
+    ): { status: 'success' | 'mfa_required'; message: string } => {
+        if (isMfaChallenge(result)) {
+            // Hand off to the dedicated challenge screen — it needs the
+            // challenge token/channels, not a session, so this isn't a
+            // sign-in failure or success, just a detour.
+            navigatorRef.current?.navigate('/mfa-verify', {
+                state: {
+                    challengeToken: result.mfaChallengeToken,
+                    availableChannels: result.availableChannels,
+                    preferredChannel: result.preferredChannel,
+                    email: identifier,
+                },
+            })
+            return { status: 'mfa_required', message: '' }
+        }
+
+        applySignInSuccess(
+            result.accessToken,
+            identifier,
+            result.mustChangeCredentials
+                ? '/force-change-credentials'
+                : result.mustChangePassword
+                  ? '/force-change-password'
+                  : undefined,
+        )
+        return { status: 'success', message: '' }
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const signInFailure = (errors: any, google: boolean) => {
+        if (errors instanceof UnauthorizedError) {
+            // A rejected login is the response itself, not a dead
+            // session — never sign out or redirect from here. Branch on
+            // the backend code, not the message text.
+            return {
+                status: 'failed' as const,
+                message:
+                    errors.code === 'Auth.InvalidCredentials' ||
+                    !errors?.message
+                        ? i18n.t('signIn.invalidCredentials')
+                        : errors.message,
+            }
+        }
+        if (errors instanceof NetworkError) {
+            return {
+                status: 'failed' as const,
+                message:
+                    'Unable to connect. Please check your connection and try again.',
+            }
+        }
+        if (errors instanceof TooManyRequestsError) {
+            return {
+                status: 'failed' as const,
+                message:
+                    'Too many attempts — please wait a minute before trying again.',
+            }
+        }
+        return {
+            status: 'failed' as const,
+            message:
+                errors?.message ||
+                errors?.toString?.() ||
+                (google
+                    ? 'Unable to sign in with Google'
+                    : 'Unable to sign in'),
+        }
+    }
+
     const signIn = async (values: SignInCredential): AuthResult => {
         try {
             const resp = await apiSignIn(values)
-            const result = resp.data
-
-            if (!result) {
+            if (!resp.data) {
                 return { status: 'failed', message: 'Unable to sign in' }
             }
+            return finishSignIn(resp.data, values.identifier)
+        } catch (errors) {
+            return signInFailure(errors, false)
+        }
+    }
 
-            if (isMfaChallenge(result)) {
-                // Hand off to the dedicated challenge screen — it needs the
-                // challenge token/channels, not a session, so this isn't a
-                // sign-in failure or success, just a detour.
-                navigatorRef.current?.navigate('/mfa-verify', {
-                    state: {
-                        challengeToken: result.mfaChallengeToken,
-                        availableChannels: result.availableChannels,
-                        preferredChannel: result.preferredChannel,
-                        email: values.identifier,
-                    },
-                })
-                return { status: 'mfa_required', message: '' }
-            }
-
-            const { accessToken } = result
-            applySignInSuccess(
-                accessToken,
-                values.identifier,
-                result.mustChangeCredentials
-                    ? '/force-change-credentials'
-                    : result.mustChangePassword
-                      ? '/force-change-password'
-                      : undefined,
-            )
-            return { status: 'success', message: '' }
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } catch (errors: any) {
-            if (errors instanceof UnauthorizedError) {
-                // A rejected login is the response itself, not a dead
-                // session — never sign out or redirect from here. Branch on
-                // the backend code, not the message text.
+    const signInWithGoogle = async (idToken: string): AuthResult => {
+        try {
+            const resp = await apiSignInWithGoogle(idToken)
+            if (!resp.data) {
                 return {
                     status: 'failed',
-                    message:
-                        errors.code === 'Auth.InvalidCredentials' ||
-                        !errors?.message
-                            ? i18n.t('signIn.invalidCredentials')
-                            : errors.message,
+                    message: 'Unable to sign in with Google',
                 }
             }
-            if (errors instanceof NetworkError) {
-                return {
-                    status: 'failed',
-                    message:
-                        'Unable to connect. Please check your connection and try again.',
-                }
-            }
-            if (errors instanceof TooManyRequestsError) {
-                return {
-                    status: 'failed',
-                    message:
-                        'Too many attempts — please wait a minute before trying again.',
-                }
-            }
-            return {
-                status: 'failed',
-                message:
-                    errors?.message ||
-                    errors?.toString?.() ||
-                    'Unable to sign in',
-            }
+            return finishSignIn(resp.data, undefined)
+        } catch (errors) {
+            return signInFailure(errors, true)
         }
     }
 
@@ -456,6 +484,7 @@ function AuthProvider({ children }: AuthProviderProps) {
                 settings,
                 user,
                 signIn,
+                signInWithGoogle,
                 signUp,
                 signOut,
                 completeMfaSignIn,

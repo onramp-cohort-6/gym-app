@@ -9,6 +9,7 @@ import NotificationSection from './sections/Notification'
 import BillingSection from './sections/Billing'
 import IntegrationSection from './sections/Integration'
 import LanguageSection from './sections/Language'
+import ConnectedAccountsSection from './sections/ConnectedAccounts'
 import WorkspacesSection from './sections/Workspaces'
 import Loading from '@/kit/shared/Loading'
 import Container from '@/kit/shared/Container'
@@ -102,6 +103,8 @@ const Settings = () => {
                         onUpdateSettings={state.handleUpdateIntegrationSettings}
                     />
                 )
+            case 'connected':
+                return <ConnectedAccountsSection />
             case 'workspaces':
                 return <WorkspacesSection />
             case 'language':

@@ -54,8 +54,8 @@ export const FEATURE_FLAGS = {
         'Standalone OTP page left over from the template \u2014 it simulates success on a timer and has no endpoint. Real MFA verification happens at /mfa-verify.',
     ),
     socialLogin: comingSoon(
-        'Signing in with Google and other social accounts is coming soon.',
-        'No external sign-in providers yet \u2014 Google lands first in backend phase 9.',
+        'Signing in with Google is coming soon. It switches on once your administrator connects a Google client.',
+        'Phase 9 is built and tested against a fake validator, but a real Google round trip was never run. The UI is driven by GET /settings googleSignIn (false with no GoogleSignIn:ClientId): the button is hidden and no Google script loads; only the settings "Connected accounts" tab shows this notice. Flip to available after verifying a real round trip.',
         9,
     ),
 

@@ -8,6 +8,8 @@ const endpointConfig = {
     refreshToken: '/auth/refresh',
     forgotPassword: '/auth/forgot-password',
     resetPassword: '/auth/reset-password',
+    // Google sign-in (Phase 9): the ID token from Google Identity Services
+    signInWithGoogle: '/auth/external/google',
 
     // Email verification (S9, signed-in; reachable while the sign-in gate is on)
     emailVerify: '/account/email/verify',
@@ -172,6 +174,12 @@ const endpointConfig = {
     accountMfaConfirm: '/account/mfa/confirm',
     accountMfaDisable: '/account/mfa/disable',
     accountMfaRecoveryCodesRegenerate: '/account/mfa/recovery-codes/regenerate',
+
+    // Account connected sign-in methods (Phase 9)
+    accountExternalLogins: '/account/external-logins',
+    accountExternalLoginsGoogle: '/account/external-logins/google',
+    accountExternalLoginByProvider: (provider: string) =>
+        `/account/external-logins/${provider}`,
 
     // Account sessions
     accountSessions: '/account/sessions',
