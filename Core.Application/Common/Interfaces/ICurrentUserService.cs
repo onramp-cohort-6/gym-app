@@ -17,6 +17,9 @@ public interface ICurrentUserService
     /// <summary>The role the support session acts as (<c>acting_role</c> claim).</summary>
     Guid? ActingRoleId { get; }
 
+    /// <summary>The <c>api_key_id</c> claim, present only on a principal built by the API-key authentication handler (Phase 13); null for every user token.</summary>
+    Guid? ApiKeyId { get; }
+
     /// <summary>Caller's IP, read from the connection — available even pre-authentication (login/refresh).</summary>
     string? IpAddress { get; }
 

@@ -37,6 +37,7 @@ const WorkspacesSection = () => {
     const [managing, setManaging] = useState<{
         id: string
         name: string
+        isCurrent: boolean
     } | null>(null)
     // Bumped whenever a rename/delete/leave here should be reflected in the Super Admin
     // "All Workspaces" console below — remounting it (via `key`) is the simplest way to force
@@ -126,10 +127,17 @@ const WorkspacesSection = () => {
                                 key={w.workspaceId}
                                 className="flex items-center justify-between gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-600"
                             >
-                                <div className="min-w-0">
+                                {w.logoUrl && (
+                                    <img
+                                        src={w.logoUrl}
+                                        alt=""
+                                        className="w-9 h-9 rounded object-contain shrink-0"
+                                    />
+                                )}
+                                <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <p className="font-medium truncate">
-                                            {w.workspaceName}
+                                            {w.displayName || w.workspaceName}
                                         </p>
                                         {w.isCurrent && (
                                             <Tag className="text-xs">
@@ -171,6 +179,7 @@ const WorkspacesSection = () => {
                                                 setManaging({
                                                     id: w.workspaceId,
                                                     name: w.workspaceName,
+                                                    isCurrent: w.isCurrent,
                                                 })
                                             }
                                         >
@@ -211,6 +220,7 @@ const WorkspacesSection = () => {
                     open={managing !== null}
                     workspaceId={managing.id}
                     workspaceName={managing.name}
+                    isCurrent={managing.isCurrent}
                     onClose={() => setManaging(null)}
                     onChanged={load}
                 />

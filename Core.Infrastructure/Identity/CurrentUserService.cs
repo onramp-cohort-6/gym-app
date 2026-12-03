@@ -68,6 +68,17 @@ public sealed class CurrentUserService : ICurrentUserService
         }
     }
 
+    public Guid? ApiKeyId
+    {
+        get
+        {
+            var value = _httpContextAccessor.HttpContext?.User?.Claims
+                .FirstOrDefault(c => c.Type == "api_key_id")?.Value;
+
+            return Guid.TryParse(value, out var apiKeyId) ? apiKeyId : null;
+        }
+    }
+
     public string? IpAddress =>
         _httpContextAccessor.HttpContext?.Connection?.RemoteIpAddress?.ToString();
 

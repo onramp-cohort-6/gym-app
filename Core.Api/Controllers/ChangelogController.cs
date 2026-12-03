@@ -1,6 +1,8 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Core.Api.Authentication;
 using Core.Api.Common.Mapping;
 using Core.Application.Features.Changelog.Commands.AddChangelogEntry;
 using Core.Application.Features.Changelog.Commands.CreateChangelogRelease;
@@ -19,12 +21,14 @@ namespace Core.Api.Controllers;
 public sealed class ChangelogController(IMediator mediator) : ControllerBase
 {
     [HttpGet]
+    [AcceptsApiKey, EnableRateLimiting(ApiKeyDefaults.RateLimitPolicy)]
     [Authorize(Policy = PermissionCatalog.Policies.ChangelogRead)]
     public async Task<IActionResult> GetChangelog(
         [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default)
         => this.ToActionResult(await mediator.Send(new GetChangelogQuery(page, pageSize), cancellationToken));
 
     [HttpGet("{releaseId:guid}")]
+    [AcceptsApiKey, EnableRateLimiting(ApiKeyDefaults.RateLimitPolicy)]
     [Authorize(Policy = PermissionCatalog.Policies.ChangelogRead)]
     public async Task<IActionResult> GetById(Guid releaseId, CancellationToken cancellationToken)
         => this.ToActionResult(await mediator.Send(new GetChangelogReleaseByIdQuery(releaseId), cancellationToken));

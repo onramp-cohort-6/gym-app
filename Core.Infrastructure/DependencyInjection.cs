@@ -47,6 +47,8 @@ public static class DependencyInjection
             services.AddSingleton<IAuthCache, Caching.NoOpAuthCache>();
         services.AddScoped<IFeatureGate, FeatureGate>();
         services.AddScoped<IWorkspaceInviteRepository, WorkspaceInviteRepository>();
+        services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
+        services.AddScoped<IApiKeyService, ApiKeyService>();
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IPermissionRepository, PermissionRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();

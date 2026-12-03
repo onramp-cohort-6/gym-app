@@ -1,0 +1,16 @@
+# Workspace admin. The read-only scopes a key may have; canGrant = the caller holds it.
+meta {
+  name: Get API Key Scopes
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces/mine/api-keys/scopes
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

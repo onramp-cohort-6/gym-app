@@ -30,7 +30,11 @@ erDiagram
     bool IsSuspended "direct platform-admin suspension"
     timestamptz SuspendedAt
     uuid SuspendedBy
-    varchar500 SuspensionReason }
+    varchar500 SuspensionReason
+    varchar200 DisplayName "branding, nullable"
+    varchar500 LogoUrl "nullable"
+    varchar100 TimeZone "IANA id, nullable"
+    varchar3 Currency "ISO 4217, nullable" }
   WorkspaceMemberships { uuid Id PK
     uuid UserId FK "cascade"
     uuid WorkspaceId FK "cascade"
@@ -58,6 +62,10 @@ erDiagram
     tstz LockedUntil "claim lease" }
   WebhookDeliveryAttempts { uuid WebhookDeliveryId FK "cascade"
     int AttemptNumber "unique per delivery" }
+  ApiKeys { uuid WorkspaceId FK "cascade"
+    text KeyHash "unique, SHA-256"
+    text Prefix "public"
+    uuid CreatedByUserId "no FK" }
   RefreshTokens { uuid UserId FK "cascade"
     text TokenHash "unique"
     tstz ExpiresAt "indexed, retention"
@@ -110,6 +118,7 @@ erDiagram
   Workspaces ||--o{ AssistantGrants : in
   Roles ||--o{ AssistantGrants : as
   Workspaces ||--o{ WorkspaceInvites : has
+  Workspaces ||--o{ ApiKeys : has
   Roles ||--o{ WorkspaceInvites : offers
   Workspaces ||--o{ WebhookSubscriptions : has
   WebhookSubscriptions ||--o{ WebhookDeliveries : queues

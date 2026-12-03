@@ -27,7 +27,11 @@ public sealed class GetMyWorkspacesQueryHandler(
                 m.Role.Name,
                 m.Role.Level,
                 m.WorkspaceId == caller.WorkspaceId,
-                m.Workspace.IsUsable))
+                m.Workspace.IsUsable,
+                m.Workspace.DisplayName,
+                m.Workspace.LogoUrl,
+                m.Workspace.TimeZone,
+                m.Workspace.Currency))
             .ToList();
 
         return Result<IReadOnlyList<WorkspaceMembershipResponse>>.Success(response);

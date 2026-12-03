@@ -1,0 +1,24 @@
+# Replaces displayName, timeZone (IANA id) and currency (ISO 4217) of the session workspace; blank/null clears a value. Workspace admin only. 422 Validation.Failed on a bad time zone or currency.
+meta {
+  name: Update Workspace Settings
+  type: http
+  seq: 21
+}
+
+put {
+  url: {{baseUrl}}/api/v1/workspaces/mine/settings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "displayName": "Acme Gym",
+    "timeZone": "Asia/Beirut",
+    "currency": "USD"
+  }
+}

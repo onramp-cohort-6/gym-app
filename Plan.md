@@ -35,9 +35,9 @@ sequence has gaps on purpose.
 | 8 Two-factor rollout | Partly | Engine, channel switches, recovery codes, platform MFA reset built; auto-send rule, delayed email recovery, `docs/auth.md` missing |
 | 9 Google login | Open | — |
 | 10 WhatsApp | Partly | Sender and channel exist; templates, outbox/retry, real sends missing |
-| 11 Workspace branding | Open | — |
+| 11 Workspace branding | Done | Display name, logo (image pipeline), time zone, currency; admin UI in the manage-workspace drawer |
 | 12 Invite management | Done | List / resend / revoke (no schema change; revoke deletes the row) |
-| 13 API keys | Open | — |
+| 13 API keys | Done | Read-only scopes, opt-in `X-Api-Key` scheme (see Phase 13 notes) |
 | 14 Webhooks | Done | Signed, retried, SSRF-guarded deliveries on the jobs engine (migration `AddWebhooks`) |
 | 15 Impersonation | Replaced by S6 | Support sessions |
 | 16 PlatformSupport | Replaced by S6 | Support users and grants |
@@ -447,6 +447,8 @@ backend-for-frontend or external system integrations.
 **Scope — frontend**: create/list/revoke UI in workspace settings.
 
 **Out of scope**: key rotation policies, per-endpoint ACLs on keys (start minimal).
+
+**Status: done.** Built as specified with these decisions: scopes are a read-only allow-list (`activity.read`, `changelog.read`) and a key's effective permissions are its scopes intersected with its creator's live permissions; the `X-Api-Key` scheme is opt-in per action (`[AcceptsApiKey]`: `GET /activity`, `GET /changelog[/{id}]`, `GET /api-key/me`), never a default scheme; a `apiKeys` feature switch gates create/list and kills key use; key management is under `/workspaces/mine/api-keys` and UI is in the manage-workspace drawer. Details in `docs/backend/CLAUDE.md` ("Per-workspace API keys").
 
 **Depends on**: nothing.
 

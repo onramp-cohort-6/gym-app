@@ -1,0 +1,20 @@
+# Multipart upload (field "file", jpeg/png/webp/gif); re-encoded to WebP. Returns the logo URL. Workspace admin only.
+meta {
+  name: Upload Workspace Logo
+  type: http
+  seq: 22
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces/mine/logo
+  body: multipartForm
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:multipart {
+  file: @file()
+}

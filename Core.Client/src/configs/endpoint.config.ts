@@ -111,6 +111,14 @@ const endpointConfig = {
         deliveryId: string,
     ) =>
         `/workspaces/${workspaceId}/webhooks/${webhookId}/deliveries/${deliveryId}`,
+    // Per-workspace API keys (Phase 13) — always the SESSION workspace ("mine"): list/create, scopes, revoke.
+    workspaceApiKeys: '/workspaces/mine/api-keys',
+    workspaceApiKeyScopes: '/workspaces/mine/api-keys/scopes',
+    workspaceApiKeyById: (apiKeyId: string) =>
+        `/workspaces/mine/api-keys/${apiKeyId}`,
+    // Branding and settings of the session workspace (Phase 11, workspace admin)
+    workspaceMySettings: '/workspaces/mine/settings',
+    workspaceMyLogo: '/workspaces/mine/logo',
     // Platform admin: suspend / reactivate a workspace directly (Phase 17)
     workspaceSuspend: (workspaceId: string) =>
         `/workspaces/${workspaceId}/suspend`,

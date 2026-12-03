@@ -48,6 +48,7 @@ public static class FeatureRegistry
         public const string PlatformPage = "platformPage";
         public const string ActivityLog = "activityLog";
         public const string AppSettings = "appSettings";
+        public const string ApiKeys = "apiKeys";
 
         public const string Dashboard = "dashboard";
         public const string DashboardAnalytics = "dashboardAnalytics";
@@ -95,6 +96,7 @@ public static class FeatureRegistry
         new(Keys.PlatformPage, "Platform page", "Administration"),
         new(Keys.ActivityLog, "Activity log", "Administration"),
         new(Keys.AppSettings, "App settings", "Administration"),
+        new(Keys.ApiKeys, "API keys", "Administration"),
 
         new(Keys.Dashboard, "Dashboard", "Dashboard and content"),
         new(Keys.DashboardAnalytics, "Dashboard analytics", "Dashboard and content"),

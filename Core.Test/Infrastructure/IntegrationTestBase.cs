@@ -210,7 +210,14 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
     protected TestContext AsSupportSession(Guid userId, string email, Guid workspaceId, Guid actingRoleId)
         => Build(userId, email, null, workspaceId, supportRoleId: actingRoleId);
 
-    private TestContext Build(Guid? userId, string? email, Guid? sessionId, Guid? workspaceId, bool servicesActive = true, Guid? supportRoleId = null)
+    /// <summary>
+    /// A context whose principal came from the API-key scheme (Phase 13): <c>sub</c> is the key's creator,
+    /// plus the workspace and the <c>api_key_id</c> — what <c>ApiKeyAuthenticationHandler</c> emits.
+    /// </summary>
+    protected TestContext AsApiKey(Guid creatorUserId, Guid workspaceId, Guid apiKeyId)
+        => Build(creatorUserId, null, null, workspaceId, apiKeyId: apiKeyId);
+
+    private TestContext Build(Guid? userId, string? email, Guid? sessionId, Guid? workspaceId, bool servicesActive = true, Guid? supportRoleId = null, Guid? apiKeyId = null)
     {
         var config = BuildConfig();
         var services = new ServiceCollection();
@@ -239,7 +246,7 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         // Replace the real ICurrentUserService with the test stub
         services.RemoveAll<ICurrentUserService>();
         services.AddScoped<ICurrentUserService>(
-            _ => new TestCurrentUserService { UserId = userId, Email = email, SessionId = sessionId, WorkspaceId = workspaceId, IsSupportSession = supportRoleId is not null, ActingRoleId = supportRoleId });
+            _ => new TestCurrentUserService { UserId = userId, Email = email, SessionId = sessionId, WorkspaceId = workspaceId, IsSupportSession = supportRoleId is not null, ActingRoleId = supportRoleId, ApiKeyId = apiKeyId });
 
         // Replace the logging stubs with capturing spies so tests can recover one-time
         // tokens/codes (verification links, MFA codes, etc.) that are only ever sent out.

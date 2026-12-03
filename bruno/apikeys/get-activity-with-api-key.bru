@@ -1,0 +1,16 @@
+# X-Api-Key needs the activity.read scope; results are confined to the key workspace. GET /changelog also accepts a key (changelog.read).
+meta {
+  name: Get Activity With API Key
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/activity
+  body: none
+  auth: none
+}
+
+headers {
+  X-Api-Key: {{apiKey}}
+}
