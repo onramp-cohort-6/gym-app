@@ -1,0 +1,16 @@
+# Workspace admin. Every endpoint of the workspace; the secret is never returned, only secretHint.
+meta {
+  name: Get Webhooks
+  type: http
+  seq: 21
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

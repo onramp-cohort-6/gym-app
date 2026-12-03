@@ -1,0 +1,16 @@
+# Workspace admin. One endpoint; 404 Webhook.NotFound.
+meta {
+  name: Get Webhook
+  type: http
+  seq: 23
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/{{webhookId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

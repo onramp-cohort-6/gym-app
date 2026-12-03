@@ -1,0 +1,17 @@
+# Workspace admin. Sends one webhook.test event now (one attempt) and returns the delivery with its attempt.
+# 409 Webhook.TestTooFrequent (5 per minute).
+meta {
+  name: Send Webhook Test Event
+  type: http
+  seq: 27
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/{{webhookId}}/test
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

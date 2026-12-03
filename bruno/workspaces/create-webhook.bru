@@ -1,0 +1,28 @@
+# Workspace admin. The plain signing secret in payload.secret is returned ONCE.
+# 422 Webhook.UrlInvalid / Webhook.UrlBlocked (https required, no private or metadata addresses); 409 Webhook.LimitReached (10 per workspace).
+meta {
+  name: Create Webhook
+  type: http
+  seq: 22
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Billing sync",
+    "url": "https://example.com/hooks/starter",
+    "eventTypes": [
+      "user.created",
+      "member.removed"
+    ]
+  }
+}

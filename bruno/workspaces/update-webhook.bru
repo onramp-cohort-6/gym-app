@@ -1,0 +1,27 @@
+# Workspace admin. Re-enabling clears the failure counter and any auto-disable reason. The URL is re-checked.
+meta {
+  name: Update Webhook
+  type: http
+  seq: 24
+}
+
+put {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/{{webhookId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Billing sync",
+    "url": "https://example.com/hooks/starter",
+    "eventTypes": [
+      "user.created"
+    ],
+    "isEnabled": true
+  }
+}

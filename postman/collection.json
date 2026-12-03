@@ -90,6 +90,14 @@
     {
       "key": "jobRunId",
       "value": ""
+    },
+    {
+      "key": "webhookId",
+      "value": ""
+    },
+    {
+      "key": "deliveryId",
+      "value": ""
     }
   ],
   "item": [
@@ -2857,6 +2865,280 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Get Webhook Event Types",
+          "description": "Workspace admin. The event catalog (key, title, description) a webhook can subscribe to.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/event-types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "webhooks",
+                "event-types"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Get Webhooks",
+          "description": "Workspace admin. Every endpoint of the workspace; the secret is never returned, only secretHint.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "webhooks"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Create Webhook",
+          "description": "Workspace admin. The plain signing secret in payload.secret is returned ONCE. 422 Webhook.UrlInvalid / Webhook.UrlBlocked (https required, no private or metadata addresses); 409 Webhook.LimitReached (10 per workspace).",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Billing sync\",\n  \"url\": \"https://example.com/hooks/starter\",\n  \"eventTypes\": [\n    \"user.created\",\n    \"member.removed\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "webhooks"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Get Webhook",
+          "description": "Workspace admin. One endpoint; 404 Webhook.NotFound.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/{{webhookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "webhooks",
+                "{{webhookId}}"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Update Webhook",
+          "description": "Workspace admin. Re-enabling clears the failure counter and any auto-disable reason. The URL is re-checked.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Billing sync\",\n  \"url\": \"https://example.com/hooks/starter\",\n  \"eventTypes\": [\n    \"user.created\"\n  ],\n  \"isEnabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/{{webhookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "webhooks",
+                "{{webhookId}}"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Delete Webhook",
+          "description": "Workspace admin. Removes the endpoint with its deliveries.",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/{{webhookId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "webhooks",
+                "{{webhookId}}"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Rotate Webhook Secret",
+          "description": "Workspace admin. The old secret stops working at once; the new one is returned ONCE in payload.secret.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/{{webhookId}}/rotate-secret",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "webhooks",
+                "{{webhookId}}",
+                "rotate-secret"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Send Webhook Test Event",
+          "description": "Workspace admin. Sends one webhook.test event now (one attempt) and returns the delivery with its attempt. 409 Webhook.TestTooFrequent (5 per minute).",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/{{webhookId}}/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "webhooks",
+                "{{webhookId}}",
+                "test"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Get Webhook Deliveries",
+          "description": "Workspace admin. Paged delivery log; status filter Pending | Succeeded | DeadLetter (empty = all).",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/{{webhookId}}/deliveries?status=&page=1&pageSize=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "webhooks",
+                "{{webhookId}}",
+                "deliveries"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Webhook Delivery",
+          "description": "Workspace admin. One delivery with its payload and every attempt; 404 Webhook.DeliveryNotFound.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/webhooks/{{webhookId}}/deliveries/{{deliveryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "{{workspaceId}}",
+                "webhooks",
+                "{{webhookId}}",
+                "deliveries",
+                "{{deliveryId}}"
+              ],
+              "query": []
             }
           }
         }
