@@ -34,6 +34,19 @@ public sealed class RecoveryCodeRepository(CoreDbContext dbContext, ILogger<Reco
         }
     }
 
+    public async Task<int> CountUnusedAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await dbContext.RecoveryCodes.CountAsync(x => x.UserId == userId && x.UsedAt == null, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. UserId={UserId}", nameof(RecoveryCodeRepository), nameof(CountUnusedAsync), userId);
+            throw;
+        }
+    }
+
     public async Task RemoveAllForUserAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         try
