@@ -9,7 +9,8 @@ namespace Core.Application.Features.Account.Queries.GetMyMfaStatus;
 public sealed class GetMyMfaStatusQueryHandler(
     ICallerContextService callerContextService,
     IUserRepository userRepository,
-    IRecoveryCodeRepository recoveryCodeRepository) : IRequestHandler<GetMyMfaStatusQuery, Result<MfaStatusResponse>>
+    IRecoveryCodeRepository recoveryCodeRepository,
+    IPushDeviceRepository pushDeviceRepository) : IRequestHandler<GetMyMfaStatusQuery, Result<MfaStatusResponse>>
 {
     public async Task<Result<MfaStatusResponse>> Handle(GetMyMfaStatusQuery request, CancellationToken cancellationToken)
     {
@@ -35,7 +36,8 @@ public sealed class GetMyMfaStatusQueryHandler(
             PreferredChannel: user.Mfa.PreferredMfaChannel,
             RecoveryCodesRemaining: remaining,
             HasPhoneNumber: user.PhoneNumbers.Any(p => !string.IsNullOrWhiteSpace(p.Number)),
-            HasDevicePushToken: !string.IsNullOrWhiteSpace(user.Mfa.DevicePushToken),
+            HasDevicePushToken: !string.IsNullOrWhiteSpace(user.Mfa.DevicePushToken)
+                || await pushDeviceRepository.CountByUserAsync(user.Id, cancellationToken) > 0,
             HasEmail: !string.IsNullOrWhiteSpace(user.Email)));
     }
 }
