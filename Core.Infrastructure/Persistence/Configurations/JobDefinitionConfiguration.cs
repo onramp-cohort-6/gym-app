@@ -44,6 +44,18 @@ public sealed class JobDefinitionConfiguration : IEntityTypeConfiguration<JobDef
                 IsEnabled = true,
                 LogRetentionDays = 45,
                 MaxLogLinesPerRun = 20000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.WebhookDeliveryDispatchId,
+                Key = "WebhookDeliveryDispatch",
+                Name = "Webhook delivery dispatch",
+                Description = "Send outbound webhook deliveries that are due (retries with backoff) and purge old delivery records",
+                CronExpression = "* * * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 7,
+                MaxLogLinesPerRun = 5000
             });
     }
 }

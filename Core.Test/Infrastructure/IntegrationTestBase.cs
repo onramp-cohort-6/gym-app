@@ -268,6 +268,10 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         services.Replace(ServiceDescriptor.Scoped<IJobScheduleSynchronizer, TestJobScheduleSynchronizer>());
         services.Replace(ServiceDescriptor.Scoped<IJobScheduler, TestJobScheduler>());
 
+        // Webhooks (Phase 14): deliveries are "enqueued" into a recording double; tests run the processor explicitly.
+        services.AddScoped<TestWebhookDeliveryScheduler>();
+        services.Replace(ServiceDescriptor.Scoped<IWebhookDeliveryScheduler>(sp => sp.GetRequiredService<TestWebhookDeliveryScheduler>()));
+
         return new TestContext(services.BuildServiceProvider());
     }
 
@@ -290,6 +294,11 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
                 ["PasswordPolicy:RequireLowercase"] = "true",
                 ["PasswordPolicy:RequireDigit"]     = "true",
                 ["PasswordPolicy:RequireSpecialChar"] = "true",
+
+                // ── Webhooks: the tests' fake receiver listens on loopback over plain HTTP ──
+                ["Webhooks:AllowInsecureHttp"]   = "true",
+                ["Webhooks:AllowPrivateNetworks"] = "true",
+                ["Webhooks:TimeoutSeconds"]      = "3",
 
                 // ── File storage ──────────────────────────────────────────
                 ["FileStorage:Provider"]           = "Local",

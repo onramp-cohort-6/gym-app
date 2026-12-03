@@ -8,6 +8,8 @@ using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Notifications;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Limits;
+using Core.Application.Common.Options;
+using Core.Infrastructure.Webhooks;
 using Core.Infrastructure.Audit;
 using Core.Infrastructure.FileStorage;
 using Core.Infrastructure.Identity;
@@ -83,6 +85,18 @@ public static class DependencyInjection
         services.AddScoped<IJobScheduler, HangfireJobScheduler>();
         services.AddScoped<IJobScheduleSynchronizer, JobScheduleSynchronizer>();
         services.AddScoped<IJobRepository, JobRepository>();
+
+        // Outbound webhooks (Plan.md Phase 14): subscriptions + delivery outbox in PostgreSQL, delivered by the job engine.
+        services.Configure<WebhookOptions>(configuration.GetSection(WebhookOptions.SectionName));
+        services.AddScoped<IWebhookRepository, WebhookRepository>();
+        services.AddScoped<IWebhookSecretProtector, WebhookSecretProtector>();
+        services.AddScoped<IWebhookUrlGuard, WebhookUrlGuard>();
+        services.AddScoped<IWebhookEventPublisher, WebhookEventPublisher>();
+        services.AddScoped<IWebhookDeliveryProcessor, WebhookDeliveryProcessor>();
+        services.AddScoped<IWebhookDeliveryScheduler, HangfireWebhookDeliveryScheduler>();
+        services.AddScoped<WebhookJobs>();
+        // Singleton: owns the pooled, SSRF-guarded HttpClient.
+        services.AddSingleton<IWebhookSender, WebhookSender>();
 
         services.AddDbContext<CoreDbContext>((sp, options) =>
         {

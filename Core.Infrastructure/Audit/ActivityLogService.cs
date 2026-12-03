@@ -7,7 +7,8 @@ namespace Core.Infrastructure.Audit;
 
 public sealed class ActivityLogService(
     IHttpContextAccessor httpContextAccessor,
-    IActivityLogRepository activityLogRepository) : IActivityLogService
+    IActivityLogRepository activityLogRepository,
+    IWebhookEventPublisher webhookEventPublisher) : IActivityLogService
 {
     public async Task LogAsync(
         Guid? userId,
@@ -19,6 +20,7 @@ public sealed class ActivityLogService(
         CancellationToken cancellationToken = default)
     {
         var context = httpContextAccessor.HttpContext;
+        var eventDetails = metadata; // the webhook payload carries the plain details, without the support-session wrapper below
 
         // S6: every row written inside a support session says so, with the acting role, so an
         // audit reader can tell "the platform admin acting as role X" from the role's own members.
@@ -58,5 +60,12 @@ public sealed class ActivityLogService(
         });
 
         await activityLogRepository.SaveChangesAsync(cancellationToken);
+
+        // Phase 14: the same business events feed outbound webhooks. Best-effort and never throws.
+        if (workspaceId is { } webhookWorkspaceId)
+        {
+            await webhookEventPublisher.PublishFromActivityAsync(
+                webhookWorkspaceId, entityType, entityId, action, userId, eventDetails, cancellationToken);
+        }
     }
 }
