@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Core.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(CoreDbContext))]
-    [Migration("20261203210203_AddWebhooks")]
+    [Migration("20261203233000_AddWebhooks")]
     partial class AddWebhooks
     {
         /// <inheritdoc />
