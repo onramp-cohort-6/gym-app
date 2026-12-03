@@ -1,0 +1,21 @@
+meta {
+  name: Confirm Phone Number
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/account/phone-numbers/{{phoneNumberId}}/confirm
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "code": "123456"
+  }
+}

@@ -1554,6 +1554,66 @@
               "query": []
             }
           }
+        },
+        {
+          "name": "Send Phone Verification Code",
+          "description": "Requires authentication. Needs the SMS service active (403 Feature.Disabled otherwise).",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/account/phone-numbers/{{phoneNumberId}}/send-code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "account",
+                "phone-numbers",
+                "{{phoneNumberId}}",
+                "send-code"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Confirm Phone Number",
+          "description": "Requires authentication. Needs the SMS service active (403 Feature.Disabled otherwise).",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/account/phone-numbers/{{phoneNumberId}}/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "account",
+                "phone-numbers",
+                "{{phoneNumberId}}",
+                "confirm"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },
