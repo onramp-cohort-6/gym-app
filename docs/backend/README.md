@@ -193,7 +193,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Sc
 | 4 | Cloudflare R2 rollout | Real credentials + smoke test; flip `FileStorage:Provider` |
 | 5 | Username login | `User.Username` as an alternate sign-in identifier |
 | 6 | Phone & SMS | Confirmable phone number, login-by-phone, real Twilio sends |
-| 7 | Push notifications | Device registration + real Firebase delivery |
+| 7 | Push notifications | Done in code: device registry (`/account/push-devices`: register, list, remove, test-send), Firebase error classification that prunes dead tokens, MFA push over registered devices. A real Firebase send was not run (no credentials) and getting a token in the browser (Firebase web SDK) is not built |
 | 8 | 2FA rollout | Auto-send rules, three stacked recovery paths, `docs/auth.md` |
 | 9 | Social login — Google | **Done**: Google ID-token sign-in, link/unlink, last-method guard; set `GoogleSignIn:ClientId` to turn it on |
 | 10 | WhatsApp channel | Done in code: per-type templates, retrying outbox + dead-letter, hardened Twilio sender (real sandbox sends need credentials: not yet run) |
@@ -557,6 +557,7 @@ dotnet-backend-starter/
 │   ├── Services/
 │   │   ├── AppIntegrationSettingsProvider.cs
 │   │   ├── EmailNotificationStrategy.cs
+│   │   ├── FcmErrorClassifier.cs           # FCM v1 error response -> PushSendException (token invalid / transient)
 │   │   ├── FirebasePushSender.cs           # Real push — wired when Push:Provider="Firebase"
 │   │   ├── LoggingEmailSender.cs           # Default dev stub (Email:Provider="Logging")
 │   │   ├── LoggingPushNotificationSender.cs
@@ -564,6 +565,7 @@ dotnet-backend-starter/
 │   │   ├── LoggingWhatsAppSender.cs
 │   │   ├── NotificationDispatcher.cs
 │   │   ├── NullNotificationPusher.cs        # Default no-op; Program.cs overrides with SignalRNotificationPusher
+│   │   ├── PushDeliveryService.cs          # Fan-out to a user's registered devices, prunes tokens Firebase rejects
 │   │   ├── PushNotificationStrategy.cs
 │   │   ├── ResendEmailSender.cs            # Real email — wired when Email:Provider="Resend"
 │   │   ├── SecurityAlertDispatcher.cs
@@ -775,7 +777,9 @@ User
   │     ├── TotpEnabledAt: DateTimeOffset?
   │     ├── PreferredMfaChannel: MfaChannel    ← Totp/Email/Sms/WhatsApp/PushNotification
   │     ├── IsEmailMfaEnabled / IsSmsMfaEnabled / IsWhatsAppMfaEnabled / IsPushMfaEnabled: bool
-  │     └── DevicePushToken: string?
+  │     └── DevicePushToken: string?   ← legacy single token; registered PushDevices win (Phase 7)
+  ├── PushDevices (own table, "PushDevices", no navigation on User) ← Token (unique), Platform (web/android/ios), Name?, LastSeenAt;
+  │                                     max 10 per user; cascade-deleted with the user; pruned when Firebase rejects the token
   ├── Notifications: NotificationSettings ← own table ("NotificationSettings"), one row per
   │   │                                     user, UserId is both its PK and its FK to Users.Id
   │   ├── Desktop: bool              ← show desktop/browser push popups
@@ -1502,6 +1506,10 @@ All routes are prefixed with `/api/v1`.
 | POST | `/account/mfa/confirm` | Authenticated (email-verified) | Confirm a two-step MFA channel (Totp/Sms/WhatsApp) with a code — 403 `Feature.Disabled` for a non-Totp channel whose service is inactive |
 | POST | `/account/mfa/disable` | Authenticated | Disable an MFA channel (re-auth gated, revokes all sessions) |
 | POST | `/account/mfa/recovery-codes/regenerate` | Authenticated | Regenerate the 8 single-use recovery codes (re-auth gated); a code works on any MFA channel at sign-in |
+| GET | `/account/push-devices` | Authenticated | The caller's own registered push devices (id, platform, name, `tokenHint`, last seen); the token itself is never returned; not capability-gated |
+| POST | `/account/push-devices` | Authenticated | Register or refresh a device `{ token, platform: web/android/ios, name? }` (idempotent per token; a token held by another account moves to the caller; max 10 per user, 409 `PushDevice.LimitReached`) — 403 `Feature.Disabled` while push is inactive |
+| DELETE | `/account/push-devices/{deviceId}` | Authenticated | Remove one of the caller's own devices (404 `PushDevice.NotFound` for anyone else's) |
+| POST | `/account/push-devices/test` | Authenticated (rate-limited) | Send a test push to the caller's own devices (`deviceId?`, `title?`, `body?`); returns `{ attempted, delivered, pruned, failed }`; "delivered" = accepted by Firebase; a token Firebase rejects is deleted — 403 `Feature.Disabled` while push is inactive |
 | POST | `/account/email/resend-verification` | Authenticated | Send a new 6-digit verification code (60 s cooldown, 5 per hour) — 403 `Feature.Disabled` while email is inactive |
 | POST | `/account/email/verify` | Authenticated | Confirm the email with the 6-digit code (5 wrong guesses burn it) — reachable while the sign-in gate is on |
 | PUT | `/account/email/correct` | Authenticated | Replace a still-unverified email and send a new code there — reachable while gated |
@@ -2354,6 +2362,9 @@ Test classes cover:
 - `ActivityLogScopingTests` — log entries visible only within scope
 - `AvatarUploadTests` — upload, replace, delete
 - `AccountMfaTests` — TOTP setup/login/disable, Email/SMS/WhatsApp/Push enable-confirm-verify, recovery codes, the challenge-token audience defense, and the live-DB re-check that stops a stale `available_channels` claim from bypassing a since-disabled channel
+- `PushDeviceTests` — register/refresh/move, per-user cap, capability gate (list and remove stay open), own-devices-only test send, pruning of rejected tokens (transient failures keep the device), MFA push enable and send over registered devices (a fake sender; no real Firebase call)
+- `FcmErrorClassifierTests` — FCM v1 error bodies: UNREGISTERED and malformed token = prune; payload, quota, auth and outage errors keep the token; no raw response in the message
+- `PushDeviceHttpTests` — the four routes exist and require a session
 - `NotificationOutboxTests` — WhatsApp queueing per usable phone number, send, transient retry with growing backoff, permanent and exhausted dead-letter, service-inactive refusal and waiting, deleted notification skipped, claim lease, purge, the dispatcher job
 - `TwilioWhatsAppSenderTests` — the real Twilio sender against a fake HTTP handler: addressing, classification, no secrets in logs
 - `NotificationTemplateAndAddressTests` — E.164 normalisation, per-type templates, Twilio error classification

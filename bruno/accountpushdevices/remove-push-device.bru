@@ -1,0 +1,15 @@
+meta {
+  name: Remove Push Device
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/account/push-devices/{{pushDeviceId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
