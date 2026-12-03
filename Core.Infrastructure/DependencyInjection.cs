@@ -59,6 +59,7 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IRecoveryCodeRepository, RecoveryCodeRepository>();
         services.AddScoped<IEmailVerificationTokenRepository, EmailVerificationTokenRepository>();
+        services.AddScoped<IPhoneVerificationCodeRepository, PhoneVerificationCodeRepository>();
         services.AddScoped<IChannelLimitsProvider, ChannelLimitsProvider>();
         services.AddScoped<IResendTemplateCatalog, ResendTemplateCatalog>();
         services.AddScoped<IPasswordResetCodeRepository, PasswordResetCodeRepository>();

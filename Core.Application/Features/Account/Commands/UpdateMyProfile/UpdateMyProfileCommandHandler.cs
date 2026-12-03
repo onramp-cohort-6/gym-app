@@ -2,13 +2,15 @@ using MediatR;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Phone;
 using Core.Domain.Identity;
 
 namespace Core.Application.Features.Account.Commands.UpdateMyProfile;
 
 public sealed class UpdateMyProfileCommandHandler(
     ICallerContextService callerContextService,
-    IUserRepository userRepository) : IRequestHandler<UpdateMyProfileCommand, Result>
+    IUserRepository userRepository,
+    IPhoneVerificationCodeRepository phoneVerificationCodes) : IRequestHandler<UpdateMyProfileCommand, Result>
 {
     public async Task<Result> Handle(UpdateMyProfileCommand request, CancellationToken cancellationToken)
     {
@@ -37,9 +39,15 @@ public sealed class UpdateMyProfileCommandHandler(
                     Number = request.PhoneNumber
                 });
             }
-            else
+            else if (primaryPhone.Number != request.PhoneNumber)
             {
+                // Same rules as the phone-numbers endpoints: locked while phone MFA uses it, and a new number is unconfirmed.
+                if (PhoneNumberRules.LockedByMfa(user, primaryPhone) is { } locked)
+                    return Result.Failure(locked);
+
                 primaryPhone.Number = request.PhoneNumber;
+                PhoneNumberRules.ClearVerification(primaryPhone);
+                await phoneVerificationCodes.ConsumeOpenForPhoneAsync(primaryPhone.Id, cancellationToken);
             }
         }
 

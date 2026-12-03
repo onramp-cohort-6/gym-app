@@ -6,6 +6,7 @@ using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Notifications;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Limits;
+using Core.Application.Common.Phone;
 using Core.Domain.Identity;
 
 namespace Core.Application.Features.Auth.Commands.SendMfaCode;
@@ -124,8 +125,8 @@ public sealed class SendMfaCodeCommandHandler(
     private static string? ResolveRecipient(User user, MfaChannel channel) => channel switch
     {
         MfaChannel.Email => user.Email,
-        MfaChannel.Sms => user.PhoneNumbers.FirstOrDefault()?.Number,
-        MfaChannel.WhatsApp => user.PhoneNumbers.FirstOrDefault()?.Number,
+        // Only a confirmed number (Phase 6), as E.164 so the provider accepts it.
+        MfaChannel.Sms or MfaChannel.WhatsApp => PhoneNumberRules.GetMfaRecipient(user),
         MfaChannel.PushNotification => user.Mfa.DevicePushToken,
         _ => null
     };

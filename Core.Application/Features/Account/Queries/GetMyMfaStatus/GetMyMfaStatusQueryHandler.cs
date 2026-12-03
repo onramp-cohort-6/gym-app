@@ -36,6 +36,7 @@ public sealed class GetMyMfaStatusQueryHandler(
             RecoveryCodesRemaining: remaining,
             HasPhoneNumber: user.PhoneNumbers.Any(p => !string.IsNullOrWhiteSpace(p.Number)),
             HasDevicePushToken: !string.IsNullOrWhiteSpace(user.Mfa.DevicePushToken),
-            HasEmail: !string.IsNullOrWhiteSpace(user.Email)));
+            HasEmail: !string.IsNullOrWhiteSpace(user.Email),
+            HasConfirmedPhoneNumber: user.GetMfaPhoneNumber() is not null));
     }
 }

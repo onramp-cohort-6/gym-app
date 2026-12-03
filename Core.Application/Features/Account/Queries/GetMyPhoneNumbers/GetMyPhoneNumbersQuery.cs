@@ -8,4 +8,5 @@ public sealed record PhoneNumberResponse(
     Guid Id,
     string? Name,
     string? DialCode,
-    string Number);
+    string Number,
+    bool IsVerified = false);

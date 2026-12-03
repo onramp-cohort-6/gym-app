@@ -6,6 +6,7 @@ using Core.Application.Common.Behaviors;
 using Core.Application.Common.Authorization;
 using Core.Application.Common.Email;
 using Core.Application.Common.Interfaces;
+using Core.Application.Common.Phone;
 using Core.Application.Common.Policy;
 
 namespace Core.Application;
@@ -37,6 +38,7 @@ public static class DependencyInjection
         services.AddScoped<IOrganisationPolicy, OrganisationPolicy>();
         services.AddSingleton<IEmailServiceHealth, EmailServiceHealth>();
         services.AddScoped<IVerificationCodeIssuer, VerificationCodeIssuer>();
+        services.AddScoped<IPhoneVerificationCodeIssuer, PhoneVerificationCodeIssuer>();
         services.AddScoped<IPasswordResetCodeIssuer, PasswordResetCodeIssuer>();
 
         return services;

@@ -2,6 +2,7 @@ using MediatR;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Phone;
 
 namespace Core.Application.Features.Account.Commands.DeletePhoneNumber;
 
@@ -22,6 +23,9 @@ public sealed class DeletePhoneNumberCommandHandler(
         var phoneNumber = user.PhoneNumbers.FirstOrDefault(p => p.Id == request.PhoneNumberId);
         if (phoneNumber is null)
             return Result.Failure(Error.NotFound("PhoneNumber.NotFound", "Phone number not found."));
+
+        if (PhoneNumberRules.LockedByMfa(user, phoneNumber) is { } locked)
+            return Result.Failure(locked);
 
         user.PhoneNumbers.Remove(phoneNumber);
         await userRepository.SaveChangesAsync(cancellationToken);

@@ -4,6 +4,7 @@ using Core.Application.Common;
 using Core.Application.Common.Authorization;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Phone;
 using Core.Application.Common.Validation;
 using Core.Domain.Identity;
 
@@ -154,9 +155,25 @@ public sealed class UpdateUserCommandHandler(
 
         if (request.PhoneNumbers is not null)
         {
-            targetUser.PhoneNumbers.Clear();
+            // The list is replaced as a whole, but a number that stays the same keeps its row (so it stays confirmed and keeps its
+            // age, which decides the MFA number); anything new is unconfirmed. While SMS/WhatsApp MFA is on, its number must survive.
+            var previous = targetUser.PhoneNumbers.ToList();
+            var mfaNumber = targetUser.HasPhoneMfaEnabled ? targetUser.GetMfaPhoneNumber() : null;
+            if (mfaNumber is not null
+                && !request.PhoneNumbers.Any(d => d.DialCode == mfaNumber.DialCode && d.Number == mfaNumber.Number))
+                return Result.Failure(PhoneNumberRules.LockedByMfa(targetUser, mfaNumber)!);
+
+            var kept = new List<PhoneNumber>();
             foreach (var dto in request.PhoneNumbers)
             {
+                var existing = previous.FirstOrDefault(p => !kept.Contains(p) && p.DialCode == dto.DialCode && p.Number == dto.Number);
+                if (existing is not null)
+                {
+                    existing.Name = dto.Name;
+                    kept.Add(existing);
+                    continue;
+                }
+
                 targetUser.PhoneNumbers.Add(new PhoneNumber
                 {
                     Id = Guid.NewGuid(),
@@ -166,6 +183,8 @@ public sealed class UpdateUserCommandHandler(
                     Number = dto.Number
                 });
             }
+            foreach (var removed in previous.Where(p => !kept.Contains(p)))
+                targetUser.PhoneNumbers.Remove(removed);
         }
 
         // "As Super Admin, if I deactivate a user, his workspace(s) will be deactivated too,

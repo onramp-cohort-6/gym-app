@@ -20,5 +20,6 @@ public enum Capability
     Invites,
     SendTestEmail,
     PasswordResetEmail,
-    GoogleSignIn
+    GoogleSignIn,
+    PhoneVerification
 }
