@@ -1,0 +1,17 @@
+# Open (not yet accepted) invites of the workspace, newest first; status is Pending or Expired.
+# Workspace admin or platform admin. 403 Feature.Disabled while inviteByEmail is off.
+meta {
+  name: Get Workspace Invites
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/invites
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

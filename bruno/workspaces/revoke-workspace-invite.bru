@@ -1,0 +1,17 @@
+# Deletes an open invite; its link answers invalid/expired afterwards. Not behind the inviteByEmail feature.
+# 409 Invite.AlreadyAccepted; 404 Invite.NotFound.
+meta {
+  name: Revoke Workspace Invite
+  type: http
+  seq: 19
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/invites/{{inviteId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

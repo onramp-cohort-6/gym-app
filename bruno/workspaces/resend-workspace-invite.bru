@@ -1,0 +1,17 @@
+# New token + fresh 7-day expiry, the branded invite email is sent again, the old link stops working.
+# Works for expired invites. 409 Invites.TooSoon inside the per-recipient cooldown; 409 Invite.AlreadyAccepted; 404 Invite.NotFound.
+meta {
+  name: Resend Workspace Invite
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/api/v1/workspaces/{{workspaceId}}/invites/{{inviteId}}/resend
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
