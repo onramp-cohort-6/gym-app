@@ -20,6 +20,10 @@ using Core.Application.Features.Workspaces.Commands.SuspendWorkspace;
 using Core.Application.Features.Workspaces.Queries.GetWorkspaceDomains;
 using Core.Application.Features.Workspaces.Queries.GetWorkspaceFlaggedMembers;
 using Core.Application.Features.Workspaces.Commands.UpdateWorkspace;
+using Core.Application.Features.Workspaces.Commands.UpdateWorkspaceSettings;
+using Core.Application.Features.Workspaces.Commands.UploadWorkspaceLogo;
+using Core.Application.Features.Workspaces.Commands.DeleteWorkspaceLogo;
+using Core.Application.Features.Workspaces.Queries.GetWorkspaceSettings;
 using Core.Application.Features.Workspaces.Commands.UpdateWorkspaceMemberRole;
 using Core.Application.Features.Workspaces.Queries.GetWorkspaceAssignableRoles;
 using Core.Application.Features.Workspaces.Queries.GetWorkspaceMembers;
@@ -58,6 +62,43 @@ public sealed class WorkspacesController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> Update(Guid workspaceId, UpdateWorkspaceCommand command, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(command with { WorkspaceId = workspaceId }, cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    /// <summary>Branding and settings of the caller's session workspace (name, display name, logo URL, time zone,
+    /// currency). Platform admin or an Admin-level member of that workspace, checked in the handler.</summary>
+    [HttpGet("mine/settings")]
+    public async Task<IActionResult> GetMySettings(CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetWorkspaceSettingsQuery(), cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    /// <summary>Replaces display name, time zone (IANA id) and currency (ISO 4217) of the session workspace;
+    /// a blank value clears the setting. Workspace admin only.</summary>
+    [HttpPut("mine/settings")]
+    public async Task<IActionResult> UpdateMySettings([FromBody] UpdateWorkspaceSettingsCommand command, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(command, cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    /// <summary>Uploads the session workspace's logo (multipart, field <c>file</c>); same image pipeline as avatars,
+    /// stored as WebP. Returns the logo URL. Workspace admin only.</summary>
+    [HttpPost("mine/logo")]
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> UploadMyLogo(IFormFile file, CancellationToken cancellationToken)
+    {
+        await using var stream = file.OpenReadStream();
+        var result = await mediator.Send(new UploadWorkspaceLogoCommand(stream, file.ContentType, file.Length), cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    /// <summary>Removes the session workspace's logo. Workspace admin only.</summary>
+    [HttpDelete("mine/logo")]
+    public async Task<IActionResult> DeleteMyLogo(CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new DeleteWorkspaceLogoCommand(), cancellationToken);
         return this.ToActionResult(result);
     }
 

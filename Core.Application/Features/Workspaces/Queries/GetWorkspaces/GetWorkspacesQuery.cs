@@ -11,7 +11,11 @@ public sealed record WorkspaceResponse(
     List<WorkspaceAdminSummary> Admins,
     bool IsSuspended = false,
     DateTimeOffset? SuspendedAt = null,
-    string? SuspensionReason = null);
+    string? SuspensionReason = null,
+    string? DisplayName = null,
+    string? LogoUrl = null,
+    string? TimeZone = null,
+    string? Currency = null);
 
 /// <summary>One row per Admin-level active member — "Super Admin sees the list of all
 /// workspaces with their admins".</summary>

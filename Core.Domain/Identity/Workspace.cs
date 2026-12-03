@@ -65,4 +65,25 @@ public sealed class Workspace : AuditableEntity
     /// Existing members whose domain does not match are flagged, never removed.
     /// </summary>
     public List<string> AllowedDomains { get; set; } = [];
+
+    /// <summary>
+    /// Branding (Plan.md Phase 11): the name shown to members instead of <see cref="Name"/>
+    /// (which stays the unique-ish identity label). Null = not set, show <see cref="Name"/>.
+    /// </summary>
+    public string? DisplayName { get; set; }
+
+    /// <summary>
+    /// Branding: URL of the logo stored through <c>IFileStorageService</c> (re-encoded to WebP).
+    /// Null = no logo.
+    /// </summary>
+    public string? LogoUrl { get; set; }
+
+    /// <summary>
+    /// Workspace default time zone as an IANA id (for example <c>Asia/Beirut</c>); null = not set.
+    /// Timestamps stay UTC everywhere: this only tells a client how to display them.
+    /// </summary>
+    public string? TimeZone { get; set; }
+
+    /// <summary>Workspace default currency as an ISO 4217 code (for example <c>USD</c>); null = not set.</summary>
+    public string? Currency { get; set; }
 }

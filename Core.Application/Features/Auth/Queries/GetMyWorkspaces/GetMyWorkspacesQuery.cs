@@ -13,4 +13,8 @@ public sealed record WorkspaceMembershipResponse(
     string RoleName,
     int RoleLevel,
     bool IsCurrent,
-    bool IsWorkspaceActive);
+    bool IsWorkspaceActive,
+    string? DisplayName = null,
+    string? LogoUrl = null,
+    string? TimeZone = null,
+    string? Currency = null);
