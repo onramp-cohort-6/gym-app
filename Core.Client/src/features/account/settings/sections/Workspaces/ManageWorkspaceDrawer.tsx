@@ -16,6 +16,7 @@ import { useSessionUser } from '@/store/authStore'
 import { FEATURE_KEYS } from '@/configs/featureKeys'
 import ApiKeys from './ApiKeys'
 import PendingInvites from './PendingInvites'
+import Branding from './Branding'
 import {
     apiUpdateWorkspace,
     apiDeleteWorkspace,
@@ -39,6 +40,8 @@ export interface ManageWorkspaceDrawerProps {
     open: boolean
     workspaceId: string
     workspaceName: string
+    /** True when this is the caller's session workspace — branding is editable only there. */
+    isCurrent: boolean
     onClose: () => void
     onChanged: () => void
 }
@@ -53,6 +56,7 @@ const ManageWorkspaceDrawer = ({
     open,
     workspaceId,
     workspaceName,
+    isCurrent,
     onClose,
     onChanged,
 }: ManageWorkspaceDrawerProps) => {
@@ -203,6 +207,13 @@ const ManageWorkspaceDrawer = ({
                             </Button>
                         </div>
                     </FormItem>
+
+                    <Branding
+                        workspaceId={workspaceId}
+                        open={open}
+                        isCurrent={isCurrent}
+                        onChanged={onChanged}
+                    />
 
                     <div>
                         <div className="flex items-center justify-between mb-2">

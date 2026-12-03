@@ -134,9 +134,17 @@ const WorkspaceSwitcher = () => {
                         className="inline-flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
                         role="button"
                     >
-                        <PiBuildingsDuotone className="text-lg" />
+                        {current.logoUrl ? (
+                            <img
+                                src={current.logoUrl}
+                                alt=""
+                                className="w-5 h-5 rounded object-contain"
+                            />
+                        ) : (
+                            <PiBuildingsDuotone className="text-lg" />
+                        )}
                         <span className="font-semibold text-sm hidden md:inline">
-                            {current.workspaceName}
+                            {current.displayName || current.workspaceName}
                         </span>
                     </div>
                 }
@@ -157,7 +165,7 @@ const WorkspaceSwitcher = () => {
                             <div className="flex items-center justify-between w-full gap-3">
                                 <div className="flex flex-col">
                                     <span className="font-medium">
-                                        {w.workspaceName}
+                                        {w.displayName || w.workspaceName}
                                     </span>
                                     <div className="flex gap-1">
                                         <Tag className="w-fit text-xs">

@@ -1,0 +1,16 @@
+# Removes the session workspace logo (200 even when there is none). Workspace admin only.
+meta {
+  name: Delete Workspace Logo
+  type: http
+  seq: 23
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/workspaces/mine/logo
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

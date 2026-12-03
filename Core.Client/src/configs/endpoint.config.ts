@@ -98,6 +98,9 @@ const endpointConfig = {
     workspaceApiKeyScopes: '/workspaces/mine/api-keys/scopes',
     workspaceApiKeyById: (apiKeyId: string) =>
         `/workspaces/mine/api-keys/${apiKeyId}`,
+    // Branding and settings of the session workspace (Phase 11, workspace admin)
+    workspaceMySettings: '/workspaces/mine/settings',
+    workspaceMyLogo: '/workspaces/mine/logo',
     // Platform admin: suspend / reactivate a workspace directly (Phase 17)
     workspaceSuspend: (workspaceId: string) =>
         `/workspaces/${workspaceId}/suspend`,

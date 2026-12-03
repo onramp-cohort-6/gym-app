@@ -317,5 +317,23 @@
         "suspended": "工作区已暂停",
         "reactivated": "工作区已恢复",
         "failed": "无法更新工作区"
+    },
+    "workspaceBranding": {
+        "title": "品牌与设置",
+        "switchFirst": "请先切换到此工作区，再编辑其品牌、时区和货币。",
+        "logo": "工作区徽标",
+        "noLogo": "无徽标",
+        "uploadLogo": "上传徽标",
+        "removeLogo": "移除",
+        "displayName": "显示名称",
+        "displayNameHint": "向成员显示，替代工作区名称",
+        "timeZone": "时区",
+        "currency": "货币",
+        "save": "保存设置",
+        "saved": "工作区设置已保存",
+        "saveFailed": "无法保存工作区设置",
+        "logoSaved": "徽标已更新",
+        "logoRemoved": "徽标已移除",
+        "logoFailed": "无法更改徽标"
     }
 }

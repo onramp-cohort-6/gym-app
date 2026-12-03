@@ -417,5 +417,23 @@
         "suspended": "Workspace suspended",
         "reactivated": "Workspace reactivated",
         "failed": "Unable to update the workspace"
+    },
+    "workspaceBranding": {
+        "title": "Branding and settings",
+        "switchFirst": "Switch to this workspace to edit its branding, time zone and currency.",
+        "logo": "Workspace logo",
+        "noLogo": "No logo",
+        "uploadLogo": "Upload logo",
+        "removeLogo": "Remove",
+        "displayName": "Display name",
+        "displayNameHint": "Shown to members instead of the workspace name",
+        "timeZone": "Time zone",
+        "currency": "Currency",
+        "save": "Save settings",
+        "saved": "Workspace settings saved",
+        "saveFailed": "Unable to save workspace settings",
+        "logoSaved": "Logo updated",
+        "logoRemoved": "Logo removed",
+        "logoFailed": "Unable to change the logo"
     }
 }

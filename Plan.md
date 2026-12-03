@@ -35,7 +35,7 @@ sequence has gaps on purpose.
 | 8 Two-factor rollout | Partly | Engine, channel switches, recovery codes, platform MFA reset built; auto-send rule, delayed email recovery, `docs/auth.md` missing |
 | 9 Google login | Open | — |
 | 10 WhatsApp | Partly | Sender and channel exist; templates, outbox/retry, real sends missing |
-| 11 Workspace branding | Open | — |
+| 11 Workspace branding | Done | Display name, logo (image pipeline), time zone, currency; admin UI in the manage-workspace drawer |
 | 12 Invite management | Done | List / resend / revoke (no schema change; revoke deletes the row) |
 | 13 API keys | Done | Read-only scopes, opt-in `X-Api-Key` scheme (see Phase 13 notes) |
 | 14 Webhooks | Open | — |

@@ -2746,6 +2746,118 @@
           }
         },
         {
+          "name": "Get Workspace Settings",
+          "description": "Branding and settings of the session workspace. Workspace admin only.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/mine/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "mine",
+                "settings"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Update Workspace Settings",
+          "description": "Replaces displayName, timeZone (IANA id) and currency (ISO 4217) of the session workspace; blank clears a value. Workspace admin only.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/mine/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "mine",
+                "settings"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Acme Gym\",\n  \"timeZone\": \"Asia/Beirut\",\n  \"currency\": \"USD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Upload Workspace Logo",
+          "description": "Multipart upload (field file); re-encoded to WebP; returns the logo URL. Workspace admin only.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/mine/logo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "mine",
+                "logo"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Workspace Logo",
+          "description": "Removes the session workspace logo. Workspace admin only.",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/workspaces/mine/logo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "workspaces",
+                "mine",
+                "logo"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
           "name": "Set Allowed Domains",
           "description": "Managed organisations only: exact email domains accepted for new members. Platform admin or workspace admin.",
           "request": {

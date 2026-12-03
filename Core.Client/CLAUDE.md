@@ -142,6 +142,10 @@ workspace (`POST /workspaces/{id}/suspend|reactivate`, `apiSuspendWorkspace`/`ap
 "Deactivated" tag for the user-deactivation cascade (`isActive: false`). Strings are in the
 `workspaceSuspension.*` locale keys. The member-facing switcher's `isWorkspaceActive` already folds suspension in.
 
+## Workspace branding (Phase 11)
+
+The manage-workspace drawer (`features/account/settings/sections/Workspaces/`) has a `Branding` section (own `hooks/` + `interfaces/`): logo upload/remove, display name, time zone (`Intl.supportedValuesOf`) and currency, via `apiGetMyWorkspaceSettings`, `apiUpdateMyWorkspaceSettings`, `apiUploadMyWorkspaceLogo`, `apiDeleteMyWorkspaceLogo` (`/workspaces/mine/settings|logo`). Those endpoints act on the session workspace, so the section is editable only when the managed workspace is the current one; otherwise it asks the admin to switch first and fires no request. `GET /auth/my-workspaces` carries `displayName`, `logoUrl`, `timeZone`, `currency`: the My Workspaces list and the header workspace switcher show the logo and the display name (falling back to the name). Strings are under `workspaceBranding.*` in all four locales.
+
 ## Feature Registry (feature switches)
 
 `GET /me/policy` returns `features`: the registry keys that are on for the signed-in user in the session organisation (platform, organisation and membership switches combined by the backend). `useMePolicy` exposes `features` and `isFeatureEnabled(key)`; keys are listed in `src/configs/featureKeys.ts` (`FEATURE_KEYS`). This is separate from the "coming soon" flags in `features.config.ts`.
