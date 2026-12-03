@@ -1,0 +1,97 @@
+/* §2.15 — the shared phone type scale for the ledger feature. Imported once by
+   LedgerPageHeader, which every ledger page renders, so the vars and rules are
+   live everywhere under /ledger (and inside every .ledger-sheet). Kept as CSS
+   variables + a few utility classes so sheets/cards built later reuse the same
+   numbers instead of re-picking them. */
+
+:root {
+    /* Phone type scale (<md): page title / section / body / caption / inputs /
+       hero amounts. Weights: 600 titles, 400–500 elsewhere. */
+    --ledger-text-title: 20px;
+    --ledger-text-section: 16px;
+    --ledger-text-body: 14px;
+    --ledger-text-caption: 12px;
+    --ledger-text-input: 16px;
+    --ledger-text-amount: clamp(20px, 6vw, 28px);
+    --ledger-input-height: 44px;
+    --ledger-gutter: 16px;
+}
+
+/* Utility classes for the scale — Tailwind-free so any surface (sheet, card,
+   list row) can opt in without re-hardcoding the numbers. */
+@media (max-width: 767.98px) {
+    .ledger-text-title {
+        font-size: var(--ledger-text-title);
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    .ledger-text-section {
+        font-size: var(--ledger-text-section);
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    .ledger-text-body {
+        font-size: var(--ledger-text-body);
+        line-height: 1.45;
+    }
+
+    .ledger-text-caption {
+        font-size: var(--ledger-text-caption);
+        line-height: 1.4;
+    }
+
+    .ledger-text-amount {
+        font-size: var(--ledger-text-amount);
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    /* Ledger page roots — keep the last card clear of the fixed FAB (3.5rem
+       tall, sitting 1.25rem + safe-area off the bottom edge) with a 1rem gap
+       to spare, and scope the 16px-input rule below to ledger pages. */
+    .ledger-page {
+        padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+    }
+
+    /* Safari iOS zooms into any input under 16px; Chrome follows the system
+       font size. Every text-ish input inside ledger pages and sheets gets
+       16px so focusing a field never triggers page zoom — including the
+       react-select inner input (.select__input). The 44px height, though,
+       belongs only on standalone controls: the kit text field (.input, which
+       covers AmountInput/DebounceInput) and the react-select control as a
+       whole. Applying it to a bare inner input inflates composites and pushes
+       the caret/placeholder off-centre, so it stays off .select__input and
+       any input embedded in another control. */
+    .ledger-page
+        input:not([type='checkbox']):not([type='radio']):not(
+            [type='range']
+        ):not([type='color']):not([type='file']),
+    .ledger-page select,
+    .ledger-page textarea,
+    .ledger-sheet
+        input:not([type='checkbox']):not([type='radio']):not(
+            [type='range']
+        ):not([type='color']):not([type='file']),
+    .ledger-sheet select,
+    .ledger-sheet textarea {
+        font-size: var(--ledger-text-input);
+    }
+
+    .ledger-page .input,
+    .ledger-page .select__control,
+    .ledger-sheet .input,
+    .ledger-sheet .select__control {
+        min-height: var(--ledger-input-height);
+    }
+}
+
+/* §2.12c — the FAB floats on desktop too, so ledger pages keep the same
+   clearance: the last table row and the sticky pagination never sit under
+   the button (3.5rem tall + 1.5rem off the bottom edge). */
+@media (min-width: 768px) {
+    .ledger-page {
+        padding-bottom: 5rem;
+    }
+}

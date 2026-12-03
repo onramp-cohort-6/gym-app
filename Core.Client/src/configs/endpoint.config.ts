@@ -153,6 +153,20 @@ const endpointConfig = {
     notificationsSent: '/notifications/sent',
     notificationsSentById: (id: string) => `/notifications/sent/${id}`,
 
+    // Jobs (JobsController, base "api/v1/jobs"; platform-admin only, handler-gated)
+    jobs: '/jobs',
+    jobByKey: (key: string) => `/jobs/${encodeURIComponent(key)}`,
+    jobSchedule: (key: string) => `/jobs/${encodeURIComponent(key)}/schedule`,
+    jobCronDescribe: '/jobs/cron/describe',
+    jobRuns: (key: string) => `/jobs/${encodeURIComponent(key)}/runs`,
+    jobTrigger: (key: string) => `/jobs/${encodeURIComponent(key)}/trigger`,
+    jobRunById: (runId: string) => `/jobs/runs/${encodeURIComponent(runId)}`,
+    jobRunLogs: (runId: string) =>
+        `/jobs/runs/${encodeURIComponent(runId)}/logs`,
+    jobRunLogsExport: (runId: string) =>
+        `/jobs/runs/${encodeURIComponent(runId)}/logs/export`,
+    jobsHub: '/hubs/jobs',
+
     // SignalR hub
     notificationsHub: '/hubs/notifications',
 }

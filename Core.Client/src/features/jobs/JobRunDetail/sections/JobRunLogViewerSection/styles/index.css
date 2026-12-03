@@ -1,0 +1,11 @@
+.job-log-viewer {
+    font-family:
+        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        'Liberation Mono', 'Courier New', monospace;
+}
+
+.job-log-viewer mark {
+    background-color: rgb(253 224 71 / 0.7);
+    color: inherit;
+    padding: 0 0.1em;
+}

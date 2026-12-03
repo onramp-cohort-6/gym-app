@@ -268,5 +268,39 @@
         "banner": "支持会话：您正以其他角色操作",
         "minutesLeft_other": "还剩 {{count}} 分钟",
         "end": "结束会话"
+    },
+    "jobs": {
+        "status": {
+            "scheduled": "Scheduled",
+            "running": "Running",
+            "succeeded": "Succeeded",
+            "failed": "Failed",
+            "noRun": "No run"
+        },
+        "logs": {
+            "debug": "Debug",
+            "information": "Information",
+            "warning": "Warning",
+            "error": "Error",
+            "log": "Log"
+        }
+    },
+    "ledger": {
+        "components": {
+            "moreActions": "More actions",
+            "moreInfo": "More info",
+            "period": "Period",
+            "removeFilter": "Remove filter"
+        },
+        "period": {
+            "daily": "今天",
+            "weekly": "本周",
+            "monthly": "本月",
+            "quarterly": "本季度",
+            "yearly": "今年",
+            "lastNMonths": "最近 N 个月",
+            "lastNMonthsLabel": "最近 {{n}} 个月",
+            "custom": "Custom"
+        }
     }
 }

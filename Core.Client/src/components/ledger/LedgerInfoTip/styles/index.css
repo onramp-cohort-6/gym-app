@@ -1,0 +1,64 @@
+/* LedgerInfoTip — the (i) trigger and its floating card. Above the drawer
+   overlay (z-40) so tips inside sheets still float on top. */
+
+.ledger-info-tip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    color: #9ca3af;
+    vertical-align: -0.125rem;
+    cursor: help;
+}
+
+@media (max-width: 767.98px) {
+    .ledger-info-tip {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+}
+
+.ledger-info-tip:hover,
+.ledger-info-tip:focus-visible {
+    color: var(--primary);
+}
+
+.ledger-info-tip:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--primary-subtle);
+}
+
+.ledger-info-tip-pop {
+    z-index: 80;
+    max-width: 17.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: #374151;
+    box-shadow:
+        0 10px 15px -3px rgb(0 0 0 / 0.1),
+        0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+.dark .ledger-info-tip-pop {
+    border-color: #4b5563;
+    background: #1f2937;
+    color: #d1d5db;
+}
+
+.ledger-info-tip-pop ul {
+    margin: 0.25rem 0 0;
+    padding-inline-start: 1rem;
+    list-style: disc;
+}
+
+.ledger-info-tip-pop p + p {
+    margin-top: 0.375rem;
+}
