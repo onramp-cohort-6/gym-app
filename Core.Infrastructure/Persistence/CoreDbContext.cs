@@ -6,6 +6,7 @@ using Core.Domain.Audit;
 using Core.Domain.Changelog;
 using Core.Domain.Features;
 using Core.Domain.Identity;
+using Core.Domain.Jobs;
 using Core.Domain.Notifications;
 using Core.Domain.Tickets;
 
@@ -50,6 +51,9 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<ChangelogRelease> ChangelogReleases => Set<ChangelogRelease>();
     public DbSet<ChangelogEntry> ChangelogEntries => Set<ChangelogEntry>();
     public DbSet<FeatureSwitch> FeatureSwitches => Set<FeatureSwitch>();
+    public DbSet<JobDefinition> JobDefinitions => Set<JobDefinition>();
+    public DbSet<JobRun> JobRuns => Set<JobRun>();
+    public DbSet<JobRunLog> JobRunLogs => Set<JobRunLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

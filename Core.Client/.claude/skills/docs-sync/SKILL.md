@@ -1,17 +1,17 @@
 ---
 name: docs-sync
-description: Updates README.md and CLAUDE.md to reflect the current state of the codebase. Run after any change — new feature, new endpoint, new domain interface, new config key, new store, new package, or completed migration off the mock layer. Triggers on phrases like "update the docs", "update readme", "sync the docs", "update claude.md", "docs are out of date", "reflect the changes in the readme", "update documentation", or "keep docs in sync".
+description: Updates Core.Client/README.md and Core.Client/CLAUDE.md (the React client docs only; the backend docs in docs/backend/ and the root README/CLAUDE.md belong to the repository-root docs-sync skill) to reflect the current state of the client code. Edits documentation only, after the user approves the section list. Run after any change — new feature, new endpoint, new domain interface, new config key, new store, new package, or completed migration off the mock layer. Triggers on phrases like "update the docs", "update readme", "sync the docs", "update claude.md", "docs are out of date", "reflect the changes in the readme", "update documentation", or "keep docs in sync".
 ---
 
 # Docs Sync
 
-Keeps `README.md` and `CLAUDE.md` accurate after code changes. Reads the actual codebase — never guesses or hallucinates content.
+Keeps `Core.Client/README.md` and `Core.Client/CLAUDE.md` accurate after client code changes. Paths below are relative to `Core.Client/`. The repository-root `CLAUDE.md` wins where it differs (ports: API https 7125, Vite 5273; layout; rules); if the client docs still carry older numbers (5173, 7025, "backend/" and "frontend/" folders, `git subtree`), correct them only as part of an approved update, never silently. Never edit `src/kit/` or `src/core/`, and never add or reword a rule in a CLAUDE.md on your own. Reads the actual codebase — never guesses or hallucinates content.
 
 ---
 
 ## Step 1 — Understand what changed
 
-Run `git diff HEAD` to see all uncommitted changes. If changes are staged, also run `git diff --cached`. If the user describes the change verbally (e.g. "I added a customers export page"), use that as the signal too.
+Run `git diff HEAD` to see all uncommitted changes. If changes are staged, also run `git diff --cached`. If the user describes the change verbally (e.g. "I added a workspaces export page"), use that as the signal too.
 
 From the diff, build a change inventory:
 
@@ -21,7 +21,9 @@ From the diff, build a change inventory:
 | New API endpoint | New entry in `src/configs/endpoint.config.ts` + new `api*` function in `src/infrastructure/api/*.ts` |
 | New domain interface/entity | Changes in `src/domain/interfaces/` or `src/domain/base/` |
 | New route | Changes in `src/configs/routes.config/` (`routes.config.ts`, `authRoute.ts`, `othersRoute.ts`) |
-| New nav entry | Changes in `src/kit/configs/navigation.config/` or `navigation-icon.config.tsx` |
+| New nav entry | Changes in `src/configs/navigation.config.ts` or `src/configs/navigation-icon.config.tsx` (the `src/kit/configs/` files are re-export shims) |
+| New feature key / coming-soon flag | `src/configs/featureKeys.ts`, `src/configs/features.config.ts` (and the README coming-soon table) |
+| New shared component folder | New folder under `src/components/` |
 | New Zustand store | New file in `src/store/` |
 | New npm package | Changes in `package.json` dependencies/devDependencies |
 | New config key | Changes in `src/configs/*.config.ts` |
@@ -41,12 +43,13 @@ For each affected section, read the relevant source files **before** writing any
 |---|---|
 | Stack / Tech Stack (README) | `package.json` — `dependencies` + `devDependencies` |
 | Setup / Commands | `package.json` `scripts` |
-| Architecture / Architecture Overview | Top-level `src/` folders: `@types`, `auth`, `configs`, `core`, `infrastructure`, `domain`, `features`, `routing`, `store`, `kit` |
+| Architecture / Architecture Overview | Top-level `src/` folders (list them with Glob: `@types`, `auth`, `components`, `configs`, `core`, `infrastructure`, `domain`, `features`, `hooks`, `locales`, `routing`, `store`, `utils`, `kit`) |
 | Feature Anatomy | The new/changed `src/features/<Name>/` folder — `index.tsx`, `hooks/index.ts`, `interfaces/index.ts`, `sections/` |
 | HTTP / API Layer | `src/infrastructure/api/*.ts`, `src/configs/endpoint.config.ts`, `src/core/index.ts` |
 | Data Layer | `src/configs/app.config.ts` (`enableMock` flag), whether `MockApiClient` exists under `src/infrastructure/http/client/` |
 | Real-time Notifications | `src/hooks/useNotificationHub.ts`, `src/store/notificationStore.ts` |
-| Adding a Feature / Adding a New Page | Cross-check the actual steps taken against `routes.config.ts`, `navigation.config/index.ts`, `navigation-icon.config.tsx` |
+| Adding a Feature / Adding a New Page | Cross-check the actual steps taken against `routes.config.ts`, `src/configs/navigation.config.ts`, `src/configs/navigation-icon.config.tsx` |
+| Feature Flags / Feature Registry | `src/configs/features.config.ts`, `src/configs/featureKeys.ts`, `src/components/ComingSoon/`, `src/components/FeatureGuard/`, `src/hooks/useMePolicy.ts` |
 | Rules (mandatory) | Only touch if the user explicitly states a new mandatory rule — never infer one from a diff |
 
 Never infer content from the diff alone — always read the actual files to get accurate names, paths, and shapes.
@@ -171,4 +174,4 @@ Use these anchors to find sections fast when editing:
 | Adding a New Page | CLAUDE.md | `## Adding a New Page` |
 | Rules (mandatory) | CLAUDE.md | `## Rules (mandatory)` |
 
-Both files live at the repo root: `README.md` and `CLAUDE.md`.
+Both files live in `Core.Client/`: `Core.Client/README.md` and `Core.Client/CLAUDE.md`. This skill edits files only; committing is git-chunk-commits (explicit paths).

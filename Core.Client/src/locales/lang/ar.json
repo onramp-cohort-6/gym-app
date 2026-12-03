@@ -273,5 +273,39 @@
         "minutesLeft_many": "تبقّت {{count}} دقيقة",
         "minutesLeft_other": "تبقّت {{count}} دقيقة",
         "end": "إنهاء الجلسة"
+    },
+    "jobs": {
+        "status": {
+            "scheduled": "Scheduled",
+            "running": "Running",
+            "succeeded": "Succeeded",
+            "failed": "Failed",
+            "noRun": "No run"
+        },
+        "logs": {
+            "debug": "Debug",
+            "information": "Information",
+            "warning": "Warning",
+            "error": "Error",
+            "log": "Log"
+        }
+    },
+    "ledger": {
+        "components": {
+            "moreActions": "More actions",
+            "moreInfo": "More info",
+            "period": "Period",
+            "removeFilter": "Remove filter"
+        },
+        "period": {
+            "daily": "اليوم",
+            "weekly": "هذا الأسبوع",
+            "monthly": "هذا الشهر",
+            "quarterly": "هذا الربع",
+            "yearly": "هذه السنة",
+            "lastNMonths": "آخر N أشهر",
+            "lastNMonthsLabel": "آخر {{n}} أشهر",
+            "custom": "Custom"
+        }
     }
 }

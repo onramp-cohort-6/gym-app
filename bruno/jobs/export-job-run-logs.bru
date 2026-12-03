@@ -1,0 +1,23 @@
+meta {
+  name: Export Job Run Logs
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/jobs/runs/{{jobRunId}}/logs/export
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  ~minLevel: Information
+}
+
+docs {
+  Requires: authenticated platform admin
+}

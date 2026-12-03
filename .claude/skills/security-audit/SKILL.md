@@ -1,9 +1,13 @@
 ---
 name: security-audit
-description: Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons. Use for security questions, focused reviews, vulnerability research, security audits, or pen tests. Run the complete workflow only for explicit codebase audit or pen-test requests, full/comprehensive/end-to-end reviews, or requested report artifacts.
+description: Scope: the .NET backend at the repository root (Core.Api, Core.Application, Core.Domain, Core.Infrastructure, Core.Test) plus the deployment files that ship it (Dockerfile, docker-compose.yml, deploy/, .github/workflows/) and Core.Api/Spa hosting; the React client has its own copy of this skill under Core.Client/.claude/skills. Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons. Use for security questions, focused reviews, vulnerability research, security audits, or pen tests. Run the complete workflow only for explicit codebase audit or pen-test requests, full/comprehensive/end-to-end reviews, or requested report artifacts.
 ---
 
 # Security Audit
+
+## Repository scope (local addition, not part of the vendored skill)
+
+This copy audits the **.NET backend** of this repository: `Core.Api`, `Core.Application`, `Core.Domain`, `Core.Infrastructure`, `Core.Test`, plus the files that ship it (`Dockerfile`, `docker-compose.yml`, `deploy/`, `.github/workflows/`, and the static-file / SPA-fallback hosting in `Core.Api/Spa/`). Set `scope_paths` accordingly and treat `Core.Client/` as a separate target (its own skill copy). Read-only against the repository: output goes to the output directory outside the target, never into the repo; never commit or push. Use dummy principals only; never probe a deployed endpoint, real secret or staging server. Repo security facts worth verifying rather than assuming: JWT key comes only from configuration (no value in `appsettings.json`), refresh token is an HttpOnly cookie stored hashed, MFA/support-session/credentials-change gates are enforced server-side in the MediatR pipeline, uploads are never reachable by URL, and `SecurityHeadersMiddleware` is mirrored by `Core.Client/nginx/security-headers.inc`.
 
 Find vulnerabilities that violate a real trust boundary, then give owners the source evidence, safe reproduction, priority, and smallest effective fix. This is a defensive, source-first workflow. A candidate without a concrete affected principal, resource, or security outcome is not a confirmed finding.
 

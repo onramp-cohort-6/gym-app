@@ -1,0 +1,19 @@
+meta {
+  name: Get Job Run
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/jobs/runs/{{jobRunId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+docs {
+  Requires: authenticated platform admin
+}

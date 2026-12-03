@@ -1,15 +1,16 @@
 ---
 name: api-collection-sync
 description: >
-  Role: the standing bridge between this backend's controllers and everything the frontend team
-  uses to talk to the API. Creates and keeps Bruno (.bru files) and Postman (collection.json) API
+  Role: the standing bridge between this backend's controllers (Core.Api/Controllers) and everything
+  the client team uses to talk to the API (the bruno/ and postman/ folders at the repo root). Creates and keeps Bruno (.bru files) and Postman (collection.json) API
   collections in sync with the actual codebase, so they are always a truthful, ready-to-import
   contract for frontend/API consumers — never a stale artifact someone has to hand-edit. Invoke
   this skill whenever the user asks to create, update, refresh, or sync a Bruno collection, a
   Postman collection, or an API client collection — or whenever endpoints have changed and the
-  collection might be stale. Per Plan.md's standing rule, this should run at the end of every
+  collection might be stale. It edits only files under bruno/ and postman/. For the React client's
+  typed API functions use the api-client-sync skill under Core.Client/.claude/skills. Per Plan.md's standing rule, this should run at the end of every
   phase that adds/changes/removes an endpoint, alongside the `docs-sync` skill (which updates
-  README.md/CLAUDE.md prose) — the two together keep the human-facing docs and the
+  the docs/backend README.md/CLAUDE.md prose; docs-api-sync runs both) — the two together keep the human-facing docs and the
   machine-importable collections both current. Works by reading controllers and CQRS
   command/query records directly from source; does NOT require a running server. Also triggers
   when the user says things like "add the new endpoint to the collection", "regenerate the API
@@ -26,6 +27,13 @@ derived statically from source, so it can run in CI or immediately after any end
 
 Reads the project's controllers and CQRS command/query records to generate or update Bruno
 collections and Postman collections. No running server needed — everything is derived from source.
+
+**Repository facts to respect**
+- Controllers: `Core.Api/Controllers/*.cs`, all under `/api/v1/`. Collections: `bruno/` (with `bruno/environments/local.bru`) and `postman/collection.json` at the repo root. Verify with Glob before writing; do not create a second collection folder.
+- API base URL for new environments: `https://localhost:7125` (http `5121`). If an existing `local.bru` or the Postman `baseUrl` still says another port, the Postman file is regenerated in full so it gets corrected; `local.bru` is never overwritten, so tell the user to fix it by hand.
+- The existing login request uses the Bruno variables `{{ad-email}}` (plain) and `{{ad-password}}` (secret) and only saves `accessToken` after login. Keep that style; only add `userId`/`workspaceId` setters when the response record really contains those fields.
+- Never put a real password, key or token into a collection or environment file (root CLAUDE.md: no secrets in the repository). Use variables and the public seed placeholder only.
+- A skill run edits collection files only. It does not commit: committing is git-chunk-commits (explicit paths), and the collection change should travel with the endpoint change it documents.
 
 ---
 
@@ -111,8 +119,9 @@ Read it and extract constructor parameters (for `record` types) or public proper
 | `bool` | `true` |
 | `List<string>` | `["item1", "item2"]` |
 | `List<Guid>` | `["00000000-0000-0000-0000-000000000000"]` |
-| `DateTimeOffset` | `"2025-01-01T00:00:00Z"` |
+| `DateTimeOffset` | `"01012025 00:00:00"` (this API's `ddMMyyyy HH:mm:ss` UTC format, `DateTimeOffsetFormatConverter`) |
 | `DateTimeOffset?` | `null` |
+| enum | the number of a valid member (the API has no `JsonStringEnumConverter`, enums travel as numbers) |
 
 Use realistic placeholders — `"newuser@example.com"` for `Email`, `"Example Name"` for `Name`/`DisplayName`, `"SecurePass@123"` for `Password`.
 
@@ -156,10 +165,10 @@ Only write if it does NOT already exist:
 
 ```
 vars {
-  baseUrl: http://localhost:5000
+  baseUrl: https://localhost:7125
   accessToken:
   userId:
-  tenantId:
+  workspaceId:
   roleId:
 }
 
@@ -228,8 +237,8 @@ script:post-response {
       bru.setEnvVar("userId", data.userId);
     }
 
-    if (data.tenantId) {
-      bru.setEnvVar("tenantId", data.tenantId);
+    if (data.workspaceId) {
+      bru.setEnvVar("workspaceId", data.workspaceId);
     }
   }
 }
@@ -248,8 +257,8 @@ script:post-response {
       bru.setEnvVar("userId", data.userId);
     }
 
-    if (data && data.tenantId) {
-      bru.setEnvVar("tenantId", data.tenantId);
+    if (data && data.workspaceId) {
+      bru.setEnvVar("workspaceId", data.workspaceId);
     }
   }
 }
@@ -308,10 +317,10 @@ Always regenerate `postman/collection.json` in full — no partial update.
     "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "baseUrl", "value": "https://localhost:7125" },
     { "key": "accessToken", "value": "" },
     { "key": "userId", "value": "" },
-    { "key": "tenantId", "value": "" },
+    { "key": "workspaceId", "value": "" },
     { "key": "roleId", "value": "" }
   ],
   "item": [ ...folders ]
@@ -349,7 +358,7 @@ Always regenerate `postman/collection.json` in full — no partial update.
         "  const data = pm.response.json().payload;",
         "  pm.collectionVariables.set('accessToken', data.accessToken);",
         "  if (data.userId) pm.collectionVariables.set('userId', data.userId);",
-        "  if (data.tenantId) pm.collectionVariables.set('tenantId', data.tenantId);",
+        "  if (data.workspaceId) pm.collectionVariables.set('workspaceId', data.workspaceId);",
         "}"
       ]
     }
@@ -372,7 +381,7 @@ Apply exactly the `event` arrays below based on the endpoint's auth flags. Non-a
       "  const data = pm.response.json().payload;",
       "  pm.collectionVariables.set('accessToken', data.accessToken);",
       "  if (data.userId) pm.collectionVariables.set('userId', data.userId);",
-      "  if (data.tenantId) pm.collectionVariables.set('tenantId', data.tenantId);",
+      "  if (data.workspaceId) pm.collectionVariables.set('workspaceId', data.workspaceId);",
       "}"
     ]
   }
@@ -391,7 +400,7 @@ Apply exactly the `event` arrays below based on the endpoint's auth flags. Non-a
       "  const data = pm.response.json().payload;",
       "  if (data && data.accessToken) pm.collectionVariables.set('accessToken', data.accessToken);",
       "  if (data && data.userId) pm.collectionVariables.set('userId', data.userId);",
-      "  if (data && data.tenantId) pm.collectionVariables.set('tenantId', data.tenantId);",
+      "  if (data && data.workspaceId) pm.collectionVariables.set('workspaceId', data.workspaceId);",
       "}"
     ]
   }
@@ -459,7 +468,7 @@ Postman collection — postman/collection.json
   Regenerated (24 requests across 6 folders)
 
 Notes:
-  • Fill in {{userId}}, {{tenantId}}, {{roleId}} in the local environment before using parameterised requests.
+  • Fill in {{userId}}, {{workspaceId}}, {{roleId}} in the local environment before using parameterised requests.
   • Run Login first — it auto-saves {{accessToken}} via the post-response script.
   • Unresolved bodies: none
 ```

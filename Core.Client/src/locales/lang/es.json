@@ -269,5 +269,39 @@
         "minutesLeft_one": "queda {{count}} minuto",
         "minutesLeft_other": "quedan {{count}} minutos",
         "end": "Terminar sesión"
+    },
+    "jobs": {
+        "status": {
+            "scheduled": "Scheduled",
+            "running": "Running",
+            "succeeded": "Succeeded",
+            "failed": "Failed",
+            "noRun": "No run"
+        },
+        "logs": {
+            "debug": "Debug",
+            "information": "Information",
+            "warning": "Warning",
+            "error": "Error",
+            "log": "Log"
+        }
+    },
+    "ledger": {
+        "components": {
+            "moreActions": "More actions",
+            "moreInfo": "More info",
+            "period": "Period",
+            "removeFilter": "Remove filter"
+        },
+        "period": {
+            "daily": "Hoy",
+            "weekly": "Esta semana",
+            "monthly": "Este mes",
+            "quarterly": "Este trimestre",
+            "yearly": "Este año",
+            "lastNMonths": "Últimos N meses",
+            "lastNMonthsLabel": "Últimos {{n}} meses",
+            "custom": "Custom"
+        }
     }
 }

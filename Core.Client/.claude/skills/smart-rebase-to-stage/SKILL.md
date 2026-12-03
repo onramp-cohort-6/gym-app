@@ -4,9 +4,14 @@ description: >
   Rebases the current branch onto the latest `stage`, resolving conflicts commit-by-commit by
   reading both sides' actual intent rather than blindly picking a merge strategy, then reports
   exactly what was auto-resolved versus what needs a human look before pushing. Use when asked to
-  rebase onto stage, update a branch with stage, or fix rebase conflicts. Triggers on "smart
+  rebase onto stage, update a branch with stage, or fix rebase conflicts when the work is in the
+  React client (Core.Client/). The git history is shared with the backend, so the rebase itself is
+  repository-wide; this variant only adds the client conflict rules and the client verification
+  (tsc, build, lint). For backend conflicts (EF migrations, handlers) or a mixed branch use the
+  smart-rebase-to-stage skill in the repository root .claude/skills as well. Triggers on "smart
   rebase", "rebase to stage", "rebase my branch onto stage", "rebase everything and fix the
-  conflicts", "bring my branch up to date with stage", "update my branch from stage".
+  conflicts", "bring my branch up to date with stage", "update my branch from stage". Edits git
+  history; never pushes without explicit confirmation.
 ---
 
 # smart-rebase-to-stage
@@ -18,8 +23,12 @@ exactly three points: not starting over a dirty tree, never silently guessing on
 encodes a real business-logic decision, and never pushing the rewritten history without a final
 explicit confirmation.
 
-**Pushed branches that others review.** Work in this repo is often done on `ws/*` / `fix/*`
-branches that an architect reviews by commit hash. Rebasing such a branch after it was pushed
+**Branch model.** Only `main`, `stage` and `development` are long-lived; work branches start from
+`development` and are deleted once merged (root CLAUDE.md). Rebasing `stage`, `development` or
+`main` themselves is never in scope.
+
+**Pushed branches that others review.** Work in this repo is sometimes done on branches that a
+reviewer follows by commit hash. Rebasing such a branch after it was pushed
 rewrites every hash under the reviewer's feet. If the branch is already on origin, say so in the
 Step 1 preview and suggest merging `stage` into the branch instead (`git merge origin/stage`) —
 only rebase if the user still wants it.
@@ -56,14 +65,14 @@ git ls-remote --heads origin "$(git rev-parse --abbrev-ref HEAD)"   # already pu
 Show both lists to the user:
 
 ```
-Rebasing ws/fe-rename onto origin/stage.
+Rebasing feat/jobs-engine onto origin/stage.
 
 origin/stage has 4 new commit(s) you don't have:
   a1b2c3d feat(auth): grant super_admin from platform_admin claim or role_level 0
   ...
 
 Your branch has 6 commit(s) that will be replayed on top:
-  e4f5g6h refactor(users): rename tenant to workspace
+  e4f5g6h refactor(users): move the members table to the workspace drawer
   ...
 
 This branch is already on origin — rebasing rewrites hashes a reviewer may be using.
@@ -107,8 +116,12 @@ specific commit. Work through it like this, repeating until no commits are left 
      stop and ask the user how to resolve that specific conflict — never guess at a UI-behaviour
      or authorization decision.
    - **Generated / lockfile** — `package-lock.json`. Never hand-merge its conflict markers: take
-     stage's version, then run `npm install` so the lockfile is regenerated from the merged
-     `package.json`, and stage the result.
+     stage's version, then run `npm install` (in `Core.Client/`) so the lockfile is regenerated from
+     the merged `package.json`, and stage the result.
+   - **Vendored, never edited** — `src/kit/` and `src/core/`. A conflict there means the branch
+     touched files nobody may modify: take stage's side wholesale and tell the user.
+   - **Shared with the backend** — `nginx/security-headers.inc` is mirrored by the backend's
+     `SecurityHeadersMiddleware`; if it conflicts, flag it and say the backend side must be checked.
 4. Stage the resolved file(s) explicitly: `git add <file>` — never `git add -A` or `git add .`,
    the same discipline the `git-chunk-commits` skill enforces.
 5. `git rebase --continue`. If an editor opens for the commit message, leave it as-is unless the
@@ -124,14 +137,15 @@ wire-name mappers, or form validation encode real decisions only the user can ma
 ## Step 4 — Verify before finishing
 
 ```bash
+cd Core.Client
 npx tsc --noEmit
 npm run build
 npx eslint <files touched by the rebase>
 ```
 
-This repo has no test suite and `npm run build` (vite) does not type-check, so `tsc --noEmit`
-is the real safety net here. The repo has many pre-existing lint warnings; only compare the files
-the rebase touched against `origin/stage`. If the type-check or build fails in a way plausibly caused by a conflict resolution (as opposed
+The client has no test suite and `npm run build` (vite) does not type-check, so `tsc --noEmit`
+is the real safety net here. Only compare the files the rebase touched against `origin/stage` for lint (`npm run lint` is clean on
+`stage`; report new findings only). If the type-check or build fails in a way plausibly caused by a conflict resolution (as opposed
 to a pre-existing failure — compare against `origin/stage`'s own state if unsure), fix it as part
 of the rebase (amend the relevant replayed commit via `git add` + `git rebase --continue`, or
 `git rebase --edit-todo` if an earlier commit needs the fix) rather than tacking on a new commit
@@ -142,17 +156,19 @@ afterward — keep every replayed commit buildable on its own.
 ## Step 5 — Report and push
 
 ```
-Rebase complete: ws/stage-a-2 onto origin/stage (4 new stage commits incorporated).
+Rebase complete: feat/jobs-engine onto origin/stage (4 new stage commits incorporated).
 
 Conflicts resolved (3 files, 2 commits):
   ✓ src/domain/interfaces/IUser.ts — mechanical (both sides added a different field; kept both)
   ⚠ src/features/users/sections/UsersTableSection/index.tsx — semantic: stage changed the
-    platform-admin delete guard; your commit renamed tenantId to workspaceId in the same row
+    platform-admin delete guard; your commit changed the workspace label in the same row
     renderer. Applied your rename on top of stage's guard — please double-check this one.
   ✓ package-lock.json — took stage's version, regenerated with npm install
 
 tsc: ✓ clean. Build: ✓ passed. Lint on touched files: ✓ no new issues.
 ```
+
+If the branch also changes the backend, the root skill's Step 4 (`dotnet build BackendStarter.slnx`, migrations list; the full `dotnet test` once before merging to `stage`) applies too.
 
 Then ask: **"Reply yes to push (`git push --force-with-lease`), no to leave it local for you to
 review first."** Never push without this explicit confirmation, and never use plain `--force` —
@@ -165,7 +181,7 @@ review first."** Never push without this explicit confirmation, and never use pl
 - **Never** start Step 2 over a dirty working tree — stash or commit first (Step 0).
 - **Never** rebase onto anything other than `stage` without the user explicitly naming a different
   target branch.
-- **Never** rebase `stage` or `main` themselves.
+- **Never** rebase `stage`, `development` or `main` themselves.
 - **Never** resolve a semantic conflict by silently discarding one side's change — merge both
   intents when they compose, or stop and ask when they don't.
 - **Never** hand-edit a generated/snapshot file's conflict markers — take one side wholesale and

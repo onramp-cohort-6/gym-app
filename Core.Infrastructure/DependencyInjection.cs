@@ -12,6 +12,7 @@ using Core.Infrastructure.Audit;
 using Core.Infrastructure.FileStorage;
 using Core.Infrastructure.Identity;
 using Core.Infrastructure.Persistence;
+using Core.Infrastructure.BackgroundJobs;
 using Core.Infrastructure.Persistence.Repositories;
 using Core.Infrastructure.Services;
 
@@ -72,6 +73,17 @@ public static class DependencyInjection
         services.AddScoped<IAssistantGrantRepository, AssistantGrantRepository>();
         services.AddScoped<IUserActivityTimelineService, UserActivityTimelineService>();
 
+        // Background jobs engine (Hangfire itself, the server and the SignalR publisher are wired in Core.Api).
+        // IJobRunEventPublisher defaults to the no-op publisher; Core.Api overrides it after this call.
+        services.AddScoped<IJobExecutionContextAccessor, AmbientJobExecutionContextAccessor>();
+        services.AddScoped<IJobRunEventPublisher, NullJobRunEventPublisher>();
+        services.AddScoped<IJobCronService, JobCronService>();
+        services.AddScoped<IJobRunner, TrackedJobExecutor>();
+        services.AddScoped<StarterRecurringJobs>();
+        services.AddScoped<IJobScheduler, HangfireJobScheduler>();
+        services.AddScoped<IJobScheduleSynchronizer, JobScheduleSynchronizer>();
+        services.AddScoped<IJobRepository, JobRepository>();
+
         services.AddDbContext<CoreDbContext>((sp, options) =>
         {
             options.UseNpgsql(connectionString, npgsqlOptions =>
@@ -85,6 +97,10 @@ public static class DependencyInjection
 
         services.Configure<RetentionOptions>(configuration.GetSection(RetentionOptions.SectionName));
         services.AddHostedService<DataRetentionService>();
+
+        // Run logs are flushed from a background loop while the run's own DbContext is busy, so the executor
+        // creates short-lived contexts from this factory (no interceptors: job rows are plain entities).
+        services.AddSingleton<IDbContextFactory<CoreDbContext>>(_ => new JobLogDbContextFactory(connectionString!));
 
         services.AddScoped<IApplicationDbContext>(
             sp => sp.GetRequiredService<CoreDbContext>());

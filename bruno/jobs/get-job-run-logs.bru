@@ -1,0 +1,25 @@
+meta {
+  name: Get Job Run Logs
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/jobs/runs/{{jobRunId}}/logs
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  afterSequence: 0
+  take: 500
+  ~minLevel: Information
+}
+
+docs {
+  Requires: authenticated platform admin
+}

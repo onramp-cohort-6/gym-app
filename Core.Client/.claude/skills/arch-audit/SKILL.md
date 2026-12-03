@@ -1,25 +1,28 @@
 ---
 name: arch-audit
-description: Audits this React/TypeScript/Vite admin starter for violations of its established conventions — the mandatory rules in this repo's own CLAUDE.md (single API client, no Axios, no raw fetch in components, handleResponse/ApiResponse shape, feature anatomy, exported prop interfaces, no `any`, path alias, route/nav wiring, kit/core untouched) plus the workspace-migration rules (platform-admin checks through authority, backend wire names only in the API layer) and performance/cleanliness checks (unused dependencies, dead exports, chatty mount-time fetching, per-row API calls). Invoke whenever a developer asks to check the code for rule violations, run an architecture audit, verify a new feature follows conventions, review whether a page was added correctly, check for unused packages, chatty/redundant network requests, or clean up dead code. Triggers on "does this violate our rules", "check if we're following conventions", "audit the frontend", "are we doing this right", "check the new feature for issues", "did I break any rules", "find unused packages", "find chatty/redundant API calls", or "clean up dead code". Use proactively after any new feature/page is added.
+description: Read-only audit of the React client in Core.Client/ (never the .NET backend; that is the repo-root arch-audit skill) for violations of its established conventions — the mandatory rules in this repo's own CLAUDE.md (single API client, no Axios, no raw fetch in components, handleResponse/ApiResponse shape, feature anatomy, exported prop interfaces, no `any`, path alias, route/nav wiring, kit/core untouched) plus the workspace-model rules (platform-admin checks through authority, no tenant-era names), the coming-soon and feature-switch rules, and performance/cleanliness checks (unused dependencies, dead exports, chatty mount-time fetching, per-row API calls). Invoke whenever a developer asks to check the code for rule violations, run an architecture audit, verify a new feature follows conventions, review whether a page was added correctly, check for unused packages, chatty/redundant network requests, or clean up dead code. Triggers on "does this violate our rules", "check if we're following conventions", "audit the frontend", "are we doing this right", "check the new feature for issues", "did I break any rules", "find unused packages", "find chatty/redundant API calls", or "clean up dead code". Use proactively after any new feature/page is added.
 ---
 
 # Frontend Convention Auditor
 
-Scans this codebase for violations of the rules this repo's own `CLAUDE.md` declares mandatory
+Scans `Core.Client/` (run from that folder; all paths below are relative to it) for violations of the rules this repo's own `CLAUDE.md` declares mandatory
 (its "Rules (mandatory)", "Feature Anatomy" and "HTTP / API Layer" sections), operationalized as
 greppable checks — the same role the backend's `arch-audit` skill plays for its Clean
 Architecture rules. Stack: React 19 + TypeScript + Vite 7, Tailwind v4, Zustand, no test runner.
 
-This repo **is** the starter, so every feature under `src/features/` is in scope — there is no
-"starter-owned, don't touch" exclusion here (projects built on top of this starter, like PMS,
-carve that exclusion out in their own copy of this skill).
+This is the starter, so every feature under `src/features/` is in scope — there is no
+"starter-owned, don't touch" exclusion here (a project built on top of this starter may carve one
+out in its own copy of this skill). Ports in this repository: Vite 5273, API https 7125 (the root
+`CLAUDE.md` wins over older numbers in client docs). This skill only reads and reports.
 
 ## Layers and what lives where
 
 ```
 src/core/            → ApiClient/ApiResponse/TokenProvider interfaces + re-exports. Do not modify.
-src/kit/             → UI component library + layout templates + nav config. Never modify (except
-                       navigation.config / navigation-icon.config entries when adding a page).
+src/kit/             → UI component library + layout templates. Never modify. (The kit's
+                       navigation.config / navigation-icon.config files are re-export shims; the
+                       real, app-owned ones are src/configs/navigation.config.ts and
+                       src/configs/navigation-icon.config.tsx.)
 src/domain/          → business interfaces (IUser, IWorkspace…), base entities, constants.
                        src/domain/mock/ is dead code — nothing may import it.
 src/infrastructure/  → HTTP client (ApiClient, ApiProvider, HandleResponse) + api/*.ts functions.
@@ -27,7 +30,9 @@ src/infrastructure/  → HTTP client (ApiClient, ApiProvider, HandleResponse) + 
 src/features/        → page shells + hooks/ + interfaces/ + sections/. Where new work goes.
 src/store/           → Zustand stores.
 src/routing/         → route guards (ProtectedRoute, PublicRoute, AuthorityGuard) and rendering.
-src/configs/         → app/endpoint/routes config.
+src/configs/         → app/endpoint/routes/navigation config, features.config (coming-soon flags),
+                       featureKeys (feature-registry keys).
+src/components/      → shared app components (ComingSoon, FeatureGuard, FeatureSwitches, ...).
 src/auth/            → AuthProvider (token decoding → user + authority), useAuth.
 ```
 
@@ -98,10 +103,13 @@ payload `T` is fine.
 `CLAUDE.md`: "Do not restructure `src/core/` or `src/kit/`" and "kit/ — UI component library
 (never modify)".
 
-**Check**: `git diff origin/stage --stat -- src/core src/kit` (or `git log -p` for the range under
-review).
-**Violation**: Any change under `src/core/`, or under `src/kit/` other than new entries in
-`src/kit/configs/navigation.config/index.ts` and `src/kit/configs/navigation-icon.config.tsx`.
+**Check**: `git diff origin/development --stat -- src/core src/kit` (use the branch the work will merge
+into; or `git log -p` for the range under review).
+**Violation**: Any change under `src/core/` or `src/kit/`. Navigation entries belong in
+`src/configs/navigation.config.ts` and `src/configs/navigation-icon.config.tsx`; the files with
+the same names under `src/kit/configs/` are compatibility re-exports and must stay entry-free.
+Pre-existing differences from the imported starter commit are not new findings (see `STARTERS.md` at
+the repository root).
 
 ---
 
@@ -183,9 +191,9 @@ one feature are fine.
 Per `CLAUDE.md` "Adding a New Page".
 
 **Check**: For each route in `src/configs/routes.config/routes.config.ts` (`protectedRoutes`):
-1. A nav item exists in `src/kit/configs/navigation.config/index.ts` (unless intentionally
+1. A nav item exists in `src/configs/navigation.config.ts` (unless intentionally
    nav-less: detail/create/edit sub-pages, `/workspaces/new`, `/invite/:token`).
-2. Every nav item's icon key is registered in `src/kit/configs/navigation-icon.config.tsx`.
+2. Every nav item's icon key is registered in `src/configs/navigation-icon.config.tsx`.
 3. The route's `authority` matches the nav item's `authority` (a nav link shown to users the route
    then rejects is a bug).
 **Violation**: A top-level route with no nav entry, an unregistered icon key, or mismatched
@@ -225,8 +233,8 @@ authority between route and nav.
    for a filter dropdown) in parallel.
 3. **Violation**: 3+ independent same-weight fetches on mount for a page where a
    `currentView`/`activeTab` state decides which one is shown — most of that data may never be
-   looked at. Prime candidate to check: `src/features/account/settings/` (a PMS audit in 2026-10
-   found exactly this shape in the copy of that page PMS inherited from this starter).
+   looked at. Prime candidate to check: `src/features/account/settings/` (an earlier audit found
+   exactly this shape there).
    **Fix**: lazy-load each tab's data the first time it's opened (track loaded tabs in a
    `useRef<Set<…>>`), or consolidate behind one composite endpoint.
 4. **Violation (N+1)**: a `.map()`/`forEach` that issues one API call per item, e.g.
@@ -249,30 +257,62 @@ caller's role **in the current workspace** and is never `0` any more.
 
 **Grep**: `roleLevel\s*(===|==|<=|<)\s*0|role_level|level\s*===\s*0` across `src/`.
 **Violation**: Any check that infers "platform admin / super admin" from a role level of 0.
-**Allowed (transitional, flag as info only)**: the `role_level === 0` fallback in
-`AuthProvider.deriveUserFields` and the `roleLevel === 0` fallback next to `isPlatformAdmin` in
-`users/sections/UsersTableSection` — both exist only until the frontend's Stage A screens task
-(FE-3) removes them. A display mapping that labels a role's own level (e.g. the Roles table) is
+**Allowed**: nothing. The old `role_level === 0` fallbacks have been removed; a new hit is a
+regression. A display mapping that labels a role's own level (e.g. the Roles table) is
 not a violation.
 **Not this rule**: `roleLevel <= 1` meaning "Admin of this workspace" (workspace switcher,
 members drawer) is correct.
 
 ---
 
-### Rule 18 — Backend wire names stay in the API layer
+### Rule 18 — No tenant-era names; backend wire names stay in the API layer
 
-The backend still sends tenant-era names (`tenantId`, `/tenants/...`, the `tenant_id` claim)
-until its Stage C rename. The app code uses workspace names; the translation happens in one
-place so the later contract switch touches only those files.
+The tenant model is gone: the backend speaks workspaces (`workspaceId`, `/workspaces/...`, the
+`workspace_id` claim). The app code uses workspace names, and where the wire shape differs from the
+app shape the translation lives in `src/infrastructure/api/*`.
 
-**Grep**: `tenant` (case-insensitive) across `src/`.
-**Allowed locations**: `src/infrastructure/api/*` (DTOs and wire-to-app mappers),
-`src/configs/endpoint.config.ts` (routes), the claim read in `src/auth/AuthProvider.tsx`, and
-comments explaining a mapping.
-**Violation**: Any other hit — a component, hook, interface, prop, or visible string using
-"tenant".
-**Applies once** the frontend internal rename (FE-2, branch `ws/fe-rename`) is merged into
-`stage`. Before that, report the hit count per folder as info only, not as violations.
+**Grep**: `tenant` (case-insensitive) across `src/`, excluding `src/kit/`.
+**Allowed**: prose comments (for example "a tenant project copies this starter" in
+`features.config.ts`) and a mapper in `src/infrastructure/api/*` that documents a wire name.
+**Violation**: Any component, hook, interface, prop, route, or visible string using "tenant" for the
+workspace concept.
+
+---
+
+### Rule 19 — Coming-soon features: flagged, badged, and never calling the API
+
+`CLAUDE.md` "Feature Flags - Coming soon": a feature whose backend or provider is not real gets a
+`comingSoon` entry in `src/configs/features.config.ts` and is gated with `ComingSoonBadge` /
+`ComingSoonNotice`. No API call may fire for it (no 404 in the network log), and a control must
+never ship that 404s or silently does nothing.
+
+**Check 1**: for each `featureFlag(...)`/`isFeatureAvailable(...)` use and each key whose status is
+`'comingSoon'`, confirm the hook skips the matching API call (look for the call in `hooks/` and
+`src/infrastructure/api/`, and the guard around it).
+**Check 2**: each entry's `message` is one short user-facing sentence (no endpoint names, HTTP codes,
+config keys or phase numbers); technical detail belongs in `devNote`/`phase`.
+**Check 3**: any newly added button/form whose endpoint does not exist on the backend
+(`Core.Api/Controllers/` at the repo root, or `bruno/`) and has no flag entry.
+**Violation**: An unflagged control that calls a missing endpoint, a flagged feature that still fires
+its request, or a user-visible message that leaks internals.
+
+---
+
+### Rule 20 — Feature switches: guarded routes, keyed navigation
+
+`CLAUDE.md` "Feature Registry": `GET /me/policy` returns the enabled registry keys; this is separate
+from the coming-soon flags.
+
+**Check 1**: a protected route for a switchable feature wraps its component in
+`lazyFeature(FEATURE_KEYS.x, () => import(...))` (`src/components/FeatureGuard/`), with the key
+declared in `src/configs/featureKeys.ts`.
+**Check 2**: the matching nav key is listed in `NAVIGATION_FEATURES` so the entry (and an emptied
+group) disappears when the feature is off.
+**Check 3**: no component reads `/me/policy` or feature flags through its own fetch; it goes through
+`useMePolicy` (`isFeatureEnabled(key)`).
+**Not a violation**: pages that exist for every user (profile, account settings) and have no key.
+**Violation**: A top-level feature route with a registry key but no guard, or a key missing from
+`NAVIGATION_FEATURES` for its nav entry.
 
 ---
 
@@ -314,6 +354,6 @@ Keep the report tight. One finding per violation. No padding.
 ## Scoping the audit
 
 By default, audit the whole `src/` tree. When the user asks about a feature or a branch's changes,
-scope the greps to those paths (for a branch: `git diff --name-only origin/stage...HEAD`) and
+scope the greps to those paths (for a branch: `git diff --name-only origin/development...HEAD`) and
 note clearly in the report that only a subset was checked. This skill reports; it does not fix.
 Apply fixes only when the user asks, one finding at a time.

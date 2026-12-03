@@ -1,0 +1,13 @@
+/* LedgerStatRow — §2.2b container-query fallback: two-up cards need ~150px
+   each (plus the 12px gap), so below ~315px of row width the grid collapses
+   to a single column instead of squeezing. Unlayered CSS beats the Tailwind
+   grid-cols-2 utility. */
+.ledger-stat-row-ct {
+    container-type: inline-size;
+}
+
+@container (max-width: 315px) {
+    .ledger-stat-row-grid {
+        grid-template-columns: 1fr;
+    }
+}

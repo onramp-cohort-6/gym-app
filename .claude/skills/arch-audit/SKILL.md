@@ -1,11 +1,11 @@
 ---
 name: arch-audit
-description: Audits the dotnet-backend-starter codebase for violations of its 18 established rules — 10 Clean Architecture rules (layering, CQRS, Result pattern, RBAC), 6 performance/cleanliness rules (N+1 queries, missing AsNoTracking, sync blocking, unbounded queries, unused NuGet packages, dead private methods) and 2 workspace-model rules (scoping through the session workspace membership, platform admin via IsPlatformAdmin never role level 0). Invoke whenever a developer asks to check the code for rule violations, run an architecture audit, verify CQRS or Result pattern compliance, check if new code follows the patterns, review whether a feature was added correctly, or check for performance issues or unused code. Also triggers on phrases like "does this violate our rules", "check if we're following the patterns", "audit the code", "are we doing this right", "check the new feature for issues", "did I break any rules", "check for performance issues", "find unused packages", or "clean up dead code". Use this proactively after any new feature is added to catch violations early.
+description: Read-only audit of the .NET backend (Core.Domain/Application/Infrastructure/Api at the repo root, not Core.Client/) for violations of its 20 established rules — 10 Clean Architecture rules (layering, CQRS, Result pattern, RBAC), 6 performance/cleanliness rules (N+1 queries, missing AsNoTracking, sync blocking, unbounded queries, unused NuGet packages, dead private methods), 2 workspace-model rules (scoping through the session workspace membership, platform admin via IsPlatformAdmin never role level 0) and 2 repository-model rules (UTC-only timestamps, the client staying out of the backend layers). The React client has its own arch-audit skill under Core.Client/.claude/skills. Invoke whenever a developer asks to check the code for rule violations, run an architecture audit, verify CQRS or Result pattern compliance, check if new code follows the patterns, review whether a feature was added correctly, or check for performance issues or unused code. Also triggers on phrases like "does this violate our rules", "check if we're following the patterns", "audit the code", "are we doing this right", "check the new feature for issues", "did I break any rules", "check for performance issues", "find unused packages", or "clean up dead code". Use this proactively after any new feature is added to catch violations early.
 ---
 
 # Architecture Rule Auditor
 
-Scans this codebase for violations of 18 rules — 10 Clean Architecture rules, 6 performance/cleanliness rules and 2 workspace-model rules — defined in CLAUDE.md, README.md and the workspace migration spec (`docs/superpowers/specs/2026-10-25-workspace-migration-design.md`). The project is a .NET Clean Architecture backend with CQRS, a Result pattern, repository interfaces, and strict layering conventions.
+Scans the backend for violations of 20 rules — 10 Clean Architecture rules, 6 performance/cleanliness rules, 2 workspace-model rules and 2 repository-model rules — defined in the root `CLAUDE.md`, `docs/backend/CLAUDE.md` (the authoritative backend guide), `docs/backend/README.md` and the workspace migration spec (`docs/superpowers/specs/2026-10-25-workspace-migration-design.md`). This skill only reads and reports; it never edits files. It audits the backend only: use the `arch-audit` skill in `Core.Client/.claude/skills` for the React client. The project is a .NET Clean Architecture backend with CQRS, a Result pattern, repository interfaces, and strict layering conventions.
 
 ## Layers and what lives where
 
@@ -20,7 +20,7 @@ Core.Api             → Controllers, middleware, DI root (Program.cs).
 
 **Read the user's request first.** Two modes:
 
-- **Full audit** (default): user asks to "audit the codebase", "check everything", or "make sure we follow all patterns" — run all 18 rules (10 architecture + 6 performance/cleanliness + 2 workspace-model).
+- **Full audit** (default): user asks to "audit the codebase", "check everything", or "make sure we follow all patterns" — run all 20 rules (10 architecture + 6 performance/cleanliness + 2 workspace-model + 2 repository-model).
 - **Targeted check**: user asks about specific rules, symptoms, or topics — e.g. "do we ever throw in handlers?", "check Rule 1 and Rule 3", "are we reading claims anywhere?" — run **only the relevant rules** and produce a focused report for just those. Do not pad with unrelated checks.
 
 When in targeted mode, explicitly say at the top: *"Checking Rule N and Rule M only (as requested). Run a full audit for complete coverage."*
@@ -55,7 +55,7 @@ Handlers must use `ICallerContextService`, which validates the caller is still a
 
 | Interface | What it does | Allowed in handlers? |
 |---|---|---|
-| `ICallerContextService` | Validates user active in DB, resolves the session workspace membership, returns full `CallerContext` (IsPlatformAdmin, TenantId = session workspace, role and permissions from the membership). Per-request cached. | ✅ Yes |
+| `ICallerContextService` | Validates user active in DB, resolves the session workspace membership, returns full `CallerContext` (IsPlatformAdmin, WorkspaceId = session workspace, role and permissions from the membership). Per-request cached. | ✅ Yes |
 | `ICurrentUserService` | Thin wrapper that reads `UserId` and `Email` directly from the JWT via `IHttpContextAccessor`. No DB validation. | ❌ No |
 
 Using `ICurrentUserService` in a handler is a violation — it bypasses active-user validation, skips the per-request cache, and forces a redundant `GetByIdWithRoleAsync` call to load the same user data that `ICallerContextService` already provides.
@@ -197,7 +197,7 @@ Calling `.Result`, `.Wait()`, or `.GetAwaiter().GetResult()` on a `Task` blocks 
 
 ### Rule 14 — Unbounded list queries must have pagination
 
-Any repository method that returns `List<T>` of entities without a `.Take()` / `.Skip()` constraint can load arbitrarily large result sets into memory. One large tenant or a busy activity log will degrade the whole API.
+Any repository method that returns `List<T>` of entities without a `.Take()` / `.Skip()` constraint can load arbitrarily large result sets into memory. One large workspace or a busy activity log will degrade the whole API.
 
 **Grep**: `public.*Task<List<` in `Core.Infrastructure/Persistence/Repositories/` — find all methods that return a list.  
 **For each match**: Read the method body. Check whether `.Take(` appears anywhere in the LINQ chain.  
@@ -228,7 +228,7 @@ Packages that are listed in `.csproj` but not used in code add to compile time, 
 
 3. If a package has zero matches in the project that references it, **it is unused**.
 
-**Known finding in this codebase**: `AutoMapper` and `AutoMapper.Extensions.Microsoft.DependencyInjection` in `Core.Application.csproj` — `IMapper` is never injected anywhere; `services.AddAutoMapper(assembly)` is registered but produces no mappings. Both packages should be removed.
+**Known finding in earlier versions of this codebase (verify, do not assume)**: `AutoMapper` and `AutoMapper.Extensions.Microsoft.DependencyInjection` in `Core.Application.csproj` — `IMapper` is never injected anywhere; `services.AddAutoMapper(assembly)` is registered but produces no mappings. Both packages should be removed.
 
 ---
 
@@ -261,19 +261,19 @@ session's current workspace; platform administration is a flag on the identity.
 
 ---
 
-### Rule 17 — Scope through the session workspace membership, never the tenant tree or user mirrors
+### Rule 17 — Scope through the session workspace membership (regression check: the tenant tree and the user mirrors are gone)
 
-- The caller's workspace is `caller.TenantId` (the session workspace, resolved by `CallerContextService` from the membership). Their role/level/permissions are the membership's.
-- Another user's relationship to a workspace is a `WorkspaceMembership` row (`IWorkspaceMembershipRepository`), never `User.TenantId`/`User.RoleId`.
+- The caller's workspace is `caller.WorkspaceId` (the session workspace, resolved by `CallerContextService` from the membership). Their role/level/permissions are the membership's.
+- Another user's relationship to a workspace is a `WorkspaceMembership` row (`IWorkspaceMembershipRepository`), never a `TenantId`/`RoleId` column on `User` (those no longer exist).
 - Visibility between people is "shares an active membership" (`GetConnectedUserIdsAsync`), not a parent/child tenant subtree.
 
 **Grep 1**: `ITenantService|GetDescendantTenantIdsAsync|IsSameOrDescendantTenantAsync` in `Core.Application/` and `Core.Infrastructure/`.
-**Allowed**: until Stage B, only `GetTenantChildrenQueryHandler` and `CreateTenantCommandHandler`. After Stage B, nowhere (the interface is deleted).
-**Grep 2**: `\.TenantId|\.RoleId|\.Role\.Level` on `User`-typed variables (`user.`, `targetUser.`, `u.`, `stored.User.`, `assignee.`) in `Core.Application/` and `Core.Infrastructure/Persistence/Repositories/`.
-**Allowed**: until batch A5, writes marked `// TODO(A5): remove`. After A5 the columns don't exist and the compiler enforces this.
-**Grep 3**: in handlers, any `TenantId` taken from the request body/route used to authorize (rather than to filter) without checking the caller's membership in that workspace (or `caller.IsPlatformAdmin`).
+**Allowed**: nowhere. The tenant tree was removed; any hit is a regression (or a stale name left in a comment, which should be reworded).
+**Grep 2**: `\bTenantId\b|\.User\.RoleId|user\.RoleId` in `Core.Application/`, `Core.Infrastructure/` and `Core.Api/` (exclude `Persistence/Migrations/`).
+**Allowed**: nowhere; the columns do not exist, so a hit means a stale concept re-introduced (for example a new tenant property or a user-level role).
+**Grep 3**: in handlers, any `WorkspaceId` taken from the request body/route used to authorize (rather than to filter) without checking the caller's membership in that workspace (or `caller.IsPlatformAdmin`).
 **Violation**: Any read of the tenant tree or the user mirrors for authorization or scoping; any workspace id from the request trusted without a membership check.
-**Fix**: Use `caller.TenantId` for "my current workspace", `IWorkspaceMembershipRepository.GetAsync(userId, workspaceId)` for "is X a member of W", `GetConnectedUserIdsAsync` for "people I can see".
+**Fix**: Use `caller.WorkspaceId` for "my current workspace", `IWorkspaceMembershipRepository.GetAsync(userId, workspaceId)` for "is X a member of W", `GetConnectedUserIdsAsync` for "people I can see".
 
 ---
 
@@ -286,6 +286,35 @@ Role level 0 (the old SuperAdmin role) is retired: no role may have `Level <= 0`
 **Grep 3**: handlers that let a non-platform caller act on another user (`UserScopeAuthorizer` and its callers) — confirm a platform-admin target can only be managed by a platform admin.
 **Violation**: Any "is SuperAdmin" check expressed as a role level; any path that can create a Level-0 role; any path where a workspace Admin can modify a platform admin's identity.
 **Not a violation**: level comparisons that express workspace hierarchy (`targetRole.Level <= caller.RoleLevel`, `Level <= 1` meaning "workspace Admin").
+
+---
+
+## Repository-Model Rules
+
+These come from the root `CLAUDE.md` and the "Date/Time Conventions" section of `docs/backend/CLAUDE.md`.
+
+---
+
+### Rule 19 — Timestamps are UTC `DateTimeOffset`, never local time
+
+Every timestamp is stored and transmitted in UTC; the frontend converts to local time.
+
+**Grep**: `DateTime.Now|DateTime.Today|DateTime.UtcNow|DateTimeKind.Local` across non-test `.cs` files (exclude `Persistence/Migrations/`).
+**Violation**: Any use of `DateTime.Now`/`DateTime.Today` (local time), and any new `DateTime` property or `DateTime.UtcNow` where the convention is `DateTimeOffset.UtcNow`. Date-only free-text fields (e.g. `User.DateOfBirth`, validated with `DateFormats.DateOnlyPattern`) are not timestamps and are not violations.
+**Also check**: a DTO that formats a `DateTimeOffset` by hand instead of relying on `DateTimeOffsetFormatConverter` (`ddMMyyyy HH:mm:ss` UTC, registered once in `Program.cs`).
+**Fix**: `DateTimeOffset.UtcNow`; remove the manual formatting.
+
+---
+
+### Rule 20 — The client stays out of the backend layers; nothing in the backend path needs npm
+
+Hosting of `Core.Client` (static files, SPA fallback, dev proxy) belongs in `Core.Api` only (`Core.Api/Spa/`). `Core.Domain`, `Core.Application` and `Core.Infrastructure` never know the client exists, and `dotnet build`, `dotnet test` and `dotnet ef` must never need or start npm.
+
+**Grep 1**: `Core.Client|wwwroot|SpaProxy|index.html|npm` in `Core.Domain/`, `Core.Application/`, `Core.Infrastructure/` and `Core.Test/` (`.cs` and `.csproj`).
+**Grep 2**: `Exec`/`Command=` targets in every `.csproj`: any that runs `npm` must be bound to publish only (`AfterTargets="ComputeFilesToPublish"` in `Core.Api.csproj`), never to `Build`, `BeforeBuild` or the test project.
+**Also check**: `Core.Client/docs/` and `Core.Client/.claude/` are not excluded in `.dockerignore` (Tailwind scans them; excluding them changes the CSS).
+**Violation**: Any hit in Grep 1 outside `Core.Api`, any npm invocation reachable from build/test/ef, or a `.dockerignore` that excludes those two folders.
+**Fix**: Move the hosting code to `Core.Api/Spa/`; bind the npm step to publish only.
 
 ---
 
@@ -325,4 +354,4 @@ Keep the report tight. One finding per violation. No padding.
 
 ## Scoping the audit
 
-By default, audit the entire codebase. If the user asks to audit only a specific feature or recently changed files, scope your Grep patterns to those paths (e.g., `Core.Application/Features/Expenses/` for a new Expenses feature). When scoped, note clearly in the report that only a subset was checked.
+By default, audit the entire codebase. If the user asks to audit only a specific feature or recently changed files, scope your Grep patterns to those paths (e.g., `Core.Application/Features/Tickets/` for a new Expenses feature). When scoped, note clearly in the report that only a subset was checked.

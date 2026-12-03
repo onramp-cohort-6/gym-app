@@ -1,0 +1,18 @@
+/* LedgerStatCard — §2.2b phone pieces Tailwind can't express: the clamp()
+   value size and the 44px hit area on the phone (i). Everything else is
+   utility classes in index.tsx. */
+
+@media (max-width: 767.98px) {
+    .ledger-stat-value {
+        font-size: clamp(18px, 5.5vw, 24px);
+        line-height: 1.25;
+        white-space: nowrap;
+    }
+
+    /* 44px hit area around the ~16px (i) button without shifting layout —
+       negative margin cancels the padding visually. */
+    .ledger-stat-tip .ledger-info-tip {
+        padding: 0.875rem;
+        margin: -0.875rem;
+    }
+}

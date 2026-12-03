@@ -1,0 +1,24 @@
+meta {
+  name: Get Jobs
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/jobs
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  ~from:
+  ~to:
+}
+
+docs {
+  Requires: authenticated platform admin
+}

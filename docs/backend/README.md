@@ -255,6 +255,7 @@ Everything below documents the starter as it exists — architecture, endpoints,
 | **Notifications** | In-app inbox + SignalR real-time push; admin compose/send |
 | **Integrations store** | `AppIntegration` rows hold provider credentials, secrets encrypted at rest |
 | **App settings** | Singleton `AppSettings` row — email-verification and MFA feature toggles |
+| **Background jobs** | Hangfire engine with per-run logs and progress, retention, manual trigger, editable cron schedules, platform-admin Jobs API and a SignalR hub; two sample jobs ship |
 | **Tickets & changelog** | Workspace-scoped tickets; app-wide changelog API |
 | **Audit fields** | `CreatedAt`, `CreatedBy`, `UpdatedAt`, `UpdatedBy` on every entity, auto-populated |
 | **Activity log** | Structured event log for every write operation + per-user activity timeline |
@@ -359,7 +360,10 @@ dotnet-backend-starter/
 │   ├── Health/
 │   │   └── DatabaseHealthCheck.cs
 │   ├── Hubs/
+│   │   ├── JobsHub.cs                       # SignalR hub for job run status/progress/logs (platform admin)
 │   │   └── NotificationHub.cs               # SignalR hub for real-time notifications
+│   ├── Jobs/
+│   │   └── JobsHosting.cs                   # AddJobsEngine (Hangfire storage + server) and the startup schedule sync
 │   ├── Logs/                                # Rolling daily Serilog output files
 │   ├── Middleware/
 │   │   ├── CorrelationIdMiddleware.cs
@@ -370,6 +374,7 @@ dotnet-backend-starter/
 │   ├── Properties/launchSettings.json
 │   ├── Services/
 │   │   ├── ClaimsUserIdProvider.cs
+│   │   ├── SignalRJobRunEventPublisher.cs   # Overrides Infrastructure's NullJobRunEventPublisher
 │   │   └── SignalRNotificationPusher.cs     # Overrides Infrastructure's NullNotificationPusher
 │   ├── appsettings.json                     # Dev config (never production secrets)
 │   ├── appsettings.Development.json
@@ -648,6 +653,9 @@ dotnet-backend-starter/
 | Microsoft.EntityFrameworkCore | 11.0.0 | ORM, migrations, interceptors |
 | Microsoft.AspNetCore.OpenApi | 11.0.0 | OpenAPI document generation |
 | Swashbuckle.AspNetCore.SwaggerUI | 11.0.1 | Swagger UI served over the generated OpenAPI document |
+| Hangfire.AspNetCore / Hangfire.Core | 1.8.24 / 1.8.0 | Background jobs server and scheduling (no public Hangfire dashboard) |
+| Hangfire.PostgreSql | 1.21.1 | Job storage in CoreDb's dedicated `hangfire` schema |
+| Cronos / CronExpressionDescriptor / TimeZoneConverter | 0.10.0 / 2.34.0 / 7.2.0 | Cron parsing, human-readable schedule text, IANA time zones for the Jobs API |
 
 ### Authentication & Security
 
@@ -919,6 +927,30 @@ UserActivityEvent
   ├── Tags: string?
   ├── Files: string?
   └── Assignee: string?
+```
+
+### Jobs Aggregate
+
+```
+JobDefinition                             ← app-wide (not workspace-scoped); seeded with stable ids
+  ├── Key: string (unique)                ← "JobRunLogRetention", "SampleHeartbeat"
+  ├── Name, Description
+  ├── CronExpression: string              ← 5 or 6 fields, never more often than every 60 s
+  ├── TimeZoneId: string                  ← IANA id; the only place a zone is stored
+  ├── IsEnabled: bool
+  ├── LogRetentionDays: int               ← 1–365 (default 45)
+  └── MaxLogLinesPerRun: int              ← 1,000–200,000 (default 20,000)
+
+JobRun                                    ← JobDefinitionId (restrict delete)
+  ├── Status: Scheduled | Running | Succeeded | Failed
+  ├── ScheduledAt, StartedAt?, CompletedAt?, TriggeredBy? (user id; null = scheduler)
+  ├── Error?, ProgressPercent?, ProgressMessage?, ProcessedItems?, TotalItems?
+  └── LogCount: int
+
+JobRunLog                                 ← JobRunId (cascade); unique (JobRunId, Sequence)
+  ├── Sequence: long, Timestamp, ElapsedMs
+  ├── Level: Debug | Information | Warning | Error
+  └── Message, Source?, Data? (jsonb), Exception?
 ```
 
 ### Permission Catalog (16 built-in permissions)
@@ -1594,6 +1626,44 @@ Two platform-admin safeguards ride along with it:
   identity write (update, delete, restore, reset password, avatar). A platform admin may manage
   another platform admin; the last-admin rule still applies.
 
+### Jobs
+
+Background jobs engine API — every action is gated in-handler by `caller.IsPlatformAdmin` (403
+`Jobs.SuperAdminOnly` otherwise; the error code is kept identical to the PMS project so the client page ports
+unchanged). Schedules live in the `JobDefinitions` table, not in `appsettings.json`. Run events stream over the
+`JobsHub` SignalR hub at `/api/v1/hubs/jobs` (see "Background jobs engine" below).
+
+| Method | Route | Permission | Description |
+|---|---|---|---|
+| GET | `/jobs` | platform-admin only (handler-gated) | All jobs with schedule description, next run, latest run and counters; optional `from`/`to` window |
+| GET | `/jobs/{key}` | platform-admin only (handler-gated) | One job: schedule, next 5 occurrences, retention, average duration, last success/failure |
+| PUT | `/jobs/{key}/schedule` | platform-admin only (handler-gated) | Change cron (5 or 6 fields), time zone, enabled flag, log retention days (1–365) and per-run log cap (1,000–200,000); re-syncs Hangfire |
+| POST | `/jobs/cron/describe` | platform-admin only (handler-gated) | Validate a cron expression + time zone; returns description and next occurrences (invalid input is data, not an error) |
+| GET | `/jobs/{key}/runs` | platform-admin only (handler-gated) | Paged run history (`page`, `pageSize` ≤ 100, `status`, `from`, `to`) |
+| GET | `/jobs/runs/{runId}` | platform-admin only (handler-gated) | One run with its job key and name |
+| GET | `/jobs/runs/{runId}/logs` | platform-admin only (handler-gated) | Cursor-paged log lines (`afterSequence`, `take` ≤ 2000, `minLevel`) |
+| GET | `/jobs/runs/{runId}/logs/export` | platform-admin only (handler-gated) | Run logs as a `text/plain` file download |
+| POST | `/jobs/{key}/trigger` | platform-admin only (handler-gated) | Queue a manual run (works while the job is disabled); returns `{ runId }` |
+
+#### Background jobs engine
+
+- **Entities** (`Core.Domain/Jobs/`): `JobDefinition` (key, name, cron, `TimeZoneId`, `IsEnabled`, `LogRetentionDays`,
+  `MaxLogLinesPerRun`), `JobRun` (status Scheduled/Running/Succeeded/Failed, progress, `TriggeredBy`), `JobRunLog`
+  (sequenced lines with level, source, JSON data, exception). Definitions are seeded with stable ids by
+  `JobDefinitionConfiguration` (`HasData`).
+- **Execution**: Hangfire (`Hangfire.PostgreSql`, schema `hangfire` in CoreDb, server started in `Core.Api`) runs the
+  methods of `StarterRecurringJobs`; each wraps a MediatR command in `IJobRunner` (`TrackedJobExecutor`), which creates or
+  continues the `JobRun`, buffers log lines through `IJobExecutionContextAccessor.Current` (`Log`, `ReportProgress`) and
+  flushes them with short-lived contexts from `IDbContextFactory<CoreDbContext>`. At startup `SyncJobSchedulesAsync`
+  (`Core.Api/Jobs/JobsHosting.cs`) turns the enabled definitions into Hangfire recurring jobs; `PUT .../schedule` re-syncs.
+- **Sample jobs**: `JobRunLogRetention` (id `…1903`, daily 02:00 UTC, deletes logs older than each definition's retention)
+  and `SampleHeartbeat` (id `…1920`, hourly, writes a few log lines and progress steps).
+- **Adding a job**: a command + handler that logs through `IJobExecutionContextAccessor`, a method on `StarterRecurringJobs`,
+  a case in `HangfireJobScheduler` (manual + recurring + `IsKnownKey`), and a seeded `JobDefinition` row (migration).
+- **Real time**: `JobsHub` (`/api/v1/hubs/jobs`, JWT via `access_token` query string, platform admin only) — clients call
+  `JoinJobs()`, `JoinRun(runId)`, `LeaveRun(runId)` and receive `job.run.status`, `job.run.progress` and `job.run.logs`.
+  `SignalRJobRunEventPublisher` overrides Infrastructure's `NullJobRunEventPublisher` and formats timestamps like the REST API.
+
 ### System
 
 | Method | Route | Auth | Description |
@@ -1677,7 +1747,7 @@ Response
 There is no `UseStaticFiles` today — files the `Local` storage provider writes to
 `wwwroot/uploads/avatars/` are not served back yet (Plan.md Phase 1 adds the endpoint).
 
-SignalR's `NotificationHub` is mapped separately at `/api/v1/hubs/notifications` (`NotificationHub.Path`, right after `MapControllers`). It authenticates the same JWT bearer token (read from the `access_token` query string for WebSocket upgrades) and resolves the connected user via a custom `IUserIdProvider` (`ClaimsUserIdProvider`) that reads the JWT `sub` claim, so `SignalRNotificationPusher` can push directly to the correct user's connection group.
+SignalR's `NotificationHub` is mapped separately at `/api/v1/hubs/notifications` (`NotificationHub.Path`, right after `MapControllers`). It authenticates the same JWT bearer token (read from the `access_token` query string for WebSocket upgrades) and resolves the connected user via a custom `IUserIdProvider` (`ClaimsUserIdProvider`) that reads the JWT `sub` claim, so `SignalRNotificationPusher` can push directly to the correct user's connection group. `JobsHub` is mapped the same way at `/api/v1/hubs/jobs` (`JobsHub.Path`; the `access_token` query-string hook covers both hub paths).
 
 ---
 
@@ -2104,6 +2174,9 @@ All configuration lives in `Core.Api/appsettings.json`. Override any key with en
   // "ForwardedHeaders": { "Enabled": false }
 }
 ```
+
+Background jobs have no configuration keys of their own: Hangfire stores its data in the `hangfire` schema of `ConnectionStrings:CoreDb`
+(created on first start) and every schedule, retention and log cap is a `JobDefinitions` row edited through `PUT /api/v1/jobs/{key}/schedule`.
 
 The notification/storage provider switches are read as flat keys (no shipped appsettings
 section — set them via environment or your own appsettings):

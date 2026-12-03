@@ -63,6 +63,24 @@ export const protectedRoutes: Routes = [
         authority: ['super_admin'],
     },
     {
+        key: 'jobs',
+        path: '/jobs',
+        component: lazy(() => import('@/features/jobs')),
+        authority: ['super_admin'],
+    },
+    {
+        key: 'jobDetail',
+        path: '/jobs/:key',
+        component: lazy(() => import('@/features/jobs/JobDetail')),
+        authority: ['super_admin'],
+    },
+    {
+        key: 'jobRunDetail',
+        path: '/jobs/:key/runs/:runId',
+        component: lazy(() => import('@/features/jobs/JobRunDetail')),
+        authority: ['super_admin'],
+    },
+    {
         key: 'permissions',
         path: '/permissions',
         component: lazyFeature(

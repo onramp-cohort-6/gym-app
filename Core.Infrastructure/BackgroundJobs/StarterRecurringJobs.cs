@@ -1,0 +1,29 @@
+using Core.Application.Features.Jobs.Commands.RunJobRunLogRetention;
+using Core.Application.Features.Jobs.Commands.RunSampleHeartbeat;
+using Core.Domain.Jobs;
+using MediatR;
+
+namespace Core.Infrastructure.BackgroundJobs;
+
+/// <summary>
+/// The Hangfire entry points of the starter's jobs (the counterpart of the PMS <c>FinanceRecurringJobs</c> class).
+/// Each method wraps a MediatR command in <see cref="IJobRunner"/>, which records the run, its logs and its
+/// progress. A project adds its own jobs here, plus one case in <see cref="HangfireJobScheduler"/> and a seeded
+/// <see cref="JobDefinition"/> row.
+/// </summary>
+public sealed class StarterRecurringJobs(IJobRunner runner, ISender sender)
+{
+    public Task RunJobRunLogRetentionAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.JobRunLogRetentionId, async ct =>
+        {
+            var result = await sender.Send(new RunJobRunLogRetentionCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
+    public Task RunSampleHeartbeatAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.SampleHeartbeatId, async ct =>
+        {
+            var result = await sender.Send(new RunSampleHeartbeatCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+}

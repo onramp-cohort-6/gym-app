@@ -1,0 +1,7 @@
+.cron-builder-preview {
+    background-color: var(--color-gray-100, #f3f4f6);
+}
+
+html.dark .cron-builder-preview {
+    background-color: rgb(55 65 81 / 0.6);
+}

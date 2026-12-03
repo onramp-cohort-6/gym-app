@@ -58,6 +58,16 @@ const navigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
+                key: 'userManagement.jobs',
+                path: '/jobs',
+                title: 'Jobs',
+                translateKey: 'nav.jobs',
+                icon: 'jobs',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: ['super_admin'],
+                subMenu: [],
+            },
+            {
                 key: 'userManagement.permissions',
                 path: '/permissions',
                 title: 'Permissions',

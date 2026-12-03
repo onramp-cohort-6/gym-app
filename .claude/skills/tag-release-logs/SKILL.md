@@ -3,10 +3,11 @@ name: tag-release-logs
 description: >
   The release chain for this repo, in three sequential phases — Phase A: compute and push the next
   SemVer tag from Conventional Commits (git-semantic-tag); Phase B: turn that tag into a GitHub
-  Release with categorized notes (github-release-publisher) — this repo has no deploy workflow yet
-  (Plan.md Phase 9), so a release does not deploy anything; Phase C: seed the same release into
-  this app's own in-database changelog (ChangelogRelease/ChangelogEntry, served at
-  /api/v1/changelog and rendered on the frontend's Changelog page) so users see it in-product too
+  Release with categorized notes (github-release-publisher) — no workflow here deploys on a
+  release (deploy-staging.yml is manual and disabled), so a release deploys nothing; Phase C: seed
+  the same release into this app's own in-database changelog (ChangelogRelease/ChangelogEntry,
+  served at /api/v1/changelog; the client's Changelog page is still demo data) so users see it
+  in-product too
   (changelog-publish). Use when asked to cut a release tag, bump the version, publish/cut a GitHub
   Release, write release notes, or publish/seed the changelog for a version. Triggers on "what's
   the next version", "tag a release", "bump to the next version", "create a semver tag", "ship
@@ -30,10 +31,15 @@ its own explicit sign-off, even when running all three back to back for one "shi
 count as releases — `backup/*` tags (e.g. `backup/stage-pre-overwrite`) are safety snapshots and
 the scripts ignore them.
 
-**Releases come from `main`.** This repo's branch strategy (Plan.md) is `main` = production-ready
-releases, `stage` = active development. Tag the commit on `main` that is being released. If HEAD
-is on `stage` or a feature branch, stop and ask the user whether they really want to tag a
-non-`main` commit.
+**One repository, one version.** The backend (root) and the React client (`Core.Client/`) are
+released together under one `vX.Y.Z` tag; there is no separate client tag. (The Core.Client
+tag-release-logs skill is the same chain, scoped to client-visible changes.)
+
+**Releases come from `main`.** Only `main`, `stage` and `development` are long-lived: work flows
+`development` -> `stage` -> `main`. Tag the commit on `main` that is being released. If HEAD is on
+`stage`, `development` or a work branch, stop and ask the user whether they really want to tag a
+non-`main` commit. Pushing a tag is a push: ask for explicit approval first (root CLAUDE.md: ask
+before every `git push`), and never deploy.
 
 Figure out from the request which phase(s) to run:
 
@@ -67,8 +73,7 @@ Handle the exit code:
 - **2** — no `feat`/`fix`/`perf`/breaking commits since the last tag. Tell the user there is
   nothing release-worthy yet and stop — do not force a tag onto a docs-only diff.
 - **3** — no `vX.Y.Z` tags exist yet (true for this repo until its first release). Ask the user
-  what the first version should be. `v0.1.0` fits while the app is pre-production (Plan.md Phase
-  10 not done); `v1.0.0` fits the first real production launch. This is the user's call, never a
+  what the first version should be. `v0.1.0` fits while the app is pre-production; `v1.0.0` fits the first real production launch. This is the user's call, never a
   silent default. **Do not pick `1.3.5`–`1.3.10`**: those versions are taken by the demo releases
   seeded in `CoreDbContext.SeedChangelog`, and `ChangelogRelease.Version` is unique, so Phase C
   would fail with a conflict.
@@ -121,10 +126,13 @@ remind the user that Phase B (GitHub Release) and Phase C (in-app changelog) are
 
 Turns an already-pushed `vX.Y.Z` tag into a GitHub Release with categorized notes, using `gh`.
 
-**This repo has no deploy workflow yet** — only `ci.yml` and `security.yml` exist in
-`.github/workflows/`. A release does not deploy anything. When Plan.md Phase 9 adds a deploy
-workflow triggered by `release: types: [published]`, update this section: from then on B4 *is*
-the production deploy trigger, and must never be run with `--draft`.
+**Publishing a release does not deploy anything here.** `.github/workflows/` holds `ci-backend.yml`,
+`ci-client.yml`, `ci-docker.yml`, `ci-quickstart.yml`, `security.yml` and `deploy-staging.yml`; the
+last one is `workflow_dispatch` only and inert unless the owner enables it, and none triggers on
+`release: published`. Re-check `.github/workflows/` before assuming this still holds: if a workflow
+is ever triggered by `release: types: [published]`, B4 *is* a deploy trigger, must never be run
+with `--draft` (a draft never fires it) and needs the owner's explicit say-so. This repo never
+deploys on its own.
 
 ### B0 — Preconditions
 
@@ -190,13 +198,16 @@ user that the GitHub Release and the app's Changelog page are separate systems t
 ## Phase C — Seed the in-app changelog (changelog-publish)
 
 `ChangelogRelease`/`ChangelogEntry` (`Core.Domain/Changelog/`) are the app's user-facing "what
-shipped and when", served at `GET /api/v1/changelog` and shown on the frontend's Changelog page.
+shipped and when", served at `GET /api/v1/changelog`. The client page `Core.Client/src/features/changelog/`
+still renders a hardcoded demo array (flagged "Demo data" in `features.config.ts`), so seeding the table
+does not change what that page shows until the client is wired to the endpoint.
 They are distinct from `ActivityLog` (per-action audit trail) and `UserActivityGroup` (demo
 per-user feed). The table currently holds demo releases `1.3.5`–`1.3.10` seeded in
 `CoreDbContext.SeedChangelog`; real releases are added through this phase.
 
-The app spans two repos (this backend and `react-admin-starter`) that version independently but
-share ONE changelog table, owned here. Read C0 before creating a release row.
+Backend and client live in this one repository and share one version and one changelog table. A
+project built on the starter may still receive changes from the source starters (see
+`STARTERS.md`); read C0 before creating a release row so one change does not appear twice.
 
 ### C0 — New release, or an addition to an existing one?
 
@@ -204,10 +215,10 @@ share ONE changelog table, owned here. Read C0 before creating a release row.
 curl -s "$CHANGELOG_BASE_URL/api/v1/changelog?page=1&pageSize=5" -H "Authorization: Bearer $CHANGELOG_API_TOKEN"
 ```
 
-If the frontend already published a release this same week for the same coordinated change (for
-example one workspace-migration stage that landed in both repos), **add entries to that release**
-via C4's `POST .../entries` instead of creating a new one, so the changelog reads as one product's
-history. If the work is backend-only, create a new release.
+If a release row already exists for this version or the same coordinated change (for example a
+backend half and a client half shipped in separate tags the same week), **add entries to that
+release** via C4's `POST .../entries` instead of creating a new one, so the changelog reads as one
+product's history. Otherwise create a new release.
 
 ### C1 — Gather the categorized commit list
 
@@ -259,7 +270,7 @@ for a password in chat and never hardcode one:
 1. If `$CHANGELOG_API_TOKEN` is set, use it.
 2. Otherwise tell the user to export one (an access token from their browser session or the Bruno
    collection: `export CHANGELOG_API_TOKEN=...`) and stop until it's set.
-3. `$CHANGELOG_BASE_URL` defaults to `http://localhost:5120` (the API's local `http` profile in
+3. `$CHANGELOG_BASE_URL` defaults to `http://localhost:5121` (the API's local `http` profile in
    `Core.Api/Properties/launchSettings.json`). Never assume a staging/production host unless the
    user names it.
 
@@ -315,4 +326,4 @@ For a "ship it" request, summarize all three phases together (tag, release URL, 
 - **Never** ask for a password in chat or embed one in a command — only an already-issued token.
 - **Never** target a non-localhost `$CHANGELOG_BASE_URL` unless the user names that host.
 - **Never** invent history — only summarize what the script (or the user) reports.
-- **Never** duplicate a release the frontend already created for the same change — run C0 first.
+- **Never** duplicate a release that already exists for the same change — run C0 first.
