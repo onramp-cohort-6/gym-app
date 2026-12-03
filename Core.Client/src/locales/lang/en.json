@@ -32,7 +32,8 @@
             "unavailableHint": "These methods are currently unavailable. If one is already on for your account, you can still turn it off below."
         },
         "compose": {
-            "deliveryNote": "Email, SMS and WhatsApp aren't sent from here yet. Messages go to the in-app inbox."
+            "deliveryNote": "Email and SMS aren't sent from here yet. Messages go to the in-app inbox.",
+            "whatsAppNote": "Also sent on WhatsApp to recipients who have a phone number saved. Failed sends are retried automatically."
         },
         "members": {
             "addTitle": "Add a member",

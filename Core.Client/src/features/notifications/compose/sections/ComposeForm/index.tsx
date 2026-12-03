@@ -32,6 +32,7 @@ const schema = z
         workspaceIds: z.array(z.string()),
         userIds: z.array(z.string()),
         expiresAt: z.date().nullable().optional(),
+        sendWhatsApp: z.boolean(),
     })
     .superRefine((val, ctx) => {
         if (val.scope === 'ByWorkspace' && val.workspaceIds.length === 0) {
@@ -60,10 +61,8 @@ const ComposeForm = ({
     onSubmit,
 }: ComposeFormProps) => {
     const { t } = useTranslation()
-    const hasDeliveryChannel =
-        deliveryChannels.email ||
-        deliveryChannels.sms ||
-        deliveryChannels.whatsApp
+    // WhatsApp is delivered by the backend outbox; Email and SMS are still stored only.
+    const hasUndeliveredChannel = deliveryChannels.email || deliveryChannels.sms
     const workspaceOptions = useMemo<Option[]>(
         () =>
             workspaces.map((w) => ({ value: w.id, label: workspaceLabel(w) })),
@@ -107,13 +106,16 @@ const ComposeForm = ({
             workspaceIds: [],
             userIds: [],
             expiresAt: null,
+            sendWhatsApp: false,
         },
     })
 
     const scope = watch('scope')
 
     const submit = (values: FormValues) => {
-        const channels = 1
+        // Channel flags: Internal 1, Email 2, SMS 4, WhatsApp 8.
+        const channels =
+            1 + (deliveryChannels.whatsApp && values.sendWhatsApp ? 8 : 0)
         const input: SendNotificationInput = {
             title: values.title,
             body: values.body,
@@ -253,9 +255,21 @@ const ComposeForm = ({
                     )}
                     {deliveryChannels.sms && <Checkbox disabled>SMS</Checkbox>}
                     {deliveryChannels.whatsApp && (
-                        <Checkbox disabled>WhatsApp</Checkbox>
+                        <>
+                            <Checkbox
+                                checked={watch('sendWhatsApp')}
+                                onChange={(checked) =>
+                                    setValue('sendWhatsApp', checked)
+                                }
+                            >
+                                WhatsApp
+                            </Checkbox>
+                            <p className="text-xs text-gray-500">
+                                {t('policy.compose.whatsAppNote')}
+                            </p>
+                        </>
                     )}
-                    {hasDeliveryChannel && (
+                    {hasUndeliveredChannel && (
                         <p className="text-xs text-gray-500">
                             {t('policy.compose.deliveryNote')}
                         </p>
