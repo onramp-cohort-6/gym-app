@@ -93,6 +93,11 @@ const endpointConfig = {
         `/workspaces/${workspaceId}/invites/${inviteId}`,
     workspaceInviteResend: (workspaceId: string, inviteId: string) =>
         `/workspaces/${workspaceId}/invites/${inviteId}/resend`,
+    // Per-workspace API keys (Phase 13) — always the SESSION workspace ("mine"): list/create, scopes, revoke.
+    workspaceApiKeys: '/workspaces/mine/api-keys',
+    workspaceApiKeyScopes: '/workspaces/mine/api-keys/scopes',
+    workspaceApiKeyById: (apiKeyId: string) =>
+        `/workspaces/mine/api-keys/${apiKeyId}`,
     // Platform admin: suspend / reactivate a workspace directly (Phase 17)
     workspaceSuspend: (workspaceId: string) =>
         `/workspaces/${workspaceId}/suspend`,

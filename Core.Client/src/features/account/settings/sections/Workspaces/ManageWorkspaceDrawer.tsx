@@ -12,6 +12,9 @@ import { FormItem } from '@/kit/ui/Form'
 import { showFeatureAwareErrorToast as showErrorToast } from '@/utils/featureDisabled'
 import { useMePolicy } from '@/hooks/useMePolicy'
 import AddMemberDialog from '@/features/workspace-switcher/AddMemberDialog'
+import { useSessionUser } from '@/store/authStore'
+import { FEATURE_KEYS } from '@/configs/featureKeys'
+import ApiKeys from './ApiKeys'
 import PendingInvites from './PendingInvites'
 import {
     apiUpdateWorkspace,
@@ -54,7 +57,14 @@ const ManageWorkspaceDrawer = ({
     onChanged,
 }: ManageWorkspaceDrawerProps) => {
     const { t } = useTranslation()
-    const canInvite = useMePolicy().isFeatureAvailable('inviteByEmail')
+    const mePolicy = useMePolicy()
+    const canInvite = mePolicy.isFeatureAvailable('inviteByEmail')
+    // API keys always belong to the SESSION workspace (the endpoints say "mine"), so the section only
+    // shows when this drawer is for it and the feature is on.
+    const sessionWorkspaceId = useSessionUser((state) => state.user.workspaceId)
+    const canManageApiKeys =
+        mePolicy.isFeatureEnabled(FEATURE_KEYS.apiKeys) &&
+        sessionWorkspaceId === workspaceId
     const [name, setName] = useState(workspaceName)
     const [isRenaming, setIsRenaming] = useState(false)
     const [members, setMembers] = useState<WorkspaceMember[]>([])
@@ -303,6 +313,10 @@ const ManageWorkspaceDrawer = ({
                             </ul>
                         )}
                     </div>
+
+                    {canManageApiKeys && (
+                        <ApiKeys workspaceId={workspaceId} open={open} />
+                    )}
 
                     {canInvite && (
                         <PendingInvites
