@@ -32,7 +32,7 @@ sequence has gaps on purpose.
 | 5 Username login | Done | — |
 | 6 Phone & SMS | Partly | `TwilioSmsSender` exists; phone confirmation, login by phone, MFA lock, real send missing |
 | 7 Push | Partly | `FirebasePushSender` exists; device registration, test-send, real credentials missing |
-| 8 Two-factor rollout | Partly | Engine, channel switches, recovery codes, platform MFA reset built; auto-send rule, delayed email recovery, `docs/auth.md` missing |
+| 8 Two-factor rollout | Partly | Engine, channel switches, recovery codes (any channel), platform MFA reset, `GET /account/mfa`, client enrol/disable/recovery/challenge screens and `docs/backend/auth.md` built; delayed email recovery (needs a table) and real SMS/WhatsApp/Push round-trips (need credentials) missing |
 | 9 Google login | Open | — |
 | 10 WhatsApp | Done in code | Per-type templates, outbox table with retry/backoff/dead-letter on the jobs engine (migration `AddNotificationOutbox`), hardened Twilio sender; the real sandbox send still needs credentials (not run) |
 | 11 Workspace branding | Done | Display name, logo (image pipeline), time zone, currency; admin UI in the manage-workspace drawer |
@@ -42,7 +42,7 @@ sequence has gaps on purpose.
 | 15 Impersonation | Replaced by S6 | Support sessions |
 | 16 PlatformSupport | Replaced by S6 | Support users and grants |
 | 17 Workspace suspend | Open | — |
-| 18 Rotation anomaly signal | Open, optional | — |
+| 18 Rotation anomaly signal | Done | Detection only: activity log + security alert + `isSuspicious`/`anomalyReasons` on `GET /account/sessions`; no schema change; admin view not built |
 | 19 Security checkup | Open, last | Must also cover support sessions and the feature registry |
 
 ---
@@ -323,6 +323,22 @@ explicitly re-verify it end-to-end here anyway (enable → scan → challenged l
 - All three recovery paths implemented and tested; `docs/auth.md` written.
 - Tests green, `docs-sync` + `api-collection-sync` run, tagged release of the starter.
 
+**Status: partly done** (the part that needs no provider credentials). Built: recovery codes are accepted
+on every channel (a user whose only method is Email/SMS/Push can sign in with one through the Totp entry,
+which needs no delivery service) and are issued when an immediately-active channel (Email/Push) is the first
+one switched on; turning off TOTP no longer deletes the codes while another channel is on (they go with the
+last channel); `GET /account/mfa` reports the caller's enabled channels, recovery codes left and what can be
+enabled; confirm/disable/regenerate are rate-limited (`auth` policy); `MfaChannelEnabled` is logged for Email
+and Push too. Client: the account Two-factor tab shows per-method status, TOTP QR code + manual key, recovery
+code copy/download, re-auth disable and regenerate; the sign-in challenge screen has channel choice, send-code
+with cooldown, a recovery-code entry and, per decision #2, **auto-sends** when the account's only method is one
+delivered channel (done in the client, not in login, so `POST /auth/login` never calls a provider). Platform-admin
+override is the existing `POST /platform/users/{id}/mfa/reset` (logged as `MfaReset`, not the
+`Mfa.AdminOverrideDisabled` name above). `docs/backend/auth.md` written. **Still open**: path 2 (self-service
+email reset with a 24-72h delay and cancel link; needs a pending-request table, so a migration) and real
+SMS/WhatsApp/Push end-to-end checks (need provider credentials; the client lists these channels only while
+`GET /me/policy` offers them).
+
 ---
 
 ## Phase 9 — Social login — Google
@@ -547,6 +563,8 @@ exposed to platform admins.
 **Scope — frontend**: a small security dashboard view.
 
 **Out of scope**: automated lockout on the signal — detection only; response stays manual.
+
+**Built (as shipped)**: the signal is computed from the existing `RefreshToken` rows (no migration) by `SessionAnomalyRule` — client family change, rotation burst (30 in 2 h), network hopping (3 addresses in 24 h). It is logged (`SessionAnomalyDetected`), raises a security alert once per newly crossed reason and shows as a flag in the user's own session list (`GET /account/sessions`). The platform-admin rotations view above was not built; response stays manual.
 
 **Depends on**: nothing.
 

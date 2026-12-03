@@ -1490,13 +1490,14 @@ All routes are prefixed with `/api/v1`.
 | PUT | `/account/notifications` | Authenticated | Update caller's own notification preferences |
 | GET | `/account/billing` | Authenticated | Get caller's own billing summary |
 | GET | `/account/logs` | Authenticated | Get caller's own activity log (paginated) |
-| GET | `/account/sessions` | Authenticated | List caller's own active sessions/devices |
+| GET | `/account/sessions` | Authenticated | List caller's own active sessions/devices, each with the rotation anomaly signal (`isSuspicious`, `anomalyReasons`) |
 | DELETE | `/account/sessions/others` | Authenticated (email-verified) | Revoke every session except the current one |
 | DELETE | `/account/sessions/{sessionId}` | Authenticated (email-verified) | Revoke a specific session |
-| POST | `/account/mfa/enable` | Authenticated (email-verified) | Start enabling an MFA channel (Totp/Email/Sms/WhatsApp/Push) — 403 `Feature.Disabled` for a non-Totp channel whose service is inactive |
+| GET | `/account/mfa` | Authenticated | The caller's own MFA state: enabled channels, recovery codes left, whether SMS/Push can be enabled |
+| POST | `/account/mfa/enable` | Authenticated (email-verified) | Start enabling an MFA channel (Totp/Email/Sms/WhatsApp/Push); Email/Push also return the recovery codes when they are the first channel — 403 `Feature.Disabled` for a non-Totp channel whose service is inactive |
 | POST | `/account/mfa/confirm` | Authenticated (email-verified) | Confirm a two-step MFA channel (Totp/Sms/WhatsApp) with a code — 403 `Feature.Disabled` for a non-Totp channel whose service is inactive |
 | POST | `/account/mfa/disable` | Authenticated | Disable an MFA channel (re-auth gated, revokes all sessions) |
-| POST | `/account/mfa/recovery-codes/regenerate` | Authenticated | Regenerate the 8 single-use recovery codes (re-auth gated) |
+| POST | `/account/mfa/recovery-codes/regenerate` | Authenticated | Regenerate the 8 single-use recovery codes (re-auth gated); a code works on any MFA channel at sign-in |
 | POST | `/account/email/resend-verification` | Authenticated | Send a new 6-digit verification code (60 s cooldown, 5 per hour) — 403 `Feature.Disabled` while email is inactive |
 | POST | `/account/email/verify` | Authenticated | Confirm the email with the 6-digit code (5 wrong guesses burn it) — reachable while the sign-in gate is on |
 | PUT | `/account/email/correct` | Authenticated | Replace a still-unverified email and send a new code there — reachable while gated |

@@ -58,7 +58,6 @@ public sealed class DisableMfaCommandHandler(
                 user.Mfa.IsTotpMfaEnabled = false;
                 user.Mfa.TotpSecretEncrypted = null;
                 user.Mfa.TotpEnabledAt = null;
-                await recoveryCodeRepository.RemoveAllForUserAsync(caller.UserId, cancellationToken);
                 break;
             case MfaChannel.Email:
                 user.Mfa.IsEmailMfaEnabled = false;
@@ -73,6 +72,14 @@ public sealed class DisableMfaCommandHandler(
                 user.Mfa.IsPushMfaEnabled = false;
                 break;
         }
+
+        // Recovery codes belong to the account's MFA as a whole (they are accepted on any channel),
+        // so they go only when the last channel goes — turning off TOTP while Email stays on must
+        // not strand the user without their fallback.
+        var anyChannelLeft = user.Mfa.IsTotpMfaEnabled || user.Mfa.IsEmailMfaEnabled || user.Mfa.IsSmsMfaEnabled ||
+                             user.Mfa.IsWhatsAppMfaEnabled || user.Mfa.IsPushMfaEnabled;
+        if (!anyChannelLeft)
+            await recoveryCodeRepository.RemoveAllForUserAsync(caller.UserId, cancellationToken);
 
         await refreshTokenRepository.RevokeAllForUserAsync(caller.UserId, DateTimeOffset.UtcNow, cancellationToken);
         await userRepository.SaveChangesAsync(cancellationToken);

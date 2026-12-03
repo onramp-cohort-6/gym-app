@@ -1,3 +1,4 @@
+using System.Text.Json;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common;
@@ -14,6 +15,7 @@ public sealed class RefreshCommandHandler(
     ISessionWorkspaceResolver sessionWorkspaceResolver,
     ICurrentUserService currentUserService,
     ISecurityAlertDispatcher securityAlertDispatcher,
+    IActivityLogService activityLogService,
     ILogger<RefreshCommandHandler> logger) : IRequestHandler<RefreshCommand, Result<AuthTokenResponse>>
 {
     public async Task<Result<AuthTokenResponse>> Handle(RefreshCommand request, CancellationToken cancellationToken)
@@ -85,6 +87,25 @@ public sealed class RefreshCommandHandler(
                 "You are no longer a member of any workspace."));
         }
 
+        // Session-rotation anomaly signal (Phase 18): read the session's recent chain BEFORE the
+        // replacement row exists, so the rotation being made now is the only new observation.
+        var now = DateTimeOffset.UtcNow;
+        IReadOnlyList<string> newReasons = [];
+        try
+        {
+            var chain = await refreshTokenRepository.GetRotationSamplesAsync(
+                stored.UserId, [stored.SessionId], now - SessionAnomalyRule.Window, cancellationToken);
+            newReasons = SessionAnomalyRule.NewReasons(
+                chain,
+                new SessionRotationSample(stored.SessionId, currentUserService.IpAddress, currentUserService.UserAgent, now),
+                now);
+        }
+        catch (Exception ex)
+        {
+            // Detection must never break a legitimate refresh.
+            logger.LogError(ex, "Session anomaly check failed — UserId={UserId}", stored.UserId);
+        }
+
         var response = await tokenIssuanceService.IssueAsync(
             stored.User,
             sessionMembership.WorkspaceId,
@@ -95,7 +116,40 @@ public sealed class RefreshCommandHandler(
 
         await refreshTokenRepository.SaveChangesAsync(cancellationToken);
 
+        if (newReasons.Count > 0)
+            await RaiseAnomalySignalAsync(stored.UserId, stored.SessionId, sessionMembership.WorkspaceId, newReasons, cancellationToken);
+
         logger.LogInformation("Refresh token rotated — UserId={UserId}", stored.UserId);
         return Result<AuthTokenResponse>.Success(response);
+    }
+
+    /// <summary>
+    /// Detection only: logs the signal and alerts the user. Never throws and never refuses the
+    /// refresh — a failure here must not sign a legitimate user out.
+    /// </summary>
+    private async Task RaiseAnomalySignalAsync(
+        Guid userId, Guid sessionId, Guid workspaceId, IReadOnlyList<string> reasons, CancellationToken cancellationToken)
+    {
+        try
+        {
+            logger.LogWarning(
+                "Session rotation anomaly — UserId={UserId} SessionId={SessionId} Reasons={Reasons}",
+                userId, sessionId, string.Join(",", reasons));
+
+            await activityLogService.LogAsync(
+                userId: userId,
+                workspaceId: workspaceId,
+                entityType: "Session",
+                entityId: sessionId,
+                action: "SessionAnomalyDetected",
+                metadata: JsonSerializer.Serialize(new { reasons }),
+                cancellationToken: cancellationToken);
+
+            await securityAlertDispatcher.NotifyAsync(userId, SecurityAlertType.SessionAnomalyDetected, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Session anomaly signal failed — UserId={UserId} SessionId={SessionId}", userId, sessionId);
+        }
     }
 }
