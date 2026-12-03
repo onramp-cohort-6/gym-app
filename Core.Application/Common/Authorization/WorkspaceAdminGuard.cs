@@ -17,6 +17,10 @@ public static class WorkspaceAdminGuard
         IWorkspaceMembershipRepository workspaceMembershipRepository,
         CancellationToken cancellationToken)
     {
+        // An API key (Phase 13) is never an admin of anything, whoever created it.
+        if (caller.IsApiKey)
+            return false;
+
         if (caller.IsPlatformAdmin)
             return true;
 

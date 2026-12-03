@@ -10,6 +10,7 @@ internal sealed class TestCurrentUserService : ICurrentUserService
     public Guid? WorkspaceId { get; set; }
     public bool IsSupportSession { get; set; }
     public Guid? ActingRoleId { get; set; }
+    public Guid? ApiKeyId { get; set; }
     public string? IpAddress { get; set; }
     public string? UserAgent { get; set; }
 }
