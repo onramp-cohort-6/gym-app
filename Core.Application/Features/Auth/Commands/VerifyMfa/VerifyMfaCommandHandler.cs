@@ -47,26 +47,22 @@ public sealed class VerifyMfaCommandHandler(
 
         if (request.Channel == MfaChannel.Totp)
         {
-            // Behavior here is unchanged from the original TOTP-only implementation.
-            if (!user.Mfa.IsTotpMfaEnabled || user.Mfa.TotpSecretEncrypted is null)
+            // The Totp channel doubles as the "authenticator app or recovery code" entry: a recovery
+            // code needs no delivery service, so it is accepted here even when TOTP itself is not
+            // enabled (a user whose only channel is Email/SMS/Push) and the channel is unreachable.
+            var totpEnabled = user.Mfa.IsTotpMfaEnabled && user.Mfa.TotpSecretEncrypted is not null;
+            if (!totpEnabled && !HasAnyChannelEnabled(user))
             {
                 logger.LogWarning("MFA verification rejected — UserId={UserId} TOTP not enabled", user.Id);
                 return Result<AuthTokenResponse>.Failure(Error.Unauthorized("Auth.InvalidMfaChallenge", "Invalid or expired MFA challenge."));
             }
 
-            var secret = totpSecretProtector.Decrypt(user.Mfa.TotpSecretEncrypted);
-            verified = totpService.ValidateCode(secret, code);
+            verified = totpEnabled && totpService.ValidateCode(totpSecretProtector.Decrypt(user.Mfa.TotpSecretEncrypted!), code);
 
-            if (!verified)
+            if (!verified && await TryConsumeRecoveryCodeAsync(user, code, cancellationToken))
             {
-                var recoveryCodeHash = tokenHasher.Hash(code);
-                var recoveryCode = await recoveryCodeRepository.GetUnusedByHashAsync(user.Id, recoveryCodeHash, cancellationToken);
-                if (recoveryCode is not null)
-                {
-                    recoveryCode.UsedAt = DateTimeOffset.UtcNow;
-                    verified = true;
-                    verifiedVia = "RecoveryCode";
-                }
+                verified = true;
+                verifiedVia = "RecoveryCode";
             }
         }
         else
@@ -83,6 +79,11 @@ public sealed class VerifyMfaCommandHandler(
             if (oneTimeCode is not null)
             {
                 oneTimeCode.UsedAt = DateTimeOffset.UtcNow;
+            }
+            else if (await TryConsumeRecoveryCodeAsync(user, code, cancellationToken))
+            {
+                verified = true;
+                verifiedVia = "RecoveryCode";
             }
         }
 
@@ -143,6 +144,23 @@ public sealed class VerifyMfaCommandHandler(
 
         return Result<AuthTokenResponse>.Success(response);
     }
+
+    private async Task<bool> TryConsumeRecoveryCodeAsync(User user, string code, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            return false;
+
+        var recoveryCode = await recoveryCodeRepository.GetUnusedByHashAsync(user.Id, tokenHasher.Hash(code.Trim()), cancellationToken);
+        if (recoveryCode is null)
+            return false;
+
+        recoveryCode.UsedAt = DateTimeOffset.UtcNow;
+        return true;
+    }
+
+    private static bool HasAnyChannelEnabled(User user) =>
+        user.Mfa.IsTotpMfaEnabled || user.Mfa.IsEmailMfaEnabled || user.Mfa.IsSmsMfaEnabled ||
+        user.Mfa.IsWhatsAppMfaEnabled || user.Mfa.IsPushMfaEnabled;
 
     private static bool IsChannelEnabled(User user, MfaChannel channel) => channel switch
     {
