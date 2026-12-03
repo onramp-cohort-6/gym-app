@@ -182,6 +182,11 @@ const endpointConfig = {
     accountExternalLoginByProvider: (provider: string) =>
         `/account/external-logins/${provider}`,
 
+    // Account push devices (Phase 7)
+    accountPushDevices: '/account/push-devices',
+    accountPushDeviceById: (id: string) => `/account/push-devices/${id}`,
+    accountPushDevicesTest: '/account/push-devices/test',
+
     // Account sessions
     accountSessions: '/account/sessions',
     accountSessionsOthers: '/account/sessions/others',

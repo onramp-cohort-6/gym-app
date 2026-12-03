@@ -40,6 +40,7 @@ Each entry has a `message` — the only text users see (badge tooltip, notice bo
 | MFA — SMS / WhatsApp / Push / Email channels | Settings › Two-Factor (listed, Enable disabled with a "Currently unavailable" note) | Not a static flag: a channel is offered only while `GET /me/policy` says its delivery service is active (a real provider is configured). SMS/WhatsApp need Twilio, Push needs Firebase and a registered device, Email needs the email service; no API call fires for an unavailable channel | 2 / 6 / 7 / 10 |
 | Notify by Email / SMS | Compose form (disabled) | Internal (in-app) delivery works; these are stored but not delivered yet | 2 / 6 |
 | Notify by WhatsApp | Compose form (checkbox shown only while the backend reports the WhatsApp service active) | Sent by the backend outbox with retry; needs Twilio credentials | 10 |
+| Push devices | Settings › Push devices (notice replaces the list) | The device list/remove/test endpoints are built, but no real Firebase send has been run and the browser cannot register a device yet (no Firebase web SDK); no request is made while flagged | 7 |
 | Dashboard analytics | `/dashboard` ("Demo data" badge) | Every metric and chart is a hardcoded object — no analytics endpoint | — |
 | Changelog page | `/changelog` ("Demo data" badge) | Renders the original template's release notes; `GET /changelog` exists on the backend but isn't wired here | — |
 | Billing tab | Settings › Billing (notice replaces the panel) | `GET /account/billing` returns fixed stub values — no billing system | — |

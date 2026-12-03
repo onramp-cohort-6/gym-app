@@ -8,6 +8,7 @@ const baseOptions: { value: SettingsView; label: string }[] = [
     { value: 'mfa', label: 'Two-Factor Auth' },
     { value: 'sessions', label: 'Sessions' },
     { value: 'connected', label: 'Connected accounts' },
+    { value: 'pushDevices', label: 'Push devices' },
     { value: 'notification', label: 'Notification' },
     { value: 'billing', label: 'Billing' },
     { value: 'integration', label: 'Integration' },
