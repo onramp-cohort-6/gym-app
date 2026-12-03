@@ -35,7 +35,7 @@ Each entry has a `message` — the only text users see (badge tooltip, notice bo
 | Email verification gate switch | Platform page: switch `forceEmailVerificationAtSignIn` | Off by default on purpose: while on, unverified users are blocked until they enter the emailed code, so turn it on only once email works and users were told | 9 |
 | OTP verification page | `/otp-verification` (notice replaces the form) | Leftover template page — simulated success on a timer, no endpoint. Real MFA verify lives at `/mfa-verify` | — |
 | Username sign-in | Profile tab's Username field (disabled + badge) | Sign-in is email-only; the profile endpoint doesn't accept username yet | 5 |
-| Social sign-in | No buttons rendered | No external providers yet — Google lands first | 9 |
+| Social sign-in | "Continue with Google" appears only when the public settings flag `googleSignIn` is on; the Connected accounts tab shows this notice until then | Backend needs `GoogleSignIn:ClientId`; the real Google round-trip is not verified yet | 9 |
 | Invite by email | Add-member dialog (badge; honest copy) | The invite is created but nothing is emailed — the accept link only goes to the API console log. List/resend/revoke come later | 2 (delivery) / 12 (management) |
 | MFA — Email channel | Settings › Two-Factor (disabled + badge) | Codes are only written to the API log — enabling it would lock you out of the next sign-in | 2 |
 | MFA — SMS channel | Settings › Two-Factor (disabled + badge) | SMS is a logging stub until real Twilio credentials are configured | 6 |

@@ -14,6 +14,7 @@ erDiagram
     bool IsDeleted
     bool IsPlatformAdmin
     bool IsAssistant
+    bool HasLocalPassword "false = created by Google sign-in"
     int FailedLoginCount "lockout counter"
     tstz LockedUntil "lockout"
     uuid LastWorkspaceId FK "SetNull"
@@ -70,6 +71,9 @@ erDiagram
     text TokenHash "unique"
     tstz ExpiresAt "indexed, retention"
     uuid CurrentWorkspaceId FK "SetNull" }
+  ExternalLogins { uuid UserId FK "cascade"
+    text Provider "google"
+    text Subject "provider sub, unique with Provider" }
   RecoveryCodes { uuid UserId FK }
   EmailVerificationTokens { uuid UserId FK }
   PasswordResetCodes { uuid UserId FK }
@@ -125,6 +129,7 @@ erDiagram
   WebhookDeliveries ||--o{ WebhookDeliveryAttempts : records
   Users ||--o{ RefreshTokens : owns
   Users ||--o{ RecoveryCodes : owns
+  Users ||--o{ ExternalLogins : links
   Users ||--o{ EmailVerificationTokens : owns
   Users ||--o{ PasswordResetCodes : owns
   Users ||--o{ MfaOneTimeCodes : owns

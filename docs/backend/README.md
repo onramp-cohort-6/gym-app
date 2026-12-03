@@ -195,7 +195,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Sc
 | 6 | Phone & SMS | Confirmable phone number, login-by-phone, real Twilio sends |
 | 7 | Push notifications | Device registration + real Firebase delivery |
 | 8 | 2FA rollout | Auto-send rules, three stacked recovery paths, `docs/auth.md` |
-| 9 | Social login — Google | External identity linking with callback hardening |
+| 9 | Social login — Google | **Done**: Google ID-token sign-in, link/unlink, last-method guard; set `GoogleSignIn:ClientId` to turn it on |
 | 10 | WhatsApp channel | Twilio templates + retry/outbox for failed sends |
 | 11 | Workspace branding | Done: display name, logo, timezone, currency per workspace (`/workspaces/mine/settings`, `/workspaces/mine/logo`) |
 | 12 | Invite management | List / resend / revoke pending invites — **done** |
@@ -1368,6 +1368,7 @@ All routes are prefixed with `/api/v1`.
 |---|---|---|---|
 | POST | `/auth/register` | Public | Register a new user (optional `username`, see Usernames) |
 | POST | `/auth/login` | Public (rate-limited) | Login with `identifier` (email **or** username; the legacy `email` property still works), returns JWT + sets refresh cookie, or an MFA challenge if enabled |
+| POST | `/auth/external/google` | Public (rate-limited) | Sign in (or sign up) with a Google ID token `{ idToken }`; same response as login (tokens + cookie, or an MFA challenge). 403 `Feature.Disabled` while `GoogleSignIn:ClientId` is empty. See CLAUDE.md "Google sign-in" |
 | POST | `/auth/mfa/send-code` | Public (rate-limited) | Dispatch a one-time code to an Email/SMS/WhatsApp/Push MFA channel — 403 `Feature.Disabled` while that channel's service is inactive |
 | POST | `/auth/mfa/verify` | Public (rate-limited) | Complete login with a TOTP/recovery/dispatched code, returns JWT + sets refresh cookie — 403 `Feature.Disabled` for a non-Totp channel whose service is inactive |
 | POST | `/auth/refresh` | Cookie | Rotate refresh token, returns new JWT |
@@ -1467,6 +1468,9 @@ All routes are prefixed with `/api/v1`.
 
 | Method | Route | Permission | Description |
 |---|---|---|---|
+| GET | `/account/external-logins` | Authenticated | Linked sign-in providers `{ hasPassword, canUnlink, logins[] }` |
+| POST | `/account/external-logins/google` | Authenticated | Link a Google account `{ idToken, currentPassword? }` (password needed when the Google email differs) |
+| DELETE | `/account/external-logins/{provider}` | Authenticated | Unlink; 409 `ExternalLogin.LastSignInMethod` when it is the only way to sign in |
 | GET | `/account/profile` | Authenticated | Get caller's own profile |
 | PUT | `/account/profile` | Authenticated | Update caller's own profile |
 | GET | `/account/phone-numbers` | Authenticated | List caller's own phone numbers |

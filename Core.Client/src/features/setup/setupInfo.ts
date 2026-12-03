@@ -38,7 +38,7 @@ export const FEATURE_INFO: Record<string, InfoContent> = {
     },
     socialLogin: {
         description:
-            'Sign in with an external account instead of a password. Coming soon: Google first.',
+            'Sign in with a Google account instead of a password. It needs a Google client id to be configured on the server.',
         example: 'Click "Continue with Google".',
     },
     passwordReset: {
