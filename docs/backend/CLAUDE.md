@@ -503,8 +503,10 @@ Override any key with environment variables using `__` as the separator:
 ## File Storage
 
 `IFileStorageService` is resolved based on `FileStorage:Provider`:
-- `"Local"` → `LocalFileStorageService` (disk, dev/single-server). Uploads are written under `FileStorage:Local:BasePath` but **not served back today** — no `UseStaticFiles`/endpoint maps `BaseUrl` yet (Plan.md Phase 1 adds it, `.webp` only).
+- `"Local"` → `LocalFileStorageService` (disk, dev/single-server). Uploads are written under `FileStorage:Local:BasePath` and served back at `FileStorage:Local:BaseUrl` by `Core.Api/Spa/LocalUploadsHosting.cs` (`UseLocalUploads`, only while the provider is `Local`): a `PhysicalFileProvider` over exactly `BasePath`, `.webp` only (content-type provider with that single mapping), flat generated names only (`^[A-Za-z0-9_\-]+\.webp$`; sub-folders, other extensions, traversal and directory listings are 404), `nosniff`, `Cache-Control: public, max-age=86400`. This is separate from the client static files, which still hide `wwwroot/uploads`; `/uploads` stays a server path (strict `default-src 'none'` CSP, never `index.html`).
 - `"Cloudflare"` → `CloudflareFileStorageService` (Cloudflare R2 via its S3-compatible API, production). Account id, bucket, access key id and public base URL come from the `cloudflare-storage` `AppIntegration` row's `SettingsJson`; the secret access key from its `SecretEncrypted` (Data Protection). Real rollout: Plan.md Phase 4.
+
+Both providers delete only what they created: `StorageUrlOwnership.TryGetOwnedFileName` requires the URL to start with the provider's own base (`Local:BaseUrl` / R2 `publicBaseUrl`, case-insensitive, trailing slash ignored) followed by exactly one `[A-Za-z0-9_-]+.webp` name; Local also checks the resolved path stays inside `BasePath`. Anything else is logged as a warning (no URL contents) and treated as "already gone", never an exception. `CloudflareFileStorageService` disposes its per-call S3 client.
 
 Images are validated (MIME type, file size, source pixel count) and re-encoded to WebP by `ImageProcessor` (SkiaSharp, MIT) before storage.
 
@@ -570,7 +572,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Th
 
 | Phase | Goal | Status |
 |---|---|---|
-| 1 | File storage fixes — serve local uploads, delete only our own files, dispose the S3 client | — |
+| 1 | File storage fixes — serve local uploads, delete only our own files, dispose the S3 client | Done |
 | 2 | Email verification flow — link emails, verify-email page, banner + resend | — |
 | 3 | Forgot / reset password | — |
 | 4 | Cloudflare R2 storage rollout | — |

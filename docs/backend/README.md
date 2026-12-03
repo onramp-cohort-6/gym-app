@@ -187,7 +187,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Sc
 
 | Phase | Feature | In one line |
 |---|---|---|
-| 1 | File storage fixes | Serve `Local` uploads over HTTP, delete only our own files, dispose the S3 client |
+| 1 | File storage fixes | Done: `Local` uploads served over HTTP (`.webp` only), delete only our own files, S3 client disposed |
 | 2 | Email verification flow | Link-style verify emails + verify page/banner/resend UI |
 | 3 | Forgot / reset password | Public reset flow — single-use token, kills all sessions |
 | 4 | Cloudflare R2 rollout | Real credentials + smoke test; flip `FileStorage:Provider` |
@@ -526,7 +526,8 @@ dotnet-backend-starter/
 │   ├── FileStorage/
 │   │   ├── CloudflareFileStorageService.cs
 │   │   ├── ImageProcessor.cs
-│   │   └── LocalFileStorageService.cs
+│   │   ├── LocalFileStorageService.cs
+│   │   └── StorageUrlOwnership.cs
 │   ├── Identity/
 │   │   ├── AppIntegrationSecretProtector.cs
 │   │   ├── CallerContextService.cs
@@ -1674,8 +1675,7 @@ MapControllers           — routes to controller action
 Response
 ```
 
-There is no `UseStaticFiles` today — files the `Local` storage provider writes to
-`wwwroot/uploads/avatars/` are not served back yet (Plan.md Phase 1 adds the endpoint).
+`UseLocalUploads` (`Core.Api/Spa/LocalUploadsHosting.cs`, right after the client static files) serves the files the `Local` storage provider writes, at `FileStorage:Local:BaseUrl`, only while `FileStorage:Provider` is `Local`.
 
 SignalR's `NotificationHub` is mapped separately at `/api/v1/hubs/notifications` (`NotificationHub.Path`, right after `MapControllers`). It authenticates the same JWT bearer token (read from the `access_token` query string for WebSocket upgrades) and resolves the connected user via a custom `IUserIdProvider` (`ClaimsUserIdProvider`) that reads the JWT `sub` claim, so `SignalRNotificationPusher` can push directly to the correct user's connection group.
 
@@ -1753,7 +1753,9 @@ Handled by `ImageProcessor` (SkiaSharp, MIT):
 
 ### Local Storage
 
-Files are saved under `FileStorage:Local:BasePath` (`wwwroot/uploads/avatars/` by default). They are **not served back yet** — nothing maps `BaseUrl` to the folder today; Plan.md Phase 1 adds the static-file endpoint (`.webp` only, no browsing). Upload, delete and the returned URL all work; `GET` on the URL is the missing piece until then.
+Files are saved under `FileStorage:Local:BasePath` (`wwwroot/uploads/avatars/` by default). They are served back at `FileStorage:Local:BaseUrl` (`/uploads/avatars/<name>.webp`) by a dedicated `PhysicalFileProvider` over exactly `BasePath` (it need not live under `wwwroot`): `.webp` only (`image/webp`), flat generated file names only, no directory browsing, `X-Content-Type-Options: nosniff`, `Cache-Control: public, max-age=86400`; anything else (other extensions, sub-folders, `..`) is 404. The client static files still hide `wwwroot/uploads`, so nothing else under it is reachable.
+
+Deleting is ownership-checked in both providers: the URL must be under the provider's own base URL (`Local:BaseUrl` / R2 `publicBaseUrl`) and name a single `[A-Za-z0-9_-]+.webp` file (Local also verifies the path stays inside `BasePath`); otherwise a warning is logged and nothing is deleted. `CloudflareFileStorageService` disposes its S3 client after each call.
 
 ### Cloudflare R2
 
