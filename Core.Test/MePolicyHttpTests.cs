@@ -27,7 +27,7 @@ public sealed class MePolicyHttpTests(PgContainerFixture pg) : IntegrationTestBa
     [
         "emailVerification", "mfaTotp", "mfaEmail", "mfaSms", "mfaWhatsApp", "mfaPush",
         "notificationEmail", "notificationSms", "notificationWhatsApp", "notificationPush",
-        "securityAlertEmails", "invites", "sendTestEmail", "passwordResetEmail", "googleSignIn", "phoneVerification",
+        "securityAlertEmails", "invites", "sendTestEmail", "passwordResetEmail", "googleSignIn", "phoneVerification", "mfaResetEmail",
     ];
 
     [Fact]

@@ -143,7 +143,7 @@ public sealed class Phase19SecurityHttpTests(PgContainerFixture pg) : Integratio
     private static readonly string[] ExpectedUnauthenticated =
     [
         // Sign-in, sign-up and recovery: public by nature (rate limited per IP).
-        "AuthController.ForgotPassword", "AuthController.Login", "AuthController.Register", "AuthController.ResetPasswordWithCode",
+        "AuthController.CancelMfaReset", "AuthController.ForgotPassword", "AuthController.GetMfaResetStatus", "AuthController.Login", "AuthController.Register", "AuthController.RequestMfaReset", "AuthController.ResetPasswordWithCode",
         "AuthController.SendMfaCode", "AuthController.SignInWithGoogle", "AuthController.VerifyEmail", "AuthController.VerifyMfa",
         // Authenticated by the refresh cookie or the invite token inside the handler, not by a bearer token.
         "AuthController.Logout", "AuthController.Refresh", "AuthController.SwitchWorkspace",
