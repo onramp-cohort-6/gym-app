@@ -115,7 +115,7 @@ needs a real provider round trip (so it is not proven); **Open** = code still mi
 | Real pagination of the capped admin lists, a few remaining N+1 reads (`UpdateUser`, own-data lists) | 19 | open (lists are capped, not paged) |
 | Login by phone | 6 | built and tested (1451 tests green on the merged tree); real SMS round trip needs C2 |
 | Browser push token registration (Firebase web SDK + service worker) | 7 | built, lazy-loaded; never run against a real Firebase project (needs C3) |
-| OWASP API Top 10 scanner pass, real load test | 19 | not run (a draft load-test script exists but was never validated); invite-accept under parallel requests is unchecked |
+| OWASP ZAP scan and load/concurrency test | 19 | run 2026-12-04 (0 High/Medium; found and fixed the invite-accept and API-key-limit races); still open: scan as a non-admin role and API-key caller, capacity test on real hardware |
 | Bulk delete in the users list | client | done: `POST /users/bulk-delete` (up to 100 ids, per-id results); admin lists are paged server-side |
 | Real round trips for C1 to C5 | 2-10 | blocked on credentials |
 
