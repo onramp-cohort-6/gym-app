@@ -84,8 +84,8 @@ needs a real provider round trip (so it is not proven); **Open** = code still mi
 | 2/3 Email verification, reset | Live-check | C1; turn on `RequireEmailVerification` (and, if wanted, the sign-in gate) on the Platform page | register, receive the code, verify; forgot-password end to end |
 | 4 R2 storage | Live-check | C4, set `FileStorage__Provider=Cloudflare`, restart | upload an avatar and a logo, open the returned URL from another browser, delete, the object is gone from the bucket |
 | 5 Username login | Done | none | sign in with a username |
-| 6 Phone and SMS | Live-check (login by phone **Open**) | C2 (SMS) and the email service on | add a phone number, receive the SMS code, confirm; enable SMS MFA, sign in with it |
-| 7 Push | Live-check (browser token registration **Open**) | C3; flip `pushDevices` to `available` in `Core.Client/src/configs/features.config.ts` once a send arrives on a real device | register a token, test-send, a device shows it; a dead token is pruned |
+| 6 Phone and SMS | Live-check (login by phone built, behind the `phoneLogin` feature; needs a confirmed number) | C2 (SMS) and the email service on | add a phone number, receive the SMS code, confirm; enable SMS MFA, sign in with it |
+| 7 Push | Live-check (browser token registration built, never run against Firebase) | C3; flip `pushDevices` to `available` in `Core.Client/src/configs/features.config.ts` once a send arrives on a real device | register a token, test-send, a device shows it; a dead token is pruned |
 | 8 Two-factor | Live-check for the delivered channels (delayed email reset built) | C1/C2/C3 per channel (the platform MFA channel switches default ON) | TOTP with a real authenticator app, recovery code, email/SMS code, platform MFA reset; the delayed email reset (request, wait, cancel, completion by the `MfaResetCompletion` job) |
 | 9 Google | Live-check | C5, then flip the `socialLogin` flag to `available` | sign in with a real Google account, link and unlink |
 | 10 WhatsApp | Live-check | C2 with a WhatsApp sender | send a notification with the WhatsApp flag, check the outbox row goes `Sent` |
@@ -113,10 +113,10 @@ needs a real provider round trip (so it is not proven); **Open** = code still mi
 | Item | Phase | State |
 |---|---|---|
 | Real pagination of the capped admin lists, a few remaining N+1 reads (`UpdateUser`, own-data lists) | 19 | open (lists are capped, not paged) |
-| Login by phone | 6 | not built (needs a unique confirmed number first) |
-| Browser push token registration (Firebase web SDK + service worker) | 7 | not built; needs C3 to test |
-| OWASP API Top 10 scanner pass, real load test | 19 | not run |
-| Bulk delete in the users list sends one request per user | client | needs a backend bulk endpoint |
+| Login by phone | 6 | built and tested (1451 tests green on the merged tree); real SMS round trip needs C2 |
+| Browser push token registration (Firebase web SDK + service worker) | 7 | built, lazy-loaded; never run against a real Firebase project (needs C3) |
+| OWASP API Top 10 scanner pass, real load test | 19 | not run (a draft load-test script exists but was never validated); invite-accept under parallel requests is unchecked |
+| Bulk delete in the users list | client | done: `POST /users/bulk-delete` (up to 100 ids, per-id results); admin lists are paged server-side |
 | Real round trips for C1 to C5 | 2-10 | blocked on credentials |
 
 ---
