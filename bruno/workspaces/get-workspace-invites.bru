@@ -12,6 +12,11 @@ get {
   auth: bearer
 }
 
+params:query {
+  page: 1
+  pageSize: 50
+}
+
 auth:bearer {
   token: {{accessToken}}
 }
