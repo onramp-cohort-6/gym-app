@@ -88,6 +88,6 @@ public static class SessionAnomalyRule
     /// A coarse client family: the user agent lower-cased with digits and dots removed, so a normal
     /// browser version bump does not look like a different client.
     /// </summary>
-    private static string Family(string userAgent)
+    public static string Family(string userAgent)
         => new string(userAgent.Where(c => !char.IsDigit(c) && c != '.').Select(char.ToLowerInvariant).ToArray());
 }

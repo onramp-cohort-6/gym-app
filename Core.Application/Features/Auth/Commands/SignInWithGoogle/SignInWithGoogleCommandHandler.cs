@@ -41,6 +41,7 @@ public sealed class SignInWithGoogleCommandHandler(
     IRefreshTokenRepository refreshTokenRepository,
     ISessionWorkspaceResolver sessionWorkspaceResolver,
     ICurrentUserService currentUserService,
+    INewDeviceLoginAlerter newDeviceLoginAlerter,
     IActivityLogService activityLogService,
     ILogger<SignInWithGoogleCommandHandler> logger) : IRequestHandler<SignInWithGoogleCommand, Result<AuthTokenResponse>>
 {
@@ -159,6 +160,10 @@ public sealed class SignInWithGoogleCommandHandler(
                 AvailableChannels: availableChannels,
                 PreferredChannel: preferred));
         }
+
+        // Decision #7: alert (never refuse) when this client family is new to the account; before the new row exists.
+        await newDeviceLoginAlerter.CheckAsync(
+            user.Id, sessionMembership.WorkspaceId, currentUserService.UserAgent, cancellationToken);
 
         var response = await tokenIssuanceService.IssueAsync(
             user,

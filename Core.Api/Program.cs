@@ -203,6 +203,18 @@ builder.Services.AddRateLimiter(options =>
             QueueLimit = 0
         }));
 
+    // Endpoints that make the server send something to a third party (invite emails, notification fan-out incl. WhatsApp):
+    // an authenticated caller can still burn provider credit or spam recipients, so they get a per-IP ceiling too.
+    options.AddPolicy("outbound-send", httpContext => RateLimitPartition.GetFixedWindowLimiter(
+        partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        factory: _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = builder.Configuration.GetValue("RateLimiting:OutboundSend:PermitLimit", 30),
+            Window = TimeSpan.FromSeconds(builder.Configuration.GetValue("RateLimiting:OutboundSend:WindowSeconds", 60)),
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+            QueueLimit = 0
+        }));
+
     options.AddApiKeyRateLimit(builder.Configuration);
 
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -282,6 +294,13 @@ app.UseExceptionHandler(errorApp =>
 
 // The React client is served from wwwroot when a published build is there (see Spa/SpaHosting.cs).
 var spa = SpaHosting.Detect(app.Environment);
+
+if (!app.Environment.IsDevelopment())
+{
+    // Tells browsers to use https only for this host. Harmless behind a TLS-terminating proxy (the header only
+    // matters on the https response the browser sees) and never sent in Development, where http is normal.
+    app.UseHsts();
+}
 
 app.UseMiddleware<SecurityHeadersMiddleware>(spa.Enabled);
 app.UseCors();

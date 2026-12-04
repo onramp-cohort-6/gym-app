@@ -64,6 +64,7 @@ public sealed class SwitchWorkspaceCommandHandler(
 
         // Rotate — same "current session, new token pair" pattern RefreshCommandHandler uses.
         stored.RevokedAt = DateTimeOffset.UtcNow;
+        stored.RevokedReason = Core.Domain.Identity.RefreshTokenRevokedReason.RotatedOut;
 
         var response = await tokenIssuanceService.IssueAsync(
             stored.User,

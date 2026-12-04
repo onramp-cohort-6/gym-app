@@ -30,7 +30,10 @@ public sealed class RefreshTokenRepository(CoreDbContext dbContext, ILogger<Refr
         {
             var rows = await dbContext.RefreshTokens
                 .Where(x => x.Id == tokenId && x.RevokedAt == null)
-                .ExecuteUpdateAsync(s => s.SetProperty(x => x.RevokedAt, revokedAt), cancellationToken);
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(x => x.RevokedAt, revokedAt)
+                    .SetProperty(x => x.RevokedReason, (RefreshTokenRevokedReason?)RefreshTokenRevokedReason.RotatedOut),
+                    cancellationToken);
             return rows == 1;
         }
         catch (Exception ex)
@@ -40,7 +43,8 @@ public sealed class RefreshTokenRepository(CoreDbContext dbContext, ILogger<Refr
         }
     }
 
-    public async Task RevokeAllForUserAsync(Guid userId, DateTimeOffset revokedAt, CancellationToken cancellationToken = default)
+    public async Task RevokeAllForUserAsync(
+        Guid userId, DateTimeOffset revokedAt, RefreshTokenRevokedReason reason, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -51,6 +55,7 @@ public sealed class RefreshTokenRepository(CoreDbContext dbContext, ILogger<Refr
             foreach (var token in tokens)
             {
                 token.RevokedAt = revokedAt;
+                token.RevokedReason = reason;
             }
         }
         catch (Exception ex)
@@ -106,6 +111,7 @@ public sealed class RefreshTokenRepository(CoreDbContext dbContext, ILogger<Refr
             foreach (var token in tokens)
             {
                 token.RevokedAt = revokedAt;
+                token.RevokedReason = RefreshTokenRevokedReason.UserRevoked;
             }
         }
         catch (Exception ex)
@@ -123,6 +129,7 @@ public sealed class RefreshTokenRepository(CoreDbContext dbContext, ILogger<Refr
                 .Where(x => x.RevokedAt == null)
                 .ExecuteUpdateAsync(s => s
                     .SetProperty(x => x.RevokedAt, revokedAt)
+                    .SetProperty(x => x.RevokedReason, (RefreshTokenRevokedReason?)RefreshTokenRevokedReason.UserRevoked)
                     .SetProperty(x => x.UpdatedAt, revokedAt)
                     .SetProperty(x => x.UpdatedBy, revokedBy),
                     cancellationToken);
@@ -153,6 +160,26 @@ public sealed class RefreshTokenRepository(CoreDbContext dbContext, ILogger<Refr
         catch (Exception ex)
         {
             logger.LogError(ex, "{Repository}.{Method} failed. UserId={UserId}", nameof(RefreshTokenRepository), nameof(GetRotationSamplesAsync), userId);
+            throw;
+        }
+    }
+
+    public async Task<List<SessionRotationSample>> GetRecentSamplesForUserAsync(
+        Guid userId, DateTimeOffset since, int take, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await dbContext.RefreshTokens
+                .AsNoTracking()
+                .Where(x => x.UserId == userId && x.CreatedAt >= since)
+                .OrderByDescending(x => x.CreatedAt)
+                .Take(Math.Clamp(take, 1, 500))
+                .Select(x => new SessionRotationSample(x.SessionId, x.IpAddress, x.UserAgent, x.CreatedAt))
+                .ToListAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. UserId={UserId}", nameof(RefreshTokenRepository), nameof(GetRecentSamplesForUserAsync), userId);
             throw;
         }
     }

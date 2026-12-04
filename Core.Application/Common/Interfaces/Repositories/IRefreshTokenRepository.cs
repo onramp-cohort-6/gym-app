@@ -6,7 +6,17 @@ namespace Core.Application.Common.Interfaces.Repositories;
 public interface IRefreshTokenRepository
 {
     Task<RefreshToken?> GetByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default);
-    Task RevokeAllForUserAsync(Guid userId, DateTimeOffset revokedAt, CancellationToken cancellationToken = default);
+    /// <summary>Revokes every unrevoked token of the user, recording <paramref name="reason"/>. Tracked; the caller saves.</summary>
+    Task RevokeAllForUserAsync(
+        Guid userId, DateTimeOffset revokedAt, RefreshTokenRevokedReason reason, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The user's most recent refresh-token rows (one per login or rotation, whatever their state) since
+    /// <paramref name="since"/>: at most <paramref name="take"/>, newest first. Read-only input for the new-device login
+    /// check, scoped to <paramref name="userId"/> so it can never return another user's rows.
+    /// </summary>
+    Task<List<SessionRotationSample>> GetRecentSamplesForUserAsync(
+        Guid userId, DateTimeOffset since, int take, CancellationToken cancellationToken = default);
 
     /// <summary>Active (non-revoked, non-expired) sessions for a user — one row per session.</summary>
     Task<List<RefreshToken>> GetActiveByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);

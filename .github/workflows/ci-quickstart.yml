@@ -28,6 +28,10 @@ on:
       - 'BackendStarter.slnx'
       - '.github/workflows/ci-quickstart.yml'
 
+# Least privilege: these jobs only read the repository.
+permissions:
+  contents: read
+
 jobs:
   quickstart:
     name: Clean checkout to first sign-in

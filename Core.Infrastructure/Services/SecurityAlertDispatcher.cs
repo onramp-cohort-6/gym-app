@@ -101,6 +101,10 @@ public sealed class SecurityAlertDispatcher(
             "Unusual activity on one of your sessions",
             "One of your signed-in sessions behaved unusually (for example it was used from a different device or network). It was not signed out. Review your active sessions and sign out any you do not recognise; if this was not you, change your password."),
 
+        SecurityAlertType.NewDeviceLogin => (
+            "New sign-in from a device we have not seen",
+            "Your account was just signed in to from a browser or device that is new to it. If this was you, there is nothing to do. If it was not, sign out the session in your account settings and change your password."),
+
         _ => ("Security alert", "A security-relevant change was made to your account.")
     };
 }

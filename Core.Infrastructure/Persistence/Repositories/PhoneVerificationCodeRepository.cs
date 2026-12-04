@@ -27,6 +27,22 @@ public sealed class PhoneVerificationCodeRepository(CoreDbContext dbContext) : I
             row.ConsumedAt = now;
     }
 
+    public async Task<bool> TryReserveAttemptAsync(Guid codeId, int maxAttempts, CancellationToken cancellationToken = default)
+    {
+        var reserved = await dbContext.PhoneVerificationCodes
+            .Where(x => x.Id == codeId && x.ConsumedAt == null && x.FailedAttempts < maxAttempts)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.FailedAttempts, x => x.FailedAttempts + 1), cancellationToken);
+        if (reserved == 0)
+            return false;
+
+        // Reaching the cap burns the code: a correct guess after the last allowed attempt is refused too.
+        var now = DateTimeOffset.UtcNow;
+        await dbContext.PhoneVerificationCodes
+            .Where(x => x.Id == codeId && x.ConsumedAt == null && x.FailedAttempts >= maxAttempts)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.ConsumedAt, (DateTimeOffset?)now), cancellationToken);
+        return true;
+    }
+
     public void Add(PhoneVerificationCode code) => dbContext.PhoneVerificationCodes.Add(code);
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>

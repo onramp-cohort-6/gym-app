@@ -81,7 +81,8 @@ public sealed class DisableMfaCommandHandler(
         if (!anyChannelLeft)
             await recoveryCodeRepository.RemoveAllForUserAsync(caller.UserId, cancellationToken);
 
-        await refreshTokenRepository.RevokeAllForUserAsync(caller.UserId, DateTimeOffset.UtcNow, cancellationToken);
+        await refreshTokenRepository.RevokeAllForUserAsync(
+            caller.UserId, DateTimeOffset.UtcNow, Core.Domain.Identity.RefreshTokenRevokedReason.UserRevoked, cancellationToken);
         await userRepository.SaveChangesAsync(cancellationToken);
 
         await activityLogService.LogAsync(

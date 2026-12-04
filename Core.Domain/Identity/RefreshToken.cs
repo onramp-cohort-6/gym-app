@@ -31,6 +31,12 @@ public sealed class RefreshToken : AuditableEntity
     public DateTimeOffset ExpiresAt { get; set; }
     public DateTimeOffset? RevokedAt { get; set; }
 
+    /// <summary>
+    /// Why the row was revoked (Plan.md decision #5). Null on rows revoked before the column existed; the refresh
+    /// handler reads a null as <see cref="RefreshTokenRevokedReason.RotatedOut"/>, the old behaviour.
+    /// </summary>
+    public RefreshTokenRevokedReason? RevokedReason { get; set; }
+
     public bool IsRevoked => RevokedAt.HasValue;
     public bool IsExpired => DateTimeOffset.UtcNow >= ExpiresAt;
 }

@@ -4,6 +4,7 @@ using Core.Application.Features.Auth.Commands.Logout;
 using Core.Application.Features.Auth.Commands.Refresh;
 using Core.Domain.Identity;
 using Core.Test.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace Core.Test;
@@ -344,7 +345,8 @@ public sealed class RefreshTokenTests(PgContainerFixture pg) : IntegrationTestBa
         var rotate = await ctx1.Sender.Send(new RefreshCommand(tokenA));
         Assert.True(rotate.IsSuccess);
 
-        // Replay the now-revoked token A — assumed breach
+        // Replay long after the rotation (outside the short grace window) — assumed breach
+        await BackdateRevocationAsync(tokenA);
         await using var ctx2 = AsAnon();
         var replay = await ctx2.Sender.Send(new RefreshCommand(tokenA));
         Assert.False(replay.IsSuccess);
@@ -358,6 +360,15 @@ public sealed class RefreshTokenTests(PgContainerFixture pg) : IntegrationTestBa
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
+
+    /// <summary>Moves a revoked token's <c>RevokedAt</c> into the past so a replay falls outside the rotation grace window.</summary>
+    private async Task BackdateRevocationAsync(string plainToken)
+    {
+        var hash = Sha256(plainToken);
+        await using var db = SeedDb();
+        await db.RefreshTokens.Where(t => t.TokenHash == hash)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, DateTimeOffset.UtcNow.AddMinutes(-5)));
+    }
 
     /// <summary>
     /// Seeds a user and a valid (non-expired, non-revoked) refresh token.

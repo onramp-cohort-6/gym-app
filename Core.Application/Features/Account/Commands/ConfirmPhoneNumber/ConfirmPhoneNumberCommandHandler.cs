@@ -43,14 +43,14 @@ public sealed class ConfirmPhoneNumberCommandHandler(
         if (latest is null || latest.IsConsumed || latest.IsExpired)
             return Result.Failure(invalid);
 
+        // Spend a guess first, atomically, then compare: parallel guesses cannot share one counted attempt.
+        if (!await codes.TryReserveAttemptAsync(latest.Id, PhoneVerificationCode.MaxCodeAttempts, cancellationToken))
+            return Result.Failure(invalid);
+
         var expected = tokenHasher.Hash(PhoneVerificationCodeIssuer.CodeKey(phone.Id, request.Code ?? string.Empty));
         if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(latest.CodeHash)))
         {
-            latest.FailedAttempts++;
-            if (latest.FailedAttempts >= PhoneVerificationCode.MaxCodeAttempts)
-                latest.ConsumedAt = DateTimeOffset.UtcNow;   // burned: a new code must be requested
-            await codes.SaveChangesAsync(cancellationToken);
-            logger.LogWarning("Phone code rejected — UserId={UserId} Attempts={Attempts}", caller.UserId, latest.FailedAttempts);
+            logger.LogWarning("Phone code rejected — UserId={UserId}", caller.UserId);
             return Result.Failure(invalid);
         }
 
