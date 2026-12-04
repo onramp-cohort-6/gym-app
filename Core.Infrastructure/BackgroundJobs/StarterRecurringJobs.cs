@@ -1,3 +1,4 @@
+using Core.Application.Features.Auth.Commands.RunMfaResetCompletion;
 using Core.Application.Features.Jobs.Commands.RunJobRunLogRetention;
 using Core.Application.Features.Jobs.Commands.RunSampleHeartbeat;
 using Core.Application.Features.Notifications.Commands.RunNotificationOutboxDispatch;
@@ -33,6 +34,13 @@ public sealed class StarterRecurringJobs(IJobRunner runner, ISender sender)
         runner.ExecuteAsync(JobDefinition.NotificationOutboxDispatchId, async ct =>
         {
             var result = await sender.Send(new RunNotificationOutboxDispatchCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
+    public Task RunMfaResetCompletionAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.MfaResetCompletionId, async ct =>
+        {
+            var result = await sender.Send(new RunMfaResetCompletionCommand(), ct);
             if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
         }, runId, cancellationToken);
 

@@ -4,16 +4,19 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Core.Api.Common.Mapping;
 using Core.Application.Common;
+using Core.Application.Features.Auth.Commands.CancelMfaReset;
 using Core.Application.Features.Auth.Commands.ForgotPassword;
 using Core.Application.Features.Auth.Commands.Logout;
 using Core.Application.Features.Auth.Commands.Refresh;
 using Core.Application.Features.Auth.Commands.Register;
+using Core.Application.Features.Auth.Commands.RequestMfaReset;
 using Core.Application.Features.Auth.Commands.ResetPasswordWithCode;
 using Core.Application.Features.Auth.Commands.SendMfaCode;
 using Core.Application.Features.Auth.Commands.SignInWithGoogle;
 using Core.Application.Features.Auth.Commands.SwitchWorkspace;
 using Core.Application.Features.Auth.Commands.VerifyEmail;
 using Core.Application.Features.Auth.Commands.VerifyMfa;
+using Core.Application.Features.Auth.Queries.GetMfaResetStatus;
 using Core.Application.Features.Auth.Queries.GetMyWorkspaces;
 using Core.Application.Features.Auth.Queries.Login;
 using Core.Domain.Identity;
@@ -93,6 +96,37 @@ public sealed class AuthController : ControllerBase
         SetRefreshTokenCookie(result.Value!.RefreshToken);
         return this.ToActionResult(Result<AccessTokenResponse>.Success(
             new AccessTokenResponse(result.Value!.AccessToken, result.Value!.MustChangeCredentials, result.Value!.MustChangePassword)));
+    }
+
+    /// <summary>
+    /// Lost every second factor: asks for the delayed self-service MFA reset (Plan.md Phase 8). Always 200 whether or not the
+    /// account exists or is eligible; 403 <c>Feature.Disabled</c> while email is not active (the challenge screen hides the
+    /// option then, from the public <c>GET /settings</c> flag <c>mfaResetByEmail</c>). An eligible request emails a cancel link at once.
+    /// </summary>
+    [HttpPost("mfa/reset/request")]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> RequestMfaReset(RequestMfaResetCommand command, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(command, cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    /// <summary>Where a pending reset stands, by the token from the email (POST so the token stays out of URLs and logs).</summary>
+    [HttpPost("mfa/reset/status")]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> GetMfaResetStatus(GetMfaResetStatusQuery query, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(query, cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    /// <summary>Cancels a pending reset with the token from the email; works any time before it takes effect.</summary>
+    [HttpPost("mfa/reset/cancel")]
+    [EnableRateLimiting("auth")]
+    public async Task<IActionResult> CancelMfaReset(CancelMfaResetCommand command, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(command, cancellationToken);
+        return this.ToActionResult(result);
     }
 
     [HttpPost("mfa/send-code")]

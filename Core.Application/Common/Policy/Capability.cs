@@ -21,5 +21,6 @@ public enum Capability
     SendTestEmail,
     PasswordResetEmail,
     GoogleSignIn,
-    PhoneVerification
+    PhoneVerification,
+    MfaResetEmail
 }

@@ -15,4 +15,5 @@ public sealed record AppSettingsResponse(
     bool PasswordResetByEmail = false,
     bool ForceEmailVerificationAtSignIn = false,
     bool GoogleSignIn = false,
-    string? GoogleClientId = null);
+    string? GoogleClientId = null,
+    bool MfaResetByEmail = false);

@@ -16,6 +16,9 @@ public sealed class JobDefinition : Entity
     /// <summary>Sends due notification-outbox messages (WhatsApp: first attempts that missed their immediate job, and every retry), dead-letters exhausted ones and purges old ones.</summary>
     public static readonly Guid NotificationOutboxDispatchId = Guid.Parse("00000000-0000-0000-0000-000000001940");
 
+    /// <summary>Applies the self-service MFA resets (Plan.md Phase 8) whose delay has passed and that were not cancelled; idempotent, claims each request first.</summary>
+    public static readonly Guid MfaResetCompletionId = Guid.Parse("00000000-0000-0000-0000-000000001950");
+
     public string Key { get; set; } = null!;
     public string Name { get; set; } = null!;
     public string Description { get; set; } = null!;

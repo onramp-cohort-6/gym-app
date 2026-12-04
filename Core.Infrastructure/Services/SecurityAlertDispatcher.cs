@@ -105,6 +105,18 @@ public sealed class SecurityAlertDispatcher(
             "New sign-in from a device we have not seen",
             "Your account was just signed in to from a browser or device that is new to it. If this was you, there is nothing to do. If it was not, sign out the session in your account settings and change your password."),
 
+        SecurityAlertType.MfaResetRequested => (
+            "A two-factor reset was requested",
+            "Someone asked to remove every two-factor method from your account. It will only happen after a waiting period, and you can cancel it with the link in the email we sent you. If this was not you, cancel it and change your password."),
+
+        SecurityAlertType.MfaResetCancelled => (
+            "The two-factor reset was cancelled",
+            "The pending request to remove the two-factor methods from your account was cancelled. Your two-factor sign-in is unchanged."),
+
+        SecurityAlertType.MfaResetCompleted => (
+            "Two-factor authentication was reset",
+            "After the waiting period, every two-factor method and recovery code was removed from your account and every session was signed out. Sign in with your password and set up two-factor authentication again. If you did not ask for this, secure your account immediately."),
+
         _ => ("Security alert", "A security-relevant change was made to your account.")
     };
 }

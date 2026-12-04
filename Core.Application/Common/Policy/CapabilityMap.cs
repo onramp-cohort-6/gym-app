@@ -10,7 +10,7 @@ public static class CapabilityMap
     {
         Capability.EmailVerification or Capability.MfaEmail or Capability.NotificationEmail
             or Capability.SecurityAlertEmails or Capability.Invites or Capability.SendTestEmail
-            or Capability.PasswordResetEmail => ServiceKind.Email,
+            or Capability.PasswordResetEmail or Capability.MfaResetEmail => ServiceKind.Email,
         Capability.MfaSms or Capability.NotificationSms or Capability.PhoneVerification => ServiceKind.Sms,
         Capability.MfaWhatsApp or Capability.NotificationWhatsApp => ServiceKind.WhatsApp,
         Capability.MfaPush or Capability.NotificationPush => ServiceKind.Push,

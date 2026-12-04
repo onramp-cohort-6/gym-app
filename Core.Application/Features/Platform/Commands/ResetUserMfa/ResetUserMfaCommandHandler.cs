@@ -52,13 +52,7 @@ public sealed class ResetUserMfaCommandHandler(
             }
         }
 
-        target.Mfa.IsTotpMfaEnabled = false;
-        target.Mfa.TotpSecretEncrypted = null;
-        target.Mfa.TotpEnabledAt = null;
-        target.Mfa.IsEmailMfaEnabled = false;
-        target.Mfa.IsSmsMfaEnabled = false;
-        target.Mfa.IsWhatsAppMfaEnabled = false;
-        target.Mfa.IsPushMfaEnabled = false;
+        target.Mfa.ClearAllMethods();
         await recoveryCodeRepository.RemoveAllForUserAsync(target.Id, cancellationToken);
         await refreshTokenRepository.RevokeAllForUserAsync(
             target.Id, DateTimeOffset.UtcNow, Core.Domain.Identity.RefreshTokenRevokedReason.UserRevoked, cancellationToken);

@@ -65,6 +65,7 @@ public static class DependencyInjection
         services.AddScoped<IChannelLimitsProvider, ChannelLimitsProvider>();
         services.AddScoped<IResendTemplateCatalog, ResendTemplateCatalog>();
         services.AddScoped<IPasswordResetCodeRepository, PasswordResetCodeRepository>();
+        services.AddScoped<IMfaResetRequestRepository, MfaResetRequestRepository>();
         services.AddScoped<IMfaOneTimeCodeRepository, MfaOneTimeCodeRepository>();
         services.AddScoped<IUserQueryRepository, UserQueryRepository>();
         services.AddScoped<IActivityLogRepository, ActivityLogRepository>();
@@ -110,6 +111,7 @@ public static class DependencyInjection
 
         // WhatsApp notification outbox (Plan.md Phase 10): rows in PostgreSQL, sent (retried, dead-lettered) by the job engine.
         services.Configure<NotificationOutboxOptions>(configuration.GetSection(NotificationOutboxOptions.SectionName));
+        services.Configure<MfaResetOptions>(configuration.GetSection(MfaResetOptions.SectionName));
         services.AddScoped<INotificationOutboxProcessor, NotificationOutboxProcessor>();
         services.AddScoped<INotificationOutboxScheduler, HangfireNotificationOutboxScheduler>();
         services.AddScoped<NotificationOutboxJobs>();
