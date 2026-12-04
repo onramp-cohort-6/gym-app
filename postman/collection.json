@@ -292,6 +292,126 @@
           ]
         },
         {
+          "name": "Request MFA Reset",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/mfa/reset/request",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "mfa",
+                "reset",
+                "request"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"user@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Delayed self-service MFA reset (Plan.md Phase 8, lost-device path 2). Public, rate-limited (auth). identifier is an email or a username. ALWAYS 200, whether or not the account exists or qualifies (verified email, at least one MFA method on, not a platform admin); an eligible request emails a cancel link at once and the reset is applied by the MfaResetCompletion job after MfaReset:DelayHours (24 by default, clamped 24-72). 403 Feature.Disabled while email is inactive (the challenge screen hides the option: GET /settings returns mfaResetByEmail)."
+          }
+        },
+        {
+          "name": "Get MFA Reset Status",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/mfa/reset/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "mfa",
+                "reset",
+                "status"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Where a pending reset stands, by the cancel token from the email (POST so the token stays out of URLs). Response: { status: Pending|Processing|Completed|Cancelled, requestedAt, completesAt, resolvedAt, canCancel }. 401 MfaReset.InvalidToken for any unknown token. Not capability-gated."
+          }
+        },
+        {
+          "name": "Cancel MFA Reset",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/mfa/reset/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "mfa",
+                "reset",
+                "cancel"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Cancels a pending reset with the token from the email, any time before it takes effect. Public, rate-limited (auth), not capability-gated. Cancelling twice is a success; 409 MfaReset.AlreadyCompleted once the reset ran or is being applied; 401 MfaReset.InvalidToken for an unknown token. Sends a security alert and logs MfaResetCancelled."
+          }
+        },
+        {
           "name": "Sign In With Google",
           "description": "Public, rate-limited. Body carries the Google ID token from Google Identity Services. Returns tokens + refresh cookie, or an MFA challenge like Login. 403 Feature.Disabled while GoogleSignIn:ClientId is empty.",
           "request": {

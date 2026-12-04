@@ -65,8 +65,13 @@ revokes every session and sends a security alert.
 1. **Recovery codes** (fast path). Each code (10 hex characters) works once. They are accepted on the
    Totp entry of `POST /auth/mfa/verify` even if TOTP is not enabled, so a user who only has Email, SMS or
    Push can still sign in when that service is the broken part. Regenerating invalidates the old set.
-2. **Self-service email reset with a delay** (24-72 hours, cancel link in a security alert). Not built:
-   it needs a table for the pending request.
+2. **Self-service email reset with a delay** (built). From the sign-in challenge the user asks for a reset
+   (`POST /auth/mfa/reset/request`, public, always 200). An eligible account (verified email, an MFA method on,
+   not a platform admin) gets a cancel link by email at once and a security alert. Nothing changes until
+   `MfaReset:DelayHours` (24 by default, clamped 24-72) has passed; the owner can cancel before that
+   (`POST /auth/mfa/reset/cancel`, status at `/status`). Then the `MfaResetCompletion` job clears every MFA
+   method and recovery code, revokes every session and sends an alert. One open request per user; needs the
+   email service (capability `MfaResetEmail`).
 3. **Platform-admin override** (last resort). `POST /platform/users/{id}/mfa/reset` resets every method
    and recovery code and revokes the target's sessions. The platform admin always may; an organisation
    admin only for ordinary members of an organisation the platform admin delegated it to
