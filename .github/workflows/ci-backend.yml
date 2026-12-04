@@ -38,6 +38,10 @@ on:
       - 'Dockerfile'
       - '.github/workflows/ci-backend.yml'
 
+# Least privilege: these jobs only read the repository.
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     name: Backend build and test

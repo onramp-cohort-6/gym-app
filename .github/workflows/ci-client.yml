@@ -19,6 +19,10 @@ on:
       - 'Core.Client/**'
       - '.github/workflows/ci-client.yml'
 
+# Least privilege: these jobs only read the repository.
+permissions:
+  contents: read
+
 jobs:
   lint-and-build:
     name: Client format, lint and build
