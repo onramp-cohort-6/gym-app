@@ -24,6 +24,7 @@ export default tseslint.config(
                 '**/build/',
                 '**/node_modules/',
                 '**/dist/',
+                'public/',
                 '**/_source/',
                 '**/.prettierrc.js',
                 '**/.eslintrc.js',
