@@ -6,6 +6,7 @@ using Core.Application.Features.Changelog.Commands.UpdateChangelogRelease;
 using Core.Application.Features.Changelog.Queries.GetChangelog;
 using Core.Application.Features.Changelog.Queries.GetChangelogReleaseById;
 using Core.Domain.Changelog;
+using Core.Domain.Identity;
 using Core.Test.Infrastructure;
 using Xunit;
 
@@ -26,10 +27,60 @@ namespace Core.Test;
 [Collection("Integration")]
 public sealed class ChangelogManagementTests(PgContainerFixture pg) : IntegrationTestBase(pg)
 {
+    /// <summary>Seeds a user (platform admin or not) and returns a context acting as that user.</summary>
+    private TestContext AsUser(bool platformAdmin)
+    {
+        var id = Guid.NewGuid();
+        var user = new User
+        {
+            Id = id, Email = $"cl-{Uid()}@test.local", FirstName = "CL",
+            PasswordHash = "x", IsPlatformAdmin = platformAdmin, IsActive = true,
+            Mfa = new MfaSettings { UserId = id },
+            Notifications = new NotificationSettings { UserId = id },
+        };
+        using (var db = SeedDb())
+        {
+            db.Users.Add(user);
+            db.SaveChanges();
+        }
+
+        return As(id, user.Email!);
+    }
+
+    private TestContext AsPlatformAdmin() => AsUser(platformAdmin: true);
+
+    /// <summary>
+    /// The changelog is app-wide: an ordinary (non-platform) caller is refused on every write with
+    /// <c>Changelog.PlatformAdminOnly</c>, even if the controller's permission claim let the request through.
+    /// </summary>
+    [Fact]
+    public async Task Changelog_writes_are_refused_for_a_non_platform_caller()
+    {
+        await using var admin = AsPlatformAdmin();
+        var created = await admin.Sender.Send(new CreateChangelogReleaseCommand(
+            $"9.1.{Uid()}", DateTimeOffset.UtcNow, [new ChangelogEntryInput(ChangelogEntryType.Added, "seed")]));
+        Assert.True(created.IsSuccess, created.Error?.Message);
+        var releaseId = created.Value;
+
+        await using var ctx = AsUser(platformAdmin: false);
+
+        var create = await ctx.Sender.Send(new CreateChangelogReleaseCommand("9.0.1", DateTimeOffset.UtcNow, [new ChangelogEntryInput(ChangelogEntryType.Added, "x")]));
+        var update = await ctx.Sender.Send(new UpdateChangelogReleaseCommand(releaseId, "9.0.2", null));
+        var addEntry = await ctx.Sender.Send(new AddChangelogEntryCommand(releaseId, ChangelogEntryType.Added, "x"));
+        var delEntry = await ctx.Sender.Send(new DeleteChangelogEntryCommand(releaseId, Guid.NewGuid()));
+        var delRelease = await ctx.Sender.Send(new DeleteChangelogReleaseCommand(releaseId));
+
+        Assert.Equal("Changelog.PlatformAdminOnly", create.Error!.Code);
+        Assert.Equal("Changelog.PlatformAdminOnly", update.Error!.Code);
+        Assert.Equal("Changelog.PlatformAdminOnly", addEntry.Error!.Code);
+        Assert.Equal("Changelog.PlatformAdminOnly", delEntry.Error!.Code);
+        Assert.Equal("Changelog.PlatformAdminOnly", delRelease.Error!.Code);
+    }
+
     [Fact]
     public async Task GetChangelog_returns_seeded_releases_newest_first()
     {
-        await using var ctx = As(Guid.NewGuid(), "n/a");
+        await using var ctx = AsPlatformAdmin();
         var result = await ctx.Sender.Send(new GetChangelogQuery(Page: 1, PageSize: 100));
 
         Assert.True(result.IsSuccess, result.Error.Message);
@@ -45,7 +96,7 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     [Fact]
     public async Task GetChangelog_seeded_release_has_correctly_ordered_entries()
     {
-        await using var ctx = As(Guid.NewGuid(), "n/a");
+        await using var ctx = AsPlatformAdmin();
         var result = await ctx.Sender.Send(new GetChangelogQuery(Page: 1, PageSize: 100));
 
         Assert.True(result.IsSuccess);
@@ -60,7 +111,7 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     [Fact]
     public async Task GetChangelog_respects_page_size()
     {
-        await using var ctx = As(Guid.NewGuid(), "n/a");
+        await using var ctx = AsPlatformAdmin();
         var result = await ctx.Sender.Send(new GetChangelogQuery(Page: 1, PageSize: 2));
 
         Assert.True(result.IsSuccess);
@@ -77,7 +128,7 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
         // Deliberately created with "third" at SortOrder 0 — the point of this test is just
         // that GetById returns them in whatever SortOrder they were persisted with.
 
-        await using var ctx = As(Guid.NewGuid(), "n/a");
+        await using var ctx = AsPlatformAdmin();
         var result = await ctx.Sender.Send(new GetChangelogReleaseByIdQuery(release));
 
         Assert.True(result.IsSuccess, result.Error.Message);
@@ -88,7 +139,7 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     [Fact]
     public async Task GetChangelogReleaseById_unknown_id_returns_not_found()
     {
-        await using var ctx = As(Guid.NewGuid(), "n/a");
+        await using var ctx = AsPlatformAdmin();
         var result = await ctx.Sender.Send(new GetChangelogReleaseByIdQuery(Guid.NewGuid()));
 
         Assert.False(result.IsSuccess);
@@ -99,7 +150,7 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     public async Task CreateChangelogRelease_persists_release_and_entries_in_order()
     {
         var version = $"9.0.{Uid()}";
-        await using var ctx = As(Guid.NewGuid(), "n/a");
+        await using var ctx = AsPlatformAdmin();
         var result = await ctx.Sender.Send(new CreateChangelogReleaseCommand(
             version,
             DateTimeOffset.UtcNow,
@@ -110,7 +161,7 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
 
         Assert.True(result.IsSuccess, result.Error.Message);
 
-        await using var getCtx = As(Guid.NewGuid(), "n/a");
+        await using var getCtx = AsPlatformAdmin();
         var getResult = await getCtx.Sender.Send(new GetChangelogReleaseByIdQuery(result.Value));
 
         Assert.True(getResult.IsSuccess);
@@ -124,11 +175,11 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     public async Task CreateChangelogRelease_duplicate_version_returns_conflict()
     {
         var version = $"9.1.{Uid()}";
-        await using var ctx1 = As(Guid.NewGuid(), "n/a");
+        await using var ctx1 = AsPlatformAdmin();
         await ctx1.Sender.Send(new CreateChangelogReleaseCommand(
             version, DateTimeOffset.UtcNow, [new ChangelogEntryInput(ChangelogEntryType.Added, "x")]));
 
-        await using var ctx2 = As(Guid.NewGuid(), "n/a");
+        await using var ctx2 = AsPlatformAdmin();
         var result = await ctx2.Sender.Send(new CreateChangelogReleaseCommand(
             version, DateTimeOffset.UtcNow, [new ChangelogEntryInput(ChangelogEntryType.Added, "y")]));
 
@@ -139,7 +190,7 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     [Fact]
     public async Task CreateChangelogRelease_with_no_entries_is_rejected()
     {
-        await using var ctx = As(Guid.NewGuid(), "n/a");
+        await using var ctx = AsPlatformAdmin();
         var result = await ctx.Sender.Send(new CreateChangelogReleaseCommand(
             $"9.2.{Uid()}", DateTimeOffset.UtcNow, []));
 
@@ -153,11 +204,11 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
         var release = await CreateReleaseAsync("Update test", (ChangelogEntryType.Fixed, "x"));
         var newDate = new DateTimeOffset(2030, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
-        await using var updateCtx = As(Guid.NewGuid(), "n/a");
+        await using var updateCtx = AsPlatformAdmin();
         var update = await updateCtx.Sender.Send(new UpdateChangelogReleaseCommand(release, Version: null, ReleasedAt: newDate));
         Assert.True(update.IsSuccess, update.Error.Message);
 
-        await using var getCtx = As(Guid.NewGuid(), "n/a");
+        await using var getCtx = AsPlatformAdmin();
         var result = await getCtx.Sender.Send(new GetChangelogReleaseByIdQuery(release));
 
         Assert.True(result.IsSuccess);
@@ -168,14 +219,14 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     public async Task UpdateChangelogRelease_to_an_already_used_version_returns_conflict()
     {
         var takenVersion = $"9.3.{Uid()}";
-        await using (var seedCtx = As(Guid.NewGuid(), "n/a"))
+        await using (var seedCtx = AsPlatformAdmin())
         {
             await seedCtx.Sender.Send(new CreateChangelogReleaseCommand(
                 takenVersion, DateTimeOffset.UtcNow, [new ChangelogEntryInput(ChangelogEntryType.Added, "x")]));
         }
         var release = await CreateReleaseAsync("Conflict test", (ChangelogEntryType.Fixed, "y"));
 
-        await using var ctx = As(Guid.NewGuid(), "n/a");
+        await using var ctx = AsPlatformAdmin();
         var result = await ctx.Sender.Send(new UpdateChangelogReleaseCommand(release, Version: takenVersion, ReleasedAt: null));
 
         Assert.False(result.IsSuccess);
@@ -185,7 +236,7 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     [Fact]
     public async Task UpdateChangelogRelease_unknown_id_returns_not_found()
     {
-        await using var ctx = As(Guid.NewGuid(), "n/a");
+        await using var ctx = AsPlatformAdmin();
         var result = await ctx.Sender.Send(new UpdateChangelogReleaseCommand(Guid.NewGuid(), Version: "9.9.9", ReleasedAt: null));
 
         Assert.False(result.IsSuccess);
@@ -197,11 +248,11 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     {
         var release = await CreateReleaseAsync("Delete test", (ChangelogEntryType.Fixed, "x"));
 
-        await using var deleteCtx = As(Guid.NewGuid(), "n/a");
+        await using var deleteCtx = AsPlatformAdmin();
         var delete = await deleteCtx.Sender.Send(new DeleteChangelogReleaseCommand(release));
         Assert.True(delete.IsSuccess, delete.Error.Message);
 
-        await using var getCtx = As(Guid.NewGuid(), "n/a");
+        await using var getCtx = AsPlatformAdmin();
         var result = await getCtx.Sender.Send(new GetChangelogReleaseByIdQuery(release));
         Assert.False(result.IsSuccess);
         Assert.Equal("Changelog.NotFound", result.Error.Code);
@@ -210,7 +261,7 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     [Fact]
     public async Task DeleteChangelogRelease_unknown_id_returns_not_found()
     {
-        await using var ctx = As(Guid.NewGuid(), "n/a");
+        await using var ctx = AsPlatformAdmin();
         var result = await ctx.Sender.Send(new DeleteChangelogReleaseCommand(Guid.NewGuid()));
 
         Assert.False(result.IsSuccess);
@@ -222,11 +273,11 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     {
         var release = await CreateReleaseAsync("Append test", (ChangelogEntryType.Fixed, "first"));
 
-        await using var addCtx = As(Guid.NewGuid(), "n/a");
+        await using var addCtx = AsPlatformAdmin();
         var add = await addCtx.Sender.Send(new AddChangelogEntryCommand(release, ChangelogEntryType.Added, "second"));
         Assert.True(add.IsSuccess, add.Error.Message);
 
-        await using var getCtx = As(Guid.NewGuid(), "n/a");
+        await using var getCtx = AsPlatformAdmin();
         var result = await getCtx.Sender.Send(new GetChangelogReleaseByIdQuery(release));
 
         Assert.True(result.IsSuccess);
@@ -238,7 +289,7 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     [Fact]
     public async Task AddChangelogEntry_unknown_release_returns_not_found()
     {
-        await using var ctx = As(Guid.NewGuid(), "n/a");
+        await using var ctx = AsPlatformAdmin();
         var result = await ctx.Sender.Send(new AddChangelogEntryCommand(Guid.NewGuid(), ChangelogEntryType.Fixed, "x"));
 
         Assert.False(result.IsSuccess);
@@ -252,15 +303,15 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
             (ChangelogEntryType.Fixed, "keep"),
             (ChangelogEntryType.Added, "remove"));
 
-        await using var getBeforeCtx = As(Guid.NewGuid(), "n/a");
+        await using var getBeforeCtx = AsPlatformAdmin();
         var before = await getBeforeCtx.Sender.Send(new GetChangelogReleaseByIdQuery(release));
         var entryToRemove = before.Value!.Entries.Single(e => e.Description == "remove");
 
-        await using var deleteCtx = As(Guid.NewGuid(), "n/a");
+        await using var deleteCtx = AsPlatformAdmin();
         var delete = await deleteCtx.Sender.Send(new DeleteChangelogEntryCommand(release, entryToRemove.Id));
         Assert.True(delete.IsSuccess, delete.Error.Message);
 
-        await using var getAfterCtx = As(Guid.NewGuid(), "n/a");
+        await using var getAfterCtx = AsPlatformAdmin();
         var after = await getAfterCtx.Sender.Send(new GetChangelogReleaseByIdQuery(release));
         var entry = Assert.Single(after.Value!.Entries);
         Assert.Equal("keep", entry.Description);
@@ -274,11 +325,11 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
         var releaseA = await CreateReleaseAsync("Release A", (ChangelogEntryType.Fixed, "a-entry"));
         var releaseB = await CreateReleaseAsync("Release B", (ChangelogEntryType.Fixed, "b-entry"));
 
-        await using var getCtx = As(Guid.NewGuid(), "n/a");
+        await using var getCtx = AsPlatformAdmin();
         var releaseAData = await getCtx.Sender.Send(new GetChangelogReleaseByIdQuery(releaseA));
         var entryIdFromA = releaseAData.Value!.Entries[0].Id;
 
-        await using var deleteCtx = As(Guid.NewGuid(), "n/a");
+        await using var deleteCtx = AsPlatformAdmin();
         var result = await deleteCtx.Sender.Send(new DeleteChangelogEntryCommand(releaseB, entryIdFromA));
 
         Assert.False(result.IsSuccess);
@@ -290,7 +341,7 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     {
         var release = await CreateReleaseAsync("Unknown entry test", (ChangelogEntryType.Fixed, "x"));
 
-        await using var ctx = As(Guid.NewGuid(), "n/a");
+        await using var ctx = AsPlatformAdmin();
         var result = await ctx.Sender.Send(new DeleteChangelogEntryCommand(release, Guid.NewGuid()));
 
         Assert.False(result.IsSuccess);
@@ -301,7 +352,7 @@ public sealed class ChangelogManagementTests(PgContainerFixture pg) : Integratio
     /// pipeline and returns its id, for tests that need an existing release to act on.</summary>
     private async Task<Guid> CreateReleaseAsync(string label, params (ChangelogEntryType Type, string Description)[] entries)
     {
-        await using var ctx = As(Guid.NewGuid(), "n/a");
+        await using var ctx = AsPlatformAdmin();
         var result = await ctx.Sender.Send(new CreateChangelogReleaseCommand(
             $"0.0.{Uid()}",
             DateTimeOffset.UtcNow,
