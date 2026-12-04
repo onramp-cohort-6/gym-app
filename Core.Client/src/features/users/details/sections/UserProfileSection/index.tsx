@@ -38,7 +38,10 @@ const UserProfileSection = ({
     onToggleActiveClick,
 }: UserProfileSectionProps) => {
     const handleSocialNavigate = (link: string) => {
-        window.open(`https://${link}`, '_blank', 'rel=noopener noreferrer')
+        // 'noopener,noreferrer' are real window features; the old 'rel=...' string was ignored,
+        // leaving window.opener reachable from the opened page (reverse tabnabbing).
+        const target = link.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+        window.open(`https://${target}`, '_blank', 'noopener,noreferrer')
     }
 
     return (

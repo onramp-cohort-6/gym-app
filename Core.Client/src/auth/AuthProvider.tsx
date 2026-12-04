@@ -145,8 +145,15 @@ function AuthProvider({ children }: AuthProviderProps) {
         const params = new URLSearchParams(search)
         const redirectUrl = params.get(REDIRECT_URL_KEY)
 
+        // The redirect target comes from the query string: only an in-app absolute path is allowed
+        // ("/x", never "//host", "/\\host" or a scheme), so a crafted link cannot send the user elsewhere.
+        const isInAppPath =
+            redirectUrl !== null &&
+            /^\/(?![/\\])/.test(redirectUrl) &&
+            !/[\t\r\n]/.test(redirectUrl)
+
         navigatorRef.current?.navigate(
-            redirectUrl ? redirectUrl : appConfig.authenticatedEntryPath,
+            isInAppPath ? redirectUrl : appConfig.authenticatedEntryPath,
         )
     }
 
@@ -363,8 +370,13 @@ function AuthProvider({ children }: AuthProviderProps) {
         return { status: 'success', message: '' }
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const signInFailure = (errors: any, google: boolean) => {
+    /** The human-readable text of a caught value, if it has any. */
+    const errorText = (errors: unknown): string | undefined => {
+        if (errors instanceof Error) return errors.message || errors.toString()
+        return typeof errors === 'string' && errors ? errors : undefined
+    }
+
+    const signInFailure = (errors: unknown, google: boolean) => {
         if (errors instanceof UnauthorizedError) {
             // A rejected login is the response itself, not a dead
             // session — never sign out or redirect from here. Branch on
@@ -373,7 +385,7 @@ function AuthProvider({ children }: AuthProviderProps) {
                 status: 'failed' as const,
                 message:
                     errors.code === 'Auth.InvalidCredentials' ||
-                    !errors?.message
+                    !errors.message
                         ? i18n.t('signIn.invalidCredentials')
                         : errors.message,
             }
@@ -395,8 +407,7 @@ function AuthProvider({ children }: AuthProviderProps) {
         return {
             status: 'failed' as const,
             message:
-                errors?.message ||
-                errors?.toString?.() ||
+                errorText(errors) ||
                 (google
                     ? 'Unable to sign in with Google'
                     : 'Unable to sign in'),
@@ -440,8 +451,7 @@ function AuthProvider({ children }: AuthProviderProps) {
                 status: 'success',
                 message: 'Account created — please sign in.',
             }
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } catch (errors: any) {
+        } catch (errors) {
             if (errors instanceof TooManyRequestsError) {
                 return {
                     status: 'failed',
@@ -451,10 +461,7 @@ function AuthProvider({ children }: AuthProviderProps) {
             }
             return {
                 status: 'failed',
-                message:
-                    errors?.message ||
-                    errors?.toString?.() ||
-                    'Unable to sign up',
+                message: errorText(errors) || 'Unable to sign up',
             }
         }
     }
