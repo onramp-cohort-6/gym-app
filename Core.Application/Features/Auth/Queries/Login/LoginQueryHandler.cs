@@ -59,14 +59,9 @@ public sealed class LoginQueryHandler(
         // generic 401, keeping account existence/status hidden from everyone else.
         if (!passwordHasher.VerifyPassword(request.Password, user.PasswordHash))
         {
-            user.FailedLoginCount++;
-            if (user.FailedLoginCount >= User.MaxFailedLogins)
-            {
-                user.LockedUntil = DateTimeOffset.UtcNow.Add(User.LockDuration);
-                user.FailedLoginCount = 0;
+            // Atomic counter (one UPDATE per attempt), so a burst of parallel wrong passwords is counted in full.
+            if (await userRepository.RegisterFailedLoginAsync(user.Id, cancellationToken))
                 logger.LogWarning("Account locked after repeated failed logins — UserId={UserId}", user.Id);
-            }
-            await userRepository.SaveChangesAsync(cancellationToken);
             logger.LogWarning("Login failed for Identifier={Identifier} — invalid credentials or inactive account", identifier);
             return Result<AuthTokenResponse>.Failure(Error.Unauthorized(
                 "Auth.InvalidCredentials",

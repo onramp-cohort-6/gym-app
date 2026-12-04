@@ -383,6 +383,22 @@ public sealed class UserRepository : IUserRepository
         }
     }
 
+    public async Task<bool> RegisterFailedLoginAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        await _dbContext.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.FailedLoginCount, u => u.FailedLoginCount + 1), cancellationToken);
+
+        // Once the counter reaches the cap, lock and reset it. The condition lives in the UPDATE itself.
+        var lockedUntil = DateTimeOffset.UtcNow.Add(User.LockDuration);
+        var locked = await _dbContext.Users
+            .Where(u => u.Id == userId && u.FailedLoginCount >= User.MaxFailedLogins)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(u => u.LockedUntil, (DateTimeOffset?)lockedUntil)
+                .SetProperty(u => u.FailedLoginCount, 0), cancellationToken);
+        return locked > 0;
+    }
+
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         try

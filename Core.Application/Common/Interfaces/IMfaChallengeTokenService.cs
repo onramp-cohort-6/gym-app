@@ -21,4 +21,16 @@ public interface IMfaChallengeTokenService
 
     /// <summary>Returns the challenged user's id if the token is valid, otherwise null.</summary>
     Guid? ValidateChallengeToken(string token);
+
+    /// <summary>
+    /// Like <see cref="ValidateChallengeToken"/> but also returns the token's <c>jti</c> and expiry, which the verify step
+    /// uses to make a challenge single-use (see <c>IConsumedMfaChallengeRepository</c>). Null when the token is invalid.
+    /// </summary>
+    MfaChallengeInfo? ValidateChallenge(string token);
 }
+
+/// <summary>The verified identity of an MFA challenge token.</summary>
+/// <param name="UserId">The challenged user.</param>
+/// <param name="TokenId">The token's unique <c>jti</c>.</param>
+/// <param name="ExpiresAt">When the token expires (UTC).</param>
+public sealed record MfaChallengeInfo(Guid UserId, Guid TokenId, DateTimeOffset ExpiresAt);

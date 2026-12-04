@@ -67,6 +67,8 @@ public sealed class DataRetentionService(
         var resets = await db.PasswordResetCodes.Where(c => c.ExpiresAt < day).ExecuteDeleteAsync(ct);
         var phoneCodes = await db.PhoneVerificationCodes.Where(c => c.ExpiresAt < day).ExecuteDeleteAsync(ct);
         var mfaCodes = await db.MfaOneTimeCodes.Where(c => c.ExpiresAt < day).ExecuteDeleteAsync(ct);
+        // A redeemed-challenge marker only matters until its token would have expired.
+        await db.ConsumedMfaChallenges.Where(c => c.ExpiresAt < now).ExecuteDeleteAsync(ct);
         var invites = await db.WorkspaceInvites.Where(i => i.ExpiresAt < month).ExecuteDeleteAsync(ct);
 
         var settings = options.Value;

@@ -44,14 +44,18 @@ public sealed class VerifyEmailCodeCommandHandler(
         if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(latest.TokenHash)))
         {
             logger.LogWarning("Email code rejected — UserId={UserId}", caller.UserId);
+            await tokens.BurnIfExhaustedAsync(latest.Id, EmailVerificationToken.MaxCodeAttempts, cancellationToken);
             return Result.Failure(invalid);
         }
+
+        // Right code: spend it atomically. A parallel submission of the same code loses here.
+        if (!await tokens.TryConsumeAsync(latest.Id, cancellationToken))
+            return Result.Failure(invalid);
 
         var user = await userRepository.GetByIdAsync(caller.UserId, cancellationToken);
         if (user is null)
             return Result.Failure(Error.NotFound("User.NotFound", "User not found."));
 
-        latest.ConsumedAt = DateTimeOffset.UtcNow;
         user.EmailVerified = true;
         await tokens.SaveChangesAsync(cancellationToken);
 

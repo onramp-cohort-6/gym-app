@@ -34,13 +34,24 @@ public sealed class PasswordResetCodeRepository(CoreDbContext dbContext) : IPass
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.FailedAttempts, x => x.FailedAttempts + 1), cancellationToken);
         if (reserved == 0)
             return false;
+        return true;
+    }
 
-        // Reaching the cap burns the code: a correct guess after the last allowed attempt is refused too.
+    public async Task<bool> TryConsumeAsync(Guid codeId, CancellationToken cancellationToken = default)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var spent = await dbContext.PasswordResetCodes
+            .Where(x => x.Id == codeId && x.ConsumedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.ConsumedAt, (DateTimeOffset?)now), cancellationToken);
+        return spent == 1;
+    }
+
+    public async Task BurnIfExhaustedAsync(Guid codeId, int maxAttempts, CancellationToken cancellationToken = default)
+    {
         var now = DateTimeOffset.UtcNow;
         await dbContext.PasswordResetCodes
             .Where(x => x.Id == codeId && x.ConsumedAt == null && x.FailedAttempts >= maxAttempts)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.ConsumedAt, (DateTimeOffset?)now), cancellationToken);
-        return true;
     }
 
     public void Add(PasswordResetCode code) => dbContext.PasswordResetCodes.Add(code);
