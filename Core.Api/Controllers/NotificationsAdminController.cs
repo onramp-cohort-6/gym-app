@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Core.Api.Common.Mapping;
 using Core.Application.Features.Notifications.Commands.DeleteSentNotification;
 using Core.Application.Features.Notifications.Commands.SendNotification;
@@ -16,6 +17,7 @@ namespace Core.Api.Controllers;
 public sealed class NotificationsAdminController(IMediator mediator) : ControllerBase
 {
     [HttpPost("send")]
+    [EnableRateLimiting("outbound-send")]
     [Authorize(Policy = PermissionCatalog.Policies.NotificationsManage)]
     public async Task<IActionResult> Send(SendNotificationCommand command, CancellationToken cancellationToken = default)
     {

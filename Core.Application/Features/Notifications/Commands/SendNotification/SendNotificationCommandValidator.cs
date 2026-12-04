@@ -9,6 +9,10 @@ public sealed class SendNotificationCommandValidator : AbstractValidator<SendNot
     {
         RuleFor(x => x.Title).NotEmpty().MaximumLength(200);
         RuleFor(x => x.Body).NotEmpty().MaximumLength(2000);
+        RuleFor(x => x.Link)
+            .MaximumLength(500)
+            .Must(Core.Application.Common.Validation.SafeLink.IsSafe)
+            .WithMessage("Link must be an http(s) address or a relative path.");
         RuleFor(x => x.Type).IsInEnum();
         RuleFor(x => x.Channels)
             .Must(c => c != NotificationChannel.None)

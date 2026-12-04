@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Core.Api.Common.Mapping;
 using Core.Domain.Identity;
 using Core.Application.Features.Workspaces.Queries.GetWorkspaces;
@@ -220,6 +221,7 @@ public sealed class WorkspacesController(IMediator mediator) : ControllerBase
     /// <summary>Invite someone to the workspace by email — adds them immediately if the email
     /// already has an account, otherwise sends an accept-invite email (Phase 20).</summary>
     [HttpPost("{workspaceId:guid}/invites")]
+    [EnableRateLimiting("outbound-send")]
     public async Task<IActionResult> Invite(Guid workspaceId, [FromBody] InviteWorkspaceMemberBody body, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new InviteWorkspaceMemberCommand(workspaceId, body.Email, body.RoleId), cancellationToken);

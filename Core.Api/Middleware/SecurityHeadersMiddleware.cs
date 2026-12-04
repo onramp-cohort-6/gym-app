@@ -48,7 +48,8 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next, bool clientI
         {
             context.Response.Headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
         }
-        if (path.StartsWithSegments("/api/v1/auth") || path.StartsWithSegments("/api/v1/platform"))
+        // Every API response is per-user data (profile, sessions, keys, exports): never store it in a shared or browser cache.
+        if (path.StartsWithSegments("/api"))
         {
             context.Response.Headers["Cache-Control"] = "no-store";
         }

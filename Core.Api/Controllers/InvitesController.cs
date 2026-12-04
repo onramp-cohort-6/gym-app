@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Core.Api.Common.Mapping;
 using Core.Application.Features.Workspaces.Commands.AcceptWorkspaceInvite;
 using Core.Application.Features.Workspaces.Queries.GetWorkspaceInvite;
@@ -12,6 +13,7 @@ namespace Core.Api.Controllers;
 [ApiController]
 [Route("api/v1/[controller]")]
 [AllowAnonymous]
+[EnableRateLimiting("auth")]
 public sealed class InvitesController(IMediator mediator) : ControllerBase
 {
     [HttpGet("{token}")]

@@ -12,6 +12,8 @@ public sealed class AddSocialLinkCommandValidator : AbstractValidator<AddSocialL
 
         RuleFor(x => x.Link)
             .NotEmpty().WithMessage("Link is required")
-            .MaximumLength(250).WithMessage("Link must be at most 250 characters");
+            .MaximumLength(250).WithMessage("Link must be at most 250 characters")
+            .Must(Core.Application.Common.Validation.SafeLink.IsNotScriptable)
+            .WithMessage("Link must not use a script or data scheme.");
     }
 }
