@@ -1,0 +1,22 @@
+# Same users.delete permission and rules as Delete User, for up to 100 ids; one result per id (a refused id never blocks the others). Activity-logged per user.
+meta {
+  name: Bulk Delete Users
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/v1/users/bulk-delete
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "userIds": ["{{userId}}"]
+  }
+}

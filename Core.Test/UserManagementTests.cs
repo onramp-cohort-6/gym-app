@@ -78,7 +78,7 @@ public sealed class UserManagementTests(PgContainerFixture pg) : IntegrationTest
         // The new user appears in the workspace members list
         var members = await ctx.Sender.Send(new GetWorkspaceMembersQuery(workspace.Id));
         Assert.True(members.IsSuccess);
-        Assert.Contains(members.Value!, m => m.UserId == result.Value);
+        Assert.Contains(members.Value!.Items, m => m.UserId == result.Value);
 
         // The new user can log in with the issued password (spec bug 3 regression)
         await using var loginCtx = AsAnon();

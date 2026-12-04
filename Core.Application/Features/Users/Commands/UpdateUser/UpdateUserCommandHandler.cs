@@ -195,12 +195,11 @@ public sealed class UpdateUserCommandHandler(
         if (activeStatusChanged)
         {
             var adminMemberships = await workspaceMembershipRepository.GetActiveAdminMembershipsByUserIdAsync(targetUser.Id, cancellationToken);
-            foreach (var membership in adminMemberships)
-            {
-                var workspace = await workspaceRepository.GetByIdAsync(membership.WorkspaceId, cancellationToken);
-                if (workspace is not null)
-                    workspace.IsActive = targetUser.IsActive;
-            }
+            // One tracked batch read for every administered workspace (was one query per membership).
+            var administeredWorkspaces = await workspaceRepository.GetTrackedByIdsAsync(
+                adminMemberships.Select(m => m.WorkspaceId).Distinct().ToList(), cancellationToken);
+            foreach (var workspace in administeredWorkspaces)
+                workspace.IsActive = targetUser.IsActive;
         }
 
         var saved = await userRepository.SaveChangesAsUsernameResultAsync(usernameChanged ? request.Username : null, cancellationToken);

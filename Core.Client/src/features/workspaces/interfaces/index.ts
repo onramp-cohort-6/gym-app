@@ -9,7 +9,6 @@ export interface WorkspacesTableData {
 
 export interface WorkspacesState {
     workspaces: IWorkspace[]
-    allWorkspaces: IWorkspace[]
     total: number
     loading: boolean
     isFormOpen: boolean

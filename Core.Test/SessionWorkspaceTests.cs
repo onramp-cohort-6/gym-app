@@ -14,6 +14,7 @@ using Core.Application.Features.Workspaces.Commands.InviteWorkspaceMember;
 using Core.Domain.Identity;
 using Core.Infrastructure.Identity;
 using Core.Infrastructure.Persistence;
+using Core.Application.Common.Paging;
 using Core.Test.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -97,8 +98,8 @@ public sealed class SessionWorkspaceTests(PgContainerFixture pg) : IntegrationTe
         {
             var workspaces = await ctx.Sender.Send(new GetWorkspacesQuery());
             Assert.True(workspaces.IsSuccess, $"Expected success but got: {workspaces.Error.Message}");
-            Assert.Contains(workspaces.Value!, t => t.Id == homeWorkspaceId);
-            Assert.Contains(workspaces.Value!, t => t.Id == createdWorkspaceId);
+            Assert.Contains(await ctx.Sender.AllAsync(p => new GetWorkspacesQuery(p, PageRequest.MaxPageSize)), t => t.Id == homeWorkspaceId);
+            Assert.Contains(await ctx.Sender.AllAsync(p => new GetWorkspacesQuery(p, PageRequest.MaxPageSize)), t => t.Id == createdWorkspaceId);
         }
     }
 

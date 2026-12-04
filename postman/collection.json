@@ -874,6 +874,41 @@
           }
         },
         {
+          "name": "Bulk Delete Users",
+          "description": "Requires permission: users.delete. Same rules as Delete User for up to 100 ids; one result per id.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/bulk-delete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "bulk-delete"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userIds\": [\n    \"{{userId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Reset Password",
           "description": "Requires permission: users.manage",
           "request": {
@@ -2571,7 +2606,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/roles",
+              "raw": "{{baseUrl}}/api/v1/roles?page=1&pageSize=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2580,7 +2615,21 @@
                 "v1",
                 "roles"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
             }
           }
         },
@@ -2747,7 +2796,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/workspaces",
+              "raw": "{{baseUrl}}/api/v1/workspaces?page=1&pageSize=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2756,7 +2805,21 @@
                 "v1",
                 "workspaces"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
             }
           }
         },
@@ -2915,7 +2978,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members",
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members?page=1&pageSize=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2926,7 +2989,21 @@
                 "{{workspaceId}}",
                 "members"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
             }
           }
         },
@@ -2937,7 +3014,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/assignable-roles",
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/assignable-roles?page=1&pageSize=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2948,7 +3025,16 @@
                 "{{workspaceId}}",
                 "assignable-roles"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                }
+              ]
             }
           }
         },
@@ -3055,7 +3141,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/invites",
+              "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/invites?page=1&pageSize=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -3066,7 +3152,16 @@
                 "{{workspaceId}}",
                 "invites"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                }
+              ]
             }
           }
         },
@@ -5502,7 +5597,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/workspaces/mine/api-keys",
+              "raw": "{{baseUrl}}/api/v1/workspaces/mine/api-keys?page=1&pageSize=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -5513,7 +5608,16 @@
                 "mine",
                 "api-keys"
               ],
-              "query": []
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                }
+              ]
             }
           }
         },

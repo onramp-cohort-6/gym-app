@@ -1,5 +1,6 @@
 using Core.Application.Common.Cqrs;
 using Core.Application.Common.Features;
+using Core.Application.Common.Paging;
 
 namespace Core.Application.Features.Workspaces.Queries.GetWorkspaceInvites;
 
@@ -9,7 +10,8 @@ namespace Core.Application.Features.Workspaces.Queries.GetWorkspaceInvites;
 /// Platform admin or an Admin-level member of the workspace (<c>WorkspaceAdminGuard</c>).
 /// </summary>
 [RequiresFeature(FeatureRegistry.Keys.InviteByEmail)]
-public sealed record GetWorkspaceInvitesQuery(Guid WorkspaceId) : IQuery<List<WorkspaceInviteSummaryResponse>>;
+public sealed record GetWorkspaceInvitesQuery(Guid WorkspaceId, int Page = 1, int PageSize = PageRequest.DefaultPageSize)
+    : IQuery<PagedResponse<WorkspaceInviteSummaryResponse>>;
 
 /// <summary>One open invitation. <c>Status</c> is <c>Pending</c> or <c>Expired</c>; the token itself is never exposed.</summary>
 public sealed record WorkspaceInviteSummaryResponse(

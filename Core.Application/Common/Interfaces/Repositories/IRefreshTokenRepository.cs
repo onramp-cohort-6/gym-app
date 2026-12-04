@@ -1,4 +1,5 @@
 using Core.Application.Common;
+using Core.Application.Common.Models;
 using Core.Domain.Identity;
 
 namespace Core.Application.Common.Interfaces.Repositories;
@@ -18,8 +19,8 @@ public interface IRefreshTokenRepository
     Task<List<SessionRotationSample>> GetRecentSamplesForUserAsync(
         Guid userId, DateTimeOffset since, int take, CancellationToken cancellationToken = default);
 
-    /// <summary>Active (non-revoked, non-expired) sessions for a user — one row per session.</summary>
-    Task<List<RefreshToken>> GetActiveByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);
+    /// <summary>Active (non-revoked, non-expired) sessions for a user, newest first — one row per session, a no-tracking projection (never the token hash).</summary>
+    Task<List<ActiveSessionRow>> ListActiveSessionsAsync(Guid userId, CancellationToken cancellationToken = default);
 
     /// <summary>The active row for a given session, scoped to its owning user.</summary>
     Task<RefreshToken?> GetActiveBySessionIdAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken = default);

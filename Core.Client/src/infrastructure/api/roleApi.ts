@@ -2,6 +2,13 @@ import { apiClient, handleResponse } from '@/core'
 import type { ApiResponse } from '@/core'
 import endpointConfig from '@/configs/endpoint.config'
 import { normalizeList } from './utils/normalizeList'
+import {
+    MAX_PAGE_SIZE,
+    fetchAllPages,
+    pageQuery,
+    toPagedResult,
+} from './utils/paging'
+import type { PageParams, PagedResult } from './utils/paging'
 import type { IRole } from '@/domain/interfaces/IRole'
 
 /** GET /roles wire rows — `workspaceId` is optional on the wire, normalized to null. */
@@ -33,10 +40,22 @@ export interface AssignPermissionsDto {
     permissionNames: string[]
 }
 
+/** One page of the roles the caller may see; `search` matches the role name. */
+export async function apiGetRolesPage(params: PageParams = {}) {
+    const raw = await apiClient.get<PagedResult<RoleWire>>(
+        `${endpointConfig.roles}${pageQuery(params)}`,
+    )
+    const result = handleResponse<ApiResponse<PagedResult<RoleWire>>>(raw)
+    return { ...result, data: toPagedResult(result.data, toRole) }
+}
+
+/** Every role the caller may see, read page by page (role pickers and the permissions screens need the whole set). */
 export async function apiGetRoles() {
-    const raw = await apiClient.get<RoleWire[]>(endpointConfig.roles)
-    const result = handleResponse<ApiResponse<RoleWire[]>>(raw)
-    return { ...result, data: normalizeList(result.data).map(toRole) }
+    const data = await fetchAllPages(async (page) => {
+        const res = await apiGetRolesPage({ page, pageSize: MAX_PAGE_SIZE })
+        return res.data
+    })
+    return { data }
 }
 
 export async function apiCreateRole(data: CreateRoleInput) {

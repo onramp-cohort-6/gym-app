@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import usePagedList from '@/hooks/usePagedList'
 import Notification from '@/kit/ui/Notification'
 import toast from '@/kit/ui/toast'
 import { showFeatureAwareErrorToast as showErrorToast } from '@/utils/featureDisabled'
@@ -19,8 +20,11 @@ import type { ApiKeysProps, ApiKeysState } from '../interfaces'
 /** State and actions behind the API-keys section of the manage-workspace drawer. */
 export default function useApiKeys({ open }: ApiKeysProps): ApiKeysState {
     const { t } = useTranslation()
-    const [keys, setKeys] = useState<ApiKeySummary[]>([])
-    const [isLoading, setIsLoading] = useState(false)
+    const list = usePagedList<ApiKeySummary>({
+        enabled: open,
+        fetchPage: async (params) => (await apiGetApiKeys(params)).data,
+    })
+    const { reload: load } = list
     const [busyIds, setBusyIds] = useState<Set<string>>(new Set())
     const [isCreateOpen, setIsCreateOpen] = useState(false)
     const [name, setName] = useState('')
@@ -30,19 +34,6 @@ export default function useApiKeys({ open }: ApiKeysProps): ApiKeysState {
     const [isCreating, setIsCreating] = useState(false)
     const [created, setCreated] = useState<CreatedApiKey | null>(null)
     const [revokeTarget, setRevokeTarget] = useState<ApiKeySummary | null>(null)
-
-    const load = useCallback(() => {
-        setIsLoading(true)
-        apiGetApiKeys()
-            .then((res) => setKeys(res.data ?? []))
-            .catch(() => setKeys([]))
-            .finally(() => setIsLoading(false))
-    }, [])
-
-    useEffect(() => {
-        if (!open) return
-        load()
-    }, [open, load])
 
     const notify = (title: string) =>
         toast.push(<Notification title={title} type="success" />, {
@@ -83,6 +74,7 @@ export default function useApiKeys({ open }: ApiKeysProps): ApiKeysState {
                 expiresInDays: expiryDays,
             })
             setCreated(res.data ?? null)
+            list.setPage(1)
             load()
         } catch (error) {
             showErrorToast(error, t('policy.apiKeys.createFailed'))
@@ -122,8 +114,12 @@ export default function useApiKeys({ open }: ApiKeysProps): ApiKeysState {
     }
 
     return {
-        keys,
-        isLoading,
+        keys: list.items,
+        isLoading: list.isLoading,
+        page: list.page,
+        pageSize: list.pageSize,
+        totalCount: list.totalCount,
+        onPageChange: list.setPage,
         busyIds,
         isCreateOpen,
         name,

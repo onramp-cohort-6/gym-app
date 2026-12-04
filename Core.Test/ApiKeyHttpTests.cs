@@ -58,7 +58,7 @@ public sealed class ApiKeyHttpTests(PgContainerFixture pg) : IntegrationTestBase
         Assert.Equal(HttpStatusCode.OK, list.StatusCode);
         Assert.DoesNotContain(key, body);
         using var doc = JsonDocument.Parse(body);
-        var item = Assert.Single(doc.RootElement.GetProperty("payload").EnumerateArray());
+        var item = Assert.Single(doc.RootElement.GetProperty("payload").GetProperty("items").EnumerateArray());
         Assert.Equal(key[..12], item.GetProperty("prefix").GetString());
         Assert.NotEqual(JsonValueKind.Null, item.GetProperty("lastUsedAt").ValueKind);
     }

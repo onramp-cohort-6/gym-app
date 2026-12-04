@@ -5,6 +5,7 @@ using Core.Application.Features.Workspaces.Commands.DeleteWorkspace;
 using Core.Application.Features.Workspaces.Commands.LeaveWorkspace;
 using Core.Application.Features.Workspaces.Commands.UpdateWorkspace;
 using Core.Domain.Identity;
+using Core.Application.Common.Paging;
 using Core.Test.Infrastructure;
 using Xunit;
 
@@ -220,7 +221,7 @@ public sealed class WorkspaceManagementTests(PgContainerFixture pg) : Integratio
         var result = await ctx.Sender.Send(new GetWorkspacesQuery());
 
         Assert.True(result.IsSuccess);
-        Assert.Contains(result.Value!, t => t.Id == workspace.Id);
+        Assert.Contains(result.Value!.Items, t => t.Id == workspace.Id);
     }
 
     /// <summary>
@@ -243,7 +244,7 @@ public sealed class WorkspaceManagementTests(PgContainerFixture pg) : Integratio
         var result = await ctx.Sender.Send(new GetWorkspacesQuery());
 
         Assert.True(result.IsSuccess);
-        Assert.DoesNotContain(result.Value!, t => t.Id == workspaceB.Id);
+        Assert.DoesNotContain(result.Value!.Items, t => t.Id == workspaceB.Id);
     }
 
     /// <summary>
@@ -263,7 +264,7 @@ public sealed class WorkspaceManagementTests(PgContainerFixture pg) : Integratio
         var result = await ctx.Sender.Send(new GetWorkspacesQuery());
 
         Assert.True(result.IsSuccess, result.Error?.Message);
-        var workspace = Assert.Single(result.Value!);
+        var workspace = Assert.Single(result.Value!.Items);
         Assert.Equal("Personal", workspace.Name);
     }
 
@@ -287,8 +288,8 @@ public sealed class WorkspaceManagementTests(PgContainerFixture pg) : Integratio
         var result = await ctx.Sender.Send(new GetWorkspacesQuery());
 
         Assert.True(result.IsSuccess);
-        Assert.Contains(result.Value!, t => t.Id == workspaceA.Id);
-        Assert.Contains(result.Value!, t => t.Id == workspaceB.Id);
+        Assert.Contains(await ctx.Sender.AllAsync(p => new GetWorkspacesQuery(p, PageRequest.MaxPageSize)), t => t.Id == workspaceA.Id);
+        Assert.Contains(await ctx.Sender.AllAsync(p => new GetWorkspacesQuery(p, PageRequest.MaxPageSize)), t => t.Id == workspaceB.Id);
     }
 
     /// <summary>

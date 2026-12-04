@@ -184,6 +184,10 @@ Browser registration (built, never run against a real Firebase project): `src/in
 - **Admin screens** (`src/components/FeatureSwitches/`): the platform page lists every feature with a platform switch; the workspaces console has an organisation features drawer; the member drawers have a per-member features drawer (organisation admin or platform admin).
 - **Setup wizard**: `/setup` (platform admin) runs while `/me/policy` reports `setupRequired`; `ProtectedRoute` routes there until `POST /platform/setup/complete`.
 
+## Paged lists and bulk delete
+
+The workspaces, roles, workspace members, open invites, assignable roles and API keys endpoints are paged on the server (`page`, `pageSize` up to 100, `search` on workspaces, roles and members) and answer `{ items, page, pageSize, totalCount, totalPages }`. `src/infrastructure/api/utils/paging.ts` holds the envelope type and `fetchAllPages` (reads every page through bounded requests; used by pickers and by `apiGetWorkspaces`/`apiGetRoles`, which still return whole lists). Lists a person scrolls (members drawers, pending invites, API keys, the workspaces console) use `src/hooks/usePagedList.ts` with `PagedFooter` and `PagedSearch` from `src/components/PagedFooter/`; the footer renders nothing while everything fits one page. In the workspaces console a column sort reorders the current page only. The users list deletes the selection with `apiBulkDeleteUsers` (`POST /users/bulk-delete`, chunks of 100, per-id results: refused users stay selected and the toast says how many failed) instead of one request per user.
+
 ## Adding a New Page
 
 1. Create `src/features/[Name]/index.tsx` (page shell — composes sections, no logic)

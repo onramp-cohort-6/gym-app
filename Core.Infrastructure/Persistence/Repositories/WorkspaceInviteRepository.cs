@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
-using Core.Application.Common.Limits;
+using Core.Application.Common.Paging;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -61,21 +61,28 @@ public sealed class WorkspaceInviteRepository(
         }
     }
 
-    public async Task<List<WorkspaceInvite>> ListOpenByWorkspaceAsync(Guid workspaceId, CancellationToken cancellationToken = default)
+    public async Task<(List<WorkspaceInvite> Items, int TotalCount)> ListOpenPagedByWorkspaceAsync(
+        Guid workspaceId, PageRequest page, CancellationToken cancellationToken = default)
     {
         try
         {
-            return await dbContext.WorkspaceInvites
+            var query = dbContext.WorkspaceInvites
                 .AsNoTracking()
+                .Where(i => i.WorkspaceId == workspaceId && i.AcceptedAt == null);
+
+            var total = await query.CountAsync(cancellationToken);
+            var items = await query
                 .Include(i => i.Role)
-                .Where(i => i.WorkspaceId == workspaceId && i.AcceptedAt == null)
                 .OrderByDescending(i => i.CreatedAt)
-                .Take(ListLimits.OpenInvites)
+                .ThenBy(i => i.Id)
+                .Skip(page.Skip)
+                .Take(page.PageSize)
                 .ToListAsync(cancellationToken);
+            return (items, total);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "{Repository}.{Method} failed. WorkspaceId={WorkspaceId}", nameof(WorkspaceInviteRepository), nameof(ListOpenByWorkspaceAsync), workspaceId);
+            logger.LogError(ex, "{Repository}.{Method} failed. WorkspaceId={WorkspaceId}", nameof(WorkspaceInviteRepository), nameof(ListOpenPagedByWorkspaceAsync), workspaceId);
             throw;
         }
     }

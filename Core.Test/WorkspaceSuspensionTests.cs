@@ -9,6 +9,7 @@ using Core.Application.Features.Workspaces.Commands.ReactivateWorkspace;
 using Core.Application.Features.Workspaces.Commands.SuspendWorkspace;
 using Core.Application.Features.Workspaces.Queries.GetWorkspaces;
 using Core.Domain.Identity;
+using Core.Application.Common.Paging;
 using Core.Test.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
@@ -313,7 +314,7 @@ public sealed class WorkspaceSuspensionTests(PgContainerFixture pg) : Integratio
 
         var list = await ctx.Sender.Send(new GetWorkspacesQuery());
         Assert.True(list.IsSuccess, list.Error?.Message);
-        var row = list.Value!.Single(w => w.Id == workspaceId);
+        var row = (await ctx.Sender.AllAsync(p => new GetWorkspacesQuery(p, PageRequest.MaxPageSize))).Single(w => w.Id == workspaceId);
         Assert.True(row.IsSuspended);
         Assert.True(row.IsActive);
         Assert.Equal("audit", row.SuspensionReason);

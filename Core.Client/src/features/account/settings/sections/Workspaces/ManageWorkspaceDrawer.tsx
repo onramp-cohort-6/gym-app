@@ -11,6 +11,8 @@ import toast from '@/kit/ui/toast'
 import { FormItem } from '@/kit/ui/Form'
 import { showFeatureAwareErrorToast as showErrorToast } from '@/utils/featureDisabled'
 import { useMePolicy } from '@/hooks/useMePolicy'
+import usePagedList from '@/hooks/usePagedList'
+import PagedFooter, { PagedSearch } from '@/components/PagedFooter'
 import AddMemberDialog from '@/features/workspace-switcher/AddMemberDialog'
 import { useSessionUser } from '@/store/authStore'
 import { FEATURE_KEYS } from '@/configs/featureKeys'
@@ -72,9 +74,7 @@ const ManageWorkspaceDrawer = ({
         sessionWorkspaceId === workspaceId
     const [name, setName] = useState(workspaceName)
     const [isRenaming, setIsRenaming] = useState(false)
-    const [members, setMembers] = useState<WorkspaceMember[]>([])
     const [roles, setRoles] = useState<WorkspaceRole[]>([])
-    const [isLoadingMembers, setIsLoadingMembers] = useState(false)
     const [pendingUserIds, setPendingUserIds] = useState<Set<string>>(new Set())
     const [isAddMemberOpen, setIsAddMemberOpen] = useState(false)
     const [invitesRefreshKey, setInvitesRefreshKey] = useState(0)
@@ -85,19 +85,20 @@ const ManageWorkspaceDrawer = ({
     const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
     const [isDeleting, setIsDeleting] = useState(false)
 
-    const loadMembers = () => {
-        setIsLoadingMembers(true)
-        apiGetWorkspaceMembers(workspaceId)
-            .then((res) => setMembers(res.data ?? []))
-            .catch(() => undefined)
-            .finally(() => setIsLoadingMembers(false))
-    }
+    const memberList = usePagedList<WorkspaceMember>({
+        enabled: open,
+        resetKey: workspaceId,
+        fetchPage: async (params) =>
+            (await apiGetWorkspaceMembers(workspaceId, params)).data,
+    })
+    const members = memberList.items
+    const isLoadingMembers = memberList.isLoading
+    const loadMembers = memberList.reload
 
     useEffect(() => {
         if (!open) return
         setName(workspaceName)
         setIsConfirmingDelete(false)
-        loadMembers()
         apiGetWorkspaceAssignableRoles(workspaceId)
             .then((res) => setRoles(res.data ?? []))
             .catch(() => undefined)
@@ -230,7 +231,13 @@ const ManageWorkspaceDrawer = ({
                                     : t('policy.members.addAction')}
                             </Button>
                         </div>
-                        {isLoadingMembers ? (
+                        <PagedSearch
+                            className="mb-2"
+                            value={memberList.searchInput}
+                            placeholder={t('policy.members.search')}
+                            onChange={memberList.setSearchInput}
+                        />
+                        {isLoadingMembers && members.length === 0 ? (
                             <div className="flex justify-center py-8">
                                 <Spinner size={28} />
                             </div>
@@ -324,6 +331,12 @@ const ManageWorkspaceDrawer = ({
                                 ))}
                             </ul>
                         )}
+                        <PagedFooter
+                            page={memberList.page}
+                            pageSize={memberList.pageSize}
+                            totalCount={memberList.totalCount}
+                            onPageChange={memberList.setPage}
+                        />
                     </div>
 
                     {canManageApiKeys && (

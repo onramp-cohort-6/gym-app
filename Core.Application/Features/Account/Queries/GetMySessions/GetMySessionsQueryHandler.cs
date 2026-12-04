@@ -16,7 +16,7 @@ public sealed class GetMySessionsQueryHandler(
             return Result<IReadOnlyList<SessionResponse>>.Failure(callerResult.Error);
 
         var caller = callerResult.Value!;
-        var sessions = await refreshTokenRepository.GetActiveByUserIdAsync(caller.UserId, cancellationToken);
+        var sessions = await refreshTokenRepository.ListActiveSessionsAsync(caller.UserId, cancellationToken);
 
         var now = DateTimeOffset.UtcNow;
         var samples = await refreshTokenRepository.GetRotationSamplesAsync(

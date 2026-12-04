@@ -254,7 +254,7 @@ public sealed class WorkspaceBrandingTests(PgContainerFixture pg) : IntegrationT
         Assert.Equal("USD", row.Currency);
         Assert.NotNull(row.LogoUrl);
 
-        var listed = (await memberCtx.Sender.Send(new GetWorkspacesQuery())).Value!;
+        var listed = (await memberCtx.Sender.Send(new GetWorkspacesQuery())).Value!.Items;
         Assert.Equal("Acme Gym", Assert.Single(listed, w => w.Id == workspaceId).DisplayName);
     }
 

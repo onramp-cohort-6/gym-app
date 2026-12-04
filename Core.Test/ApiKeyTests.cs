@@ -63,7 +63,7 @@ public sealed class ApiKeyTests(PgContainerFixture pg) : IntegrationTestBase(pg)
         var list = await ctx.Sender.Send(new GetApiKeysQuery());
 
         Assert.True(list.IsSuccess, list.Error?.Message);
-        var item = Assert.Single(list.Value!);
+        var item = Assert.Single(list.Value!.Items);
         Assert.Equal("Revoked", item.Status);
         Assert.Equal(created.ApiKey.Prefix, item.Prefix);
         Assert.Equal("Admin", item.CreatedByName);
@@ -166,7 +166,7 @@ public sealed class ApiKeyTests(PgContainerFixture pg) : IntegrationTestBase(pg)
         {
             var foreign = await b.Sender.Send(new RevokeApiKeyCommand(keyA));
             Assert.Equal("ApiKey.NotFound", foreign.Error!.Code);
-            Assert.Empty((await b.Sender.Send(new GetApiKeysQuery())).Value!);
+            Assert.Empty((await b.Sender.Send(new GetApiKeysQuery())).Value!.Items);
         }
 
         await using (var a = As(adminA, workspaceId: workspaceA))

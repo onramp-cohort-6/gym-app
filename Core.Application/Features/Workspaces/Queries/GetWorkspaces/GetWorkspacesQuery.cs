@@ -1,8 +1,11 @@
 using Core.Application.Common.Cqrs;
+using Core.Application.Common.Paging;
 
 namespace Core.Application.Features.Workspaces.Queries.GetWorkspaces;
 
-public sealed record GetWorkspacesQuery() : IQuery<List<WorkspaceResponse>>;
+/// <summary>One page of workspaces (all of them for a platform admin, the caller's own otherwise), by name; <c>Search</c> matches name or display name.</summary>
+public sealed record GetWorkspacesQuery(int Page = 1, int PageSize = PageRequest.DefaultPageSize, string? Search = null)
+    : IQuery<PagedResponse<WorkspaceResponse>>;
 
 public sealed record WorkspaceResponse(
     Guid Id,

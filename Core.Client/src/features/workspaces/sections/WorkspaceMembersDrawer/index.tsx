@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import usePagedList from '@/hooks/usePagedList'
+import PagedFooter, { PagedSearch } from '@/components/PagedFooter'
 import Drawer from '@/kit/ui/Drawer'
 import Button from '@/kit/ui/Button'
 import Tag from '@/kit/ui/Tag'
@@ -33,8 +35,14 @@ const WorkspaceMembersDrawer = ({
     workspaceName,
     onClose,
 }: WorkspaceMembersDrawerProps) => {
-    const [members, setMembers] = useState<WorkspaceMember[]>([])
-    const [isLoadingMembers, setIsLoadingMembers] = useState(false)
+    const memberList = usePagedList<WorkspaceMember>({
+        enabled: open && workspaceId !== null,
+        resetKey: workspaceId ?? '',
+        fetchPage: async (params) =>
+            (await apiGetWorkspaceMembers(workspaceId ?? '', params)).data,
+    })
+    const members = memberList.items
+    const isLoadingMembers = memberList.isLoading
 
     const [viewingUser, setViewingUser] = useState<{
         id: string
@@ -53,11 +61,6 @@ const WorkspaceMembersDrawer = ({
     useEffect(() => {
         if (!open || !workspaceId) return
         setViewingUser(null)
-        setIsLoadingMembers(true)
-        apiGetWorkspaceMembers(workspaceId)
-            .then((res) => setMembers(res.data ?? []))
-            .catch(() => undefined)
-            .finally(() => setIsLoadingMembers(false))
     }, [open, workspaceId])
 
     const openUserWorkspaces = (member: WorkspaceMember) => {
@@ -125,62 +128,84 @@ const WorkspaceMembersDrawer = ({
                             </ul>
                         )}
                     </div>
-                ) : isLoadingMembers ? (
+                ) : isLoadingMembers &&
+                  members.length === 0 &&
+                  memberList.searchInput === '' ? (
                     <div className="flex justify-center py-8">
                         <Spinner size={28} />
                     </div>
                 ) : (
-                    <ul className="divide-y divide-gray-100 dark:divide-gray-700">
-                        {members.map((member) => (
-                            <li
-                                key={member.userId}
-                                className="flex items-center gap-1"
-                            >
-                                <button
-                                    type="button"
-                                    className="min-w-0 flex-1 py-3 flex items-center justify-between gap-2 text-left hover:bg-gray-50 dark:hover:bg-gray-700 -mx-1 px-1 rounded"
-                                    onClick={() => openUserWorkspaces(member)}
+                    <>
+                        <PagedSearch
+                            className="mb-2"
+                            value={memberList.searchInput}
+                            placeholder="Search members"
+                            onChange={memberList.setSearchInput}
+                        />
+                        <ul className="divide-y divide-gray-100 dark:divide-gray-700">
+                            {members.map((member) => (
+                                <li
+                                    key={member.userId}
+                                    className="flex items-center gap-1"
                                 >
-                                    <span className="min-w-0">
-                                        <span className="block font-medium text-sm truncate">
-                                            {[member.firstName, member.lastName]
-                                                .filter(Boolean)
-                                                .join(' ') || member.email}
-                                        </span>
-                                        <span className="block text-xs text-gray-500 truncate">
-                                            {member.email}
-                                        </span>
-                                    </span>
-                                    <Tag className="text-xs shrink-0">
-                                        {member.roleName}
-                                    </Tag>
-                                </button>
-                                <Button
-                                    size="sm"
-                                    variant="plain"
-                                    title="Features"
-                                    icon={<PiToggleRightDuotone />}
-                                    onClick={() =>
-                                        setFeaturesFor({
-                                            userId: member.userId,
-                                            label:
-                                                [
+                                    <button
+                                        type="button"
+                                        className="min-w-0 flex-1 py-3 flex items-center justify-between gap-2 text-left hover:bg-gray-50 dark:hover:bg-gray-700 -mx-1 px-1 rounded"
+                                        onClick={() =>
+                                            openUserWorkspaces(member)
+                                        }
+                                    >
+                                        <span className="min-w-0">
+                                            <span className="block font-medium text-sm truncate">
+                                                {[
                                                     member.firstName,
                                                     member.lastName,
                                                 ]
                                                     .filter(Boolean)
-                                                    .join(' ') || member.email,
-                                        })
-                                    }
-                                />
-                            </li>
-                        ))}
-                        {members.length === 0 && (
-                            <p className="text-center text-gray-400 py-8 text-sm">
-                                No members found.
-                            </p>
-                        )}
-                    </ul>
+                                                    .join(' ') || member.email}
+                                            </span>
+                                            <span className="block text-xs text-gray-500 truncate">
+                                                {member.email}
+                                            </span>
+                                        </span>
+                                        <Tag className="text-xs shrink-0">
+                                            {member.roleName}
+                                        </Tag>
+                                    </button>
+                                    <Button
+                                        size="sm"
+                                        variant="plain"
+                                        title="Features"
+                                        icon={<PiToggleRightDuotone />}
+                                        onClick={() =>
+                                            setFeaturesFor({
+                                                userId: member.userId,
+                                                label:
+                                                    [
+                                                        member.firstName,
+                                                        member.lastName,
+                                                    ]
+                                                        .filter(Boolean)
+                                                        .join(' ') ||
+                                                    member.email,
+                                            })
+                                        }
+                                    />
+                                </li>
+                            ))}
+                            {members.length === 0 && (
+                                <p className="text-center text-gray-400 py-8 text-sm">
+                                    No members found.
+                                </p>
+                            )}
+                        </ul>
+                        <PagedFooter
+                            page={memberList.page}
+                            pageSize={memberList.pageSize}
+                            totalCount={memberList.totalCount}
+                            onPageChange={memberList.setPage}
+                        />
+                    </>
                 )}
             </Drawer>
             <MemberFeaturesDrawer
