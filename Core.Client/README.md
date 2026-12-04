@@ -1,6 +1,6 @@
 # React Admin Starter
 
-The reference frontend for the Starter platform — a React 19 admin app wired to a real .NET backend (`dotnet-backend-starter`, API at `https://localhost:7025`). Every tenant project's frontend is copied from this repo, so it doubles as both the working app and the pattern library: auth, users, roles, permissions, workspaces, notifications, activity logs, account settings, dashboard — all built on the same feature anatomy described below.
+The reference frontend for the Starter platform — a React 19 admin app wired to a real .NET backend (API at `https://localhost:7125` in this repository). Every tenant project's frontend is copied from this repo, so it doubles as both the working app and the pattern library: auth, users, roles, permissions, workspaces, notifications, activity logs, account settings, dashboard — all built on the same feature anatomy described below.
 
 There is no mock layer (`enableMock: false` in `src/configs/app.config.ts`) — every screen talks to the real API.
 
@@ -34,9 +34,7 @@ Each entry has a `message` — the only text users see (badge tooltip, notice bo
 |---|---|---|---|
 | Email verification gate switch | Platform page: switch `forceEmailVerificationAtSignIn` | Off by default on purpose: while on, unverified users are blocked until they enter the emailed code, so turn it on only once email works and users were told | 9 |
 | OTP verification page | `/otp-verification` (notice replaces the form) | Leftover template page — simulated success on a timer, no endpoint. Real MFA verify lives at `/mfa-verify` | — |
-| Username sign-in | Profile tab's Username field (disabled + badge) | Sign-in is email-only; the profile endpoint doesn't accept username yet | 5 |
 | Social sign-in | "Continue with Google" appears only when the public settings flag `googleSignIn` is on; the Connected accounts tab shows this notice until then | Backend needs `GoogleSignIn:ClientId`; the real Google round-trip is not verified yet | 9 |
-| Invite by email | Add-member dialog (badge; honest copy) | The invite is created but nothing is emailed — the accept link only goes to the API console log. List/resend/revoke come later | 2 (delivery) / 12 (management) |
 | MFA — SMS / WhatsApp / Push / Email channels | Settings › Two-Factor (listed, Enable disabled with a "Currently unavailable" note) | Not a static flag: a channel is offered only while `GET /me/policy` says its delivery service is active (a real provider is configured). SMS/WhatsApp need Twilio, Push needs Firebase and a registered device, Email needs the email service; no API call fires for an unavailable channel | 2 / 6 / 7 / 10 |
 | Notify by Email / SMS | Compose form (disabled) | Internal (in-app) delivery works; these are stored but not delivered yet | 2 / 6 |
 | Notify by WhatsApp | Compose form (checkbox shown only while the backend reports the WhatsApp service active) | Sent by the backend outbox with retry; needs Twilio credentials | 10 |
@@ -46,12 +44,14 @@ Each entry has a `message` — the only text users see (badge tooltip, notice bo
 | Billing tab | Settings › Billing (notice replaces the panel) | `GET /account/billing` returns fixed stub values — no billing system | — |
 | Profile photo / user avatars | Profile tab, user create/edit forms (disabled + badge) | Uploads succeed but stored image URLs 404 — the Local storage provider doesn't serve files yet | 1 (serve fix) / 4 (R2) |
 | Server theme sync | — (no UI; calls suppressed) | `GET/PUT /settings/theme` doesn't exist — theme stays local | — |
+| Role's current permissions | Roles › Assign permissions (dialog opens empty with a badge) | `GET /api/v1/roles/{id}/permissions` doesn't exist, so the dialog cannot pre-check what the role already has; saving replaces the whole set | — |
+| Phone confirmation by SMS | Profile tab, phone numbers (Confirm hidden, badge) | Offered only while `GET /me/policy` reports `phoneVerification` (SMS service active); a real Twilio round trip was never run | 6 |
 | Role deletion | Roles table (disabled + badge) | `DELETE /api/v1/roles/{id}` doesn't exist — the button would 404 | — |
 
 ## Using this starter in your project
 
 1. **Rename the app** — `<title>` in `index.html`, the logo files in `public/img/logo/`, and `"name"` in `package.json`.
-2. **Point it at your API** — set `VITE_API_BASE_URL` in `.env` (default falls back to `/api`), and update the dev proxy `target` in `vite.config.ts` (two places, both currently `https://localhost:7025`).
+2. **Point it at your API** — set `VITE_API_BASE_URL` in `.env` (default falls back to `/api`), and update the dev proxy `target` in `vite.config.ts` (two places, both currently `https://localhost:7125`).
 3. **Sign in** with the seeded admin `admin@example.com` / `Admin@1234` and complete the forced email + password change — every other request is rejected until you do.
 4. **Switch features on** in `src/configs/features.config.ts` as your backend phases land or providers get configured — one flag per feature, no env vars.
 5. **Keep `src/kit/` and `src/core/` untouched** — they're the shared foundation; fixes go upstream into this starter, not into your copy.
@@ -165,14 +165,15 @@ Open a pull request into `development`. Projects receive the fix after it reache
 - Tailwind CSS v4, React Router v7
 - Zustand (state), React Hook Form + Zod (forms)
 - @microsoft/signalr ^10.0.0 (real-time notifications)
-- ApexCharts, react-simple-maps, react-csv
+- ApexCharts, react-csv
 
 ## Setup
 
 ```
 npm install
-npm run dev       # dev server at http://localhost:5173 (proxies /api → https://localhost:7025)
+npm run dev       # dev server at http://localhost:5273 (proxies /api → https://localhost:7125)
 npm run build     # production build (vite build, output: build/)
+npm run prettier  # format check (CI runs it)
 npm run lint      # ESLint
 npm run format    # Prettier fix + ESLint fix
 ```
@@ -185,13 +186,13 @@ No test suite exists.
 src/
   @types/         — shared TypeScript types (auth, theme, navigation, routes, common)
   auth/           — AuthContext, AuthProvider, useAuth hook (drives the forced credential rotation)
-  components/     — app-level shared components (ComingSoon)
+  components/     — app-level shared components (ComingSoon, FeatureGuard, FeatureSwitches, GoogleSignIn, InfoTip, PeriodSelect, SupportSessionBanner, ledger)
   configs/        — app.config, endpoint.config, features.config, firebase.config, routes.config
   core/           — ApiClient/ApiResponse/TokenProvider interfaces + re-exports (do not modify)
   infrastructure/ — HTTP client (ApiClient, ApiProvider, HandleResponse), AuthService, API functions
-  domain/         — business interfaces, base entities, constants (domain/mock is dead code)
+  domain/         — business interfaces, base entities, constants
   features/       — one folder per page/feature (see anatomy below)
-  hooks/          — shared hooks (useNotificationHub.ts)
+  hooks/          — shared hooks (useNotificationHub, useJobRunStream, useMePolicy, useAppSettings, useNavigationTree, useIsPhone, scopeGuards)
   routing/        — route guards and AllRoutes
   store/          — Zustand stores
   utils/          — shared utility functions
