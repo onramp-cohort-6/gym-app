@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { mutate } from 'swr'
 import { useSearchParams } from 'react-router'
 import Notification from '@/kit/ui/Notification'
@@ -134,51 +134,64 @@ export default function useSettingsState(): SettingsState {
         if (currentView === 'mfa') void refreshMfaStatus()
     }, [currentView, refreshMfaStatus])
 
-    // Each tab's data loads independently — one endpoint being unavailable
-    // (e.g. billing/integrations not live yet) must not stop the Profile tab
-    // from showing your actual data.
-    const loadAll = useCallback(async () => {
+    // Only the profile loads on mount. Every other tab's data loads the first
+    // time that tab is opened, so a user who never looks at notifications,
+    // integrations (platform admin only) or sessions never pays for them, and one
+    // endpoint being unavailable cannot stop the Profile tab from showing data.
+    const loadProfile = useCallback(async () => {
         setIsLoading(true)
-        setIsSessionsLoading(true)
         try {
-            await Promise.all([
-                apiGetAccountProfile()
-                    .then((res) => setProfile(res.data ?? null))
-                    .catch((error) =>
-                        showErrorToast(error, 'Unable to load profile'),
-                    ),
-                apiGetNotificationSettings()
-                    .then((res) => setNotificationSettings(res.data ?? null))
-                    .catch(() => undefined),
-                // Billing is a coming-soon view — no call while it's flagged
-                // off (the endpoint only returns stub data anyway).
-                ...(isFeatureAvailable('billingPage')
-                    ? [
-                          apiGetBillingSettings()
-                              .then((res) =>
-                                  setBillingSettings(res.data ?? null),
-                              )
-                              .catch(() => undefined),
-                      ]
-                    : []),
-                apiGetIntegrations()
-                    .then((res) => setIntegrations(res.data ?? []))
-                    .catch(() => undefined),
-                apiGetMySessions()
-                    .then((res) => setSessions(res.data ?? []))
-                    .catch((error) =>
-                        showErrorToast(error, 'Unable to load sessions'),
-                    )
-                    .finally(() => setIsSessionsLoading(false)),
-            ])
+            await apiGetAccountProfile()
+                .then((res) => setProfile(res.data ?? null))
+                .catch((error) =>
+                    showErrorToast(error, 'Unable to load profile'),
+                )
         } finally {
             setIsLoading(false)
         }
     }, [])
 
     useEffect(() => {
-        loadAll()
-    }, [loadAll])
+        void loadProfile()
+    }, [loadProfile])
+
+    const loadedViews = useRef<Set<SettingsView>>(new Set())
+    useEffect(() => {
+        if (loadedViews.current.has(currentView)) return
+        switch (currentView) {
+            case 'notification':
+                loadedViews.current.add(currentView)
+                void apiGetNotificationSettings()
+                    .then((res) => setNotificationSettings(res.data ?? null))
+                    .catch(() => undefined)
+                break
+            case 'billing':
+                // Billing is a coming-soon view — no call while it's flagged
+                // off (the endpoint only returns stub data anyway).
+                if (!isFeatureAvailable('billingPage')) return
+                loadedViews.current.add(currentView)
+                void apiGetBillingSettings()
+                    .then((res) => setBillingSettings(res.data ?? null))
+                    .catch(() => undefined)
+                break
+            case 'integration':
+                loadedViews.current.add(currentView)
+                void apiGetIntegrations()
+                    .then((res) => setIntegrations(res.data ?? []))
+                    .catch(() => undefined)
+                break
+            case 'sessions':
+                loadedViews.current.add(currentView)
+                setIsSessionsLoading(true)
+                void apiGetMySessions()
+                    .then((res) => setSessions(res.data ?? []))
+                    .catch((error) =>
+                        showErrorToast(error, 'Unable to load sessions'),
+                    )
+                    .finally(() => setIsSessionsLoading(false))
+                break
+        }
+    }, [currentView])
 
     const handleProfileSubmit = async (values: ProfileFormValues) => {
         setIsProfileSubmitting(true)
