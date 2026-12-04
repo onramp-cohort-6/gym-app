@@ -1419,6 +1419,7 @@ All routes are prefixed with `/api/v1`.
 | PUT | `/users/{id}` | `users.manage` | Update a user |
 | DELETE | `/users/{id}` | `users.delete` | Delete a user (soft delete) |
 | POST | `/users/{id}/restore` | `users.delete` | Restore a soft-deleted user |
+| POST | `/users/bulk-delete` | `users.delete` | Delete 1-100 users (`{ userIds }`) with the single delete's rules; answers a per-id result list, activity-logged per user |
 | POST | `/users/{id}/reset-password` | `users.manage` | Reset a user's password |
 | POST | `/users/me/change-password` | Authenticated | Change own password |
 | PUT | `/users/me/email` | Authenticated | Change own email |

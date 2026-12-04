@@ -23,7 +23,7 @@ Severity is the reviewer's judgement of impact times likelihood for this starter
 | 10 | Low | CI workflows ran with the default token permissions; the weekly `security.yml` vulnerability step could not fail because `dotnet list package --vulnerable` exits 0 even with findings. | Fixed |
 | 11 | Info | Plan decision #7 (proactive new-device login alert) did not exist. | Implemented |
 | 12 | Low | Login and MFA-verify wrong-attempt counters (`User.FailedLoginCount`) were read-modify-write on an `xmin`-tracked row. A burst of parallel wrong guesses could be counted once. | Fixed (19b) |
-| 13 | Low | List queries without a hard cap and a few N+1 patterns in admin-only lists (arch-audit rules 12 and 13). Not security-exploitable beyond load. | Partly fixed (19b): ceilings on the admin lists below and three N+1s removed; real paging, the own-data lists and the per-membership loop in `UpdateUser` stay open |
+| 13 | Low | List queries without a hard cap and a few N+1 patterns in admin-only lists (arch-audit rules 12 and 13). Not security-exploitable beyond load. | Fixed: the admin lists are paged on the server (page, pageSize max 100, total count, stable order, search where a list can be long) and the named N+1s are batched; query counts are not asserted |
 | 14 | Low | Push device tokens: a token registered by a second user moved ownership (last writer wins), so anyone who learned a token could redirect that device's pushes, including MFA codes. | Fixed (19b) |
 | 15 | Low | Google sign-in had no `nonce` binding (the ID token was validated for signature, issuer, audience and expiry only). | Fixed (19b), client-generated nonce; not server-issued |
 | 16 | Low | An MFA challenge token could be redeemed more than once within its 5-minute lifetime (the per-IP `mfa-verify` limiter and the account lockout bound abuse). | Fixed (19b) |
@@ -59,13 +59,14 @@ Severity is the reviewer's judgement of impact times likelihood for this starter
 12. `IUserRepository.RegisterFailedLoginAsync`: one `ExecuteUpdate` adds 1 to `FailedLoginCount`, a second locks the account
     and resets the counter once it reached `User.MaxFailedLogins`. Login and MFA verify no longer count in memory. The success
     path (reset plus rehash) is unchanged and still saves the tracked, `xmin`-guarded user row.
-13. `ListLimits` hard ceilings (workspaces 1000, workspace members 1000, roles 2000, open invites 500, API keys 200): a list that
-    reaches its ceiling is cut, not paged, so a screen that can really grow past one needs paging first. N+1 fixes:
-    `DeleteWorkspace` (one query for every member's fallback workspace), `SetAssistantGrants` (two batched lookups), and
-    `GetWorkspaces` / `GetRoles` no longer read all workspaces twice. Still open: `UpdateUser`'s per-admin-membership workspace
-    lookup on a user's (de)activation (tracked entities, bounded by that user's admin workspaces), the own-data lists
-    (`GetMySessions`, `GetMyWorkspaces`, which share tracked repository methods with internal callers), and real
-    pagination of the lists above.
+13. The `ListLimits` ceilings are replaced by real paging: `GET /workspaces`, `/roles`, `/workspaces/{id}/members`, `/workspaces/{id}/invites`,
+    `/workspaces/{id}/assignable-roles` and `/workspaces/mine/api-keys` take `page` and `pageSize` (default 50, max 100, clamped) and answer
+    `{ items, page, pageSize, totalCount, totalPages }`; workspaces, roles and members also take `search`. The client lists page and search
+    through `usePagedList`; pickers that need a whole list read it page by page. Remaining N+1s fixed: `UpdateUser` (one query for the
+    workspaces of the user's admin memberships), `GetMySessions` and `GetMyWorkspaces` (no-tracking projections, the repository methods
+    internal callers share are untouched). Honest limits: no query-count test exists, so these fixes are verified by behaviour tests only;
+    in the workspaces console a column sort reorders the current page only; `apiGetUsers` still reads just the first page (50) of users, as before.
+    A related addition: `POST /users/bulk-delete` (max 100 ids, the single delete's rules per id, per-id results, activity-logged).
 14. A token held by another account that registered within the last 30 days (`MoveAfterIdle`) is refused, 409
     `PushDevice.TokenInUse`. The holder frees it by removing the device; after 30 days of silence it moves as before.
     Trade-off: a shared browser now needs the previous user to remove the device first.
