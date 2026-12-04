@@ -40,11 +40,6 @@ const AnalyticHeader = ({
                     }
                     options={periodOptions}
                     isSearchable={false}
-                    onChange={(option) => {
-                        if (option?.value) {
-                            onSelectedPeriodChange(option.value)
-                        }
-                    }}
                     classNames={{
                         control: (state) =>
                             [
@@ -59,6 +54,11 @@ const AnalyticHeader = ({
                             ]
                                 .filter(Boolean)
                                 .join(' '),
+                    }}
+                    onChange={(option) => {
+                        if (option?.value) {
+                            onSelectedPeriodChange(option.value)
+                        }
                     }}
                 />
             </div>

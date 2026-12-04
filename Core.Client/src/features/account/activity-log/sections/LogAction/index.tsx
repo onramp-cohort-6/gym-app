@@ -31,8 +31,8 @@ const LogAction = ({
                     <Input
                         placeholder="Filter by user name..."
                         value={userFilter}
-                        onChange={(e) => onUserFilterChange(e.target.value)}
                         className="max-w-xs"
+                        onChange={(e) => onUserFilterChange(e.target.value)}
                     />
                     <span className="text-xs text-gray-400">
                         Admin — viewing all users

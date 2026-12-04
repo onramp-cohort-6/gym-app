@@ -8,6 +8,7 @@ import {
     apiDeleteRole,
 } from '@/infrastructure/api/roleApi'
 import { apiGetPermissions } from '@/infrastructure/api/permissionApi'
+import { isFeatureAvailable } from '@/configs/features.config'
 import toast from '@/kit/ui/toast'
 import Notification from '@/kit/ui/Notification'
 import type { IRole } from '@/domain/interfaces/IRole'
@@ -115,6 +116,11 @@ export default function useRolesState(): RolesState {
     const openAssign = async (role: IRole) => {
         setSelectedRole(role)
         setAssignOpen(true)
+        // GET /roles/{id}/permissions doesn't exist on the backend: no request while flagged.
+        if (!isFeatureAvailable('roleCurrentPermissions')) {
+            setCurrentPermissionNames([])
+            return
+        }
         setIsSubmitting(true)
         try {
             const res = await apiGetRolePermissions(role.id)

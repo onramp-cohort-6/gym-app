@@ -21,7 +21,7 @@ const DeleteRoleModal = ({
     }
 
     return (
-        <Dialog isOpen={open} onClose={onClose} width={420}>
+        <Dialog isOpen={open} width={420} onClose={onClose}>
             <h5 className="mb-2 text-lg font-semibold text-red-600">
                 Delete Role
             </h5>
@@ -33,8 +33,8 @@ const DeleteRoleModal = ({
             <div className="flex justify-end gap-2">
                 <Button
                     variant="default"
-                    onClick={onClose}
                     disabled={submitting}
+                    onClick={onClose}
                 >
                     Cancel
                 </Button>
@@ -43,8 +43,8 @@ const DeleteRoleModal = ({
                     customColorClass={() =>
                         'bg-red-500 hover:bg-red-600 active:bg-red-700 text-white'
                     }
-                    onClick={handleConfirm}
                     loading={submitting}
+                    onClick={handleConfirm}
                 >
                     Delete
                 </Button>

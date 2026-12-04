@@ -76,8 +76,6 @@ const WorkspaceMembersDrawer = ({
         <>
             <Drawer
                 isOpen={open}
-                onClose={onClose}
-                onRequestClose={onClose}
                 width={400}
                 title={
                     viewingUser
@@ -86,6 +84,8 @@ const WorkspaceMembersDrawer = ({
                           ? `Members of ${workspaceName}`
                           : 'Members'
                 }
+                onClose={onClose}
+                onRequestClose={onClose}
             >
                 {viewingUser ? (
                     <div className="flex flex-col gap-3">

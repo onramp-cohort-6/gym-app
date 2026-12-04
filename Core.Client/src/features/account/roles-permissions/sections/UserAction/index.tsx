@@ -113,9 +113,6 @@ const UserAction = () => {
                         value: '',
                         dotBackground: 'bg-gray-200',
                     }}
-                    onChange={(option) =>
-                        handleStatusChange(option?.value || '')
-                    }
                     classNames={{
                         control: (state) =>
                             [
@@ -128,6 +125,9 @@ const UserAction = () => {
                                 .filter(Boolean)
                                 .join(' '),
                     }}
+                    onChange={(option) =>
+                        handleStatusChange(option?.value || '')
+                    }
                 />
                 <Select<RoleOption>
                     className="min-w-[150px] w-full"
@@ -138,7 +138,6 @@ const UserAction = () => {
                     size="sm"
                     placeholder="Role"
                     defaultValue={{ label: 'All', value: '' }}
-                    onChange={(option) => handleRoleChange(option?.value || '')}
                     classNames={{
                         control: (state) =>
                             [
@@ -151,6 +150,7 @@ const UserAction = () => {
                                 .filter(Boolean)
                                 .join(' '),
                     }}
+                    onChange={(option) => handleRoleChange(option?.value || '')}
                 />
             </div>
         </div>

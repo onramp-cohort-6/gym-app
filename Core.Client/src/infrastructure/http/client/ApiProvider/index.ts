@@ -1,6 +1,6 @@
 import { Api } from '../ApiClient'
-import { MemoryTokenProvider } from '../../../../core/MemoryTokenProvider'
-import endpointConfig from '../../../../configs/endpoint.config'
+import { MemoryTokenProvider } from '@/core/MemoryTokenProvider'
+import endpointConfig from '@/configs/endpoint.config'
 
 let _redirectCallback: (() => void) | undefined
 

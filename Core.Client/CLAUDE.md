@@ -19,8 +19,9 @@ The two starters (`dotnet-backend-starter`, `react-admin-starter`) stay separate
 
 | Command          | Purpose                                                                                                     |
 | ---------------- | ----------------------------------------------------------------------------------------------------------- |
-| `npm run dev`    | Dev server at http://localhost:5173 (proxies `/api` → `https://localhost:7025`, self-signed local dev cert) |
+| `npm run dev`    | Dev server at http://localhost:5273 (proxies `/api` → `https://localhost:7125`, self-signed local dev cert) |
 | `npm run build`  | Production build (output: `build/`)                                                                         |
+| `npm run prettier` | Prettier format check (CI runs it; `npm run prettier:fix` writes)                                         |
 | `npm run lint`   | ESLint                                                                                                      |
 | `npm run format` | Prettier fix + ESLint fix                                                                                   |
 
@@ -42,7 +43,7 @@ src/
                      sessionLifecycle — the onSessionLifecycleEvent registry that drops
                      user/workspace-scoped caches at sign-in/sign-out/workspace-change
                      (listeners are not awaited — resets must be synchronous)
-  components/      — app-level shared components (ComingSoon)
+  components/      — app-level shared components (ComingSoon, FeatureGuard, FeatureSwitches, GoogleSignIn, InfoTip, PeriodSelect, SupportSessionBanner, ledger)
   configs/         — app.config, endpoint.config, features.config, firebase.config,
                      routes.config, navigation.config + navigation-icon.config (the
                      app-owned nav tree and icon map — the kit files only re-export them)
@@ -50,14 +51,14 @@ src/
   infrastructure/  — HTTP client (ApiClient, ApiProvider, BaseService, HandleResponse), AuthService, API functions
   domain/          — business interfaces (IUser, IRole, etc.), base entities, constants
   features/        — all app pages
-  hooks/           — shared hooks (useNotificationHub.ts)
+  hooks/           — shared hooks (useNotificationHub, useJobRunStream, useMePolicy, useAppSettings, useNavigationTree, useIsPhone, scopeGuards)
   routing/         — AllRoutes, guards (ProtectedRoute, PublicRoute, AuthorityGuard)
   store/           — Zustand stores: authStore, themeStore, localeStore, routeKeyStore, notificationStore
   utils/           — shared utility functions
   kit/             — UI component library (never modify)
 ```
 
-`src/domain/mock/` still exists on disk but is dead code left over from an earlier mock-API phase — nothing imports it. Don't reintroduce mocking through it; the app now runs against the real backend exclusively (see Data Layer below).
+`src/domain/mock/` has been removed (it was dead code from an earlier mock-API phase). Don't reintroduce mocking; the app runs against the real backend exclusively (see Data Layer below).
 
 ## Feature Anatomy
 
@@ -99,7 +100,7 @@ Endpoints are defined in `src/configs/endpoint.config.ts`.
 
 ## Data Layer
 
-There is no mock layer — `enableMock` in `src/configs/app.config.ts` is `false` and `MockApiClient` has been removed. All features call the real backend through the `Api` client pointing to `VITE_API_BASE_URL` (falls back to `/api`, proxied to `https://localhost:7025` in dev, self-signed local dev cert). Set `VITE_API_BASE_URL` in `.env` for a non-default backend, otherwise rely on the Vite proxy.
+There is no mock layer — `enableMock` in `src/configs/app.config.ts` is `false` and `MockApiClient` has been removed. All features call the real backend through the `Api` client pointing to `VITE_API_BASE_URL` (falls back to `/api`, proxied to `https://localhost:7125` in dev, self-signed local dev cert). Set `VITE_API_BASE_URL` in `.env` for a non-default backend, otherwise rely on the Vite proxy.
 
 Two views still show static demo data instead of calling the backend — both carry a visible "Demo data" badge: the dashboard (`src/features/dashboard/analytic/hooks/index.ts` returns a hardcoded inline object — no endpoint, no API file) and the changelog page (`src/features/changelog/index.tsx` renders a hardcoded array — `GET /api/v1/changelog` exists on the backend but isn't wired here yet). `GET /account/billing` is the inverse: it answers, but with fixed stub values, so the Billing settings tab renders a coming-soon notice instead. The full list lives in `features.config.ts` (below) and the README's coming-soon table.
 

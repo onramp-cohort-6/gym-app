@@ -43,7 +43,7 @@ const ResetPasswordModal = ({
     }
 
     return (
-        <Dialog isOpen={open} onClose={onClose} width={420}>
+        <Dialog isOpen={open} width={420} onClose={onClose}>
             <h5 className="mb-2 text-lg font-semibold">Reset Password</h5>
             <p className="text-gray-500 text-sm mb-4">
                 Set a new password for{' '}
@@ -70,15 +70,15 @@ const ResetPasswordModal = ({
             <div className="flex justify-end gap-2 mt-6">
                 <Button
                     variant="default"
-                    onClick={onClose}
                     disabled={submitting}
+                    onClick={onClose}
                 >
                     Cancel
                 </Button>
                 <Button
                     variant="solid"
-                    onClick={handleConfirm}
                     loading={submitting}
+                    onClick={handleConfirm}
                 >
                     Reset Password
                 </Button>

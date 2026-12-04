@@ -4,14 +4,9 @@ import Input from '@/kit/ui/Input'
 import { FormItem } from '@/kit/ui/Form'
 import { useTranslation } from 'react-i18next'
 import type { UserEditFormValues } from '../UserForm'
+import type { BasicInfoSectionProps } from '../interfaces'
 
-type Props = {
-    email: string
-    /** The backend's `Username.*` failure shown under the field (taken/invalid/reserved). */
-    usernameError?: string | null
-}
-
-const BasicInfoSection = ({ email, usernameError }: Props) => {
+const BasicInfoSection = ({ email, usernameError }: BasicInfoSectionProps) => {
     const { t } = useTranslation()
     const {
         register,
@@ -23,7 +18,7 @@ const BasicInfoSection = ({ email, usernameError }: Props) => {
             <h5 className="mb-4">Personal Info</h5>
             <div className="flex flex-col gap-4">
                 <FormItem label="Email">
-                    <Input value={email} disabled />
+                    <Input disabled value={email} />
                 </FormItem>
                 <FormItem
                     label="Full Name"

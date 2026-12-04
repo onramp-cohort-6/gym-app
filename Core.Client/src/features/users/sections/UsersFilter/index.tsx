@@ -39,9 +39,9 @@ const UsersFilter = ({
     return (
         <Drawer
             isOpen={open}
+            title="Filter"
             onClose={onClose}
             onRequestClose={onClose}
-            title="Filter"
         >
             <div className="p-4 flex flex-col gap-6">
                 <div>

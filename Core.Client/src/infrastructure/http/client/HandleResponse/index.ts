@@ -7,12 +7,12 @@ import {
     TooManyRequestsError,
     UnauthorizedError,
     UnprocessableEntityError,
-} from '../../../../core/errors'
-import ApiResponse from '../../../../core/interfaces/ApiResponse'
+} from '@/core/errors'
+import ApiResponse from '@/core/interfaces/ApiResponse'
 import {
     EMAIL_VERIFICATION_REQUIRED_CODE,
     EMAIL_VERIFICATION_REQUIRED_EVENT,
-} from '../../../../domain/constants/emailVerification.constant'
+} from '@/domain/constants/emailVerification.constant'
 
 /**
  * Dynamically infers the result shape based on the Response type.
@@ -34,8 +34,9 @@ export function isSuccessStatus(status: number): boolean {
 export function createSuccessResult<TResponse extends ApiResponse<unknown>>(
     response: TResponse,
 ): ServiceResult<TResponse> {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { payload, ...extraAttributes } = response as any
+    const { payload, ...extraAttributes }: Record<string, unknown> = {
+        ...(response as ApiResponse<unknown>),
+    }
     delete extraAttributes.status
     delete extraAttributes.message
     delete extraAttributes.payload
@@ -88,10 +89,8 @@ export function handleResponse<TResponse extends ApiResponse<unknown>>(
     response: TResponse,
 ): ServiceResult<TResponse> {
     const { status, message } = response
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const fieldErrors = (response as any).errors
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const code = (response as any).code
+    const fieldErrors = response.errors ?? undefined
+    const code = response.code
 
     if (isSuccessStatus(status)) {
         return createSuccessResult(response)
