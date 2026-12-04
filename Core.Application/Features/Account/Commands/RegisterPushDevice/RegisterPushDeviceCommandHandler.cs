@@ -21,6 +21,14 @@ public sealed class RegisterPushDeviceCommandHandler(
     /// <summary>Most devices one account can hold; the user removes one to add another.</summary>
     public const int MaxDevicesPerUser = 10;
 
+    /// <summary>
+    /// A token another account holds changes hands only when that registration has been silent this long (its device
+    /// refreshes <c>LastSeenAt</c> whenever it registers). A live registration is never taken over: a push token is the
+    /// only secret that addresses a device, and the device can receive MFA codes, so "last writer wins" would let anyone
+    /// who learned a token redirect its pushes. Whoever holds the live registration frees the token by removing the device.
+    /// </summary>
+    public static readonly TimeSpan MoveAfterIdle = TimeSpan.FromDays(30);
+
     public async Task<Result<PushDeviceResponse>> Handle(RegisterPushDeviceCommand request, CancellationToken cancellationToken)
     {
         var callerResult = await callerContextService.GetAsync(cancellationToken);
@@ -57,7 +65,18 @@ public sealed class RegisterPushDeviceCommandHandler(
         {
             if (device.UserId != caller.UserId)
             {
-                // The device now belongs to whoever is signed in on it; the previous owner stops receiving pushes here.
+                // Only a registration that has gone quiet can change hands (see MoveAfterIdle); a live one is refused
+                // without saying whose it is.
+                if (now - device.LastSeenAt < MoveAfterIdle)
+                {
+                    logger.LogWarning(
+                        "Push device registration refused — token {TokenHint} is held by another account that is still active, UserId={UserId}",
+                        PushRecipient.Hint(token), caller.UserId);
+                    return Result<PushDeviceResponse>.Failure(Error.Conflict(
+                        "PushDevice.TokenInUse",
+                        "This device is already registered to another account. Remove it there first."));
+                }
+
                 // The per-user cap applies to the new owner too.
                 if (await pushDeviceRepository.CountByUserAsync(caller.UserId, cancellationToken) >= MaxDevicesPerUser)
                     return Result<PushDeviceResponse>.Failure(Error.Conflict(
