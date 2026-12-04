@@ -5,6 +5,7 @@ import { FormItem, Form } from '@/kit/ui/Form'
 import PasswordInput from '@/kit/shared/PasswordInput'
 import classNames from '@/kit/utils/classNames'
 import { useAuth } from '@/auth'
+import useAppSettings from '@/hooks/useAppSettings'
 import i18n from '@/locales'
 import { useTranslation } from 'react-i18next'
 import { useForm, Controller } from 'react-hook-form'
@@ -25,11 +26,21 @@ type SignInFormSchema = {
 }
 
 const validationSchema = z.object({
-    // Email OR username — non-empty only, the backend decides what it is
-    // (an `@` means email, anything else a username).
-    identifier: z.string().min(1, {
-        error: () => i18n.t('signIn.identifierRequired'),
-    }),
+    // Email, username OR phone number — the backend decides what it is (an `@`
+    // means email, a leading `+` or `00` a phone number, anything else a
+    // username). The only local check: a `+` number must look like a phone
+    // number, so a typo is caught before the request.
+    identifier: z
+        .string()
+        .min(1, {
+            error: () => i18n.t('signIn.identifierRequired'),
+        })
+        .refine(
+            (value) =>
+                !value.trim().startsWith('+') ||
+                /^\+[\d\s().-]{7,30}$/.test(value.trim()),
+            { error: () => i18n.t('signIn.phoneInvalid') },
+        ),
     password: z.string().min(1, { message: 'Please enter your password' }),
 })
 
@@ -38,6 +49,11 @@ const SignInForm = (props: SignInFormProps) => {
 
     const { disableSubmit = false, className, setMessage, passwordHint } = props
     const { t } = useTranslation()
+    // Public settings (already fetched by the sign-in page): the phone wording shows only while it works.
+    const { phoneLogin } = useAppSettings()
+    const identifierLabel = phoneLogin
+        ? t('signIn.identifierWithPhone')
+        : t('signIn.identifier')
 
     const {
         handleSubmit,
@@ -76,7 +92,7 @@ const SignInForm = (props: SignInFormProps) => {
         <div className={className}>
             <Form onSubmit={handleSubmit(onSignIn)}>
                 <FormItem
-                    label={t('signIn.identifier')}
+                    label={identifierLabel}
                     invalid={Boolean(errors.identifier)}
                     errorMessage={errors.identifier?.message}
                 >
@@ -86,12 +102,17 @@ const SignInForm = (props: SignInFormProps) => {
                         render={({ field }) => (
                             <Input
                                 type="text"
-                                placeholder={t('signIn.identifier')}
+                                placeholder={identifierLabel}
                                 autoComplete="off"
                                 {...field}
                             />
                         )}
                     />
+                    {phoneLogin && (
+                        <p className="mt-1 text-xs text-gray-500">
+                            {t('signIn.phoneHint')}
+                        </p>
+                    )}
                 </FormItem>
                 <FormItem
                     label="Password"

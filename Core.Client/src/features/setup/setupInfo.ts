@@ -47,6 +47,11 @@ export const FEATURE_INFO: Record<string, InfoContent> = {
         example:
             'A user who forgot their password gets a code by email and sets a new one.',
     },
+    phoneLogin: {
+        description:
+            'Lets people type a confirmed phone number (with its country code) instead of an email or username on the sign-in page. The password is still required. Off means phone numbers are no longer accepted there.',
+        example: 'Sign in with +961 3 123 456 and the usual password.',
+    },
     'mfa.totp': {
         description:
             'Two-step sign-in using an authenticator app on the phone. Works without any provider.',
