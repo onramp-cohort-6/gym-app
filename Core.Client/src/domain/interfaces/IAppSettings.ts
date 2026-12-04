@@ -8,6 +8,8 @@ export interface IAppSettings {
     mfaFeatureEnabled: boolean
     /** Self-service password reset by emailed code is available (email service active). */
     passwordResetByEmail?: boolean
+    /** The delayed self-service MFA reset by email is offered on the sign-in challenge (email service active). */
+    mfaResetByEmail?: boolean
     /** S9 sign-in gate switch (platform default, off). */
     forceEmailVerificationAtSignIn?: boolean
     /** Phase 9: Google sign-in is configured AND switched on. False (the default) = no button, no Google script. */

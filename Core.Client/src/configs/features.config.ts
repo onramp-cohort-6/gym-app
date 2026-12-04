@@ -71,6 +71,12 @@ export const FEATURE_FLAGS = {
         6,
     ),
 
+    mfaResetByEmail: comingSoon(
+        'Resetting your two-factor sign-in by email is coming soon. It switches on once your administrator connects an email service.',
+        'Phase 8 path 2 is built and tested against a fake email sender; no real email was ever sent. The UI is driven by GET /settings mfaResetByEmail (the mfaResetEmail capability, false while the email service is inactive): the "lost your methods" control on the challenge screen is disabled with this badge and /mfa-reset shows this notice, and no request is made. The cancel page (/mfa-reset/cancel) is deliberately not gated: a pending reset can always be stopped. Flip to available after a real email round trip.',
+        8,
+    ),
+
     // ─── Demo-data views ───────────────────────────────────────────────────────
     dashboardAnalytics: comingSoon(
         'Sample data \u2014 live figures are coming soon.',

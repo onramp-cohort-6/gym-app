@@ -116,3 +116,48 @@ export async function apiRegenerateRecoveryCodes(
     )
     return handleResponse<ApiResponse<RegenerateRecoveryCodesResult>>(raw)
 }
+
+// ── Delayed self-service MFA reset by email (Phase 8, public) ───────────────
+
+/**
+ * Asks for the delayed reset. The answer is the same for every identifier (the backend never says whether the
+ * account exists or qualifies); 403 `Feature.Disabled` only while the email service is inactive.
+ */
+export async function apiRequestMfaReset(identifier: string) {
+    const raw = await apiClient.post<void>(endpointConfig.mfaResetRequest, {
+        identifier,
+    })
+    return handleResponse<ApiResponse<void>>(raw)
+}
+
+export type MfaResetStatusValue =
+    | 'Pending'
+    | 'Processing'
+    | 'Completed'
+    | 'Cancelled'
+
+export interface MfaResetStatusDto {
+    status: MfaResetStatusValue
+    requestedAt: string
+    completesAt: string
+    resolvedAt: string | null
+    /** True only while Pending: once the job is applying it the reset can no longer be stopped. */
+    canCancel: boolean
+}
+
+/** Where a reset stands, by the token from the emailed link (POST so the token stays out of URLs and logs). */
+export async function apiGetMfaResetStatus(token: string) {
+    const raw = await apiClient.post<MfaResetStatusDto>(
+        endpointConfig.mfaResetStatus,
+        { token },
+    )
+    return handleResponse<ApiResponse<MfaResetStatusDto>>(raw)
+}
+
+/** Cancels the pending reset. Works any time before it takes effect; cancelling twice is a success. */
+export async function apiCancelMfaReset(token: string) {
+    const raw = await apiClient.post<void>(endpointConfig.mfaResetCancel, {
+        token,
+    })
+    return handleResponse<ApiResponse<void>>(raw)
+}

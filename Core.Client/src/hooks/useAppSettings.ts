@@ -25,6 +25,8 @@ const useAppSettings = () => {
         settings: data ?? null,
         isLoading,
         passwordResetByEmail: data?.passwordResetByEmail === true,
+        /** The delayed MFA reset by email is available; reported as off while loading or on error. */
+        mfaResetByEmail: data?.mfaResetByEmail === true,
         /** Public sign-up is open; reported as closed while loading or on error. */
         signUpOpen: data?.signUpOpen === true,
         /** Google sign-in is on (a client id is configured); reported as off while loading or on error. */
