@@ -24,8 +24,8 @@ public sealed class WorkspaceMemberManagementTests(PgContainerFixture pg) : Inte
         var result = await ctx.Sender.Send(new GetWorkspaceMembersQuery(workspaceId));
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(2, result.Value!.Count);
-        Assert.Contains(result.Value, m => m.UserId == memberId && m.RoleLevel == 2);
+        Assert.Equal(2, result.Value!.Items.Count);
+        Assert.Contains(result.Value.Items, m => m.UserId == memberId && m.RoleLevel == 2);
     }
 
     [Fact]

@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
-using Core.Application.Common.Limits;
+using Core.Application.Common.Models;
+using Core.Application.Common.Paging;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -29,6 +30,35 @@ public sealed class WorkspaceMembershipRepository(
         }
     }
 
+    public async Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Where(m => m.UserId == userId && m.IsActive)
+                .OrderBy(m => m.Workspace.Name)
+                .ThenBy(m => m.WorkspaceId)
+                .Select(m => new MyWorkspaceRow(
+                    m.WorkspaceId,
+                    m.Workspace.Name,
+                    m.RoleId,
+                    m.Role.Name,
+                    m.Role.Level,
+                    m.Workspace.IsActive && !m.Workspace.IsSuspended,
+                    m.Workspace.DisplayName,
+                    m.Workspace.LogoUrl,
+                    m.Workspace.TimeZone,
+                    m.Workspace.Currency))
+                .ToListAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. UserId={UserId}", nameof(WorkspaceMembershipRepository), nameof(ListMyWorkspacesAsync), userId);
+            throw;
+        }
+    }
+
     public async Task<WorkspaceMembership?> GetAsync(Guid userId, Guid workspaceId, CancellationToken cancellationToken = default)
     {
         try
@@ -46,22 +76,39 @@ public sealed class WorkspaceMembershipRepository(
         }
     }
 
-    public async Task<List<WorkspaceMembership>> ListByWorkspaceIdAsync(Guid workspaceId, CancellationToken cancellationToken = default)
+    public async Task<(List<WorkspaceMembership> Items, int TotalCount)> ListPagedByWorkspaceIdAsync(
+        Guid workspaceId, string? search, PageRequest page, CancellationToken cancellationToken = default)
     {
         try
         {
-            return await dbContext.WorkspaceMemberships
+            var query = dbContext.WorkspaceMemberships
                 .AsNoTracking()
+                .Where(m => m.WorkspaceId == workspaceId);
+
+            if (search is not null)
+            {
+                var pattern = SearchPattern.Contains(search);
+                query = query.Where(m =>
+                    (m.User.Email != null && EF.Functions.ILike(m.User.Email, pattern, "\\"))
+                    || (m.User.Username != null && EF.Functions.ILike(m.User.Username, pattern, "\\"))
+                    || (m.User.FirstName != null && EF.Functions.ILike(m.User.FirstName, pattern, "\\"))
+                    || (m.User.LastName != null && EF.Functions.ILike(m.User.LastName, pattern, "\\")));
+            }
+
+            var total = await query.CountAsync(cancellationToken);
+            var items = await query
                 .Include(m => m.User)
                 .Include(m => m.Role)
-                .Where(m => m.WorkspaceId == workspaceId)
                 .OrderBy(m => m.JoinedAt)
-                .Take(ListLimits.WorkspaceMembers)
+                .ThenBy(m => m.UserId)
+                .Skip(page.Skip)
+                .Take(page.PageSize)
                 .ToListAsync(cancellationToken);
+            return (items, total);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "{Repository}.{Method} failed. WorkspaceId={WorkspaceId}", nameof(WorkspaceMembershipRepository), nameof(ListByWorkspaceIdAsync), workspaceId);
+            logger.LogError(ex, "{Repository}.{Method} failed. WorkspaceId={WorkspaceId}", nameof(WorkspaceMembershipRepository), nameof(ListPagedByWorkspaceIdAsync), workspaceId);
             throw;
         }
     }

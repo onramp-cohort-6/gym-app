@@ -22,10 +22,10 @@ namespace Core.Api.Controllers;
 [Authorize]
 public sealed class ApiKeysController(IMediator mediator) : ControllerBase
 {
-    /// <summary>Every key of the session workspace (active, expired, revoked). No key material is ever returned.</summary>
+    /// <summary>One page of the session workspace's keys (active, expired, revoked), newest first. No key material is ever returned.</summary>
     [HttpGet("workspaces/mine/api-keys")]
-    public async Task<IActionResult> List(CancellationToken cancellationToken)
-        => this.ToActionResult(await mediator.Send(new GetApiKeysQuery(), cancellationToken));
+    public async Task<IActionResult> List([FromQuery] int page = 1, [FromQuery] int pageSize = 50, CancellationToken cancellationToken = default)
+        => this.ToActionResult(await mediator.Send(new GetApiKeysQuery(page, pageSize), cancellationToken));
 
     /// <summary>The scopes a key may have, and which of them the caller can grant.</summary>
     [HttpGet("workspaces/mine/api-keys/scopes")]

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
-using Core.Application.Common.Limits;
+using Core.Application.Common.Paging;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -56,20 +56,27 @@ public sealed class ApiKeyRepository(
         }
     }
 
-    public async Task<List<ApiKey>> ListByWorkspaceAsync(Guid workspaceId, CancellationToken cancellationToken = default)
+    public async Task<(List<ApiKey> Items, int TotalCount)> ListPagedByWorkspaceAsync(
+        Guid workspaceId, PageRequest page, CancellationToken cancellationToken = default)
     {
         try
         {
-            return await dbContext.ApiKeys
+            var query = dbContext.ApiKeys
                 .AsNoTracking()
-                .Where(k => k.WorkspaceId == workspaceId)
+                .Where(k => k.WorkspaceId == workspaceId);
+
+            var total = await query.CountAsync(cancellationToken);
+            var items = await query
                 .OrderByDescending(k => k.CreatedAt)
-                .Take(ListLimits.ApiKeys)
+                .ThenBy(k => k.Id)
+                .Skip(page.Skip)
+                .Take(page.PageSize)
                 .ToListAsync(cancellationToken);
+            return (items, total);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "{Repository}.{Method} failed. WorkspaceId={WorkspaceId}", nameof(ApiKeyRepository), nameof(ListByWorkspaceAsync), workspaceId);
+            logger.LogError(ex, "{Repository}.{Method} failed. WorkspaceId={WorkspaceId}", nameof(ApiKeyRepository), nameof(ListPagedByWorkspaceAsync), workspaceId);
             throw;
         }
     }

@@ -17,21 +17,21 @@ public sealed class GetMyWorkspacesQueryHandler(
             return Result<IReadOnlyList<WorkspaceMembershipResponse>>.Failure(callerResult.Error);
 
         var caller = callerResult.Value!;
-        var memberships = await workspaceMembershipRepository.GetByUserIdAsync(caller.UserId, cancellationToken);
+        var memberships = await workspaceMembershipRepository.ListMyWorkspacesAsync(caller.UserId, cancellationToken);
 
         IReadOnlyList<WorkspaceMembershipResponse> response = memberships
             .Select(m => new WorkspaceMembershipResponse(
                 m.WorkspaceId,
-                m.Workspace.Name,
+                m.WorkspaceName,
                 m.RoleId,
-                m.Role.Name,
-                m.Role.Level,
+                m.RoleName,
+                m.RoleLevel,
                 m.WorkspaceId == caller.WorkspaceId,
-                m.Workspace.IsUsable,
-                m.Workspace.DisplayName,
-                m.Workspace.LogoUrl,
-                m.Workspace.TimeZone,
-                m.Workspace.Currency))
+                m.IsWorkspaceUsable,
+                m.DisplayName,
+                m.LogoUrl,
+                m.TimeZone,
+                m.Currency))
             .ToList();
 
         return Result<IReadOnlyList<WorkspaceMembershipResponse>>.Success(response);

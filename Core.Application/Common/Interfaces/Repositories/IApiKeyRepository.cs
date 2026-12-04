@@ -1,3 +1,4 @@
+using Core.Application.Common.Paging;
 using Core.Domain.Identity;
 
 namespace Core.Application.Common.Interfaces.Repositories;
@@ -13,8 +14,8 @@ public interface IApiKeyRepository
     /// <summary>Tracked, scoped to the workspace so an id from another workspace is simply not found. Used by revoke.</summary>
     Task<ApiKey?> GetInWorkspaceAsync(Guid workspaceId, Guid apiKeyId, CancellationToken cancellationToken = default);
 
-    /// <summary>Every key of the workspace (revoked and expired included), newest first, untracked.</summary>
-    Task<List<ApiKey>> ListByWorkspaceAsync(Guid workspaceId, CancellationToken cancellationToken = default);
+    /// <summary>One page of the workspace's keys (revoked and expired included), newest first then id, untracked, and the total count.</summary>
+    Task<(List<ApiKey> Items, int TotalCount)> ListPagedByWorkspaceAsync(Guid workspaceId, PageRequest page, CancellationToken cancellationToken = default);
 
     /// <summary>Keys that are neither revoked nor expired — for the per-workspace limit.</summary>
     Task<int> CountActiveAsync(Guid workspaceId, DateTimeOffset now, CancellationToken cancellationToken = default);

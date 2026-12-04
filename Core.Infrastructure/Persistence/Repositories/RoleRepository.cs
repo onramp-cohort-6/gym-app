@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
-using Core.Application.Common.Limits;
+using Core.Application.Common.Paging;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -66,40 +66,38 @@ public sealed class RoleRepository : IRoleRepository
         }
     }
 
-    public async Task<List<Role>> GetVisibleAsync(IEnumerable<Guid> visibleWorkspaceIds, CancellationToken cancellationToken = default)
+    public async Task<(List<Role> Items, int TotalCount)> GetPagedAsync(
+        IReadOnlyCollection<Guid>? visibleWorkspaceIds, string? search, PageRequest page, CancellationToken cancellationToken = default)
     {
         try
         {
-            var workspaceIds = visibleWorkspaceIds.ToList();
-            return await _dbContext.Roles
-                .AsNoTracking()
-                .Where(r => r.WorkspaceId == null || workspaceIds.Contains(r.WorkspaceId.Value))
-                .OrderBy(r => r.Level)
-                .ThenBy(r => r.Name)
-                .Take(ListLimits.Roles)
-                .ToListAsync(cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "{Repository}.{Method} failed", nameof(RoleRepository), nameof(GetVisibleAsync));
-            throw;
-        }
-    }
+            var query = _dbContext.Roles.AsNoTracking();
 
-    public async Task<List<Role>> GetAllAsync(CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            return await _dbContext.Roles
-                .AsNoTracking()
+            if (visibleWorkspaceIds is not null)
+            {
+                var workspaceIds = visibleWorkspaceIds.ToList();
+                query = query.Where(r => r.WorkspaceId == null || workspaceIds.Contains(r.WorkspaceId.Value));
+            }
+
+            if (search is not null)
+            {
+                var pattern = SearchPattern.Contains(search);
+                query = query.Where(r => EF.Functions.ILike(r.Name, pattern, "\\"));
+            }
+
+            var total = await query.CountAsync(cancellationToken);
+            var items = await query
                 .OrderBy(r => r.Level)
                 .ThenBy(r => r.Name)
-                .Take(ListLimits.Roles)
+                .ThenBy(r => r.Id)
+                .Skip(page.Skip)
+                .Take(page.PageSize)
                 .ToListAsync(cancellationToken);
+            return (items, total);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "{Repository}.{Method} failed", nameof(RoleRepository), nameof(GetAllAsync));
+            _logger.LogError(ex, "{Repository}.{Method} failed", nameof(RoleRepository), nameof(GetPagedAsync));
             throw;
         }
     }

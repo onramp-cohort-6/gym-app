@@ -34,10 +34,10 @@ public sealed class WorkspaceInviteManagementTests(PgContainerFixture pg) : Inte
         var result = await ctx.Sender.Send(new GetWorkspaceInvitesQuery(workspaceId));
 
         Assert.True(result.IsSuccess, result.Error?.Message);
-        Assert.Equal(2, result.Value!.Count);
-        Assert.Equal("Pending", result.Value.Single(i => i.Id == pending).Status);
-        Assert.Equal("Expired", result.Value.Single(i => i.Id == expired).Status);
-        Assert.All(result.Value, i => Assert.Equal("Admin", i.InvitedByName));
+        Assert.Equal(2, result.Value!.Items.Count);
+        Assert.Equal("Pending", result.Value.Items.Single(i => i.Id == pending).Status);
+        Assert.Equal("Expired", result.Value.Items.Single(i => i.Id == expired).Status);
+        Assert.All(result.Value.Items, i => Assert.Equal("Admin", i.InvitedByName));
     }
 
     /// <summary>A plain member of the workspace cannot list its invites.</summary>
@@ -102,7 +102,7 @@ public sealed class WorkspaceInviteManagementTests(PgContainerFixture pg) : Inte
 
         await using var listCtx = As(adminId);
         var list = await listCtx.Sender.Send(new GetWorkspaceInvitesQuery(workspaceId));
-        Assert.Equal("Pending", list.Value!.Single(i => i.Id == inviteId).Status);
+        Assert.Equal("Pending", list.Value!.Items.Single(i => i.Id == inviteId).Status);
     }
 
     /// <summary>Resending right after the last send is refused by the per-recipient cooldown.</summary>

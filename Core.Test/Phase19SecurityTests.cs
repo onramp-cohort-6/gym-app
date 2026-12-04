@@ -3,7 +3,6 @@ using System.Text;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
-using Core.Application.Common.Limits;
 using Microsoft.Extensions.DependencyInjection;
 using Core.Application.Common.Validation;
 using Core.Application.Features.Auth.Commands.Logout;
@@ -388,40 +387,6 @@ public sealed class Phase19SecurityTests(PgContainerFixture pg) : IntegrationTes
         var row = await db.Users.AsNoTracking().SingleAsync(u => u.Id == user.Id);
         Assert.Equal(6, row.FailedLoginCount);
         Assert.Null(row.LockedUntil);
-    }
-
-    // ── List ceilings ─────────────────────────────────────────────────────────
-
-    /// <summary>The open-invite list and the API-key list stop at their hard ceilings instead of returning every row.</summary>
-    [Fact]
-    public async Task Admin_lists_stop_at_their_hard_ceilings()
-    {
-        var user = await SeedUserAsync();
-        Guid workspaceId;
-        await using (var db = SeedDb())
-            workspaceId = (await db.WorkspaceMemberships.AsNoTracking().FirstAsync(m => m.UserId == user.Id)).WorkspaceId;
-
-        await using (var db = SeedDb())
-        {
-            var now = DateTimeOffset.UtcNow;
-            db.WorkspaceInvites.AddRange(Enumerable.Range(0, ListLimits.OpenInvites + 5).Select(i => new WorkspaceInvite
-            {
-                Id = Guid.NewGuid(), WorkspaceId = workspaceId, Email = $"i{i}-{Uid()}@test.local", RoleId = UserRoleId,
-                InvitedByUserId = user.Id, TokenHash = Sha256($"t{i}-{Uid()}"), ExpiresAt = now.AddDays(7),
-                CreatedAt = now, CreatedBy = "system"
-            }));
-            db.ApiKeys.AddRange(Enumerable.Range(0, ListLimits.ApiKeys + 5).Select(i => new ApiKey
-            {
-                Id = Guid.NewGuid(), WorkspaceId = workspaceId, Name = $"k{i}", Prefix = $"wsk_{i:x8}",
-                KeyHash = Sha256($"k{i}-{Uid()}"), Scopes = "activity.read", CreatedByUserId = user.Id,
-                CreatedAt = now, CreatedBy = "system"
-            }));
-            await db.SaveChangesAsync();
-        }
-
-        await using var ctx = AsAnon();
-        Assert.Equal(ListLimits.OpenInvites, (await ctx.Get<IWorkspaceInviteRepository>().ListOpenByWorkspaceAsync(workspaceId)).Count);
-        Assert.Equal(ListLimits.ApiKeys, (await ctx.Get<IApiKeyRepository>().ListByWorkspaceAsync(workspaceId)).Count);
     }
 
     // ── Link rule ─────────────────────────────────────────────────────────────

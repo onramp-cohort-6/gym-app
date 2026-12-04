@@ -1,4 +1,5 @@
 using Core.Application.Common.Cqrs;
+using Core.Application.Common.Paging;
 
 namespace Core.Application.Features.Workspaces.Queries.GetWorkspaceAssignableRoles;
 
@@ -10,6 +11,7 @@ namespace Core.Application.Features.Workspaces.Queries.GetWorkspaceAssignableRol
 /// a workspace's own Admin promoting a peer to Admin within that same workspace is a normal,
 /// expected action here, not a privilege escalation.
 /// </summary>
-public sealed record GetWorkspaceAssignableRolesQuery(Guid WorkspaceId) : IQuery<List<WorkspaceRoleResponse>>;
+public sealed record GetWorkspaceAssignableRolesQuery(Guid WorkspaceId, int Page = 1, int PageSize = PageRequest.DefaultPageSize)
+    : IQuery<PagedResponse<WorkspaceRoleResponse>>;
 
 public sealed record WorkspaceRoleResponse(Guid Id, string Name, int Level);

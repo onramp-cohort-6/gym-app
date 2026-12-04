@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
-using Core.Application.Common.Limits;
+using Core.Application.Common.Paging;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -17,19 +17,38 @@ public sealed class WorkspaceRepository : IWorkspaceRepository
         _logger = logger;
     }
 
-    public async Task<List<Workspace>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<(List<Workspace> Items, int TotalCount)> GetPagedAsync(
+        IReadOnlyCollection<Guid>? workspaceIds, string? search, PageRequest page, CancellationToken cancellationToken = default)
     {
         try
         {
-            return await _dbContext.Workspaces
-                .AsNoTracking()
+            var query = _dbContext.Workspaces.AsNoTracking();
+
+            if (workspaceIds is not null)
+            {
+                var ids = workspaceIds.ToList();
+                query = query.Where(t => ids.Contains(t.Id));
+            }
+
+            if (search is not null)
+            {
+                var pattern = SearchPattern.Contains(search);
+                query = query.Where(t => EF.Functions.ILike(t.Name, pattern, "\\")
+                    || (t.DisplayName != null && EF.Functions.ILike(t.DisplayName, pattern, "\\")));
+            }
+
+            var total = await query.CountAsync(cancellationToken);
+            var items = await query
                 .OrderBy(t => t.Name)
-                .Take(ListLimits.Workspaces)
+                .ThenBy(t => t.Id)
+                .Skip(page.Skip)
+                .Take(page.PageSize)
                 .ToListAsync(cancellationToken);
+            return (items, total);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "{Repository}.{Method} failed", nameof(WorkspaceRepository), nameof(GetAllAsync));
+            _logger.LogError(ex, "{Repository}.{Method} failed", nameof(WorkspaceRepository), nameof(GetPagedAsync));
             throw;
         }
     }
@@ -56,12 +75,31 @@ public sealed class WorkspaceRepository : IWorkspaceRepository
                 .AsNoTracking()
                 .Where(t => ids.Contains(t.Id))
                 .OrderBy(t => t.Name)
-                .Take(ListLimits.Workspaces)
+                .ThenBy(t => t.Id)
                 .ToListAsync(cancellationToken);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "{Repository}.{Method} failed", nameof(WorkspaceRepository), nameof(GetByIdsAsync));
+            throw;
+        }
+    }
+
+    public async Task<List<Workspace>> GetTrackedByIdsAsync(IReadOnlyCollection<Guid> workspaceIds, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            if (workspaceIds.Count == 0)
+                return [];
+
+            var ids = workspaceIds.ToList();
+            return await _dbContext.Workspaces
+                .Where(t => ids.Contains(t.Id))
+                .ToListAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "{Repository}.{Method} failed", nameof(WorkspaceRepository), nameof(GetTrackedByIdsAsync));
             throw;
         }
     }

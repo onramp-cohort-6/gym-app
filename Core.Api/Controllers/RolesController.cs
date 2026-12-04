@@ -25,13 +25,18 @@ public sealed class RolesController : ControllerBase
     /// <summary>
     /// Returns roles visible to the current caller based on workspace scope and role-level rules.
     /// </summary>
+    /// <param name="page">1-based page number.</param>
+    /// <param name="pageSize">Rows per page (default 50, at most 100).</param>
+    /// <param name="search">Optional case-insensitive match on the role name.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>A list of roles visible to the current caller.</returns>
+    /// <returns>One page of the roles visible to the current caller.</returns>
     [HttpGet]
     [Authorize(Policy = PermissionCatalog.Policies.RolesManage)]
-    public async Task<IActionResult> Get(CancellationToken cancellationToken)
+    public async Task<IActionResult> Get(
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] string? search = null,
+        CancellationToken cancellationToken = default)
     {
-        var result = await _mediator.Send(new GetRolesQuery(), cancellationToken);
+        var result = await _mediator.Send(new GetRolesQuery(page, pageSize, search), cancellationToken);
         return this.ToActionResult(result);
     }
 

@@ -1,3 +1,5 @@
+using Core.Application.Common.Models;
+using Core.Application.Common.Paging;
 using Core.Domain.Identity;
 
 namespace Core.Application.Common.Interfaces.Repositories;
@@ -9,6 +11,12 @@ public interface IWorkspaceMembershipRepository
     /// workspaces" view (<c>GetUserWorkspacesQuery</c>).</summary>
     Task<List<WorkspaceMembership>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The same memberships as <see cref="GetByUserIdAsync"/> (by workspace name, then workspace id) as one slim
+    /// no-tracking projection: only the columns the workspace switcher shows, no entity graph. Powers <c>GetMyWorkspacesQuery</c>.
+    /// </summary>
+    Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, CancellationToken cancellationToken = default);
+
     /// <summary>The specific membership a switch-workspace call is verifying against.</summary>
     Task<WorkspaceMembership?> GetAsync(Guid userId, Guid workspaceId, CancellationToken cancellationToken = default);
 
@@ -18,10 +26,11 @@ public interface IWorkspaceMembershipRepository
     Task<List<WorkspaceMembership>> GetByWorkspaceIdAsync(Guid workspaceId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Read-only page of a workspace's members (User and Role loaded, oldest first), capped at <c>ListLimits.WorkspaceMembers</c>.
+    /// Read-only page of a workspace's members (User and Role loaded, oldest first, then user id) and the total number of
+    /// members matching <paramref name="search"/> (case-insensitive on email, username, first and last name).
     /// For the admin members list only: member mutations need the tracked, complete <see cref="GetByWorkspaceIdAsync"/>.
     /// </summary>
-    Task<List<WorkspaceMembership>> ListByWorkspaceIdAsync(Guid workspaceId, CancellationToken cancellationToken = default);
+    Task<(List<WorkspaceMembership> Items, int TotalCount)> ListPagedByWorkspaceIdAsync(Guid workspaceId, string? search, PageRequest page, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// For each user in <paramref name="userIds"/>, the first (by workspace name) OTHER active workspace they belong to,

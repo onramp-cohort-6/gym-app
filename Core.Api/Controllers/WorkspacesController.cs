@@ -50,9 +50,11 @@ public sealed class WorkspacesController(IMediator mediator) : ControllerBase
 
     [HttpGet]
     [Authorize(Policy = PermissionCatalog.Policies.UsersRead)]
-    public async Task<IActionResult> GetWorkspaces(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetWorkspaces(
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] string? search = null,
+        CancellationToken cancellationToken = default)
     {
-        var result = await mediator.Send(new GetWorkspacesQuery(), cancellationToken);
+        var result = await mediator.Send(new GetWorkspacesQuery(page, pageSize, search), cancellationToken);
         return this.ToActionResult(result);
     }
 
@@ -186,18 +188,22 @@ public sealed class WorkspacesController(IMediator mediator) : ControllerBase
     /// <summary>Lists every member of a workspace, for the workspace-admin "manage members" view
     /// and the SuperAdmin "click a workspace, see its users" view.</summary>
     [HttpGet("{workspaceId:guid}/members")]
-    public async Task<IActionResult> GetMembers(Guid workspaceId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetMembers(
+        Guid workspaceId, [FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] string? search = null,
+        CancellationToken cancellationToken = default)
     {
-        var result = await mediator.Send(new GetWorkspaceMembersQuery(workspaceId), cancellationToken);
+        var result = await mediator.Send(new GetWorkspaceMembersQuery(workspaceId, page, pageSize, search), cancellationToken);
         return this.ToActionResult(result);
     }
 
     /// <summary>Roles a workspace Admin can assign within this specific workspace — a looser
     /// set than <c>/roles/assignable</c>, see <c>GetWorkspaceAssignableRolesQuery</c>.</summary>
     [HttpGet("{workspaceId:guid}/assignable-roles")]
-    public async Task<IActionResult> GetAssignableRoles(Guid workspaceId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAssignableRoles(
+        Guid workspaceId, [FromQuery] int page = 1, [FromQuery] int pageSize = 50,
+        CancellationToken cancellationToken = default)
     {
-        var result = await mediator.Send(new GetWorkspaceAssignableRolesQuery(workspaceId), cancellationToken);
+        var result = await mediator.Send(new GetWorkspaceAssignableRolesQuery(workspaceId, page, pageSize), cancellationToken);
         return this.ToActionResult(result);
     }
 
@@ -231,9 +237,11 @@ public sealed class WorkspacesController(IMediator mediator) : ControllerBase
     /// <summary>The workspace's open (not yet accepted) invites, each Pending or Expired — workspace admin
     /// or platform admin.</summary>
     [HttpGet("{workspaceId:guid}/invites")]
-    public async Task<IActionResult> GetInvites(Guid workspaceId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetInvites(
+        Guid workspaceId, [FromQuery] int page = 1, [FromQuery] int pageSize = 50,
+        CancellationToken cancellationToken = default)
     {
-        var result = await mediator.Send(new GetWorkspaceInvitesQuery(workspaceId), cancellationToken);
+        var result = await mediator.Send(new GetWorkspaceInvitesQuery(workspaceId, page, pageSize), cancellationToken);
         return this.ToActionResult(result);
     }
 

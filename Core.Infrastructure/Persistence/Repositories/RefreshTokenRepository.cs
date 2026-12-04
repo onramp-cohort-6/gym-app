@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Models;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -65,18 +66,20 @@ public sealed class RefreshTokenRepository(CoreDbContext dbContext, ILogger<Refr
         }
     }
 
-    public async Task<List<RefreshToken>> GetActiveByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<List<ActiveSessionRow>> ListActiveSessionsAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         try
         {
             return await dbContext.RefreshTokens
+                .AsNoTracking()
                 .Where(x => x.UserId == userId && x.RevokedAt == null && x.ExpiresAt > DateTimeOffset.UtcNow)
                 .OrderByDescending(x => x.CreatedAt)
+                .Select(x => new ActiveSessionRow(x.SessionId, x.IpAddress, x.UserAgent, x.CreatedAt, x.ExpiresAt))
                 .ToListAsync(cancellationToken);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "{Repository}.{Method} failed. UserId={UserId}", nameof(RefreshTokenRepository), nameof(GetActiveByUserIdAsync), userId);
+            logger.LogError(ex, "{Repository}.{Method} failed. UserId={UserId}", nameof(RefreshTokenRepository), nameof(ListActiveSessionsAsync), userId);
             throw;
         }
     }

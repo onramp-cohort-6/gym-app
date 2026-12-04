@@ -1,5 +1,6 @@
 using Core.Application.Features.Roles.Queries.GetRoles;
 using Core.Domain.Identity;
+using Core.Application.Common.Paging;
 using Core.Test.Infrastructure;
 using Xunit;
 
@@ -57,7 +58,7 @@ public sealed class RoleQueryTests(PgContainerFixture pg) : IntegrationTestBase(
         var result = await ctx.Sender.Send(new GetRolesQuery());
 
         Assert.True(result.IsSuccess, result.Error?.Message);
-        Assert.DoesNotContain(result.Value!, r => r.Id == foreignRole.Id);
+        Assert.DoesNotContain(await ctx.Sender.AllAsync(p => new GetRolesQuery(p, PageRequest.MaxPageSize)), r => r.Id == foreignRole.Id);
     }
 
     /// <summary>
@@ -81,7 +82,7 @@ public sealed class RoleQueryTests(PgContainerFixture pg) : IntegrationTestBase(
         var result = await ctx.Sender.Send(new GetRolesQuery());
 
         Assert.True(result.IsSuccess, $"Expected success but got: {result.Error.Message}");
-        Assert.Contains(result.Value!, r => r.Id == ownRole.Id);
+        Assert.Contains(await ctx.Sender.AllAsync(p => new GetRolesQuery(p, PageRequest.MaxPageSize)), r => r.Id == ownRole.Id);
     }
 
     /// <summary>
@@ -108,7 +109,7 @@ public sealed class RoleQueryTests(PgContainerFixture pg) : IntegrationTestBase(
         var result = await ctx.Sender.Send(new GetRolesQuery());
 
         Assert.True(result.IsSuccess);
-        Assert.DoesNotContain(result.Value!, r => r.Id == roleInB.Id);
+        Assert.DoesNotContain(await ctx.Sender.AllAsync(p => new GetRolesQuery(p, PageRequest.MaxPageSize)), r => r.Id == roleInB.Id);
     }
 
     /// <summary>
@@ -135,8 +136,8 @@ public sealed class RoleQueryTests(PgContainerFixture pg) : IntegrationTestBase(
         var result = await ctx.Sender.Send(new GetRolesQuery());
 
         Assert.True(result.IsSuccess);
-        Assert.Contains(result.Value!, r => r.Id == roleInA.Id);
-        Assert.Contains(result.Value!, r => r.Id == roleInB.Id);
+        Assert.Contains(await ctx.Sender.AllAsync(p => new GetRolesQuery(p, PageRequest.MaxPageSize)), r => r.Id == roleInA.Id);
+        Assert.Contains(await ctx.Sender.AllAsync(p => new GetRolesQuery(p, PageRequest.MaxPageSize)), r => r.Id == roleInB.Id);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

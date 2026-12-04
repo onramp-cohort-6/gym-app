@@ -1,3 +1,4 @@
+using Core.Application.Common.Paging;
 using Core.Domain.Identity;
 
 namespace Core.Application.Common.Interfaces.Repositories;
@@ -16,7 +17,7 @@ public interface IWorkspaceInviteRepository
     Task<WorkspaceInvite?> GetByIdAsync(Guid workspaceId, Guid inviteId, CancellationToken cancellationToken = default);
 
     /// <summary>Every not-yet-accepted invite of the workspace (expired ones included), newest first, with Role loaded, untracked.</summary>
-    Task<List<WorkspaceInvite>> ListOpenByWorkspaceAsync(Guid workspaceId, CancellationToken cancellationToken = default);
+    Task<(List<WorkspaceInvite> Items, int TotalCount)> ListOpenPagedByWorkspaceAsync(Guid workspaceId, PageRequest page, CancellationToken cancellationToken = default);
 
     void Remove(WorkspaceInvite invite);
     void Add(WorkspaceInvite invite);
