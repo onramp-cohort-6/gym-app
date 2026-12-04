@@ -144,12 +144,46 @@ small pure comparison covered through the fake), and no load test beyond the par
 ## Not tested / not done
 
 - The full multi-agent `security-audit` workflow (this was the focused per-phase variant, run by one reviewer).
-- A real concurrency or load test. The attempt-reservation race is covered with 20 parallel reservations against
-  PostgreSQL; the login counter race (12) and the refresh rotation race under real load are not.
+- A load test beyond one machine: the run below used one client IP against one container with the database on tmpfs, so
+  it proves correctness under concurrency, not capacity.
 - Real provider sends (Resend, Twilio, Firebase, R2) and a real Google ID token; all were exercised through the test
   doubles only.
-- OWASP API Top 10 checks beyond the items above (no scanner was run), and dependency checks beyond the NuGet
-  vulnerability scan.
+- Dependency checks beyond the NuGet vulnerability scan. The ZAP scan below was one authenticated admin session; other roles,
+  and the broken-object-level-authorization cases between two workspaces, were not scanned (the integration tests cover those).
 - The React client (`Core.Client`) and the Docker, Caddy and staging deployment files.
 - The new rate limits were tested for presence (invite lookup) but not tuned against real traffic; the 30 per minute
   `outbound-send` ceiling is a starting value.
+
+## Scanner and load-test run (2026-12-04)
+
+Local, throw-away stack: the API built in Release (Production environment, Swagger on) in a container, PostgreSQL 17 on tmpfs,
+migrations applied, secrets generated for the run and never stored. Script: `scripts/loadtest/loadtest.mjs` (see its README).
+
+**Load and concurrency: 46/46 logic checks and 14/15 limit checks after the fixes below.** The one limit check that failed compared the per-request `traceId` in 401 bodies as if it were a leak; the script now ignores it (not re-run).
+- 200 valid logins at 25 in parallel, 200 notification sends, 3,628 mixed authenticated reads at 40 in parallel: no 5xx, no duplicate
+  ids.
+- Wrong-password bursts of 9, 10 and 30 in parallel: 9 leaves the account usable, 10 and 30 lock it (counter exact).
+- One refresh token redeemed 30 times in parallel: exactly one 200; a replay after the 10 s grace window is refused and revokes every
+  session; 40 sessions rotating 8 times in parallel all complete.
+- One MFA challenge and one recovery code redeemed in parallel: exactly one success each.
+- Rate-limit ceilings answer 429 at their configured values (auth 10/min, mfa verify 5/min, send-code 3 per 5 min, outbound-send
+  30/min, API-key failure throttle 20/min, API-key use 300/min) with no 5xx.
+
+**Found and fixed by this run**
+1. `AcceptWorkspaceInviteCommand` was not atomic: parallel accepts of one link produced `General.UnhandledException` (500) and
+   `Workspace.AlreadyMember` conflicts. The link is now spent with one conditional UPDATE before anything is saved (`TryClaimAsync`,
+   released again if the save fails). Now: one success, every loser a clean 404 or 409, one user and one membership. Regression
+   test `InviteAcceptRaceTests`.
+2. The 25-active-keys-per-workspace limit could be exceeded: 40 parallel creates produced 39 keys. The check and the insert now run
+   under a per-workspace advisory lock in one transaction. Now exactly 25 succeed. Regression test
+   `ApiKeyTests.Parallel_creates_never_exceed_the_active_key_limit`.
+
+**OWASP ZAP 2.17.1.** The first run (`zap-api-scan` from the OpenAPI document) imported only 3 of 183 operations and is not
+counted. The valid run sent one concrete request per operation (180 requests, 182 URLs) through ZAP as an admin session and then
+ran the full active scan to 100% (it stops auto-session endpoints: revoke-all, logout, deactivate, password and credentials). Result:
+0 High, 0 Medium, 5 Low, 2,477 informational. The Lows are 3 private-IP disclosures (the session list shows the client address,
+which is the container-network address in this setup) and 2 Unix-timestamp disclosures in the billing stub; informational items are
+the user-agent fuzzer and authentication-request notices. No server error was logged during the scan.
+
+Still open for Phase 19: the same scan as a non-admin role and as an API-key caller, a capacity test on production-like hardware,
+and a decision on the private-IP and timestamp Lows (accepted as is for now).

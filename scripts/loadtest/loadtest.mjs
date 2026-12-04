@@ -236,7 +236,7 @@ async function limitsMode() {
   none5xx('api key failures', rs)
   check('api key failures: 401 then 429 after the per-IP failure throttle', count(rs, (r) => r.status === 401) >= 1 && count(rs, (r) => r.status === 429) >= 1,
     `401=${count(rs, (r) => r.status === 401)} 429=${count(rs, (r) => r.status === 429)}`)
-  check('api key failures: every 401 has the same generic body (no oracle)', new Set(rs.filter((r) => r.status === 401).map((r) => JSON.stringify(r.json))).size <= 1)
+  check('api key failures: every 401 has the same generic body (no oracle)', new Set(rs.filter((r) => r.status === 401).map((r) => JSON.stringify({ ...r.json, traceId: undefined }))).size <= 1) // traceId is per request, everything else must match
 }
 
 // =====================================================================================
