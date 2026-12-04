@@ -506,6 +506,25 @@
         "reactivated": "工作区已恢复",
         "failed": "无法更新工作区"
     },
+    "pushRegistration": {
+        "thisBrowser": "此浏览器",
+        "thisDevice": "此浏览器",
+        "enable": "在此浏览器上启用",
+        "disable": "在此浏览器上关闭",
+        "status": {
+            "unsupported": "此浏览器无法接收推送通知。请通过 HTTPS 使用较新的 Chrome、Edge 或 Firefox，或将应用添加到手机主屏幕。",
+            "not-configured": "此版本的应用尚未设置推送通知。",
+            "denied": "此网站的通知已被屏蔽。请在浏览器的网站设置中允许通知，然后刷新页面。",
+            "ready": "尚未启用。点击按钮后，浏览器会请求权限。",
+            "enabled": "此浏览器会接收你账户的推送通知。"
+        },
+        "toast": {
+            "enabled": "已在此浏览器上开启推送通知",
+            "denied": "通知已被屏蔽。请在浏览器的网站设置中允许通知后重试。",
+            "dismissed": "未授予权限，因此没有开启任何内容",
+            "failed": "无法在此浏览器上开启推送通知"
+        }
+    },
     "workspaceBranding": {
         "title": "品牌与设置",
         "switchFirst": "请先切换到此工作区，再编辑其品牌、时区和货币。",

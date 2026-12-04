@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import AdaptiveCard from '@/kit/shared/AdaptiveCard'
 import ConfirmDialog from '@/kit/shared/ConfirmDialog'
 import Loading from '@/kit/shared/Loading'
@@ -18,11 +19,12 @@ const PLATFORM_LABEL: Record<IPushDevice['platform'], string> = {
 }
 
 /**
- * Settings tab "Push devices" (Phase 7): the devices registered for push notifications, with remove and a test send.
- * While the feature is flagged coming soon, or the push service is not active, it renders a notice and makes no request.
- * Registering a device from this page is not built (it needs the Firebase web SDK and a service worker).
+ * Settings tab "Push devices" (Phase 7): turn push on for this browser, and the devices registered for
+ * the account, with remove and a test send. While the feature is flagged coming soon, or the push
+ * service is not active, it renders a notice and makes no request and loads no Firebase code.
  */
 const PushDevicesSection = () => {
+    const { t } = useTranslation()
     const { isEnabled } = useMePolicy()
     const flagged = !isFeatureAvailable('pushDevices')
     const serviceActive = isEnabled('notificationPush')
@@ -65,6 +67,42 @@ const PushDevicesSection = () => {
                     Send a test
                 </Button>
             </div>
+
+            <div className="p-3 mb-6 border rounded-lg flex items-center justify-between gap-4">
+                <div>
+                    <div className="font-semibold">
+                        {t('pushRegistration.thisBrowser')}
+                    </div>
+                    <div className="text-sm text-gray-500">
+                        {t(`pushRegistration.status.${state.browserStatus}`)}
+                    </div>
+                </div>
+                {state.browserStatus === 'ready' && (
+                    <Button
+                        size="sm"
+                        variant="solid"
+                        loading={state.isBusy}
+                        onClick={() => void state.enableOnThisBrowser()}
+                    >
+                        {t('pushRegistration.enable')}
+                    </Button>
+                )}
+                {state.browserStatus === 'enabled' && state.thisDeviceId && (
+                    <Button
+                        size="sm"
+                        disabled={state.isBusy}
+                        onClick={() => {
+                            const own = state.devices.find(
+                                (device) => device.id === state.thisDeviceId,
+                            )
+                            if (own) setRemoveTarget(own)
+                        }}
+                    >
+                        {t('pushRegistration.disable')}
+                    </Button>
+                )}
+            </div>
+
             <Loading loading={state.isLoading}>
                 {state.devices.length === 0 ? (
                     <p className="text-sm text-gray-500">
@@ -84,6 +122,13 @@ const PushDevicesSection = () => {
                                         <Tag className="text-xs">
                                             {PLATFORM_LABEL[device.platform]}
                                         </Tag>
+                                        {device.id === state.thisDeviceId && (
+                                            <Tag className="text-xs">
+                                                {t(
+                                                    'pushRegistration.thisDevice',
+                                                )}
+                                            </Tag>
+                                        )}
                                     </div>
                                     <div className="text-sm text-gray-500">
                                         Last seen{' '}

@@ -38,7 +38,7 @@ Each entry has a `message` — the only text users see (badge tooltip, notice bo
 | MFA — SMS / WhatsApp / Push / Email channels | Settings › Two-Factor (listed, Enable disabled with a "Currently unavailable" note) | Not a static flag: a channel is offered only while `GET /me/policy` says its delivery service is active (a real provider is configured). SMS/WhatsApp need Twilio, Push needs Firebase and a registered device, Email needs the email service; no API call fires for an unavailable channel | 2 / 6 / 7 / 10 |
 | Notify by Email / SMS | Compose form (disabled) | Internal (in-app) delivery works; these are stored but not delivered yet | 2 / 6 |
 | Notify by WhatsApp | Compose form (checkbox shown only while the backend reports the WhatsApp service active) | Sent by the backend outbox with retry; needs Twilio credentials | 10 |
-| Push devices | Settings › Push devices (notice replaces the list) | The device list/remove/test endpoints are built, but no real Firebase send has been run and the browser cannot register a device yet (no Firebase web SDK); no request is made while flagged | 7 |
+| Push devices | Settings › Push devices (notice replaces the list) | The device list/remove/test endpoints are built, and browser registration (permission, FCM token, service worker, foreground toast) is built, but no real Firebase send or registration has been run (no credentials); no request is made and no Firebase code loads while flagged | 7 |
 | Dashboard analytics | `/dashboard` ("Demo data" badge) | Every metric and chart is a hardcoded object — no analytics endpoint | — |
 | Changelog page | `/changelog` ("Demo data" badge) | Renders the original template's release notes; `GET /changelog` exists on the backend but isn't wired here | — |
 | Billing tab | Settings › Billing (notice replaces the panel) | `GET /account/billing` returns fixed stub values — no billing system | — |
@@ -180,16 +180,28 @@ npm run format    # Prettier fix + ESLint fix
 
 No test suite exists.
 
+### Web push (optional, Firebase)
+
+Browser push registration is built but stays behind the `pushDevices` flag in `src/configs/features.config.ts` and the `notificationPush` policy capability. With either off, no Firebase code is downloaded and no request is made. To use it, create a Firebase web app and set these at BUILD time (`.env`, or Docker build args; `.env.example` lists them, never commit real values):
+
+| Variable | Needed | Meaning |
+| --- | --- | --- |
+| `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` | yes | Web-app config from the Firebase console. Public values, not secrets. |
+| `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_STORAGE_BUCKET` | no | Passed through to `initializeApp`. |
+| `VITE_FIREBASE_VAPID_KEY` | recommended | Web Push certificate public key (Cloud Messaging). |
+
+The Firebase SDK is its own lazy chunk (`firebase/app` and `firebase/messaging`, loaded by `src/infrastructure/push/webPush.ts`). The service worker `public/firebase-messaging-sw.js` is served from the site root and needs no configuration: it does not load the SDK, it only shows the payload FCM delivers and opens the app on click, so there is no config to pass through a query string. The backend must also have a real `firebase-push` integration and `Push:Provider=Firebase`. None of this has been run against a real Firebase project.
+
 ## Architecture
 
 ```
 src/
   @types/         — shared TypeScript types (auth, theme, navigation, routes, common)
   auth/           — AuthContext, AuthProvider, useAuth hook (drives the forced credential rotation)
-  components/     — app-level shared components (ComingSoon, FeatureGuard, FeatureSwitches, GoogleSignIn, InfoTip, PeriodSelect, SupportSessionBanner, ledger)
+  components/     — app-level shared components (ComingSoon, FeatureGuard, FeatureSwitches, GoogleSignIn, InfoTip, PeriodSelect, PushForeground, SupportSessionBanner, ledger)
   configs/        — app.config, endpoint.config, features.config, firebase.config, routes.config
   core/           — ApiClient/ApiResponse/TokenProvider interfaces + re-exports (do not modify)
-  infrastructure/ — HTTP client (ApiClient, ApiProvider, HandleResponse), AuthService, API functions
+  infrastructure/ — HTTP client (ApiClient, ApiProvider, HandleResponse), AuthService, API functions, push/ (lazy Firebase web push)
   domain/         — business interfaces, base entities, constants
   features/       — one folder per page/feature (see anatomy below)
   hooks/          — shared hooks (useNotificationHub, useJobRunStream, useMePolicy, useAppSettings, useNavigationTree, useIsPhone, scopeGuards)
