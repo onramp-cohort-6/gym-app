@@ -78,6 +78,60 @@ revokes every session and sends a security alert.
    (`Workspace.MfaResetDelegated`); a platform admin's own MFA cannot be reset through the API. It is
    logged as `MfaReset`.
 
+## Signing in with a phone number
+
+`POST /auth/login` `{ "identifier": "+961 3 123 456", "password": "..." }`. The phone number is only another way to say
+*who you are*; it is not a one-time-code login. The password is still required, a second factor is still asked for
+when the account has one, and the lockout, rate limit and new-device alert are the ones of email and username sign-in.
+
+**Which numbers count.** Only a number the account has CONFIRMED with an SMS code (`PhoneNumber.IsVerified`). A confirmed
+number is stored in its E.164 form (`NormalizedNumber`, for example `+9613123456`) and is **unique among confirmed numbers
+across all accounts**: a partial unique index (`IX_PhoneNumbers_NormalizedNumber`, only rows that are confirmed and have a
+value) enforces it, so a number identifies at most one account. Unconfirmed numbers hold no value and never match.
+
+**How an identifier is read.** `@` means email. A leading `+` means a phone number (a `+` cannot be part of a username).
+A leading `00` is read as the international prefix, but only when no username with that exact text exists (a digit-only
+username such as `0015550001234` is legal and keeps winning; the phone lookup runs only after the username lookup finds
+nobody). Spaces, dots, dashes and brackets are ignored. A number without a country (`03 123 456`) is never matched: the
+country is not guessed. Anything else is a username.
+
+**No account oracle.** Every failure is the same generic 401 `Auth.InvalidCredentials` ("Invalid email or password.") and
+runs exactly one password-hash check against a dummy hash when there is no account: unknown number, number that is not
+confirmed, malformed number, wrong password, locked account, and the platform switch being off. Logs carry the number masked
+to its last four digits.
+
+**Confirming a number someone else already confirmed** is refused with 409 `Phone.AlreadyConfirmedByAnotherAccount`. It is
+checked only AFTER the right code was typed (so asking for a code says nothing about whether a number is taken, and the SMS is
+sent as usual), and again by the unique index if two accounts confirm the same number at the same moment. The code is spent;
+the number stays unconfirmed.
+
+**What clears a confirmation.** Changing the number (phone-numbers endpoint, profile phone field) clears the flag, the time and
+the stored value at once, so the old number stops signing in immediately. Deleting an account (`DELETE /users/{id}`) clears
+its numbers' confirmation too (a deleted account must not hold a unique identifier); a restored user confirms again.
+
+**MFA number lock (decision #12) is unchanged.** While SMS or WhatsApp MFA is on, the number it delivers to (the oldest
+confirmed number) cannot be changed or removed (409 `PhoneNumber.LockedByMfa`), so nobody can swap in a number to take over
+the sign-in identity of an MFA-protected account, and confirming a second number never moves the MFA number.
+
+**Platform switch.** The feature key `phoneLogin` ("Sign in with a phone number", group Access, on by default) switches
+it off for the whole platform (`PUT /platform/features/phoneLogin`). It is a platform-level feature only because the sign-in
+request is anonymous. Public `GET /settings` returns `phoneLogin` so the sign-in screen words its hint accordingly. It is
+deliberately NOT tied to the SMS service being active: signing in sends nothing, and numbers confirmed while the SMS
+service was on keep working if it is later switched off.
+
+**Existing data (migration `AddPhoneLogin`).** Nothing prevented two accounts from confirming the same number before this
+phase, so the migration resolves duplicates before it builds the unique index (SQL in `PhoneLoginMigrationSql`, covered by
+`PhoneLoginMigrationTests`): a deleted account's confirmations are cleared; every confirmed number is normalised with the
+same rules as `WhatsAppAddress.TryNormalize`; of the rows sharing a value the one that keeps it is, in order, the number an
+account's SMS or WhatsApp MFA delivers to, then the oldest confirmation, then the oldest row. Every other row is unconfirmed
+(flag, time and value cleared) and logged as `User / PhoneUnconfirmed` with `reason` (`duplicateConfirmedNumber` or
+`accountDeleted`), `last4`, and `mfaAffected` (never the number itself). Those owners simply confirm again if the number is
+theirs. A confirmed number that cannot be normalised keeps its confirmation (SMS two-factor still reaches it) but holds no
+value, so it cannot be a sign-in identifier. The duplicate resolution is not undone by `Down`.
+
+Not covered: password reset and the delayed MFA reset still take an email or username (a phone number there is a different
+decision), and a platform admin cannot yet see the cleared confirmations anywhere other than the activity log.
+
 ## Platform switches
 
 `AppSettings.MfaFeatureEnabled` stands MFA down for the whole app (a project flips it when ready).
