@@ -152,6 +152,7 @@
         {
           "name": "Login",
           "request": {
+            "description": "identifier is an email, a username, or a confirmed phone number in international form (for example +9613123456). The password is always required; every failure is the same generic 401.",
             "method": "POST",
             "auth": {
               "type": "noauth"

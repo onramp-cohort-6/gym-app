@@ -31,5 +31,24 @@ public static class PhoneNumberRules
     {
         phone.IsVerified = false;
         phone.VerifiedAt = null;
+        phone.NormalizedNumber = null;
     }
+
+    /// <summary>
+    /// How a sign-in identifier is read as a phone number. Only the international form counts: a leading <c>+</c> (never part of
+    /// an email or username) or <c>00</c>. A bare national number is never guessed into a country. Returns the E.164 value to
+    /// look up, or false when the identifier is not a phone number.
+    /// </summary>
+    public static bool TryParseLoginIdentifier(string? identifier, out string e164)
+    {
+        e164 = string.Empty;
+        if (string.IsNullOrWhiteSpace(identifier)) return false;
+        var trimmed = identifier.Trim();
+        if (trimmed.Length > 40) return false;
+        if (!trimmed.StartsWith('+') && !trimmed.StartsWith("00", StringComparison.Ordinal)) return false;
+        return WhatsAppAddress.TryNormalize(null, trimmed, out e164);
+    }
+
+    /// <summary>True when the identifier starts with a plus sign: it cannot be a username, so only the phone lookup applies.</summary>
+    public static bool IsPlusForm(string? identifier) => identifier is not null && identifier.TrimStart().StartsWith('+');
 }

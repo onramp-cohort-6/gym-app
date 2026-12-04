@@ -319,7 +319,7 @@ public sealed class PhoneVerificationTests(PgContainerFixture pg) : IntegrationT
     [Fact]
     public async Task Sms_mfa_starts_with_a_confirmed_number_and_status_reports_it()
     {
-        var (userId, email, _) = await SeedAsync(verified: true);
+        var (userId, email, phoneId) = await SeedAsync(verified: true);
 
         await using var status = As(userId, email);
         Assert.True((await status.Sender.Send(new GetMyMfaStatusQuery())).Value!.HasConfirmedPhoneNumber);
@@ -327,7 +327,8 @@ public sealed class PhoneVerificationTests(PgContainerFixture pg) : IntegrationT
         var result = await ctx.Sender.Send(new EnableMfaCommand(MfaChannel.Sms));
 
         Assert.True(result.IsSuccess, result.Error.Message);
-        Assert.Equal("+15551230001", ctx.Get<CapturingSmsSender>().LastToPhoneNumber);
+        await using var db = SeedDb();
+        Assert.Equal((await db.PhoneNumbers.SingleAsync(p => p.Id == phoneId)).Number, ctx.Get<CapturingSmsSender>().LastToPhoneNumber);
     }
 
     /// <summary>A user with an unconfirmed number sees <c>hasPhoneNumber</c> true but <c>hasConfirmedPhoneNumber</c> false.</summary>
@@ -362,7 +363,7 @@ public sealed class PhoneVerificationTests(PgContainerFixture pg) : IntegrationT
         await using (var db = SeedDb())
         {
             var phone = await db.PhoneNumbers.SingleAsync(p => p.Id == phoneId);
-            Assert.Equal("+15551230001", phone.Number);
+            Assert.NotEqual("+15559990000", phone.Number);
             Assert.True(phone.IsVerified);
             await db.MfaSettings.Where(m => m.UserId == userId)
                 .ExecuteUpdateAsync(s => s.SetProperty(m => m.IsSmsMfaEnabled, false).SetProperty(m => m.IsWhatsAppMfaEnabled, false));
@@ -402,6 +403,8 @@ public sealed class PhoneVerificationTests(PgContainerFixture pg) : IntegrationT
     private static UpdateMyProfileCommand Profile(string phone) =>
         new(FirstName: null, LastName: null, Birthday: null, PhoneNumber: phone, Address: null, Postcode: null, City: null, Country: null);
 
+    private static string UniqueNumber() => "+1555" + Random.Shared.Next(1_000_000, 9_999_999);
+
     private static string ExtractCode(string message) => SixDigits.Match(message).Value;
 
     /// <summary>Sends a code through a fresh context and returns the six digits the capturing sender recorded.</summary>
@@ -422,8 +425,11 @@ public sealed class PhoneVerificationTests(PgContainerFixture pg) : IntegrationT
     }
 
     private async Task<(Guid UserId, string Email, Guid PhoneId)> SeedAsync(
-        string? dialCode = null, string number = "+15551230001", bool verified = false, bool smsMfa = false, bool whatsAppMfa = false)
+        string? dialCode = null, string? number = null, bool verified = false, bool smsMfa = false, bool whatsAppMfa = false)
     {
+        // A confirmed number is unique across accounts and the tests share one database, so every seeded number is its own
+        // unless a test names one.
+        number ??= UniqueNumber();
         var userId = Guid.NewGuid();
         var phoneId = Guid.NewGuid();
         var email = $"phone-{Uid()}@test.local";
@@ -439,6 +445,7 @@ public sealed class PhoneVerificationTests(PgContainerFixture pg) : IntegrationT
                 {
                     Id = phoneId, UserId = userId, DialCode = dialCode, Number = number, IsVerified = verified,
                     VerifiedAt = verified ? DateTimeOffset.UtcNow : null, CreatedAt = DateTimeOffset.UtcNow.AddDays(-1),
+                    NormalizedNumber = verified && Core.Application.Common.Notifications.WhatsAppAddress.TryNormalize(dialCode, number, out var e164) ? e164 : null,
                 },
             ],
         });

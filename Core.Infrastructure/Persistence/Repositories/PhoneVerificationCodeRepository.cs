@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Domain.Identity;
 
@@ -52,6 +53,28 @@ public sealed class PhoneVerificationCodeRepository(CoreDbContext dbContext) : I
         await dbContext.PhoneVerificationCodes
             .Where(x => x.Id == codeId && x.ConsumedAt == null && x.FailedAttempts >= maxAttempts)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.ConsumedAt, (DateTimeOffset?)now), cancellationToken);
+    }
+
+    public Task<bool> IsConfirmedElsewhereAsync(string e164, Guid exceptPhoneNumberId, CancellationToken cancellationToken = default) =>
+        dbContext.PhoneNumbers
+            .AsNoTracking()
+            .AnyAsync(p => p.IsVerified && p.NormalizedNumber == e164 && p.Id != exceptPhoneNumberId, cancellationToken);
+
+    public async Task<bool> TrySaveConfirmationAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "IX_PhoneNumbers_NormalizedNumber"
+        })
+        {
+            return false;
+        }
     }
 
     public void Add(PhoneVerificationCode code) => dbContext.PhoneVerificationCodes.Add(code);

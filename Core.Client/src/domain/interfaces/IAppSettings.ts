@@ -12,6 +12,8 @@ export interface IAppSettings {
     mfaResetByEmail?: boolean
     /** S9 sign-in gate switch (platform default, off). */
     forceEmailVerificationAtSignIn?: boolean
+    /** Phase 6: a confirmed phone number (international form, e.g. +961 3 123 456) is accepted as the sign-in identifier. */
+    phoneLogin?: boolean
     /** Phase 9: Google sign-in is configured AND switched on. False (the default) = no button, no Google script. */
     googleSignIn?: boolean
     /** The public Google Web client id Google Identity Services needs; null while `googleSignIn` is false. */

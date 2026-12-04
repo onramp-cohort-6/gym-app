@@ -1,0 +1,31 @@
+meta {
+  name: Login by confirmed phone number
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "identifier": "+9613123456",
+    "password": "{{ad-password}}"
+  }
+}
+
+docs {
+  The identifier is a phone number the account has CONFIRMED by SMS, in international form
+  (leading + or 00). The password is still required and a second factor is still asked for.
+  Every failure (unknown, unconfirmed, malformed, switched off) is the same generic 401.
+}
+
+script:post-response {
+  if (res.status === 200) {
+    const data = res.body.payload;
+    bru.setEnvVar("accessToken", data.accessToken);
+  }
+}

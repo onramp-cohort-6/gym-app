@@ -59,9 +59,32 @@ public sealed class ConfirmPhoneNumberCommandHandler(
         if (!await codes.TryConsumeAsync(latest.Id, cancellationToken))
             return Result.Failure(invalid);
 
+        // The code proved the caller controls this number. A confirmed number is unique across accounts (it is a sign-in
+        // identifier): refuse, with a clear reason, when another account already confirmed it. This is checked only AFTER the
+        // right code, so nobody can probe which numbers are taken without receiving the SMS.
+        if (!PhoneNumberRules.TryGetE164(phone, out var e164))
+            return Result.Failure(Error.Validation("Phone.InvalidNumber", "Add the country code to this number before confirming it."));
+
+        var taken = Error.Conflict(
+            "Phone.AlreadyConfirmedByAnotherAccount",
+            "This number is already confirmed on an account (it identifies that account at sign-in). Remove it there first, or use a different number.");
+
+        if (await codes.IsConfirmedElsewhereAsync(e164, phone.Id, cancellationToken))
+        {
+            logger.LogWarning("Phone confirmation refused, number already confirmed on another account — UserId={UserId}", caller.UserId);
+            return Result.Failure(taken);
+        }
+
         phone.IsVerified = true;
         phone.VerifiedAt = DateTimeOffset.UtcNow;
-        await codes.SaveChangesAsync(cancellationToken);
+        phone.NormalizedNumber = e164;
+        if (!await codes.TrySaveConfirmationAsync(cancellationToken))
+        {
+            // A concurrent confirmation of the same number by another account won the unique index.
+            PhoneNumberRules.ClearVerification(phone);
+            logger.LogWarning("Phone confirmation lost a race on the unique confirmed number — UserId={UserId}", caller.UserId);
+            return Result.Failure(taken);
+        }
 
         await activityLogService.LogAsync(
             userId: caller.UserId,

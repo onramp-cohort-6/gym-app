@@ -84,6 +84,32 @@ public sealed class UserRepository : IUserRepository
         }
     }
 
+    public async Task<User?> GetByConfirmedPhoneWithRoleAsync(string e164, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await _dbContext.Users
+                .Include(u => u.Mfa)
+                .Include(u => u.Notifications)
+                .FirstOrDefaultAsync(
+                    u => !u.IsDeleted && u.PhoneNumbers.Any(p => p.IsVerified && p.NormalizedNumber == e164),
+                    cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "{Repository}.{Method} failed", nameof(UserRepository), nameof(GetByConfirmedPhoneWithRoleAsync));
+            throw;
+        }
+    }
+
+    public Task<int> ClearPhoneConfirmationsAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        _dbContext.PhoneNumbers
+            .Where(p => p.UserId == userId && (p.IsVerified || p.NormalizedNumber != null))
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(p => p.IsVerified, false)
+                .SetProperty(p => p.VerifiedAt, (DateTimeOffset?)null)
+                .SetProperty(p => p.NormalizedNumber, (string?)null), cancellationToken);
+
     public async Task<bool> IsUsernameTakenAsync(string username, Guid? excludeUserId = null, CancellationToken cancellationToken = default)
     {
         try

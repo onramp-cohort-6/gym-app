@@ -242,7 +242,10 @@
     },
     "signIn": {
         "identifier": "Email or username",
+        "identifierWithPhone": "Email, username or phone number",
         "identifierRequired": "Please enter your email or username",
+        "phoneHint": "To sign in with a phone number, enter it with its country code, for example +961 3 123 456. Only a confirmed number works.",
+        "phoneInvalid": "Enter the phone number with its country code, for example +961 3 123 456",
         "invalidCredentials": "Incorrect email, username or password."
     },
     "username": {
