@@ -113,6 +113,37 @@ public sealed class ApiKeyRepository(
         }
     }
 
+    public async Task<bool> TryAddWithinLimitAsync(ApiKey apiKey, int maxActive, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            // Retrying execution strategies refuse a user transaction unless it runs inside the strategy.
+            var strategy = dbContext.Database.CreateExecutionStrategy();
+            return await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+                // One creator per workspace at a time: the lock is held until this transaction ends.
+                await dbContext.Database.ExecuteSqlInterpolatedAsync(
+                    $"SELECT pg_advisory_xact_lock(hashtextextended({apiKey.WorkspaceId.ToString()}, 0))", cancellationToken);
+
+                var active = await dbContext.ApiKeys.CountAsync(
+                    k => k.WorkspaceId == apiKey.WorkspaceId && k.RevokedAt == null && (k.ExpiresAt == null || k.ExpiresAt > now), cancellationToken);
+                if (active >= maxActive)
+                    return false;
+
+                dbContext.ApiKeys.Add(apiKey);
+                await dbContext.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+                return true;
+            });
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. WorkspaceId={WorkspaceId}", nameof(ApiKeyRepository), nameof(TryAddWithinLimitAsync), apiKey.WorkspaceId);
+            throw;
+        }
+    }
+
     public void Add(ApiKey apiKey)
     {
         try

@@ -46,12 +46,6 @@ public sealed class CreateApiKeyCommandHandler(
         }
 
         var now = DateTimeOffset.UtcNow;
-        if (await apiKeyRepository.CountActiveAsync(caller.WorkspaceId, now, cancellationToken) >= MaxActiveKeysPerWorkspace)
-        {
-            return Result<CreatedApiKeyResponse>.Failure(Error.Conflict(
-                "ApiKey.LimitReached", $"This workspace already has {MaxActiveKeysPerWorkspace} active API keys. Revoke one first."));
-        }
-
         var (key, prefix) = ApiKeyFormat.Generate();
         var apiKey = new ApiKey
         {
@@ -65,8 +59,12 @@ public sealed class CreateApiKeyCommandHandler(
             ExpiresAt = request.ExpiresInDays is { } days ? now.AddDays(days) : null,
         };
 
-        apiKeyRepository.Add(apiKey);
-        await apiKeyRepository.SaveChangesAsync(cancellationToken);
+        // The limit is checked and the key saved under one per-workspace lock, so parallel creates cannot exceed it.
+        if (!await apiKeyRepository.TryAddWithinLimitAsync(apiKey, MaxActiveKeysPerWorkspace, now, cancellationToken))
+        {
+            return Result<CreatedApiKeyResponse>.Failure(Error.Conflict(
+                "ApiKey.LimitReached", $"This workspace already has {MaxActiveKeysPerWorkspace} active API keys. Revoke one first."));
+        }
 
         // Never log the key; the prefix is public.
         logger.LogInformation(

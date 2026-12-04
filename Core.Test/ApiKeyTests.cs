@@ -152,6 +152,24 @@ public sealed class ApiKeyTests(PgContainerFixture pg) : IntegrationTestBase(pg)
         Assert.True((await ctx.Sender.Send(new CreateApiKeyCommand("fits again", [ChangelogRead], null))).IsSuccess);
     }
 
+    /// <summary>Many parallel creates never push the workspace past its active-key limit: exactly the limit succeed, the rest get <c>ApiKey.LimitReached</c>.</summary>
+    [Fact]
+    public async Task Parallel_creates_never_exceed_the_active_key_limit()
+    {
+        var (adminId, _, workspaceId) = await SeedWorkspaceAsync();
+
+        var results = await Task.WhenAll(Enumerable.Range(0, CreateApiKeyCommandHandler.MaxActiveKeysPerWorkspace + 15).Select(async i =>
+        {
+            await using var ctx = As(adminId, workspaceId: workspaceId);
+            return await ctx.Sender.Send(new CreateApiKeyCommand($"p{i}", [ChangelogRead], null));
+        }));
+
+        Assert.Equal(CreateApiKeyCommandHandler.MaxActiveKeysPerWorkspace, results.Count(r => r.IsSuccess));
+        Assert.All(results.Where(r => !r.IsSuccess), r => Assert.Equal("ApiKey.LimitReached", r.Error!.Code));
+        await using var db = SeedDb();
+        Assert.Equal(CreateApiKeyCommandHandler.MaxActiveKeysPerWorkspace, await db.ApiKeys.CountAsync(k => k.WorkspaceId == workspaceId));
+    }
+
     /// <summary>Revoking marks the key, a second revoke is a conflict, and another workspace's key id is simply not found.</summary>
     [Fact]
     public async Task Revoke_is_scoped_to_the_workspace_and_not_repeatable()

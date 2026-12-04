@@ -26,6 +26,9 @@ public interface IApiKeyRepository
     /// </summary>
     Task TouchLastUsedAsync(Guid apiKeyId, DateTimeOffset now, string? ipAddress, TimeSpan minInterval, CancellationToken cancellationToken = default);
 
+    /// <summary>Adds the key and saves it only while the workspace has fewer than <paramref name="maxActive"/> active keys, counted under a per-workspace lock so parallel creates cannot all pass the check (the plain count-then-add could). False when the limit is reached; nothing is saved then.</summary>
+    Task<bool> TryAddWithinLimitAsync(ApiKey apiKey, int maxActive, DateTimeOffset now, CancellationToken cancellationToken = default);
+
     void Add(ApiKey apiKey);
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
