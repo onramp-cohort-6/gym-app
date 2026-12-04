@@ -17,6 +17,18 @@ public interface IWorkspaceMembershipRepository
     /// way so it can both find the target row and count remaining admins in one query.</summary>
     Task<List<WorkspaceMembership>> GetByWorkspaceIdAsync(Guid workspaceId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Read-only page of a workspace's members (User and Role loaded, oldest first), capped at <c>ListLimits.WorkspaceMembers</c>.
+    /// For the admin members list only: member mutations need the tracked, complete <see cref="GetByWorkspaceIdAsync"/>.
+    /// </summary>
+    Task<List<WorkspaceMembership>> ListByWorkspaceIdAsync(Guid workspaceId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// For each user in <paramref name="userIds"/>, the first (by workspace name) OTHER active workspace they belong to,
+    /// in one query. Users with no other workspace are absent from the result.
+    /// </summary>
+    Task<Dictionary<Guid, Guid>> GetFallbackWorkspaceIdsAsync(IReadOnlyCollection<Guid> userIds, Guid excludedWorkspaceId, CancellationToken cancellationToken = default);
+
     /// <summary>Every active Admin-level (Role.Level &lt;= 1) membership a user holds, Workspace
     /// included — used to cascade-deactivate/reactivate workspaces when the user is
     /// deactivated/reactivated.</summary>

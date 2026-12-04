@@ -23,7 +23,7 @@ public sealed class GetWorkspaceMembersQueryHandler(
                     Error.Forbidden("Workspace.NotAdmin", "You must be an admin of this workspace to view its members."));
             }
 
-        var members = await workspaceMembershipRepository.GetByWorkspaceIdAsync(request.WorkspaceId, cancellationToken);
+        var members = await workspaceMembershipRepository.ListByWorkspaceIdAsync(request.WorkspaceId, cancellationToken);
 
         var response = members
             .Select(m => new WorkspaceMemberResponse(

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Limits;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -69,6 +70,7 @@ public sealed class WorkspaceInviteRepository(
                 .Include(i => i.Role)
                 .Where(i => i.WorkspaceId == workspaceId && i.AcceptedAt == null)
                 .OrderByDescending(i => i.CreatedAt)
+                .Take(ListLimits.OpenInvites)
                 .ToListAsync(cancellationToken);
         }
         catch (Exception ex)

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Limits;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -23,6 +24,7 @@ public sealed class WorkspaceRepository : IWorkspaceRepository
             return await _dbContext.Workspaces
                 .AsNoTracking()
                 .OrderBy(t => t.Name)
+                .Take(ListLimits.Workspaces)
                 .ToListAsync(cancellationToken);
         }
         catch (Exception ex)
@@ -54,6 +56,7 @@ public sealed class WorkspaceRepository : IWorkspaceRepository
                 .AsNoTracking()
                 .Where(t => ids.Contains(t.Id))
                 .OrderBy(t => t.Name)
+                .Take(ListLimits.Workspaces)
                 .ToListAsync(cancellationToken);
         }
         catch (Exception ex)
