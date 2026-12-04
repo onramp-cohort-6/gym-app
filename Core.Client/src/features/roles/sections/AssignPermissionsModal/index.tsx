@@ -60,7 +60,7 @@ const AssignPermissionsModal = ({
     }
 
     return (
-        <Dialog isOpen={open} onClose={onClose} width={720}>
+        <Dialog isOpen={open} width={720} onClose={onClose}>
             <h5 className="mb-2 text-lg font-semibold">Assign Permissions</h5>
             <p className="text-gray-500 text-sm mb-4">
                 Role:{' '}
@@ -102,15 +102,15 @@ const AssignPermissionsModal = ({
             <div className="flex justify-end gap-2 mt-6">
                 <Button
                     variant="default"
-                    onClick={onClose}
                     disabled={submitting}
+                    onClick={onClose}
                 >
                     Cancel
                 </Button>
                 <Button
                     variant="solid"
-                    onClick={handleSubmit}
                     loading={submitting}
+                    onClick={handleSubmit}
                 >
                     Save
                 </Button>

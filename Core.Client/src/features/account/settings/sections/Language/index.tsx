@@ -34,12 +34,12 @@ const LanguageSection = () => {
                     <button
                         key={lang.value}
                         type="button"
-                        onClick={() => setLang(lang.value)}
                         className={`flex items-center justify-between gap-3 px-4 py-3 rounded-lg border transition-colors ${
                             currentLang === lang.value
                                 ? 'border-primary bg-primary-subtle'
                                 : 'border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700'
                         }`}
+                        onClick={() => setLang(lang.value)}
                     >
                         <span className="flex items-center gap-3">
                             <Avatar

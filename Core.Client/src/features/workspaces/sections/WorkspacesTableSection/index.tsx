@@ -154,6 +154,11 @@ const WorkspacesTableSection = ({
             data={workspaces}
             loading={loading}
             noData={workspaces.length === 0}
+            pagingData={{
+                total,
+                pageIndex: tableData.pageIndex,
+                pageSize: tableData.pageSize,
+            }}
             onPaginationChange={onPageChange}
             onSort={(param) =>
                 onSort({
@@ -161,11 +166,6 @@ const WorkspacesTableSection = ({
                     order: param.order as 'asc' | 'desc',
                 })
             }
-            pagingData={{
-                total,
-                pageIndex: tableData.pageIndex,
-                pageSize: tableData.pageSize,
-            }}
         />
     )
 }

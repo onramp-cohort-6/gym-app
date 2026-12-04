@@ -54,6 +54,11 @@ const AllPermissionsSection = ({
                 data={permissions}
                 loading={loading}
                 noData={permissions.length === 0}
+                pagingData={{
+                    total,
+                    pageIndex: tableData.pageIndex,
+                    pageSize: tableData.pageSize,
+                }}
                 onPaginationChange={onPageChange}
                 onSelectChange={onPageSizeChange}
                 onSort={(param) =>
@@ -62,11 +67,6 @@ const AllPermissionsSection = ({
                         order: param.order as 'asc' | 'desc',
                     })
                 }
-                pagingData={{
-                    total,
-                    pageIndex: tableData.pageIndex,
-                    pageSize: tableData.pageSize,
-                }}
             />
         </>
     )

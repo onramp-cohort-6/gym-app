@@ -384,8 +384,7 @@ function AuthProvider({ children }: AuthProviderProps) {
             return {
                 status: 'failed' as const,
                 message:
-                    errors.code === 'Auth.InvalidCredentials' ||
-                    !errors.message
+                    errors.code === 'Auth.InvalidCredentials' || !errors.message
                         ? i18n.t('signIn.invalidCredentials')
                         : errors.message,
             }

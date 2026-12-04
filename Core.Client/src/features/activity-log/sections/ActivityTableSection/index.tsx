@@ -88,6 +88,11 @@ const ActivityTableSection = ({
             data={logs}
             loading={loading}
             noData={logs.length === 0}
+            pagingData={{
+                total,
+                pageIndex: tableData.pageIndex,
+                pageSize: tableData.pageSize,
+            }}
             onPaginationChange={onPageChange}
             onSelectChange={onPageSizeChange}
             onSort={(param) =>
@@ -96,11 +101,6 @@ const ActivityTableSection = ({
                     order: param.order as 'asc' | 'desc',
                 })
             }
-            pagingData={{
-                total,
-                pageIndex: tableData.pageIndex,
-                pageSize: tableData.pageSize,
-            }}
         />
     )
 }

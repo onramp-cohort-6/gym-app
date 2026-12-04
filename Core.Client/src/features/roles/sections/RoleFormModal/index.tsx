@@ -73,7 +73,7 @@ const RoleFormModal = ({
     }
 
     return (
-        <Dialog isOpen={open} onClose={onClose} width={560}>
+        <Dialog isOpen={open} width={560} onClose={onClose}>
             <h5 className="mb-4 text-lg font-semibold">
                 {role ? 'Edit Role' : 'Create Role'}
             </h5>
@@ -180,8 +180,8 @@ const RoleFormModal = ({
                 <div className="flex justify-end gap-2 mt-6">
                     <Button
                         variant="default"
-                        onClick={onClose}
                         disabled={submitting}
+                        onClick={onClose}
                     >
                         Cancel
                     </Button>

@@ -311,6 +311,11 @@ const UsersTableSection = ({
             data={users}
             loading={loading}
             noData={users.length === 0}
+            pagingData={{
+                total,
+                pageIndex: tableData.pageIndex,
+                pageSize: tableData.pageSize,
+            }}
             onPaginationChange={onPageChange}
             onSort={(param) =>
                 onSort({
@@ -318,11 +323,6 @@ const UsersTableSection = ({
                     order: param.order as 'asc' | 'desc',
                 })
             }
-            pagingData={{
-                total,
-                pageIndex: tableData.pageIndex,
-                pageSize: tableData.pageSize,
-            }}
         />
     )
 }

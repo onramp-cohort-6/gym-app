@@ -106,6 +106,11 @@ const RolesTableSection = ({
             data={roles}
             loading={loading}
             noData={roles.length === 0}
+            pagingData={{
+                total,
+                pageIndex: tableData.pageIndex,
+                pageSize: tableData.pageSize,
+            }}
             onPaginationChange={onPageChange}
             onSort={(param) =>
                 onSort({
@@ -113,11 +118,6 @@ const RolesTableSection = ({
                     order: param.order as 'asc' | 'desc',
                 })
             }
-            pagingData={{
-                total,
-                pageIndex: tableData.pageIndex,
-                pageSize: tableData.pageSize,
-            }}
         />
     )
 }

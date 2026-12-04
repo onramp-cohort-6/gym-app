@@ -184,10 +184,10 @@ const ManageWorkspaceDrawer = ({
         <>
             <Drawer
                 isOpen={open}
-                onClose={onClose}
-                onRequestClose={onClose}
                 title="Manage workspace"
                 width={440}
+                onClose={onClose}
+                onRequestClose={onClose}
             >
                 <div className="flex flex-col gap-6 p-1">
                     <FormItem label="Workspace name">
