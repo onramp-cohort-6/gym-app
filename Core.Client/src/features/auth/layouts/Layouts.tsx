@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import PushForeground from '@/components/PushForeground'
 import SupportSessionBanner from '@/components/SupportSessionBanner'
 import Loading from '@/kit/shared/Loading'
 import type { CommonProps } from '@/kit/types/common'
@@ -34,6 +35,7 @@ const Layout = ({ children }: CommonProps) => {
             !mustVerifyEmail ? (
                 <>
                     <SupportSessionBanner />
+                    <PushForeground />
                     <PostLoginLayout layoutType={layoutType}>
                         {children}
                     </PostLoginLayout>

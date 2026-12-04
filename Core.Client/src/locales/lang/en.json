@@ -570,6 +570,25 @@
         "reactivated": "Workspace reactivated",
         "failed": "Unable to update the workspace"
     },
+    "pushRegistration": {
+        "thisBrowser": "This browser",
+        "thisDevice": "This browser",
+        "enable": "Enable on this browser",
+        "disable": "Turn off on this browser",
+        "status": {
+            "unsupported": "This browser cannot receive push notifications. Use a recent Chrome, Edge or Firefox over HTTPS, or install the app on your phone's home screen.",
+            "not-configured": "Push notifications are not set up in this build of the app yet.",
+            "denied": "Notifications are blocked for this site. Allow them in your browser's site settings, then reload this page.",
+            "ready": "Not enabled yet. Your browser will ask for permission when you click the button.",
+            "enabled": "This browser receives push notifications for your account."
+        },
+        "toast": {
+            "enabled": "Push notifications are on for this browser",
+            "denied": "Notifications were blocked. Allow them in your browser's site settings to try again.",
+            "dismissed": "No permission was given, so nothing was turned on",
+            "failed": "Could not turn on push notifications for this browser"
+        }
+    },
     "workspaceBranding": {
         "title": "Branding and settings",
         "switchFirst": "Switch to this workspace to edit its branding, time zone and currency.",

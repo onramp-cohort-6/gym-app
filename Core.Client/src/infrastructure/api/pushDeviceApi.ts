@@ -28,6 +28,19 @@ export async function apiGetPushDevices() {
     return handleResponse<ApiResponse<IPushDevice[]>>(raw)
 }
 
+/** Registers (or refreshes, per token) a device. A token another account holds moves to the caller. */
+export async function apiRegisterPushDevice(
+    token: string,
+    platform: IPushDevice['platform'],
+    name: string | null,
+) {
+    const raw = await apiClient.post<IPushDevice>(
+        endpointConfig.accountPushDevices,
+        { token, platform, name },
+    )
+    return handleResponse<ApiResponse<IPushDevice>>(raw)
+}
+
 export async function apiRemovePushDevice(id: string) {
     const raw = await apiClient.del<null>(
         endpointConfig.accountPushDeviceById(id),

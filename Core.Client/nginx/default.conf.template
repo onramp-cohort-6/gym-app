@@ -9,6 +9,14 @@ server {
     # snippet is included wherever a location adds its own header.
     include /etc/nginx/conf.d/security-headers.inc;
 
+    # The push service worker is not hashed and must be revalidated on every use, so it must not fall
+    # into the one-year .js rule below ("=" wins over the regex).
+    location = /firebase-messaging-sw.js {
+        add_header Cache-Control "no-cache";
+        include /etc/nginx/conf.d/security-headers.inc;
+        try_files $uri =404;
+    }
+
     # Serve static assets with long cache
     location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
         expires 1y;

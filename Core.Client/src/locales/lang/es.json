@@ -507,6 +507,25 @@
         "reactivated": "Espacio de trabajo reactivado",
         "failed": "No se pudo actualizar el espacio de trabajo"
     },
+    "pushRegistration": {
+        "thisBrowser": "Este navegador",
+        "thisDevice": "Este navegador",
+        "enable": "Activar en este navegador",
+        "disable": "Desactivar en este navegador",
+        "status": {
+            "unsupported": "Este navegador no puede recibir notificaciones push. Usa una versión reciente de Chrome, Edge o Firefox sobre HTTPS, o instala la app en la pantalla de inicio del teléfono.",
+            "not-configured": "Las notificaciones push aún no están configuradas en esta versión de la app.",
+            "denied": "Las notificaciones están bloqueadas para este sitio. Permítelas en la configuración del sitio de tu navegador y recarga la página.",
+            "ready": "Aún no está activado. El navegador pedirá permiso al hacer clic en el botón.",
+            "enabled": "Este navegador recibe notificaciones push de tu cuenta."
+        },
+        "toast": {
+            "enabled": "Las notificaciones push están activadas en este navegador",
+            "denied": "Las notificaciones se bloquearon. Permítelas en la configuración del sitio del navegador para volver a intentarlo.",
+            "dismissed": "No se concedió el permiso, así que no se activó nada",
+            "failed": "No se pudieron activar las notificaciones push en este navegador"
+        }
+    },
     "workspaceBranding": {
         "title": "Marca y ajustes",
         "switchFirst": "Cambia a este espacio de trabajo para editar su marca, zona horaria y moneda.",
