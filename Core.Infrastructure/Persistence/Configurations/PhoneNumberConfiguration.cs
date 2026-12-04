@@ -33,6 +33,15 @@ public sealed class PhoneNumberConfiguration : IEntityTypeConfiguration<PhoneNum
             .IsRequired()
             .HasMaxLength(50);
 
+        builder.Property(x => x.NormalizedNumber)
+            .HasMaxLength(20);
+
+        // A confirmed number belongs to one account only (it is a sign-in identifier). Unconfirmed rows hold no value.
+        builder.HasIndex(x => x.NormalizedNumber)
+            .IsUnique()
+            .HasDatabaseName("IX_PhoneNumbers_NormalizedNumber")
+            .HasFilter("\"IsVerified\" AND \"NormalizedNumber\" IS NOT NULL");
+
         builder.Property(x => x.CreatedAt)
             .IsRequired();
 

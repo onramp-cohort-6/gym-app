@@ -16,6 +16,7 @@ public static class FeatureRegistry
         public const string InviteByEmail = "inviteByEmail";
         public const string SocialLogin = "socialLogin";
         public const string PasswordReset = "passwordReset";
+        public const string PhoneLogin = "phoneLogin";
 
         public const string MfaTotp = "mfa.totp";
         public const string MfaEmail = "mfa.email";
@@ -64,6 +65,7 @@ public static class FeatureRegistry
         new(Keys.InviteByEmail, "Invite by email", "Access"),
         new(Keys.SocialLogin, "Social sign-in", "Access"),
         new(Keys.PasswordReset, "Password reset by email", "Access"),
+        new(Keys.PhoneLogin, "Sign in with a phone number", "Access"),
 
         new(Keys.MfaTotp, "Authenticator app (TOTP)", "Security"),
         new(Keys.MfaEmail, "MFA by email", "Security"),

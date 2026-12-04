@@ -57,6 +57,9 @@ public sealed class DeleteUserCommandHandler(
         targetUser.IsActive = false;
         await userRepository.SaveChangesAsync(cancellationToken);
 
+        // A deleted account must not keep holding a confirmed phone number (unique, and a sign-in identifier).
+        await userRepository.ClearPhoneConfirmationsAsync(targetUser.Id, cancellationToken);
+
         await activityLogService.LogAsync(
             userId: caller.UserId,
             workspaceId: caller.WorkspaceId,

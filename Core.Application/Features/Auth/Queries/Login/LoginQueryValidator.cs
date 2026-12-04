@@ -8,10 +8,10 @@ public sealed class LoginQueryValidator : AbstractValidator<LoginQuery>
     {
         RuleFor(x => x.Email)
             .NotEmpty().When(x => string.IsNullOrWhiteSpace(x.Identifier))
-            .WithMessage("Email or username is required");
+            .WithMessage("Email, username or phone number is required");
 
-        RuleFor(x => x.Email).MaximumLength(256).WithMessage("Email or username is too long");
-        RuleFor(x => x.Identifier).MaximumLength(256).WithMessage("Email or username is too long");
+        RuleFor(x => x.Email).MaximumLength(256).WithMessage("Email, username or phone number is too long");
+        RuleFor(x => x.Identifier).MaximumLength(256).WithMessage("Email, username or phone number is too long");
 
         RuleFor(x => x.Password)
             .NotEmpty().WithMessage("Password is required")

@@ -1685,6 +1685,10 @@ namespace Core.Infrastructure.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("NormalizedNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -1703,6 +1707,11 @@ namespace Core.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NormalizedNumber")
+                        .IsUnique()
+                        .HasDatabaseName("IX_PhoneNumbers_NormalizedNumber")
+                        .HasFilter("\"IsVerified\" AND \"NormalizedNumber\" IS NOT NULL");
 
                     b.HasIndex("UserId");
 

@@ -31,6 +31,15 @@ public interface IPhoneVerificationCodeRepository
     /// <summary>After a WRONG guess: burns the code once its guesses are used up (<c>FailedAttempts</c> at or over the cap).</summary>
     Task BurnIfExhaustedAsync(Guid codeId, int maxAttempts, CancellationToken cancellationToken = default);
 
+    /// <summary>True when ANOTHER number row (any account) is already confirmed with this E.164 value. Read-only.</summary>
+    Task<bool> IsConfirmedElsewhereAsync(string e164, Guid exceptPhoneNumberId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Saves a confirmation. False means the partial unique index on confirmed numbers rejected it (a concurrent confirmation of the
+    /// same number by another account won); the caller answers 409. Any other failure still throws.
+    /// </summary>
+    Task<bool> TrySaveConfirmationAsync(CancellationToken cancellationToken = default);
+
     void Add(PhoneVerificationCode code);
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

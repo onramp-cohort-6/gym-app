@@ -13,6 +13,18 @@ public interface IUserRepository
     /// <summary>Active-or-not but non-deleted user by normalized username (see <c>UsernameRules.Normalize</c>), with Mfa/Notifications.</summary>
     Task<User?> GetByUsernameWithRoleAsync(string normalizedUsername, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Non-deleted user owning the CONFIRMED phone number with this E.164 value (<c>PhoneNumber.NormalizedNumber</c>, unique among
+    /// confirmed numbers), with Mfa/Notifications. Sign-in by phone only; an unconfirmed number never matches.
+    /// </summary>
+    Task<User?> GetByConfirmedPhoneWithRoleAsync(string e164, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Clears the confirmation (flag, time and normalised value) of every phone number of the user in one UPDATE, so a deleted
+    /// account stops holding the unique confirmed number. A restored user confirms the number again. Returns the rows changed.
+    /// </summary>
+    Task<int> ClearPhoneConfirmationsAsync(Guid userId, CancellationToken cancellationToken = default);
+
     /// <summary>True when a non-deleted user other than <paramref name="excludeUserId"/> already holds the (case-insensitive) username.</summary>
     Task<bool> IsUsernameTakenAsync(string username, Guid? excludeUserId = null, CancellationToken cancellationToken = default);
 
