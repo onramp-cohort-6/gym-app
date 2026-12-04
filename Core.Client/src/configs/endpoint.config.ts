@@ -26,6 +26,10 @@ const endpointConfig = {
     // MFA challenge (pre-auth, presented a challenge token instead of a session)
     mfaSendCode: '/auth/mfa/send-code',
     mfaVerify: '/auth/mfa/verify',
+    // Delayed self-service MFA reset by email (Phase 8, lost-device path 2): public, no sign-in
+    mfaResetRequest: '/auth/mfa/reset/request',
+    mfaResetStatus: '/auth/mfa/reset/status',
+    mfaResetCancel: '/auth/mfa/reset/cancel',
 
     // App settings (feature-flag-ish flags read on boot — GET /settings)
     appSettings: '/settings',

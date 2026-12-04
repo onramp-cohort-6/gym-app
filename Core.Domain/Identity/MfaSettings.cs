@@ -22,4 +22,21 @@ public sealed class MfaSettings
     public bool IsWhatsAppMfaEnabled { get; set; }
     public bool IsPushMfaEnabled { get; set; }
     public string? DevicePushToken { get; set; }
+
+    /// <summary>True when at least one second-factor channel is switched on.</summary>
+    public bool HasAnyMethodEnabled =>
+        IsTotpMfaEnabled || IsEmailMfaEnabled || IsSmsMfaEnabled || IsWhatsAppMfaEnabled || IsPushMfaEnabled;
+
+    /// <summary>Switches every channel off and forgets the TOTP secret (the shared "reset MFA" outcome: platform-admin reset and
+    /// the delayed self-service reset). Recovery codes and sessions are separate rows and are cleared by the caller.</summary>
+    public void ClearAllMethods()
+    {
+        IsTotpMfaEnabled = false;
+        TotpSecretEncrypted = null;
+        TotpEnabledAt = null;
+        IsEmailMfaEnabled = false;
+        IsSmsMfaEnabled = false;
+        IsWhatsAppMfaEnabled = false;
+        IsPushMfaEnabled = false;
+    }
 }

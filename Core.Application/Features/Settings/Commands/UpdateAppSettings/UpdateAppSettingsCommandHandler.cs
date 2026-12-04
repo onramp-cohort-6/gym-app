@@ -71,6 +71,7 @@ public sealed class UpdateAppSettingsCommandHandler(
             snapshot.IsEnabled(Capability.PasswordResetEmail),
             settings.ForceEmailVerificationAtSignIn,
             GoogleSignIn: googleOn,
-            GoogleClientId: googleOn ? googleTokenValidator.ClientId : null));
+            GoogleClientId: googleOn ? googleTokenValidator.ClientId : null,
+            MfaResetByEmail: snapshot.IsEnabled(Capability.MfaResetEmail)));
     }
 }

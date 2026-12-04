@@ -1333,6 +1333,62 @@ namespace Core.Infrastructure.Persistence.Migrations
                     b.ToTable("MfaOneTimeCodes", (string)null);
                 });
 
+            modelBuilder.Entity("Core.Domain.Identity.MfaResetRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CancelTokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTimeOffset>("CompletesAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ResolvedReason")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CancelTokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_MfaResetRequests_UserId_Open")
+                        .HasFilter("\"Status\" IN (1, 2)");
+
+                    b.HasIndex("Status", "CompletesAt");
+
+                    b.ToTable("MfaResetRequests");
+                });
+
             modelBuilder.Entity("Core.Domain.Identity.MfaSettings", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -2474,6 +2530,18 @@ namespace Core.Infrastructure.Persistence.Migrations
                             MaxLogLinesPerRun = 5000,
                             Name = "Notification outbox dispatch",
                             TimeZoneId = "UTC"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001950"),
+                            CronExpression = "* * * * *",
+                            Description = "Apply self-service MFA resets whose waiting period has passed and that were not cancelled (clears every MFA method and recovery code, signs every session out) and purge old finished requests",
+                            IsEnabled = true,
+                            Key = "MfaResetCompletion",
+                            LogRetentionDays = 30,
+                            MaxLogLinesPerRun = 5000,
+                            Name = "MFA reset completion",
+                            TimeZoneId = "UTC"
                         });
                 });
 
@@ -3141,6 +3209,17 @@ namespace Core.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Core.Domain.Identity.MfaOneTimeCode", b =>
+                {
+                    b.HasOne("Core.Domain.Identity.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Core.Domain.Identity.MfaResetRequest", b =>
                 {
                     b.HasOne("Core.Domain.Identity.User", "User")
                         .WithMany()

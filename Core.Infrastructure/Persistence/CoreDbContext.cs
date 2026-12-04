@@ -41,6 +41,7 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<RecoveryCode> RecoveryCodes => Set<RecoveryCode>();
     public DbSet<EmailVerificationToken> EmailVerificationTokens => Set<EmailVerificationToken>();
     public DbSet<PasswordResetCode> PasswordResetCodes => Set<PasswordResetCode>();
+    public DbSet<MfaResetRequest> MfaResetRequests => Set<MfaResetRequest>();
     public DbSet<PhoneVerificationCode> PhoneVerificationCodes => Set<PhoneVerificationCode>();
     public DbSet<MfaOneTimeCode> MfaOneTimeCodes => Set<MfaOneTimeCode>();
     public DbSet<ConsumedMfaChallenge> ConsumedMfaChallenges => Set<ConsumedMfaChallenge>();

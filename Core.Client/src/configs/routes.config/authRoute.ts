@@ -40,6 +40,18 @@ const authRoute: Routes = [
         authority: [],
     },
     {
+        key: 'mfaReset',
+        path: `/mfa-reset`,
+        component: lazy(() => import('@/features/auth/MfaReset')),
+        authority: [],
+    },
+    {
+        key: 'mfaResetCancel',
+        path: `/mfa-reset/cancel`,
+        component: lazy(() => import('@/features/auth/MfaResetCancel')),
+        authority: [],
+    },
+    {
         key: 'acceptInvite',
         path: `/invite/:token`,
         component: lazy(() => import('@/features/auth/AcceptInvite')),

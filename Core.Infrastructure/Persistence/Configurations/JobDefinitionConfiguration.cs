@@ -68,6 +68,18 @@ public sealed class JobDefinitionConfiguration : IEntityTypeConfiguration<JobDef
                 IsEnabled = true,
                 LogRetentionDays = 7,
                 MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.MfaResetCompletionId,
+                Key = "MfaResetCompletion",
+                Name = "MFA reset completion",
+                Description = "Apply self-service MFA resets whose waiting period has passed and that were not cancelled (clears every MFA method and recovery code, signs every session out) and purge old finished requests",
+                CronExpression = "* * * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 30,
+                MaxLogLinesPerRun = 5000
             });
     }
 }
