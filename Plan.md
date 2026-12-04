@@ -21,29 +21,104 @@ to production."
 Phase numbers keep their original values. Phases 2, 3, 5, 15 and 16 are done or replaced, so the
 sequence has gaps on purpose.
 
-## Status (reconciled with the code, 2026-12-03)
+## Go-live plan (reorganised 2026-12-04)
 
-| Phase | State | What is left |
+How to take this repository from "code merged" to "running and tested live", in order. The code of every
+phase below is on `development`; what is left per phase is configuration, real credentials and a live check.
+**Nothing marked "Live-check" has ever run against the real provider**: each of those was tested with fakes
+only, so each one gets a live check (last column of the per-phase table) before it is called done.
+Credentials are pasted into the Integrations settings page (encrypted in the database) or into environment
+variables, never into the repository.
+
+### Step 0 - Run it locally first (no credentials)
+
+1. `run-starter.bat` (or `./run-starter.sh`): Postgres container, migrations, API + client. Sign in as
+   `admin@example.com` / `Admin@1234`; the first sign-in forces a new email and password.
+2. Walk the **setup wizard** (`/setup`), then check the **Jobs** page (`/jobs`: `SampleHeartbeat`,
+   `JobRunLogRetention`, `WebhookDeliveryDispatch`, `NotificationOutboxDispatch`; trigger one by hand).
+3. Click through every page once in a browser. **This has never been done**: the UI was only type-checked,
+   linted and built. Expect small visual bugs; note them in `PROGRESS.md`.
+4. Everything that needs a provider shows a "Coming soon" badge or a "not switched on" note and makes no
+   request. That is correct until its credentials are in.
+
+### Step 1 - Production-shaped run (still no provider credentials)
+
+Use the root `Dockerfile` + `docker-compose.yml` (one app: API + client + Postgres + migrator).
+`deploy/staging/` is a reference from the two split starters (separate API and client images) and does
+**not** match this one-app layout; do not use it as is.
+
+| Setting | Value | Notes |
 |---|---|---|
-| 1 File storage fixes | Open | Serve local uploads, safe delete check, dispose S3 client |
-| 2 Email verification | Done (6-digit codes, S9) | — |
-| 3 Forgot / reset password | Done (S10) | — |
-| 4 Cloudflare R2 rollout | Open | Needs real credentials |
-| 5 Username login | Done | — |
-| 6 Phone & SMS | Done in code (login by phone open) | Phone confirmation by SMS code (migration `AddPhoneVerification`), SMS/WhatsApp MFA only on a confirmed number, the MFA number lock (decision #12), hardened Twilio SMS sender, client confirm step. Open: login by phone, the `twilio` test-send endpoint, and a real Twilio round trip (no credentials; everything is tested against fakes only) |
-| 7 Push | Done in code | Device registry (`PushDevices`, migration `AddPushDevices`), register/list/remove/test-send under `/account/push-devices`, FCM error classification that prunes dead tokens, MFA push over registered devices, client "Push devices" tab (flagged coming soon). A real Firebase send was not run (no credentials); getting a token in the browser (Firebase web SDK, service worker) is not built |
-| 8 Two-factor rollout | Partly | Engine, channel switches, recovery codes (any channel), platform MFA reset, `GET /account/mfa`, client enrol/disable/recovery/challenge screens and `docs/backend/auth.md` built; delayed email recovery (needs a table) and real SMS/WhatsApp/Push round-trips (need credentials) missing |
-| 9 Google login | Done | ID-token flow (no redirect); off until `GoogleSignIn:ClientId` is set; real Google round-trip still to verify with a real client id |
-| 10 WhatsApp | Done in code | Per-type templates, outbox table with retry/backoff/dead-letter on the jobs engine (migration `AddNotificationOutbox`), hardened Twilio sender; the real sandbox send still needs credentials (not run) |
-| 11 Workspace branding | Done | Display name, logo (image pipeline), time zone, currency; admin UI in the manage-workspace drawer |
-| 12 Invite management | Done | List / resend / revoke (no schema change; revoke deletes the row) |
-| 13 API keys | Done | Read-only scopes, opt-in `X-Api-Key` scheme (see Phase 13 notes) |
-| 14 Webhooks | Done | Signed, retried, SSRF-guarded deliveries on the jobs engine (migration `AddWebhooks`) |
-| 15 Impersonation | Replaced by S6 | Support sessions |
-| 16 PlatformSupport | Replaced by S6 | Support users and grants |
-| 17 Workspace suspend | Open | — |
-| 18 Rotation anomaly signal | Done | Detection only: activity log + security alert + `isSuspicious`/`anomalyReasons` on `GET /account/sessions`; no schema change; admin view not built |
-| 19 Security checkup | Partly done | Focused read-only audit plus fixes done on a branch (report: `docs/security-checkup.md`): items 1-7, 9, 11 and 14 closed in code with tests; items 8 (OAuth `nonce`), 10 (dependency scan result), 12 (OWASP scanner pass) and 13 (load test) NOT done; low findings still open. Not signed off: no tagged release, `docs-sync` run only for the backend CLAUDE.md |
+| `POSTGRES_PASSWORD`, `JWT_KEY`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | in `.env` (copy `.env.example`) | `JWT_KEY` = `openssl rand -base64 48`; the app refuses to start without it outside Development |
+| `App__FrontendBaseUrl` | the public https URL of the app | **`docker-compose.yml` hard-codes `http://localhost:${APP_PORT}`**: change it before go-live, or every emailed link (invite, verify, reset) points at localhost |
+| `ForwardedHeaders__Enabled=true` | when behind Caddy/nginx/a load balancer | only if the API is reachable solely through the proxy; otherwise the per-IP rate limits see the proxy's IP |
+| `DataProtection__CertificatePath` / `__CertificatePassword` | a `.pfx` | encrypts the key ring that protects TOTP seeds and integration secrets; without it the keys sit unencrypted in the database |
+| HTTPS | in front of the app | the refresh cookie is `Secure`; only `localhost` works over plain http |
+| `Swagger__Enabled` | `false` | keep off on anything internet-facing |
+| `Redis__ConnectionString` | optional | empty = no cache, Postgres every time (the tested path) |
+
+Then: `docker compose up --build`, `curl <url>/health/ready` returns 200, sign in, rotate the admin
+credentials, and clear `SEED_ADMIN_PASSWORD` from `.env`. Back the database up (`db-ops` skill) before the
+first real data.
+
+### Step 2 - Credentials to collect (paste them when you have them)
+
+| # | Provider | What to get | Where it goes | Switches on |
+|---|---|---|---|---|
+| C1 | **Resend** (email) | API key, a verified sending domain, `defaultFrom`, a published template with alias `code-email` | Integrations page, row `resend-email`; env `Email__Provider=Resend` | invites, verification and reset codes, security alert emails, email MFA, the delayed MFA reset |
+| C2 | **Twilio** | Account SID, Auth Token, a from number (SMS) and a WhatsApp-enabled sender (the sandbox is fine for a first test) | Integrations page, row `twilio`; env `Sms__Provider=Twilio`, `WhatsApp__Provider=Twilio` | phone confirmation, SMS/WhatsApp MFA, WhatsApp notifications |
+| C3 | **Firebase** | project id + service-account JSON; for the browser also the web app keys | Integrations page, row `firebase-push`; env `Push__Provider=Firebase` | push devices, push MFA |
+| C4 | **Cloudflare R2** | account id, bucket, access key id + secret, public base URL | Integrations page, row `cloudflare-storage`; env `FileStorage__Provider=Cloudflare` | avatars, workspace logos, integration icons on R2 |
+| C5 | **Google** | OAuth Web client id (authorised JavaScript origin = the public app URL) | env `GoogleSignIn__ClientId` (a public id, not a secret) | continue with Google, linked accounts |
+| C6 | **Domain, TLS, server** | DNS name, certificate/proxy, host | your hosting | everything live |
+| C7 | **GitHub** | repository secrets only if you later enable `deploy-staging.yml` (disabled). The three new workflows (`ci-quickstart`, the NuGet cache, the Prettier check) get their first real run on the next push | repository settings | CI |
+
+### Step 3 - Per-phase steps
+
+State: **Done** = built and tested, no credential needed; **Live-check** = built and tested with fakes, still
+needs a real provider round trip (so it is not proven); **Open** = code still missing.
+
+| Phase | State | Steps to bring it live | Live check (what proves it) |
+|---|---|---|---|
+| 1 File storage | Done | none; `FileStorage__Provider=Local` is the default, uploads are served at `/uploads/avatars` | upload an avatar, reload, see it; delete it, the file is gone |
+| 2/3 Email verification, reset | Live-check | C1; turn on `RequireEmailVerification` (and, if wanted, the sign-in gate) on the Platform page | register, receive the code, verify; forgot-password end to end |
+| 4 R2 storage | Live-check | C4, set `FileStorage__Provider=Cloudflare`, restart | upload an avatar and a logo, open the returned URL from another browser, delete, the object is gone from the bucket |
+| 5 Username login | Done | none | sign in with a username |
+| 6 Phone and SMS | Live-check (login by phone **Open**) | C2 (SMS) and the email service on | add a phone number, receive the SMS code, confirm; enable SMS MFA, sign in with it |
+| 7 Push | Live-check (browser token registration **Open**) | C3; flip `pushDevices` to `available` in `Core.Client/src/configs/features.config.ts` once a send arrives on a real device | register a token, test-send, a device shows it; a dead token is pruned |
+| 8 Two-factor | Live-check for the delivered channels | C1/C2/C3 per channel (the platform MFA channel switches default ON) | TOTP with a real authenticator app, recovery code, email/SMS code, platform MFA reset; the delayed email reset once built (see "Still open") |
+| 9 Google | Live-check | C5, then flip the `socialLogin` flag to `available` | sign in with a real Google account, link and unlink |
+| 10 WhatsApp | Live-check | C2 with a WhatsApp sender | send a notification with the WhatsApp flag, check the outbox row goes `Sent` |
+| 11 Branding | Done | none | set name, logo, time zone, currency in the manage-workspace drawer |
+| 12 Invite management | Live-check | C1 | invite, resend, revoke; accept the link |
+| 13 API keys | Done | none | create a key, call `GET /api/v1/api-key/me` with `X-Api-Key`, revoke, call again: 401 |
+| 14 Webhooks | Done (the SSRF guard blocks private targets) | none; use a public https receiver | create, send a test event, check the signature at the receiver, check the delivery log |
+| 17 Suspend / reactivate | Done | none | suspend a workspace, its member gets 401 on the next request; reactivate |
+| 18 Rotation anomaly | Done | none | covered by tests; only meaningful with real traffic |
+| 19 Security checkup | Partly (see below) | none | finish the open items below before calling the app production-ready |
+| Jobs engine | Done | none | `/jobs` page, trigger a job, watch the live log |
+
+### Step 4 - Before real users
+
+1. Security: finish what is open in `docs/security-checkup.md` (the OWASP scanner pass, a real load test, the
+   remaining lows). Phase 19 is not signed off until its exit criteria are met.
+2. Live-check every row above that depends on C1 to C5. Record the date and result in `PROGRESS.md`.
+3. Backups: schedule `pg_dump` (`db-ops` skill) and test one restore.
+4. Run the full test suite once (`dotnet test BackendStarter.slnx`, Docker needed), then merge `development`
+   into `stage`; tag a release with the `tag-release-logs` skill when you are ready (it does not deploy).
+5. The old Bruno token (committed once, blanked since) was dev-signed and expired; it is still in git history.
+
+### Still open in code (nothing here needs credentials)
+
+| Item | Phase | State |
+|---|---|---|
+| Delayed self-service MFA reset by email (24-72 h, cancel link) | 8 | being built |
+| Google `nonce`, single-use MFA challenge, atomic login-attempt counter, parallel code redemption, push token takeover, admin list caps | 19 | being fixed |
+| Login by phone | 6 | not built (needs a unique confirmed number first) |
+| Browser push token registration (Firebase web SDK + service worker) | 7 | not built; needs C3 to test |
+| OWASP API Top 10 scanner pass, real load test | 19 | not run |
+| Bulk delete in the users list sends one request per user | client | needs a backend bulk endpoint |
+| Real round trips for C1 to C5 | 2-10 | blocked on credentials |
 
 ---
 

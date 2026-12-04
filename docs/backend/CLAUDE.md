@@ -696,7 +696,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Th
 | 5 | Username as alternate login identifier | Done |
 | 6 | Phone number & SMS | Done in code (confirmation, MFA number lock, hardened sender); login by phone and a real Twilio round trip not done |
 | 7 | Push notifications | Done in code (device registry, test-send, pruning of rejected tokens, MFA push over registered devices); no real Firebase send run, browser-side token registration not built |
-| 8 | Two-factor authentication rollout | Partly (engine built) |
+| 8 | Two-factor authentication rollout | Partly (engine, recovery codes on every channel and client screens built; delayed email reset and real provider round trips open) |
 | 9 | Social login — Google (GitHub/Facebook as their own later phases if wanted) | Done (ID-token flow; off until `GoogleSignIn:ClientId` is set) |
 | 10 | WhatsApp notification channel | Done in code (templates, outbox with retry/dead-letter, hardened Twilio sender); real sandbox sends not run (no credentials) |
 | 11 | Workspace branding / settings | Done |
@@ -707,7 +707,7 @@ One feature per phase, each shipped as its own tagged release of the starter. Th
 | 16 | PlatformSupport — audited cross-workspace access | Replaced by S6 support users |
 | 17 | Standalone workspace suspend / reactivate | Done |
 | 18 | Session-rotation anomaly signal (optional) | Done (user-facing flag + activity log + alert; no admin view) |
-| 19 | Security checkup & hardening audit | — |
+| 19 | Security checkup & hardening audit | Partly (focused pass and fixes done, report `docs/security-checkup.md`; OWASP scanner pass, load test and some lows open; not signed off) |
 
 Full detail and the current status table are in `Plan.md`. Finance-specific features (expenses, income, personal subscriptions,
 CSV export) are **not** part of this starter — they live in `pms-plan.md`, a separate plan for the

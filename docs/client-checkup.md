@@ -47,7 +47,7 @@ Not done: nothing was run in a browser, so the lazy settings tabs, the roles dia
 ## Open
 
 1. `profilePhoto` is still flagged coming soon with the reason "Local provider doesn't serve files". The backend now serves local uploads (`LocalUploadsHosting`, Vite proxies `/uploads`). Flip it only after a real upload shows up in the browser.
-2. `Core.Client/bruno/` (91 files, tenant-era) duplicates the maintained root `bruno/`. Delete or refresh; owner's call.
+2. `Core.Client/bruno/` (91 files, tenant-era duplicate of the maintained root `bruno/`) was deleted on 2026-12-04; it stays in git history.
 3. Bulk delete in the users list sends one `DELETE` per selected user (`Promise.all`); needs a backend bulk endpoint.
 4. Pages under `features/auth/*` (ForgotPassword, MfaVerify, ResetPassword, OtpVerification), `changelog` and `jobs/JobDetail` use `Name.tsx` plus `components/` rather than `hooks/` + `interfaces/`. Left as is; they hold no API calls in the shell.
 5. Backend endpoints with no client use (informational): webhook get-by-id, `account/export`, `account/deactivate`, `account/social-links`, `api-key/me` (key auth only), tickets, changelog writes, integration icon, activity by user/entity (functions exist, unused), `apiGetSetupStatus`, `apiGetMyPermissions`.
