@@ -723,6 +723,136 @@ public sealed class AccountMfaTests(PgContainerFixture pg) : IntegrationTestBase
         return (user, string.Empty);
     }
 
+    // ── Phase 19b: single-use challenge, atomic consumption, atomic wrong-code counter ──
+
+    /// <summary>A challenge becomes a session once: redeeming the same challenge token a second time is refused, even with a valid code.</summary>
+    [Fact]
+    public async Task A_challenge_token_can_be_redeemed_only_once()
+    {
+        var (user, secret) = await SeedUserWithTotpEnabledAsync();
+        await using var loginCtx = AsAnon();
+        var challenge = (await loginCtx.Sender.Send(new LoginQuery(user.Email, KnownPassword))).Value!.MfaChallengeToken;
+
+        await using var first = AsAnon();
+        Assert.True((await first.Sender.Send(new VerifyMfaCommand(challenge, GenerateTotpCode(secret), MfaChannel.Totp))).IsSuccess);
+
+        await using var replay = AsAnon();
+        var again = await replay.Sender.Send(new VerifyMfaCommand(challenge, GenerateTotpCode(secret), MfaChannel.Totp));
+
+        Assert.False(again.IsSuccess);
+        Assert.Equal("Auth.InvalidMfaChallenge", again.Error.Code);
+    }
+
+    /// <summary>A wrong code does not burn the challenge: the person can retry with the right one.</summary>
+    [Fact]
+    public async Task A_wrong_code_does_not_consume_the_challenge()
+    {
+        var (user, secret) = await SeedUserWithTotpEnabledAsync();
+        await using var loginCtx = AsAnon();
+        var challenge = (await loginCtx.Sender.Send(new LoginQuery(user.Email, KnownPassword))).Value!.MfaChallengeToken;
+
+        await using var wrong = AsAnon();
+        Assert.Equal("Auth.InvalidMfaCode", (await wrong.Sender.Send(new VerifyMfaCommand(challenge, "000000", MfaChannel.Totp))).Error.Code);
+
+        await using var right = AsAnon();
+        Assert.True((await right.Sender.Send(new VerifyMfaCommand(challenge, GenerateTotpCode(secret), MfaChannel.Totp))).IsSuccess);
+    }
+
+    /// <summary>Two parallel submissions of the same challenge with a valid code produce exactly one session.</summary>
+    [Fact]
+    public async Task Parallel_redemptions_of_one_challenge_produce_one_session()
+    {
+        var (user, secret) = await SeedUserWithTotpEnabledAsync();
+        await using var loginCtx = AsAnon();
+        var challenge = (await loginCtx.Sender.Send(new LoginQuery(user.Email, KnownPassword))).Value!.MfaChallengeToken;
+        var code = GenerateTotpCode(secret);
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 6).Select(async _ =>
+        {
+            await using var ctx = AsAnon();
+            return await ctx.Sender.Send(new VerifyMfaCommand(challenge, code, MfaChannel.Totp));
+        }));
+
+        Assert.Equal(1, results.Count(r => r.IsSuccess));
+        Assert.All(results.Where(r => !r.IsSuccess), r => Assert.Equal("Auth.InvalidMfaChallenge", r.Error.Code));
+    }
+
+    /// <summary>One recovery code signs in once even when two sign-ins (two challenges) submit it in parallel.</summary>
+    [Fact]
+    public async Task A_recovery_code_used_in_parallel_signs_in_only_once()
+    {
+        var user = await SeedVerifiedUserAsync();
+        await using var ctx1 = As(user.Id, user.Email);
+        var enable = await ctx1.Sender.Send(new EnableMfaCommand(MfaChannel.Totp));
+        await using var ctx2 = As(user.Id, user.Email);
+        var recoveryCode = (await ctx2.Sender.Send(new ConfirmMfaCommand(MfaChannel.Totp, GenerateTotpCode(enable.Value!.Secret!)))).Value!.RecoveryCodes[0];
+
+        var challenges = new List<string>();
+        for (var i = 0; i < 4; i++)
+        {
+            await using var login = AsAnon();
+            challenges.Add((await login.Sender.Send(new LoginQuery(user.Email, KnownPassword))).Value!.MfaChallengeToken);
+        }
+
+        var results = await Task.WhenAll(challenges.Select(async challenge =>
+        {
+            await using var ctx = AsAnon();
+            return await ctx.Sender.Send(new VerifyMfaCommand(challenge, recoveryCode, MfaChannel.Totp));
+        }));
+
+        Assert.Equal(1, results.Count(r => r.IsSuccess));
+    }
+
+    /// <summary>One emailed code signs in once even when two sign-ins (two challenges) submit it in parallel.</summary>
+    [Fact]
+    public async Task An_emailed_code_used_in_parallel_signs_in_only_once()
+    {
+        var (user, _) = await SeedUserWithEmailMfaEnabledAsync();
+        await using var l1 = AsAnon();
+        var c1 = (await l1.Sender.Send(new LoginQuery(user.Email, KnownPassword))).Value!.MfaChallengeToken;
+        await using var l2 = AsAnon();
+        var c2 = (await l2.Sender.Send(new LoginQuery(user.Email, KnownPassword))).Value!.MfaChallengeToken;
+
+        await using var send = AsAnon();
+        var email = send.Get<CapturingEmailSender>();
+        Assert.True((await send.Sender.Send(new SendMfaCodeCommand(c1, MfaChannel.Email))).IsSuccess);
+        var code = ExtractCode(email.LastBody!);
+
+        var results = await Task.WhenAll(new[] { c1, c2 }.Select(async challenge =>
+        {
+            await using var ctx = AsAnon();
+            return await ctx.Sender.Send(new VerifyMfaCommand(challenge, code, MfaChannel.Email));
+        }));
+
+        Assert.Equal(1, results.Count(r => r.IsSuccess));
+    }
+
+    /// <summary>
+    /// Ten wrong codes sent in parallel are all counted (a tracked read-modify-write would lose increments), so the
+    /// account ends up locked, and the correct code is refused afterwards like on the password path.
+    /// </summary>
+    [Fact]
+    public async Task Parallel_wrong_mfa_codes_are_all_counted_and_lock_the_account()
+    {
+        var (user, secret) = await SeedUserWithTotpEnabledAsync();
+        await using var loginCtx = AsAnon();
+        var challenge = (await loginCtx.Sender.Send(new LoginQuery(user.Email, KnownPassword))).Value!.MfaChallengeToken;
+
+        await Task.WhenAll(Enumerable.Range(0, User.MaxFailedLogins).Select(async _ =>
+        {
+            await using var ctx = AsAnon();
+            await ctx.Sender.Send(new VerifyMfaCommand(challenge, "000000", MfaChannel.Totp));
+        }));
+
+        await using var db = SeedDb();
+        var row = await db.Users.AsNoTracking().SingleAsync(u => u.Id == user.Id);
+        Assert.True(row.LockedUntil > DateTimeOffset.UtcNow);
+
+        await using var late = AsAnon();
+        var refused = await late.Sender.Send(new VerifyMfaCommand(challenge, GenerateTotpCode(secret), MfaChannel.Totp));
+        Assert.False(refused.IsSuccess);
+    }
+
     private static string GenerateTotpCode(string secretBase32) =>
         new Totp(Base32Encoding.ToBytes(secretBase32)).ComputeTotp();
 

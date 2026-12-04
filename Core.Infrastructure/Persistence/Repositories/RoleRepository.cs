@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Limits;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -75,11 +76,47 @@ public sealed class RoleRepository : IRoleRepository
                 .Where(r => r.WorkspaceId == null || workspaceIds.Contains(r.WorkspaceId.Value))
                 .OrderBy(r => r.Level)
                 .ThenBy(r => r.Name)
+                .Take(ListLimits.Roles)
                 .ToListAsync(cancellationToken);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "{Repository}.{Method} failed", nameof(RoleRepository), nameof(GetVisibleAsync));
+            throw;
+        }
+    }
+
+    public async Task<List<Role>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await _dbContext.Roles
+                .AsNoTracking()
+                .OrderBy(r => r.Level)
+                .ThenBy(r => r.Name)
+                .Take(ListLimits.Roles)
+                .ToListAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "{Repository}.{Method} failed", nameof(RoleRepository), nameof(GetAllAsync));
+            throw;
+        }
+    }
+
+    public async Task<List<Role>> GetByIdsAsync(IEnumerable<Guid> roleIds, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var ids = roleIds.Distinct().ToList();
+            return await _dbContext.Roles
+                .AsNoTracking()
+                .Where(r => ids.Contains(r.Id))
+                .ToListAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "{Repository}.{Method} failed", nameof(RoleRepository), nameof(GetByIdsAsync));
             throw;
         }
     }

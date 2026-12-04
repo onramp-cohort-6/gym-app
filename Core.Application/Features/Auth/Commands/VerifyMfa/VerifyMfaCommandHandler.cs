@@ -16,6 +16,7 @@ public sealed class VerifyMfaCommandHandler(
     ITotpService totpService,
     ITokenHasher tokenHasher,
     IRecoveryCodeRepository recoveryCodeRepository,
+    IConsumedMfaChallengeRepository consumedChallenges,
     IMfaOneTimeCodeRepository mfaOneTimeCodeRepository,
     ITokenIssuanceService tokenIssuanceService,
     IRefreshTokenRepository refreshTokenRepository,
@@ -28,8 +29,9 @@ public sealed class VerifyMfaCommandHandler(
 {
     public async Task<Result<AuthTokenResponse>> Handle(VerifyMfaCommand request, CancellationToken cancellationToken)
     {
-        var userId = mfaChallengeTokenService.ValidateChallengeToken(request.ChallengeToken ?? string.Empty);
-        if (userId is null)
+        var challenge = mfaChallengeTokenService.ValidateChallenge(request.ChallengeToken ?? string.Empty);
+        var userId = challenge?.UserId;
+        if (challenge is null || userId is null)
         {
             logger.LogWarning("MFA verification rejected — invalid or expired challenge token");
             return Result<AuthTokenResponse>.Failure(Error.Unauthorized("Auth.InvalidMfaChallenge", "Invalid or expired MFA challenge."));
@@ -76,12 +78,9 @@ public sealed class VerifyMfaCommandHandler(
 
             var codeHash = tokenHasher.Hash(code);
             var oneTimeCode = await mfaOneTimeCodeRepository.GetValidByHashAsync(user.Id, request.Channel, codeHash, cancellationToken);
-            verified = oneTimeCode is not null;
-            if (oneTimeCode is not null)
-            {
-                oneTimeCode.UsedAt = DateTimeOffset.UtcNow;
-            }
-            else if (await TryConsumeRecoveryCodeAsync(user, code, cancellationToken))
+            // Spend the code atomically: two parallel submissions of the same code cannot both pass.
+            verified = oneTimeCode is not null && await mfaOneTimeCodeRepository.TryConsumeAsync(oneTimeCode.Id, cancellationToken);
+            if (!verified && await TryConsumeRecoveryCodeAsync(user, code, cancellationToken))
             {
                 verified = true;
                 verifiedVia = "RecoveryCode";
@@ -92,16 +91,19 @@ public sealed class VerifyMfaCommandHandler(
         {
             // Per-user cap on top of the per-IP limiter: a botnet cannot out-guess a 6-digit code.
             // Shares the password-login failure counter, so repeated bad codes lock the account too.
-            user.FailedLoginCount++;
-            if (user.FailedLoginCount >= User.MaxFailedLogins)
-            {
-                user.LockedUntil = DateTimeOffset.UtcNow.Add(User.LockDuration);
-                user.FailedLoginCount = 0;
+            // Atomic counter (one UPDATE per guess), so a burst of parallel wrong codes is counted in full.
+            if (await userRepository.RegisterFailedLoginAsync(user.Id, cancellationToken))
                 logger.LogWarning("Account locked after repeated failed MFA codes — UserId={UserId}", user.Id);
-            }
-            await userRepository.SaveChangesAsync(cancellationToken);
             logger.LogWarning("MFA verification failed — UserId={UserId} Channel={Channel} invalid code", user.Id, request.Channel);
             return Result<AuthTokenResponse>.Failure(Error.Unauthorized("Auth.InvalidMfaCode", "Invalid authentication code."));
+        }
+
+        // The challenge becomes a session once: a replay (or a parallel twin) of this same token is refused here,
+        // after the code was spent but before anything is issued.
+        if (!await consumedChallenges.TryConsumeAsync(challenge.TokenId, challenge.ExpiresAt, cancellationToken))
+        {
+            logger.LogWarning("MFA verification rejected — challenge token already used, UserId={UserId}", user.Id);
+            return Result<AuthTokenResponse>.Failure(Error.Unauthorized("Auth.InvalidMfaChallenge", "Invalid or expired MFA challenge."));
         }
 
         if (user.FailedLoginCount != 0)
@@ -159,8 +161,8 @@ public sealed class VerifyMfaCommandHandler(
         if (recoveryCode is null)
             return false;
 
-        recoveryCode.UsedAt = DateTimeOffset.UtcNow;
-        return true;
+        // Atomic: one recovery code signs in once, even when submitted twice in parallel.
+        return await recoveryCodeRepository.TryConsumeAsync(recoveryCode.Id, cancellationToken);
     }
 
     private static bool HasAnyChannelEnabled(User user) =>

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { loadGoogleIdentity } from './googleIdentity'
+import { createGoogleNonce, loadGoogleIdentity } from './googleIdentity'
 import type { GoogleSignInButtonProps } from './interfaces'
 
 /**
@@ -23,15 +23,21 @@ const GoogleSignInButton = ({
 
     useEffect(() => {
         let cancelled = false
+        // One nonce per mount: Google copies it into the ID token, the backend compares it.
+        const nonce = createGoogleNonce()
         loadGoogleIdentity()
             .then((google) => {
                 const parent = holder.current
                 if (cancelled || !parent) return
                 google.initialize({
                     client_id: clientId,
+                    nonce,
                     callback: (response) => {
                         if (response.credential)
-                            handlers.current.onCredential(response.credential)
+                            handlers.current.onCredential(
+                                response.credential,
+                                nonce,
+                            )
                     },
                 })
                 parent.innerHTML = ''

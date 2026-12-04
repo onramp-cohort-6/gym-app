@@ -1180,6 +1180,24 @@ namespace Core.Infrastructure.Persistence.Migrations
                     b.ToTable("AssistantGrants", (string)null);
                 });
 
+            modelBuilder.Entity("Core.Domain.Identity.ConsumedMfaChallenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ConsumedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAt");
+
+                    b.ToTable("ConsumedMfaChallenges", (string)null);
+                });
+
             modelBuilder.Entity("Core.Domain.Identity.EmailVerificationToken", b =>
                 {
                     b.Property<Guid>("Id")

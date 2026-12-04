@@ -321,7 +321,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"idToken\": \"<Google ID token from Google Identity Services>\"\n}",
+              "raw": "{\n  \"idToken\": \"<Google ID token from Google Identity Services>\",\n  \"nonce\": \"<the nonce given to Google Identity Services>\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1409,7 +1409,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"idToken\": \"<Google ID token>\",\n  \"currentPassword\": null\n}",
+              "raw": "{\n  \"idToken\": \"<Google ID token>\",\n  \"nonce\": \"<the nonce given to Google Identity Services>\",\n  \"currentPassword\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"

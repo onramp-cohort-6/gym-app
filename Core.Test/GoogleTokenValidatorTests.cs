@@ -27,7 +27,7 @@ public sealed class GoogleTokenValidatorTests
 
         Assert.False(validator.IsConfigured);
         Assert.Null(validator.ClientId);
-        var result = await validator.ValidateAsync("a.b.c");
+        var result = await validator.ValidateAsync("a.b.c", "test-nonce-0123456789abcdef");
         Assert.Equal("Auth.InvalidExternalToken", result.Error.Code);
     }
 
@@ -41,6 +41,15 @@ public sealed class GoogleTokenValidatorTests
         Assert.Equal("abc.apps.googleusercontent.com", validator.ClientId);
     }
 
+    /// <summary>A configured validator still refuses when the caller supplies no nonce (the check cannot be skipped).</summary>
+    [Fact]
+    public async Task An_empty_nonce_is_refused_before_anything_else()
+    {
+        var result = await Create("abc.apps.googleusercontent.com").ValidateAsync("a.b.c", "");
+
+        Assert.Equal("Auth.InvalidExternalToken", result.Error.Code);
+    }
+
     /// <summary>Malformed tokens are a failure result, never an exception and never a success.</summary>
     [Theory]
     [InlineData("")]
@@ -49,7 +58,7 @@ public sealed class GoogleTokenValidatorTests
     [InlineData("eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0.")]
     public async Task Malformed_tokens_are_refused(string token)
     {
-        var result = await Create("abc.apps.googleusercontent.com").ValidateAsync(token);
+        var result = await Create("abc.apps.googleusercontent.com").ValidateAsync(token, "test-nonce-0123456789abcdef");
 
         Assert.False(result.IsSuccess);
         Assert.Equal("Auth.InvalidExternalToken", result.Error.Code);

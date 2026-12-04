@@ -51,10 +51,14 @@ public sealed class ConfirmPhoneNumberCommandHandler(
         if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(latest.CodeHash)))
         {
             logger.LogWarning("Phone code rejected — UserId={UserId}", caller.UserId);
+            await codes.BurnIfExhaustedAsync(latest.Id, PhoneVerificationCode.MaxCodeAttempts, cancellationToken);
             return Result.Failure(invalid);
         }
 
-        latest.ConsumedAt = DateTimeOffset.UtcNow;
+        // Right code: spend it atomically. A parallel submission of the same code loses here.
+        if (!await codes.TryConsumeAsync(latest.Id, cancellationToken))
+            return Result.Failure(invalid);
+
         phone.IsVerified = true;
         phone.VerifiedAt = DateTimeOffset.UtcNow;
         await codes.SaveChangesAsync(cancellationToken);

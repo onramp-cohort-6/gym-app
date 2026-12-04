@@ -28,7 +28,10 @@ export default function useConnectedAccounts(enabled: boolean) {
     const [isLoading, setIsLoading] = useState(false)
     const [isBusy, setIsBusy] = useState(false)
     /** A Google token waiting for the account password (the Google email differs from the account's). */
-    const [pendingToken, setPendingToken] = useState<string | null>(null)
+    const [pendingToken, setPendingToken] = useState<{
+        idToken: string
+        nonce: string
+    } | null>(null)
 
     const load = useCallback(async () => {
         setIsLoading(true)
@@ -45,16 +48,16 @@ export default function useConnectedAccounts(enabled: boolean) {
         if (enabled) void load()
     }, [enabled, load])
 
-    const link = async (idToken: string, password?: string) => {
+    const link = async (idToken: string, nonce: string, password?: string) => {
         setIsBusy(true)
         try {
-            await apiLinkGoogleAccount(idToken, password)
+            await apiLinkGoogleAccount(idToken, nonce, password)
             setPendingToken(null)
             notify('Google account connected', 'success')
             await load()
         } catch (error) {
             if (codeOf(error) === 'ExternalLogin.PasswordRequired') {
-                setPendingToken(idToken)
+                setPendingToken({ idToken, nonce })
             } else {
                 showApiErrorToast(error, 'Unable to connect Google')
             }

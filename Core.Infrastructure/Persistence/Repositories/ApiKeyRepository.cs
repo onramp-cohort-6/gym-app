@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Limits;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -63,6 +64,7 @@ public sealed class ApiKeyRepository(
                 .AsNoTracking()
                 .Where(k => k.WorkspaceId == workspaceId)
                 .OrderByDescending(k => k.CreatedAt)
+                .Take(ListLimits.ApiKeys)
                 .ToListAsync(cancellationToken);
         }
         catch (Exception ex)

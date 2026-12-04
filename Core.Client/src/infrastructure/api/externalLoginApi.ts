@@ -25,14 +25,18 @@ export async function apiGetExternalLogins() {
     return handleResponse<ApiResponse<IExternalLoginsResponse>>(raw)
 }
 
-/** `currentPassword` is needed only when the Google account's email differs from the account's. */
+/**
+ * `nonce` is the one the page gave Google Identity Services for this token. `currentPassword` is needed only when
+ * the Google account's email differs from the account's.
+ */
 export async function apiLinkGoogleAccount(
     idToken: string,
+    nonce: string,
     currentPassword?: string,
 ) {
     const raw = await apiClient.post<IExternalLogin>(
         endpointConfig.accountExternalLoginsGoogle,
-        { idToken, currentPassword },
+        { idToken, nonce, currentPassword },
     )
     return handleResponse<ApiResponse<IExternalLogin>>(raw)
 }

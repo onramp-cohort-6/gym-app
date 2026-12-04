@@ -21,6 +21,23 @@ public sealed class RecoveryCodeRepository(CoreDbContext dbContext, ILogger<Reco
         }
     }
 
+    public async Task<bool> TryConsumeAsync(Guid codeId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var now = DateTimeOffset.UtcNow;
+            var spent = await dbContext.RecoveryCodes
+                .Where(x => x.Id == codeId && x.UsedAt == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.UsedAt, (DateTimeOffset?)now), cancellationToken);
+            return spent == 1;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. CodeId={CodeId}", nameof(RecoveryCodeRepository), nameof(TryConsumeAsync), codeId);
+            throw;
+        }
+    }
+
     public async Task<bool> HasAnyUnusedAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         try

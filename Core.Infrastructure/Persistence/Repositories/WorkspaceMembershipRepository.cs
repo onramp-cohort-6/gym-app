@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Limits;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -41,6 +42,49 @@ public sealed class WorkspaceMembershipRepository(
         catch (Exception ex)
         {
             logger.LogError(ex, "{Repository}.{Method} failed. UserId={UserId} WorkspaceId={WorkspaceId}", nameof(WorkspaceMembershipRepository), nameof(GetAsync), userId, workspaceId);
+            throw;
+        }
+    }
+
+    public async Task<List<WorkspaceMembership>> ListByWorkspaceIdAsync(Guid workspaceId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Include(m => m.User)
+                .Include(m => m.Role)
+                .Where(m => m.WorkspaceId == workspaceId)
+                .OrderBy(m => m.JoinedAt)
+                .Take(ListLimits.WorkspaceMembers)
+                .ToListAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. WorkspaceId={WorkspaceId}", nameof(WorkspaceMembershipRepository), nameof(ListByWorkspaceIdAsync), workspaceId);
+            throw;
+        }
+    }
+
+    public async Task<Dictionary<Guid, Guid>> GetFallbackWorkspaceIdsAsync(IReadOnlyCollection<Guid> userIds, Guid excludedWorkspaceId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            if (userIds.Count == 0)
+                return [];
+
+            var ids = userIds.ToList();
+            var rows = await dbContext.WorkspaceMemberships
+                .AsNoTracking()
+                .Where(m => ids.Contains(m.UserId) && m.IsActive && m.WorkspaceId != excludedWorkspaceId)
+                .OrderBy(m => m.Workspace.Name)
+                .Select(m => new { m.UserId, m.WorkspaceId })
+                .ToListAsync(cancellationToken);
+            return rows.GroupBy(r => r.UserId).ToDictionary(g => g.Key, g => g.First().WorkspaceId);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed", nameof(WorkspaceMembershipRepository), nameof(GetFallbackWorkspaceIdsAsync));
             throw;
         }
     }

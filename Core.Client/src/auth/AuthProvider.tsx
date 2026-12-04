@@ -425,9 +425,12 @@ function AuthProvider({ children }: AuthProviderProps) {
         }
     }
 
-    const signInWithGoogle = async (idToken: string): AuthResult => {
+    const signInWithGoogle = async (
+        idToken: string,
+        nonce: string,
+    ): AuthResult => {
         try {
-            const resp = await apiSignInWithGoogle(idToken)
+            const resp = await apiSignInWithGoogle(idToken, nonce)
             if (!resp.data) {
                 return {
                     status: 'failed',

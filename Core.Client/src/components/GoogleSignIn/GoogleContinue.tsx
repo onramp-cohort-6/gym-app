@@ -15,9 +15,9 @@ const GoogleContinue = ({ text, setMessage }: GoogleContinueProps) => {
 
     if (!googleSignIn || !googleClientId) return null
 
-    const onCredential = async (idToken: string) => {
+    const onCredential = async (idToken: string, nonce: string) => {
         setBusy(true)
-        const result = await signInWithGoogle(idToken)
+        const result = await signInWithGoogle(idToken, nonce)
         if (result?.status === 'failed') setMessage?.(result.message)
         setBusy(false)
     }

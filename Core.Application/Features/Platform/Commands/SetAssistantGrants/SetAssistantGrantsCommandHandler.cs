@@ -34,13 +34,16 @@ public sealed class SetAssistantGrantsCommandHandler(
         if (grants.Count > MaxGrants)
             return Result.Failure(Error.Validation("Assistant.TooManyGrants", $"At most {MaxGrants} grants."));
 
+        // Two batched lookups instead of two queries per grant.
+        var workspaceIds = (await workspaceRepository.GetByIdsAsync(grants.Select(g => g.WorkspaceId).Distinct().ToList(), cancellationToken))
+            .Select(w => w.Id).ToHashSet();
+        var rolesById = (await roleRepository.GetByIdsAsync(grants.Select(g => g.RoleId), cancellationToken)).ToDictionary(r => r.Id);
         foreach (var grant in grants)
         {
-            var workspace = await workspaceRepository.GetByIdAsync(grant.WorkspaceId, cancellationToken);
-            if (workspace is null)
+            if (!workspaceIds.Contains(grant.WorkspaceId))
                 return Result.Failure(Error.NotFound("Workspace.NotFound", $"Workspace {grant.WorkspaceId} not found."));
 
-            var role = await roleRepository.GetByIdAsync(grant.RoleId, cancellationToken);
+            rolesById.TryGetValue(grant.RoleId, out var role);
             if (role is null || role.Level < 1 || (role.WorkspaceId is not null && role.WorkspaceId != grant.WorkspaceId))
                 return Result.Failure(Error.NotFound("Roles.NotFound", $"Role {grant.RoleId} is not available in that organisation."));
         }

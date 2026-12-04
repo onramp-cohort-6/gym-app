@@ -65,7 +65,9 @@ const ConnectedAccountsSection = () => {
                         <GoogleSignInButton
                             clientId={googleClientId!}
                             text="continue_with"
-                            onCredential={(token) => state.link(token)}
+                            onCredential={(token, nonce) =>
+                                state.link(token, nonce)
+                            }
                         />
                         {state.pendingToken && (
                             <div className="flex flex-col gap-2 max-w-sm">
@@ -90,7 +92,8 @@ const ConnectedAccountsSection = () => {
                                         disabled={!password}
                                         onClick={() => {
                                             void state.link(
-                                                state.pendingToken!,
+                                                state.pendingToken!.idToken,
+                                                state.pendingToken!.nonce,
                                                 password,
                                             )
                                             setPassword('')

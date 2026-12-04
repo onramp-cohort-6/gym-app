@@ -42,7 +42,9 @@ public sealed class MfaChallengeTokenService(IOptions<JwtOptions> jwtOptions) : 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    public Guid? ValidateChallengeToken(string token)
+    public Guid? ValidateChallengeToken(string token) => ValidateChallenge(token)?.UserId;
+
+    public MfaChallengeInfo? ValidateChallenge(string token)
     {
         var jwt = jwtOptions.Value;
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key));
@@ -74,7 +76,10 @@ public sealed class MfaChallengeTokenService(IOptions<JwtOptions> jwtOptions) : 
                 return null;
 
             var sub = principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-            return Guid.TryParse(sub, out var userId) ? userId : null;
+            var jti = principal.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+            return Guid.TryParse(sub, out var userId) && Guid.TryParse(jti, out var tokenId)
+                ? new MfaChallengeInfo(userId, tokenId, new DateTimeOffset(jwtToken.ValidTo, TimeSpan.Zero))
+                : null;
         }
         catch (Exception ex) when (ex is SecurityTokenException or ArgumentException or FormatException)
         {

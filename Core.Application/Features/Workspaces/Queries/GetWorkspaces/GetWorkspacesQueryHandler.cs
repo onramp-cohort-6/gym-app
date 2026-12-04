@@ -18,11 +18,12 @@ public sealed class GetWorkspacesQueryHandler(
         var caller = callerResult.Value!;
 
         List<Guid> visibleWorkspaceIds;
+        List<Core.Domain.Identity.Workspace> workspaces;
         if (caller.IsPlatformAdmin)
         {
-            visibleWorkspaceIds = (await workspaceRepository.GetAllAsync(cancellationToken))
-                .Select(t => t.Id)
-                .ToList();
+            // One capped query; the rows are already the list, no second fetch by id.
+            workspaces = await workspaceRepository.GetAllAsync(cancellationToken);
+            visibleWorkspaceIds = workspaces.Select(t => t.Id).ToList();
         }
         else
         {
@@ -30,9 +31,8 @@ public sealed class GetWorkspacesQueryHandler(
             // active membership in — not a 403; the Users page uses this for its filter.
             var memberships = await workspaceMembershipRepository.GetByUserIdAsync(caller.UserId, cancellationToken);
             visibleWorkspaceIds = memberships.Select(m => m.WorkspaceId).ToList();
+            workspaces = await workspaceRepository.GetByIdsAsync(visibleWorkspaceIds, cancellationToken);
         }
-
-        var workspaces = await workspaceRepository.GetByIdsAsync(visibleWorkspaceIds, cancellationToken);
 
         var admins = await workspaceMembershipRepository.GetAdminsByWorkspaceIdsAsync(visibleWorkspaceIds, cancellationToken);
         var adminsByWorkspace = admins

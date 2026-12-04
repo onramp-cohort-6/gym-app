@@ -38,21 +38,22 @@ public sealed class DeleteWorkspaceCommandHandler(
         // Every user must always belong to at least one workspace (Plan.md Phase 19) — refuse
         // rather than silently leaving someone with zero, or guessing which workspace to drop
         // them into.
+        // One query for every affected member's fallback workspace (not one query per member).
+        var affected = members.Where(m => m.User.LastWorkspaceId == request.WorkspaceId).Select(m => m.UserId).Distinct().ToList();
+        var fallbacks = await workspaceMembershipRepository.GetFallbackWorkspaceIdsAsync(affected, request.WorkspaceId, cancellationToken);
         foreach (var member in members)
         {
             if (member.User.LastWorkspaceId != request.WorkspaceId)
                 continue;
 
-            var otherMemberships = await workspaceMembershipRepository.GetByUserIdAsync(member.UserId, cancellationToken);
-            var fallback = otherMemberships.FirstOrDefault(m => m.WorkspaceId != request.WorkspaceId);
-            if (fallback is null)
+            if (!fallbacks.TryGetValue(member.UserId, out var fallbackWorkspaceId))
             {
                 return Result.Failure(Error.Conflict(
                     "Workspace.WouldOrphanMember",
                     $"Cannot delete this workspace — {member.User.Email} has no other workspace. Remove them or add them elsewhere first."));
             }
 
-            member.User.LastWorkspaceId = fallback.WorkspaceId;
+            member.User.LastWorkspaceId = fallbackWorkspaceId;
         }
 
         await featureSwitchRepository.RemoveForWorkspaceAsync(request.WorkspaceId, members.Select(m => m.Id).ToList(), cancellationToken);

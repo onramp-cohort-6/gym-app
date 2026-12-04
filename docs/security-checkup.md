@@ -22,12 +22,12 @@ Severity is the reviewer's judgement of impact times likelihood for this starter
 | 9 | Low | No HSTS header outside Development. | Fixed |
 | 10 | Low | CI workflows ran with the default token permissions; the weekly `security.yml` vulnerability step could not fail because `dotnet list package --vulnerable` exits 0 even with findings. | Fixed |
 | 11 | Info | Plan decision #7 (proactive new-device login alert) did not exist. | Implemented |
-| 12 | Low | Login and MFA-verify wrong-attempt counters (`User.FailedLoginCount`) are still read-modify-write on an `xmin`-tracked row. A burst of parallel wrong guesses can be counted once. | Open (see below) |
-| 13 | Low | List queries without a hard cap and a few N+1 patterns remain in admin-only lists (arch-audit rules 12 and 13). Not security-exploitable beyond load. | Open |
-| 14 | Low | Push device tokens: a token registered by a second user moves ownership (last writer wins). Intended for shared browsers, but worth an owner decision. | Open |
-| 15 | Low | Google sign-in has no `nonce` binding (the ID token is validated for signature, issuer, audience and expiry only). | Open |
-| 16 | Low | An MFA challenge token can be redeemed more than once within its 5-minute lifetime (the per-IP `mfa-verify` limiter and the account lockout bound abuse). | Open |
-| 17 | Low | Consuming a one-time code after a correct guess is not a conditional update, so two parallel correct submissions can both succeed. The code is single-purpose and the outcome is idempotent, so impact is nil today. | Open |
+| 12 | Low | Login and MFA-verify wrong-attempt counters (`User.FailedLoginCount`) were read-modify-write on an `xmin`-tracked row. A burst of parallel wrong guesses could be counted once. | Fixed (19b) |
+| 13 | Low | List queries without a hard cap and a few N+1 patterns in admin-only lists (arch-audit rules 12 and 13). Not security-exploitable beyond load. | Partly fixed (19b): ceilings on the admin lists below and three N+1s removed; real paging, the own-data lists and the per-membership loop in `UpdateUser` stay open |
+| 14 | Low | Push device tokens: a token registered by a second user moved ownership (last writer wins), so anyone who learned a token could redirect that device's pushes, including MFA codes. | Fixed (19b) |
+| 15 | Low | Google sign-in had no `nonce` binding (the ID token was validated for signature, issuer, audience and expiry only). | Fixed (19b), client-generated nonce; not server-issued |
+| 16 | Low | An MFA challenge token could be redeemed more than once within its 5-minute lifetime (the per-IP `mfa-verify` limiter and the account lockout bound abuse). | Fixed (19b) |
+| 17 | Low | Consuming a one-time code after a correct guess was not a conditional update, so two parallel correct submissions could both succeed (for a password reset, two different new passwords). | Fixed (19b) |
 | 18 | Low | `AllowedHosts` is `*` and `ForwardedHeaders` is opt-in with trust of any upstream; both are deployment concerns documented in the README. | Open (deployment) |
 
 ### What changed for each fixed finding
@@ -53,6 +53,32 @@ Severity is the reviewer's judgement of impact times likelihood for this starter
 10. `permissions: contents: read` on the five CI/security workflows; the vulnerability step now fails when the report
     names a vulnerable package.
 11. `NewDeviceLoginAlerter` (see below).
+
+### Phase 19b: the findings that were left open
+
+12. `IUserRepository.RegisterFailedLoginAsync`: one `ExecuteUpdate` adds 1 to `FailedLoginCount`, a second locks the account
+    and resets the counter once it reached `User.MaxFailedLogins`. Login and MFA verify no longer count in memory. The success
+    path (reset plus rehash) is unchanged and still saves the tracked, `xmin`-guarded user row.
+13. `ListLimits` hard ceilings (workspaces 1000, workspace members 1000, roles 2000, open invites 500, API keys 200): a list that
+    reaches its ceiling is cut, not paged, so a screen that can really grow past one needs paging first. N+1 fixes:
+    `DeleteWorkspace` (one query for every member's fallback workspace), `SetAssistantGrants` (two batched lookups), and
+    `GetWorkspaces` / `GetRoles` no longer read all workspaces twice. Still open: `UpdateUser`'s per-admin-membership workspace
+    lookup on a user's (de)activation (tracked entities, bounded by that user's admin workspaces), the own-data lists
+    (`GetMySessions`, `GetMyWorkspaces`, which share tracked repository methods with internal callers), and real
+    pagination of the lists above.
+14. A token held by another account that registered within the last 30 days (`MoveAfterIdle`) is refused, 409
+    `PushDevice.TokenInUse`. The holder frees it by removing the device; after 30 days of silence it moves as before.
+    Trade-off: a shared browser now needs the previous user to remove the device first.
+15. `nonce` is required on `POST /auth/external/google` and `POST /account/external-logins/google`. The client generates 16
+    random bytes, gives them to `google.accounts.id.initialize({ nonce })` and posts them with the ID token; the validator
+    requires the token's `nonce` claim to match (constant-time). Limit: the nonce is client-generated, so it protects a token
+    that leaks without its browser context (logs, referrers, another origin), not an attacker who controls the browser. A
+    server-issued, single-use nonce would close that and was not built. No "absent" mode: old clients that send no nonce get 422.
+16. `ConsumedMfaChallenges` (migration `AddConsumedMfaChallenges`): the challenge `jti` is inserted after the code verified and
+    before anything is issued; the primary key rejects a second redemption, also a parallel one. A wrong code does not consume it.
+17. `TryConsumeAsync` (conditional `ExecuteUpdate`) on the email, phone and password-reset code repositories, the MFA one-time
+    code and recovery codes. Reserving a guess no longer burns the code at the cap (that made a correct last guess fail);
+    a wrong last guess burns it through `BurnIfExhaustedAsync`.
 
 ### New-device login alert (decision #7)
 
@@ -101,6 +127,18 @@ Run in a Linux container (`mcr.microsoft.com/dotnet/sdk:11.0`, Testcontainers ag
 
 New tests (all with `/// <summary>`): `Core.Test/Phase19SecurityTests.cs`, `Core.Test/Phase19SecurityHttpTests.cs`, plus a
 non-platform refusal test in `ChangelogManagementTests` and a back-dated replay in `RefreshTokenTests`.
+
+## Verification of 19b (findings 12 to 17)
+
+Same Linux container setup. `dotnet build BackendStarter.slnx`: 0 errors. Full suite, run once at the end:
+`Passed!  - Failed: 0, Passed: 1368, Skipped: 0, Total: 1368, Duration: 23 m 28 s`.
+`dotnet ef migrations has-pending-model-changes ... --no-build`: `No changes have been made to the model since the last migration.`
+Client: `tsc --noEmit` clean, Prettier clean and ESLint clean on the changed files.
+New tests (all with `/// <summary>`): single-use, wrong-code and parallel redemption of a challenge, parallel recovery code and
+parallel emailed code, parallel wrong MFA codes and wrong passwords (counted in full, lock), parallel `TryConsumeAsync` on three
+code tables, list ceilings, push take-over refused / freed / idle, nonce mismatch, missing and malformed.
+Not verified: a real Google token with a nonce (Google's library and keys are not reachable in the suite; the claim check is a
+small pure comparison covered through the fake), and no load test beyond the parallel unit tests above.
 
 ## Not tested / not done
 

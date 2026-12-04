@@ -42,7 +42,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         var email = $"new-{Uid()}@test.local";
 
         await using var ctx = AsAnon();
-        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, email, first: "Gina", last: "Green")));
+        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, email, first: "Gina", last: "Green"), FakeGoogleTokenValidator.TestNonce));
 
         Assert.True(result.IsSuccess, result.IsSuccess ? "" : result.Error.Message);
         Assert.False(result.Value!.RequiresMfa);
@@ -69,7 +69,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
     {
         var email = $"nopw-{Uid()}@test.local";
         await using (var ctx = AsAnon())
-            Assert.True((await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", email)))).IsSuccess);
+            Assert.True((await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", email), FakeGoogleTokenValidator.TestNonce))).IsSuccess);
 
         await using var login = AsAnon();
         var result = await login.Sender.Send(new LoginQuery(email, Password));
@@ -87,7 +87,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         try
         {
             await using var ctx = AsAnon();
-            var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", email)));
+            var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", email), FakeGoogleTokenValidator.TestNonce));
 
             Assert.Equal("Auth.SignUpClosed", result.Error.Code);
             await using var db = SeedDb();
@@ -110,7 +110,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         await LinkAsync(user.Id, sub);
 
         await using var ctx = AsAnon();
-        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, $"renamed-{Uid()}@test.local")));
+        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, $"renamed-{Uid()}@test.local"), FakeGoogleTokenValidator.TestNonce));
 
         Assert.True(result.IsSuccess);
         Assert.NotEmpty(result.Value!.AccessToken);
@@ -127,7 +127,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         await LinkAsync(user.Id, sub);
 
         await using var ctx = AsAnon();
-        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, user.Email, emailVerified: false)));
+        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, user.Email, emailVerified: false), FakeGoogleTokenValidator.TestNonce));
 
         Assert.True(result.IsSuccess);
     }
@@ -140,7 +140,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         var sub = $"sub-{Uid()}";
 
         await using var ctx = AsAnon();
-        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, user.Email!.ToUpperInvariant())));
+        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, user.Email!.ToUpperInvariant()), FakeGoogleTokenValidator.TestNonce));
 
         Assert.True(result.IsSuccess, result.IsSuccess ? "" : result.Error.Message);
         await using var db = SeedDb();
@@ -160,7 +160,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         var user = await SeedUserAsync(verified: false);
 
         await using var ctx = AsAnon();
-        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email)));
+        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email), FakeGoogleTokenValidator.TestNonce));
 
         Assert.Equal("Auth.ExternalAccountExists", result.Error.Code);
         await using var db = SeedDb();
@@ -177,7 +177,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         foreach (var user in new[] { admin, assistant })
         {
             await using var ctx = AsAnon();
-            var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email)));
+            var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email), FakeGoogleTokenValidator.TestNonce));
             Assert.Equal("Auth.ExternalAccountExists", result.Error.Code);
         }
 
@@ -193,7 +193,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         await LinkAsync(user.Id, $"sub-{Uid()}");
 
         await using var ctx = AsAnon();
-        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email)));
+        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email), FakeGoogleTokenValidator.TestNonce));
 
         Assert.Equal("Auth.ExternalAccountExists", result.Error.Code);
     }
@@ -207,11 +207,49 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         var email = $"unverified-{Uid()}@test.local";
 
         await using var ctx = AsAnon();
-        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", email, emailVerified: false)));
+        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", email, emailVerified: false), FakeGoogleTokenValidator.TestNonce));
 
         Assert.Equal("Auth.ExternalEmailUnverified", result.Error.Code);
         await using var db = SeedDb();
         Assert.False(await db.Users.AnyAsync(u => u.Email == email));
+    }
+
+    /// <summary>A token whose nonce claim differs from (or lacks) the nonce the client sent is a 401, creates nothing and links nothing.</summary>
+    [Fact]
+    public async Task A_token_with_a_wrong_or_missing_nonce_is_refused_for_sign_in_and_link()
+    {
+        var email = $"nonce-{Uid()}@test.local";
+        const string other = "another-nonce-0123456789abc";
+
+        await using var anon = AsAnon();
+        var wrong = await anon.Sender.Send(new SignInWithGoogleCommand(
+            FakeGoogleTokenValidator.Token($"sub-{Uid()}", email, nonce: other), FakeGoogleTokenValidator.TestNonce));
+        var none = await anon.Sender.Send(new SignInWithGoogleCommand(
+            FakeGoogleTokenValidator.Token($"sub-{Uid()}", email, nonce: ""), FakeGoogleTokenValidator.TestNonce));
+
+        Assert.Equal("Auth.InvalidExternalToken", wrong.Error.Code);
+        Assert.Equal("Auth.InvalidExternalToken", none.Error.Code);
+        await using var db = SeedDb();
+        Assert.False(await db.Users.AnyAsync(u => u.Email == email));
+
+        var user = await SeedUserAsync();
+        await using var ctx = As(user.Id, user.Email!);
+        var link = await ctx.Sender.Send(new LinkGoogleAccountCommand(
+            FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email, nonce: other), FakeGoogleTokenValidator.TestNonce));
+        Assert.Equal("Auth.InvalidExternalToken", link.Error.Code);
+    }
+
+    /// <summary>A missing, too short or non URL-safe nonce is rejected by validation (422) before the token is even looked at.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("short")]
+    [InlineData("has spaces in it 0123456789")]
+    public async Task A_malformed_nonce_is_a_validation_error(string nonce)
+    {
+        await using var ctx = AsAnon();
+        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", "x@test.local"), nonce));
+
+        Assert.Equal(ErrorType.Validation, result.Error.Type);
     }
 
     /// <summary>A token the validator rejects (forged, expired, wrong audience) is a 401 and changes nothing.</summary>
@@ -219,7 +257,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
     public async Task A_token_that_fails_validation_is_a_401()
     {
         await using var ctx = AsAnon();
-        var result = await ctx.Sender.Send(new SignInWithGoogleCommand("forged"));
+        var result = await ctx.Sender.Send(new SignInWithGoogleCommand("forged", FakeGoogleTokenValidator.TestNonce));
 
         Assert.Equal("Auth.InvalidExternalToken", result.Error.Code);
         Assert.Equal(ErrorType.Unauthorized, result.Error.Type);
@@ -234,7 +272,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         await LinkAsync(user.Id, sub);
 
         await using var ctx = AsAnon();
-        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, user.Email)));
+        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, user.Email), FakeGoogleTokenValidator.TestNonce));
 
         Assert.Equal("Auth.AccountDeactivated", result.Error.Code);
     }
@@ -250,7 +288,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
             await db.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.LockedUntil, DateTimeOffset.UtcNow.AddMinutes(10)));
 
         await using var ctx = AsAnon();
-        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, user.Email)));
+        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, user.Email), FakeGoogleTokenValidator.TestNonce));
 
         Assert.Equal("Auth.InvalidExternalLogin", result.Error.Code);
     }
@@ -267,7 +305,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         await EnableEmailMfaAsync(user.Id);
 
         await using var signIn = AsAnon();
-        var result = await signIn.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, user.Email)));
+        var result = await signIn.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, user.Email), FakeGoogleTokenValidator.TestNonce));
 
         Assert.True(result.IsSuccess);
         Assert.True(result.Value!.RequiresMfa);
@@ -296,7 +334,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         await EnableEmailMfaAsync(user.Id);
 
         await using var ctx = AsAnon();
-        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email)));
+        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email), FakeGoogleTokenValidator.TestNonce));
 
         Assert.True(result.Value!.RequiresMfa);
         Assert.Empty(result.Value.AccessToken);
@@ -311,7 +349,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         await LinkAsync(user.Id, sub);
 
         await using var ctx = AsAnon();
-        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, user.Email)));
+        var result = await ctx.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, user.Email), FakeGoogleTokenValidator.TestNonce));
 
         Assert.True(result.IsSuccess);
         Assert.True(result.Value!.MustChangeCredentials);
@@ -326,10 +364,10 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         var user = await SeedUserAsync();
 
         await using var anon = AsAnonWithInactiveServices();
-        Assert.Equal("Feature.Disabled", (await anon.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", "x@test.local")))).Error.Code);
+        Assert.Equal("Feature.Disabled", (await anon.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", "x@test.local"), FakeGoogleTokenValidator.TestNonce))).Error.Code);
 
         await using var link = AsWithInactiveServices(user.Id, user.Email!);
-        Assert.Equal("Feature.Disabled", (await link.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email)))).Error.Code);
+        Assert.Equal("Feature.Disabled", (await link.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email), FakeGoogleTokenValidator.TestNonce))).Error.Code);
     }
 
     /// <summary>The public settings flag follows the configuration: off by default, on (with the client id) when set.</summary>
@@ -357,11 +395,11 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         try
         {
             await using var anon = AsAnon();
-            Assert.Equal("Feature.Disabled", (await anon.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", "x@test.local")))).Error.Code);
+            Assert.Equal("Feature.Disabled", (await anon.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", "x@test.local"), FakeGoogleTokenValidator.TestNonce))).Error.Code);
             Assert.False((await anon.Sender.Send(new GetAppSettingsQuery())).Value!.GoogleSignIn);
 
             await using var link = As(user.Id, user.Email!);
-            Assert.Equal("Feature.Disabled", (await link.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email)))).Error.Code);
+            Assert.Equal("Feature.Disabled", (await link.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email), FakeGoogleTokenValidator.TestNonce))).Error.Code);
         }
         finally
         {
@@ -379,7 +417,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         var sub = $"sub-{Uid()}";
 
         await using var ctx = As(user.Id, user.Email!);
-        var result = await ctx.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token(sub, user.Email)));
+        var result = await ctx.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token(sub, user.Email), FakeGoogleTokenValidator.TestNonce));
 
         Assert.True(result.IsSuccess, result.IsSuccess ? "" : result.Error.Message);
         Assert.Equal("google", result.Value!.Provider);
@@ -395,14 +433,14 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         var token = FakeGoogleTokenValidator.Token($"sub-{Uid()}", $"other-{Uid()}@test.local");
 
         await using var none = As(user.Id, user.Email!);
-        Assert.Equal("ExternalLogin.PasswordRequired", (await none.Sender.Send(new LinkGoogleAccountCommand(token))).Error.Code);
+        Assert.Equal("ExternalLogin.PasswordRequired", (await none.Sender.Send(new LinkGoogleAccountCommand(token, FakeGoogleTokenValidator.TestNonce))).Error.Code);
 
         await using var wrong = As(user.Id, user.Email!);
-        var refused = await wrong.Sender.Send(new LinkGoogleAccountCommand(token, "Wr0ng!Passw0rd#1"));
+        var refused = await wrong.Sender.Send(new LinkGoogleAccountCommand(token, FakeGoogleTokenValidator.TestNonce, "Wr0ng!Passw0rd#1"));
         Assert.Equal("Auth.InvalidCredentials", refused.Error.Code);
 
         await using var right = As(user.Id, user.Email!);
-        Assert.True((await right.Sender.Send(new LinkGoogleAccountCommand(token, Password))).IsSuccess);
+        Assert.True((await right.Sender.Send(new LinkGoogleAccountCommand(token, FakeGoogleTokenValidator.TestNonce, Password))).IsSuccess);
     }
 
     /// <summary>A Google-created account has no password to confirm with, so it can only link a Google account with its own email.</summary>
@@ -412,7 +450,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         var user = await SeedUserAsync(hasPassword: false);
 
         await using var ctx = As(user.Id, user.Email!);
-        var result = await ctx.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", $"other-{Uid()}@test.local"), Password));
+        var result = await ctx.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", $"other-{Uid()}@test.local"), FakeGoogleTokenValidator.TestNonce, Password));
 
         Assert.Equal("ExternalLogin.EmailMismatch", result.Error.Code);
     }
@@ -427,10 +465,10 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         var other = await SeedUserAsync();
 
         await using var taken = As(other.Id, other.Email!);
-        Assert.Equal("ExternalLogin.AlreadyLinked", (await taken.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token(sub, other.Email)))).Error.Code);
+        Assert.Equal("ExternalLogin.AlreadyLinked", (await taken.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token(sub, other.Email), FakeGoogleTokenValidator.TestNonce))).Error.Code);
 
         await using var twice = As(owner.Id, owner.Email!);
-        Assert.Equal("ExternalLogin.ProviderAlreadyLinked", (await twice.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", owner.Email)))).Error.Code);
+        Assert.Equal("ExternalLogin.ProviderAlreadyLinked", (await twice.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", owner.Email), FakeGoogleTokenValidator.TestNonce))).Error.Code);
     }
 
     /// <summary>A Google account whose email Google has not verified can never be connected.</summary>
@@ -440,7 +478,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         var user = await SeedUserAsync();
 
         await using var ctx = As(user.Id, user.Email!);
-        var result = await ctx.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email, emailVerified: false)));
+        var result = await ctx.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", user.Email, emailVerified: false), FakeGoogleTokenValidator.TestNonce));
 
         Assert.Equal("Auth.ExternalEmailUnverified", result.Error.Code);
     }
@@ -453,10 +491,10 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         var sub = $"sub-{Uid()}";
 
         await using (var link = As(admin.Id, admin.Email!))
-            Assert.True((await link.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token(sub, admin.Email)))).IsSuccess);
+            Assert.True((await link.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token(sub, admin.Email), FakeGoogleTokenValidator.TestNonce))).IsSuccess);
 
         await using var signIn = AsAnon();
-        var result = await signIn.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, admin.Email)));
+        var result = await signIn.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token(sub, admin.Email), FakeGoogleTokenValidator.TestNonce));
         Assert.True(result.IsSuccess);
         Assert.NotEmpty(result.Value!.AccessToken);
     }
@@ -474,7 +512,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         }
 
         await using var session = AsSupportSession(admin.Id, admin.Email!, ws.Id, AdminRoleId);
-        var link = await session.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", admin.Email)));
+        var link = await session.Sender.Send(new LinkGoogleAccountCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", admin.Email), FakeGoogleTokenValidator.TestNonce));
         var unlink = await session.Sender.Send(new UnlinkExternalLoginCommand("google"));
 
         Assert.Equal("Auth.SupportSessionRestricted", link.Error.Code);
@@ -525,7 +563,7 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
     {
         var email = $"only-{Uid()}@test.local";
         await using (var create = AsAnon())
-            Assert.True((await create.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", email)))).IsSuccess);
+            Assert.True((await create.Sender.Send(new SignInWithGoogleCommand(FakeGoogleTokenValidator.Token($"sub-{Uid()}", email), FakeGoogleTokenValidator.TestNonce))).IsSuccess);
         Guid userId;
         await using (var db = SeedDb())
             userId = (await db.Users.SingleAsync(u => u.Email == email)).Id;

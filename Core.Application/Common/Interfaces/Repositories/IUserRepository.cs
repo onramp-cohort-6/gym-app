@@ -50,5 +50,12 @@ public interface IUserRepository
     Task<MfaChannelImpact> GetMfaChannelImpactAsync(MfaChannel channel, IReadOnlyCollection<MfaChannel> otherUsableChannels, CancellationToken cancellationToken = default);
     void Add(User user);
     void Remove(User user);
+    /// <summary>
+    /// Counts one wrong password or wrong MFA code against the user with a single conditional UPDATE (not a tracked
+    /// read-modify-write, which loses increments when guesses run in parallel), then locks the account for
+    /// <c>User.LockDuration</c> once the counter reaches <c>User.MaxFailedLogins</c>. True when this call locked it.
+    /// </summary>
+    Task<bool> RegisterFailedLoginAsync(Guid userId, CancellationToken cancellationToken = default);
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

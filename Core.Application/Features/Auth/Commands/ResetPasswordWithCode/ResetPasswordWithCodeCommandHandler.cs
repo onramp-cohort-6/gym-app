@@ -41,8 +41,13 @@ public sealed class ResetPasswordWithCodeCommandHandler(
         if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(latest.CodeHash)))
         {
             logger.LogWarning("Password reset code rejected — UserId={UserId}", user.Id);
+            await codes.BurnIfExhaustedAsync(latest.Id, PasswordResetCode.MaxAttempts, cancellationToken);
             return Result.Failure(invalid);
         }
+
+        // Right code: spend it atomically. Two parallel submissions both compare equal; only one may set a password.
+        if (!await codes.TryConsumeAsync(latest.Id, cancellationToken))
+            return Result.Failure(invalid);
 
         user.PasswordHash = passwordHasher.HashPassword(request.NewPassword!);
         user.HasLocalPassword = true;   // a Google-created account has now chosen a password (Phase 9)

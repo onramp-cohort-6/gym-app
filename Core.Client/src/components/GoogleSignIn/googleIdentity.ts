@@ -26,6 +26,8 @@ export interface GoogleButtonConfig {
 export interface GoogleIdentity {
     initialize: (config: {
         client_id: string
+        /** Echoed by Google in the ID token's `nonce` claim; the backend requires it to match. */
+        nonce?: string
         callback: (response: GoogleCredentialResponse) => void
         ux_mode?: 'popup'
     }) => void
@@ -68,4 +70,20 @@ export function loadGoogleIdentity(): Promise<GoogleIdentity> {
         document.head.appendChild(script)
     })
     return pending
+}
+
+/**
+ * A fresh random nonce (16 random bytes, base64url, 22 characters). It is handed to Google Identity Services and
+ * posted to our backend with the ID token, which refuses a token whose `nonce` claim differs. It is never stored.
+ */
+export function createGoogleNonce(): string {
+    const bytes = crypto.getRandomValues(new Uint8Array(16))
+    let binary = ''
+    bytes.forEach((b) => {
+        binary += String.fromCharCode(b)
+    })
+    return btoa(binary)
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '')
 }

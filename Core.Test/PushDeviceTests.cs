@@ -106,20 +106,63 @@ public sealed class PushDeviceTests(PgContainerFixture pg) : IntegrationTestBase
         Assert.Equal(1, db.PushDevices.Count(d => d.UserId == user.Id));
     }
 
-    /// <summary>A token another account registered moves to whoever registers it now; the old owner loses it.</summary>
+    /// <summary>A token another account registered recently is NOT taken over: the second registration is a 409 and the first owner keeps it.</summary>
     [Fact]
-    public async Task Registering_a_token_held_by_another_user_moves_it_to_the_caller()
+    public async Task Registering_a_token_held_by_another_active_user_is_refused()
     {
         var alice = await SeedUserAsync();
         var bob = await SeedUserAsync();
         var token = NewToken();
 
         await RegisterAsync(alice, token);
+        await using (var ctx = As(bob.Id, bob.Email))
+        {
+            var result = await ctx.Sender.Send(new RegisterPushDeviceCommand(token, "web", null));
+            Assert.Equal("PushDevice.TokenInUse", result.Error.Code);
+            Assert.Equal(ErrorType.Conflict, result.Error.Type);
+        }
+
+        await using var db = SeedDb();
+        Assert.Equal(1, db.PushDevices.Count(d => d.UserId == alice.Id && d.Token == token));
+        Assert.Equal(0, db.PushDevices.Count(d => d.UserId == bob.Id));
+    }
+
+    /// <summary>The owner freeing the token (removing the device) lets the next account register it at once.</summary>
+    [Fact]
+    public async Task A_token_the_owner_removed_can_be_registered_by_someone_else()
+    {
+        var alice = await SeedUserAsync();
+        var bob = await SeedUserAsync();
+        var token = NewToken();
+
+        var device = await RegisterAsync(alice, token);
+        await using (var ctx = As(alice.Id, alice.Email))
+            Assert.True((await ctx.Sender.Send(new RemovePushDeviceCommand(device.Id))).IsSuccess);
         await RegisterAsync(bob, token);
 
         await using var db = SeedDb();
-        Assert.Equal(0, db.PushDevices.Count(d => d.UserId == alice.Id));
         Assert.Equal(1, db.PushDevices.Count(d => d.UserId == bob.Id && d.Token == token));
+    }
+
+    /// <summary>A registration that has been silent longer than the idle window changes hands; the old owner loses it.</summary>
+    [Fact]
+    public async Task Registering_a_token_whose_owner_has_been_idle_moves_it_to_the_caller()
+    {
+        var alice = await SeedUserAsync();
+        var bob = await SeedUserAsync();
+        var token = NewToken();
+
+        await RegisterAsync(alice, token);
+        await using (var db = SeedDb())
+        {
+            await db.PushDevices.Where(d => d.Token == token).ExecuteUpdateAsync(s => s.SetProperty(
+                d => d.LastSeenAt, DateTimeOffset.UtcNow - RegisterPushDeviceCommandHandler.MoveAfterIdle - TimeSpan.FromDays(1)));
+        }
+        await RegisterAsync(bob, token);
+
+        await using var check = SeedDb();
+        Assert.Equal(0, check.PushDevices.Count(d => d.UserId == alice.Id));
+        Assert.Equal(1, check.PushDevices.Count(d => d.UserId == bob.Id && d.Token == token));
     }
 
     /// <summary>Bad platform, empty/oversized/spaced token and an over-long name are validation errors.</summary>

@@ -3,6 +3,8 @@ using System.Text;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Limits;
+using Microsoft.Extensions.DependencyInjection;
 using Core.Application.Common.Validation;
 using Core.Application.Features.Auth.Commands.Logout;
 using Core.Application.Features.Auth.Commands.Refresh;
@@ -291,7 +293,135 @@ public sealed class Phase19SecurityTests(PgContainerFixture pg) : IntegrationTes
         await using var check = SeedDb();
         var row = await check.EmailVerificationTokens.SingleAsync(t => t.Id == codeId);
         Assert.Equal(EmailVerificationToken.MaxCodeAttempts, row.FailedAttempts);
-        Assert.NotNull(row.ConsumedAt);
+
+        // Reserving a guess does not burn the code (the last allowed guess may still be the right one); a WRONG last
+        // guess does, through BurnIfExhaustedAsync.
+        Assert.Null(row.ConsumedAt);
+        await using var burn = AsAnon();
+        await burn.Get<IEmailVerificationTokenRepository>().BurnIfExhaustedAsync(codeId, EmailVerificationToken.MaxCodeAttempts);
+        await using var after = SeedDb();
+        Assert.NotNull((await after.EmailVerificationTokens.SingleAsync(t => t.Id == codeId)).ConsumedAt);
+    }
+
+    /// <summary>
+    /// A correct code is spent by exactly one of many parallel submissions (the conditional UPDATE decides), for each of
+    /// the three one-time-code tables.
+    /// </summary>
+    [Fact]
+    public async Task A_one_time_code_is_consumed_by_exactly_one_of_many_parallel_submissions()
+    {
+        var user = await SeedUserAsync();
+        var emailCode = Guid.NewGuid();
+        var resetCode = Guid.NewGuid();
+        var phoneCode = Guid.NewGuid();
+        var phoneId = Guid.NewGuid();
+        await using (var db = SeedDb())
+        {
+            db.EmailVerificationTokens.Add(new EmailVerificationToken
+            {
+                Id = emailCode, UserId = user.Id, TokenHash = Sha256("e"), IsCode = true,
+                ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(15), CreatedAt = DateTimeOffset.UtcNow, CreatedBy = "system"
+            });
+            db.PasswordResetCodes.Add(new PasswordResetCode
+            {
+                Id = resetCode, UserId = user.Id, CodeHash = Sha256("r"),
+                ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(15), CreatedAt = DateTimeOffset.UtcNow, CreatedBy = "system"
+            });
+            db.PhoneNumbers.Add(new PhoneNumber { Id = phoneId, UserId = user.Id, Number = "5551234", DialCode = "+1" });
+            db.PhoneVerificationCodes.Add(new PhoneVerificationCode
+            {
+                Id = phoneCode, PhoneNumberId = phoneId, UserId = user.Id, CodeHash = Sha256("p"),
+                ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(15), CreatedAt = DateTimeOffset.UtcNow, CreatedBy = "system"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        async Task<int> WinnersAsync(Func<TestContext, Task<bool>> consume)
+        {
+            var results = await Task.WhenAll(Enumerable.Range(0, 12).Select(async _ =>
+            {
+                await using var ctx = AsAnon();
+                return await consume(ctx);
+            }));
+            return results.Count(r => r);
+        }
+
+        Assert.Equal(1, await WinnersAsync(c => c.Get<IEmailVerificationTokenRepository>().TryConsumeAsync(emailCode)));
+        Assert.Equal(1, await WinnersAsync(c => c.Get<IPasswordResetCodeRepository>().TryConsumeAsync(resetCode)));
+        Assert.Equal(1, await WinnersAsync(c => c.Get<IPhoneVerificationCodeRepository>().TryConsumeAsync(phoneCode)));
+    }
+
+    // ── Atomic wrong-password counter ─────────────────────────────────────────
+
+    /// <summary>Ten wrong passwords sent in parallel are all counted, so the account locks (a tracked read-modify-write loses increments).</summary>
+    [Fact]
+    public async Task Parallel_wrong_passwords_are_all_counted_and_lock_the_account()
+    {
+        var user = await SeedUserAsync();
+
+        await Task.WhenAll(Enumerable.Range(0, User.MaxFailedLogins).Select(async _ =>
+        {
+            await using var ctx = AsAnon();
+            var result = await ctx.Sender.Send(new LoginQuery(user.Email!, "Wr0ng!Passw0rd#9"));
+            Assert.Equal("Auth.InvalidCredentials", result.Error.Code);
+        }));
+
+        await using var db = SeedDb();
+        var row = await db.Users.AsNoTracking().SingleAsync(u => u.Id == user.Id);
+        Assert.True(row.LockedUntil > DateTimeOffset.UtcNow);
+        Assert.Equal(0, row.FailedLoginCount);
+    }
+
+    /// <summary>Fewer wrong passwords than the cap are counted exactly, in parallel, without locking.</summary>
+    [Fact]
+    public async Task Parallel_wrong_passwords_below_the_cap_are_counted_exactly()
+    {
+        var user = await SeedUserAsync();
+
+        await Task.WhenAll(Enumerable.Range(0, 6).Select(async _ =>
+        {
+            await using var ctx = AsAnon();
+            await ctx.Sender.Send(new LoginQuery(user.Email!, "Wr0ng!Passw0rd#9"));
+        }));
+
+        await using var db = SeedDb();
+        var row = await db.Users.AsNoTracking().SingleAsync(u => u.Id == user.Id);
+        Assert.Equal(6, row.FailedLoginCount);
+        Assert.Null(row.LockedUntil);
+    }
+
+    // ── List ceilings ─────────────────────────────────────────────────────────
+
+    /// <summary>The open-invite list and the API-key list stop at their hard ceilings instead of returning every row.</summary>
+    [Fact]
+    public async Task Admin_lists_stop_at_their_hard_ceilings()
+    {
+        var user = await SeedUserAsync();
+        Guid workspaceId;
+        await using (var db = SeedDb())
+            workspaceId = (await db.WorkspaceMemberships.AsNoTracking().FirstAsync(m => m.UserId == user.Id)).WorkspaceId;
+
+        await using (var db = SeedDb())
+        {
+            var now = DateTimeOffset.UtcNow;
+            db.WorkspaceInvites.AddRange(Enumerable.Range(0, ListLimits.OpenInvites + 5).Select(i => new WorkspaceInvite
+            {
+                Id = Guid.NewGuid(), WorkspaceId = workspaceId, Email = $"i{i}-{Uid()}@test.local", RoleId = UserRoleId,
+                InvitedByUserId = user.Id, TokenHash = Sha256($"t{i}-{Uid()}"), ExpiresAt = now.AddDays(7),
+                CreatedAt = now, CreatedBy = "system"
+            }));
+            db.ApiKeys.AddRange(Enumerable.Range(0, ListLimits.ApiKeys + 5).Select(i => new ApiKey
+            {
+                Id = Guid.NewGuid(), WorkspaceId = workspaceId, Name = $"k{i}", Prefix = $"wsk_{i:x8}",
+                KeyHash = Sha256($"k{i}-{Uid()}"), Scopes = "activity.read", CreatedByUserId = user.Id,
+                CreatedAt = now, CreatedBy = "system"
+            }));
+            await db.SaveChangesAsync();
+        }
+
+        await using var ctx = AsAnon();
+        Assert.Equal(ListLimits.OpenInvites, (await ctx.Get<IWorkspaceInviteRepository>().ListOpenByWorkspaceAsync(workspaceId)).Count);
+        Assert.Equal(ListLimits.ApiKeys, (await ctx.Get<IApiKeyRepository>().ListByWorkspaceAsync(workspaceId)).Count);
     }
 
     // ── Link rule ─────────────────────────────────────────────────────────────

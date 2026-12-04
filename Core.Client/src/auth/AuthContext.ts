@@ -16,7 +16,7 @@ type Auth = {
     user: User
     signIn: (values: SignInCredential) => AuthResult
     /** Google sign-in / sign-up with the ID token from Google Identity Services (answers like signIn). */
-    signInWithGoogle: (idToken: string) => AuthResult
+    signInWithGoogle: (idToken: string, nonce: string) => AuthResult
     signUp: (values: SignUpCredential) => AuthResult
     signOut: () => void
     /** Finishes a sign-in that went through the MFA challenge branch — called

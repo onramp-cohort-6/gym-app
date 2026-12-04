@@ -28,6 +28,23 @@ public sealed class MfaOneTimeCodeRepository(CoreDbContext dbContext, ILogger<Mf
         }
     }
 
+    public async Task<bool> TryConsumeAsync(Guid codeId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var now = DateTimeOffset.UtcNow;
+            var spent = await dbContext.MfaOneTimeCodes
+                .Where(x => x.Id == codeId && x.UsedAt == null && x.ExpiresAt > now)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.UsedAt, (DateTimeOffset?)now), cancellationToken);
+            return spent == 1;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. CodeId={CodeId}", nameof(MfaOneTimeCodeRepository), nameof(TryConsumeAsync), codeId);
+            throw;
+        }
+    }
+
     public async Task<(DateTimeOffset? Latest, int CountSince)> GetSendStatsAsync(
         Guid userId, MfaChannel channel, DateTimeOffset since, CancellationToken cancellationToken = default)
     {
