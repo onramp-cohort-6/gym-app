@@ -26,6 +26,37 @@ public sealed class WorkspaceInviteRepository(
         }
     }
 
+    public async Task<bool> TryClaimAsync(Guid inviteId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var now = DateTimeOffset.UtcNow;
+            var claimed = await dbContext.WorkspaceInvites
+                .Where(i => i.Id == inviteId && i.AcceptedAt == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(i => i.AcceptedAt, (DateTimeOffset?)now), cancellationToken);
+            return claimed == 1;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. InviteId={InviteId}", nameof(WorkspaceInviteRepository), nameof(TryClaimAsync), inviteId);
+            throw;
+        }
+    }
+
+    public async Task ReleaseClaimAsync(Guid inviteId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await dbContext.WorkspaceInvites
+                .Where(i => i.Id == inviteId)
+                .ExecuteUpdateAsync(s => s.SetProperty(i => i.AcceptedAt, (DateTimeOffset?)null), cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. InviteId={InviteId}", nameof(WorkspaceInviteRepository), nameof(ReleaseClaimAsync), inviteId);
+        }
+    }
+
     public async Task<DateTimeOffset?> GetLatestCreatedAtAsync(Guid workspaceId, string email, CancellationToken cancellationToken = default)
     {
         try

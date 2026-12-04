@@ -19,6 +19,12 @@ public interface IWorkspaceInviteRepository
     /// <summary>Every not-yet-accepted invite of the workspace (expired ones included), newest first, with Role loaded, untracked.</summary>
     Task<(List<WorkspaceInvite> Items, int TotalCount)> ListOpenPagedByWorkspaceAsync(Guid workspaceId, PageRequest page, CancellationToken cancellationToken = default);
 
+    /// <summary>Spends the invite with one conditional UPDATE (<c>AcceptedAt</c> set only while still null): true for exactly one caller, so two parallel accepts of the same link cannot both go on to create the account or membership.</summary>
+    Task<bool> TryClaimAsync(Guid inviteId, CancellationToken cancellationToken = default);
+
+    /// <summary>Gives a claimed invite back (clears <c>AcceptedAt</c>) when the accept failed after the claim, so the link is not burned by a failed save.</summary>
+    Task ReleaseClaimAsync(Guid inviteId, CancellationToken cancellationToken = default);
+
     void Remove(WorkspaceInvite invite);
     void Add(WorkspaceInvite invite);
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

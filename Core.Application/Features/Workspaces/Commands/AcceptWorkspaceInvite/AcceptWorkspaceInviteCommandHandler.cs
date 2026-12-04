@@ -91,8 +91,24 @@ public sealed class AcceptWorkspaceInviteCommandHandler(
             });
         }
 
+        // Spend the link atomically before anything is saved: of several parallel accepts only one gets past this
+        // line, the rest are refused like any used link (and the entities they tracked are never saved).
+        if (!await workspaceInviteRepository.TryClaimAsync(invite.Id, cancellationToken))
+        {
+            return Result<Guid>.Failure(Error.NotFound("Invite.InvalidOrExpired", "This invite link is invalid or has expired."));
+        }
+
         invite.AcceptedAt = DateTimeOffset.UtcNow;
-        await workspaceInviteRepository.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await workspaceInviteRepository.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            // The claim already spent the link; a failed save must not burn it.
+            await workspaceInviteRepository.ReleaseClaimAsync(invite.Id, CancellationToken.None);
+            throw;
+        }
 
         logger.LogInformation(
             "Workspace invite accepted — WorkspaceId={WorkspaceId} UserId={UserId} NewAccount={NewAccount}",
