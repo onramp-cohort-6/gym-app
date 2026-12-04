@@ -43,7 +43,7 @@ sequence has gaps on purpose.
 | 16 PlatformSupport | Replaced by S6 | Support users and grants |
 | 17 Workspace suspend | Open | — |
 | 18 Rotation anomaly signal | Done | Detection only: activity log + security alert + `isSuspicious`/`anomalyReasons` on `GET /account/sessions`; no schema change; admin view not built |
-| 19 Security checkup | Open, last | Must also cover support sessions and the feature registry |
+| 19 Security checkup | Partly done | Focused read-only audit plus fixes done on a branch (report: `docs/security-checkup.md`): items 1-7, 9, 11 and 14 closed in code with tests; items 8 (OAuth `nonce`), 10 (dependency scan result), 12 (OWASP scanner pass) and 13 (load test) NOT done; low findings still open. Not signed off: no tagged release, `docs-sync` run only for the backend CLAUDE.md |
 
 ---
 
@@ -634,6 +634,17 @@ re-checks the largest surface (media storage, MFA, social login, multi-tenant es
     accept) and confirm no double-processing.
 14. **High-risk features re-audit** — support sessions and support users (S6),
     API keys (Phase 13), webhooks (Phase 14) each get a named pass/fail.
+
+**Status (focused pass done, not signed off)**: the report is `docs/security-checkup.md`. Item 1 (SQL injection) verified by grep: no raw SQL in production code. Done in code with tests:
+items 2 (atomic one-time-code attempts; the refresh rotation itself was already atomic), 3 (live permission check in
+the policy handler, changelog writes platform-admin only), 4 (`RevokedReason`), 5 (grace window, with a deviation: a
+replay inside the window is a plain 401, not a re-served pair, because only hashes are stored), 6 (covered by the
+Phase 18 alert-only signal), 7 (new-device alert, user-agent family only, not IP), 9 (rate limits on invite lookup and
+accept, invite-send and notification-send), 11 (upload surfaces re-read, no finding) and 14 (named pass for support
+sessions, API keys and webhooks, no finding). Not done: item 8 (Google flow has no `nonce`), 10 beyond the NuGet scan,
+12 (no OWASP scanner run), 13 (no real load test, only a 20-way parallel reservation test), and the exit criteria
+(sign-off file name differs, no release tag, no Bruno/Postman sync needed because no endpoint changed). Open lows are
+listed in the report.
 
 **Depends on**: every phase above — it exists to audit them.
 
