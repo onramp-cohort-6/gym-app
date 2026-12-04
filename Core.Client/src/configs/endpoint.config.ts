@@ -76,6 +76,7 @@ const endpointConfig = {
     userById: (id: string) => `/users/${id}`,
     userResetPassword: (id: string) => `/users/${id}/reset-password`,
     userRestore: (id: string) => `/users/${id}/restore`,
+    usersBulkDelete: '/users/bulk-delete',
     myAvatar: '/users/me/avatar',
     userAvatar: (id: string) => `/users/${id}/avatar`,
     myEmail: '/users/me/email',

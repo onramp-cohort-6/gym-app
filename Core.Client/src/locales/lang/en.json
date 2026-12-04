@@ -131,7 +131,8 @@
             "addDescription": "An existing account is added right away. Only people who already have an account can be added.",
             "addAction": "Add",
             "added": "{{email}} added to {{workspace}}",
-            "addFailed": "Unable to add that person"
+            "addFailed": "Unable to add that person",
+            "search": "Search members"
         },
         "apiKeys": {
             "title": "API keys",

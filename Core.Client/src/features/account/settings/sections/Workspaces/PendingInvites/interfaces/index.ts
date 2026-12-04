@@ -12,6 +12,11 @@ export interface PendingInvitesProps {
 export interface PendingInvitesState {
     invites: WorkspaceInviteSummary[]
     isLoading: boolean
+    // Paging (the server pages the open invites)
+    page: number
+    pageSize: number
+    totalCount: number
+    onPageChange: (page: number) => void
     /** Invite ids with a resend or revoke in flight. */
     busyIds: Set<string>
     /** The invite the admin is being asked to confirm revoking, if any. */

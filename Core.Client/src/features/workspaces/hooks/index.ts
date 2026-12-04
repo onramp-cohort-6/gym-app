@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, createElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-    apiGetWorkspaces,
+    apiGetWorkspacesPage,
     apiCreateWorkspace,
     apiSuspendWorkspace,
     apiReactivateWorkspace,
@@ -22,7 +22,8 @@ import type { WorkspacesState, WorkspaceFormValues } from '../interfaces'
  */
 export default function useWorkspacesState(): WorkspacesState {
     const { t } = useTranslation()
-    const [allWorkspaces, setAllWorkspaces] = useState<IWorkspace[]>([])
+    const [pageRows, setPageRows] = useState<IWorkspace[]>([])
+    const [total, setTotal] = useState(0)
     const [loading, setLoading] = useState(false)
     const [isFormOpen, setFormOpen] = useState(false)
     const [managingMemberFor, setManagingMemberFor] = useState<{
@@ -49,27 +50,32 @@ export default function useWorkspacesState(): WorkspacesState {
         sort: { key: '', order: 'asc' as 'asc' | 'desc' },
     })
 
+    // The server pages and searches (by name or display name) and orders by name; only the rows of the current page are
+    // here, so a column sort below reorders that page and nothing else.
     const load = useCallback(async () => {
         setLoading(true)
         try {
-            const res = await apiGetWorkspaces()
-            setAllWorkspaces(res.data ?? [])
+            const res = await apiGetWorkspacesPage({
+                page: tableData.pageIndex,
+                pageSize: tableData.pageSize,
+                search: tableData.query || undefined,
+            })
+            setPageRows(res.data.items)
+            setTotal(res.data.totalCount)
+        } catch {
+            setPageRows([])
+            setTotal(0)
         } finally {
             setLoading(false)
         }
-    }, [])
+    }, [tableData.pageIndex, tableData.pageSize, tableData.query])
 
     useEffect(() => {
         load()
     }, [load])
 
-    const filtered = useMemo(() => {
-        let result = [...allWorkspaces]
-
-        if (tableData.query) {
-            const q = tableData.query.toLowerCase()
-            result = result.filter((t) => t.name.toLowerCase().includes(q))
-        }
+    const paginated = useMemo(() => {
+        let result = [...pageRows]
 
         if (tableData.sort.key) {
             result = [...result].sort((a, b) => {
@@ -90,12 +96,7 @@ export default function useWorkspacesState(): WorkspacesState {
         }
 
         return result
-    }, [allWorkspaces, tableData.query, tableData.sort])
-
-    const paginated = useMemo(() => {
-        const start = (tableData.pageIndex - 1) * tableData.pageSize
-        return filtered.slice(start, start + tableData.pageSize)
-    }, [filtered, tableData.pageIndex, tableData.pageSize])
+    }, [pageRows, tableData.sort])
 
     const closeModals = () => {
         setFormOpen(false)
@@ -159,8 +160,7 @@ export default function useWorkspacesState(): WorkspacesState {
 
     return {
         workspaces: paginated,
-        allWorkspaces,
-        total: filtered.length,
+        total,
         loading,
         isFormOpen,
         tableData,

@@ -93,6 +93,36 @@ export async function apiDeleteUser(userId: string) {
     return handleResponse<ApiResponse<void>>(raw)
 }
 
+/** Most ids the server accepts in one bulk delete. */
+export const BULK_DELETE_MAX_USERS = 100
+
+/** One id's outcome of a bulk delete; `errorCode`/`message` are set only when `success` is false. */
+export interface BulkDeleteUserResult {
+    userId: string
+    success: boolean
+    errorCode: string | null
+    message: string | null
+}
+
+export interface BulkDeleteUsersResult {
+    requested: number
+    deleted: number
+    failed: number
+    results: BulkDeleteUserResult[]
+}
+
+/**
+ * `POST /users/bulk-delete` — the single delete's permission and rules applied to up to 100 ids in one request, with
+ * one result per id (a refusal for one id never blocks the others).
+ */
+export async function apiBulkDeleteUsers(userIds: string[]) {
+    const raw = await apiClient.post<BulkDeleteUsersResult>(
+        endpointConfig.usersBulkDelete,
+        { userIds },
+    )
+    return handleResponse<ApiResponse<BulkDeleteUsersResult>>(raw)
+}
+
 /**
  * Same `users.delete` permission as apiDeleteUser — restore is delete's inverse.
  * Sends `{}` rather than no body — this backend's command binding rejects a

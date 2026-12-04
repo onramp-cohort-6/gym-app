@@ -8,6 +8,7 @@ import Select from '@/kit/ui/Select'
 import Spinner from '@/kit/ui/Spinner'
 import Tag from '@/kit/ui/Tag'
 import ConfirmDialog from '@/kit/shared/ConfirmDialog'
+import PagedFooter from '@/components/PagedFooter'
 import { FormItem } from '@/kit/ui/Form'
 import { formatApiDate } from '@/utils/parseApiDate'
 import { PiCopyDuotone, PiKeyDuotone, PiProhibitDuotone } from 'react-icons/pi'
@@ -103,6 +104,12 @@ const ApiKeys = (props: ApiKeysProps) => {
                     ))}
                 </ul>
             )}
+            <PagedFooter
+                page={state.page}
+                pageSize={state.pageSize}
+                totalCount={state.totalCount}
+                onPageChange={state.onPageChange}
+            />
 
             <Dialog
                 isOpen={state.isCreateOpen}

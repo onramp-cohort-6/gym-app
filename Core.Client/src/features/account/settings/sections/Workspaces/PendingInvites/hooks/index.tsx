@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import usePagedList from '@/hooks/usePagedList'
 import Notification from '@/kit/ui/Notification'
 import toast from '@/kit/ui/toast'
 import { showFeatureAwareErrorToast as showErrorToast } from '@/utils/featureDisabled'
@@ -18,24 +19,17 @@ export default function usePendingInvites({
     refreshKey,
 }: PendingInvitesProps): PendingInvitesState {
     const { t } = useTranslation()
-    const [invites, setInvites] = useState<WorkspaceInviteSummary[]>([])
-    const [isLoading, setIsLoading] = useState(false)
     const [busyIds, setBusyIds] = useState<Set<string>>(new Set())
     const [revokeTarget, setRevokeTarget] =
         useState<WorkspaceInviteSummary | null>(null)
-
-    const load = useCallback(() => {
-        setIsLoading(true)
-        apiGetWorkspaceInvites(workspaceId)
-            .then((res) => setInvites(res.data ?? []))
-            .catch(() => setInvites([]))
-            .finally(() => setIsLoading(false))
-    }, [workspaceId])
-
-    useEffect(() => {
-        if (!open) return
-        load()
-    }, [open, refreshKey, load])
+    const list = usePagedList<WorkspaceInviteSummary>({
+        enabled: open,
+        resetKey: workspaceId,
+        refreshKey,
+        fetchPage: async (params) =>
+            (await apiGetWorkspaceInvites(workspaceId, params)).data,
+    })
+    const load = list.reload
 
     const withBusy = async (id: string, action: () => Promise<void>) => {
         setBusyIds((prev) => new Set(prev).add(id))
@@ -93,8 +87,12 @@ export default function usePendingInvites({
     }
 
     return {
-        invites,
-        isLoading,
+        invites: list.items,
+        isLoading: list.isLoading,
+        page: list.page,
+        pageSize: list.pageSize,
+        totalCount: list.totalCount,
+        onPageChange: list.setPage,
         busyIds,
         revokeTarget,
         onResend,

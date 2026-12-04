@@ -1,6 +1,8 @@
 import { apiClient, handleResponse } from '@/core'
 import type { ApiResponse } from '@/core'
 import endpointConfig from '@/configs/endpoint.config'
+import { pageQuery, toPagedResult } from './utils/paging'
+import type { PageParams, PagedResult } from './utils/paging'
 
 /** One API key of the session workspace — `GET /workspaces/mine/api-keys`. The key itself and its hash are
  *  never returned; `prefix` is the public start of the key. Dates arrive as `ddMMyyyy HH:mm:ss` (use
@@ -40,12 +42,16 @@ export interface CreatedApiKey {
     key: string
 }
 
-/** Workspace admin: every key of the session workspace (active, expired, revoked). */
-export async function apiGetApiKeys() {
-    const raw = await apiClient.get<ApiKeySummary[]>(
-        endpointConfig.workspaceApiKeys,
+/** Workspace admin: one page of the session workspace's keys (active, expired, revoked), newest first. */
+export async function apiGetApiKeys(params: PageParams = {}) {
+    const raw = await apiClient.get<PagedResult<ApiKeySummary>>(
+        `${endpointConfig.workspaceApiKeys}${pageQuery(params)}`,
     )
-    return handleResponse<ApiResponse<ApiKeySummary[]>>(raw)
+    const result = handleResponse<ApiResponse<PagedResult<ApiKeySummary>>>(raw)
+    return {
+        ...result,
+        data: toPagedResult(result.data, (key: ApiKeySummary) => key),
+    }
 }
 
 /** Workspace admin: the scopes a key may have and which of them the caller can grant. */

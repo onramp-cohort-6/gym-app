@@ -3,6 +3,7 @@ import Button from '@/kit/ui/Button'
 import Spinner from '@/kit/ui/Spinner'
 import Tag from '@/kit/ui/Tag'
 import ConfirmDialog from '@/kit/shared/ConfirmDialog'
+import PagedFooter from '@/components/PagedFooter'
 import { formatApiDate } from '@/utils/parseApiDate'
 import { PiPaperPlaneTiltDuotone, PiProhibitDuotone } from 'react-icons/pi'
 import usePendingInvites from './hooks'
@@ -85,6 +86,12 @@ const PendingInvites = (props: PendingInvitesProps) => {
                     )
                 })}
             </ul>
+            <PagedFooter
+                page={state.page}
+                pageSize={state.pageSize}
+                totalCount={state.totalCount}
+                onPageChange={state.onPageChange}
+            />
 
             <ConfirmDialog
                 isOpen={state.revokeTarget !== null}

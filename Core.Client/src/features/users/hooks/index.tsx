@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import {
+    BULK_DELETE_MAX_USERS,
+    apiBulkDeleteUsers,
     apiGetUsers,
     apiDeleteUser,
     apiRestoreUser,
@@ -215,13 +217,54 @@ export default function useUsersState(): UsersState {
             prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id],
         )
 
+    // One bulk request per 100 selected users (the server's limit) instead of one request per user. Each id is judged
+    // on its own server-side, so refused users stay selected and are reported together.
     const handleDeleteSelected = async () => {
         try {
-            await Promise.all(selectedUsers.map((id) => apiDeleteUser(id)))
-            setSelectedUsers([])
-            toast.push(<Notification title="Users deleted" type="success" />, {
-                placement: 'top-center',
-            })
+            const failures: { userId: string; message: string }[] = []
+            let deleted = 0
+            for (
+                let start = 0;
+                start < selectedUsers.length;
+                start += BULK_DELETE_MAX_USERS
+            ) {
+                const res = await apiBulkDeleteUsers(
+                    selectedUsers.slice(start, start + BULK_DELETE_MAX_USERS),
+                )
+                deleted += res.data?.deleted ?? 0
+                for (const r of res.data?.results ?? []) {
+                    if (!r.success)
+                        failures.push({
+                            userId: r.userId,
+                            message: r.message ?? 'Unable to delete',
+                        })
+                }
+            }
+            setSelectedUsers(failures.map((f) => f.userId))
+            if (deleted > 0) {
+                toast.push(
+                    <Notification
+                        title={
+                            deleted === 1
+                                ? '1 user deleted'
+                                : `${deleted} users deleted`
+                        }
+                        type="success"
+                    />,
+                    { placement: 'top-center' },
+                )
+            }
+            if (failures.length > 0) {
+                toast.push(
+                    <Notification
+                        title={`${failures.length} could not be deleted`}
+                        type="danger"
+                    >
+                        {failures[0].message}
+                    </Notification>,
+                    { placement: 'top-center' },
+                )
+            }
             await load()
         } catch (error) {
             showErrorToast(error, 'Unable to delete selected users')

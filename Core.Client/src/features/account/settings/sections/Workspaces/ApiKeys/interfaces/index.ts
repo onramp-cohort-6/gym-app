@@ -19,6 +19,11 @@ export interface ApiKeyExpiryOption {
 export interface ApiKeysState {
     keys: ApiKeySummary[]
     isLoading: boolean
+    // Paging (the server pages the key list)
+    page: number
+    pageSize: number
+    totalCount: number
+    onPageChange: (page: number) => void
     /** Key ids with a revoke in flight. */
     busyIds: Set<string>
     // Create dialog

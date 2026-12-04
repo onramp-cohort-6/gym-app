@@ -1,7 +1,13 @@
 import endpointConfig from '@/configs/endpoint.config'
 import { apiClient, handleResponse } from '@/core'
 import type { ApiResponse } from '@/core'
-import { normalizeList } from './utils/normalizeList'
+import {
+    MAX_PAGE_SIZE,
+    fetchAllPages,
+    pageQuery,
+    toPagedResult,
+} from './utils/paging'
+import type { PageParams, PagedResult } from './utils/paging'
 import type {
     IWorkspace,
     IWorkspaceAdminSummary,
@@ -33,10 +39,25 @@ function toWorkspace(wire: WorkspaceWire): IWorkspace {
     }
 }
 
+/** One page of workspaces (all of them for a platform admin, the caller's own otherwise); `search` matches name or display name. */
+export async function apiGetWorkspacesPage(params: PageParams = {}) {
+    const raw = await apiClient.get<PagedResult<WorkspaceWire>>(
+        `${endpointConfig.workspaces}${pageQuery(params)}`,
+    )
+    const result = handleResponse<ApiResponse<PagedResult<WorkspaceWire>>>(raw)
+    return { ...result, data: toPagedResult(result.data, toWorkspace) }
+}
+
+/** Every workspace the caller can list, read page by page (for pickers and filters that need the whole set). */
 export async function apiGetWorkspaces() {
-    const raw = await apiClient.get<WorkspaceWire[]>(endpointConfig.workspaces)
-    const result = handleResponse<ApiResponse<WorkspaceWire[]>>(raw)
-    return { ...result, data: normalizeList(result.data).map(toWorkspace) }
+    const data = await fetchAllPages(async (page) => {
+        const res = await apiGetWorkspacesPage({
+            page,
+            pageSize: MAX_PAGE_SIZE,
+        })
+        return res.data
+    })
+    return { data }
 }
 
 /** Matches `WorkspaceMembershipResponse` (`GetMyWorkspacesQuery.cs`). */
@@ -232,11 +253,17 @@ export interface WorkspaceRole {
     level: number
 }
 
+/** Every role assignable within the workspace, read page by page (a role picker needs the whole set). */
 export async function apiGetWorkspaceAssignableRoles(workspaceId: string) {
-    const raw = await apiClient.get<WorkspaceRole[]>(
-        `${endpointConfig.workspaces}/${workspaceId}/assignable-roles`,
-    )
-    return handleResponse<ApiResponse<WorkspaceRole[]>>(raw)
+    const data = await fetchAllPages(async (page) => {
+        const raw = await apiClient.get<PagedResult<WorkspaceRole>>(
+            `${endpointConfig.workspaces}/${workspaceId}/assignable-roles${pageQuery({ page, pageSize: MAX_PAGE_SIZE })}`,
+        )
+        const result =
+            handleResponse<ApiResponse<PagedResult<WorkspaceRole>>>(raw)
+        return toPagedResult(result.data, (role: WorkspaceRole) => role)
+    })
+    return { data }
 }
 
 /** Matches `WorkspaceMemberResponse` (`GetWorkspaceMembersQuery.cs`). */
@@ -252,11 +279,20 @@ export interface WorkspaceMember {
     joinedAt: string
 }
 
-export async function apiGetWorkspaceMembers(workspaceId: string) {
-    const raw = await apiClient.get<WorkspaceMember[]>(
-        `${endpointConfig.workspaces}/${workspaceId}/members`,
+/** One page of the workspace's members (workspace admin or platform admin); `search` matches email, username or name. */
+export async function apiGetWorkspaceMembers(
+    workspaceId: string,
+    params: PageParams = {},
+) {
+    const raw = await apiClient.get<PagedResult<WorkspaceMember>>(
+        `${endpointConfig.workspaces}/${workspaceId}/members${pageQuery(params)}`,
     )
-    return handleResponse<ApiResponse<WorkspaceMember[]>>(raw)
+    const result =
+        handleResponse<ApiResponse<PagedResult<WorkspaceMember>>>(raw)
+    return {
+        ...result,
+        data: toPagedResult(result.data, (member: WorkspaceMember) => member),
+    }
 }
 
 export async function apiUpdateWorkspaceMemberRole(
@@ -322,11 +358,22 @@ export interface WorkspaceInviteSummary {
 }
 
 /** Phase 12 — the workspace's open invites (workspace admin or platform admin). */
-export async function apiGetWorkspaceInvites(workspaceId: string) {
-    const raw = await apiClient.get<WorkspaceInviteSummary[]>(
-        endpointConfig.workspaceInvites(workspaceId),
+export async function apiGetWorkspaceInvites(
+    workspaceId: string,
+    params: PageParams = {},
+) {
+    const raw = await apiClient.get<PagedResult<WorkspaceInviteSummary>>(
+        `${endpointConfig.workspaceInvites(workspaceId)}${pageQuery(params)}`,
     )
-    return handleResponse<ApiResponse<WorkspaceInviteSummary[]>>(raw)
+    const result =
+        handleResponse<ApiResponse<PagedResult<WorkspaceInviteSummary>>>(raw)
+    return {
+        ...result,
+        data: toPagedResult(
+            result.data,
+            (invite: WorkspaceInviteSummary) => invite,
+        ),
+    }
 }
 
 export interface ResendWorkspaceInviteResult {
