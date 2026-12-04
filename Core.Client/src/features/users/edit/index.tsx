@@ -1,4 +1,4 @@
-import { useState, Component, type ReactNode } from 'react'
+import { Component, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import Button from '@/kit/ui/Button'
 import Input from '@/kit/ui/Input'
@@ -44,6 +44,11 @@ const UserEdit = () => {
         isSubmitting,
         usernameError,
         isChangingPassword,
+        newPassword,
+        confirmPassword,
+        passwordError,
+        setNewPassword,
+        setConfirmPassword,
         deleteDialogOpen,
         setDeleteDialogOpen,
         getDefaultValues,
@@ -55,27 +60,6 @@ const UserEdit = () => {
     } = useUserEdit()
 
     const navigate = useNavigate()
-    const [newPassword, setNewPassword] = useState('')
-    const [confirmPassword, setConfirmPassword] = useState('')
-    const [passwordError, setPasswordError] = useState('')
-
-    const handleChangePassword = async () => {
-        if (newPassword.length < PASSWORD_MIN_LENGTH) {
-            setPasswordError(
-                `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
-            )
-            return
-        }
-        if (newPassword !== confirmPassword) {
-            setPasswordError('Passwords do not match')
-            return
-        }
-        setPasswordError('')
-        await onChangePassword(newPassword)
-        setNewPassword('')
-        setConfirmPassword('')
-    }
-
     return (
         <Loading loading={loading}>
             {!loading && !user && (
@@ -96,8 +80,6 @@ const UserEdit = () => {
                             memberships={memberships}
                             usernameError={usernameError}
                             defaultValues={getDefaultValues()}
-                            onWorkspaceChange={onWorkspaceChange}
-                            onFormSubmit={onFormSubmit}
                             rightExtra={
                                 <AdaptiveCard>
                                     <div className="flex items-center gap-2 mb-4">
@@ -139,13 +121,15 @@ const UserEdit = () => {
                                         <Button
                                             variant="solid"
                                             loading={isChangingPassword}
-                                            onClick={handleChangePassword}
+                                            onClick={onChangePassword}
                                         >
                                             Update Password
                                         </Button>
                                     </div>
                                 </AdaptiveCard>
                             }
+                            onWorkspaceChange={onWorkspaceChange}
+                            onFormSubmit={onFormSubmit}
                         >
                             <Container>
                                 <div className="flex items-center justify-between px-8">

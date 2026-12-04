@@ -4,21 +4,14 @@ import { useFormContext, useWatch, Controller } from 'react-hook-form'
 import AdaptiveCard from '@/kit/shared/AdaptiveCard'
 import Select from '@/kit/ui/Select'
 import { FormItem } from '@/kit/ui/Form'
-import type { WorkspaceRole } from '@/infrastructure/api/workspaceApi'
-import type { IWorkspace } from '@/domain/interfaces/IWorkspace'
 import type { UserCreateFormValues } from '../UserCreateForm'
-
-type Props = {
-    roles: WorkspaceRole[]
-    workspaces: IWorkspace[]
-    onWorkspaceChange: (workspaceId: string) => void
-}
+import type { CreateRoleWorkspaceSectionProps } from '../interfaces'
 
 const CreateRoleWorkspaceSection = ({
     roles,
     workspaces,
     onWorkspaceChange,
-}: Props) => {
+}: CreateRoleWorkspaceSectionProps) => {
     const {
         control,
         setValue,

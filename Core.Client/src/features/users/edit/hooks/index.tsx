@@ -12,6 +12,7 @@ import {
 } from '@/infrastructure/api/workspaceApi'
 import { ApiError, UnprocessableEntityError } from '@/core'
 import { USERNAME_ERROR_CODE_PREFIX } from '@/utils/usernameRules'
+import { PASSWORD_MIN_LENGTH } from '@/configs/passwordPolicy'
 import toast from '@/kit/ui/toast'
 import Notification from '@/kit/ui/Notification'
 import { showUserFormError } from '@/features/users/form/userFormErrors'
@@ -41,6 +42,9 @@ export default function useUserEdit(): UserEditState {
     // under the Username field by BasicInfoSection.
     const [usernameError, setUsernameError] = useState<string | null>(null)
     const [isChangingPassword, setIsChangingPassword] = useState(false)
+    const [newPassword, setNewPassword] = useState('')
+    const [confirmPassword, setConfirmPassword] = useState('')
+    const [passwordError, setPasswordError] = useState('')
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
     useEffect(() => {
@@ -198,8 +202,19 @@ export default function useUserEdit(): UserEditState {
 
     const onCancelDelete = () => setDeleteDialogOpen(false)
 
-    const onChangePassword = async (newPassword: string) => {
+    const onChangePassword = async () => {
         if (!id) return
+        if (newPassword.length < PASSWORD_MIN_LENGTH) {
+            setPasswordError(
+                `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+            )
+            return
+        }
+        if (newPassword !== confirmPassword) {
+            setPasswordError('Passwords do not match')
+            return
+        }
+        setPasswordError('')
         setIsChangingPassword(true)
         try {
             await apiResetUserPassword(id, { newPassword })
@@ -207,6 +222,8 @@ export default function useUserEdit(): UserEditState {
                 <Notification title="Password updated" type="success" />,
                 { placement: 'top-center' },
             )
+            setNewPassword('')
+            setConfirmPassword('')
         } finally {
             setIsChangingPassword(false)
         }
@@ -220,6 +237,11 @@ export default function useUserEdit(): UserEditState {
         isSubmitting,
         usernameError,
         isChangingPassword,
+        newPassword,
+        confirmPassword,
+        passwordError,
+        setNewPassword,
+        setConfirmPassword,
         deleteDialogOpen,
         setDeleteDialogOpen,
         getDefaultValues,

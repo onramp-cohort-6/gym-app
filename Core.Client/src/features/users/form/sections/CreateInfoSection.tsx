@@ -6,14 +6,12 @@ import { FormItem } from '@/kit/ui/Form'
 import { useTranslation } from 'react-i18next'
 import type { UserCreateFormValues } from '../UserCreateForm'
 import { PASSWORD_MIN_LENGTH } from '@/configs/passwordPolicy'
+import type { CreateInfoSectionProps } from '../interfaces'
 
-type Props = {
-    passwordRuleErrors?: string[]
-    /** The backend's `Username.*` failure shown under the field (taken/invalid/reserved). */
-    usernameError?: string | null
-}
-
-const CreateInfoSection = ({ passwordRuleErrors, usernameError }: Props) => {
+const CreateInfoSection = ({
+    passwordRuleErrors,
+    usernameError,
+}: CreateInfoSectionProps) => {
     const { t } = useTranslation()
     const {
         register,
