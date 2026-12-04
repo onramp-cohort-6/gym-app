@@ -95,6 +95,10 @@ export const FEATURE_FLAGS = {
         'Syncing theme settings across devices is coming soon. Your choices stay on this device for now.',
         'GET/PUT /settings/theme 404s \u2014 server-side theme persistence isn\u2019t on the backend. Theme choices stay local for now.',
     ),
+    roleCurrentPermissions: comingSoon(
+        'Showing the permissions a role already has is coming soon. Saving a selection replaces the whole set for now.',
+        'GET /api/v1/roles/{id}/permissions doesn\u2019t exist on the backend (RoleResponse carries no permissions) \u2014 the assign dialog would 404 on open. It opens empty instead; PUT /roles/{id}/permissions replaces the full set.',
+    ),
     roleDelete: comingSoon(
         'Deleting roles is coming soon.',
         'DELETE /api/v1/roles/{id} doesn\u2019t exist on the backend \u2014 the delete button would 404.',
