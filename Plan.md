@@ -86,7 +86,7 @@ needs a real provider round trip (so it is not proven); **Open** = code still mi
 | 5 Username login | Done | none | sign in with a username |
 | 6 Phone and SMS | Live-check (login by phone **Open**) | C2 (SMS) and the email service on | add a phone number, receive the SMS code, confirm; enable SMS MFA, sign in with it |
 | 7 Push | Live-check (browser token registration **Open**) | C3; flip `pushDevices` to `available` in `Core.Client/src/configs/features.config.ts` once a send arrives on a real device | register a token, test-send, a device shows it; a dead token is pruned |
-| 8 Two-factor | Live-check for the delivered channels | C1/C2/C3 per channel (the platform MFA channel switches default ON) | TOTP with a real authenticator app, recovery code, email/SMS code, platform MFA reset; the delayed email reset once built (see "Still open") |
+| 8 Two-factor | Live-check for the delivered channels (delayed email reset built) | C1/C2/C3 per channel (the platform MFA channel switches default ON) | TOTP with a real authenticator app, recovery code, email/SMS code, platform MFA reset; the delayed email reset (request, wait, cancel, completion by the `MfaResetCompletion` job) |
 | 9 Google | Live-check | C5, then flip the `socialLogin` flag to `available` | sign in with a real Google account, link and unlink |
 | 10 WhatsApp | Live-check | C2 with a WhatsApp sender | send a notification with the WhatsApp flag, check the outbox row goes `Sent` |
 | 11 Branding | Done | none | set name, logo, time zone, currency in the manage-workspace drawer |
@@ -95,7 +95,7 @@ needs a real provider round trip (so it is not proven); **Open** = code still mi
 | 14 Webhooks | Done (the SSRF guard blocks private targets) | none; use a public https receiver | create, send a test event, check the signature at the receiver, check the delivery log |
 | 17 Suspend / reactivate | Done | none | suspend a workspace, its member gets 401 on the next request; reactivate |
 | 18 Rotation anomaly | Done | none | covered by tests; only meaningful with real traffic |
-| 19 Security checkup | Partly (see below) | none | finish the open items below before calling the app production-ready |
+| 19 Security checkup | Partly: findings 12-17 fixed (Google `nonce` required, single-use MFA challenge, atomic counters and code use, push token takeover rule); OWASP scan and load test open | none | finish the open items below before calling the app production-ready |
 | Jobs engine | Done | none | `/jobs` page, trigger a job, watch the live log |
 
 ### Step 4 - Before real users
@@ -112,8 +112,7 @@ needs a real provider round trip (so it is not proven); **Open** = code still mi
 
 | Item | Phase | State |
 |---|---|---|
-| Delayed self-service MFA reset by email (24-72 h, cancel link) | 8 | being built |
-| Google `nonce`, single-use MFA challenge, atomic login-attempt counter, parallel code redemption, push token takeover, admin list caps | 19 | being fixed |
+| Real pagination of the capped admin lists, a few remaining N+1 reads (`UpdateUser`, own-data lists) | 19 | open (lists are capped, not paged) |
 | Login by phone | 6 | not built (needs a unique confirmed number first) |
 | Browser push token registration (Firebase web SDK + service worker) | 7 | not built; needs C3 to test |
 | OWASP API Top 10 scanner pass, real load test | 19 | not run |
