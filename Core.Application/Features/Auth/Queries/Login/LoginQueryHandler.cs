@@ -17,6 +17,7 @@ public sealed class LoginQueryHandler(
     IWorkspaceMembershipRepository workspaceMembershipRepository,
     ISessionWorkspaceResolver sessionWorkspaceResolver,
     ICurrentUserService currentUserService,
+    INewDeviceLoginAlerter newDeviceLoginAlerter,
     IActivityLogService activityLogService,
     IOrganisationPolicy policy,
     ILogger<LoginQueryHandler> logger) : IRequestHandler<LoginQuery, Result<AuthTokenResponse>>
@@ -141,6 +142,11 @@ public sealed class LoginQueryHandler(
                 AvailableChannels: availableChannels,
                 PreferredChannel: preferredChannel));
         }
+
+        // Plan.md decision #7: a client family this account has never signed in with raises an alert (never a refusal).
+        // Checked before the new session's row exists, so the history cannot contain this sign-in.
+        await newDeviceLoginAlerter.CheckAsync(
+            user.Id, sessionMembership.WorkspaceId, currentUserService.UserAgent, cancellationToken);
 
         var response = await tokenIssuanceService.IssueAsync(
             user,

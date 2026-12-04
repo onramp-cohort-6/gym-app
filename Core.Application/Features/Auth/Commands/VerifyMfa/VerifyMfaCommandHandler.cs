@@ -22,6 +22,7 @@ public sealed class VerifyMfaCommandHandler(
     IWorkspaceMembershipRepository workspaceMembershipRepository,
     ISessionWorkspaceResolver sessionWorkspaceResolver,
     ICurrentUserService currentUserService,
+    INewDeviceLoginAlerter newDeviceLoginAlerter,
     IActivityLogService activityLogService,
     ILogger<VerifyMfaCommandHandler> logger) : IRequestHandler<VerifyMfaCommand, Result<AuthTokenResponse>>
 {
@@ -120,6 +121,10 @@ public sealed class VerifyMfaCommandHandler(
                 ? Error.Forbidden("Auth.WorkspaceDeactivated", "Your workspace has been deactivated. Contact your administrator.")
                 : Error.Forbidden("Auth.NoUsableWorkspace", "You are not a member of any workspace. Contact your administrator."));
         }
+
+        // Decision #7: alert (never refuse) when this client family is new to the account; before the new row exists.
+        await newDeviceLoginAlerter.CheckAsync(
+            user.Id, sessionMembership.WorkspaceId, currentUserService.UserAgent, cancellationToken);
 
         var response = await tokenIssuanceService.IssueAsync(
             user,

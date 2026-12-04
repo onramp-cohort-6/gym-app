@@ -2,6 +2,7 @@ using System.Reflection;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using Core.Application.Common;
 using Core.Application.Common.Behaviors;
 using Core.Application.Common.Authorization;
 using Core.Application.Common.Email;
@@ -40,6 +41,7 @@ public static class DependencyInjection
         services.AddScoped<IVerificationCodeIssuer, VerificationCodeIssuer>();
         services.AddScoped<IPhoneVerificationCodeIssuer, PhoneVerificationCodeIssuer>();
         services.AddScoped<IPasswordResetCodeIssuer, PasswordResetCodeIssuer>();
+        services.AddScoped<INewDeviceLoginAlerter, NewDeviceLoginAlerter>();
 
         return services;
     }
