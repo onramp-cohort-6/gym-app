@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Core.Api.Common.Mapping;
+using Core.Application.Features.Users.Commands.BulkDeleteUsers;
 using Core.Application.Features.Users.Commands.CreateUser;
 using Core.Application.Features.Users.Commands.DeleteUser;
 using Core.Application.Features.Users.Commands.ResetPassword;
@@ -69,6 +70,16 @@ public sealed class UsersController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> Delete(Guid userId, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new DeleteUserCommand(userId), cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    /// <summary>Deletes up to 100 users in one request with the single delete's permission and rules, and answers one result
+    /// per id (a refusal for one id never blocks the others).</summary>
+    [HttpPost("bulk-delete")]
+    [Authorize(Policy = PermissionCatalog.Policies.UsersDelete)]
+    public async Task<IActionResult> BulkDelete(BulkDeleteUsersCommand command, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(command, cancellationToken);
         return this.ToActionResult(result);
     }
 

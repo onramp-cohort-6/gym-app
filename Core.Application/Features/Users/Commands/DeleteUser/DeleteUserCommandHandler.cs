@@ -30,27 +30,10 @@ public sealed class DeleteUserCommandHandler(
 
         var targetUser = targetUserResult.Value!;
 
-        if (caller.UserId == targetUser.Id)
+        var allowed = await UserDeletionGuard.CheckAsync(caller, targetUser, userScopeAuthorizer, userRepository, cancellationToken);
+        if (!allowed.IsSuccess)
         {
-            return Result.Failure(Error.Forbidden("Users.CannotDeleteSelf", "You cannot delete yourself."));
-        }
-
-        var canManage = await userScopeAuthorizer.EnsureCanManageUserAsync(caller, targetUser, cancellationToken);
-        if (!canManage.IsSuccess)
-        {
-            return canManage;
-        }
-
-        // The last-active-platform-admin invariant — a platform admin may delete another
-        // platform admin, but never the final one (PlatformAdminLastOneRule).
-        if (targetUser.IsPlatformAdmin)
-        {
-            var otherActiveAdmins = await userRepository.CountOtherActivePlatformAdminsAsync(targetUser.Id, cancellationToken);
-            var lastAdminViolation = PlatformAdminLastOneRule.RemovalViolation(targetUser, otherActiveAdmins);
-            if (lastAdminViolation is not null)
-            {
-                return Result.Failure(lastAdminViolation);
-            }
+            return allowed;
         }
 
         targetUser.IsDeleted = true;
