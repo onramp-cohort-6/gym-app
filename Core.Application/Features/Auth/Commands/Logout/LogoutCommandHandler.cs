@@ -32,6 +32,7 @@ public sealed class LogoutCommandHandler(
         if (!stored.IsRevoked)
         {
             stored.RevokedAt = DateTimeOffset.UtcNow;
+            stored.RevokedReason = Core.Domain.Identity.RefreshTokenRevokedReason.UserRevoked;
             await refreshTokenRepository.SaveChangesAsync(cancellationToken);
         }
 

@@ -33,14 +33,14 @@ public sealed class ResetPasswordWithCodeCommandHandler(
         if (latest is null || latest.IsConsumed || latest.IsExpired)
             return Result.Failure(invalid);
 
+        // Spend a guess first, atomically, then compare: parallel guesses cannot share one counted attempt.
+        if (!await codes.TryReserveAttemptAsync(latest.Id, PasswordResetCode.MaxAttempts, cancellationToken))
+            return Result.Failure(invalid);
+
         var expected = tokenHasher.Hash(PasswordResetCodeIssuer.CodeKey(user.Id, request.Code ?? string.Empty));
         if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(latest.CodeHash)))
         {
-            latest.FailedAttempts++;
-            if (latest.FailedAttempts >= PasswordResetCode.MaxAttempts)
-                latest.ConsumedAt = DateTimeOffset.UtcNow;   // burned: a new code must be requested
-            await codes.SaveChangesAsync(cancellationToken);
-            logger.LogWarning("Password reset code rejected — UserId={UserId} Attempts={Attempts}", user.Id, latest.FailedAttempts);
+            logger.LogWarning("Password reset code rejected — UserId={UserId}", user.Id);
             return Result.Failure(invalid);
         }
 
@@ -53,7 +53,8 @@ public sealed class ResetPasswordWithCodeCommandHandler(
         await userRepository.SaveChangesAsync(cancellationToken);
 
         // Whoever held a session before the reset must sign in again with the new password.
-        await refreshTokenRepository.RevokeAllForUserAsync(user.Id, DateTimeOffset.UtcNow, cancellationToken);
+        await refreshTokenRepository.RevokeAllForUserAsync(
+            user.Id, DateTimeOffset.UtcNow, Core.Domain.Identity.RefreshTokenRevokedReason.UserRevoked, cancellationToken);
 
         await activityLogService.LogAsync(
             userId: user.Id,

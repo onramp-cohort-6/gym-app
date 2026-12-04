@@ -71,6 +71,30 @@ public sealed class EmailVerificationTokenRepository(CoreDbContext dbContext, IL
         }
     }
 
+    public async Task<bool> TryReserveAttemptAsync(Guid codeId, int maxAttempts, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var reserved = await dbContext.EmailVerificationTokens
+                .Where(x => x.Id == codeId && x.ConsumedAt == null && x.FailedAttempts < maxAttempts)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.FailedAttempts, x => x.FailedAttempts + 1), cancellationToken);
+            if (reserved == 0)
+                return false;
+
+            // Reaching the cap burns the code: a correct guess after the last allowed attempt is refused too.
+            var now = DateTimeOffset.UtcNow;
+            await dbContext.EmailVerificationTokens
+                .Where(x => x.Id == codeId && x.ConsumedAt == null && x.FailedAttempts >= maxAttempts)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.ConsumedAt, (DateTimeOffset?)now), cancellationToken);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. CodeId={CodeId}", nameof(EmailVerificationTokenRepository), nameof(TryReserveAttemptAsync), codeId);
+            throw;
+        }
+    }
+
     public void Add(EmailVerificationToken token)
     {
         try

@@ -40,7 +40,8 @@ public sealed class DeactivateAccountCommandHandler(
         }
 
         user.IsActive = false;
-        await refreshTokenRepository.RevokeAllForUserAsync(caller.UserId, DateTimeOffset.UtcNow, cancellationToken);
+        await refreshTokenRepository.RevokeAllForUserAsync(
+            caller.UserId, DateTimeOffset.UtcNow, Core.Domain.Identity.RefreshTokenRevokedReason.Deactivated, cancellationToken);
         await userRepository.SaveChangesAsync(cancellationToken);
 
         await activityLogService.LogAsync(

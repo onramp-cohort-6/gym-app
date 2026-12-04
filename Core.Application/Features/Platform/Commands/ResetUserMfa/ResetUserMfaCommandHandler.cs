@@ -60,7 +60,8 @@ public sealed class ResetUserMfaCommandHandler(
         target.Mfa.IsWhatsAppMfaEnabled = false;
         target.Mfa.IsPushMfaEnabled = false;
         await recoveryCodeRepository.RemoveAllForUserAsync(target.Id, cancellationToken);
-        await refreshTokenRepository.RevokeAllForUserAsync(target.Id, DateTimeOffset.UtcNow, cancellationToken);
+        await refreshTokenRepository.RevokeAllForUserAsync(
+            target.Id, DateTimeOffset.UtcNow, Core.Domain.Identity.RefreshTokenRevokedReason.UserRevoked, cancellationToken);
         await userRepository.SaveChangesAsync(cancellationToken);
 
         await activityLogService.LogAsync(

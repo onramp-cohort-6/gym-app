@@ -54,6 +54,9 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
 
         builder.Property(x => x.RevokedAt);
 
+        // Stored as an int; null on rows revoked before the column existed (read as RotatedOut).
+        builder.Property(x => x.RevokedReason);
+
         builder.Property(x => x.CreatedAt).IsRequired();
         builder.Property(x => x.CreatedBy);
         builder.Property(x => x.UpdatedAt);

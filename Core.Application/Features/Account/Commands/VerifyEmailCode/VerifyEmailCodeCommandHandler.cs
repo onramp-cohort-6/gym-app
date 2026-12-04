@@ -36,14 +36,14 @@ public sealed class VerifyEmailCodeCommandHandler(
         if (latest is null || latest.IsConsumed || latest.IsExpired)
             return Result.Failure(invalid);
 
+        // Spend a guess first, atomically, then compare: parallel guesses cannot share one counted attempt.
+        if (!await tokens.TryReserveAttemptAsync(latest.Id, EmailVerificationToken.MaxCodeAttempts, cancellationToken))
+            return Result.Failure(invalid);
+
         var expected = tokenHasher.Hash(VerificationCodeIssuer.CodeKey(caller.UserId, request.Code ?? string.Empty));
         if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(latest.TokenHash)))
         {
-            latest.FailedAttempts++;
-            if (latest.FailedAttempts >= EmailVerificationToken.MaxCodeAttempts)
-                latest.ConsumedAt = DateTimeOffset.UtcNow;   // burned: a new code must be requested
-            await tokens.SaveChangesAsync(cancellationToken);
-            logger.LogWarning("Email code rejected — UserId={UserId} Attempts={Attempts}", caller.UserId, latest.FailedAttempts);
+            logger.LogWarning("Email code rejected — UserId={UserId}", caller.UserId);
             return Result.Failure(invalid);
         }
 

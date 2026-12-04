@@ -22,6 +22,7 @@ public sealed class RevokeSessionCommandHandler(
             return Result.Failure(Error.NotFound("Session.NotFound", "Session not found."));
 
         session.RevokedAt = DateTimeOffset.UtcNow;
+        session.RevokedReason = Core.Domain.Identity.RefreshTokenRevokedReason.UserRevoked;
         await refreshTokenRepository.SaveChangesAsync(cancellationToken);
 
         return Result.Success();
