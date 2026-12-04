@@ -31,7 +31,7 @@ public sealed class LinkGoogleAccountCommandHandler(
         if (user is null)
             return Result<ExternalLoginDto>.Failure(Error.NotFound("User.NotFound", "User not found."));
 
-        var validated = await tokenValidator.ValidateAsync(request.IdToken, cancellationToken);
+        var validated = await tokenValidator.ValidateAsync(request.IdToken, request.Nonce, cancellationToken);
         if (!validated.IsSuccess)
             return Result<ExternalLoginDto>.Failure(validated.Error);
         var identity = validated.Value!;

@@ -28,7 +28,7 @@ public sealed class GoogleSignInHttpTests(PgContainerFixture pg) : IntegrationTe
         Assert.False(payload.GetProperty("googleSignIn").GetBoolean());
         Assert.Equal(JsonValueKind.Null, payload.GetProperty("googleClientId").ValueKind);
 
-        var signIn = await Post(api, "/api/v1/auth/external/google", """{ "idToken": "anything" }""");
+        var signIn = await Post(api, "/api/v1/auth/external/google", """{ "idToken": "anything", "nonce": "test-nonce-0123456789abcdef" }""");
         Assert.Equal(HttpStatusCode.Forbidden, signIn.StatusCode);
         Assert.Equal("Feature.Disabled", await CodeOf(signIn));
     }
@@ -45,11 +45,11 @@ public sealed class GoogleSignInHttpTests(PgContainerFixture pg) : IntegrationTe
         Assert.True(payload.GetProperty("googleSignIn").GetBoolean());
         Assert.Equal("http-test.apps.googleusercontent.test", payload.GetProperty("googleClientId").GetString());
 
-        var forged = await Post(api, "/api/v1/auth/external/google", """{ "idToken": "forged" }""");
+        var forged = await Post(api, "/api/v1/auth/external/google", """{ "idToken": "forged", "nonce": "test-nonce-0123456789abcdef" }""");
         Assert.Equal(HttpStatusCode.Unauthorized, forged.StatusCode);
         Assert.Equal("Auth.InvalidExternalToken", await CodeOf(forged));
 
-        var empty = await Post(api, "/api/v1/auth/external/google", """{ "idToken": "" }""");
+        var empty = await Post(api, "/api/v1/auth/external/google", """{ "idToken": "", "nonce": "test-nonce-0123456789abcdef" }""");
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
     }
 

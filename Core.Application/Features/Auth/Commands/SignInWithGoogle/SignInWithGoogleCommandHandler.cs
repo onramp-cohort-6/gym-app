@@ -15,7 +15,7 @@ namespace Core.Application.Features.Auth.Commands.SignInWithGoogle;
 /// <summary>
 /// The one place a Google ID token becomes a session. Order of decisions (each is a hard stop):
 /// <list type="number">
-/// <item>The token is validated by <see cref="IGoogleTokenValidator"/> (signature, issuer, audience, expiry).</item>
+/// <item>The token is validated by <see cref="IGoogleTokenValidator"/> (signature, issuer, audience, expiry, nonce).</item>
 /// <item>A known (provider, <c>sub</c>) link signs that user in; the email in the token is irrelevant.</item>
 /// <item>Otherwise the token's email MUST be verified by Google. An unverified email never links and never creates.</item>
 /// <item>An existing account with that email is linked only when ITS email is verified too (otherwise a pre-registered,
@@ -55,7 +55,7 @@ public sealed class SignInWithGoogleCommandHandler(
                 "Feature.Disabled", "This feature is not available because it has been switched off."));
         }
 
-        var validated = await tokenValidator.ValidateAsync(request.IdToken, cancellationToken);
+        var validated = await tokenValidator.ValidateAsync(request.IdToken, request.Nonce, cancellationToken);
         if (!validated.IsSuccess)
             return Result<AuthTokenResponse>.Failure(validated.Error);
         var identity = validated.Value!;
