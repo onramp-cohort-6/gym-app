@@ -95,7 +95,7 @@ needs a real provider round trip (so it is not proven); **Open** = code still mi
 | 14 Webhooks | Done (the SSRF guard blocks private targets) | none; use a public https receiver | create, send a test event, check the signature at the receiver, check the delivery log |
 | 17 Suspend / reactivate | Done | none | suspend a workspace, its member gets 401 on the next request; reactivate |
 | 18 Rotation anomaly | Done | none | covered by tests; only meaningful with real traffic |
-| 19 Security checkup | Partly: findings 12-17 fixed (Google `nonce` required, single-use MFA challenge, atomic counters and code use, push token takeover rule); OWASP scan and load test open | none | finish the open items below before calling the app production-ready |
+| 19 Security checkup | Partly: findings 12-17 fixed (Google `nonce` required, single-use MFA challenge, atomic counters and code use, push token takeover rule); OWASP ZAP scan (admin session) and local load test run 2026-12-04; still open: non-admin and API-key scans, capacity test on real hardware, decision on the remaining Lows; not signed off | none | finish the open items below before calling the app production-ready |
 | Jobs engine | Done | none | `/jobs` page, trigger a job, watch the live log |
 
 ### Step 4 - Before real users
@@ -716,7 +716,7 @@ replay inside the window is a plain 401, not a re-served pair, because only hash
 Phase 18 alert-only signal), 7 (new-device alert, user-agent family only, not IP), 9 (rate limits on invite lookup and
 accept, invite-send and notification-send), 11 (upload surfaces re-read, no finding) and 14 (named pass for support
 sessions, API keys and webhooks, no finding). Not done: item 8 (Google flow has no `nonce`), 10 beyond the NuGet scan,
-12 (no OWASP scanner run), 13 (no real load test, only a 20-way parallel reservation test), and the exit criteria
+12 and 13 in part (OWASP ZAP scan as an admin session and a local load and concurrency test, run 2026-12-04; still open: the scan as a non-admin role and as an API-key caller, a capacity test on real hardware, a decision on the remaining Lows), and the exit criteria
 (sign-off file name differs, no release tag, no Bruno/Postman sync needed because no endpoint changed). Open lows are
 listed in the report.
 
