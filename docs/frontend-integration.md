@@ -112,5 +112,3 @@ service is inactive instead of locking the user out).
 | `Workspace.SoleAdmin` | 409 | Would leave a workspace without an Admin |
 | `Feature.Disabled` | 403 | The feature needs a delivery service (email/SMS/WhatsApp/push) that isn't active — hide the feature; `GET /me/policy` says what is on |
 | `Validation.Failed` | 422 | See `errors` |
-
-The full error list is in `docs/backend/README.md`.
