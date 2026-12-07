@@ -74,6 +74,19 @@ change before ending a session: asking first wins.
   default branch is still `main`, so set the base branch on every PR.
 - Squash feature PRs. Promotion PRs use a merge commit: never squash or rebase them.
 
+### Promotion rules (no exceptions, hotfixes included)
+- Feature branches go into `development` only.
+- A PR into `stage` comes only from `development`; a PR into `main` comes only from `stage`.
+- No direct pushes to `development`, `stage` or `main`. A hotfix also goes `development` -> `stage` -> `main`.
+- `promotion-guard` fails a PR with the wrong head branch. It cannot block the merge: that needs branch
+  rules set by a repository admin, so follow these rules even when GitHub allows otherwise.
+
+### What CI runs
+- PR into `development`: size check, backend build and client lint (only for the parts changed). No tests.
+- PR into `stage` and push to `stage`: full CI. The push publishes the images, tagged `tree-<git tree hash>`.
+- Push to `main`: retags the images of the same tree. The full CI runs there only if they are missing.
+- Nothing runs on push to `development`.
+
 ### Commits (Conventional Commits 1.0.0)
 - `<type>(<scope>)!: <short description>`; scope and `!` are optional.
 - Scope = a ticket number or the part of the code: `feat(orders): add order cancellation endpoint`.
