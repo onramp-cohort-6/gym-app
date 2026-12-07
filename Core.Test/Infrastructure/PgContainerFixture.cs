@@ -15,7 +15,7 @@ public sealed class PgContainerFixture : IAsyncLifetime
 {
     // PostgreSqlBuilder in Testcontainers.PostgreSql 4.x takes the image tag directly
     // in its constructor — the parameterless overload is obsolete.
-    private readonly PostgreSqlContainer _pg = new PostgreSqlBuilder("postgres:17-alpine")
+    private readonly PostgreSqlContainer _pg = new PostgreSqlBuilder("pgvector/pgvector:0.8.7-pg17-trixie")
         .Build();
 
     public string ConnectionString { get; private set; } = string.Empty;

@@ -74,7 +74,7 @@ if %errorlevel%==0 (
     docker start %DB_CONTAINER% >nul
 ) else (
     echo Creating it ^(data kept in docker volume %DB_VOLUME%^).
-    docker run -d --name %DB_CONTAINER% -p %DB_PORT%:5432 -e POSTGRES_PASSWORD=%DB_PASSWORD% -e POSTGRES_DB=%DB_NAME% -v %DB_VOLUME%:/var/lib/postgresql/data postgres:17-alpine >nul
+    docker run -d --name %DB_CONTAINER% -p %DB_PORT%:5432 -e POSTGRES_PASSWORD=%DB_PASSWORD% -e POSTGRES_DB=%DB_NAME% -v %DB_VOLUME%:/var/lib/postgresql/data pgvector/pgvector:0.8.7-pg17-trixie >nul
 )
 if errorlevel 1 (
     echo Failed to start the database container.

@@ -40,7 +40,7 @@ elif docker ps -a --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then
 else
   port_busy "$DB_PORT" && { echo "Port $DB_PORT is in use by something else."; exit 1; }
   docker run -d --name "$DB_CONTAINER" -p "${DB_PORT}:5432" -e POSTGRES_PASSWORD="$DB_PASSWORD" \
-    -e POSTGRES_DB="$DB_NAME" -v "${DB_VOLUME}:/var/lib/postgresql/data" postgres:17-alpine >/dev/null
+    -e POSTGRES_DB="$DB_NAME" -v "${DB_VOLUME}:/var/lib/postgresql/data" pgvector/pgvector:0.8.7-pg17-trixie >/dev/null
 fi
 for _ in $(seq 30); do docker exec "$DB_CONTAINER" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 1; done
 docker exec "$DB_CONTAINER" pg_isready -U postgres >/dev/null 2>&1 || { echo "Postgres did not become ready."; exit 1; }
