@@ -9,8 +9,8 @@ for the authoritative text.
 
 | Path | What it is | Terms |
 |---|---|---|
-| `Core.Client/src/kit/` | UI component kit used by the React client | Third-party. Origin to be confirmed by the owner. Not covered by the MIT grant; remains under its original terms. |
-| `Core.Client/public/img/` | Images (avatars, illustrations, gallery, flags, logos) | Third-party. Origin to be confirmed by the owner. Not covered by the MIT grant; remains under their original terms. |
+| `Core.Client/src/kit/` | UI component kit used by the React client | Third-party. Derived from a commercially licensed UI template and heavily modified; its original license terms apply and it is not covered by the MIT grant. |
+| `Core.Client/public/img/` | Images (avatars, illustrations, flags, logos) | Third-party. Derived from a commercially licensed UI template and heavily modified; its original license terms apply and it is not covered by the MIT grant. |
 
 ## Dependencies that need attention
 

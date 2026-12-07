@@ -6,9 +6,10 @@ It does NOT cover:
 - Core.Client/src/kit/   (third-party UI kit)
 - Core.Client/public/img/ (third-party images)
 
-Those two folders are third-party material. Their origin is to be confirmed by the owner. They are
-not covered by the MIT grant and remain under their original terms. Third-party dependencies and
-other bundled third-party material are listed in THIRD-PARTY-NOTICES.md and keep their own licenses.
+Those two folders are third-party material. Derived from a commercially licensed UI template and
+heavily modified; its original license terms apply and it is not covered by the MIT grant.
+Third-party dependencies and other bundled third-party material are listed in
+THIRD-PARTY-NOTICES.md and keep their own licenses.
 
 --------------------------------------------------------------------------------
 
