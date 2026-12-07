@@ -189,7 +189,7 @@ cd Core.Client && npm ci && npm run lint && npm run build
 The original code and documentation are under the [MIT License](LICENSE).
 
 `Core.Client/src/kit/` and `Core.Client/public/img/` are third-party material. Derived from a commercially
-licensed UI template and heavily modified; its original license terms apply and it is not covered by the MIT
+licensed UI template and heavily modified; their original license terms apply and they are not covered by the MIT
 grant. Some dependencies have
 licenses that need attention, notably Hangfire (LGPL-3.0) and ApexCharts (free only below a revenue
 threshold): see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
