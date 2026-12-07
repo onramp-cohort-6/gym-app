@@ -1705,7 +1705,7 @@ Two platform-admin safeguards ride along with it:
 ### Jobs
 
 Background jobs engine API — every action is gated in-handler by `caller.IsPlatformAdmin` (403
-`Jobs.SuperAdminOnly` otherwise; the error code is kept identical to the PMS project so the client page ports
+`Jobs.SuperAdminOnly` otherwise; the error code is kept stable so the client page ports
 unchanged). Schedules live in the `JobDefinitions` table, not in `appsettings.json`. Run events stream over the
 `JobsHub` SignalR hub at `/api/v1/hubs/jobs` (see "Background jobs engine" below).
 

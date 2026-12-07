@@ -4,7 +4,7 @@ namespace Core.Domain.Jobs;
 
 public sealed class JobDefinition : Entity
 {
-    /// <summary>Generic retention sweep: deletes each job's old per-run logs (same id and key as the PMS project).</summary>
+    /// <summary>Generic retention sweep: deletes each job's old per-run logs.</summary>
     public static readonly Guid JobRunLogRetentionId = Guid.Parse("00000000-0000-0000-0000-000000001903");
 
     /// <summary>Harmless sample job that writes a few log lines and progress, so the Jobs page has run logs to show.</summary>

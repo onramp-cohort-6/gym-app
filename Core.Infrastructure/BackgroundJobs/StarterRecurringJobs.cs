@@ -9,7 +9,7 @@ using MediatR;
 namespace Core.Infrastructure.BackgroundJobs;
 
 /// <summary>
-/// The Hangfire entry points of the starter's jobs (the counterpart of the PMS <c>FinanceRecurringJobs</c> class).
+/// The Hangfire entry points of the starter's jobs. An inheriting app adds its own class for its domain jobs.
 /// Each method wraps a MediatR command in <see cref="IJobRunner"/>, which records the run, its logs and its
 /// progress. A project adds its own jobs here, plus one case in <see cref="HangfireJobScheduler"/> and a seeded
 /// <see cref="JobDefinition"/> row.

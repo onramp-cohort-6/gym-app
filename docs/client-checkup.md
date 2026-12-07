@@ -29,7 +29,7 @@ Not done: nothing was run in a browser, so the lazy settings tabs, the roles dia
 - Rule 7: users form sections export their props from `users/form/interfaces`.
 - Rule 10: `AcceptInvite`, `users/edit` and `workspace-switcher` index files held state and API calls; they now use feature hooks with State interfaces.
 - Rule 16: account settings fired four fetches on every mount, including integrations (platform admin only, so a 403 for everyone else). Only the profile loads up front; other tabs load on first open.
-- Dead code: finance/PMS enums and format helpers, sign-in error helper, `useToken` and `cookiesStorage` (token persistence helpers that contradicted the memory-only token).
+- Dead code: finance-specific enums and format helpers, sign-in error helper, `useToken` and `cookiesStorage` (token persistence helpers that contradicted the memory-only token).
 
 **security-audit**
 - Sign-in `redirectUrl` now only follows an in-app absolute path (no `//host`, backslash, scheme or control characters).
