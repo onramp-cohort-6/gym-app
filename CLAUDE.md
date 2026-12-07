@@ -1,13 +1,14 @@
 # CLAUDE.md
 
-Project rules for Claude Code in **mono-reactnet-starter**: one repository, one app. The .NET API
-and the React client are built and run together.
+Project rules for Claude Code in **gym-app**, a gym community platform: one repository. The .NET API
+and the React client are built and run together. A third part, the mobile app (`Core.Mobile/`), will be added.
 
 ## Layout
 
 ```
 Core.Api/ Core.Application/ Core.Domain/ Core.Infrastructure/ Core.Test/   .NET backend (Clean Architecture)
 Core.Client/                                                                React client (the UI layer)
+Core.Mobile/                                                                Mobile app (planned, not created yet)
 docs/backend/                                                               backend starter README and CLAUDE.md
 ```
 
@@ -26,11 +27,28 @@ Where a starter guide still says `backend/`, `frontend/` or "one repository with
 paths in this file win: the backend is at the repository root and the client is `Core.Client/`.
 Ports differ from the guides too: API https 7125 and http 5121 (guides: 7025, 5120), Vite 5273 (guide: 5173).
 
+## Gym platform
+
+Data model: `docs/gym/er-diagrams.md`. One gym = one workspace.
+
+- Every gym-owned table has its own `WorkspaceId`, including child tables. A child row has the
+  same `WorkspaceId` as its parent.
+- Global tables: `Levels`, `Badges`, `Permissions`.
+- User-scoped tables: `Users`, `PushDevices`, `RefreshTokens`.
+- Other cases follow the tenancy matrix: `Workspaces` (tenant root), `Roles` (null `WorkspaceId` =
+  global), `RolePermissions` (through `Roles`), `FeatureSwitches` (polymorphic scope),
+  `OutboxEvents` (nullable, no FK).
+- No global query filter exists yet: every query must filter by workspace until one is built.
+- Timestamps are UTC. Opening hours and schedule times are gym-local wall-clock times.
+- Daily rules use the gym-local date, from `Workspace.TimeZone`. It is required for gyms (the column
+  is still nullable, so gym code must enforce it).
+- The gym logo is `Workspace.LogoUrl`. Do not add a second logo field.
+
 ## Rules
 
 - Do not rename `Core.*` projects or namespaces. Keep changes to starter code small, so porting
   starter updates stays easy. Project settings (names, ports, JWT, workflows, Docker) go in their own commits.
-- No domain features yet. This is still a starter.
+- Gym feature slices are allowed, but only those in `docs/gym/er-diagrams.md`. No other domain features.
 - Verify facts in the code. If a stated fact is wrong, stop and say so instead of working around it.
 - Work in stages: show the plan, wait for approval, implement, verify, report, commit a checkpoint.
 - Ask before every `git push`. Never deploy. Never push to the two source starter repositories
