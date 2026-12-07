@@ -715,7 +715,7 @@ the policy handler, changelog writes platform-admin only), 4 (`RevokedReason`), 
 replay inside the window is a plain 401, not a re-served pair, because only hashes are stored), 6 (covered by the
 Phase 18 alert-only signal), 7 (new-device alert, user-agent family only, not IP), 9 (rate limits on invite lookup and
 accept, invite-send and notification-send), 11 (upload surfaces re-read, no finding) and 14 (named pass for support
-sessions, API keys and webhooks, no finding). Not done: item 8 (Google flow has no `nonce`), 10 beyond the NuGet scan,
+sessions, API keys and webhooks, no finding). Item 8 (Google `nonce`) is done. Not done: 10 beyond the NuGet scan,
 12 and 13 in part (OWASP ZAP scan as an admin session and a local load and concurrency test, run 2026-12-04; still open: the scan as a non-admin role and as an API-key caller, a capacity test on real hardware, a decision on the remaining Lows), and the exit criteria
 (sign-off file name differs, no release tag, no Bruno/Postman sync needed because no endpoint changed). Open lows are
 listed in the report.
