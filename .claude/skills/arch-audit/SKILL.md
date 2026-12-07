@@ -5,7 +5,7 @@ description: Read-only audit of the .NET backend (Core.Domain/Application/Infras
 
 # Architecture Rule Auditor
 
-Scans the backend for violations of 20 rules — 10 Clean Architecture rules, 6 performance/cleanliness rules, 2 workspace-model rules and 2 repository-model rules — defined in the root `CLAUDE.md`, `docs/backend/CLAUDE.md` (the authoritative backend guide), `docs/backend/README.md` and the workspace migration spec (`docs/superpowers/specs/2026-10-25-workspace-migration-design.md`). This skill only reads and reports; it never edits files. It audits the backend only: use the `arch-audit` skill in `Core.Client/.claude/skills` for the React client. The project is a .NET Clean Architecture backend with CQRS, a Result pattern, repository interfaces, and strict layering conventions.
+Scans the backend for violations of 20 rules — 10 Clean Architecture rules, 6 performance/cleanliness rules, 2 workspace-model rules and 2 repository-model rules — defined in the root `CLAUDE.md`, `docs/backend/CLAUDE.md` (the authoritative backend guide) and `docs/backend/README.md`. This skill only reads and reports; it never edits files. It audits the backend only: use the `arch-audit` skill in `Core.Client/.claude/skills` for the React client. The project is a .NET Clean Architecture backend with CQRS, a Result pattern, repository interfaces, and strict layering conventions.
 
 ## Layers and what lives where
 

@@ -5,7 +5,7 @@ namespace Core.Domain.Identity;
 /// <summary>
 /// Single-row, app-wide configuration toggles, editable at runtime by SuperAdmin via
 /// <c>GET/PUT /api/v1/settings</c> — no redeploy required. First slice of a larger planned
-/// policy-engine (see notes.md #18) — starts global; expected to move onto <see cref="Workspace"/>
+/// policy-engine (see Plan.md, Resolved Decisions Log, item 18) — starts global; expected to move onto <see cref="Workspace"/>
 /// once different orgs on the same installation need different policies.
 /// </summary>
 public sealed class AppSettings : AuditableEntity

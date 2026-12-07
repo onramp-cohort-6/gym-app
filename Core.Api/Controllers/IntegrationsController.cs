@@ -13,8 +13,7 @@ using Core.Application.Features.Integrations.Queries.ListResendTemplates;
 namespace Core.Api.Controllers;
 
 /// <summary>
-/// App-wide, SuperAdmin-only third-party provider registry (see
-/// docs/superpowers/specs/2026-08-12-app-integrations-design.md). Every action here is gated
+/// App-wide, SuperAdmin-only third-party provider registry. Every action here is gated
 /// in its handler by <c>caller.IsPlatformAdmin</c> — not a <c>PermissionCatalog</c> policy —
 /// because these rows carry live credentials for the whole app.
 /// </summary>

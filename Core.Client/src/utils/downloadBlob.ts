@@ -1,6 +1,6 @@
 /**
  * Triggers a browser "Save As" for an in-memory Blob — the shared primitive
- * behind every CSV export button (pms-frontend-plan.md Phase F1). No such
+ * behind every CSV export button. No such
  * download pattern existed anywhere in this codebase before (only
  * `createObjectURL` for image previews, e.g. avatar upload) — this is the
  * first.

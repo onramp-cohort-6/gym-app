@@ -168,7 +168,7 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
         //    Each project flips it ON via platform-admin PUT /api/v1/settings once a real email
         //    provider and the verify-email screens exist. MfaFeatureEnabled stays ON (TOTP needs
         //    no external provider; dispatch-channel MFA simply can't complete setup until one is
-        //    configured). No redeploy required for either. See notes.md #18.
+        //    configured). No redeploy required for either. See Plan.md, Resolved Decisions Log, item 18.
         //    Fully qualified below — "AppSettings" as a bare identifier binds to the DbSet
         //    property on this class, not the domain type, since they share the same name.
         modelBuilder.Entity<Core.Domain.Identity.AppSettings>().HasData(new Core.Domain.Identity.AppSettings

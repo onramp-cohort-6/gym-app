@@ -53,7 +53,7 @@ Core.Test/
    ArchitectureTests; list the folder with Glob rather than trusting this snapshot, it is only an orientation)
 ```
 
-**The access model these tests must reflect** (`docs/backend/CLAUDE.md`, "Authentication & Authorization" and "Domain Model"; the original design spec is `docs/superpowers/specs/2026-10-25-workspace-migration-design.md`):
+**The access model these tests must reflect** (`docs/backend/CLAUDE.md`, "Authentication & Authorization" and "Domain Model"):
 - A user is a global identity; their role lives on a `WorkspaceMembership` per workspace.
 - The caller's current workspace is per session (`RefreshToken.CurrentWorkspaceId` → `workspace_id` claim → `CallerContext.WorkspaceId`), and their role/permissions come from the membership there.
 - Platform administration is `User.IsPlatformAdmin`, independent of any membership. Role level 0 / the SuperAdmin role no longer exist.

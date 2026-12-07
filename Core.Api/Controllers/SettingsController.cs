@@ -8,7 +8,7 @@ using Core.Application.Features.Settings.Queries.GetAppSettings;
 namespace Core.Api.Controllers;
 
 /// <summary>
-/// App-wide, SuperAdmin-editable behavior toggles (see notes.md #18). GET is public — a
+/// App-wide, SuperAdmin-editable behavior toggles (see Plan.md, Resolved Decisions Log, item 18). GET is public — a
 /// frontend needs to know whether verification/MFA are required before a user is even logged
 /// in, to decide what the login/register UI should show.
 /// </summary>

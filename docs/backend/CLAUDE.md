@@ -725,8 +725,8 @@ One feature per phase, each shipped as its own tagged release of the starter. Th
 | 19 | Security checkup & hardening audit | Partly (focused pass and fixes done, report `docs/security-checkup.md`; OWASP scanner pass, load test and some lows open; not signed off) |
 
 Full detail and the current status table are in `Plan.md`. Finance-specific features (expenses, income, personal subscriptions,
-CSV export) are **not** part of this starter — they live in `pms-plan.md`, a separate plan for the
-project built on top of this starter.
+CSV export) are **not** part of this starter — they belong to the projects built on
+top of this starter.
 
 > **Note (2026-08-09):** the Customer CRM feature originally delivered in Phase 8.8 (entity, `CustomersController`,
 > `customers.*` permissions, seed data) was removed — a generic auth/tenancy starter has no need for a

@@ -140,7 +140,7 @@ public sealed class LoginQueryHandler(
         var snapshot = await policy.GetSnapshotAsync(cancellationToken);
 
         // When MFA is disabled app-wide, it stands down entirely — a user who previously
-        // enabled a channel is NOT challenged. See notes.md #18: this is a deliberate all-or-
+        // enabled a channel is NOT challenged. See Plan.md, Resolved Decisions Log, item 18: this is a deliberate all-or-
         // nothing switch, not a "block new enrollment only" toggle.
         // Channels whose delivery service is inactive are dropped (nothing runs against a stub
         // and pretends to work); if none remain the login proceeds without a challenge, so a

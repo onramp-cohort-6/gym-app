@@ -14,7 +14,7 @@ using Xunit;
 namespace Core.Test;
 
 /// <summary>
-/// Tests for the app-wide <see cref="AppSettings"/> singleton (notes.md #18) — the platform-admin-
+/// Tests for the app-wide <see cref="AppSettings"/> singleton (Plan.md, Resolved Decisions Log, item 18) — the platform-admin-
 /// editable toggles that let email verification and MFA stand down entirely, app-wide, without
 /// a redeploy.
 ///

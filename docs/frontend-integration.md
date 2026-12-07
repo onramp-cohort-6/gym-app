@@ -113,4 +113,4 @@ service is inactive instead of locking the user out).
 | `Feature.Disabled` | 403 | The feature needs a delivery service (email/SMS/WhatsApp/push) that isn't active — hide the feature; `GET /me/policy` says what is on |
 | `Validation.Failed` | 422 | See `errors` |
 
-Full list and history: `starter-workspace/docs/workspace-migration.md` §10.
+Full history: `docs/workspace-migration-guide.html`.

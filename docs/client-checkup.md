@@ -52,4 +52,4 @@ Not done: nothing was run in a browser, so the lazy settings tabs, the roles dia
 4. Pages under `features/auth/*` (ForgotPassword, MfaVerify, ResetPassword, OtpVerification), `changelog` and `jobs/JobDetail` use `Name.tsx` plus `components/` rather than `hooks/` + `interfaces/`. Left as is; they hold no API calls in the shell.
 5. Backend endpoints with no client use (informational): webhook get-by-id, `account/export`, `account/deactivate`, `account/social-links`, `api-key/me` (key auth only), tickets, changelog writes, integration icon, activity by user/entity (functions exist, unused), `apiGetSetupStatus`, `apiGetMyPermissions`.
 6. `npm audit` including dev dependencies still lists advisories in build tooling; nothing there ships in the bundle.
-7. `docs/superpowers/` and `plan.md` under `Core.Client/` still mention the old ports; they are historical notes.
+7. (Resolved: the historical planning notes that mentioned the old ports were removed.)

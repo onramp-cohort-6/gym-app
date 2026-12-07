@@ -37,7 +37,7 @@ variables, never into the repository.
 2. Walk the **setup wizard** (`/setup`), then check the **Jobs** page (`/jobs`: `SampleHeartbeat`,
    `JobRunLogRetention`, `WebhookDeliveryDispatch`, `NotificationOutboxDispatch`; trigger one by hand).
 3. Click through every page once in a browser. **This has never been done**: the UI was only type-checked,
-   linted and built. Expect small visual bugs; note them in `PROGRESS.md`.
+   linted and built. Expect small visual bugs; note them in an issue.
 4. Everything that needs a provider shows a "Coming soon" badge or a "not switched on" note and makes no
    request. That is correct until its credentials are in.
 
@@ -102,7 +102,7 @@ needs a real provider round trip (so it is not proven); **Open** = code still mi
 
 1. Security: finish what is open in `docs/security-checkup.md` (the OWASP scanner pass, a real load test, the
    remaining lows). Phase 19 is not signed off until its exit criteria are met.
-2. Live-check every row above that depends on C1 to C5. Record the date and result in `PROGRESS.md`.
+2. Live-check every row above that depends on C1 to C5. Record the date and result in this file.
 3. Backups: schedule `pg_dump` (`db-ops` skill) and test one restore.
 4. Run the full test suite once (`dotnet test BackendStarter.slnx`, Docker needed), then merge `development`
    into `stage`; tag a release with the `tag-release-logs` skill when you are ready (it does not deploy).
