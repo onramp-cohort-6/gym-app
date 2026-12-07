@@ -114,7 +114,7 @@ Ctrl+C stops both. The `http` launch profile runs the API alone. `dotnet test`, 
 
 - App: http://localhost:5273 (Vite proxies `/api` and `/uploads` to the API)
 - API and Swagger: https://localhost:7125/swagger
-- Database: Docker container `mono-reactnet-postgres`, port 5450, database `mono-reactnet-db`
+- Database: Docker container `gym-app-postgres`, port 5450, database `mono-reactnet-db`
 - First sign-in: `admin@example.com` / `Admin@1234`. You are asked to set a new email and password.
 
 ## Publish and run as one app

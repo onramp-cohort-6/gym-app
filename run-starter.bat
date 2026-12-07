@@ -2,7 +2,7 @@
 setlocal EnableDelayedExpansion
 
 rem ---------------------------------------------------------------------------
-rem  Starts mono-reactnet-starter locally: Postgres (docker) -> migrations -> API + client.
+rem  Starts gym-app locally: Postgres (docker) -> migrations -> API + client.
 rem  One dotnet run starts both: Core.Api's SpaProxy launches the React dev server from Core.Client.
 rem  Paths are relative to this script (repository root; the client is Core.Client\).
 rem
@@ -15,8 +15,8 @@ rem ---------------------------------------------------------------------------
 set BACKEND_DIR=%~dp0
 if "%BACKEND_DIR:~-1%"=="\" set BACKEND_DIR=%BACKEND_DIR:~0,-1%
 
-set DB_CONTAINER=mono-reactnet-postgres
-set DB_VOLUME=mono-reactnet-pgdata
+set DB_CONTAINER=gym-app-postgres
+set DB_VOLUME=gym-app-pgdata
 set DB_PORT=5450
 set DB_NAME=mono-reactnet-db
 set DB_PASSWORD=123
@@ -114,7 +114,7 @@ echo ============================================
 echo  3/3 API on %API_URL% and client on port %FRONTEND_PORT% (one dotnet run)
 echo ============================================
 rem The https launch profile also starts the React dev server (SpaProxy) and opens the browser.
-start "mono-reactnet" cmd /k "cd /d "%BACKEND_DIR%" && dotnet run --project Core.Api --launch-profile https"
+start "gym-app" cmd /k "cd /d "%BACKEND_DIR%" && dotnet run --project Core.Api --launch-profile https"
 
 :api_wait
 echo Waiting for the API to report healthy (first build can take a minute)...
@@ -134,13 +134,13 @@ for /L %%i in (1,1,150) do (
     curl -s -o nul -w "%%{http_code}" http://localhost:%FRONTEND_PORT%/ 2>nul | findstr 200 >nul && goto done
     timeout /t 2 /nobreak >nul
 )
-echo The client did not start within 5 minutes - check the mono-reactnet window for errors.
+echo The client did not start within 5 minutes - check the gym-app window for errors.
 pause
 exit /b 1
 
 :done
 echo.
-echo mono-reactnet-starter is up:
+echo gym-app is up:
 echo   - app      -^> http://localhost:%FRONTEND_PORT%   (opening %API_URL% redirects here)
 echo   - API      -^> %API_URL%   (Swagger: %API_URL%/swagger)
 echo   - database -^> localhost:%DB_PORT% / %DB_NAME% (docker container %DB_CONTAINER%)
@@ -148,6 +148,6 @@ echo.
 echo Sign in as admin@example.com / Admin@1234 - on first sign-in you'll be asked
 echo to set a new email and password.
 echo.
-echo Stop the API and the client together by closing the mono-reactnet window (or Ctrl+C in it).
+echo Stop the API and the client together by closing the gym-app window (or Ctrl+C in it).
 echo Stop the database with: docker stop %DB_CONTAINER%
 endlocal

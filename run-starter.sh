@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts mono-reactnet-starter locally (Linux/macOS): Postgres (docker) -> migrations -> API + client.
+# Starts gym-app locally (Linux/macOS): Postgres (docker) -> migrations -> API + client.
 # One `dotnet run` starts both: Core.Api's SpaProxy launches the React dev server (Vite) from Core.Client.
 # Run from anywhere; paths are relative to this script (repository root, client in Core.Client).
 # The project has its OWN Postgres container on DB_PORT, so it never touches another project's database.
@@ -8,8 +8,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLIENT_DIR="$ROOT/Core.Client"
 
-DB_CONTAINER=mono-reactnet-postgres
-DB_VOLUME=mono-reactnet-pgdata
+DB_CONTAINER=gym-app-postgres
+DB_VOLUME=gym-app-pgdata
 DB_PORT=5450
 DB_NAME=mono-reactnet-db
 DB_PASSWORD=123
@@ -69,7 +69,7 @@ done
 
 cat <<MSG
 
-mono-reactnet-starter is up:
+gym-app is up:
   - app      -> http://localhost:${FRONTEND_PORT}   (opening ${API_URL} redirects here)
   - API      -> ${API_URL}   (Swagger: ${API_URL}/swagger)
   - database -> localhost:${DB_PORT} / ${DB_NAME} (container ${DB_CONTAINER})

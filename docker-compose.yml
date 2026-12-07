@@ -11,7 +11,7 @@
 #
 # The API never migrates on startup. The `migrator` service applies the EF migrations and exits;
 # the app starts only after it succeeded.
-name: mono-reactnet
+name: gym-app
 
 services:
 
@@ -43,7 +43,7 @@ services:
       context: .
       dockerfile: Dockerfile
       target: migrator
-    image: mono-reactnet-migrator:local
+    image: gym-app-migrator:local
     command:
       - --connection
       - Host=db;Port=5432;Database=mono-reactnet-db;Username=postgres;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
@@ -57,7 +57,7 @@ services:
       context: .
       dockerfile: Dockerfile
       target: runtime
-    image: mono-reactnet:local
+    image: gym-app:local
     ports:
       - "${APP_PORT:-5210}:8080"
     depends_on:
