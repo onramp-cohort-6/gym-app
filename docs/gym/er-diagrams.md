@@ -1,6 +1,6 @@
 # ER diagrams - Gym Community Platform (OnRamp)
 
-Date: 2026-12-07. Version 4 (matches the starter code: Workspace.TimeZone, Workspace.LogoUrl, PushDevices). Status: PROPOSED draft for review. Nothing here is built yet.
+Date: 2026-12-07. Version 4.1 (matches the starter code: Workspace.TimeZone, Workspace.LogoUrl, PushDevices). Status: PROPOSED draft for review. Nothing here is built yet.
 
 ## How to use
 - Open https://mermaid.live , paste ONE diagram block (without the ``` lines).
@@ -12,7 +12,7 @@ Date: 2026-12-07. Version 4 (matches the starter code: Workspace.TimeZone, Works
 - Why on child tables too: one EF Core global query filter on `WorkspaceId` then protects everything, and a missed join cannot leak another gym's data.
 - Child rows must have the same `WorkspaceId` as their parent (composite foreign key or a check in the handler).
 - Proposed: an architecture test fails the build if a new table has neither `WorkspaceId` nor a place in the matrix below.
-- Needs your decision: adding `WorkspaceId` to the starter notification tables changes starter code. I recommend it.
+- Decided: `WorkspaceId` is added to the starter notification tables (a small starter change, see decision 8).
 
 ## Tenancy matrix
 | Module | Table | Tenancy |
@@ -117,7 +117,6 @@ erDiagram
   WorkspaceMemberships ||--|| MemberProfiles : "described by"
   Roles ||--o{ WorkspaceInvites : offers
   Roles ||--o{ AssistantGrants : as
-  MediaAssets |o--o{ GymSettings : "gym logo"
 
   %% --- Module 2: Memberships and accounting ---
   MembershipPlans ||--o{ MemberSubscriptions : "bought as"
@@ -389,7 +388,6 @@ erDiagram
   Roles ||--o{ AssistantGrants : as
   Workspaces ||--o{ FeatureSwitches : "switched per gym"
   Workspaces |o--o{ Users : "last gym used"
-  MediaAssets |o--o{ GymSettings : "gym logo"
 
   %% tenant links: every gym table belongs to one gym
   Workspaces ||--o{ MemberProfiles : "tenant"
@@ -1235,7 +1233,7 @@ erDiagram
   }
 
   OutboxEvents {
-    uuid Id PK "starter"
+    uuid Id PK "NEW"
     uuid WorkspaceId "NEW, nullable, no FK"
     varchar Type "PostCreated, BookingApproved, CheckInAccepted ..."
     varchar AggregateType "NEW"
@@ -1249,7 +1247,7 @@ erDiagram
   }
 
   ComebackRules {
-    uuid Id PK "starter"
+    uuid Id PK "NEW"
     uuid WorkspaceId FK
     varchar Name
     int InactiveDays "default 14"
@@ -1260,7 +1258,7 @@ erDiagram
   }
 
   ComebackCases {
-    uuid Id PK "starter"
+    uuid Id PK "NEW"
     uuid WorkspaceId FK
     uuid UserId FK
     uuid RuleId FK
@@ -1485,7 +1483,7 @@ erDiagram
 2. **Buddy session (train together)** = both partners have an accepted check-in in the same gym on the same gym-local day. No new table. A point rule `BuddyDay` gives points once per partnership per day (idempotency key = partnership id + date). The TrainingBuddy badge counts these days.
 3. **Accounting v1 (module 2)** stays in v1 as drawn: plans, subscriptions, dues, payments recorded by staff, receipts. No in-app payments.
 4. **Message retention**: v1 keeps all messages. A deleted message keeps its row, and its body is blanked 30 days after deletion. A retention setting per gym is V2.
-5. **.NET version**: the repo targets .NET 11 everywhere (all csproj files and the Docker images, checked). The project notes must say .NET 11 instead of .NET 10.
+5. **.NET version**: the repo targets .NET 11 everywhere (all csproj files and the Docker images, checked). Docs and project notes use .NET 11.
 6. **Gym timezone**: the starter field `Workspace.TimeZone` (IANA id, e.g. Asia/Beirut), required for gyms. Every daily rule (one check-in per day, streaks, leaderboards, comeback days) uses the gym-local date; stored times stay UTC.
 7. **Story cleanup**: a story lives 24 hours (`ExpiresAt`). An hourly background job sets `Status = Expired` (hidden from the feed). The media file in R2 is deleted 7 days later. Same hosted-service pattern as the starter's data retention service.
 8. **WorkspaceId on the starter notification tables**: yes, added. It is a small starter change: port it back as one isolated `fix(starter):` commit.
