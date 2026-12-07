@@ -1,6 +1,6 @@
 # dotnet-backend-starter
 
-A production-ready, multi-tenant SaaS backend built with **.NET 10**, **Clean Architecture**, **CQRS**, **PostgreSQL**, and **JWT authentication**. Fork it, rename the namespaces, and ship vertical slices on top of a fully-wired foundation — without ever writing auth, tenancy, RBAC, logging, rate limiting, or auditing from scratch again.
+A production-ready, multi-tenant SaaS backend built with **.NET 11**, **Clean Architecture**, **CQRS**, **PostgreSQL**, and **JWT authentication**. Fork it, rename the namespaces, and ship vertical slices on top of a fully-wired foundation — without ever writing auth, tenancy, RBAC, logging, rate limiting, or auditing from scratch again.
 
 ---
 
@@ -313,7 +313,7 @@ The project follows **Clean Architecture** (also known as Onion Architecture). D
 ```
 dotnet-backend-starter/
 │
-├── BackendStarter.slnx                      # Solution file (.slnx format, .NET 10+)
+├── BackendStarter.slnx                      # Solution file (.slnx format, .NET 11+)
 │
 ├── Core.Api/                                # ASP.NET Core web host
 │   ├── Authorization/
@@ -2121,7 +2121,7 @@ docker run --rm backend-starter-migrator --connection "Host=…;Database=…;Use
 
 **Steps:**
 1. Checkout (`actions/checkout@v4`)
-2. Setup .NET 10 SDK (`actions/setup-dotnet@v4`)
+2. Setup .NET 11 SDK (`actions/setup-dotnet@v4`)
 3. `dotnet restore`
 4. `dotnet build -c Release --no-restore`
 5. `dotnet test -c Release --no-build` (with `TESTCONTAINERS_RYUK_DISABLED=false`)
@@ -2133,7 +2133,7 @@ Runs on `ubuntu-latest` — Docker must be available for Testcontainers to spin 
 **Triggers:** Every Monday at 08:00 UTC; also manually via `workflow_dispatch`.
 
 **Steps:**
-1. Checkout + setup .NET 10
+1. Checkout + setup .NET 11
 2. `dotnet restore`
 3. `dotnet list package --vulnerable --include-transitive` ← **blocking** — fails the job if any CVEs found
 4. `dotnet list package --outdated` ← **informational** (`continue-on-error: true`)
