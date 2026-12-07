@@ -30,7 +30,7 @@ Run `git diff --cached` (and `git diff` for unstaged if applicable) to read the 
 
 For each file, identify:
 - Which **layer** it belongs to: `core`, `infrastructure/api`, `infrastructure/http`, `domain`, `features/<name>`, `routing`, `store`, `configs`, `kit`
-- Which **feature area** it belongs to: the folder name under `src/features/` (`auth`, `users`, `roles`, `permissions`, `workspaces`, `workspace-switcher`, `activity-log`, `account`, `notifications`, `changelog`, `dashboard`, `platform`, `setup`, `jobs`, ...), or cross-cutting (`config`, `infra`, `kit`, `core`, `hooks`, `utils`, `locales`, `deps`, `docs`). No gym or other domain features exist in the starter.
+- Which **feature area** it belongs to: the folder name under `src/features/` (`auth`, `users`, `roles`, `permissions`, `workspaces`, `workspace-switcher`, `activity-log`, `account`, `notifications`, `changelog`, `dashboard`, `platform`, `setup`, `jobs`, ...), or cross-cutting (`config`, `infra`, `kit`, `core`, `hooks`, `utils`, `locales`, `deps`, `docs`). No domain features exist in the starter.
 - What the change is doing: new feature, bug fix, refactor, new API wiring, config change, dependency bump, etc.
 
 ## Step 3 — Group files by logical concern

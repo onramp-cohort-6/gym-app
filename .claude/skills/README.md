@@ -5,7 +5,7 @@ Two skill folders, one repository:
 - `.claude/skills/` (this folder, repository root): the .NET backend (`Core.*`) and repository-wide work (commits, rebases, releases).
 - `Core.Client/.claude/skills/`: the React client. Same-named skills there are scoped to `Core.Client/` (run from that folder); the descriptions say so.
 
-Facts every skill follows: backend at the repo root (`BackendStarter.slnx`), client in `Core.Client/`; API https 7125 / http 5121, Vite 5273; Conventional Commits with explicit paths (never `git add -A` / `git add .`), no AI attribution lines; branch from `development`, only `main`, `stage`, `development` are long-lived; ask before every `git push`, never deploy; do not run the full test suite while implementing (once, right before merging to `stage`); `dotnet ef` always with `--project Core.Infrastructure --startup-project Core.Api`; `Core.Client/src/kit` and `src/core` are never modified; no gym or other domain features in the starter.
+Facts every skill follows: backend at the repo root (`BackendStarter.slnx`), client in `Core.Client/`; API https 7125 / http 5121, Vite 5273; Conventional Commits with explicit paths (never `git add -A` / `git add .`), no AI attribution lines; branch from `development`, only `main`, `stage`, `development` are long-lived; ask before every `git push`, never deploy; do not run the full test suite while implementing (once, right before merging to `stage`); `dotnet ef` always with `--project Core.Infrastructure --startup-project Core.Api`; `Core.Client/src/kit` and `src/core` are never modified; no domain features in the starter.
 
 ## Index
 

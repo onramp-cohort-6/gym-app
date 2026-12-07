@@ -20,5 +20,5 @@ public sealed class EmailOptions
     public string SupportEmail { get; init; } = string.Empty;
 
     /// <summary>Product name shown in the invitation email header, subject and footer (not a secret).</summary>
-    public string BrandName { get; init; } = "PMS";
+    public string BrandName { get; init; } = "App";
 }

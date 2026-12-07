@@ -60,7 +60,7 @@ Core.Test/
 - Workspaces are flat (the parent/child tenant tree was removed). Never write tests that rely on parent/child visibility.
 - `User` has no `TenantId`/`RoleId` any more (the mirrors were dropped). Seed a `WorkspaceMembership` for every user a test relies on.
 
-**Running tests (root CLAUDE.md):** `dotnet test` needs Docker (Testcontainers) and never needs or starts npm. Do not run the full suite while implementing: verify new tests with a targeted run (`dotnet test Core.Test --filter "FullyQualifiedName~<Class>"`, or the solution `BackendStarter.slnx`); the full suite runs once, right before merging to `stage`. Every new .NET test needs `/// <summary>` XML docs. The starter has no gym or other domain features, so do not write tests for any.
+**Running tests (root CLAUDE.md):** `dotnet test` needs Docker (Testcontainers) and never needs or starts npm. Do not run the full suite while implementing: verify new tests with a targeted run (`dotnet test Core.Test --filter "FullyQualifiedName~<Class>"`, or the solution `BackendStarter.slnx`); the full suite runs once, right before merging to `stage`. Every new .NET test needs `/// <summary>` XML docs. The starter has no domain features, so do not write tests for any.
 
 ---
 

@@ -14,9 +14,9 @@ public class CodeEmailTests
         ["TITLE", "INTRO", "CODE", "EXPIRES_MINUTES", "IGNORE_NOTE", "APP_URL", "SUPPORT_EMAIL", "YEAR"];
 
     [Theory]
-    [InlineData(CodeEmailKind.VerifyEmail, "Your PMS verification code", "Verify your email")]
-    [InlineData(CodeEmailKind.ResetPassword, "Your PMS password reset code", "Reset your password")]
-    [InlineData(CodeEmailKind.SignInCode, "Your PMS sign-in code", "Your sign-in code")]
+    [InlineData(CodeEmailKind.VerifyEmail, "Your App verification code", "Verify your email")]
+    [InlineData(CodeEmailKind.ResetPassword, "Your App password reset code", "Reset your password")]
+    [InlineData(CodeEmailKind.SignInCode, "Your App sign-in code", "Your sign-in code")]
     public void Each_kind_has_its_own_subject_and_title_and_sends_every_required_variable(
         CodeEmailKind kind, string subject, string title)
     {

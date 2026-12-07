@@ -16,7 +16,7 @@ namespace Core.Test;
 public class ResendEmailSenderTests
 {
     private const string Key = "re_test_key_not_real";
-    private const string Settings = "{\"defaultFrom\":\"noreply@mail.example.com\",\"defaultFromDisplayName\":\"PMS\"}";
+    private const string Settings = "{\"defaultFrom\":\"noreply@mail.example.com\",\"defaultFromDisplayName\":\"App\"}";
 
     private sealed class StubHandler(HttpStatusCode status = HttpStatusCode.OK, string responseBody = "{\"id\":\"x\"}") : HttpMessageHandler
     {
@@ -47,7 +47,7 @@ public class ResendEmailSenderTests
             NullLogger<ResendEmailSender>.Instance);
 
     private static TemplateEmail Message() => new(
-        "Your PMS verification code", "code-email",
+        "Your App verification code", "code-email",
         new Dictionary<string, string> { ["CODE"] = "482913", ["TITLE"] = "Verify your email" });
 
     [Fact]
@@ -64,9 +64,9 @@ public class ResendEmailSenderTests
 
         using var json = JsonDocument.Parse(handler.Body!);
         var root = json.RootElement;
-        Assert.Equal("PMS <noreply@mail.example.com>", root.GetProperty("from").GetString());
+        Assert.Equal("App <noreply@mail.example.com>", root.GetProperty("from").GetString());
         Assert.Equal("to@example.com", root.GetProperty("to")[0].GetString());
-        Assert.Equal("Your PMS verification code", root.GetProperty("subject").GetString());
+        Assert.Equal("Your App verification code", root.GetProperty("subject").GetString());
         Assert.Equal("code-email", root.GetProperty("template").GetProperty("id").GetString());
         Assert.Equal("482913", root.GetProperty("template").GetProperty("variables").GetProperty("CODE").GetString());
         // Resend rejects a template combined with html/text/react.

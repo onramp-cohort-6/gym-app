@@ -34,7 +34,7 @@ public sealed class PasswordResetByEmailTests(PgContainerFixture pg) : Integrati
         Assert.True((await byEmail.Sender.Send(new ForgotPasswordCommand(user.Email))).IsSuccess);
         var sent = byEmail.Get<CapturingEmailSender>();
         Assert.Equal(user.Email, sent.LastToEmail);
-        Assert.Equal("Your PMS password reset code", sent.LastTemplate!.Subject);
+        Assert.Equal("Your App password reset code", sent.LastTemplate!.Subject);
         Assert.Matches(@"^\d{6}$", sent.LastTemplate.Variables["CODE"]);
 
         await BackdateAsync(user.Id);

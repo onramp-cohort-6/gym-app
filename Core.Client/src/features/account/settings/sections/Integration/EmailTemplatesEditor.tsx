@@ -161,7 +161,7 @@ const EmailTemplatesEditor = ({
                 </FormItem>
                 <FormItem label="Default subject" className="mb-0">
                     <Input
-                        placeholder="Welcome to PMS"
+                        placeholder="Welcome to App"
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
                     />

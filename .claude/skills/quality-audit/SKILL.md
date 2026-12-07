@@ -28,6 +28,6 @@ A thin combined entry. The rules and the workflows live in the two skills below;
 ## Repo facts both parts rely on
 
 - Backend guide: `docs/backend/CLAUDE.md` (authoritative); repository rules: root `CLAUDE.md`.
-- Starter rules: no gym or other domain features, never rename `Core.*` projects or namespaces, keep changes to starter code small. Report debt, do not fix unrelated starter code under cover of an audit.
+- Starter rules: no domain features, never rename `Core.*` projects or namespaces, keep changes to starter code small. Report debt, do not fix unrelated starter code under cover of an audit.
 - `dotnet ef` always with both `--project Core.Infrastructure --startup-project Core.Api`.
 - The React client has no test suite; its checks are `npm run lint` and `npm run build` (Core.Client `build-ops` skill).

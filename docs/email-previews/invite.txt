@@ -1,10 +1,10 @@
 You're invited to Acme Team
 
-Alex Morgan invited you to join Acme Team on PMS as User.
+Alex Morgan invited you to join Acme Team on App as User.
 
 Accept invitation: https://app.example.com/invite/EXAMPLE-TOKEN
 
 This invitation works for 7 days. If you were not expecting it, you can ignore this email.
 
 Questions? support@example.com
-PMS
+App

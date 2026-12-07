@@ -52,15 +52,15 @@ public sealed class WorkspaceBrandingTests(PgContainerFixture pg) : IntegrationT
         var (adminId, _, workspaceId) = await SeedWorkspaceAsync();
 
         await using var ctx = As(adminId);
-        var saved = await ctx.Sender.Send(new UpdateWorkspaceSettingsCommand("  Acme Gym  ", "Asia/Beirut", "usd"));
+        var saved = await ctx.Sender.Send(new UpdateWorkspaceSettingsCommand("  Acme Inc  ", "Asia/Beirut", "usd"));
         Assert.True(saved.IsSuccess, saved.IsSuccess ? "" : saved.Error.Message);
-        Assert.Equal("Acme Gym", saved.Value!.DisplayName);
+        Assert.Equal("Acme Inc", saved.Value!.DisplayName);
         Assert.Equal("USD", saved.Value.Currency);
 
         var read = await ctx.Sender.Send(new GetWorkspaceSettingsQuery());
         Assert.True(read.IsSuccess);
         Assert.Equal(workspaceId, read.Value!.WorkspaceId);
-        Assert.Equal("Acme Gym", read.Value.DisplayName);
+        Assert.Equal("Acme Inc", read.Value.DisplayName);
         Assert.Equal("Asia/Beirut", read.Value.TimeZone);
         Assert.Equal("USD", read.Value.Currency);
         Assert.Null(read.Value.LogoUrl);
@@ -241,7 +241,7 @@ public sealed class WorkspaceBrandingTests(PgContainerFixture pg) : IntegrationT
         var (adminId, memberId, workspaceId) = await SeedWorkspaceAsync();
         await using (var ctx = As(adminId))
         {
-            await ctx.Sender.Send(new UpdateWorkspaceSettingsCommand("Acme Gym", "Asia/Beirut", "USD"));
+            await ctx.Sender.Send(new UpdateWorkspaceSettingsCommand("Acme Inc", "Asia/Beirut", "USD"));
             await using var png = PngStream();
             await ctx.Sender.Send(new UploadWorkspaceLogoCommand(png, "image/png", png.Length));
         }
@@ -249,13 +249,13 @@ public sealed class WorkspaceBrandingTests(PgContainerFixture pg) : IntegrationT
         await using var memberCtx = As(memberId);
         var mine = (await memberCtx.Sender.Send(new GetMyWorkspacesQuery())).Value!;
         var row = Assert.Single(mine, m => m.WorkspaceId == workspaceId);
-        Assert.Equal("Acme Gym", row.DisplayName);
+        Assert.Equal("Acme Inc", row.DisplayName);
         Assert.Equal("Asia/Beirut", row.TimeZone);
         Assert.Equal("USD", row.Currency);
         Assert.NotNull(row.LogoUrl);
 
         var listed = (await memberCtx.Sender.Send(new GetWorkspacesQuery())).Value!.Items;
-        Assert.Equal("Acme Gym", Assert.Single(listed, w => w.Id == workspaceId).DisplayName);
+        Assert.Equal("Acme Inc", Assert.Single(listed, w => w.Id == workspaceId).DisplayName);
     }
 
     // ── helpers ───────────────────────────────────────────────────────────────

@@ -75,7 +75,7 @@ public sealed class BrandedEmailTests
     {
         var content = BrandedEmail.Build(new BrandedEmailMessage("S", null, ["P"]), new EmailOptions { BrandName = " " });
 
-        Assert.Contains("PMS", content.Html);
+        Assert.Contains("App", content.Html);
         Assert.DoesNotContain("Questions?", content.Html);
         Assert.DoesNotContain("Questions?", content.Text);
         Assert.DoesNotContain("<h1", content.Html);

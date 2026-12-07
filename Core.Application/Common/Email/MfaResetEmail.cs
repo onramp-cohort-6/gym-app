@@ -12,7 +12,7 @@ public static class MfaResetEmail
 {
     public static BrandedEmailContent Build(string cancelUrl, DateTimeOffset completesAt, EmailOptions email)
     {
-        var brand = string.IsNullOrWhiteSpace(email.BrandName) ? "PMS" : email.BrandName.Trim();
+        var brand = string.IsNullOrWhiteSpace(email.BrandName) ? "App" : email.BrandName.Trim();
         var when = completesAt.UtcDateTime.ToString("d MMM yyyy 'at' HH:mm", CultureInfo.InvariantCulture) + " UTC";
 
         var message = new BrandedEmailMessage(

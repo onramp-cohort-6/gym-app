@@ -79,7 +79,7 @@ Format: `<type>(<scope>): <subject>`
 
 **Types:** `feat`, `fix`, `refactor`, `style`, `chore`, `docs`, `test`, `perf`, `build`, `ci`
 
-**Scopes for this project:** feature areas as listed in Step 2 (`auth`, `users`, `roles`, `workspaces`, `permissions`, `activity`, `account`, `notifications`, ...), `domain`, `spa`, `client`, `api`, `migrations`, `config`, `infra`, `tests`, `docs`, `ci`, `docker`, `skills`. Inheriting apps add their own domain scopes; do not invent gym or other domain scopes in the starter.
+**Scopes for this project:** feature areas as listed in Step 2 (`auth`, `users`, `roles`, `workspaces`, `permissions`, `activity`, `account`, `notifications`, ...), `domain`, `spa`, `client`, `api`, `migrations`, `config`, `infra`, `tests`, `docs`, `ci`, `docker`, `skills`. Inheriting apps add their own domain scopes; do not invent domain scopes in the starter.
 
 **Rules:**
 - Subject line 72 characters max

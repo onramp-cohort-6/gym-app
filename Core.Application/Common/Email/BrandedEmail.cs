@@ -51,7 +51,7 @@ public static class BrandedEmail
 {
     public static BrandedEmailContent Build(BrandedEmailMessage message, EmailOptions email)
     {
-        var brand = string.IsNullOrWhiteSpace(email.BrandName) ? "PMS" : email.BrandName.Trim();
+        var brand = string.IsNullOrWhiteSpace(email.BrandName) ? "App" : email.BrandName.Trim();
         var support = string.IsNullOrWhiteSpace(email.SupportEmail) ? null : email.SupportEmail.Trim();
         var url = message.Button is null ? null : message.Button.Url;
 

@@ -21,7 +21,7 @@ public static class InviteEmail
         int expiresInDays,
         EmailOptions email)
     {
-        var brand = string.IsNullOrWhiteSpace(email.BrandName) ? "PMS" : email.BrandName.Trim();
+        var brand = string.IsNullOrWhiteSpace(email.BrandName) ? "App" : email.BrandName.Trim();
         var inviter = string.IsNullOrWhiteSpace(inviterName) ? "A teammate" : inviterName.Trim();
 
         var message = new BrandedEmailMessage(

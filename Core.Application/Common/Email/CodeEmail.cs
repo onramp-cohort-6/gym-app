@@ -50,19 +50,19 @@ public static class CodeEmail
         var (subject, title, intro, ignoreNote) = kind switch
         {
             CodeEmailKind.VerifyEmail => (
-                "Your PMS verification code",
+                "Your App verification code",
                 "Verify your email",
-                "Use the code below to confirm your email address and finish signing in to PMS.",
+                "Use the code below to confirm your email address and finish signing in to App.",
                 "Didn't request this? You can safely ignore this email."),
             CodeEmailKind.ResetPassword => (
-                "Your PMS password reset code",
+                "Your App password reset code",
                 "Reset your password",
                 "Use the code below to reset your password.",
                 "Didn't request a reset? Your password is unchanged, so you can ignore this email."),
             CodeEmailKind.SignInCode => (
-                "Your PMS sign-in code",
+                "Your App sign-in code",
                 "Your sign-in code",
-                "Use the code below to finish signing in to PMS.",
+                "Use the code below to finish signing in to App.",
                 "Didn't try to sign in? Someone may know your password, so please change it."),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };

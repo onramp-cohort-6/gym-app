@@ -3355,7 +3355,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Acme Gym\",\n  \"timeZone\": \"Asia/Beirut\",\n  \"currency\": \"USD\"\n}",
+              "raw": "{\n  \"displayName\": \"Acme Inc\",\n  \"timeZone\": \"Asia/Beirut\",\n  \"currency\": \"USD\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

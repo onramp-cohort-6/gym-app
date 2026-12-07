@@ -72,7 +72,7 @@ public sealed class ChannelLimitsAndInviteEmailTests
             roleName: "User",
             inviteUrl: "https://app.test/invite/abc%2Fdef",
             expiresInDays: 7,
-            email: new EmailOptions { BrandName = "PMS", SupportEmail = "help@test.local" });
+            email: new EmailOptions { BrandName = "App", SupportEmail = "help@test.local" });
 
         Assert.DoesNotContain("<script>", content.Html);
         Assert.Contains("&lt;script&gt;", content.Html);
@@ -91,6 +91,6 @@ public sealed class ChannelLimitsAndInviteEmailTests
         var content = InviteEmail.Build("  ", "Team", "User", "https://app.test/invite/x", 3, new EmailOptions { BrandName = " " });
 
         Assert.StartsWith("A teammate invited you", content.Subject);
-        Assert.Contains("on PMS", content.Text);
+        Assert.Contains("on App", content.Text);
     }
 }

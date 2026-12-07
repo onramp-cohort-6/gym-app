@@ -30,7 +30,7 @@ Ports differ from the guides too: API https 7125 and http 5121 (guides: 7025, 51
 
 - Do not rename `Core.*` projects or namespaces. Keep changes to starter code small, so porting
   starter updates stays easy. Project settings (names, ports, JWT, workflows, Docker) go in their own commits.
-- No gym (or any other) domain features yet. This is still a starter.
+- No domain features yet. This is still a starter.
 - Verify facts in the code. If a stated fact is wrong, stop and say so instead of working around it.
 - Work in stages: show the plan, wait for approval, implement, verify, report, commit a checkpoint.
 - Ask before every `git push`. Never deploy. Never push to the two source starter repositories
