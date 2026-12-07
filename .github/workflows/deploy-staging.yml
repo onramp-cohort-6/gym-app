@@ -27,6 +27,10 @@ name: Deploy Staging (disabled)
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# cancel-in-progress is off on purpose: a running deploy must never be cut off half way.
 concurrency:
   group: deploy-staging
   cancel-in-progress: false
