@@ -1,6 +1,10 @@
 # mono-reactnet-starter
 
-One repository, one app: a .NET 11 API (Clean Architecture) and a React admin client.
+A starter for multi-tenant admin apps: a .NET 11 API built with Clean Architecture and CQRS, and a React
+admin client, in one repository that runs as one app. It covers the parts every business app needs before
+its first domain feature: sign-in and MFA, workspaces and roles, admin tooling, background jobs,
+notifications and integrations. It is a starter, not a finished product, and it has not been deployed to
+production (see [Status](#status)).
 
 | Part | Folder | Notes |
 |---|---|---|
@@ -9,6 +13,84 @@ One repository, one app: a .NET 11 API (Clean Architecture) and a React admin cl
 
 Runtime: React at `/`, the API at `/api/v1`. In development one `dotnet run` starts both (below). In
 production one published app serves both: see "Publish and run as one app".
+
+## Features
+
+**Authentication and sessions**
+- Short-lived JWT access tokens and a rotating refresh token in an HttpOnly, `SameSite=Strict` cookie; reuse of
+  a rotated-out token revokes every session of that user.
+- Sign-in by email, username or a confirmed phone number; Google sign-in (ID-token flow, off until configured).
+- MFA by authenticator app (TOTP), email, SMS, WhatsApp or push, with recovery codes, a platform-admin reset and a
+  delayed self-service reset by email.
+- Email verification and password reset by one-time codes, account lockout, forced credential rotation for the
+  seeded admin, session list with sign-out per device, new-device and session-anomaly alerts.
+
+**Workspaces and access control**
+- Workspaces (organisations) with memberships, invites (list, resend, revoke), suspension and branding.
+- Permission-based roles, re-checked on every request; platform admin as a separate flag.
+- Audited support sessions and support users instead of impersonation.
+- Feature switches at platform, workspace and member level.
+
+**Platform**
+- Per-workspace API keys (read-only scopes) and signed outbound webhooks with retries and an SSRF guard.
+- Background jobs on Hangfire with a jobs console, cron editing and live run logs over SignalR.
+- Real-time in-app notifications (SignalR), a WhatsApp notification outbox, activity log.
+- Pluggable providers for email (Resend), SMS and WhatsApp (Twilio), push (Firebase) and file storage (local
+  disk or Cloudflare R2); the defaults log instead of sending.
+
+**Engineering**
+- CQRS with MediatR, a Result type instead of exceptions, a fixed pipeline of validation and policy behaviors.
+- Integration tests against real PostgreSQL (Testcontainers).
+- One published app: the API serves the built client with the right cache and security headers.
+- Docker image, `docker compose` stack and CI workflows; Bruno and Postman collections in `bruno/` and `postman/`.
+
+## Quick start
+
+Needs the .NET 11 SDK, `dotnet-ef` 11, Node 20.19+ (or 22) and Docker.
+
+```bash
+git clone https://github.com/yasserbraidy/mono-reactnet-starter.git
+cd mono-reactnet-starter
+./run-starter.sh          # Windows: run-starter.bat
+```
+
+The script starts PostgreSQL in Docker, applies the migrations and runs the API with the client. Open
+http://localhost:5273.
+
+> **Development credentials only.** Development seeds a platform admin `admin@example.com` / `Admin@1234`,
+> uses the local database password `123` and a development-only JWT signing key in
+> `Core.Api/appsettings.Development.json`. These values are public. The first sign-in forces a new email and
+> password, and the app refuses to start outside Development with the dev key. Never use any of them on a
+> server: set `Jwt__Key`, `Seed__AdminEmail`, `Seed__AdminPassword` and a real database password there.
+
+## Status
+
+What works today and what does not. The full per-phase table is in [Plan.md](Plan.md).
+
+| Area | State |
+|---|---|
+| Sign-in, sessions, username login, TOTP MFA, recovery codes, workspaces, roles, branding, suspension, API keys, webhooks, jobs, in-app notifications, local file storage | Built and covered by integration tests |
+| Email (verification, reset, invite emails, email MFA), SMS and WhatsApp (phone confirmation, MFA, notifications), push, Google sign-in, Cloudflare R2 | Built and tested against fakes only. Never run against the real provider: no credentials were used, so they are not proven |
+| Client: dashboard and changelog pages | Demo data, labeled "Demo data" in the UI |
+| Client: features without a backend or provider yet (for example billing, role deletion, push devices) | Shown with a "Coming soon" badge and make no API call; the list is in [Core.Client/README.md](Core.Client/README.md) |
+| Client UI as a whole | Type-checked, linted and built; not yet clicked through page by page in a browser |
+| Security review | A focused review with fixes, an OWASP ZAP scan and a local load test are recorded in [docs/security-checkup.md](docs/security-checkup.md); some items are still open, so it is not signed off |
+| Production deployment | Not done. The staging workflow exists but is disabled |
+
+## Architecture
+
+```
+Core.Api             Controllers, middleware, auth policies, client hosting, DI root
+Core.Application     CQRS handlers, validators, pipeline behaviors, interfaces
+Core.Infrastructure  EF Core, PostgreSQL, JWT, hashing, repositories, providers, jobs
+Core.Domain          Entities and value objects, no framework dependencies
+Core.Test            Integration tests (Testcontainers PostgreSQL)
+Core.Client          React client; talks to the API over HTTP only
+```
+
+Dependencies point inward: Api to Application, Infrastructure to Application, both to Domain. The data model
+is drawn in [docs/er-diagram.md](docs/er-diagram.md); the backend guide is
+[docs/backend/README.md](docs/backend/README.md).
 
 ## Run locally (development)
 
@@ -100,3 +182,13 @@ cd Core.Client && npm ci && npm run lint && npm run build
 - `docs/backend/README.md`, `docs/backend/CLAUDE.md`: the backend starter guides.
 - `Core.Client/README.md`, `Core.Client/CLAUDE.md`: the client starter guides.
 - `STARTERS.md`: where the code came from and how to take starter updates.
+- `docs/er-diagram.md`: the data model.
+
+## License
+
+The original code and documentation are under the [MIT License](LICENSE).
+
+`Core.Client/src/kit/` and `Core.Client/public/img/` are third-party material, not covered by the MIT grant;
+they remain under their original terms (origin to be confirmed by the owner). Some dependencies have
+licenses that need attention, notably Hangfire (LGPL-3.0) and ApexCharts (free only below a revenue
+threshold): see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
