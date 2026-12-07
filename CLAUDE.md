@@ -60,6 +60,55 @@ Data model: `docs/gym/er-diagrams.md`. One gym = one workspace.
 - `dotnet test` and `dotnet ef` must never need or start npm.
 - `.dockerignore`: never exclude `Core.Client/docs/` or `Core.Client/.claude/` (Tailwind scans them; the CSS changes). Re-check the CSS hash after any change (see README, Docker).
 
+## Git workflow
+
+Adds to the rules above, which all still apply: ask before every push, never push to the two source
+starters, no AI attribution lines, explicit paths only. The backend and client guides say to push every
+change before ending a session: asking first wins.
+
+### Branches
+- Every task uses its own short-lived branch from `development` and a draft PR into `development`.
+  Delete the branch after the merge.
+- Only `main`, `stage`, `development` are long-lived. No direct pushes to them.
+- Feature PRs target `development`. Promotion: `development` -> `stage` -> `main`. The repository's
+  default branch is still `main`, so set the base branch on every PR.
+- Squash feature PRs. Promotion PRs use a merge commit: never squash or rebase them.
+
+### Promotion rules (no exceptions, hotfixes included)
+- Feature branches go into `development` only.
+- A PR into `stage` comes only from `development`; a PR into `main` comes only from `stage`.
+- No direct pushes to `development`, `stage` or `main`. A hotfix also goes `development` -> `stage` -> `main`.
+- `promotion-guard` fails a PR with the wrong head branch. It cannot block the merge: that needs branch
+  rules set by a repository admin, so follow these rules even when GitHub allows otherwise.
+
+### What CI runs
+- PR into `development`: size check, backend build and client lint (only for the parts changed). No tests.
+- PR into `stage` and push to `stage`: full CI. The push publishes the images, tagged `tree-<git tree hash>`.
+- Push to `main`: retags the images of the same tree. The full CI runs there only if they are missing.
+- Nothing runs on push to `development`.
+
+### Commits (Conventional Commits 1.0.0)
+- `<type>(<scope>)!: <short description>`; scope and `!` are optional.
+- Scope = a ticket number or the part of the code: `feat(orders): add order cancellation endpoint`.
+- `feat` = minor bump; `fix`, `perf` = patch; `docs`, `refactor` = no bump.
+- Also allowed, no bump: `chore`, `ci`, `test`, `build`, `style`.
+- Not user-facing = no bump. `!` or a `BREAKING CHANGE:` footer = major.
+- The PR title follows the same format.
+
+### Pull requests
+- One concern per PR. If it mixes concerns, split it and ship the urgent, low-risk part first.
+- Size (changed lines):
+  - under 100: one code owner approval;
+  - 100 to 400: one approval from another team member;
+  - over 400: the size check warns; the description says why the PR cannot be split;
+  - over 1,000: the size check fails. Only an explicit, agreed exception (label `size-exception`),
+    for example early in the project.
+- Lifecycle: open as Draft -> automated checks (lint, type check, unit tests) -> size check -> code
+  owners assigned -> review -> approval and merge.
+- Fill in every section of the PR template.
+- UI or behaviour change: attach visual proof (screenshots, a recording or logs).
+- Review comments start with `blocking:`, `suggestion:`, `nitpick:` or `question:`.
+
 ## Serving the client (published app)
 
 `dotnet publish Core.Api` builds `Core.Client` and puts it in `wwwroot`. `Core.Api/Spa/SpaHosting.cs` then serves it:

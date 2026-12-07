@@ -1,6 +1,8 @@
 # =============================================================================
 # Continuous Integration: quick start
 #
+# Reusable: called by ci.yml (stage) and by main.yml (fallback only).
+#
 # Proves the app starts from a clean checkout, the way the README describes:
 # empty database -> migrations -> API up -> the seeded admin can sign in.
 # No client, no npm: the API runs from its Release build, where SpaProxy is not
@@ -9,24 +11,7 @@
 name: CI Quick start
 
 on:
-  push:
-    branches: [main, stage, development]
-    paths:
-      - 'Core.Api/**'
-      - 'Core.Application/**'
-      - 'Core.Domain/**'
-      - 'Core.Infrastructure/**'
-      - 'BackendStarter.slnx'
-      - '.github/workflows/ci-quickstart.yml'
-  pull_request:
-    branches: [main, stage, development]
-    paths:
-      - 'Core.Api/**'
-      - 'Core.Application/**'
-      - 'Core.Domain/**'
-      - 'Core.Infrastructure/**'
-      - 'BackendStarter.slnx'
-      - '.github/workflows/ci-quickstart.yml'
+  workflow_call:
 
 # Least privilege: these jobs only read the repository.
 permissions:
