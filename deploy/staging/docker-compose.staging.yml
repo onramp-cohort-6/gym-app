@@ -36,7 +36,7 @@ services:
 
   # Applies every pending EF Core migration, then exits. The API starts only after it succeeds.
   migrate:
-    image: ${IMAGE_MIGRATOR:-ghcr.io/yasserbraidy/dotnet-backend-starter-migrator:stage}
+    image: ${IMAGE_MIGRATOR:-ghcr.io/yasserbraidy/mono-reactnet-migrator:stage}
     build:
       context: ../..
       target: migrator
@@ -49,7 +49,7 @@ services:
     restart: "no"
 
   api:
-    image: ${IMAGE_API:-ghcr.io/yasserbraidy/dotnet-backend-starter:stage}
+    image: ${IMAGE_API:-ghcr.io/yasserbraidy/mono-reactnet:stage}
     build:
       context: ../..
       target: runtime

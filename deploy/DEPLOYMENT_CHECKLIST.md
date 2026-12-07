@@ -33,8 +33,8 @@ frontend build / container environment.
 | 23 | `RETENTION_ACTIVITY_LOG_DAYS` | no | Delete audit log rows older than this; `0` keeps forever | `365` (default) |
 | 24 | `RETENTION_NOTIFICATION_DAYS` | no | Delete notifications (and per-user rows) older than this; `0` keeps forever | `180` (default) |
 | 25 | `RETENTION_BATCH_SIZE` | no | Rows per delete statement | `5000` (default) |
-| 26 | `IMAGE_API` | no | API image override | `ghcr.io/yasserbraidy/dotnet-backend-starter:stage` (default) |
-| 27 | `IMAGE_MIGRATOR` | no | Migrator image override | `ghcr.io/yasserbraidy/dotnet-backend-starter-migrator:stage` (default) |
+| 26 | `IMAGE_API` | no | API image override | `ghcr.io/yasserbraidy/mono-reactnet:stage` (default) |
+| 27 | `IMAGE_MIGRATOR` | no | Migrator image override | `ghcr.io/yasserbraidy/mono-reactnet-migrator:stage` (default) |
 | 28 | `COMPOSE_PROJECT_NAME` | only if several stacks share one host | Distinct compose project per instance (containers, volumes, network names) | `client1` |
 
 Also accepted by the API as extra `api.environment` entries (`Section__Key`), not in the compose file by default:

@@ -17,7 +17,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "https://localhost:7025"
+      "value": "https://localhost:7125"
     },
     {
       "key": "accessToken",
