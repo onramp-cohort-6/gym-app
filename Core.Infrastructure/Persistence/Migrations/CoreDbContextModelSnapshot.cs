@@ -2716,6 +2716,9 @@ namespace Core.Infrastructure.Persistence.Migrations
                     b.Property<string>("UpdatedBy")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("WorkspaceId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedAt");
@@ -2723,6 +2726,8 @@ namespace Core.Infrastructure.Persistence.Migrations
                     b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("IsDeleted");
+
+                    b.HasIndex("WorkspaceId");
 
                     b.HasIndex("CreatedByUserId", "CreatedAt");
 
@@ -2784,6 +2789,9 @@ namespace Core.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("WorkspaceId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("NotificationId");
@@ -2806,6 +2814,9 @@ namespace Core.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("RecipientType")
                         .HasColumnType("integer");
+
+                    b.Property<Guid?>("WorkspaceId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -2842,7 +2853,12 @@ namespace Core.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("WorkspaceId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("WorkspaceId");
 
                     b.HasIndex("NotificationId", "UserId")
                         .IsUnique();

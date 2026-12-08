@@ -59,7 +59,7 @@ public sealed class TenancyArchitectureTests
         ["ExternalLogin"] = (Kind.User, "linked sign-in of a user"),
         ["UserActivityGroup"] = (Kind.User, "personal activity timeline"),
         ["UserActivityEvent"] = (Kind.User, "child of UserActivityGroup"),
-        ["UserNotification"] = (Kind.User, "per-recipient state; gym id arrives with the notification tables PR"),
+        ["UserNotification"] = (Kind.User, "per-recipient state; nullable WorkspaceId copied from the notification"),
 
         // Global (platform owned).
         ["Permission"] = (Kind.Global, "platform owned catalogue"),
@@ -79,9 +79,9 @@ public sealed class TenancyArchitectureTests
         ["WebhookDeliveryAttempt"] = (Kind.Other, "child of WebhookDelivery, no WorkspaceId of its own (starter)"),
         ["FeatureSwitch"] = (Kind.Other, "polymorphic scope (platform, gym or membership)"),
         ["ActivityLog"] = (Kind.Other, "nullable WorkspaceId, written by the platform too"),
-        ["Notification"] = (Kind.Other, "no WorkspaceId yet; added by the notification tables PR"),
-        ["NotificationRecipient"] = (Kind.Other, "no WorkspaceId yet; added by the notification tables PR"),
-        ["NotificationOutboxMessage"] = (Kind.Other, "no WorkspaceId yet; delivery is per user"),
+        ["Notification"] = (Kind.Other, "nullable WorkspaceId, null = platform-wide"),
+        ["NotificationRecipient"] = (Kind.Other, "nullable WorkspaceId, null = platform-wide"),
+        ["NotificationOutboxMessage"] = (Kind.Other, "nullable WorkspaceId, null = platform-wide"),
     };
 
     private static List<IEntityType> ModelEntities()
