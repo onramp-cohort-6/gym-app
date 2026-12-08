@@ -1,0 +1,180 @@
+# =============================================================================
+# Mobile app (Core.Mobile, Flutter): format check, analysis, tests, OpenAPI export.
+#
+# Path filtered: it runs only when Core.Mobile or this file changes. The reverse also holds for pull
+# requests into development: the backend and client checks list their own paths, which do not include
+# Core.Mobile, so a mobile-only change never starts them.
+#
+# Policy (same as the other checks):
+#   - Pull request into development: cheap. Format check and analysis only, no tests.
+#   - Pull request into stage and push to stage: full. Adds the tests and the OpenAPI export.
+#   - Nothing runs on push to development.
+# Core.Mobile does not exist yet: until it has a pubspec.yaml every job reports that and does nothing.
+# The Flutter version is not pinned yet (unknown, verify when the app is created): it follows the stable channel.
+# =============================================================================
+name: Mobile
+
+on:
+  pull_request:
+    branches: [development, stage]
+    paths:
+      - 'Core.Mobile/**'
+      - '.github/workflows/mobile.yml'
+  push:
+    branches: [stage]
+    paths:
+      - 'Core.Mobile/**'
+      - '.github/workflows/mobile.yml'
+  # Manual run: regenerate the OpenAPI document for the Dart client.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Format and analyze
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Core.Mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Find the app
+        id: app
+        working-directory: .
+        run: |
+          if [ -f Core.Mobile/pubspec.yaml ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Core.Mobile/pubspec.yaml does not exist yet, nothing to check."
+          fi
+
+      - name: Setup Flutter
+        if: steps.app.outputs.present == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        if: steps.app.outputs.present == 'true'
+        run: flutter pub get
+
+      - name: Format check
+        if: steps.app.outputs.present == 'true'
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze
+        if: steps.app.outputs.present == 'true'
+        run: flutter analyze
+
+  test:
+    name: Tests
+    # Not on pull requests into development (cheap checks only there).
+    if: ${{ github.event_name != 'pull_request' || github.base_ref != 'development' }}
+    needs: check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Core.Mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Find the app
+        id: app
+        working-directory: .
+        run: |
+          if [ -f Core.Mobile/pubspec.yaml ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Core.Mobile/pubspec.yaml does not exist yet, no tests to run."
+          fi
+
+      - name: Setup Flutter
+        if: steps.app.outputs.present == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        if: steps.app.outputs.present == 'true'
+        run: flutter pub get
+
+      - name: Test
+        if: steps.app.outputs.present == 'true'
+        run: flutter test
+
+  openapi:
+    name: OpenAPI export
+    if: ${{ github.event_name != 'pull_request' || github.base_ref != 'development' }}
+    runs-on: ubuntu-latest
+    # The API needs a database to start (it seeds on startup). The password is a throwaway value for this job only.
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg17-trixie
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-throwaway
+          POSTGRES_DB: openapi
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d openapi"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      ConnectionStrings__CoreDb: Host=localhost;Port=5432;Database=openapi;Username=postgres;Password=ci-only-throwaway
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://localhost:5199
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install dotnet-ef
+        run: dotnet tool install --global dotnet-ef --version '11.*'
+
+      # No npm anywhere: the API runs alone in Development and dotnet ef never starts the client.
+      - name: Build the API
+        run: dotnet build Core.Api -c Release
+
+      - name: Apply migrations
+        run: dotnet ef database update --no-build -c CoreDbContext --configuration Release --project Core.Infrastructure --startup-project Core.Api
+
+      - name: Export /openapi/v1.json
+        run: |
+          dotnet run --project Core.Api --no-build -c Release --no-launch-profile > api.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:5199/health > /dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:5199/openapi/v1.json -o openapi-v1.json
+          kill %1 || true
+          test -s openapi-v1.json
+
+      - name: Upload the OpenAPI document
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-v1
+          path: openapi-v1.json
+          if-no-files-found: error
+
+      - name: API log on failure
+        if: failure()
+        run: tail -n 100 api.log || true
