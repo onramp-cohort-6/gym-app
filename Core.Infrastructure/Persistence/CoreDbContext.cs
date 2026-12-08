@@ -9,6 +9,7 @@ using Core.Domain.Features;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Domain.Jobs;
+using Core.Domain.Media;
 using Core.Domain.Notifications;
 using Core.Domain.Tickets;
 using Core.Domain.Webhooks;
@@ -70,6 +71,7 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<UserNotification> UserNotifications => Set<UserNotification>();
     public DbSet<NotificationOutboxMessage> NotificationOutboxMessages => Set<NotificationOutboxMessage>();
     public DbSet<OutboxEvent> OutboxEvents => Set<OutboxEvent>();
+    public DbSet<MediaAsset> MediaAssets => Set<MediaAsset>();
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<TicketComment> TicketComments => Set<TicketComment>();
     public DbSet<AppSettings> AppSettings => Set<AppSettings>();
