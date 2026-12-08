@@ -2,7 +2,7 @@
 # _common.sh - shared setup for the db-ops scripts. Not run directly.
 #
 # Targets (the PostgreSQL this repository can run):
-#   dev      the container run-starter.sh / run-starter.bat starts (default name mono-reactnet-postgres,
+#   dev      the container run-starter.sh / run-starter.bat starts (default name gym-app-postgres,
 #            database mono-reactnet-db). Works from any directory.
 #   compose  the `db` service of the root docker-compose.yml. Run from the repository root.
 #   staging  the `db` service of deploy/staging/docker-compose.staging.yml, run ON THE STAGING SERVER from
@@ -17,7 +17,7 @@ resolve_target() {
   case "$1" in
     dev)
       MODE=docker
-      CONTAINER="${DEV_DB_CONTAINER:-mono-reactnet-postgres}"
+      CONTAINER="${DEV_DB_CONTAINER:-gym-app-postgres}"
       DB_USER=postgres
       DB_NAME="${DEV_DB_NAME:-mono-reactnet-db}"
       ;;
@@ -55,5 +55,5 @@ dbexec() {
 }
 
 backup_dir_for() {
-  echo "${BACKUP_DIR:-$HOME/db-backups/mono-reactnet/$1}"
+  echo "${BACKUP_DIR:-$HOME/db-backups/gym-app/$1}"
 }
