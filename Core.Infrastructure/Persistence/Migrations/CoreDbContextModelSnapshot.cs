@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208181925_AddGymPermissionsAndRoles";
+    public override string LastMigrationId => "20261208183921_AddOutboxEvents";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -847,6 +847,59 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         ReleasedAt = new DateTimeOffset(new DateTime(2025, 9, 29, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                         Version = "1.3.5"
                     });
+            });
+
+        modelBuilder.Entity("Core.Domain.Events.OutboxEvent", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("AggregateId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("AggregateType")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int>("Attempts")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<string>("LastError")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<DateTimeOffset>("NextAttemptAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("OccurredAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Payload")
+                    .IsRequired()
+                    .HasColumnType("jsonb");
+
+                b.Property<DateTimeOffset?>("ProcessedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<Guid?>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("NextAttemptAt")
+                    .HasFilter("\"ProcessedAt\" IS NULL");
+
+                b.HasIndex("AggregateType", "AggregateId");
+
+                b.ToTable("OutboxEvents");
             });
 
         modelBuilder.Entity("Core.Domain.Features.FeatureSwitch", b =>
@@ -3042,6 +3095,18 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         LogRetentionDays = 30,
                         MaxLogLinesPerRun = 5000,
                         Name = "MFA reset completion",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001960"),
+                        CronExpression = "* * * * *",
+                        Description = "Run due domain events through their registered handlers, retry failures with backoff, dead-letter exhausted ones and purge old processed events",
+                        IsEnabled = true,
+                        Key = "DomainOutboxDispatch",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Domain outbox dispatch",
                         TimeZoneId = "UTC"
                     });
             });

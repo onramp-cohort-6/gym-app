@@ -82,6 +82,7 @@ public sealed class TenancyArchitectureTests
         ["Notification"] = (Kind.Other, "nullable WorkspaceId, null = platform-wide"),
         ["NotificationRecipient"] = (Kind.Other, "nullable WorkspaceId, null = platform-wide"),
         ["NotificationOutboxMessage"] = (Kind.Other, "nullable WorkspaceId, null = platform-wide"),
+        ["OutboxEvent"] = (Kind.Other, "nullable WorkspaceId, no FK, null = global event"),
     };
 
     private static List<IEntityType> ModelEntities()
