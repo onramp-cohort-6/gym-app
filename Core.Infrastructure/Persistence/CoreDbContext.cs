@@ -5,6 +5,7 @@ using Core.Domain.Activity;
 using Core.Domain.Audit;
 using Core.Domain.Changelog;
 using Core.Domain.Features;
+using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Domain.Jobs;
 using Core.Domain.Notifications;
@@ -79,6 +80,9 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<WebhookSubscription> WebhookSubscriptions => Set<WebhookSubscription>();
     public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
     public DbSet<WebhookDeliveryAttempt> WebhookDeliveryAttempts => Set<WebhookDeliveryAttempt>();
+    public DbSet<GymSettings> GymSettings => Set<GymSettings>();
+    public DbSet<GymPolicies> GymPolicies => Set<GymPolicies>();
+    public DbSet<MemberProfile> MemberProfiles => Set<MemberProfile>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

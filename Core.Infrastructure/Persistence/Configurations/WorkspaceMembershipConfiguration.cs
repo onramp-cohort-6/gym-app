@@ -32,6 +32,8 @@ public sealed class WorkspaceMembershipConfiguration : IEntityTypeConfiguration<
 
         builder.Property(x => x.IsActive).IsRequired();
         builder.Property(x => x.JoinedAt).IsRequired();
+        builder.Property(x => x.HideRequestedByMember).IsRequired().HasDefaultValue(false);
+        builder.Property(x => x.HideRequestedByGym).IsRequired().HasDefaultValue(false);
 
         builder.Property(x => x.CreatedAt).IsRequired();
         builder.Property(x => x.CreatedBy);
