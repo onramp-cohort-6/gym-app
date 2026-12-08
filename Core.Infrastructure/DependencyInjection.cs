@@ -40,6 +40,8 @@ public static class DependencyInjection
         services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
         services.AddScoped<IWorkspaceMembershipRepository, WorkspaceMembershipRepository>();
         services.AddScoped<IGymRepository, GymRepository>();
+        services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
+        services.Configure<MediaOptions>(configuration.GetSection(MediaOptions.SectionName));
         services.AddScoped<IFeatureSwitchRepository, FeatureSwitchRepository>();
 
         // Redis cache for permission names and feature-switch rows. No connection string = no cache
@@ -206,9 +208,15 @@ public static class DependencyInjection
 
         var storageProvider = configuration["FileStorage:Provider"] ?? "Local";
         if (storageProvider.Equals("Cloudflare", StringComparison.OrdinalIgnoreCase))
+        {
             services.AddScoped<IFileStorageService, CloudflareFileStorageService>();
+            services.AddScoped<IMediaStorage, CloudflareFileStorageService>();
+        }
         else
+        {
             services.AddScoped<IFileStorageService, LocalFileStorageService>();
+            services.AddScoped<IMediaStorage, UnavailableMediaStorage>();
+        }
 
         return services;
     }
