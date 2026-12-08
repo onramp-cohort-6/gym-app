@@ -14,14 +14,25 @@ public sealed class CallerContextService(
     IRoleRepository roleRepository,
     IAssistantGrantRepository assistantGrantRepository,
     IApiKeyService apiKeyService,
+    ITenantScope tenantScope,
     ILogger<CallerContextService> logger) : ICallerContextService
 {
     private Task<Result<CallerContext>>? _cached;
 
     public Task<Result<CallerContext>> GetAsync(CancellationToken cancellationToken = default)
     {
-        _cached ??= LoadAsync(cancellationToken);
+        _cached ??= LoadAndScopeAsync(cancellationToken);
         return _cached;
+    }
+
+    // The tenancy filter learns the session workspace only from a context that passed every check
+    // below (live membership, usable workspace). Until then gym-scoped queries return nothing.
+    private async Task<Result<CallerContext>> LoadAndScopeAsync(CancellationToken cancellationToken)
+    {
+        var result = await LoadAsync(cancellationToken);
+        if (result.IsSuccess && result.Value is { } context)
+            tenantScope.UseWorkspace(context.WorkspaceId);
+        return result;
     }
 
     private async Task<Result<CallerContext>> LoadAsync(CancellationToken cancellationToken)
