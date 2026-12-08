@@ -25,4 +25,16 @@ public sealed class WorkspaceMembership : AuditableEntity
     public bool IsActive { get; set; } = true;
     public DateTimeOffset JoinedAt { get; set; }
     public Guid? InvitedByUserId { get; set; }
+
+    /// <summary>When the member left the gym (UTC). Set together with <see cref="IsActive"/> = false.</summary>
+    public DateTimeOffset? LeftAt { get; set; }
+
+    /// <summary>The leaving member asked for their content to be hidden.</summary>
+    public bool HideRequestedByMember { get; set; }
+
+    /// <summary>The gym asked for the leaving member's content to be hidden.</summary>
+    public bool HideRequestedByGym { get; set; }
+
+    /// <summary>Set when either side said yes: the member's content is hidden from this time.</summary>
+    public DateTimeOffset? ContentHiddenAt { get; set; }
 }

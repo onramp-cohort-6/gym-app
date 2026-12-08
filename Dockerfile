@@ -8,8 +8,8 @@
 #   migrations-build / migrator   EF migration bundle image (run once before the app)
 #   runtime        lean ASP.NET image, non-root. The LAST stage: a plain `docker build .` produces it.
 #
-#   docker build --target runtime  -t mono-reactnet .
-#   docker build --target migrator -t mono-reactnet-migrator .
+#   docker build --target runtime  -t gym-app .
+#   docker build --target migrator -t gym-app-migrator .
 # =============================================================================
 
 # =============================================================================

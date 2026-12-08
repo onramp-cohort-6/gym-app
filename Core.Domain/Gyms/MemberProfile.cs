@@ -1,0 +1,38 @@
+using Core.Domain.Common;
+using Core.Domain.Identity;
+
+namespace Core.Domain.Gyms;
+
+public enum ExperienceLevel
+{
+    Beginner = 1,
+    Intermediate = 2,
+    Advanced = 3
+}
+
+/// <summary>
+/// What a member says about themselves in one gym, one row per membership (the primary key is the membership id).
+/// Carries its own <see cref="WorkspaceId"/>, which must equal the membership's (the handler that creates it copies it).
+/// </summary>
+public sealed class MemberProfile : IGymScoped
+{
+    public Guid WorkspaceMembershipId { get; set; }
+    public WorkspaceMembership WorkspaceMembership { get; set; } = null!;
+
+    public Guid WorkspaceId { get; set; }
+
+    /// <summary>Number the front desk uses to find the member.</summary>
+    public string? MemberNumber { get; set; }
+    public string? Bio { get; set; }
+
+    /// <summary>Used by buddy matching.</summary>
+    public string? Goals { get; set; }
+    public ExperienceLevel? ExperienceLevel { get; set; }
+
+    /// <summary>Days and hours as JSON.</summary>
+    public string? PreferredTimes { get; set; }
+
+    public bool LookingForPartner { get; set; }
+    public bool DmsEnabled { get; set; }
+    public bool ShowOnLeaderboard { get; set; } = true;
+}
