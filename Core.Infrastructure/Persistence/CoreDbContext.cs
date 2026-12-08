@@ -4,6 +4,7 @@ using Core.Application.Common.Interfaces;
 using Core.Domain.Activity;
 using Core.Domain.Audit;
 using Core.Domain.Changelog;
+using Core.Domain.Events;
 using Core.Domain.Features;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
@@ -68,6 +69,7 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<NotificationRecipient> NotificationRecipients => Set<NotificationRecipient>();
     public DbSet<UserNotification> UserNotifications => Set<UserNotification>();
     public DbSet<NotificationOutboxMessage> NotificationOutboxMessages => Set<NotificationOutboxMessage>();
+    public DbSet<OutboxEvent> OutboxEvents => Set<OutboxEvent>();
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<TicketComment> TicketComments => Set<TicketComment>();
     public DbSet<AppSettings> AppSettings => Set<AppSettings>();
