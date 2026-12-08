@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208181049_AddGymSettingsPoliciesMemberProfile";
+    public override string LastMigrationId => "20261208181925_AddGymPermissionsAndRoles";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1814,6 +1814,102 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         CreatedBy = "System",
                         Description = "Publish, edit, and delete changelog releases",
                         Name = "changelog.write"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001201"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Accept, reject or enter member check-ins",
+                        Name = "checkin.manage"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001202"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Give or take staff points (Manager and Admin only)",
+                        Name = "points.adjust"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001203"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Manage point rules and double-points windows",
+                        Name = "points.rules.manage"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001204"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Create and run challenges",
+                        Name = "challenges.manage"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001205"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Manage shop categories and items",
+                        Name = "shop.manage"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001206"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Handle shop reservations",
+                        Name = "shop.fulfil"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001207"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Manage services, spaces and session series",
+                        Name = "services.manage"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001208"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Approve or decline bookings",
+                        Name = "bookings.manage"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001209"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Manage own coach availability and time off",
+                        Name = "availability.manage"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001210"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Review reports and moderate content",
+                        Name = "moderation.manage"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001211"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Manage membership plans, subscriptions and dues",
+                        Name = "memberships.manage"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001212"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Record member payments",
+                        Name = "payments.record"
                     });
             });
 
@@ -2132,6 +2228,42 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         Description = "Standard user",
                         Level = 2,
                         Name = "User"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000000003"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Runs the gym day to day",
+                        Level = 2,
+                        Name = "Manager"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000000004"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Trains members and manages own availability",
+                        Level = 3,
+                        Name = "Coach"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000000005"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Checks members in and handles the counter",
+                        Level = 3,
+                        Name = "Front desk"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000000006"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "A person who joined the gym",
+                        Level = 4,
+                        Name = "Member"
                     });
             });
 
@@ -2217,7 +2349,197 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     },
                     new
                     {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001201")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001202")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001203")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001204")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001205")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001206")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001207")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001208")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001209")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001210")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001211")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001212")
+                    },
+                    new
+                    {
                         RoleId = new Guid("00000000-0000-0000-0000-000000000002"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001102")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000000501")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000000502")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000000503")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000000401")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000000801")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001102")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001201")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001202")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001203")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001204")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001205")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001206")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001207")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001208")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001209")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001210")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001211")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001212")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000004"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001102")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000004"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001209")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000005"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001102")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000005"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001201")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000005"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001206")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000005"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001208")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000005"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001212")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000006"),
                         PermissionId = new Guid("00000000-0000-0000-0000-000000001102")
                     });
             });

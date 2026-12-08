@@ -57,6 +57,21 @@ public static class FeatureRegistry
         public const string Billing = "billing";
 
         public const string Tickets = "tickets";
+
+        // Gym modules (docs/gym/er-diagrams.md). No switch row means on, AI keys included.
+        public const string GymCheckIn = "gym.checkIn";
+        public const string GymChallenges = "gym.challenges";
+        public const string GymShop = "gym.shop";
+        public const string GymServices = "gym.services";
+        public const string GymSocial = "gym.social";
+        public const string GymChat = "gym.chat";
+        public const string GymTrainTogether = "gym.trainTogether";
+        public const string GymReports = "gym.reports";
+        public const string GymComeback = "gym.comeback";
+        public const string GymAiAssistant = "gym.ai.assistant";
+        public const string GymAiBuddyMatching = "gym.ai.buddyMatching";
+        public const string GymAiCoach = "gym.ai.coach";
+        public const string GymAccounting = "gym.accounting";
     }
 
     public static IReadOnlyList<FeatureDefinition> All { get; } =
@@ -106,6 +121,20 @@ public static class FeatureRegistry
         new(Keys.Billing, "Billing", "Dashboard and content"),
 
         new(Keys.Tickets, "Support tickets", "Support"),
+
+        new(Keys.GymCheckIn, "Check-in and points", "Gym"),
+        new(Keys.GymChallenges, "Challenges", "Gym"),
+        new(Keys.GymShop, "Gym shop", "Gym"),
+        new(Keys.GymServices, "Services and booking", "Gym"),
+        new(Keys.GymSocial, "Social feed", "Gym"),
+        new(Keys.GymChat, "Chat", "Gym"),
+        new(Keys.GymTrainTogether, "Train together", "Gym"),
+        new(Keys.GymReports, "Reports and moderation", "Gym"),
+        new(Keys.GymComeback, "Comeback engine", "Gym"),
+        new(Keys.GymAiAssistant, "AI assistant", "Gym AI"),
+        new(Keys.GymAiBuddyMatching, "AI buddy matching", "Gym AI"),
+        new(Keys.GymAiCoach, "AI coach", "Gym AI"),
+        new(Keys.GymAccounting, "Accounting", "Gym"),
     ];
 
     public static bool IsKnown(string key) => All.Any(f => f.Key == key);

@@ -137,6 +137,15 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
         modelBuilder.Entity<RolePermission>().HasData(
             new RolePermission { RoleId = userRoleId, PermissionId = PermissionCatalog.Ids.ChangelogRead });
 
+        // Default gym roles (Manager, Coach, Front desk, Member): global templates with stable ids.
+        modelBuilder.Entity<Role>().HasData(GymRoles.All.Select(r => new Role
+        {
+            Id = r.Id, Name = r.Name, Description = r.Description, Level = r.Level, WorkspaceId = null,
+            CreatedAt = seedCreatedAt, CreatedBy = "System",
+        }));
+        modelBuilder.Entity<RolePermission>().HasData(
+            GymRoles.All.SelectMany(r => r.PermissionIds.Select(p => new RolePermission { RoleId = r.Id, PermissionId = p })));
+
         // ── Seed system user (for activity group seeding) ─────────────────────────
         var seedUserId = Guid.Parse("00000000-0000-0000-0000-000000000099");
         modelBuilder.Entity<User>().HasData(new User
