@@ -38,6 +38,7 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
         services.AddScoped<IWorkspaceMembershipRepository, WorkspaceMembershipRepository>();
+        services.AddScoped<IGymRepository, GymRepository>();
         services.AddScoped<IFeatureSwitchRepository, FeatureSwitchRepository>();
 
         // Redis cache for permission names and feature-switch rows. No connection string = no cache
