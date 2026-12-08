@@ -13,11 +13,25 @@ using Core.Domain.Webhooks;
 
 namespace Core.Infrastructure.Persistence;
 
-public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProtectionKeyContext
+public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProtectionKeyContext, ITenantFilterSource
 {
-    public CoreDbContext(DbContextOptions<CoreDbContext> options) : base(options)
+    private readonly ITenantScope? _tenantScope;
+
+    /// <param name="options">EF options.</param>
+    /// <param name="tenantScope">
+    /// The workspace the global tenancy filter uses. Null (contexts built outside DI, such as the job
+    /// log factory) means no workspace: gym-scoped queries return nothing, never everything.
+    /// </param>
+    public CoreDbContext(DbContextOptions<CoreDbContext> options, ITenantScope? tenantScope = null) : base(options)
     {
+        _tenantScope = tenantScope;
     }
+
+    /// <inheritdoc />
+    public Guid? CurrentWorkspaceId => _tenantScope?.WorkspaceId;
+
+    /// <inheritdoc />
+    public bool TenantFilterBypassed => _tenantScope?.IsBypassed ?? false;
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
@@ -74,6 +88,8 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
         modelBuilder.HasPostgresExtension("citext");
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CoreDbContext).Assembly);
+
+        TenantQueryFilter.Apply(modelBuilder, this);
 
         SeedData(modelBuilder);
     }

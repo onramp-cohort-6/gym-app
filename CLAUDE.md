@@ -38,7 +38,7 @@ Data model: `docs/gym/er-diagrams.md`. One gym = one workspace.
 - Other cases follow the tenancy matrix: `Workspaces` (tenant root), `Roles` (null `WorkspaceId` =
   global), `RolePermissions` (through `Roles`), `FeatureSwitches` (polymorphic scope),
   `OutboxEvents` (nullable, no FK).
-- No global query filter exists yet: every query must filter by workspace until one is built.
+- One global query filter on `WorkspaceId` applies to every entity that implements `IGymScoped` (`Core.Domain/Common`), using the session workspace set by `CallerContextService` (`ITenantScope`). Fail closed: no workspace means no rows. There is no silent platform-admin or job bypass: use `ITenantScope.Bypass("reason")` or `UseWorkspace(id)`. Starter tables that already carry a `WorkspaceId` are not auto-filtered; their handlers still filter explicitly. `TenancyArchitectureTests` fails a new table that is neither `IGymScoped` nor classified.
 - Timestamps are UTC. Opening hours and schedule times are gym-local wall-clock times.
 - Daily rules use the gym-local date, from `Workspace.TimeZone`. It is required for gyms (the column
   is still nullable, so gym code must enforce it).

@@ -31,6 +31,7 @@ public static class DependencyInjection
 
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<ICallerContextService, CallerContextService>();
+        services.AddScoped<ITenantScope, TenantScope>();
         services.AddScoped<ISessionWorkspaceResolver, SessionWorkspaceResolver>();
         services.AddScoped<AuditableEntityInterceptor>();
 
