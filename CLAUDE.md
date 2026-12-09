@@ -86,6 +86,11 @@ change before ending a session: asking first wins.
 - PR into `stage` and push to `stage`: full CI. The push publishes the images, tagged `tree-<git tree hash>`.
 - Push to `main`: retags the images of the same tree. The full CI runs there only if they are missing.
 - Nothing runs on push to `development`.
+- Mobile (`mobile.yml`, Flutter): path filtered, it runs only when `Core.Mobile/**` or the workflow file
+  changes, and the backend and client checks do not list `Core.Mobile`, so a mobile-only change starts
+  nothing else. PR into `development`: format check and analysis only. PR into `stage` and push to `stage`:
+  also the tests and the OpenAPI export. Until `Core.Mobile/pubspec.yaml` exists every job reports that
+  and does nothing; the Flutter version is not pinned yet (unknown, verify when the app is created).
 
 ### Commits (Conventional Commits 1.0.0)
 - `<type>(<scope>)!: <short description>`; scope and `!` are optional.
