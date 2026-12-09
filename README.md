@@ -176,6 +176,20 @@ dotnet test BackendStarter.slnx           # needs Docker
 cd Core.Client && npm ci && npm run lint && npm run build
 ```
 
+## Security scanning
+
+| Check | When it runs | What fails | New |
+|---|---|---|---|
+| NuGet vulnerabilities (`security.yml`, `dotnet list package`) | every Monday and by hand | any vulnerable package | no |
+| Dependabot (`.github/dependabot.yml`: nuget, npm, github-actions, docker) | weekly | nothing: it opens grouped pull requests into `development` (minor and patch together, a major update alone) | yes |
+| CodeQL (`codeql.yml`: C# and JavaScript/TypeScript) | pull request into `stage`, every Tuesday, by hand | nothing blocks the merge today (not a required check); alerts appear under Security > Code scanning | yes |
+| Trivy on the app and migrator images (`ci-docker.yml`) | pull request into `stage` and push to `stage`, before the images are published | HIGH or CRITICAL vulnerabilities that have a fix | yes |
+| Trivy on the repository files (`security.yml`, second job: client lock file, secrets, Dockerfile configuration) | every Monday and by hand | fixable HIGH or CRITICAL vulnerabilities and HIGH or CRITICAL secrets | yes |
+
+- **Read the findings:** Trivy shows every finding in the job summary of the run (a warning for the ones that do not fail the job); CodeQL alerts are in the repository's Security tab.
+- **Suppress a false positive:** add its id to `.trivyignore` with the reason in the comment above it and an expiry date (`exp:`), and get a code owner review. For a CodeQL alert, dismiss it in the Security tab and choose a reason.
+- Nothing runs on push to `development`. None of these checks is required for merging yet.
+
 ## More
 
 - `CLAUDE.md`: project rules and where the guides are.
