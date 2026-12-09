@@ -3,6 +3,7 @@ import { REDIRECT_URL_KEY } from '@/domain/constants/app.constant'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuth } from '@/auth'
 import { useMePolicy } from '@/hooks/useMePolicy'
+import { useDashboardAccess } from '@/hooks/useDashboardAccess'
 
 const { unAuthenticatedEntryPath } = appConfig
 
@@ -10,6 +11,7 @@ const ProtectedRoute = () => {
     const { authenticated, user } = useAuth()
     // S9: the policy says when the sign-in gate applies to this user (hint only; the API is the gate).
     const { mustVerifyEmail, setupRequired } = useMePolicy()
+    const hasAccess = useDashboardAccess()
     const { pathname } = useLocation()
 
     const pathName = location.pathname
@@ -24,6 +26,12 @@ const ProtectedRoute = () => {
                 to={`${unAuthenticatedEntryPath}${getPathName}`}
             />
         )
+    }
+
+    // The dashboard is for gym staff: a session without dashboard.access never renders a protected page, not even
+    // for one frame (the check reads the token claims, no request). The no-access screen ends the session.
+    if (!hasAccess) {
+        return <Navigate replace to="/no-access" />
     }
 
     // Credentials rotation pending — the API rejects everything else anyway;
