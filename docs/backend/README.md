@@ -2079,10 +2079,12 @@ docker compose up --build
 
 | Service | Host port | Container port | Image |
 |---|---|---|---|
-| `api` | 5000 | 8080 | Built from `Dockerfile` |
-| `db` | 5432 | 5432 | `pgvector/pgvector:0.8.7-pg17-trixie` |
+| `app` (API + React client) | 5210 (`APP_PORT`) | 8080 | Built from `Dockerfile`, target `runtime` |
+| `db` | 5451 (127.0.0.1 only) | 5432 | `pgvector/pgvector:0.8.7-pg17-trixie` |
+| `redis` | not published | 6379 | `redis:7-alpine` (cache only) |
+| `migrator` | none | none | Built from `Dockerfile`, target `migrator`; applies the EF migrations and exits, the app starts after it succeeded |
 
-The compose file sets all required environment variables (connection string, JWT key, CORS origins, file storage). The `pgdata` named volume persists database data across container restarts.
+Copy `.env.example` to `.env` first and fill in `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `JWT_KEY` and `SEED_ADMIN_PASSWORD` (the file is git-ignored). The compose file sets the other environment variables (connection string, JWT issuer and audience, seed admin, file storage, Redis). The client and the API share one origin, so no CORS origins are needed. The `pgdata` named volume persists database data across container restarts.
 
 ```bash
 # Stop and remove containers (data preserved)
@@ -2092,7 +2094,7 @@ docker compose down
 docker compose down -v
 
 # View logs
-docker compose logs -f api
+docker compose logs -f app
 ```
 
 ### Staging stack (`deploy/staging/`)
@@ -2169,14 +2171,15 @@ Starts the starter's own Postgres container (`starter-postgres-demo` on **localh
 ### Option B — docker compose (API + PostgreSQL containers)
 
 ```bash
-git clone https://github.com/yasserbraidy/dotnet-backend-starter.git
-cd dotnet-backend-starter
+git clone https://github.com/onramp-cohort-6/gym-app.git
+cd gym-app
+cp .env.example .env        # fill in the secrets first
 docker compose up --build
 
-# API is available at http://localhost:5000
-# Swagger UI:    http://localhost:5000/swagger
-# OpenAPI spec:  http://localhost:5000/openapi/v1.json
-# Health check:  http://localhost:5000/health
+# App (API + client) is available at http://localhost:5210
+# Health check:  http://localhost:5210/health
+# Swagger UI:    http://localhost:5210/swagger        (only with SWAGGER_ENABLED=true in .env)
+# OpenAPI spec:  http://localhost:5210/openapi/v1.json (same switch)
 ```
 
 ### Option C — local PostgreSQL + dotnet run
@@ -2210,10 +2213,10 @@ In **Development** the API seeds a platform admin at startup (only while none ex
 `admin@example.com` / `Admin@1234`.
 
 ```bash
-curl -k -X POST https://localhost:7025/api/v1/auth/login \
+curl -k -X POST https://localhost:7125/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"admin@example.com","password":"Admin@1234"}'
-# (port 5000 instead of 7025 when running through docker compose)
+# (http://localhost:5210 instead of https://localhost:7125 when running through docker compose)
 ```
 
 #### Usernames
