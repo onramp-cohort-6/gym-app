@@ -191,7 +191,7 @@ Roles carry `permission` JWT claims. Protect a controller action:
 `PermissionPolicyProvider` creates policies dynamically from `"Permission:x.y"` strings.
 `PermissionAuthorizationHandler` validates the `permission` claim in the JWT.
 
-All 14 permissions are defined in `Core.Domain/Identity/PermissionCatalog.cs` with stable GUIDs and policy string constants. Add new permissions there — no other files need changing.
+All 26 permissions (14 starter + 12 gym) are defined in `Core.Domain/Identity/PermissionCatalog.cs` with stable GUIDs and policy string constants. Add new permissions there — no other files need changing.
 
 ### CallerContext
 Handlers that need the authenticated user's full context inject `ICallerContextService` and call `.GetAsync()`. It validates the user is still active, resolves the `WorkspaceMembership` for (user, `workspace_id` claim) — Role + Workspace in one query — and caches the result per request. `CallerContext.WorkspaceId` is that session workspace id, and `RoleId`/`RoleLevel`/`PermissionNames` come from the membership's role; `IsPlatformAdmin` comes from `User.IsPlatformAdmin` and is independent of the workspace role. A missing/inactive membership, an inactive workspace, or a missing `workspace_id` claim fails with 401 `Auth.WorkspaceAccessRevoked` — removal and role changes take effect on the very next request, no token expiry needed.

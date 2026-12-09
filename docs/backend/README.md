@@ -163,16 +163,16 @@ Open a pull request into `development`. Projects receive the fix after it reache
    - `SeedRequireEmailVerificationOff` unconditionally sets `RequireEmailVerification = false` on the `AppSettings` singleton (`…00a0`). If you had already turned the gate on, it gets switched back off — re-enable via `PUT /api/v1/settings` after migrating.
    - `AddMustChangeCredentials` adds the column (default `false`) and then flags **only** the starter's runtime-seeded admin row `00000000-0000-0000-0000-000000000100` via raw SQL. If your database was created by an earlier copy of this starter and your real admin *is* that row, it will be forced through credential rotation again — either let them rotate, give the row a different Id/your own admin first, or clear the flag after migrating (`UPDATE "Users" SET "MustChangeCredentials" = false WHERE "Id" = '00000000-0000-0000-0000-000000000100'`). An admin with any other Id is untouched. The startup `DatabaseSeeder` never creates a second platform admin — it no-ops once one exists — and any admin it does seed is flagged by design.
 
-   The `HasData` seeds (Admin/User roles, the 16 permissions, "Default Organization" workspace, the `seed@system.local` row, the `AppSettings` singleton, the four `AppIntegration` rows) are idempotent upserts by stable GUID — safe to apply, just know those rows will appear in your DB.
+   The `HasData` seeds (Admin/User roles, the 26 permissions, "Default Organization" workspace, the `seed@system.local` row, the `AppSettings` singleton, the four `AppIntegration` rows) are idempotent upserts by stable GUID — safe to apply, just know those rows will appear in your DB.
 
-9. **Take later starter updates from tags.** Per `Plan.md`, each roadmap phase ships as **its own tagged release** of the starter — one phase per release, each with release notes. To pull an update: `git remote add starter https://github.com/yasserbraidy/dotnet-backend-starter.git`, `git fetch starter --tags`, read the release notes for the tag you want, merge or cherry-pick that tag's diff, and apply the new migrations. Namespace renames are the usual conflict surface — resolve toward your own names. After every update, rerun the repo's `docs-sync` and `api-collection-sync` skills (`.claude/skills/`) so your docs and API collections stay truthful.
+9. **Take later starter updates by hand, through the normal branch flow.** In this repository nothing links the code to the starter in git (see `STARTERS.md`). Compare the starter's `stage` branch with the commit recorded in `STARTERS.md`, port the relevant changes by hand on a short-lived branch from `development`, open a draft pull request into `development`, and promote `development` -> `stage` -> `main` like any other change (promotion pull requests use a merge commit; see the root `CLAUDE.md`, "Git workflow"). Apply the new migrations, then update the recorded commit. Namespace renames are the usual conflict surface — resolve toward your own names. After every update, rerun the repo's `docs-sync` and `api-collection-sync` skills (`.claude/skills/`) so your docs and API collections stay truthful.
 
 ### What works today
 
 - JWT access tokens (15 min default) + rotating HttpOnly refresh-cookie sessions — hashed at rest, reuse-detection breach cascade, per-device session list/revocation, per-session workspace switching
 - Forced initial-credentials rotation for the seeded admin (`POST /api/v1/account/credentials/initial`)
 - Multi-channel MFA engine — TOTP end-to-end; Email/SMS/WhatsApp/Push channels fully implemented behind the provider switches above
-- Flat-workspace multi-tenancy: workspaces + memberships, invites (preview/accept), scoped RBAC (16 permissions, role levels), platform admin via `User.IsPlatformAdmin`
+- Flat-workspace multi-tenancy: workspaces + memberships, invites (preview/accept), scoped RBAC (26 permissions, role levels), platform admin via `User.IsPlatformAdmin`
 - User administration + self-service account: profile, addresses, phone numbers, social links, sessions, data export, deactivation, notification preferences, avatar upload
 - Notification center with a SignalR real-time hub; admin compose/send
 - Tickets, app changelog API, global activity log + per-user activity timeline
@@ -502,7 +502,7 @@ dotnet-backend-starter/
 │   │   ├── MfaSettings.cs
 │   │   ├── NotificationSettings.cs
 │   │   ├── Permission.cs
-│   │   ├── PermissionCatalog.cs             # 16 permissions with stable GUIDs
+│   │   ├── PermissionCatalog.cs             # 26 permissions with stable GUIDs
 │   │   ├── PhoneNumber.cs
 │   │   ├── RecoveryCode.cs
 │   │   ├── RefreshToken.cs
@@ -1346,7 +1346,7 @@ Seed data lives in `OnModelCreating` with **stable GUIDs** — re-running is ide
 | Seeded | Values |
 |---|---|
 | Roles | Admin (Level 1), User (Level 2) — Level 0 retired; platform powers live on `User.IsPlatformAdmin` |
-| Permissions | All 16 entries from `PermissionCatalog` |
+| Permissions | All 26 entries from `PermissionCatalog` |
 | Role-Permission links | Admin → all 16; User → `expenses.read`, `changelog.read` |
 | Default workspace | "Default Organization" workspace (`…0010`) |
 | System user | `seed@system.local` (`…0099`) — placeholder identity that owns the seeded demo activity rows |
@@ -2115,18 +2115,19 @@ docker run --rm backend-starter-migrator --connection "Host=…;Database=…;Use
 
 ## CI/CD Pipelines
 
-### ci.yml — Continuous Integration
+Branch flow: feature branches go into `development`, then `development` -> `stage` -> `main` (root `CLAUDE.md`, "Git workflow").
 
-**Triggers:** Push to `main` or `stage`, PRs targeting either branch.
+| Workflow | Runs on | What it does |
+|---|---|---|
+| `check-development-backend.yml`, `check-development-client.yml` | PR into `development`, only when their own paths change | Backend build, client lint. No tests |
+| `pr-size.yml` | PR into `development`, `stage` or `main` | Size check |
+| `promotion-guard.yml` | PR into `stage` or `main` | Fails a PR with the wrong head branch |
+| `ci.yml` | PR into `stage`, push to `stage` | Full CI (`ci-backend.yml`, `ci-client.yml`, `ci-quickstart.yml`, `ci-docker.yml`); the push publishes the images, tagged `tree-<git tree hash>` |
+| `main.yml` | push to `main` | Retags the images of the same tree; runs the full CI only if they are missing |
+| `mobile.yml` | PR into `development` or `stage`, push to `stage`, only for `Core.Mobile/**` | See the root `CLAUDE.md` |
+| `deploy-staging.yml` | manual (`workflow_dispatch`) only | Disabled |
 
-**Steps:**
-1. Checkout (`actions/checkout@v4`)
-2. Setup .NET 11 SDK (`actions/setup-dotnet@v4`)
-3. `dotnet restore`
-4. `dotnet build -c Release --no-restore`
-5. `dotnet test -c Release --no-build` (with `TESTCONTAINERS_RYUK_DISABLED=false`)
-
-Runs on `ubuntu-latest` — Docker must be available for Testcontainers to spin up PostgreSQL. Do **not** add a `services: postgres:` block — Testcontainers manages its own container lifecycle.
+Nothing runs on a push to `development`. `ci-backend.yml` runs `dotnet restore`, `dotnet build -c Release` and `dotnet test` on `ubuntu-latest` — Docker must be available for Testcontainers to spin up PostgreSQL. Do **not** add a `services: postgres:` block — Testcontainers manages its own container lifecycle.
 
 ### security.yml — Weekly CVE Scan
 
