@@ -106,6 +106,14 @@
     {
       "key": "apiKey",
       "value": ""
+    },
+    {
+      "key": "mediaId",
+      "value": ""
+    },
+    {
+      "key": "joinCode",
+      "value": ""
     }
   ],
   "item": [
@@ -5755,6 +5763,152 @@
                 "api",
                 "v1",
                 "activity"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gyms",
+      "item": [
+        {
+          "name": "Join Gym",
+          "description": "Any signed-in user (auth rate limit). Adds the caller to the gym as a Member and returns the gym id. 404 Gym.InvalidJoinCode (wrong, unknown or inactive code, or an unusable gym: all the same answer); 409 Gym.AlreadyMember; 403 Gym.JoinNotAllowed (API key or support session).",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{joinCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "join"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Regenerate Join Code",
+          "description": "Gym admin of the session workspace (handler-gated). The old code stops working at once; the new one is returned as joinCode. 403 Workspace.NotAdmin; 422 Gym.TimeZoneRequired (the gym needs a time zone first).",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/join-code/regenerate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "join-code",
+                "regenerate"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Media",
+      "item": [
+        {
+          "name": "Get Media Status",
+          "description": "Owner only: another member's or another gym's id is 404 Media.NotFound. Statuses: Pending, Uploaded, Processing, Ready, Failed (only Pending, Uploaded and Failed are set today).",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/media/{{mediaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media",
+                "{{mediaId}}"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Create Media Upload",
+          "description": "Starts a direct image upload to R2: PUT the file to uploadUrl with exactly the returned headers, then call Mark Media Uploaded. Store the returned id as {{mediaId}}. kind 1 = Image (video is not available). mimeType image/jpeg, image/png or image/webp; at most 5 MB, 1080 x 1440. 409 Media.StorageNotConfigured unless FileStorage:Provider is Cloudflare; 422 Media.KindNotSupported.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": 1,\n  \"mimeType\": \"image/webp\",\n  \"sizeBytes\": 204800,\n  \"width\": 1080,\n  \"height\": 1440\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/media/uploads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media",
+                "uploads"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Mark Media Uploaded",
+          "description": "Owner only. Checks the stored object (size and type must match what was declared). 409 Media.NotUploaded; 422 Media.Rejected (the asset becomes Failed and the object is deleted).",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/media/{{mediaId}}/uploaded",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "media",
+                "{{mediaId}}",
+                "uploaded"
               ],
               "query": []
             }
