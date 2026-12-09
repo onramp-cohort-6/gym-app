@@ -26,6 +26,22 @@ public sealed class GymRoleSeedTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.Equal([AdminRoleId, GymRoles.ManagerId], holders.OrderBy(g => g).ToList());
     }
 
+    /// <summary>
+    /// dashboard.access (the staff web dashboard) is held by Admin, Manager, Coach and Front desk only: never Member and
+    /// never the starter's User role.
+    /// </summary>
+    [Fact]
+    public async Task Dashboard_access_is_held_by_staff_roles_only()
+    {
+        var holders = await RoleIdsWith(PermissionCatalog.Ids.DashboardAccess);
+
+        Assert.Equal(
+            new[] { AdminRoleId, GymRoles.ManagerId, GymRoles.CoachId, GymRoles.FrontDeskId }.OrderBy(g => g).ToList(),
+            holders.OrderBy(g => g).ToList());
+        Assert.DoesNotContain(GymRoles.MemberId, holders);
+        Assert.DoesNotContain(Guid.Parse("00000000-0000-0000-0000-000000000002"), holders);
+    }
+
     /// <summary>The seeded Admin never gets users.force-add, and every new gym permission is in the database.</summary>
     [Fact]
     public async Task Admin_has_no_force_add_and_all_gym_permissions_are_seeded()
