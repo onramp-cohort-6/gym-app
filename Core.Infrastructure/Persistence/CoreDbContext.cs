@@ -134,7 +134,11 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
         // Role permissions
         // users.force-add is deliberately NOT granted to the Admin role: only platform admins (who hold every catalog
         // permission) or a role the platform admin grants it to may create accounts directly in multi mode.
-        var adminPermissionIds = PermissionCatalog.All.Where(p => p.Id != PermissionCatalog.Ids.UsersForceAdd).Select(p => p.Id).ToList();
+        // roles.manage is not granted to the Admin role either: only the platform admin manages roles, unless the platform
+        // admin switches GymPolicies.AdminsCanManageRoles on for a gym (see RoleManagementGuard).
+        var adminPermissionIds = PermissionCatalog.All
+            .Where(p => p.Id != PermissionCatalog.Ids.UsersForceAdd && p.Id != PermissionCatalog.Ids.RolesManage)
+            .Select(p => p.Id).ToList();
         modelBuilder.Entity<RolePermission>().HasData(
             adminPermissionIds.Select(id => new RolePermission { RoleId = adminRoleId, PermissionId = id }));
 

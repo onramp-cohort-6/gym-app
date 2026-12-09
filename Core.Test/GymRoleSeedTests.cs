@@ -54,6 +54,13 @@ public sealed class GymRoleSeedTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.All(PermissionCatalog.All, p => Assert.Contains(p.Id, seeded));
     }
 
+    /// <summary>No seeded role holds roles.manage: only the platform admin (who holds every catalog permission) has it.</summary>
+    [Fact]
+    public async Task No_seeded_role_holds_roles_manage()
+    {
+        Assert.Empty(await RoleIdsWith(PermissionCatalog.Ids.RolesManage));
+    }
+
     /// <summary>The four default roles exist as global templates with their stable ids and levels, and Member is the lowest.</summary>
     [Fact]
     public async Task Default_gym_roles_are_seeded_with_stable_ids()
