@@ -16,6 +16,8 @@ const EXEMPT_FROM_REDIRECT = [
     '/force-change-credentials',
     '/force-change-password',
     '/verify-email',
+    // The no-access screen ends the session itself; until that finishes the visitor still counts as signed in.
+    '/no-access',
 ]
 
 const PublicRoute = () => {
