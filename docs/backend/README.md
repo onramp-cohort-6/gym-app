@@ -154,7 +154,7 @@ Open a pull request into `development`. Projects receive the fix after it reache
    | Push sender | `Push:Provider="Logging"` | `Push:Provider="Firebase"` + the `firebase-push` row (`projectId`, `serviceAccountJson` secret) |
    | File storage | `FileStorage:Provider="Local"` — disk | `FileStorage:Provider="Cloudflare"` + the `cloudflare-storage` row (`accountId`, `bucketName`, `accessKeyId`, `secretAccessKey` secret, `publicBaseUrl`) |
    | MFA | `AppSettings.MfaFeatureEnabled` seeded `true` | TOTP works with no provider. Email/SMS/WhatsApp/Push channels complete setup but only *deliver* once the matching sender above is real |
-   | Local avatar serving | Uploads land on disk but are not served back yet | Plan.md Phase 1 adds the static-file endpoint; Cloudflare R2 works once its row is filled (Phase 4 rolls it out for real) |
+   | Local avatar serving | Avatars and workspace logos are written to disk and served back at `FileStorage:Local:BaseUrl` (`.webp` only, `Core.Api/Spa/LocalUploadsHosting.cs`). Gym media (presigned upload) is not available: it goes to Cloudflare R2 only and the media endpoints answer 409 | Cloudflare R2 works once its row is filled (Phase 4 rolls it out for real) |
 
    **A delivery service is *active* only when a real provider is configured and its settings are valid.** Email, SMS, WhatsApp and Push are each active when the resolved sender really delivers (`Resend`/`Twilio`/`Firebase`, not the `Logging` stubs) **and** its integration row is enabled with the required settings present (Resend: `apiKey` + `defaultFrom`; Twilio: `authToken` + `accountSid` + `fromPhoneNumber`; Firebase: `serviceAccountJson` + `projectId`). The check only reads those rows — it never calls the provider. With the default config (all `Logging`) **no service is active, and only TOTP MFA is on**: every feature that needs an inactive service is refused with **403 `Feature.Disabled`**, while registration, login (an MFA channel whose service is inactive is skipped, so nobody is locked out), TOTP, in-app notifications and everything else keep working. Configuring a provider with valid settings turns its features back on with no code change. `GET /api/v1/me/policy` tells the frontend what is on right now; the API gate is the truth.
 
@@ -264,7 +264,7 @@ Everything below documents the starter as it exists — architecture, endpoints,
 | **Rate limiting** | Fixed-window `auth` bucket + per-IP `mfa-*` partitions |
 | **Security headers** | X-Content-Type-Options, X-Frame-Options, Referrer-Policy |
 | **CORS** | Configured via `appsettings.json`, credentials-safe |
-| **Avatar upload** | Local disk or Cloudflare R2, SkiaSharp validation & resize (Local files not served back until Phase 1) |
+| **Avatar upload** | Local disk or Cloudflare R2, SkiaSharp validation & resize (Local files are served back as `.webp`; gym media uploads need R2) |
 | **Health checks** | Liveness (`/health`) + readiness (`/health/ready` with DB probe) |
 | **Integration tests** | Testcontainers spins up a real PostgreSQL for every test run |
 | **Docker** | Multi-stage build; non-root runtime image; docker-compose for local dev |
