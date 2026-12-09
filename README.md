@@ -1,4 +1,4 @@
-# mono-reactnet-starter
+# gym-app
 
 A starter for multi-tenant admin apps: a .NET 11 API built with Clean Architecture and CQRS, and a React
 admin client, in one repository that runs as one app. It covers the parts every business app needs before
@@ -49,8 +49,8 @@ production one published app serves both: see "Publish and run as one app".
 Needs the .NET 11 SDK, `dotnet-ef` 11, Node 20.19+ (or 22) and Docker.
 
 ```bash
-git clone https://github.com/yasserbraidy/mono-reactnet-starter.git
-cd mono-reactnet-starter
+git clone https://github.com/onramp-cohort-6/gym-app.git
+cd gym-app
 ./run-starter.sh          # Windows: run-starter.bat
 ```
 
