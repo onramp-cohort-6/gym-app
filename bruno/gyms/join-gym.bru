@@ -1,0 +1,23 @@
+# Any signed-in user (auth rate limit). Adds the caller to the gym as a Member and returns the gym id.
+# 404 Gym.InvalidJoinCode (wrong, unknown or inactive code, or an unusable gym: all the same answer); 409 Gym.AlreadyMember; 403 Gym.JoinNotAllowed (API key or support session).
+meta {
+  name: Join Gym
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/gyms/join
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "code": "{{joinCode}}"
+  }
+}
