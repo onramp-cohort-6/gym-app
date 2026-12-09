@@ -91,6 +91,12 @@ change before ending a session: asking first wins.
   nothing else. PR into `development`: format check and analysis only. PR into `stage` and push to `stage`:
   also the tests and the OpenAPI export. Until `Core.Mobile/pubspec.yaml` exists every job reports that
   and does nothing; the Flutter version is not pinned yet (unknown, verify when the app is created).
+- Security scanning (new): Dependabot opens weekly grouped update PRs into `development`; CodeQL
+  (`codeql.yml`) runs on PRs into `stage` and weekly, never on push to `development`; the image build in
+  `ci-docker.yml` runs Trivy on both images before they are published and fails on fixable HIGH and CRITICAL
+  vulnerabilities; `security.yml` adds a weekly Trivy scan of the repository files. Accepted findings go in
+  `.trivyignore` with a reason and an expiry date. Third-party actions are pinned to a commit SHA with the
+  version in a comment. None of these checks is required for merging (README, "Security scanning").
 
 ### Commits (Conventional Commits 1.0.0)
 - `<type>(<scope>)!: <short description>`; scope and `!` are optional.
