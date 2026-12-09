@@ -2080,7 +2080,7 @@ docker compose up --build
 | Service | Host port | Container port | Image |
 |---|---|---|---|
 | `api` | 5000 | 8080 | Built from `Dockerfile` |
-| `db` | 5432 | 5432 | `postgres:17-alpine` |
+| `db` | 5432 | 5432 | `pgvector/pgvector:0.8.7-pg17-trixie` |
 
 The compose file sets all required environment variables (connection string, JWT key, CORS origins, file storage). The `pgdata` named volume persists database data across container restarts.
 
@@ -2376,7 +2376,7 @@ dotnet test -v normal
 ### Test Infrastructure
 
 `PgContainerFixture` (xunit `IAsyncLifetime`):
-1. Starts `postgres:17-alpine` via Testcontainers
+1. Starts `pgvector/pgvector:0.8.7-pg17-trixie` via Testcontainers
 2. Builds `IServiceProvider` with real `CoreDbContext` pointing at the container
 3. Runs all EF migrations
 4. Exposes `Services` for test classes to resolve dependencies
