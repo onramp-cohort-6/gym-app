@@ -38,6 +38,8 @@ public sealed class RoleManagementTests(PgContainerFixture pg) : IntegrationTest
         db.Users.Add(admin);
         await db.SaveChangesAsync();
 
+        await EnableRoleManagementForAsync(admin.Id);
+
         await using var ctx = As(admin.Id, admin.Email);
         // Level 3 > Admin level 1 — allowed
         var result = await ctx.Sender.Send(
@@ -106,6 +108,8 @@ public sealed class RoleManagementTests(PgContainerFixture pg) : IntegrationTest
         db.Users.Add(admin);
         await db.SaveChangesAsync();
 
+        await EnableRoleManagementForAsync(admin.Id);
+
         await using var ctx = As(admin.Id, admin.Email);
         var result = await ctx.Sender.Send(
             new CreateRoleCommand($"Role-{Uid()}", null, requestedLevel, workspace.Id, []));
@@ -128,6 +132,8 @@ public sealed class RoleManagementTests(PgContainerFixture pg) : IntegrationTest
         await using var db = SeedDb();
         db.Users.Add(admin);
         await db.SaveChangesAsync();
+
+        await EnableRoleManagementForAsync(admin.Id);
 
         await using var ctx = As(admin.Id, admin.Email);
         var result = await ctx.Sender.Send(
@@ -152,6 +158,8 @@ public sealed class RoleManagementTests(PgContainerFixture pg) : IntegrationTest
         db.Workspaces.Add(workspace);
         db.Users.Add(admin);
         await db.SaveChangesAsync();
+
+        await EnableRoleManagementForAsync(admin.Id);
 
         await using var ctx = As(admin.Id, admin.Email);
         var result = await ctx.Sender.Send(
@@ -182,6 +190,8 @@ public sealed class RoleManagementTests(PgContainerFixture pg) : IntegrationTest
         db.Users.Add(admin);
         await db.SaveChangesAsync();
 
+        await EnableRoleManagementForAsync(admin.Id);
+
         await using var ctx = As(admin.Id, admin.Email);
         var result = await ctx.Sender.Send(
             new CreateRoleCommand($"Role-{Uid()}", null, 3, workspaceB.Id, []));
@@ -202,6 +212,8 @@ public sealed class RoleManagementTests(PgContainerFixture pg) : IntegrationTest
     {
         var (workspace, caller) = await SeedMemberWithLimitedRoleAsync();
 
+        await EnableRoleManagementForAsync(caller.Id);
+
         await using var ctx = As(caller.Id, caller.Email);
         // The caller's role does not hold users.delete
         var result = await ctx.Sender.Send(
@@ -212,7 +224,7 @@ public sealed class RoleManagementTests(PgContainerFixture pg) : IntegrationTest
     }
 
     /// <summary>
-    /// <c>roles.manage</c> is included in the seeded Admin role's permission set.
+    /// <c>users.read</c> is included in the seeded Admin role's permission set (<c>roles.manage</c> no longer is).
     /// Requesting it when creating a new role satisfies the delegation check
     /// (caller holds the permission being assigned), and the command succeeds.
     /// This is the happy path for creating a role with a delegated permission.
@@ -228,10 +240,12 @@ public sealed class RoleManagementTests(PgContainerFixture pg) : IntegrationTest
         db.Users.Add(admin);
         await db.SaveChangesAsync();
 
+        await EnableRoleManagementForAsync(admin.Id);
+
         await using var ctx = As(admin.Id, admin.Email);
-        // roles.manage IS held by the seeded Admin role
+        // users.read IS held by the seeded Admin role
         var result = await ctx.Sender.Send(
-            new CreateRoleCommand($"Role-{Uid()}", null, 3, workspace.Id, ["roles.manage"]));
+            new CreateRoleCommand($"Role-{Uid()}", null, 3, workspace.Id, ["users.read"]));
 
         Assert.True(result.IsSuccess, $"Expected success but got: {result.Error.Message}");
     }
@@ -255,6 +269,8 @@ public sealed class RoleManagementTests(PgContainerFixture pg) : IntegrationTest
         db.Users.Add(admin);
         db.Roles.Add(role);
         await db.SaveChangesAsync();
+
+        await EnableRoleManagementForAsync(admin.Id);
 
         await using var ctx = As(admin.Id, admin.Email);
         var result = await ctx.Sender.Send(
@@ -295,6 +311,8 @@ public sealed class RoleManagementTests(PgContainerFixture pg) : IntegrationTest
         db.Users.Add(admin);
         await db.SaveChangesAsync();
 
+        await EnableRoleManagementForAsync(admin.Id);
+
         await using var ctx = As(admin.Id, admin.Email);
         var result = await ctx.Sender.Send(
             new UpdateRoleCommand(Guid.NewGuid(), "Name", null, 3, workspace.Id));
@@ -323,6 +341,8 @@ public sealed class RoleManagementTests(PgContainerFixture pg) : IntegrationTest
         db.Roles.Add(sameLevel);
         await db.SaveChangesAsync();
 
+        await EnableRoleManagementForAsync(admin.Id);
+
         await using var ctx = As(admin.Id, admin.Email);
         var result = await ctx.Sender.Send(
             new UpdateRoleCommand(sameLevel.Id, "Renamed", null, 3, workspace.Id));
@@ -350,6 +370,8 @@ public sealed class RoleManagementTests(PgContainerFixture pg) : IntegrationTest
         db.Users.Add(admin);
         db.Roles.Add(roleInB);
         await db.SaveChangesAsync();
+
+        await EnableRoleManagementForAsync(admin.Id);
 
         await using var ctx = As(admin.Id, admin.Email);
         var result = await ctx.Sender.Send(

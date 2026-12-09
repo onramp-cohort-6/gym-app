@@ -27,6 +27,6 @@ public sealed class PermissionCatalogTests
     [Fact]
     public void Catalog_holds_the_starter_permissions_and_the_gym_permissions()
     {
-        Assert.Equal(26, PermissionCatalog.All.Count);   // 14 starter + 12 gym
+        Assert.Equal(27, PermissionCatalog.All.Count);   // 14 starter + 13 gym
     }
 }

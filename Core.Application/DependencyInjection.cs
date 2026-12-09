@@ -35,6 +35,7 @@ public static class DependencyInjection
 
         services.AddScoped<IUserScopeAuthorizer, UserScopeAuthorizer>();
         services.AddScoped<IUserLookupService, UserLookupService>();
+        services.AddScoped<IRoleManagementGuard, RoleManagementGuard>();
         services.AddScoped<IServiceRegistry, ServiceRegistry>();
         services.AddScoped<IOrganisationPolicy, OrganisationPolicy>();
         services.AddSingleton<IEmailServiceHealth, EmailServiceHealth>();

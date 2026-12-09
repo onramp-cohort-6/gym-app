@@ -24,6 +24,9 @@ public sealed class GymRepository(CoreDbContext dbContext, ITenantScope tenantSc
     public Task<GymSettings?> GetSettingsAsync(Guid workspaceId, CancellationToken cancellationToken = default)
         => dbContext.GymSettings.FirstOrDefaultAsync(s => s.WorkspaceId == workspaceId, cancellationToken);
 
+    public Task<GymPolicies?> GetPoliciesAsync(Guid workspaceId, CancellationToken cancellationToken = default)
+        => dbContext.GymPolicies.AsNoTracking().FirstOrDefaultAsync(p => p.WorkspaceId == workspaceId, cancellationToken);
+
     public void Add(GymSettings settings) => dbContext.GymSettings.Add(settings);
 
     public void Add(MemberProfile profile) => dbContext.MemberProfiles.Add(profile);

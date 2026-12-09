@@ -40,6 +40,7 @@ public static class PermissionCatalog
         public const string ModerationManage = "moderation.manage";
         public const string MembershipsManage = "memberships.manage";
         public const string PaymentsRecord = "payments.record";
+        public const string DashboardAccess = "dashboard.access";
     }
 
     public static class Policies
@@ -77,6 +78,7 @@ public static class PermissionCatalog
         public const string ModerationManage = "Permission:" + Names.ModerationManage;
         public const string MembershipsManage = "Permission:" + Names.MembershipsManage;
         public const string PaymentsRecord = "Permission:" + Names.PaymentsRecord;
+        public const string DashboardAccess = "Permission:" + Names.DashboardAccess;
     }
 
     public static class Ids
@@ -117,6 +119,7 @@ public static class PermissionCatalog
         public static readonly Guid ModerationManage = Guid.Parse("00000000-0000-0000-0000-000000001210");
         public static readonly Guid MembershipsManage = Guid.Parse("00000000-0000-0000-0000-000000001211");
         public static readonly Guid PaymentsRecord = Guid.Parse("00000000-0000-0000-0000-000000001212");
+        public static readonly Guid DashboardAccess = Guid.Parse("00000000-0000-0000-0000-000000001213");
     }
 
     public static IReadOnlyList<PermissionDefinition> All { get; } =
@@ -154,5 +157,6 @@ public static class PermissionCatalog
         new(Ids.ModerationManage, Names.ModerationManage, "Review reports and moderate content"),
         new(Ids.MembershipsManage, Names.MembershipsManage, "Manage membership plans, subscriptions and dues"),
         new(Ids.PaymentsRecord, Names.PaymentsRecord, "Record member payments"),
+        new(Ids.DashboardAccess, Names.DashboardAccess, "Open the staff web dashboard (members use the mobile app)"),
     ];
 }

@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common;
+using Core.Application.Common.Authorization;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Domain.Identity;
@@ -9,6 +10,7 @@ namespace Core.Application.Features.Roles.Commands.AssignRolePermissions;
 
 public sealed class AssignRolePermissionsCommandHandler(
     ICallerContextService callerContextService,
+    IRoleManagementGuard roleManagementGuard,
     IPermissionRepository permissionRepository,
     IRoleRepository roleRepository,
     IActivityLogService activityLogService,
@@ -20,6 +22,10 @@ public sealed class AssignRolePermissionsCommandHandler(
         if (!callerResult.IsSuccess)
             return Result.Failure(callerResult.Error);
         var caller = callerResult.Value!;
+
+        var guard = await roleManagementGuard.CheckAsync(caller, cancellationToken);
+        if (!guard.IsSuccess)
+            return Result.Failure(guard.Error);
 
         var role = await roleRepository.GetByIdAsync(request.RoleId, cancellationToken);
         if (role is null)
