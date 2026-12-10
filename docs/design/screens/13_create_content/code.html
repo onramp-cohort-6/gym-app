@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Content — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-background border-b border-border px-page-margin h-16 flex items-center justify-between gap-3">
+      <a href="../home/Home.html" aria-label="Cancel and close" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </a>
+
+      <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Create</h1>
+
+      <a href="../media-upload/MediaUpload.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-12 inline-flex items-center justify-center px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Publish</span>
+      </a>
+    </header>
+
+    <main class="flex-1 px-page-margin pt-4 pb-8 flex flex-col gap-5">
+
+      <!-- Active Gym Context -->
+      <div class="rounded-lg bg-surface border border-border p-3 flex items-center gap-3">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBw9P7DyzjrI74oGTvcRNPmoMbXL8hM-YQBqBMWvM6yBxWS1BtTf0J9jcxmOBv-UL6nbqzd2wlkRqnSLAMZVU_Lht7vB4pJfLRxuXUIcV2Ar2Gcfk88_O0awzVnt02trqnO7KU25WW_LJW1htg--wo02Er3VzrSmABMhTjfegTvvBy0Q1zr5hwxBXv6wA4P-GF4ujbCCnv9oASR6atNVuL_3QUkvZhxTaE0NVySzrqANev0c44nKhgv9KxPVoU" alt="Atlantis Gym emblem" class="w-9 h-9 rounded object-cover border border-border shrink-0">
+        <div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-accent-foreground">Active Club</span>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Posting to Atlantis Gym</p>
+        </div>
+      </div>
+
+      <!-- Content Type Selector: Post / Reel / Story -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+        <div role="tablist" aria-label="Content type" class="grid grid-cols-3 gap-1 p-1 rounded bg-surface border border-border">
+          <button role="tab" type="button" aria-selected="true" onclick="setContentType(&#39;post&#39;, this)" class="type-tab min-h-12 px-3 py-2 rounded-sm bg-surface-elevated text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Post</span>
+          </button>
+          <button role="tab" type="button" aria-selected="false" onclick="setContentType(&#39;reel&#39;, this)" class="type-tab min-h-12 px-3 py-2 rounded-sm text-on-surface-variant hover:text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Reel</span>
+          </button>
+          <button role="tab" type="button" aria-selected="false" onclick="setContentType(&#39;story&#39;, this)" class="type-tab min-h-12 px-3 py-2 rounded-sm text-on-surface-variant hover:text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Story</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Device Gallery Picker (No In-App Camera) -->
+      <button type="button" class="w-full min-h-12 rounded-lg bg-surface-elevated border border-border px-4 py-3 flex items-center justify-between gap-3 hover:border-outline transition-colors duration-state-change">
+        <span class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[20px] text-accent-foreground" aria-hidden="true">photo_library</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Select Media from Device Gallery</span>
+        </span>
+        <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+      </button>
+
+      <!-- Single Media Preview (No Carousel) -->
+      <section aria-label="Selected media preview" class="rounded-lg bg-surface border border-border overflow-hidden">
+        <div class="relative">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC86CwEgWOVWb7oMEivKLYi-Ou-BcDYsfjSxch-gjgnbpsJG8cfW_GJFN7jH9GOqvpXHc5RGKRJf7oYw5n8GeoUr22xuUyHfZ3BygpbtRXSAqelJWlbs2JdX_QwSdqdd-HJYdLWhCkiuiVQwMTwDDhPQ7ua3-UXhoU6kCCmpSi7xPIwTZDSiCN9NU8g13ETwBDGpb8LObgeEpeYvTHrawgza8PO_uTUqNV1QynBOIjPTuZJCq2Yi9IK" alt="Selected workout photo preview" class="w-full h-56 object-cover">
+          <button type="button" aria-label="Remove selected media" class="absolute top-3 right-3 inline-flex items-center justify-center w-10 h-10 rounded bg-background border border-border text-on-surface hover:border-outline">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="px-3.5 py-2.5 border-t border-border flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">1 of 1 media attached</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-accent-foreground">Ready to upload</span>
+        </div>
+      </section>
+
+      <!-- Caption Input -->
+      <div id="caption-group" class="flex flex-col gap-1.5">
+        <label for="content-caption" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">
+          Caption
+        </label>
+        <textarea id="content-caption" rows="3" placeholder="Write a caption for your Atlantis Gym community..." class="w-full rounded bg-surface border border-border px-3.5 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-accent-foreground focus:ring-0">Evening turf intervals with the 18:30 crew. Consistency over everything.</textarea>
+      </div>
+
+      <!-- Clear Media Restrictions -->
+      <section aria-label="Media rules" class="rounded-lg bg-surface border border-border p-3.5 flex items-start gap-2.5">
+        <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">info</span>
+        <div class="flex flex-col gap-1">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Media guidelines</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+            Select 1 image or 1 video from your device gallery (no multi-image carousels). Videos are limited to 60 seconds max.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    function setContentType(type, activeTab) {
+      document.querySelectorAll('.type-tab').forEach(function (tab) {
+        var selected = tab === activeTab;
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.className = selected
+          ? 'type-tab min-h-12 px-3 py-2 rounded-sm bg-surface-elevated text-on-surface'
+          : 'type-tab min-h-12 px-3 py-2 rounded-sm text-on-surface-variant hover:text-on-surface';
+      });
+      var captionGroup = document.getElementById('caption-group');
+      if (captionGroup) {
+        captionGroup.classList.toggle('hidden', type === 'story');
+      }
+    }
+  </script>
+
+
+</body></html>

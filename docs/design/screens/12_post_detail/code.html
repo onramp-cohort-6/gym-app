@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post Detail — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header (No Bottom Nav) -->
+    <header class="sticky top-0 z-30 bg-background border-b border-border px-page-margin h-16 flex items-center justify-between gap-3">
+      <a href="../home/Home.html" aria-label="Back to Home" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+
+      <div class="flex flex-col items-center">
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Post</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Atlantis Gym</span>
+      </div>
+
+      <div class="relative">
+        <button type="button" onclick="document.getElementById(&#39;post-menu&#39;).classList.toggle(&#39;hidden&#39;)" aria-label="Post options" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+        </button>
+
+        <!-- Context Menu (Report / Delete Own) -->
+        <div id="post-menu" class="hidden absolute right-0 mt-2 w-48 rounded-lg bg-surface-elevated border border-border divide-y divide-border z-40" role="menu">
+          <a href="../report-content/ReportContent.html" role="menuitem" class="min-h-12 px-4 py-3 flex items-center gap-2.5 text-on-surface hover:bg-surface">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">flag</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Report Content</span>
+          </a>
+          <button type="button" role="menuitem" class="w-full min-h-12 px-4 py-3 flex items-center gap-2.5 text-error-foreground hover:bg-surface text-left">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Delete Post</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin pt-4 pb-24 flex flex-col gap-5">
+
+      <!-- Post Card (Matches Home Feed Pattern) -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface border border-border overflow-hidden flex flex-col">
+        <header class="p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrCkuSG6t5FXghfLdhzdHtWN8DZNMaGNq1YdOcCYB536fJnHUsB3Yg6HXEuV9LGnQ9T2scizQWfldKGri_L7CGlyfHGs5PKrF6XDZIxu2gjlLc6LpaBbL-1kZTCcDKZFTS1IKp0bicr-vYTxC-TOqqiMHCjoRaMwWJKCNAMeySIiQlC4mYkOJPGFYRBOkwzxGbI7mgZSLIaUtBFvJoYuedTBrGGhWgSaZJcUhEmB-U-j3OdibKO0Cr" alt="Marcus Vance" class="w-10 h-10 rounded-full object-cover border border-border shrink-0">
+            <div>
+              <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Marcus Vance</h1>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">18m ago · Strength Floor</p>
+            </div>
+          </div>
+        </header>
+
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCE6YGjCPXkESJb7OD4sBJyufafbRPzfhNDpSaJQ4sfLT5s4URUUjiH76VnGC8D-bAjbjuyiNGym0gPazBFHzJG6cIm7429vXrhrJL86KBwx3piK__HRBhIeATkd5c0oc9X0Ly-W43Cf6aYqNv5mDXoLeQ_E9OCKzY2jSdJSy2S9_mlnKrpcL0Ygs2LAeH_W2ei_XBC5Lx3_HDSiWbFb_SYNu6b2hce9BtQolLOBUchih71jaPVEvtWMy0X_y4" alt="Athlete chalking hands over a barbell deadlift" class="w-full h-56 object-cover">
+
+        <div class="p-4 flex flex-col gap-3">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+            Hit a clean 180kg deadlift triple after morning mobility. Energy on the platform at Atlantis was unreal today.
+          </p>
+          <div class="flex items-center gap-6 pt-2 border-t border-border">
+            <button type="button" class="inline-flex items-center gap-1.5 text-accent-foreground min-h-12">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">42 Likes</span>
+            </button>
+            <div class="inline-flex items-center gap-1.5 text-on-surface-variant min-h-12">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat_bubble_outline</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">3 Comments</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Text-Only Comments Section (Max 1 Nested Reply Level) -->
+      <section aria-label="Comments" class="flex flex-col gap-4">
+        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Comments</h2>
+
+        <!-- Comment 1 with 1 Nested Reply -->
+        <div class="flex flex-col gap-3">
+          <div class="rounded-lg bg-surface border border-border p-3.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDvaxWUIAhCh025u-GMX8vOwMM_DM9he6T5pBDH94Kqyd9mUtZgNSz6wNTk1pLOM7p8o0ppHxyfkQgX0urbuRr4TToOHwtJ8Zo8adMKmIlz13wFs2Ooy_2omIKwA-4-NN0KunkOybC_ciVQv76mqe2CPkiGfB11Q3T1L3wsG0G1JeWiqK5yT6Nd0F2vto-GjZYNUlZQjPBtJPeSDPAe981PEvvldv0D_P_EyTb7s3XrWO7Tj5gWGw" alt="Nadia Khoury" class="w-8 h-8 rounded-full object-cover border border-border shrink-0">
+                <div>
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Nadia Khoury</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant ms-2 tabular-nums">12m</span>
+                </div>
+              </div>
+              <a href="../report-content/ReportContent.html" aria-label="Report comment" class="inline-flex items-center justify-center w-10 h-10 text-on-surface-variant hover:text-on-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+              </a>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+              Smooth lockout on all three reps. Saving that mobility sequence for tomorrow morning.
+            </p>
+            <div class="flex items-center gap-4">
+              <button type="button" class="inline-flex items-center gap-1 text-accent-foreground min-h-12">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">6</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-1 text-on-surface-variant hover:text-on-surface min-h-12">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Reply</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Nested Reply (Max 1 Level) -->
+          <div class="ms-6 ps-3 border-s border-border">
+            <div class="rounded-lg bg-surface-elevated border border-border p-3 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrCkuSG6t5FXghfLdhzdHtWN8DZNMaGNq1YdOcCYB536fJnHUsB3Yg6HXEuV9LGnQ9T2scizQWfldKGri_L7CGlyfHGs5PKrF6XDZIxu2gjlLc6LpaBbL-1kZTCcDKZFTS1IKp0bicr-vYTxC-TOqqiMHCjoRaMwWJKCNAMeySIiQlC4mYkOJPGFYRBOkwzxGbI7mgZSLIaUtBFvJoYuedTBrGGhWgSaZJcUhEmB-U-j3OdibKO0Cr" alt="Marcus Vance" class="w-7 h-7 rounded-full object-cover border border-border shrink-0">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Marcus Vance</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">8m</span>
+                </div>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+                Appreciate it! Let me know if you want the warm-up notes.
+              </p>
+              <div class="flex items-center gap-4">
+                <button type="button" class="inline-flex items-center gap-1 text-on-surface-variant hover:text-on-surface min-h-12">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">favorite_border</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">2</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comment 2 -->
+        <div class="rounded-lg bg-surface border border-border p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0YzWuk5UmzhWdbyWcOcv9ARMWAxBkO6lCPnwXPSGTQUuHwDqFKbppZJB8oJ75U890wgwnCnf3giI3Ln7AZTP_hK_JXehyj5bH3Gpd3VX-NCdBGnxlRpZpl2sjiZ5VVGSmUzroVzomzK40iBiI9DuJWiOE4MsJ6_hAXCW4HGqoh8EgZsT_yyx2LS06M4A2yjW313Sm5hWynKxDO8EgDSJi6-3YDLyhnDxJ1qKZRaDAhefeZf6H3g" alt="Coach Karim" class="w-8 h-8 rounded-full object-cover border border-border shrink-0">
+              <div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Coach Karim</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant ms-2 tabular-nums">5m</span>
+              </div>
+            </div>
+            <a href="../report-content/ReportContent.html" aria-label="Report comment" class="inline-flex items-center justify-center w-10 h-10 text-on-surface-variant hover:text-on-surface">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+            </a>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+            Great brace before the first pull. Keep that tempo into next week.
+          </p>
+          <div class="flex items-center gap-4">
+            <button type="button" class="inline-flex items-center gap-1 text-on-surface-variant hover:text-on-surface min-h-12">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">favorite_border</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">4</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-1 text-on-surface-variant hover:text-on-surface min-h-12">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Reply</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed Text-Only Comment Input -->
+    <footer class="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-border">
+      <form class="max-w-md mx-auto px-page-margin py-2.5 flex items-center gap-2.5" onsubmit="event.preventDefault();">
+        <input type="text" aria-label="Write a comment" placeholder="Add a text comment..." class="flex-1 min-h-12 rounded bg-background border border-border px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-accent-foreground focus:ring-0">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="min-h-12 px-4 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change shrink-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Send</span>
+        </button>
+      </form>
+    </footer>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Reservations — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-8 relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <a href="../gym-shop/GymShop.html" aria-label="Back to Gym Shop" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">My Reservations</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Atlantis Gym Shop</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-page-margin pt-4 flex flex-col gap-4">
+
+      <!-- Filter Tabs: Active, History -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full">
+        <div role="tablist" aria-label="Filter reservations" class="grid grid-cols-2 gap-1 p-1 rounded bg-surface border border-border">
+          <button id="tab-active" role="tab" aria-selected="true" onclick="switchResTab(&#39;active&#39;)" class="min-h-12 px-4 py-2 rounded-sm bg-surface-elevated text-on-surface">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Active (2)</span>
+          </button>
+          <button id="tab-history" role="tab" aria-selected="false" onclick="switchResTab(&#39;history&#39;)" class="min-h-12 px-4 py-2 rounded-sm text-on-surface-variant hover:text-on-surface">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">History</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Reservations Panel -->
+      <section id="panel-active" aria-label="Active reservations" class="flex flex-col gap-3">
+
+        <!-- Active 1: Reserved with Points -->
+        <article class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+          <div class="flex items-start gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA6gtCTyvifYJHisyE4vfJvqoYhRMQuUlHLWojdcMGnStztyFhNKP44AhboiqZUYFT-4Vsf-TgqQp3H7itXlP0oJEFReXCojmPB7XML4Ok7_iD6MB5sejPKTbZ9XEY3n0E60D18ijl9w8K0Fwu8BMmLcIPg358FIYzQs19Y_XSDF_OV8W-gNgqHe-Lbp7a8ikZAQ14hxlXNlfWQzTz0xBN8Lvf2Il0xErZtPmhI5Ilzj-eVohBE" alt="Heavy-Duty Lifting Straps" class="w-16 h-16 rounded object-cover border border-border shrink-0">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Heavy-Duty Lifting Straps</h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-success/20 border border-success text-success-foreground shrink-0">Reserved</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Ref #RES-4082 · Qty 1</p>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-accent-foreground tabular-nums mt-1">350 PTS Redeemed</p>
+            </div>
+          </div>
+
+          <div class="rounded bg-surface-elevated border border-border p-3 flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Created Dec 07</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-warning-foreground tabular-nums">42h 15m remaining</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Collect at Atlantis Gym front desk before Dec 09, 9:00 PM.</p>
+          </div>
+
+          <button type="button" onclick="openCancelSheet(true)" class="w-full min-h-12 inline-flex items-center justify-center px-4 py-2.5 rounded bg-surface-elevated text-error-foreground border border-border hover:border-error">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Cancel Reservation</span>
+          </button>
+        </article>
+
+        <!-- Active 2: Reserved Pay at Counter -->
+        <article class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+          <div class="flex items-start gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCl_09rQrAADK77I5SwoZQp4Ac0bu0il71eKMht6CYyiG34X5JCA6hvrb-ZONRwfWav0gUXmFE8Ii_oDm0BCwetkX89-VjOk_gBFlh8ZjYU8dAmSZlDpbTTAdtnH1hZwciHLKZcF0MCzAImhkAObVML9JTCSalMig152GamIzv6dQspJLOJAmfeD8PbUiJ98Nw-jZOP38pgbJfBWtWx5KxnqkayfPqvjfXMTmjDi73nSlJ9" alt="Dark Cacao Protein Bar" class="w-16 h-16 rounded object-cover border border-border shrink-0">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Dark Cacao Protein Bar</h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-success/20 border border-success text-success-foreground shrink-0">Reserved</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Ref #RES-4079 · Qty 2</p>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums mt-1">$8 Due at Counter</p>
+            </div>
+          </div>
+
+          <div class="rounded bg-surface-elevated border border-border p-3 flex items-center justify-between gap-2">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Pay at front desk on pickup</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-warning-foreground tabular-nums">18h remaining</span>
+          </div>
+
+          <button type="button" onclick="openCancelSheet(false)" class="w-full min-h-12 inline-flex items-center justify-center px-4 py-2.5 rounded bg-surface-elevated text-error-foreground border border-border hover:border-error">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Cancel Reservation</span>
+          </button>
+        </article>
+
+        <!-- Empty Active State Preview -->
+        <div class="rounded-lg bg-surface border border-border p-4 text-center flex flex-col items-center gap-1.5">
+          <span class="material-symbols-outlined text-[24px] text-on-surface-variant" aria-hidden="true">shopping_bag</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Empty Active State</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">No active product reservations right now.</p>
+        </div>
+
+      </section>
+
+      <!-- History Panel (Collected, Cancelled, Expired) -->
+      <section id="panel-history" aria-label="Reservation history" class="hidden flex flex-col gap-3">
+        <div class="rounded-lg bg-surface border border-border divide-y divide-border">
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Whey Isolate Shake · Qty 1</p>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">#RES-4012 · Dec 02 · 180 PTS</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-success/20 border border-success text-success-foreground">Collected</span>
+          </div>
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Atlantis Club Hoodie · Qty 1</p>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">#RES-3988 · Nov 28 · 1,200 PTS refunded</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-surface-elevated text-on-surface-variant">Cancelled</span>
+          </div>
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Shaker Bottle · Qty 1</p>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">#RES-3940 · Nov 20 · 180 PTS refunded</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-error/20 border border-error text-error-foreground">Expired</span>
+          </div>
+        </div>
+
+        <!-- Empty History State Preview -->
+        <div class="rounded-lg bg-surface border border-border p-4 text-center flex flex-col items-center gap-1.5">
+          <span class="material-symbols-outlined text-[24px] text-on-surface-variant" aria-hidden="true">history</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Empty History State</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Past collected, cancelled, and expired reservations appear here.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Cancellation Confirmation Bottom Sheet -->
+    <div id="cancel-sheet-backdrop" class="hidden fixed inset-0 z-40 bg-background/80 flex items-end justify-center">
+      <div role="dialog" aria-modal="true" aria-labelledby="cancel-sheet-title" class="w-full max-w-md rounded-t-xl bg-surface border-t border-x border-border p-5 pb-8 flex flex-col gap-4">
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto" aria-hidden="true"></div>
+        <h2 id="cancel-sheet-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Cancel Reservation?</h2>
+        <p id="cancel-sheet-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          Your 350 redeemed points will be returned to your Atlantis Gym balance immediately.
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="closeCancelSheet()" class="min-h-12 inline-flex items-center justify-center px-4 py-2.5 rounded bg-surface-elevated text-on-surface border border-border">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Keep</span>
+          </button>
+          <button type="button" onclick="closeCancelSheet()" class="min-h-12 inline-flex items-center justify-center px-4 py-2.5 rounded bg-error text-on-error">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel Order</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function switchResTab(tab) {
+      var actTab = document.getElementById('tab-active');
+      var histTab = document.getElementById('tab-history');
+      var actPanel = document.getElementById('panel-active');
+      var histPanel = document.getElementById('panel-history');
+      if (tab === 'active') {
+        actTab.setAttribute('aria-selected', 'true');
+        histTab.setAttribute('aria-selected', 'false');
+        actTab.className = 'min-h-12 px-4 py-2 rounded-sm bg-surface-elevated text-on-surface';
+        histTab.className = 'min-h-12 px-4 py-2 rounded-sm text-on-surface-variant hover:text-on-surface';
+        actPanel.classList.remove('hidden');
+        histPanel.classList.add('hidden');
+      } else {
+        histTab.setAttribute('aria-selected', 'true');
+        actTab.setAttribute('aria-selected', 'false');
+        histTab.className = 'min-h-12 px-4 py-2 rounded-sm bg-surface-elevated text-on-surface';
+        actTab.className = 'min-h-12 px-4 py-2 rounded-sm text-on-surface-variant hover:text-on-surface';
+        histPanel.classList.remove('hidden');
+        actPanel.classList.add('hidden');
+      }
+    }
+    function openCancelSheet(isPoints) {
+      document.getElementById('cancel-sheet-desc').textContent = isPoints
+        ? 'Your 350 redeemed points will be returned to your Atlantis Gym balance immediately.'
+        : 'Cancelling this counter-payment reservation releases the item back to Atlantis Gym stock.';
+      document.getElementById('cancel-sheet-backdrop').classList.remove('hidden');
+    }
+    function closeCancelSheet() {
+      document.getElementById('cancel-sheet-backdrop').classList.add('hidden');
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Profile — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <a href="../my-profile/MyProfile.html" aria-label="Back to My Profile" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Edit Profile</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Account &amp; Atlantis Gym</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-page-margin pt-4 flex flex-col gap-5">
+
+      <!-- Unsaved Changes Banner -->
+      <div class="rounded-lg bg-surface border border-warning p-3 flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-[18px] text-warning-foreground shrink-0" aria-hidden="true">edit</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">You have unsaved changes.</span>
+      </div>
+
+      <!-- Global Account Information -->
+      <section aria-label="Global account information" class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Global Account</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-surface-elevated text-on-surface-variant">All Gyms</span>
+        </div>
+
+        <!-- Profile Photo from Device Gallery -->
+        <div class="flex items-center gap-4">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0YzWuk5UmzhWdbyWcOcv9ARMWAxBkO6lCPnwXPSGTQUuHwDqFKbppZJB8oJ75U890wgwnCnf3giI3Ln7AZTP_hK_JXehyj5bH3Gpd3VX-NCdBGnxlRpZpl2sjiZ5VVGSmUzroVzomzK40iBiI9DuJWiOE4MsJ6_hAXCW4HGqoh8EgZsT_yyx2LS06M4A2yjW313Sm5hWynKxDO8EgDSJi6-3YDLyhnDxJ1qKZRaDAhefeZf6H3g" alt="Alex Kareem" class="w-16 h-16 rounded-full object-cover border-2 border-border shrink-0">
+          <button type="button" class="min-h-12 inline-flex items-center gap-2 px-4 py-2.5 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Change Photo (Gallery)</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="first-name" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">First Name</label>
+            <input id="first-name" type="text" value="Alex" class="min-h-12 rounded bg-background border border-border px-3 py-2.5 font-body text-body-md text-on-surface focus:border-accent-foreground focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="last-name" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Last Name</label>
+            <input id="last-name" type="text" value="Kareem" class="min-h-12 rounded bg-background border border-border px-3 py-2.5 font-body text-body-md text-on-surface focus:border-accent-foreground focus:ring-0">
+          </div>
+        </div>
+      </section>
+
+      <!-- Gym-Specific Profile Information -->
+      <section aria-label="Atlantis Gym profile" class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Atlantis Gym Profile</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-primary-tint text-on-primary-tint">Used by AI Coach &amp; Buddy</span>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="gym-bio" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Bio</label>
+          <textarea id="gym-bio" rows="2" class="w-full rounded bg-background border border-border px-3 py-2.5 font-body text-body-md text-on-surface focus:border-accent-foreground focus:ring-0">Training compound strength and conditioning 4x/week at Atlantis Gym.</textarea>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="fitness-goals" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Fitness Goals</label>
+          <input id="fitness-goals" type="text" value="Build Strength, Conditioning" class="min-h-12 rounded bg-background border border-border px-3 py-2.5 font-body text-body-md text-on-surface focus:border-accent-foreground focus:ring-0">
+        </div>
+
+        <!-- Experience Level -->
+        <div class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Experience Level</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" class="min-h-12 rounded bg-background border border-border text-on-surface-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Beginner</span>
+            </button>
+            <button type="button" class="min-h-12 rounded bg-surface-elevated border border-primary text-on-surface">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Intermediate</span>
+            </button>
+            <button type="button" class="min-h-12 rounded bg-background border border-border text-on-surface-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Advanced</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="pref-schedule" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Preferred Training Days &amp; Times</label>
+          <input id="pref-schedule" type="text" value="Mon, Wed, Fri · 6:00 PM – 8:00 PM" class="min-h-12 rounded bg-background border border-border px-3 py-2.5 font-body text-body-md text-on-surface focus:border-accent-foreground focus:ring-0">
+        </div>
+
+        <!-- Looking for a Training Partner Toggle -->
+        <label class="min-h-12 rounded bg-background border border-border p-3 flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block">Looking for a Training Partner</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Visible in Atlantis Gym partner discovery</span>
+          </div>
+          <input type="checkbox" checked class="w-5 h-5 rounded bg-surface border-outline text-primary focus:ring-0">
+        </label>
+      </section>
+
+      <!-- Save Changes Action -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-12 inline-flex items-center justify-center px-5 py-3 rounded bg-primary text-on-primary hover:opacity-90">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Save Changes</span>
+      </button>
+
+      <!-- Validation & Save Confirmation States -->
+      <div class="rounded-lg bg-surface border border-error p-3 flex items-center gap-2.5" role="alert">
+        <span class="material-symbols-outlined text-[18px] text-error-foreground shrink-0" aria-hidden="true">error</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Validation example: First name cannot be empty.</span>
+      </div>
+
+      <div class="rounded-lg bg-surface border border-success p-3 flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-[18px] text-success-foreground shrink-0" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Profile changes saved for Atlantis Gym.</span>
+      </div>
+
+    </main>
+
+  </div>
+
+
+</body></html>
