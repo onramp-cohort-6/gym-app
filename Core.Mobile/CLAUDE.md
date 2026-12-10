@@ -57,6 +57,9 @@ features/<name>/
 - **Widgets**: use a kit widget when there is one. Feature-specific widgets stay in the feature. A kit change is its
   own small pull request.
 - **Text**: no hardcoded user-facing strings, including tooltips and semantic labels.
+- **Numbers**: Western digits (0-9) in both languages. Format numbers and dates with `intl` and the app's language
+  (`Localizations.localeOf(context)`), which is plain `ar` for Arabic. Never pass a regional Arabic locale such as
+  `ar_EG`: it switches to Arabic-Indic digits.
 - **Direction**: use `EdgeInsetsDirectional`, `AlignmentDirectional` and `start`/`end`, never left/right.
 - **Accessibility**: touch targets of at least 48dp, labels on icon-only buttons, no meaning by color alone, no
   clipped text at large font sizes.
