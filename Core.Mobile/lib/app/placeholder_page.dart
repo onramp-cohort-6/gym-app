@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gymhive/app/locale_provider.dart';
+import 'package:gymhive/app/router.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -20,6 +23,12 @@ class PlaceholderPage extends ConsumerWidget {
       appBar: AppTopBar(
         title: title,
         actions: [
+          if (kDebugMode)
+            AppIconButton(
+              icon: Symbols.widgets,
+              label: l10n.openGallery,
+              onPressed: () => context.push(AppRoutes.gallery),
+            ),
           AppIconButton(
             icon: Symbols.translate,
             label: l10n.switchLanguage,
