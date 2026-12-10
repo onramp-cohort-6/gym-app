@@ -1,14 +1,14 @@
 # CLAUDE.md
 
 Project rules for Claude Code in **gym-app**, a gym community platform: one repository. The .NET API
-and the React client are built and run together. A third part, the mobile app (`Core.Mobile/`), will be added.
+and the React client are built and run together. The mobile app (`Core.Mobile/`, Flutter) is the third part and runs on its own.
 
 ## Layout
 
 ```
 Core.Api/ Core.Application/ Core.Domain/ Core.Infrastructure/ Core.Test/   .NET backend (Clean Architecture)
 Core.Client/                                                                React client (the UI layer)
-Core.Mobile/                                                                Mobile app (planned, not created yet)
+Core.Mobile/                                                                Flutter member app
 docs/backend/                                                               backend starter README and CLAUDE.md
 ```
 
@@ -89,8 +89,8 @@ change before ending a session: asking first wins.
 - Mobile (`mobile.yml`, Flutter): path filtered, it runs only when `Core.Mobile/**` or the workflow file
   changes, and the backend and client checks do not list `Core.Mobile`, so a mobile-only change starts
   nothing else. PR into `development`: format check and analysis only. PR into `stage` and push to `stage`:
-  also the tests and the OpenAPI export. Until `Core.Mobile/pubspec.yaml` exists every job reports that
-  and does nothing; the Flutter version is not pinned yet (unknown, verify when the app is created).
+  also the tests and the OpenAPI export. The app pins its
+  Flutter version in `Core.Mobile/.fvmrc`; the workflow does not read it yet and follows the stable channel.
 - Security scanning (new): Dependabot opens weekly grouped update PRs into `development`; CodeQL
   (`codeql.yml`) runs on PRs into `stage` and weekly, never on push to `development`; the image build in
   `ci-docker.yml` runs Trivy on both images before they are published and fails on fixable HIGH and CRITICAL
