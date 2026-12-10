@@ -23,11 +23,11 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
 
   String _t(String en, String ar) => _isArabic ? ar : en;
 
-  void _snack(AppStatus status) => showAppSnackBar(
-    context,
-    _t('Changes saved', 'تم حفظ التغييرات'),
-    status: status,
-  );
+  void _snack(AppStatus status) => showAppSnackBar(context, switch (status) {
+    AppStatus.success => _t('Booking requested', 'تم إرسال طلب الحجز'),
+    AppStatus.error => _t('Could not save your changes', 'تعذّر حفظ التغييرات'),
+    _ => _t('Changes saved', 'تم حفظ التغييرات'),
+  }, status: status);
 
   @override
   Widget build(BuildContext context) {
@@ -54,23 +54,27 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
             ),
           ],
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.all(AppSpacing.page),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.section,
-            children: [
-              _typography(),
-              _colors(),
-              _buttons(),
-              _inputs(),
-              _cards(),
-              _status(),
-              _selection(),
-              _overlays(),
-              _navigation(),
-              _states(),
-            ],
+        // The page scrolls behind the gesture bar, so keep its end clear.
+        body: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.page),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.section,
+              children: [
+                _typography(),
+                _colors(),
+                _buttons(),
+                _inputs(),
+                _cards(),
+                _status(),
+                _selection(),
+                _overlays(),
+                _navigation(),
+                _states(),
+              ],
+            ),
           ),
         ),
       ),
@@ -395,6 +399,12 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
       AppCard(child: AppStateView.error(onRetry: () {})),
       AppCard(child: AppStateView.offline(onRetry: () {})),
       const AppCard(child: AppStateView.comingSoon()),
+      AppStateView.empty(
+        title: _t('No messages yet', 'لا توجد رسائل بعد'),
+        isCompact: true,
+      ),
+      AppStateView.error(isCompact: true, onRetry: () {}),
+      AppStateView.offline(isCompact: true, onRetry: () {}),
     ]);
   }
 }
