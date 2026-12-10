@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/locale_provider.dart';
+import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Stands in for a tab whose feature is not built yet.
@@ -13,35 +15,24 @@ class PlaceholderPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
+      appBar: AppTopBar(
+        title: title,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.translate),
-            tooltip: l10n.switchLanguage,
+          AppIconButton(
+            icon: Symbols.translate,
+            label: l10n.switchLanguage,
             onPressed: () => ref
                 .read(localeProvider.notifier)
                 .select(Locale(isArabic ? 'en' : 'ar')),
           ),
         ],
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.construction, size: 48),
-              const SizedBox(height: 16),
-              Text(l10n.placeholderTitle, style: textTheme.titleLarge),
-              const SizedBox(height: 8),
-              Text(l10n.placeholderMessage(title), textAlign: TextAlign.center),
-            ],
-          ),
-        ),
+      body: AppStateView.empty(
+        icon: Symbols.construction,
+        title: l10n.placeholderTitle,
+        message: l10n.placeholderMessage(title),
       ),
     );
   }
