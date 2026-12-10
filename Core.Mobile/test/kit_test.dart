@@ -113,4 +113,18 @@ void main() {
     await tester.tap(find.text('Try again'));
     expect(retries, 1);
   });
+
+  testWidgets('a compact state is one row with its retry button', (
+    tester,
+  ) async {
+    var retries = 0;
+    await pumpKit(
+      tester,
+      AppStateView.offline(isCompact: true, onRetry: () => retries++),
+    );
+    expect(find.text('You are offline'), findsOneWidget);
+    expect(find.text('Check your connection and try again.'), findsNothing);
+    await tester.tap(find.text('Try again'));
+    expect(retries, 1);
+  });
 }
