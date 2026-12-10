@@ -30,5 +30,26 @@
   "offlineMessage": "Check your connection and try again.",
   "comingSoonTitle": "Coming soon",
   "comingSoonMessage": "This feature is not available yet.",
-  "openGallery": "Open the UI kit gallery"
+  "openGallery": "Open the UI kit gallery",
+  "search": "Search",
+  "notifications": "Notifications",
+  "notificationsUnread": "Notifications, {count} unread",
+  "@notificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "switchGymFrom": "Switch gym, current gym {gym}",
+  "@switchGymFrom": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "dismiss": "Dismiss",
+  "permissionTitle": "You don't have access",
+  "permissionMessage": "Ask your gym's staff if you need this."
 }
