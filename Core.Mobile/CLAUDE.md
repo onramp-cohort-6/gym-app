@@ -53,7 +53,12 @@ features/<name>/
 
 ## Rules
 
-- **Style**: colors, text styles, spacing and radii come from the theme. No literals in features. Dark theme only.
+- **Style**: colors, spacing and radii come from `AppColors`, `AppSpacing` and `AppRadii` (`lib/kit/theme/`), text
+  styles from `Theme.of(context).textTheme`. No literals in features. Dark theme only.
+- **Fonts**: never set a `fontFamily`. The theme picks Barlow Condensed and Inter for English and IBM Plex Sans Arabic
+  for Arabic. Use `.tabular` on a text style for points, ranks and times.
+- **Brand color**: `AppColors.primary` is a fill. For brand-colored text use `AppColors.accent`, but not for small text
+  on `surfaceElevated`.
 - **Widgets**: use a kit widget when there is one. Feature-specific widgets stay in the feature. A kit change is its
   own small pull request.
 - **Text**: no hardcoded user-facing strings, including tooltips and semantic labels.
