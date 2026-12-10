@@ -73,6 +73,7 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
                 _overlays(),
                 _navigation(),
                 _states(),
+                _patterns(),
               ],
             ),
           ),
@@ -405,6 +406,57 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
       ),
       AppStateView.error(isCompact: true, onRetry: () {}),
       AppStateView.offline(isCompact: true, onRetry: () {}),
+    ]);
+  }
+
+  Widget _patterns() {
+    void onPressed() {}
+    return _Section('AppGymHeader, AppBanner, AppSkeleton, permission', [
+      MediaQuery.removePadding(
+        context: context,
+        removeTop: true,
+        child: SizedBox(
+          height: 64,
+          child: AppGymHeader(
+            gymName: _t('Sample Gym', 'نادي تجريبي'),
+            onSwitchGym: onPressed,
+            onSearch: onPressed,
+            onNotifications: onPressed,
+            unreadNotifications: 2,
+          ),
+        ),
+      ),
+      AppBanner(
+        message: _t(
+          'Bookings close one hour before a session.',
+          'يُغلق الحجز قبل ساعة من موعد الحصة.',
+        ),
+        onDismiss: onPressed,
+      ),
+      AppBanner(
+        message: _t('Check-in accepted.', 'تم قبول تسجيل الحضور.'),
+        status: AppStatus.success,
+      ),
+      AppBanner(
+        message: _t('Your reservation expires today.', 'ينتهي حجزك اليوم.'),
+        status: AppStatus.warning,
+        actionLabel: _t('View', 'عرض'),
+        onAction: onPressed,
+      ),
+      AppBanner(
+        message: _t(
+          'Incorrect email, username or password.',
+          'البريد الإلكتروني أو اسم المستخدم أو كلمة المرور غير صحيحة.',
+        ),
+        status: AppStatus.error,
+      ),
+      const AppSkeletonCard(),
+      const AppCard(
+        padding: EdgeInsetsDirectional.zero,
+        child: AppSkeletonListTile(),
+      ),
+      const AppCard(child: AppStateView.permissionDenied()),
+      const AppStateView.permissionDenied(isCompact: true),
     ]);
   }
 }
