@@ -48,4 +48,12 @@ void main() {
       expect(style.height, greaterThanOrEqualTo(1.4));
     }
   });
+
+  test('helper and error text start at the input edge', () {
+    final input = buildAppTheme(const Locale('en')).inputDecorationTheme;
+    expect(
+      input.supportingTextPadding,
+      const EdgeInsetsDirectional.only(top: 6),
+    );
+  });
 }

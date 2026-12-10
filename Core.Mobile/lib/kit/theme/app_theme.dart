@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:gymhive/kit/theme/app_text_theme.dart';
 import 'package:gymhive/kit/theme/app_tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,6 +64,17 @@ ThemeData buildAppTheme(Locale locale) {
       centerTitle: false,
       titleTextStyle: text.headlineSmall,
       shape: const Border(bottom: BorderSide(color: AppColors.border)),
+      // The app draws behind both system bars (see main.dart), so they are
+      // transparent and the page or the bottom navigation shows through.
+      systemOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarContrastEnforced: false,
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.surface,
@@ -88,6 +100,8 @@ ThemeData buildAppTheme(Locale locale) {
       helperStyle: text.bodySmall!.copyWith(color: AppColors.onSurfaceVariant),
       errorStyle: text.bodySmall!.copyWith(color: AppColors.errorForeground),
       errorMaxLines: 3,
+      // Helper and error text start at the field's edge, not at its text.
+      supportingTextPadding: const EdgeInsetsDirectional.only(top: 6),
       enabledBorder: inputBorder(AppColors.onSurfaceVariant),
       disabledBorder: inputBorder(AppColors.border),
       focusedBorder: inputBorder(AppColors.accent, 2),

@@ -66,6 +66,8 @@ features/<name>/
   (`Localizations.localeOf(context)`), which is plain `ar` for Arabic. Never pass a regional Arabic locale such as
   `ar_EG`: it switches to Arabic-Indic digits.
 - **Direction**: use `EdgeInsetsDirectional`, `AlignmentDirectional` and `start`/`end`, never left/right.
+- **Safe areas**: the app draws behind the Android system bars. A page with a `Scaffold` and `AppBar` is covered;
+  scrolling content without the bottom bar needs `SafeArea(top: false)` or bottom padding from `MediaQuery`.
 - **Accessibility**: touch targets of at least 48dp, labels on icon-only buttons, no meaning by color alone, no
   clipped text at large font sizes.
 - **State**: Riverpod providers, written by hand (no code generation). Local `setState` is fine for purely visual state.

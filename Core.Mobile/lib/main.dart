@@ -5,6 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/app.dart';
 
 void main() {
+  // Draw behind the Android status and navigation bars, as Android 15 and later
+  // always do, so every version looks the same. Widgets keep their content out
+  // of the system bars with SafeArea or the padding the Scaffold already gives.
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   LicenseRegistry.addLicense(_fontLicenses);
   runApp(const ProviderScope(child: GymhiveApp()));
 }
