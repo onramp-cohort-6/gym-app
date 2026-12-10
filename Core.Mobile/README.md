@@ -36,7 +36,8 @@ Start an emulator, then:
 fvm flutter run
 ```
 
-The translate button in the top bar of a placeholder screen switches between English and Arabic. The choice is not
+The widgets button in the top bar of a placeholder screen opens the UI kit gallery (debug builds only). The translate
+button in the top bar of a placeholder screen switches between English and Arabic. The choice is not
 saved yet.
 
 ## Check before a pull request

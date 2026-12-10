@@ -22,7 +22,8 @@ Run them in `Core.Mobile/`, always through `fvm` so everyone uses the version in
 lib/
   main.dart
   app/                 app widget, router, tab shell, locale
-  kit/                 shared theme and widgets
+  kit/                 shared theme and widgets (kit.dart exports them)
+  gallery/             every kit widget on one page, debug builds only
   l10n/                app_en.arb, app_ar.arb (generated/ is not committed)
   features/<name>/     one folder per feature
 ```
@@ -59,7 +60,7 @@ features/<name>/
   for Arabic. Use `.tabular` on a text style for points, ranks and times.
 - **Brand color**: `AppColors.primary` is a fill. For brand-colored text use `AppColors.accent`, but not for small text
   on `surfaceElevated`.
-- **Widgets**: use a kit widget when there is one. Feature-specific widgets stay in the feature. A kit change is its
+- **Widgets**: import `package:gymhive/kit/kit.dart` and use a kit widget when there is one (`lib/kit/README.md`). Feature-specific widgets stay in the feature. A kit change is its
   own small pull request.
 - **Text**: no hardcoded user-facing strings, including tooltips and semantic labels.
 - **Numbers**: Western digits (0-9) in both languages. Format numbers and dates with `intl` and the app's language
