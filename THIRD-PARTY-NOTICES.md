@@ -41,6 +41,7 @@ for the authoritative text.
 | Npgsql, Npgsql.EntityFrameworkCore.PostgreSQL | NuGet (backend data access) | PostgreSQL License |
 | Inter font | Loaded at runtime from Google Fonts (`Core.Client/src/assets/styles/app.css`); not bundled | SIL Open Font License 1.1 |
 | Barlow Condensed, Inter and IBM Plex Sans Arabic fonts | Bundled with the mobile app (`Core.Mobile/assets/fonts/`) | SIL Open Font License 1.1 (full text next to the fonts) |
+| Material Symbols icons (`material_symbols_icons`) | pub.dev package used by the mobile app | Apache-2.0 |
 | `security-audit` Claude skill | `.claude/skills/security-audit/` and `Core.Client/.claude/skills/security-audit/` | MIT, Copyright (c) 2025-2026 Cloudflare, Inc. (full text in each folder's `LICENSE`) |
 
 ## Everything else

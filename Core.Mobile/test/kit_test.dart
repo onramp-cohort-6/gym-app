@@ -1,0 +1,116 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/kit/kit.dart';
+import 'package:gymhive/kit/theme/app_theme.dart';
+import 'package:gymhive/l10n/generated/app_localizations.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+Future<void> pumpKit(
+  WidgetTester tester,
+  Widget child, {
+  String language = 'en',
+}) {
+  final locale = Locale(language);
+  return tester.pumpWidget(
+    MaterialApp(
+      theme: buildAppTheme(locale),
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      home: Scaffold(body: Center(child: child)),
+    ),
+  );
+}
+
+void main() {
+  testWidgets('AppButton ignores taps while disabled or loading', (
+    tester,
+  ) async {
+    var taps = 0;
+    await pumpKit(tester, AppButton(label: 'Save', onPressed: () => taps++));
+    await tester.tap(find.text('Save'));
+    expect(taps, 1);
+
+    await pumpKit(
+      tester,
+      AppButton(label: 'Save', isLoading: true, onPressed: () => taps++),
+    );
+    await tester.tap(find.text('Save'));
+    expect(taps, 1);
+
+    await pumpKit(tester, const AppButton(label: 'Save', onPressed: null));
+    await tester.tap(find.text('Save'));
+    expect(taps, 1);
+  });
+
+  for (final language in ['en', 'ar']) {
+    testWidgets('controls are large enough and labelled ($language)', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpKit(
+        tester,
+        language: language,
+        Column(
+          children: [
+            AppButton(label: 'Save', expand: false, onPressed: () {}),
+            AppIconButton(icon: Symbols.send, label: 'Send', onPressed: () {}),
+            const AppTextField(label: 'Password', isPassword: true),
+            AppListTile(title: 'Language', onTap: () {}),
+          ],
+        ),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      semantics.dispose();
+    });
+  }
+
+  testWidgets('AppTextField shows and hides a password', (tester) async {
+    await pumpKit(
+      tester,
+      const AppTextField(label: 'Password', isPassword: true),
+    );
+    bool isHidden() =>
+        tester.widget<EditableText>(find.byType(EditableText)).obscureText;
+
+    expect(isHidden(), isTrue);
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pump();
+    expect(isHidden(), isFalse);
+    expect(find.byTooltip('Hide password'), findsOneWidget);
+  });
+
+  testWidgets('AppListTile starts on the right in Arabic', (tester) async {
+    await pumpKit(
+      tester,
+      language: 'ar',
+      const AppListTile(
+        leading: AppAvatar(name: 'أليكس كريم'),
+        title: 'أليكس كريم',
+      ),
+    );
+    expect(
+      tester.getCenter(find.byType(AppAvatar)).dx,
+      greaterThan(tester.getCenter(find.text('أليكس كريم')).dx),
+    );
+  });
+
+  testWidgets('AppAvatar shows initials', (tester) async {
+    await pumpKit(tester, const AppAvatar(name: 'alex van kareem'));
+    expect(find.text('AK'), findsOneWidget);
+    await pumpKit(tester, const AppAvatar(name: ''));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('AppStateView.error retries', (tester) async {
+    var retries = 0;
+    await pumpKit(tester, AppStateView.error(onRetry: () => retries++));
+    await tester.tap(find.text('Try again'));
+    expect(retries, 1);
+  });
+}
