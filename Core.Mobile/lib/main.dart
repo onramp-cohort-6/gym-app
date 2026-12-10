@@ -1,17 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/app.dart';
 
-void main() => runApp(const GymhiveApp());
-
-/// A start screen that proves the project runs. The app shell replaces it.
-class GymhiveApp extends StatelessWidget {
-  const GymhiveApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'GYMHIVE',
-      theme: ThemeData(brightness: Brightness.dark),
-      home: const Scaffold(body: Center(child: Text('GYMHIVE'))),
-    );
-  }
+void main() {
+  runApp(const ProviderScope(child: GymhiveApp()));
 }

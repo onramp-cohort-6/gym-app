@@ -22,4 +22,5 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  generate: true # Localizations, see l10n.yaml.
   uses-material-design: true
