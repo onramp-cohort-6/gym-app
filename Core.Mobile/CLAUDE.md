@@ -53,7 +53,12 @@ features/<name>/
 
 ## Rules
 
-- **Style**: colors, text styles, spacing and radii come from the theme. No literals in features. Dark theme only.
+- **Style**: colors, spacing and radii come from `AppColors`, `AppSpacing` and `AppRadii` (`lib/kit/theme/`), text
+  styles from `Theme.of(context).textTheme`. No literals in features. Dark theme only.
+- **Fonts**: never set a `fontFamily`. The theme picks Barlow Condensed and Inter for English and IBM Plex Sans Arabic
+  for Arabic. Use `.tabular` on a text style for points, ranks and times.
+- **Brand color**: `AppColors.primary` is a fill. For brand-colored text use `AppColors.accent`, but not for small text
+  on `surfaceElevated`.
 - **Widgets**: use a kit widget when there is one. Feature-specific widgets stay in the feature. A kit change is its
   own small pull request.
 - **Text**: no hardcoded user-facing strings, including tooltips and semantic labels.
@@ -61,6 +66,8 @@ features/<name>/
   (`Localizations.localeOf(context)`), which is plain `ar` for Arabic. Never pass a regional Arabic locale such as
   `ar_EG`: it switches to Arabic-Indic digits.
 - **Direction**: use `EdgeInsetsDirectional`, `AlignmentDirectional` and `start`/`end`, never left/right.
+- **Safe areas**: the app draws behind the Android system bars. A page with a `Scaffold` and `AppBar` is covered;
+  scrolling content without the bottom bar needs `SafeArea(top: false)` or bottom padding from `MediaQuery`.
 - **Accessibility**: touch targets of at least 48dp, labels on icon-only buttons, no meaning by color alone, no
   clipped text at large font sizes.
 - **State**: Riverpod providers, written by hand (no code generation). Local `setState` is fine for purely visual state.

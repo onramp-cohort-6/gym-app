@@ -58,4 +58,4 @@ fvm flutter build apk --debug
 | State | Riverpod, without code generation |
 | Navigation | go_router, `StatefulShellRoute` for the tabs |
 | Languages | English and Arabic, `flutter gen-l10n` |
-| Theme | Dark only |
+| Theme | Dark only. Values follow `docs/design/tokens.json` |

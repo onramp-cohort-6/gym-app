@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
+import 'package:gymhive/kit/theme/app_theme.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,7 +14,12 @@ class GymhiveApp extends ConsumerWidget {
       // The ribbon covers the top bar buttons.
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
-      theme: ThemeData(brightness: Brightness.dark),
+      // Built here because the type scale depends on the language in use, which
+      // is the device language until the user picks one.
+      builder: (context, child) => Theme(
+        data: buildAppTheme(Localizations.localeOf(context)),
+        child: child!,
+      ),
       routerConfig: ref.watch(routerProvider),
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,

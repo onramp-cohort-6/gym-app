@@ -24,3 +24,28 @@ dev_dependencies:
 flutter:
   generate: true # Localizations, see l10n.yaml.
   uses-material-design: true
+  assets:
+    # Font licenses, shown on the app's license page.
+    - assets/fonts/OFL-BarlowCondensed.txt
+    - assets/fonts/OFL-IBMPlexSansArabic.txt
+    - assets/fonts/OFL-Inter.txt
+  fonts:
+    - family: Barlow Condensed
+      fonts:
+        - asset: assets/fonts/BarlowCondensed-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/BarlowCondensed-ExtraBold.ttf
+          weight: 800
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf
+    - family: IBM Plex Sans Arabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
