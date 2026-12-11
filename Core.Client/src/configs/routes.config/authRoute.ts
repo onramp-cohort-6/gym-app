@@ -70,6 +70,12 @@ const authRoute: Routes = [
         authority: [],
     },
     {
+        key: 'noAccess',
+        path: `/no-access`,
+        component: lazy(() => import('@/features/auth/NoAccess')),
+        authority: [],
+    },
+    {
         key: 'forceChangePassword',
         path: `/force-change-password`,
         component: lazy(() => import('@/features/auth/ForceChangePassword')),

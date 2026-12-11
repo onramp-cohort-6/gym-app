@@ -16,6 +16,12 @@ public interface IGymRepository
     /// <summary>Tracked settings of one gym, or null. Subject to the tenancy filter: only the session gym is visible.</summary>
     Task<GymSettings?> GetSettingsAsync(Guid workspaceId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The policy switches of one gym (read-only), or null when the gym has no row, which means every switch is off.
+    /// Subject to the tenancy filter: only the session gym is visible.
+    /// </summary>
+    Task<GymPolicies?> GetPoliciesAsync(Guid workspaceId, CancellationToken cancellationToken = default);
+
     void Add(GymSettings settings);
 
     void Add(MemberProfile profile);

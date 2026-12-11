@@ -1,0 +1,259 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shared UI States — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-10" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <a href="../my-profile/MyProfile.html" aria-label="Back to My Profile" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Shared UI States</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Flutter UI Kit Reference</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-page-margin pt-4 flex flex-col gap-5">
+
+      <!-- 1. Loading Spinner -->
+      <section class="flex flex-col gap-2">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">1. Loading Spinner</span>
+        <div class="rounded-lg bg-surface border border-border p-4 flex items-center justify-center gap-3">
+          <div class="w-6 h-6 rounded-full border-2 border-border border-t-primary animate-spin" aria-hidden="true"></div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Loading Atlantis Gym data...</span>
+        </div>
+      </section>
+
+      <!-- 2. Skeleton Feed Card & 3. Skeleton List Item -->
+      <section class="flex flex-col gap-2">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">2. Skeleton Feed Card &amp; 3. List Item</span>
+        <div class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-surface-elevated"></div>
+            <div class="flex-1 flex flex-col gap-1.5">
+              <div class="h-3 w-32 rounded bg-surface-elevated"></div>
+              <div class="h-2.5 w-20 rounded bg-surface-elevated"></div>
+            </div>
+          </div>
+          <div class="h-28 w-full rounded bg-surface-elevated"></div>
+        </div>
+        <div class="rounded-lg bg-surface border border-border p-3.5 flex items-center gap-3">
+          <div class="w-10 h-10 rounded bg-surface-elevated shrink-0"></div>
+          <div class="flex-1 flex flex-col gap-1.5">
+            <div class="h-3 w-40 rounded bg-surface-elevated"></div>
+            <div class="h-2.5 w-24 rounded bg-surface-elevated"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Empty List & 5. Empty Search Results -->
+      <section class="flex flex-col gap-2">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">4. Empty List &amp; 5. Empty Search</span>
+        <div class="rounded-lg bg-surface border border-border p-4 text-center flex flex-col items-center gap-1.5">
+          <span class="material-symbols-outlined text-[24px] text-on-surface-variant" aria-hidden="true">inbox</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Nothing Here Yet</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Items will appear once added to your club.</p>
+        </div>
+        <div class="rounded-lg bg-surface border border-border p-4 text-center flex flex-col items-center gap-1.5">
+          <span class="material-symbols-outlined text-[24px] text-on-surface-variant" aria-hidden="true">search_off</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">No Results Found</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Try adjusting your search or filter selection.</p>
+        </div>
+      </section>
+
+      <!-- 6. Network Unavailable, 7. Generic Error + Retry, 8. Permission Denied, 9. Coming Soon -->
+      <section class="flex flex-col gap-2">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">6–9. Connectivity, Error &amp; Availability</span>
+        <div class="rounded-lg bg-surface border border-border p-3.5 flex items-center gap-3">
+          <span class="material-symbols-outlined text-[20px] text-warning-foreground shrink-0" aria-hidden="true">wifi_off</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">6. Network unavailable. Check your connection.</span>
+        </div>
+        <div class="rounded-lg bg-surface border border-error p-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[20px] text-error-foreground shrink-0" aria-hidden="true">error</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">7. Something went wrong.</span>
+          </div>
+          <button type="button" class="min-h-12 px-3 py-2 rounded bg-surface-elevated border border-border text-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Retry</span>
+          </button>
+        </div>
+        <div class="rounded-lg bg-surface border border-border p-3.5 flex items-center gap-3">
+          <span class="material-symbols-outlined text-[20px] text-error-foreground shrink-0" aria-hidden="true">lock</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">8. Permission denied by club policy.</span>
+        </div>
+        <div class="rounded-lg bg-surface border border-border p-3.5 flex items-center justify-between gap-2">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">9. Feature unavailable right now</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-surface-elevated text-on-surface-variant">Coming Soon</span>
+        </div>
+      </section>
+
+      <!-- 10. Disabled Button & 11. Form Validation Error -->
+      <section class="flex flex-col gap-2">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">10. Disabled Button &amp; 11. Validation Error</span>
+        <button type="button" disabled class="w-full min-h-12 rounded bg-surface-elevated border border-border text-on-surface-variant cursor-not-allowed">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Disabled Action</span>
+        </button>
+        <div class="flex flex-col gap-1">
+          <input type="text" value="Invalid input" aria-label="Validation error example" class="min-h-12 rounded bg-surface border border-error px-3.5 py-2.5 font-body text-body-md text-on-surface focus:ring-0">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-error-foreground">Please enter a valid value.</span>
+        </div>
+      </section>
+
+      <!-- 12. Success, 13. Info Banner, 14. Warning Banner -->
+      <section class="flex flex-col gap-2">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">12–14. Semantic Banners</span>
+        <div class="rounded-lg bg-surface border border-success p-3.5 flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[20px] text-success-foreground shrink-0" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">12. Success confirmation message.</span>
+        </div>
+        <div class="rounded-lg bg-surface border border-border p-3.5 flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[20px] text-accent-foreground shrink-0" aria-hidden="true">info</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">13. Informational banner for club rules.</span>
+        </div>
+        <div class="rounded-lg bg-surface border border-warning p-3.5 flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-[20px] text-warning-foreground shrink-0" aria-hidden="true">warning</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">14. Warning banner for expiring items.</span>
+        </div>
+      </section>
+
+      <!-- 15. Destructive Dialog, 16. Snackbar/Toast, 17. Modal Bottom Sheet -->
+      <section class="flex flex-col gap-3">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">15. Destructive Dialog, 16. Snackbar &amp; 17. Bottom Sheet</span>
+
+        <!-- 15. Destructive Dialog -->
+        <div class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">15. Destructive Confirmation Dialog</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Are you sure you want to remove this item?</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="min-h-12 rounded bg-surface-elevated border border-border text-on-surface">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Cancel</span>
+            </button>
+            <button type="button" class="min-h-12 rounded bg-error text-on-error">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Delete</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 16. Snackbar / Toast -->
+        <div class="rounded-lg bg-surface-elevated border border-outline px-4 py-3 flex items-center justify-between gap-2">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">16. Snackbar: Changes saved</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-tint">Undo</span>
+        </div>
+
+        <!-- 17. Modal Bottom Sheet Preview -->
+        <div class="rounded-t-xl bg-surface border border-border p-4 flex flex-col gap-2">
+          <div class="w-10 h-1 rounded-full bg-outline mx-auto" aria-hidden="true"></div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">17. Modal Bottom Sheet</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Standard bottom sheet container with drag handle and 16px padding.</p>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>

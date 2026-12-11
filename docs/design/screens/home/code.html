@@ -1,0 +1,302 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Shared Multi-Tenant App Header -->
+    <header class="sticky top-0 z-30 bg-background border-b border-border px-page-margin h-16 flex items-center justify-between gap-3">
+      <button type="button" aria-label="Switch active gym" class="flex items-center gap-2.5 text-left rounded hover:bg-surface p-1 -ml-1 transition-colors duration-state-change">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBw9P7DyzjrI74oGTvcRNPmoMbXL8hM-YQBqBMWvM6yBxWS1BtTf0J9jcxmOBv-UL6nbqzd2wlkRqnSLAMZVU_Lht7vB4pJfLRxuXUIcV2Ar2Gcfk88_O0awzVnt02trqnO7KU25WW_LJW1htg--wo02Er3VzrSmABMhTjfegTvvBy0Q1zr5hwxBXv6wA4P-GF4ujbCCnv9oASR6atNVuL_3QUkvZhxTaE0NVySzrqANev0c44nKhgv9KxPVoU" alt="Atlantis Gym emblem" class="w-9 h-9 rounded object-cover border border-border shrink-0">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-accent-foreground">GYMHIVE</span>
+          <span class="flex items-center gap-1">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Atlantis Gym</span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+          </span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search club" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Feed Content -->
+    <main class="flex-1 px-page-margin pt-4 pb-24 flex flex-col gap-5">
+
+      <!-- Stories Strip -->
+      <section aria-label="Club stories" class="flex items-center gap-3 overflow-x-auto pb-1">
+        <button type="button" class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="relative w-14 h-14 rounded-full bg-surface-elevated border border-border flex items-center justify-center">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">AK</span>
+            <span aria-hidden="true" class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-primary text-on-primary border-2 border-background flex items-center justify-center">
+              <span class="material-symbols-outlined text-[12px]">add</span>
+            </span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Your Story</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="w-14 h-14 rounded-full p-0.5 border-2 border-primary">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrCkuSG6t5FXghfLdhzdHtWN8DZNMaGNq1YdOcCYB536fJnHUsB3Yg6HXEuV9LGnQ9T2scizQWfldKGri_L7CGlyfHGs5PKrF6XDZIxu2gjlLc6LpaBbL-1kZTCcDKZFTS1IKp0bicr-vYTxC-TOqqiMHCjoRaMwWJKCNAMeySIiQlC4mYkOJPGFYRBOkwzxGbI7mgZSLIaUtBFvJoYuedTBrGGhWgSaZJcUhEmB-U-j3OdibKO0Cr" alt="Marcus Vance" class="w-full h-full rounded-full object-cover">
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Marcus</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="w-14 h-14 rounded-full p-0.5 border-2 border-primary">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDvaxWUIAhCh025u-GMX8vOwMM_DM9he6T5pBDH94Kqyd9mUtZgNSz6wNTk1pLOM7p8o0ppHxyfkQgX0urbuRr4TToOHwtJ8Zo8adMKmIlz13wFs2Ooy_2omIKwA-4-NN0KunkOybC_ciVQv76mqe2CPkiGfB11Q3T1L3wsG0G1JeWiqK5yT6Nd0F2vto-GjZYNUlZQjPBtJPeSDPAe981PEvvldv0D_P_EyTb7s3XrWO7Tj5gWGw" alt="Nadia Khoury" class="w-full h-full rounded-full object-cover">
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Nadia</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="w-14 h-14 rounded-full p-0.5 border-2 border-primary">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0YzWuk5UmzhWdbyWcOcv9ARMWAxBkO6lCPnwXPSGTQUuHwDqFKbppZJB8oJ75U890wgwnCnf3giI3Ln7AZTP_hK_JXehyj5bH3Gpd3VX-NCdBGnxlRpZpl2sjiZ5VVGSmUzroVzomzK40iBiI9DuJWiOE4MsJ6_hAXCW4HGqoh8EgZsT_yyx2LS06M4A2yjW313Sm5hWynKxDO8EgDSJi6-3YDLyhnDxJ1qKZRaDAhefeZf6H3g" alt="Coach Karim" class="w-full h-full rounded-full object-cover">
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Karim</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="w-14 h-14 rounded-full p-0.5 border border-border">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAtrc0T8x_KnDpaE01PfEJsinBRv3nh_4Rd_9FlOvTqltAx6rEHv6GqxcjyBgD1DMUBJ9G36YyLuDFXf2VmrqqN2W0CLcJvGz3kAuxEywvs2d2mrOUoGQJFCMukgymmGBUANoLz_jQOWh6hK-by9cHgJjlNaffwNiC9GsrRZy215oWBGh29dWHQPcZZd6Zfj0SIJxHoTuuvivrABzzacaLby3-LLGBzrG6Bg8yu6O3_9_kdNV0" alt="Sara Al-Mansoor" class="w-full h-full rounded-full object-cover">
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sara</span>
+        </button>
+      </section>
+
+      <!-- Quick Post Composer -->
+      <section aria-label="Create post" class="rounded-lg bg-surface border border-border p-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" role="img" aria-label="Alex Kareem" class="w-9 h-9 rounded-full bg-surface-elevated border border-border flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">AK</span>
+          </div>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Share a workout win or club update...</span>
+        </div>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="px-3.5 py-2 rounded bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change shrink-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Post</span>
+        </button>
+      </section>
+
+      <!-- Feed Section Header with Reels Entry -->
+      <div class="flex items-center justify-between gap-3">
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile uppercase text-on-surface">Club Feed</h1>
+        <a href="#reels" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-elevated border border-border text-on-surface hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] text-accent-foreground" aria-hidden="true">play_circle</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Reels</span>
+        </a>
+      </div>
+
+      <!-- Post 1 -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface border border-border overflow-hidden flex flex-col">
+        <header class="p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrCkuSG6t5FXghfLdhzdHtWN8DZNMaGNq1YdOcCYB536fJnHUsB3Yg6HXEuV9LGnQ9T2scizQWfldKGri_L7CGlyfHGs5PKrF6XDZIxu2gjlLc6LpaBbL-1kZTCcDKZFTS1IKp0bicr-vYTxC-TOqqiMHCjoRaMwWJKCNAMeySIiQlC4mYkOJPGFYRBOkwzxGbI7mgZSLIaUtBFvJoYuedTBrGGhWgSaZJcUhEmB-U-j3OdibKO0Cr" alt="Marcus Vance" class="w-10 h-10 rounded-full object-cover border border-border shrink-0">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Marcus Vance</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">18m ago · Strength Floor</p>
+            </div>
+          </div>
+        </header>
+
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCE6YGjCPXkESJb7OD4sBJyufafbRPzfhNDpSaJQ4sfLT5s4URUUjiH76VnGC8D-bAjbjuyiNGym0gPazBFHzJG6cIm7429vXrhrJL86KBwx3piK__HRBhIeATkd5c0oc9X0Ly-W43Cf6aYqNv5mDXoLeQ_E9OCKzY2jSdJSy2S9_mlnKrpcL0Ygs2LAeH_W2ei_XBC5Lx3_HDSiWbFb_SYNu6b2hce9BtQolLOBUchih71jaPVEvtWMy0X_y4" alt="Athlete chalking hands over a barbell deadlift" class="w-full h-48 object-cover">
+
+        <div class="p-4 flex flex-col gap-3">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+            Hit a clean 180kg deadlift triple after morning mobility. Energy on the platform at Atlantis was unreal today.
+          </p>
+          <div class="flex items-center justify-between pt-2 border-t border-border">
+            <div class="flex items-center gap-4">
+              <button type="button" class="inline-flex items-center gap-1.5 text-accent-foreground min-h-12">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">42</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-on-surface min-h-12">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat_bubble_outline</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">9</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Post 2 -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface border border-border overflow-hidden flex flex-col">
+        <header class="p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0YzWuk5UmzhWdbyWcOcv9ARMWAxBkO6lCPnwXPSGTQUuHwDqFKbppZJB8oJ75U890wgwnCnf3giI3Ln7AZTP_hK_JXehyj5bH3Gpd3VX-NCdBGnxlRpZpl2sjiZ5VVGSmUzroVzomzK40iBiI9DuJWiOE4MsJ6_hAXCW4HGqoh8EgZsT_yyx2LS06M4A2yjW313Sm5hWynKxDO8EgDSJi6-3YDLyhnDxJ1qKZRaDAhefeZf6H3g" alt="Coach Karim" class="w-10 h-10 rounded-full object-cover border border-border shrink-0">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Coach Karim</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">2h ago · Turf Zone</p>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-accent-foreground">Coach</span>
+        </header>
+
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrC86CwEgWOVWb7oMEivKLYi-Ou-BcDYsfjSxch-gjgnbpsJG8cfW_GJFN7jH9GOqvpXHc5RGKRJf7oYw5n8GeoUr22xuUyHfZ3BygpbtRXSAqelJWlbs2JdX_QwSdqdd-HJYdLWhCkiuiVQwMTwDDhPQ7ua3-UXhoU6kCCmpSi7xPIwTZDSiCN9NU8g13ETwBDGpb8LObgeEpeYvTHrawgza8PO_uTUqNV1QynBOIjPTuZJCq2Yi9IK" alt="Athletes training with battle ropes on dark turf" class="w-full h-48 object-cover">
+
+        <div class="p-4 flex flex-col gap-3">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+            Evening Engine 45 crew crushed 12 rounds of sleds and ropes. Two spots left for Thursday at 18:30.
+          </p>
+          <div class="flex items-center justify-between pt-2 border-t border-border">
+            <div class="flex items-center gap-4">
+              <button type="button" class="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-on-surface min-h-12">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite_border</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">68</span>
+              </button>
+              <button type="button" class="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-on-surface min-h-12">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat_bubble_outline</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">14</span>
+              </button>
+            </div>
+            <button type="button" class="text-accent-foreground min-h-12">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Book 18:30</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Shared 5-Item Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-border">
+      <div class="max-w-md mx-auto grid grid-cols-5 h-16 items-center">
+        <a href="../home/Home.html" aria-current="page" class="min-h-12 flex flex-col items-center justify-center gap-1 text-accent-foreground">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../explore/Explore.html" class="min-h-12 flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Explore</span>
+        </a>
+        <a href="../qr-checkin/QRCheckIn.html" class="min-h-12 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_scanner</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Check-in</span>
+        </a>
+        <a href="../chats/Chats.html" class="relative min-h-12 flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chat_bubble</span>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute top-1.5 right-4 min-w-5 h-5 px-1 rounded bg-primary text-on-primary flex items-center justify-center tabular-nums">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">3</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Chats</span>
+        </a>
+        <a href="../my-profile/MyProfile.html" class="min-h-12 flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+
+</body></html>

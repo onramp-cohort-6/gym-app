@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Source Citations — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background/80 flex flex-col justify-end" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Reusable Source Citations Bottom Sheet -->
+    <section role="dialog" aria-modal="true" aria-labelledby="sources-sheet-title" class="w-full rounded-t-xl bg-surface border-t border-x border-border px-page-margin pt-3 pb-8 flex flex-col gap-4">
+      <div class="w-10 h-1 rounded-full bg-outline mx-auto" aria-hidden="true"></div>
+
+      <!-- Header -->
+      <header class="flex items-center justify-between gap-3">
+        <div>
+          <h1 id="sources-sheet-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Sources</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Atlantis Gym Knowledge Base</span>
+        </div>
+        <a href="../ai-gym-assistant/AIGymAssistant.html" aria-label="Close sources" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </a>
+      </header>
+
+      <!-- Numbered Citations List -->
+      <div class="flex flex-col gap-3">
+
+        <!-- Citation [1] -->
+        <article class="rounded-lg bg-background border border-border p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-primary-tint text-on-primary-tint shrink-0">[1]</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Atlantis Gym Opening Hours</h2>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-surface-elevated text-on-surface-variant shrink-0">FAQ</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+            &#34;Atlantis Gym is open Monday through Saturday from 5:30 AM to 11:00 PM, and Sunday from 7:00 AM to 9:00 PM. Front-desk check-in and shop pickup remain available during all club hours.&#34;
+          </p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-accent-foreground">Atlantis Gym · Verified Club Document</span>
+        </article>
+
+        <!-- Citation [2] -->
+        <article class="rounded-lg bg-background border border-border p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-primary-tint text-on-primary-tint shrink-0">[2]</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Atlantis Gym Membership Policy</h2>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-surface-elevated text-on-surface-variant shrink-0">Gym Policy</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+            &#34;Pending class and personal training requests may be withdrawn by members anytime. Approved bookings require a cancellation request for staff review.&#34;
+          </p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-accent-foreground">Atlantis Gym · Verified Club Document</span>
+        </article>
+
+        <!-- Citation [3] -->
+        <article class="rounded-lg bg-background border border-border p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-primary-tint text-on-primary-tint shrink-0">[3]</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Club Points &amp; Rewards Guide</h2>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-surface-elevated text-on-surface-variant shrink-0">Staff Document</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+            &#34;Members earn points from accepted QR check-ins (one per club per day), weekly attendance milestones, and club challenges.&#34;
+          </p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-accent-foreground">Atlantis Gym · Verified Club Document</span>
+        </article>
+
+      </div>
+
+      <!-- Close Action -->
+      <a href="../ai-gym-assistant/AIGymAssistant.html" class="w-full min-h-12 inline-flex items-center justify-center px-5 py-3 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Close</span>
+      </a>
+
+    </section>
+
+  </div>
+
+
+</body></html>

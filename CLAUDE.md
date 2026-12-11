@@ -1,14 +1,14 @@
 # CLAUDE.md
 
 Project rules for Claude Code in **gym-app**, a gym community platform: one repository. The .NET API
-and the React client are built and run together. A third part, the mobile app (`Core.Mobile/`), will be added.
+and the React client are built and run together. The mobile app (`Core.Mobile/`, Flutter) is the third part and runs on its own.
 
 ## Layout
 
 ```
 Core.Api/ Core.Application/ Core.Domain/ Core.Infrastructure/ Core.Test/   .NET backend (Clean Architecture)
 Core.Client/                                                                React client (the UI layer)
-Core.Mobile/                                                                Mobile app (planned, not created yet)
+Core.Mobile/                                                                Flutter member app
 docs/backend/                                                               backend starter README and CLAUDE.md
 ```
 
@@ -21,6 +21,7 @@ docs/backend/                                                               back
 
 - Backend: @docs/backend/CLAUDE.md (full guide: `docs/backend/README.md`)
 - Client: @Core.Client/CLAUDE.md
+- Mobile: `Core.Mobile/CLAUDE.md`
 - Where the code came from and how to take starter updates: `STARTERS.md`
 
 Where a starter guide still says `backend/`, `frontend/` or "one repository with `git subtree`", the
@@ -72,7 +73,8 @@ change before ending a session: asking first wins.
 - Only `main`, `stage`, `development` are long-lived. No direct pushes to them.
 - Feature PRs target `development`. Promotion: `development` -> `stage` -> `main`. The repository's
   default branch is still `main`, so set the base branch on every PR.
-- Squash feature PRs. Promotion PRs use a merge commit: never squash or rebase them.
+- Merge feature PRs with a merge commit, like promotion PRs. Never squash or rebase them: the branch
+  history stays intact and a branch built on another needs no rebase after its parent merges.
 
 ### Promotion rules (no exceptions, hotfixes included)
 - Feature branches go into `development` only.
@@ -86,6 +88,17 @@ change before ending a session: asking first wins.
 - PR into `stage` and push to `stage`: full CI. The push publishes the images, tagged `tree-<git tree hash>`.
 - Push to `main`: retags the images of the same tree. The full CI runs there only if they are missing.
 - Nothing runs on push to `development`.
+- Mobile (`mobile.yml`, Flutter): path filtered, it runs only when `Core.Mobile/**` or the workflow file
+  changes, and the backend and client checks do not list `Core.Mobile`, so a mobile-only change starts
+  nothing else. PR into `development`: format check and analysis only. PR into `stage` and push to `stage`:
+  also the tests and the OpenAPI export. The app pins its
+  Flutter version in `Core.Mobile/.fvmrc`; the workflow does not read it yet and follows the stable channel.
+- Security scanning (new): Dependabot opens weekly grouped update PRs into `development`; CodeQL
+  (`codeql.yml`) runs on PRs into `stage` and weekly, never on push to `development`; the image build in
+  `ci-docker.yml` runs Trivy on both images before they are published and fails on fixable HIGH and CRITICAL
+  vulnerabilities; `security.yml` adds a weekly Trivy scan of the repository files. Accepted findings go in
+  `.trivyignore` with a reason and an expiry date. Third-party actions are pinned to a commit SHA with the
+  version in a comment. None of these checks is required for merging (README, "Security scanning").
 
 ### Commits (Conventional Commits 1.0.0)
 - `<type>(<scope>)!: <short description>`; scope and `!` are optional.

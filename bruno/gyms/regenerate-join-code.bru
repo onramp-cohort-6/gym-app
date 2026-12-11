@@ -1,0 +1,17 @@
+# Gym admin of the session workspace (handler-gated). The old code stops working at once; the new one is returned as joinCode.
+# 403 Workspace.NotAdmin; 422 Gym.TimeZoneRequired (the gym needs a time zone first).
+meta {
+  name: Regenerate Join Code
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/gyms/mine/join-code/regenerate
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

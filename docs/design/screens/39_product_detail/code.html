@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Detail — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <a href="../gym-shop/GymShop.html" aria-label="Back to Gym Shop" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Product Detail</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Atlantis Gym Shop</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex flex-col gap-5">
+
+      <!-- Product Image -->
+      <div class="relative aspect-square w-full bg-surface">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA6gtCTyvifYJHisyE4vfJvqoYhRMQuUlHLWojdcMGnStztyFhNKP44AhboiqZUYFT-4Vsf-TgqQp3H7itXlP0oJEFReXCojmPB7XML4Ok7_iD6MB5sejPKTbZ9XEY3n0E60D18ijl9w8K0Fwu8BMmLcIPg358FIYzQs19Y_XSDF_OV8W-gNgqHe-Lbp7a8ikZAQ14hxlXNlfWQzTz0xBN8Lvf2Il0xErZtPmhI5Ilzj-eVohBE" alt="Heavy-Duty Lifting Straps" class="w-full h-full object-cover">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase px-2.5 py-1 rounded bg-background/85 text-on-surface border border-border absolute top-3 start-3">Merchandise</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-1 rounded bg-background/85 text-success-foreground border border-border absolute top-3 end-3 tabular-nums">6 Available</span>
+      </div>
+
+      <div class="px-page-margin flex flex-col gap-4">
+
+        <!-- Name & Pricing -->
+        <section aria-label="Product summary" class="flex flex-col gap-2">
+          <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile uppercase text-on-surface">Heavy-Duty Lifting Straps</h2>
+          <div class="flex items-center gap-3">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-accent-foreground tabular-nums">350 PTS</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">or</span>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums">$24 at Counter</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            Cotton-webbing lifting straps with reinforced neoprene wrist padding for heavy deadlifts and rows.
+          </p>
+        </section>
+
+        <!-- Quantity Selector -->
+        <section aria-label="Quantity selector" class="rounded-lg bg-surface border border-border p-4 flex items-center justify-between gap-3">
+          <div>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block">Quantity</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Max 3 per reservation</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="adjustQty(-1)" aria-label="Decrease quantity" class="w-12 h-12 rounded bg-surface-elevated border border-border text-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+            </button>
+            <span id="qty-value" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums w-8 text-center">1</span>
+            <button type="button" onclick="adjustQty(1)" aria-label="Increase quantity" class="w-12 h-12 rounded bg-surface-elevated border border-border text-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Reservation Validity, Cancellation & Front-Desk Collection -->
+        <section aria-label="Reservation policies" class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+          <div class="flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-accent-foreground shrink-0 mt-0.5" aria-hidden="true">schedule</span>
+            <div>
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Reservation Validity</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Held for 48 hours from confirmation.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5 border-t border-border pt-2.5">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">storefront</span>
+            <div>
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Front-Desk Collection</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Collect at Atlantis Gym&#39;s front desk during club hours. No pickup time slot required.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5 border-t border-border pt-2.5">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">undo</span>
+            <div>
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Cancellation Policy</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Cancel anytime before pickup. Redeemed points are returned automatically.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reserve CTA -->
+        <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../reserve-product/ReserveProduct.html" class="w-full min-h-12 inline-flex items-center justify-center px-5 py-3 rounded bg-primary text-on-primary hover:opacity-90">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Reserve Product</span>
+        </a>
+
+        <!-- Reusable Conditional States -->
+        <section aria-label="Conditional product states" class="flex flex-col gap-2 pt-2 border-t border-border">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Conditional States</span>
+          <div class="rounded bg-surface border border-warning p-3 flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-warning-foreground shrink-0" aria-hidden="true">toll</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Insufficient points for points redemption — Pay at Counter remains available.</p>
+          </div>
+          <div class="rounded bg-surface border border-error p-3 flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-error-foreground shrink-0" aria-hidden="true">inventory_2</span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Currently out of stock at Atlantis Gym.</p>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <script>
+    var qty = 1;
+    function adjustQty(delta) {
+      qty = Math.min(3, Math.max(1, qty + delta));
+      document.getElementById('qty-value').textContent = qty;
+    }
+  </script>
+
+
+</body></html>

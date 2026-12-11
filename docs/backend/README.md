@@ -154,7 +154,7 @@ Open a pull request into `development`. Projects receive the fix after it reache
    | Push sender | `Push:Provider="Logging"` | `Push:Provider="Firebase"` + the `firebase-push` row (`projectId`, `serviceAccountJson` secret) |
    | File storage | `FileStorage:Provider="Local"` — disk | `FileStorage:Provider="Cloudflare"` + the `cloudflare-storage` row (`accountId`, `bucketName`, `accessKeyId`, `secretAccessKey` secret, `publicBaseUrl`) |
    | MFA | `AppSettings.MfaFeatureEnabled` seeded `true` | TOTP works with no provider. Email/SMS/WhatsApp/Push channels complete setup but only *deliver* once the matching sender above is real |
-   | Local avatar serving | Uploads land on disk but are not served back yet | Plan.md Phase 1 adds the static-file endpoint; Cloudflare R2 works once its row is filled (Phase 4 rolls it out for real) |
+   | Local avatar serving | Avatars and workspace logos are written to disk and served back at `FileStorage:Local:BaseUrl` (`.webp` only, `Core.Api/Spa/LocalUploadsHosting.cs`). Gym media (presigned upload) is not available: it goes to Cloudflare R2 only and the media endpoints answer 409 | Cloudflare R2 works once its row is filled (Phase 4 rolls it out for real) |
 
    **A delivery service is *active* only when a real provider is configured and its settings are valid.** Email, SMS, WhatsApp and Push are each active when the resolved sender really delivers (`Resend`/`Twilio`/`Firebase`, not the `Logging` stubs) **and** its integration row is enabled with the required settings present (Resend: `apiKey` + `defaultFrom`; Twilio: `authToken` + `accountSid` + `fromPhoneNumber`; Firebase: `serviceAccountJson` + `projectId`). The check only reads those rows — it never calls the provider. With the default config (all `Logging`) **no service is active, and only TOTP MFA is on**: every feature that needs an inactive service is refused with **403 `Feature.Disabled`**, while registration, login (an MFA channel whose service is inactive is skipped, so nobody is locked out), TOTP, in-app notifications and everything else keep working. Configuring a provider with valid settings turns its features back on with no code change. `GET /api/v1/me/policy` tells the frontend what is on right now; the API gate is the truth.
 
@@ -163,16 +163,16 @@ Open a pull request into `development`. Projects receive the fix after it reache
    - `SeedRequireEmailVerificationOff` unconditionally sets `RequireEmailVerification = false` on the `AppSettings` singleton (`…00a0`). If you had already turned the gate on, it gets switched back off — re-enable via `PUT /api/v1/settings` after migrating.
    - `AddMustChangeCredentials` adds the column (default `false`) and then flags **only** the starter's runtime-seeded admin row `00000000-0000-0000-0000-000000000100` via raw SQL. If your database was created by an earlier copy of this starter and your real admin *is* that row, it will be forced through credential rotation again — either let them rotate, give the row a different Id/your own admin first, or clear the flag after migrating (`UPDATE "Users" SET "MustChangeCredentials" = false WHERE "Id" = '00000000-0000-0000-0000-000000000100'`). An admin with any other Id is untouched. The startup `DatabaseSeeder` never creates a second platform admin — it no-ops once one exists — and any admin it does seed is flagged by design.
 
-   The `HasData` seeds (Admin/User roles, the 16 permissions, "Default Organization" workspace, the `seed@system.local` row, the `AppSettings` singleton, the four `AppIntegration` rows) are idempotent upserts by stable GUID — safe to apply, just know those rows will appear in your DB.
+   The `HasData` seeds (Admin/User roles, the 26 permissions, "Default Organization" workspace, the `seed@system.local` row, the `AppSettings` singleton, the four `AppIntegration` rows) are idempotent upserts by stable GUID — safe to apply, just know those rows will appear in your DB.
 
-9. **Take later starter updates from tags.** Per `Plan.md`, each roadmap phase ships as **its own tagged release** of the starter — one phase per release, each with release notes. To pull an update: `git remote add starter https://github.com/yasserbraidy/dotnet-backend-starter.git`, `git fetch starter --tags`, read the release notes for the tag you want, merge or cherry-pick that tag's diff, and apply the new migrations. Namespace renames are the usual conflict surface — resolve toward your own names. After every update, rerun the repo's `docs-sync` and `api-collection-sync` skills (`.claude/skills/`) so your docs and API collections stay truthful.
+9. **Take later starter updates by hand, through the normal branch flow.** In this repository nothing links the code to the starter in git (see `STARTERS.md`). Compare the starter's `stage` branch with the commit recorded in `STARTERS.md`, port the relevant changes by hand on a short-lived branch from `development`, open a draft pull request into `development`, and promote `development` -> `stage` -> `main` like any other change (promotion pull requests use a merge commit; see the root `CLAUDE.md`, "Git workflow"). Apply the new migrations, then update the recorded commit. Namespace renames are the usual conflict surface — resolve toward your own names. After every update, rerun the repo's `docs-sync` and `api-collection-sync` skills (`.claude/skills/`) so your docs and API collections stay truthful.
 
 ### What works today
 
 - JWT access tokens (15 min default) + rotating HttpOnly refresh-cookie sessions — hashed at rest, reuse-detection breach cascade, per-device session list/revocation, per-session workspace switching
 - Forced initial-credentials rotation for the seeded admin (`POST /api/v1/account/credentials/initial`)
 - Multi-channel MFA engine — TOTP end-to-end; Email/SMS/WhatsApp/Push channels fully implemented behind the provider switches above
-- Flat-workspace multi-tenancy: workspaces + memberships, invites (preview/accept), scoped RBAC (16 permissions, role levels), platform admin via `User.IsPlatformAdmin`
+- Flat-workspace multi-tenancy: workspaces + memberships, invites (preview/accept), scoped RBAC (26 permissions, role levels), platform admin via `User.IsPlatformAdmin`
 - User administration + self-service account: profile, addresses, phone numbers, social links, sessions, data export, deactivation, notification preferences, avatar upload
 - Notification center with a SignalR real-time hub; admin compose/send
 - Tickets, app changelog API, global activity log + per-user activity timeline
@@ -264,7 +264,7 @@ Everything below documents the starter as it exists — architecture, endpoints,
 | **Rate limiting** | Fixed-window `auth` bucket + per-IP `mfa-*` partitions |
 | **Security headers** | X-Content-Type-Options, X-Frame-Options, Referrer-Policy |
 | **CORS** | Configured via `appsettings.json`, credentials-safe |
-| **Avatar upload** | Local disk or Cloudflare R2, SkiaSharp validation & resize (Local files not served back until Phase 1) |
+| **Avatar upload** | Local disk or Cloudflare R2, SkiaSharp validation & resize (Local files are served back as `.webp`; gym media uploads need R2) |
 | **Health checks** | Liveness (`/health`) + readiness (`/health/ready` with DB probe) |
 | **Integration tests** | Testcontainers spins up a real PostgreSQL for every test run |
 | **Docker** | Multi-stage build; non-root runtime image; docker-compose for local dev |
@@ -502,7 +502,7 @@ dotnet-backend-starter/
 │   │   ├── MfaSettings.cs
 │   │   ├── NotificationSettings.cs
 │   │   ├── Permission.cs
-│   │   ├── PermissionCatalog.cs             # 16 permissions with stable GUIDs
+│   │   ├── PermissionCatalog.cs             # 26 permissions with stable GUIDs
 │   │   ├── PhoneNumber.cs
 │   │   ├── RecoveryCode.cs
 │   │   ├── RefreshToken.cs
@@ -1346,7 +1346,7 @@ Seed data lives in `OnModelCreating` with **stable GUIDs** — re-running is ide
 | Seeded | Values |
 |---|---|
 | Roles | Admin (Level 1), User (Level 2) — Level 0 retired; platform powers live on `User.IsPlatformAdmin` |
-| Permissions | All 16 entries from `PermissionCatalog` |
+| Permissions | All 26 entries from `PermissionCatalog` |
 | Role-Permission links | Admin → all 16; User → `expenses.read`, `changelog.read` |
 | Default workspace | "Default Organization" workspace (`…0010`) |
 | System user | `seed@system.local` (`…0099`) — placeholder identity that owns the seeded demo activity rows |
@@ -2079,10 +2079,12 @@ docker compose up --build
 
 | Service | Host port | Container port | Image |
 |---|---|---|---|
-| `api` | 5000 | 8080 | Built from `Dockerfile` |
-| `db` | 5432 | 5432 | `postgres:17-alpine` |
+| `app` (API + React client) | 5210 (`APP_PORT`) | 8080 | Built from `Dockerfile`, target `runtime` |
+| `db` | 5451 (127.0.0.1 only) | 5432 | `pgvector/pgvector:0.8.7-pg17-trixie` |
+| `redis` | not published | 6379 | `redis:7-alpine` (cache only) |
+| `migrator` | none | none | Built from `Dockerfile`, target `migrator`; applies the EF migrations and exits, the app starts after it succeeded |
 
-The compose file sets all required environment variables (connection string, JWT key, CORS origins, file storage). The `pgdata` named volume persists database data across container restarts.
+Copy `.env.example` to `.env` first and fill in `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `JWT_KEY` and `SEED_ADMIN_PASSWORD` (the file is git-ignored). The compose file sets the other environment variables (connection string, JWT issuer and audience, seed admin, file storage, Redis). The client and the API share one origin, so no CORS origins are needed. The `pgdata` named volume persists database data across container restarts.
 
 ```bash
 # Stop and remove containers (data preserved)
@@ -2092,7 +2094,7 @@ docker compose down
 docker compose down -v
 
 # View logs
-docker compose logs -f api
+docker compose logs -f app
 ```
 
 ### Staging stack (`deploy/staging/`)
@@ -2115,18 +2117,19 @@ docker run --rm backend-starter-migrator --connection "Host=…;Database=…;Use
 
 ## CI/CD Pipelines
 
-### ci.yml — Continuous Integration
+Branch flow: feature branches go into `development`, then `development` -> `stage` -> `main` (root `CLAUDE.md`, "Git workflow").
 
-**Triggers:** Push to `main` or `stage`, PRs targeting either branch.
+| Workflow | Runs on | What it does |
+|---|---|---|
+| `check-development-backend.yml`, `check-development-client.yml` | PR into `development`, only when their own paths change | Backend build, client lint. No tests |
+| `pr-size.yml` | PR into `development`, `stage` or `main` | Size check |
+| `promotion-guard.yml` | PR into `stage` or `main` | Fails a PR with the wrong head branch |
+| `ci.yml` | PR into `stage`, push to `stage` | Full CI (`ci-backend.yml`, `ci-client.yml`, `ci-quickstart.yml`, `ci-docker.yml`); the push publishes the images, tagged `tree-<git tree hash>` |
+| `main.yml` | push to `main` | Retags the images of the same tree; runs the full CI only if they are missing |
+| `mobile.yml` | PR into `development` or `stage`, push to `stage`, only for `Core.Mobile/**` | See the root `CLAUDE.md` |
+| `deploy-staging.yml` | manual (`workflow_dispatch`) only | Disabled |
 
-**Steps:**
-1. Checkout (`actions/checkout@v4`)
-2. Setup .NET 11 SDK (`actions/setup-dotnet@v4`)
-3. `dotnet restore`
-4. `dotnet build -c Release --no-restore`
-5. `dotnet test -c Release --no-build` (with `TESTCONTAINERS_RYUK_DISABLED=false`)
-
-Runs on `ubuntu-latest` — Docker must be available for Testcontainers to spin up PostgreSQL. Do **not** add a `services: postgres:` block — Testcontainers manages its own container lifecycle.
+Nothing runs on a push to `development`. `ci-backend.yml` runs `dotnet restore`, `dotnet build -c Release` and `dotnet test` on `ubuntu-latest` — Docker must be available for Testcontainers to spin up PostgreSQL. Do **not** add a `services: postgres:` block — Testcontainers manages its own container lifecycle.
 
 ### security.yml — Weekly CVE Scan
 
@@ -2168,14 +2171,15 @@ Starts the starter's own Postgres container (`starter-postgres-demo` on **localh
 ### Option B — docker compose (API + PostgreSQL containers)
 
 ```bash
-git clone https://github.com/yasserbraidy/dotnet-backend-starter.git
-cd dotnet-backend-starter
+git clone https://github.com/onramp-cohort-6/gym-app.git
+cd gym-app
+cp .env.example .env        # fill in the secrets first
 docker compose up --build
 
-# API is available at http://localhost:5000
-# Swagger UI:    http://localhost:5000/swagger
-# OpenAPI spec:  http://localhost:5000/openapi/v1.json
-# Health check:  http://localhost:5000/health
+# App (API + client) is available at http://localhost:5210
+# Health check:  http://localhost:5210/health
+# Swagger UI:    http://localhost:5210/swagger        (only with SWAGGER_ENABLED=true in .env)
+# OpenAPI spec:  http://localhost:5210/openapi/v1.json (same switch)
 ```
 
 ### Option C — local PostgreSQL + dotnet run
@@ -2209,10 +2213,10 @@ In **Development** the API seeds a platform admin at startup (only while none ex
 `admin@example.com` / `Admin@1234`.
 
 ```bash
-curl -k -X POST https://localhost:7025/api/v1/auth/login \
+curl -k -X POST https://localhost:7125/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"admin@example.com","password":"Admin@1234"}'
-# (port 5000 instead of 7025 when running through docker compose)
+# (http://localhost:5210 instead of https://localhost:7125 when running through docker compose)
 ```
 
 #### Usernames
@@ -2376,7 +2380,7 @@ dotnet test -v normal
 ### Test Infrastructure
 
 `PgContainerFixture` (xunit `IAsyncLifetime`):
-1. Starts `postgres:17-alpine` via Testcontainers
+1. Starts `pgvector/pgvector:0.8.7-pg17-trixie` via Testcontainers
 2. Builds `IServiceProvider` with real `CoreDbContext` pointing at the container
 3. Runs all EF migrations
 4. Exposes `Services` for test classes to resolve dependencies

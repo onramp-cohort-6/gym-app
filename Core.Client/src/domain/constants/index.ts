@@ -1,6 +1,7 @@
 export * from './api.constant'
 export * from './app.constant'
 export * from './roles.constant'
+export * from './permissions.constant'
 export * from './route.constant'
 export * from './theme.constant'
 export * from './navigation.constant'

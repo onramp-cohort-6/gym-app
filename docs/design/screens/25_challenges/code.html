@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Challenges — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <a href="../explore/Explore.html" aria-label="Back to Explore" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Challenges</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Atlantis Gym</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-page-margin pt-4 flex flex-col gap-5">
+
+      <!-- Filter Tabs: Active, Joined, Ended -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full">
+        <div role="tablist" aria-label="Filter challenges" class="grid grid-cols-3 gap-1 p-1 rounded bg-surface border border-border">
+          <button role="tab" aria-selected="true" class="min-h-12 px-3 py-2 rounded-sm bg-surface-elevated text-on-surface">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Active</span>
+          </button>
+          <button role="tab" aria-selected="false" class="min-h-12 px-3 py-2 rounded-sm text-on-surface-variant hover:text-on-surface">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Joined</span>
+          </button>
+          <button role="tab" aria-selected="false" class="min-h-12 px-3 py-2 rounded-sm text-on-surface-variant hover:text-on-surface">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Ended</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Joined Challenge Card -->
+      <section aria-label="Joined challenges" class="flex flex-col gap-3">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Joined</h2>
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface border border-border overflow-hidden flex flex-col">
+          <div class="relative aspect-[16/9] w-full">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA0rJ9zz77mtTpUDDtSOhxjlfv2f1yH7SGdis_sTd1GF2Fhosi4EjiesnwxI1NIeyJMBx6BiTgJwIeGmzUevGGCgJifj-riTxVtfQ6XVRwENaZ7vjcPWfl7k_nDDP8WIHW1PPUJRxI7I8tNVVPXt6RCn7jqcEjhrKBrnpPvXNdXov4CfGxIt467Gl8_3WB-qhFeBJHZhcfogCQLtsRkhdUQ7__doc_eVBkrh-7m2vZKEmUIuNXdurWXlSJgPgZFlQ" alt="December Iron Streak challenge" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent" aria-hidden="true"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase px-2.5 py-1 rounded bg-primary text-on-primary absolute top-3 start-3">Joined</span>
+          </div>
+          <div class="p-4 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface">December Iron Streak</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Complete 16 verified gym check-ins before month-end.</p>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md px-2 py-1 rounded bg-primary-tint text-on-primary-tint shrink-0 tabular-nums">+250 PTS</span>
+            </div>
+
+            <!-- Personal Progress -->
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Your Progress</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">11 / 16 Check-Ins</span>
+              </div>
+              <div class="w-full h-2 rounded-sm bg-surface-elevated overflow-hidden">
+                <div class="h-full bg-primary rounded-sm" style="width: 69%;"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-on-surface-variant">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">142 participants</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">Ends Dec 31</span>
+            </div>
+
+            <a href="../challenge-detail/ChallengeDetail.html" class="w-full min-h-12 inline-flex items-center justify-center px-4 py-2.5 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">View Challenge</span>
+            </a>
+          </div>
+        </article>
+      </section>
+
+      <!-- Active Challenge Card (Not Joined) -->
+      <section aria-label="Active challenges" class="flex flex-col gap-3">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Active</h2>
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface border border-border overflow-hidden flex flex-col">
+          <div class="relative aspect-[16/9] w-full">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAyVdFlRKfaht8lm-AZGAZbNrW9Ffm0gDOcSXGxeMCjVzWQmnwdm5otYY7XXFoF-SnZk6t7-IJ9S3fdwxlC92bLhYy6OvaGyeO320wRxv3RBCQJCiROBK-aSOxJ-JT-7T8I6rP8ccDWjkWciSAQtDAYxYFJxvBUTD_euunr6on6o0IDSPTLjGsDkhAh_CAZA2kJ-tApnigNso6NCpw2CmY1A0dAq6rW60ZMjJhPhDECuiUVnbxKILgoPPcXvcq9aGF7gnuixVh09g" alt="Studio Conditioning Sprint challenge" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent" aria-hidden="true"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase px-2.5 py-1 rounded bg-background/85 text-on-surface border border-border absolute top-3 start-3">Open</span>
+          </div>
+          <div class="p-4 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface">Studio Conditioning Sprint</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Earn the highest total club points across attended sessions.</p>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md px-2 py-1 rounded bg-primary-tint text-on-primary-tint shrink-0 tabular-nums">+300 PTS</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-on-surface-variant">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">88 participants</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">Ends Dec 28</span>
+            </div>
+
+            <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../challenge-detail/ChallengeDetail.html" class="w-full min-h-12 inline-flex items-center justify-center px-4 py-2.5 rounded bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Join Challenge</span>
+            </a>
+          </div>
+        </article>
+      </section>
+
+      <!-- Ended Challenge Card -->
+      <section aria-label="Ended challenges" class="flex flex-col gap-3">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Ended</h2>
+
+        <article class="rounded-lg bg-surface border border-border overflow-hidden flex flex-col">
+          <div class="relative aspect-[16/9] w-full">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDGnteKkmC-SLeJq6k7eokxSrDet718nsXjt13ZpV9itJlYHz_VCeAFF89cIHOHqBJrWtb0U3ai2BbX8y67QF2Bb8CzOCvUUv5xC-z7TZhay8SFAeR3P23xPido0y9HomB-G9qFnQ-HAm4Ya7MYtHdV5vx1yg2qUa-KAXxtRvezNuiPf33FUY897tlj4AxNDal0syeY2qEEt8dCbArBwzwj7XNHqFLgq_VBt8U_XcjDuM1xvLcfRoq7VzI9jeTtscDNbME" alt="November Strength Attendance challenge" class="w-full h-full object-cover opacity-75">
+            <div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent" aria-hidden="true"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase px-2.5 py-1 rounded bg-background/85 text-on-surface-variant border border-border absolute top-3 start-3">Ended</span>
+          </div>
+          <div class="p-4 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface">November Strength Attendance</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Final rank: #3 · +150 PTS awarded</p>
+              </div>
+            </div>
+            <a href="../challenge-detail/ChallengeDetail.html" class="w-full min-h-12 inline-flex items-center justify-center px-4 py-2.5 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">View Final Results</span>
+            </a>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>

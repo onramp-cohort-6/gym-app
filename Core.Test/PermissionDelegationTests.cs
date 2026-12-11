@@ -29,6 +29,8 @@ public sealed class PermissionDelegationTests(PgContainerFixture pg) : Integrati
     {
         var (_, caller, targetRole) = await SeedLimitedCallerWithTargetRoleAsync();
 
+        await EnableRoleManagementForAsync(caller.Id);
+
         await using var ctx = As(caller.Id, caller.Email);
         // users.delete is NOT held by the caller's role — delegation violation
         var result = await ctx.Sender.Send(
@@ -48,6 +50,8 @@ public sealed class PermissionDelegationTests(PgContainerFixture pg) : Integrati
     {
         var (_, caller, targetRole) = await SeedLimitedCallerWithTargetRoleAsync();
 
+        await EnableRoleManagementForAsync(caller.Id);
+
         await using var ctx = As(caller.Id, caller.Email);
         // users.read IS held by the caller's role → allowed
         var result = await ctx.Sender.Send(
@@ -66,6 +70,8 @@ public sealed class PermissionDelegationTests(PgContainerFixture pg) : Integrati
     {
         var (_, caller, targetRole) = await SeedLimitedCallerWithTargetRoleAsync();
 
+        await EnableRoleManagementForAsync(caller.Id);
+
         await using var ctx = As(caller.Id, caller.Email);
         var result = await ctx.Sender.Send(
             new AssignRolePermissionsCommand(targetRole.Id, [.. LimitedPermissions]));
@@ -83,6 +89,8 @@ public sealed class PermissionDelegationTests(PgContainerFixture pg) : Integrati
     public async Task Member_cannot_assign_mix_of_held_and_not_held_permissions()
     {
         var (_, caller, targetRole) = await SeedLimitedCallerWithTargetRoleAsync();
+
+        await EnableRoleManagementForAsync(caller.Id);
 
         await using var ctx = As(caller.Id, caller.Email);
         // users.read (held) + users.delete (NOT held) — the whole batch must fail
@@ -133,6 +141,8 @@ public sealed class PermissionDelegationTests(PgContainerFixture pg) : Integrati
         });
         db.Roles.Add(roleInB);
         await db.SaveChangesAsync();
+
+        await EnableRoleManagementForAsync(admin.Id);
 
         await using var ctx = As(admin.Id, admin.Email);
         var result = await ctx.Sender.Send(

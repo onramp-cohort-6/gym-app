@@ -28,16 +28,16 @@ public static class GymRoles
             PermissionCatalog.Ids.CheckInManage, PermissionCatalog.Ids.PointsAdjust, PermissionCatalog.Ids.PointsRulesManage,
             PermissionCatalog.Ids.ChallengesManage, PermissionCatalog.Ids.ShopManage, PermissionCatalog.Ids.ShopFulfil,
             PermissionCatalog.Ids.ServicesManage, PermissionCatalog.Ids.BookingsManage, PermissionCatalog.Ids.AvailabilityManage,
-            PermissionCatalog.Ids.ModerationManage, PermissionCatalog.Ids.MembershipsManage, PermissionCatalog.Ids.PaymentsRecord,
+            PermissionCatalog.Ids.ModerationManage, PermissionCatalog.Ids.MembershipsManage, PermissionCatalog.Ids.PaymentsRecord, PermissionCatalog.Ids.DashboardAccess,
         ]),
         new(CoachId, "Coach", "Trains members and manages own availability", 3,
         [
-            PermissionCatalog.Ids.ChangelogRead, PermissionCatalog.Ids.AvailabilityManage,
+            PermissionCatalog.Ids.ChangelogRead, PermissionCatalog.Ids.AvailabilityManage, PermissionCatalog.Ids.DashboardAccess,
         ]),
         new(FrontDeskId, "Front desk", "Checks members in and handles the counter", 3,
         [
             PermissionCatalog.Ids.ChangelogRead, PermissionCatalog.Ids.CheckInManage, PermissionCatalog.Ids.ShopFulfil,
-            PermissionCatalog.Ids.BookingsManage, PermissionCatalog.Ids.PaymentsRecord,
+            PermissionCatalog.Ids.BookingsManage, PermissionCatalog.Ids.PaymentsRecord, PermissionCatalog.Ids.DashboardAccess,
         ]),
         new(MemberId, "Member", "A person who joined the gym", 4,
         [

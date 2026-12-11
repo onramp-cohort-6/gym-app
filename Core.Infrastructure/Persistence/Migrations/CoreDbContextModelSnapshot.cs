@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208184503_AddMediaAssets";
+    public override string LastMigrationId => "20261209082930_RemoveRolesManageFromAdminAddDashboardAccess";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1963,6 +1963,14 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         CreatedBy = "System",
                         Description = "Record member payments",
                         Name = "payments.record"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001213"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Open the staff web dashboard (members use the mobile app)",
+                        Name = "dashboard.access"
                     });
             });
 
@@ -2353,11 +2361,6 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     new
                     {
                         RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
-                        PermissionId = new Guid("00000000-0000-0000-0000-000000000301")
-                    },
-                    new
-                    {
-                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
                         PermissionId = new Guid("00000000-0000-0000-0000-000000000401")
                     },
                     new
@@ -2462,6 +2465,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     },
                     new
                     {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001213")
+                    },
+                    new
+                    {
                         RoleId = new Guid("00000000-0000-0000-0000-000000000002"),
                         PermissionId = new Guid("00000000-0000-0000-0000-000000001102")
                     },
@@ -2557,6 +2565,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     },
                     new
                     {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001213")
+                    },
+                    new
+                    {
                         RoleId = new Guid("00000000-0000-0000-0000-000000000004"),
                         PermissionId = new Guid("00000000-0000-0000-0000-000000001102")
                     },
@@ -2564,6 +2577,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     {
                         RoleId = new Guid("00000000-0000-0000-0000-000000000004"),
                         PermissionId = new Guid("00000000-0000-0000-0000-000000001209")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000004"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001213")
                     },
                     new
                     {
@@ -2589,6 +2607,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     {
                         RoleId = new Guid("00000000-0000-0000-0000-000000000005"),
                         PermissionId = new Guid("00000000-0000-0000-0000-000000001212")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000005"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001213")
                     },
                     new
                     {

@@ -1,0 +1,11 @@
+/**
+ * Permission names the client reads from the access token (`permission` claims, mirrored into `user.authority`).
+ * They must match `PermissionCatalog` in the backend. Never write these strings anywhere else.
+ */
+export const PERMISSION = {
+    /** Open the staff web dashboard. Members use the mobile app. */
+    dashboardAccess: 'dashboard.access',
+} as const
+
+/** The flag `user.authority` carries for a platform admin (who holds every permission). */
+export const PLATFORM_ADMIN_AUTHORITY = 'super_admin'

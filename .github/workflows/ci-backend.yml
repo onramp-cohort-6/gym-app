@@ -18,7 +18,7 @@ jobs:
   build-and-test:
     name: Backend build and test
     # ubuntu-latest includes Docker, which Testcontainers requires to spin
-    # up a postgres:17-alpine container for the integration tests.
+    # up a pgvector/pgvector:0.8.7-pg17-trixie container for the integration tests.
     # Do NOT add a "services.postgres" block here — Testcontainers manages
     # its own container lifecycle entirely; a pre-started service container
     # would just waste resources and not be used by the tests.

@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الرئيسية — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-arabic min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mirrored Top App Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin py-3 flex items-center justify-between gap-2">
+      <a href="../gym-switcher/GymSwitcher.html" class="min-h-12 flex items-center gap-2.5 min-w-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBw9P7DyzjrI74oGTvcRNPmoMbXL8hM-YQBqBMWvM6yBxWS1BtTf0J9jcxmOBv-UL6nbqzd2wlkRqnSLAMZVU_Lht7vB4pJfLRxuXUIcV2Ar2Gcfk88_O0awzVnt02trqnO7KU25WW_LJW1htg--wo02Er3VzrSmABMhTjfegTvvBy0Q1zr5hwxBXv6wA4P-GF4ujbCCnv9oASR6atNVuL_3QUkvZhxTaE0NVySzrqANev0c44nKhgv9KxPVoU" alt="نادي أتلانتس" class="w-9 h-9 rounded object-cover border border-border shrink-0">
+        <div class="min-w-0 text-start">
+          <div class="flex items-center gap-1">
+            <span class="font-display text-headline-sm uppercase text-accent-foreground">GYMHIVE</span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+          </div>
+          <span class="font-arabic text-body-sm text-on-surface block truncate">نادي أتلانتس · Atlantis Gym</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a href="../create-content/CreateContent.html" aria-label="إنشاء منشور" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_box</span>
+        </a>
+        <a href="../notifications/Notifications.html" aria-label="الإشعارات" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border relative">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-primary absolute top-2.5 end-2.5" aria-hidden="true"></span>
+        </a>
+      </div>
+    </header>
+
+    <main class="px-page-margin pt-4 flex flex-col gap-5">
+
+      <!-- RTL Stories Strip -->
+      <section aria-label="القصص" class="flex items-center gap-3 overflow-x-auto pb-1">
+        <a href="../story-viewer/StoryViewer.html" class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="w-16 h-16 rounded-full p-0.5 border-2 border-primary">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0YzWuk5UmzhWdbyWcOcv9ARMWAxBkO6lCPnwXPSGTQUuHwDqFKbppZJB8oJ75U890wgwnCnf3giI3Ln7AZTP_hK_JXehyj5bH3Gpd3VX-NCdBGnxlRpZpl2sjiZ5VVGSmUzroVzomzK40iBiI9DuJWiOE4MsJ6_hAXCW4HGqoh8EgZsT_yyx2LS06M4A2yjW313Sm5hWynKxDO8EgDSJi6-3YDLyhnDxJ1qKZRaDAhefeZf6H3g" alt="قصتك" class="w-full h-full rounded-full object-cover">
+          </div>
+          <span class="font-arabic text-body-sm text-on-surface">قصتك</span>
+        </a>
+        <a href="../story-viewer/StoryViewer.html" class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="w-16 h-16 rounded-full p-0.5 border-2 border-primary">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrCkuSG6t5FXghfLdhzdHtWN8DZNMaGNq1YdOcCYB536fJnHUsB3Yg6HXEuV9LGnQ9T2scizQWfldKGri_L7CGlyfHGs5PKrF6XDZIxu2gjlLc6LpaBbL-1kZTCcDKZFTS1IKp0bicr-vYTxC-TOqqiMHCjoRaMwWJKCNAMeySIiQlC4mYkOJPGFYRBOkwzxGbI7mgZSLIaUtBFvJoYuedTBrGGhWgSaZJcUhEmB-U-j3OdibKO0Cr" alt="ماركوس فانس" class="w-full h-full rounded-full object-cover">
+          </div>
+          <span class="font-arabic text-body-sm text-on-surface">ماركوس</span>
+        </a>
+        <a href="../story-viewer/StoryViewer.html" class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="w-16 h-16 rounded-full p-0.5 border-2 border-primary">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDvaxWUIAhCh025u-GMX8vOwMM_DM9he6T5pBDH94Kqyd9mUtZgNSz6wNTk1pLOM7p8o0ppHxyfkQgX0urbuRr4TToOHwtJ8Zo8adMKmIlz13wFs2Ooy_2omIKwA-4-NN0KunkOybC_ciVQv76mqe2CPkiGfB11Q3T1L3wsG0G1JeWiqK5yT6Nd0F2vto-GjZYNUlZQjPBtJPeSDPAe981PEvvldv0D_P_EyTb7s3XrWO7Tj5gWGw" alt="نادية خوري" class="w-full h-full rounded-full object-cover">
+          </div>
+          <span class="font-arabic text-body-sm text-on-surface">نادية</span>
+        </a>
+        <a href="../story-viewer/StoryViewer.html" class="flex flex-col items-center gap-1.5 shrink-0">
+          <div class="w-16 h-16 rounded-full p-0.5 border-2 border-border">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAtrc0T8x_KnDpaE01PfEJsinBRv3nh_4Rd_9FlOvTqltAx6rEHv6GqxcjyBgD1DMUBJ9G36YyLuDFXf2VmrqqN2W0CLcJvGz3kAuxEywvs2d2mrOUoGQJFCMukgymmGBUANoLz_jQOWh6hK-by9cHgJjlNaffwNiC9GsrRZy215oWBGh29dWHQPcZZd6Zfj0SIJxHoTuuvivrABzzacaLby3-LLGBzrG6Bg8yu6O3_9_kdNV0" alt="سارة منصور" class="w-full h-full rounded-full object-cover">
+          </div>
+          <span class="font-arabic text-body-sm text-on-surface-variant">سارة</span>
+        </a>
+      </section>
+
+      <!-- Reels Entry Card (Mirrored) -->
+      <a href="../reels-viewer/ReelsViewer.html" class="rounded-lg bg-surface border border-border p-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_circle</span>
+          </div>
+          <div>
+            <h2 class="font-arabic text-title-md text-on-surface">مقاطع الريلز القصيرة</h2>
+            <p class="font-arabic text-body-sm text-on-surface-variant">شاهد تمارين أعضاء نادي أتلانتس</p>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-accent-foreground" aria-hidden="true">arrow_back</span>
+      </a>
+
+      <!-- Arabic Community Post Card -->
+      <article class="rounded-lg bg-surface border border-border overflow-hidden flex flex-col">
+        <header class="p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrCkuSG6t5FXghfLdhzdHtWN8DZNMaGNq1YdOcCYB536fJnHUsB3Yg6HXEuV9LGnQ9T2scizQWfldKGri_L7CGlyfHGs5PKrF6XDZIxu2gjlLc6LpaBbL-1kZTCcDKZFTS1IKp0bicr-vYTxC-TOqqiMHCjoRaMwWJKCNAMeySIiQlC4mYkOJPGFYRBOkwzxGbI7mgZSLIaUtBFvJoYuedTBrGGhWgSaZJcUhEmB-U-j3OdibKO0Cr" alt="ماركوس فانس" class="w-10 h-10 rounded-full object-cover border border-border">
+            <div>
+              <h3 class="font-arabic text-title-md text-on-surface">ماركوس فانس</h3>
+              <p class="font-arabic text-body-sm text-on-surface-variant">منذ ١٨ دقيقة · صالة القوة</p>
+            </div>
+          </div>
+          <a href="../report-content/ReportContent.html" aria-label="خيارات المنشور" class="w-10 h-10 rounded flex items-center justify-center text-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+          </a>
+        </header>
+
+        <div class="px-4 pb-3">
+          <p class="font-arabic text-arabic-md text-on-surface text-pretty">
+            تمرين رفعة ميتة نظيف بوزن ١٨٠ كجم بعد الإحماء الصباحي. الحماس في نادي أتلانتس اليوم لا يوصف!
+          </p>
+        </div>
+
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCE6YGjCPXkESJb7OD4sBJyufafbRPzfhNDpSaJQ4sfLT5s4URUUjiH76VnGC8D-bAjbjuyiNGym0gPazBFHzJG6cIm7429vXrhrJL86KBwx3piK__HRBhIeATkd5c0oc9X0Ly-W43Cf6aYqNv5mDXoLeQ_E9OCKzY2jSdJSy2S9_mlnKrpcL0Ygs2LAeH_W2ei_XBC5Lx3_HDSiWbFb_SYNu6b2hce9BtQolLOBUchih71jaPVEvtWMy0X_y4" alt="تمرين رفع الأثقال" class="w-full aspect-[4/3] object-cover">
+
+        <footer class="p-3 flex items-center gap-4 border-t border-border">
+          <button type="button" class="min-h-12 inline-flex items-center gap-1.5 px-2 text-accent-foreground">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">favorite</span>
+            <span class="font-label text-label-md tabular-nums">42</span>
+          </button>
+          <a href="../post-detail/PostDetail.html" class="min-h-12 inline-flex items-center gap-1.5 px-2 text-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat_bubble</span>
+            <span class="font-label text-label-md tabular-nums">12</span>
+          </a>
+        </footer>
+      </article>
+
+    </main>
+
+    <!-- Mirrored 5-Item Bottom Navigation -->
+    <nav aria-label="التنقل الرئيسي" class="fixed bottom-0 inset-x-0 z-30 max-w-md mx-auto bg-surface border-t border-border grid grid-cols-5">
+      <a href="../arabic-rtl-home/ArabicRTLHome.html" class="min-h-14 py-2 flex flex-col items-center justify-center gap-0.5 text-accent-foreground">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+        <span class="font-arabic text-[11px] font-semibold">الرئيسية</span>
+      </a>
+      <a href="../explore/Explore.html" class="min-h-14 py-2 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span>
+        <span class="font-arabic text-[11px]">استكشف</span>
+      </a>
+      <a href="../qr-checkin/QRCheckIn.html" class="min-h-14 py-2 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">qr_code_scanner</span>
+        <span class="font-arabic text-[11px]">تسجيل الحضور</span>
+      </a>
+      <a href="../chats/Chats.html" class="min-h-14 py-2 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chat_bubble</span>
+        <span class="font-arabic text-[11px]">المحادثات</span>
+      </a>
+      <a href="../my-profile/MyProfile.html" class="min-h-14 py-2 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+        <span class="font-arabic text-[11px]">الملف الشخصي</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>

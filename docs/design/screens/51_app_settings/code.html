@@ -1,0 +1,222 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Settings — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-8 relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <a href="../my-profile/MyProfile.html" aria-label="Back to My Profile" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Settings</h1>
+      </div>
+    </header>
+
+    <main class="px-page-margin pt-4 flex flex-col gap-5">
+
+      <!-- Account Group -->
+      <section aria-label="Account settings" class="flex flex-col gap-2">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Account</h2>
+        <div class="rounded-lg bg-surface border border-border divide-y divide-border">
+          <a href="../edit-profile/EditProfile.html" class="min-h-12 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">person</span><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Edit Profile</span></div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="../account-security/AccountSecurity.html" class="min-h-12 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">security</span><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Account &amp; Security</span></div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="../account-security/AccountSecurity.html" class="min-h-12 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">devices</span><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Active Sessions</span></div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Preferences Group -->
+      <section aria-label="Preferences settings" class="flex flex-col gap-2">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Preferences</h2>
+        <div class="rounded-lg bg-surface border border-border divide-y divide-border">
+          <button type="button" onclick="openLangSheet()" class="w-full min-h-12 p-3.5 flex items-center justify-between gap-3 text-start">
+            <div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">language</span><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">App Language</span></div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-accent-foreground">English</span>
+          </button>
+          <a href="../privacy-preferences/PrivacyPreferences.html" class="min-h-12 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">lock</span><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Privacy &amp; Notifications</span></div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="../edit-profile/EditProfile.html" class="min-h-12 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">tune</span><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Training &amp; Matching</span></div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Gyms Group -->
+      <section aria-label="Gyms settings" class="flex flex-col gap-2">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Gyms</h2>
+        <div class="rounded-lg bg-surface border border-border divide-y divide-border">
+          <a href="../gym-switcher/GymSwitcher.html" class="min-h-12 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">swap_horiz</span><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Switch / Manage Gyms</span></div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Atlantis Gym</span>
+          </a>
+          <a href="../join-gym/JoinGym.html" class="min-h-12 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">add_business</span><span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Join Another Gym</span></div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="../leave-gym/LeaveGym.html" class="min-h-12 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-error-foreground" aria-hidden="true">logout</span><span data-design-text-token="title-md" class="font-title text-title-md text-error-foreground">Leave Current Gym</span></div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Other Group -->
+      <section aria-label="Other settings" class="flex flex-col gap-2">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Other</h2>
+        <div class="rounded-lg bg-surface border border-border divide-y divide-border">
+          <a href="../welcome-language/WelcomeLanguage.html" class="min-h-12 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-error-foreground" aria-hidden="true">power_settings_new</span><span data-design-text-token="title-md" class="font-title text-title-md text-error-foreground">Sign Out</span></div>
+          </a>
+          <div class="min-h-12 p-3.5 flex items-center justify-between gap-3">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">GYMHIVE App Version</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">1.0.0</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Language Selection Bottom Sheet -->
+    <div id="lang-sheet-backdrop" class="hidden fixed inset-0 z-40 bg-background/80 flex items-end justify-center">
+      <div role="dialog" aria-modal="true" aria-labelledby="lang-sheet-title" class="w-full max-w-md rounded-t-xl bg-surface border-t border-x border-border p-5 pb-8 flex flex-col gap-4">
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto" aria-hidden="true"></div>
+        <div class="flex items-center justify-between">
+          <h2 id="lang-sheet-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">App Language</h2>
+          <button type="button" onclick="closeLangSheet()" aria-label="Close language selector" class="w-12 h-12 rounded bg-surface-elevated border border-border text-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="flex flex-col gap-2">
+          <button type="button" onclick="closeLangSheet()" class="min-h-12 rounded-lg bg-surface-elevated border border-primary p-3.5 flex items-center justify-between">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">English</span>
+            <span class="material-symbols-outlined text-[20px] text-accent-foreground" aria-hidden="true">check_circle</span>
+          </button>
+          <a href="../arabic-rtl-home/ArabicRTLHome.html" class="min-h-12 rounded-lg bg-background border border-border p-3.5 flex items-center justify-between hover:border-outline">
+            <span class="font-arabic text-arabic-md text-on-surface">العربية (RTL)</span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function openLangSheet() { document.getElementById('lang-sheet-backdrop').classList.remove('hidden'); }
+    function closeLangSheet() { document.getElementById('lang-sheet-backdrop').classList.add('hidden'); }
+  </script>
+
+
+</body></html>

@@ -1,6 +1,16 @@
 # ER diagrams - Gym Community Platform (OnRamp)
 
-Date: 2026-12-07. Version 4.1 (matches the starter code: Workspace.TimeZone, Workspace.LogoUrl, PushDevices). Status: PROPOSED draft for review. Nothing here is built yet.
+Date: 2026-12-07. Version 4.1 (matches the starter code: Workspace.TimeZone, Workspace.LogoUrl, PushDevices). Status: PROPOSED draft for review, with the foundation below already built (checked against the code on 2026-12-09). Everything not listed as built is still proposed.
+
+## Built so far (foundation)
+- Tenancy: `IGymScoped` (`Core.Domain/Common`) and one global query filter on `WorkspaceId` (`Core.Infrastructure/Persistence/TenantQueryFilter.cs`, session workspace from `ITenantScope`; no workspace means no rows).
+- Architecture test: `TenancyArchitectureTests` fails the build when a table is neither `IGymScoped` nor classified (gym explicit, user, global, other).
+- Gym tables (module 1): `GymSettings`, `GymPolicies`, `MemberProfiles` (all `IGymScoped`), with the join code endpoints.
+- Gym permissions (12) and the gym roles Manager, Coach, Front desk, Member, seeded by migration `AddGymPermissionsAndRoles`.
+- `OutboxEvents` (domain outbox, nullable `WorkspaceId`, no FK) and the push delivery handler base class built on it.
+- `MediaAssets` (`IGymScoped`): presigned upload to Cloudflare R2 only; processing to `Ready` is not built.
+- `PushDevices` (starter table) and a nullable `WorkspaceId` on the notification tables.
+- Not built: every other new table of modules 2 to 11 (memberships and accounting, services and booking, check-in and points, challenges, shop, social feed, chat, moderation, the rest of notifications and the Comeback Engine, AI). In module 7 only `MediaAssets` exists, in module 10 only `OutboxEvents`.
 
 ## How to use
 - Open https://mermaid.live , paste ONE diagram block (without the ``` lines).
@@ -11,8 +21,8 @@ Date: 2026-12-07. Version 4.1 (matches the starter code: Workspace.TimeZone, Wor
 - One gym = one workspace. Every gym-owned table has its own `WorkspaceId`, **including child tables** (likes, participants, reports, citations ...). Each module diagram draws a `Workspaces ||--o{` line to every gym table.
 - Why on child tables too: one EF Core global query filter on `WorkspaceId` then protects everything, and a missed join cannot leak another gym's data.
 - Child rows must have the same `WorkspaceId` as their parent (composite foreign key or a check in the handler).
-- Proposed: an architecture test fails the build if a new table has neither `WorkspaceId` nor a place in the matrix below.
-- Decided: `WorkspaceId` is added to the starter notification tables (a small starter change, see decision 8).
+- Built: `TenancyArchitectureTests` fails the build if a table is neither `IGymScoped` nor classified with a reason (a new table also needs a row in the matrix below).
+- Built: a nullable `WorkspaceId` on the starter notification tables (a small starter change, see decision 8).
 
 ## Tenancy matrix
 | Module | Table | Tenancy |
