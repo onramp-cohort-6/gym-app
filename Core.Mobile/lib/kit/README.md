@@ -18,9 +18,12 @@ the widgets icon in the top bar of a placeholder screen. The gallery can switch 
 | Short task over the page | `showAppSheet` |
 | Confirm before acting | `showAppConfirmDialog` |
 | Result of an action | `showAppSnackBar` |
-| Loading, empty, error, offline, not built | `AppStateView.loading`, `.empty`, `.error`, `.offline`, `.comingSoon` |
+| Loading, empty, error, offline, no access, not built | `AppStateView.loading`, `.empty`, `.error`, `.offline`, `.permissionDenied`, `.comingSoon`; `isCompact: true` for a one-line row inside a page |
+| Content still loading, in its own shape | `AppSkeletonCard`, `AppSkeletonListTile`, or `AppSkeleton` blocks |
+| A message that stays on the page | `AppBanner` with `AppStatus`, optional action and dismiss |
+| Top bar of a main tab | `AppGymHeader` (gym name and logo, switcher, search, notifications) |
 
-`AppBottomNav` is used once, by the app shell.
+`AppBottomNav` is used once, by the app shell. Give `AppGymHeader` only the callbacks that work: a missing one hides its button.
 
 ## Example
 

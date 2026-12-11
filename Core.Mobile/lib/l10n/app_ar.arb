@@ -20,5 +20,12 @@
   "offlineMessage": "تحقق من اتصالك ثم حاول مرة أخرى.",
   "comingSoonTitle": "قريبًا",
   "comingSoonMessage": "هذه الميزة غير متاحة بعد.",
-  "openGallery": "فتح معرض مكونات الواجهة"
+  "openGallery": "فتح معرض مكونات الواجهة",
+  "search": "بحث",
+  "notifications": "الإشعارات",
+  "notificationsUnread": "الإشعارات، {count} غير مقروءة",
+  "switchGymFrom": "تبديل النادي، النادي الحالي {gym}",
+  "dismiss": "إغلاق",
+  "permissionTitle": "ليس لديك صلاحية الوصول",
+  "permissionMessage": "اطلب ذلك من موظفي ناديك إذا كنت تحتاجه."
 }

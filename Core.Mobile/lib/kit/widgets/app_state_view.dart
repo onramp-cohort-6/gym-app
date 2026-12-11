@@ -4,7 +4,7 @@ import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _Kind { loading, empty, error, offline, comingSoon }
+enum _Kind { loading, empty, error, offline, permission, comingSoon }
 
 /// What a page or section shows when it has no content to show.
 ///
@@ -53,6 +53,18 @@ class AppStateView extends StatelessWidget {
        actionLabel = null,
        onAction = onRetry;
 
+  /// The member's role or the gym's settings do not allow this. Never show a
+  /// retry: trying again will not help.
+  const AppStateView.permissionDenied({
+    this.message,
+    this.isCompact = false,
+    super.key,
+  }) : _kind = _Kind.permission,
+       title = null,
+       icon = Symbols.lock,
+       actionLabel = null,
+       onAction = null;
+
   /// A feature that is not built or not switched on. Make no request for it.
   const AppStateView.comingSoon({
     this.message,
@@ -95,6 +107,11 @@ class AppStateView extends StatelessWidget {
         l10n.offlineMessage,
         AppColors.warningForeground,
       ),
+      _Kind.permission => (
+        l10n.permissionTitle,
+        l10n.permissionMessage,
+        AppColors.errorForeground,
+      ),
       _Kind.comingSoon => (
         l10n.comingSoonTitle,
         l10n.comingSoonMessage,
@@ -104,6 +121,7 @@ class AppStateView extends StatelessWidget {
     };
     final text = message ?? defaultMessage;
     final button = actionLabel ?? (_kind == _Kind.empty ? null : l10n.tryAgain);
+    // permission and comingSoon have no action, so no button.
     final textTheme = Theme.of(context).textTheme;
 
     if (isCompact) {
