@@ -1,0 +1,20 @@
+{
+  "@@locale": "en",
+  "appName": "GYMHIVE",
+  "navHome": "Home",
+  "navExplore": "Explore",
+  "navCheckIn": "Check-in",
+  "navChats": "Chats",
+  "navProfile": "Profile",
+  "placeholderTitle": "Placeholder screen",
+  "placeholderMessage": "{screen} has not been built yet.",
+  "@placeholderMessage": {
+    "placeholders": {
+      "screen": { "type": "String" }
+    }
+  },
+  "switchLanguage": "Switch to Arabic",
+  "@switchLanguage": {
+    "description": "Names the language that the button switches to."
+  }
+}

@@ -21,6 +21,7 @@ docs/backend/                                                               back
 
 - Backend: @docs/backend/CLAUDE.md (full guide: `docs/backend/README.md`)
 - Client: @Core.Client/CLAUDE.md
+- Mobile: `Core.Mobile/CLAUDE.md`
 - Where the code came from and how to take starter updates: `STARTERS.md`
 
 Where a starter guide still says `backend/`, `frontend/` or "one repository with `git subtree`", the

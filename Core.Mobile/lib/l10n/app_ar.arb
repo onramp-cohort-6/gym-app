@@ -1,0 +1,12 @@
+{
+  "@@locale": "ar",
+  "appName": "GYMHIVE",
+  "navHome": "الرئيسية",
+  "navExplore": "استكشف",
+  "navCheckIn": "تسجيل الحضور",
+  "navChats": "المحادثات",
+  "navProfile": "الملف الشخصي",
+  "placeholderTitle": "شاشة مؤقتة",
+  "placeholderMessage": "لم يتم إنشاء شاشة {screen} بعد.",
+  "switchLanguage": "التبديل إلى الإنجليزية"
+}

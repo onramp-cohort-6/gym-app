@@ -1,0 +1,26 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/locale_provider.dart';
+import 'package:gymhive/app/router.dart';
+import 'package:gymhive/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+class GymhiveApp extends ConsumerWidget {
+  const GymhiveApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
+      // The ribbon covers the top bar buttons.
+      debugShowCheckedModeBanner: false,
+      onGenerateTitle: (context) => AppLocalizations.of(context).appName,
+      theme: ThemeData(brightness: Brightness.dark),
+      routerConfig: ref.watch(routerProvider),
+      locale: ref.watch(localeProvider),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+    );
+  }
+}
