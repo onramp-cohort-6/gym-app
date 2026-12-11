@@ -22,6 +22,19 @@ export const FEATURE_KEYS = {
     changelog: 'changelog',
     apiKeys: 'apiKeys',
     socialLogin: 'socialLogin',
+    gymCheckIn: 'gym.checkIn',
+    gymChallenges: 'gym.challenges',
+    gymShop: 'gym.shop',
+    gymServices: 'gym.services',
+    gymSocial: 'gym.social',
+    gymChat: 'gym.chat',
+    gymTrainTogether: 'gym.trainTogether',
+    gymReports: 'gym.reports',
+    gymComeback: 'gym.comeback',
+    gymAiAssistant: 'gym.ai.assistant',
+    gymAiBuddyMatching: 'gym.ai.buddyMatching',
+    gymAiCoach: 'gym.ai.coach',
+    gymAccounting: 'gym.accounting',
 } as const
 
 export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS]

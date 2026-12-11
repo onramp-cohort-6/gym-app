@@ -40,6 +40,9 @@ Dockerfile
 .env.*
 !.env.example
 
+# The Flutter mobile app never belongs in the API image.
+Core.Mobile/
+
 # Client folders that never reach the build. Safe to exclude: checked that the built output stays
 # byte-for-byte identical to a clean checkout.
 Core.Client/bruno/

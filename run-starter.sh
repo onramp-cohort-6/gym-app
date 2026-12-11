@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts mono-reactnet-starter locally (Linux/macOS): Postgres (docker) -> migrations -> API + client.
+# Starts gym-app locally (Linux/macOS): Postgres (docker) -> migrations -> API + client.
 # One `dotnet run` starts both: Core.Api's SpaProxy launches the React dev server (Vite) from Core.Client.
 # Run from anywhere; paths are relative to this script (repository root, client in Core.Client).
 # The project has its OWN Postgres container on DB_PORT, so it never touches another project's database.
@@ -8,8 +8,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLIENT_DIR="$ROOT/Core.Client"
 
-DB_CONTAINER=mono-reactnet-postgres
-DB_VOLUME=mono-reactnet-pgdata
+DB_CONTAINER=gym-app-postgres
+DB_VOLUME=gym-app-pgdata
 DB_PORT=5450
 DB_NAME=mono-reactnet-db
 DB_PASSWORD=123
@@ -40,7 +40,7 @@ elif docker ps -a --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then
 else
   port_busy "$DB_PORT" && { echo "Port $DB_PORT is in use by something else."; exit 1; }
   docker run -d --name "$DB_CONTAINER" -p "${DB_PORT}:5432" -e POSTGRES_PASSWORD="$DB_PASSWORD" \
-    -e POSTGRES_DB="$DB_NAME" -v "${DB_VOLUME}:/var/lib/postgresql/data" postgres:17-alpine >/dev/null
+    -e POSTGRES_DB="$DB_NAME" -v "${DB_VOLUME}:/var/lib/postgresql/data" pgvector/pgvector:0.8.7-pg17-trixie >/dev/null
 fi
 for _ in $(seq 30); do docker exec "$DB_CONTAINER" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 1; done
 docker exec "$DB_CONTAINER" pg_isready -U postgres >/dev/null 2>&1 || { echo "Postgres did not become ready."; exit 1; }
@@ -69,7 +69,7 @@ done
 
 cat <<MSG
 
-mono-reactnet-starter is up:
+gym-app is up:
   - app      -> http://localhost:${FRONTEND_PORT}   (opening ${API_URL} redirects here)
   - API      -> ${API_URL}   (Swagger: ${API_URL}/swagger)
   - database -> localhost:${DB_PORT} / ${DB_NAME} (container ${DB_CONTAINER})

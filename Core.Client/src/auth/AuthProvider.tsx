@@ -477,6 +477,16 @@ function AuthProvider({ children }: AuthProviderProps) {
         }
     }
 
+    // Same teardown as signOut (the server logout clears the refresh cookie, then token, store and caches are cleared)
+    // but the route does not change, so the no-access screen stays on screen.
+    const signOutInPlace = async () => {
+        try {
+            await apiSignOut()
+        } finally {
+            handleSignOut()
+        }
+    }
+
     if (isInitializing) {
         return (
             <div className="flex items-center justify-center h-screen w-full">
@@ -496,6 +506,7 @@ function AuthProvider({ children }: AuthProviderProps) {
                 signInWithGoogle,
                 signUp,
                 signOut,
+                signOutInPlace,
                 completeMfaSignIn,
                 completeCredentialsChange,
                 startSupportSession,

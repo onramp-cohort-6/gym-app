@@ -62,7 +62,7 @@ Also accepted by the API as extra `api.environment` entries (`Section__Key`), no
    The compose file mounts `./secrets` read-only at `/run/secrets`. Put the file name in `DATAPROTECTION_CERT_FILE`.
    **Back the .pfx and its password up (per instance).** Losing it makes the stored TOTP seeds and integration secrets
    unreadable. Keys already in the database stay readable; new keys are encrypted from the first start with the cert.
-2. **Database extension**: the migration runs `CREATE EXTENSION IF NOT EXISTS citext`. The bundled `postgres:17-alpine`
+2. **Database extension**: the migration runs `CREATE EXTENSION IF NOT EXISTS citext`. The bundled `pgvector/pgvector:0.8.7-pg17-trixie`
    user is a superuser, so nothing to do. On a managed/external PostgreSQL run once as an owner/superuser:
    `CREATE EXTENSION IF NOT EXISTS citext;` and check with `\dx`.
 3. **Redis** is bundled in the compose file (no persistence, 128 MB, LRU, not published). With an external Redis set

@@ -289,6 +289,9 @@ public sealed class WorkspaceRenameErrorCodeTests(PgContainerFixture pg) : Integ
         });
         await db.SaveChangesAsync();
 
+        // Role management is off by default; this test is about the workspace check, not the switch.
+        await EnableRoleManagementForAsync(admin.Id);
+
         await using var ctx = As(admin.Id, admin.Email);
         var result = await ctx.Sender.Send(
             new UpdateRoleCommand(role.Id, $"Renamed-{Uid()}", null, 4, null));

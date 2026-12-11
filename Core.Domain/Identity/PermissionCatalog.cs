@@ -26,6 +26,21 @@ public static class PermissionCatalog
 
         public const string ChangelogRead = "changelog.read";
         public const string ChangelogWrite = "changelog.write";
+
+        // Gym module (docs/gym/er-diagrams.md)
+        public const string CheckInManage = "checkin.manage";
+        public const string PointsAdjust = "points.adjust";
+        public const string PointsRulesManage = "points.rules.manage";
+        public const string ChallengesManage = "challenges.manage";
+        public const string ShopManage = "shop.manage";
+        public const string ShopFulfil = "shop.fulfil";
+        public const string ServicesManage = "services.manage";
+        public const string BookingsManage = "bookings.manage";
+        public const string AvailabilityManage = "availability.manage";
+        public const string ModerationManage = "moderation.manage";
+        public const string MembershipsManage = "memberships.manage";
+        public const string PaymentsRecord = "payments.record";
+        public const string DashboardAccess = "dashboard.access";
     }
 
     public static class Policies
@@ -50,6 +65,20 @@ public static class PermissionCatalog
 
         public const string ChangelogRead = "Permission:" + Names.ChangelogRead;
         public const string ChangelogWrite = "Permission:" + Names.ChangelogWrite;
+
+        public const string CheckInManage = "Permission:" + Names.CheckInManage;
+        public const string PointsAdjust = "Permission:" + Names.PointsAdjust;
+        public const string PointsRulesManage = "Permission:" + Names.PointsRulesManage;
+        public const string ChallengesManage = "Permission:" + Names.ChallengesManage;
+        public const string ShopManage = "Permission:" + Names.ShopManage;
+        public const string ShopFulfil = "Permission:" + Names.ShopFulfil;
+        public const string ServicesManage = "Permission:" + Names.ServicesManage;
+        public const string BookingsManage = "Permission:" + Names.BookingsManage;
+        public const string AvailabilityManage = "Permission:" + Names.AvailabilityManage;
+        public const string ModerationManage = "Permission:" + Names.ModerationManage;
+        public const string MembershipsManage = "Permission:" + Names.MembershipsManage;
+        public const string PaymentsRecord = "Permission:" + Names.PaymentsRecord;
+        public const string DashboardAccess = "Permission:" + Names.DashboardAccess;
     }
 
     public static class Ids
@@ -77,6 +106,20 @@ public static class PermissionCatalog
 
         public static readonly Guid ChangelogRead = Guid.Parse("00000000-0000-0000-0000-000000001102");
         public static readonly Guid ChangelogWrite = Guid.Parse("00000000-0000-0000-0000-000000001103");
+
+        public static readonly Guid CheckInManage = Guid.Parse("00000000-0000-0000-0000-000000001201");
+        public static readonly Guid PointsAdjust = Guid.Parse("00000000-0000-0000-0000-000000001202");
+        public static readonly Guid PointsRulesManage = Guid.Parse("00000000-0000-0000-0000-000000001203");
+        public static readonly Guid ChallengesManage = Guid.Parse("00000000-0000-0000-0000-000000001204");
+        public static readonly Guid ShopManage = Guid.Parse("00000000-0000-0000-0000-000000001205");
+        public static readonly Guid ShopFulfil = Guid.Parse("00000000-0000-0000-0000-000000001206");
+        public static readonly Guid ServicesManage = Guid.Parse("00000000-0000-0000-0000-000000001207");
+        public static readonly Guid BookingsManage = Guid.Parse("00000000-0000-0000-0000-000000001208");
+        public static readonly Guid AvailabilityManage = Guid.Parse("00000000-0000-0000-0000-000000001209");
+        public static readonly Guid ModerationManage = Guid.Parse("00000000-0000-0000-0000-000000001210");
+        public static readonly Guid MembershipsManage = Guid.Parse("00000000-0000-0000-0000-000000001211");
+        public static readonly Guid PaymentsRecord = Guid.Parse("00000000-0000-0000-0000-000000001212");
+        public static readonly Guid DashboardAccess = Guid.Parse("00000000-0000-0000-0000-000000001213");
     }
 
     public static IReadOnlyList<PermissionDefinition> All { get; } =
@@ -100,6 +143,20 @@ public static class PermissionCatalog
         new(Ids.TicketsManage, Names.TicketsManage, "Manage and assign any ticket in scope"),
 
         new(Ids.ChangelogRead, Names.ChangelogRead, "View changelog releases"),
-        new(Ids.ChangelogWrite, Names.ChangelogWrite, "Publish, edit, and delete changelog releases")
+        new(Ids.ChangelogWrite, Names.ChangelogWrite, "Publish, edit, and delete changelog releases"),
+
+        new(Ids.CheckInManage, Names.CheckInManage, "Accept, reject or enter member check-ins"),
+        new(Ids.PointsAdjust, Names.PointsAdjust, "Give or take staff points (Manager and Admin only)"),
+        new(Ids.PointsRulesManage, Names.PointsRulesManage, "Manage point rules and double-points windows"),
+        new(Ids.ChallengesManage, Names.ChallengesManage, "Create and run challenges"),
+        new(Ids.ShopManage, Names.ShopManage, "Manage shop categories and items"),
+        new(Ids.ShopFulfil, Names.ShopFulfil, "Handle shop reservations"),
+        new(Ids.ServicesManage, Names.ServicesManage, "Manage services, spaces and session series"),
+        new(Ids.BookingsManage, Names.BookingsManage, "Approve or decline bookings"),
+        new(Ids.AvailabilityManage, Names.AvailabilityManage, "Manage own coach availability and time off"),
+        new(Ids.ModerationManage, Names.ModerationManage, "Review reports and moderate content"),
+        new(Ids.MembershipsManage, Names.MembershipsManage, "Manage membership plans, subscriptions and dues"),
+        new(Ids.PaymentsRecord, Names.PaymentsRecord, "Record member payments"),
+        new(Ids.DashboardAccess, Names.DashboardAccess, "Open the staff web dashboard (members use the mobile app)"),
     ];
 }

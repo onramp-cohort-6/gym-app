@@ -3,7 +3,7 @@
 # then prune to the most recent N dumps for that target.
 #
 # Usage: db-backup.sh <dev|compose|staging> [--keep N]     (default N=14)
-# Backup folder: $BACKUP_DIR, else ~/db-backups/mono-reactnet/<target>.
+# Backup folder: $BACKUP_DIR, else ~/db-backups/gym-app/<target>.
 # The dump holds real user data: never commit it, never print it.
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

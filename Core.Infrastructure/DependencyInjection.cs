@@ -9,6 +9,7 @@ using Core.Application.Common.Interfaces.Notifications;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Limits;
 using Core.Application.Common.Options;
+using Core.Infrastructure.Events;
 using Core.Infrastructure.Notifications;
 using Core.Infrastructure.Webhooks;
 using Core.Infrastructure.Audit;
@@ -31,12 +32,16 @@ public static class DependencyInjection
 
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<ICallerContextService, CallerContextService>();
+        services.AddScoped<ITenantScope, TenantScope>();
         services.AddScoped<ISessionWorkspaceResolver, SessionWorkspaceResolver>();
         services.AddScoped<AuditableEntityInterceptor>();
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
         services.AddScoped<IWorkspaceMembershipRepository, WorkspaceMembershipRepository>();
+        services.AddScoped<IGymRepository, GymRepository>();
+        services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
+        services.Configure<MediaOptions>(configuration.GetSection(MediaOptions.SectionName));
         services.AddScoped<IFeatureSwitchRepository, FeatureSwitchRepository>();
 
         // Redis cache for permission names and feature-switch rows. No connection string = no cache
@@ -116,6 +121,10 @@ public static class DependencyInjection
         services.AddScoped<INotificationOutboxProcessor, NotificationOutboxProcessor>();
         services.AddScoped<INotificationOutboxScheduler, HangfireNotificationOutboxScheduler>();
         services.AddScoped<NotificationOutboxJobs>();
+
+        // Domain event outbox: rows in OutboxEvents, run by the tracked DomainOutboxDispatch job. Handlers register as IOutboxEventHandler.
+        services.Configure<DomainOutboxOptions>(configuration.GetSection(DomainOutboxOptions.SectionName));
+        services.AddScoped<IDomainOutboxProcessor, DomainOutboxProcessor>();
 
         services.AddDbContext<CoreDbContext>((sp, options) =>
         {
@@ -199,9 +208,15 @@ public static class DependencyInjection
 
         var storageProvider = configuration["FileStorage:Provider"] ?? "Local";
         if (storageProvider.Equals("Cloudflare", StringComparison.OrdinalIgnoreCase))
+        {
             services.AddScoped<IFileStorageService, CloudflareFileStorageService>();
+            services.AddScoped<IMediaStorage, CloudflareFileStorageService>();
+        }
         else
+        {
             services.AddScoped<IFileStorageService, LocalFileStorageService>();
+            services.AddScoped<IMediaStorage, UnavailableMediaStorage>();
+        }
 
         return services;
     }

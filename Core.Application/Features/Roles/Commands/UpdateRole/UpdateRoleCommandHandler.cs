@@ -1,5 +1,6 @@
 using MediatR;
 using Core.Application.Common;
+using Core.Application.Common.Authorization;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 
@@ -7,6 +8,7 @@ namespace Core.Application.Features.Roles.Commands.UpdateRole;
 
 public sealed class UpdateRoleCommandHandler(
     ICallerContextService callerContextService,
+    IRoleManagementGuard roleManagementGuard,
     IRoleRepository roleRepository) : IRequestHandler<UpdateRoleCommand, Result>
 {
     public async Task<Result> Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
@@ -15,6 +17,10 @@ public sealed class UpdateRoleCommandHandler(
         if (!callerResult.IsSuccess)
             return Result.Failure(callerResult.Error);
         var caller = callerResult.Value!;
+
+        var guard = await roleManagementGuard.CheckAsync(caller, cancellationToken);
+        if (!guard.IsSuccess)
+            return Result.Failure(guard.Error);
 
         var role = await roleRepository.GetByIdAsync(request.RoleId, cancellationToken);
         if (role is null)

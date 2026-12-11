@@ -132,6 +132,27 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         await db.SaveChangesAsync();
     }
 
+    /// <summary>
+    /// Writes the gym's <c>GymPolicies.AdminsCanManageRoles</c> switch directly (raw SQL, so the tenancy filter does not
+    /// get in the way). Default is off; a gym admin can create and edit roles only while it is on. Rows are per gym, so
+    /// tests that use their own new workspace need no cleanup.
+    /// </summary>
+    protected async Task SetAdminsCanManageRolesAsync(Guid workspaceId, bool enabled)
+    {
+        await using var db = SeedDb();
+        await db.Database.ExecuteSqlRawAsync(
+            "INSERT INTO \"GymPolicies\" (\"WorkspaceId\", \"AdminsCanManageRoles\", \"MembersSeeSameLevel\", \"MembersSeeHigherLevel\", \"MembersSeeLowerLevel\") " +
+            "VALUES ({0}, {1}, false, false, false) ON CONFLICT (\"WorkspaceId\") DO UPDATE SET \"AdminsCanManageRoles\" = {1}",
+            workspaceId, enabled);
+    }
+
+    /// <summary>
+    /// Turns <c>AdminsCanManageRoles</c> on for the gym that <paramref name="userId"/> signs in to (their session
+    /// workspace). Use before <see cref="As"/> for callers of the role commands who are not platform admins.
+    /// </summary>
+    protected Task EnableRoleManagementForAsync(Guid userId)
+        => SetAdminsCanManageRolesAsync(ResolveSessionWorkspaceId(userId)!.Value, true);
+
     /// <summary>Removes every feature switch row (everything inherits, so everything is on).</summary>
     protected async Task ResetFeatureSwitchesAsync()
     {

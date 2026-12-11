@@ -19,6 +19,8 @@ type Auth = {
     signInWithGoogle: (idToken: string, nonce: string) => AuthResult
     signUp: (values: SignUpCredential) => AuthResult
     signOut: () => void
+    /** Ends the session like signOut but stays on the current route (used by the no-access screen). */
+    signOutInPlace: () => Promise<void>
     /** Finishes a sign-in that went through the MFA challenge branch — called
      *  by the MfaVerify page once POST /auth/mfa/verify returns an access token. */
     completeMfaSignIn: (accessToken: string, email?: string) => void
@@ -48,6 +50,7 @@ const AuthContext = createContext<Auth>({
     signInWithGoogle: async () => defaultFunctionPlaceHolder(),
     signUp: async () => defaultFunctionPlaceHolder(),
     signOut: () => {},
+    signOutInPlace: async () => {},
     completeMfaSignIn: () => {},
     completeCredentialsChange: async () => {},
     startSupportSession: () => {},

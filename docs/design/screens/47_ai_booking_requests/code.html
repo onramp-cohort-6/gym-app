@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Booking Requests — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <a href="../ai-coach-plan/AICoachPlan.html" aria-label="Back to AI Coach Plan" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">AI Booking Requests</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Atlantis Gym</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-page-margin pt-4 flex flex-col gap-4">
+
+      <!-- Plan Summary -->
+      <section aria-label="Plan summary" class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-1">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-accent-foreground">From Plan: Build Strength</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+          Select the sessions you want to request. Services requiring staff approval become Requested; open-approval classes confirm immediately.
+        </p>
+      </section>
+
+      <!-- Selectable Recommended Sessions -->
+      <section aria-label="Recommended bookable sessions" class="flex flex-col gap-3">
+
+        <!-- Session 1: Strength Coaching (Approval Required) -->
+        <label class="rounded-lg bg-surface border border-primary p-4 flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" checked class="mt-1 rounded bg-background border-outline text-primary focus:ring-0">
+          <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Strength Coaching Session</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums shrink-0">$55</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+              Coach Marcus Vance · Mon, Dec 08 · 6:00 PM (60 min)
+            </p>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success-foreground">Slots Open</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-warning-foreground">Staff approval required</span>
+            </div>
+          </div>
+        </label>
+
+        <!-- Session 2: HIIT Turf Conditioning (Approval Required) -->
+        <label class="rounded-lg bg-surface border border-primary p-4 flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" checked class="mt-1 rounded bg-background border-outline text-primary focus:ring-0">
+          <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">HIIT Turf Conditioning</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums shrink-0">$18</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+              Coach Nadia Khoury · Wed, Dec 10 · 6:00 PM (45 min)
+            </p>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success-foreground tabular-nums">2 spots left</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-warning-foreground">Staff approval required</span>
+            </div>
+          </div>
+        </label>
+
+        <!-- Session 3: Mobility & Yoga Flow (Auto-Approved) -->
+        <label class="rounded-lg bg-surface border border-border p-4 flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" class="mt-1 rounded bg-background border-outline text-primary focus:ring-0">
+          <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Mobility &amp; Yoga Flow</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface shrink-0">Included</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+              Coach Sara Mansour · Sat, Dec 13 · 10:00 AM (50 min)
+            </p>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success-foreground tabular-nums">6 / 12 Open</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Instant confirmation</span>
+            </div>
+          </div>
+        </label>
+
+      </section>
+
+      <!-- Submit Selected Booking Requests -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-12 inline-flex items-center justify-center px-5 py-3 rounded bg-primary text-on-primary hover:opacity-90">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Submit Selected Booking Requests</span>
+      </button>
+
+      <!-- Submission Confirmation & Individual Booking Result Statuses -->
+      <section aria-label="Booking submission results" class="flex flex-col gap-2.5 pt-2 border-t border-border">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Submission Result Preview</span>
+
+        <div class="rounded-lg bg-surface border border-border divide-y divide-border">
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Strength Coaching Session</p>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Mon, Dec 08 · 6:00 PM</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-warning/20 border border-warning text-warning-foreground">Requested</span>
+          </div>
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Mobility &amp; Yoga Flow</p>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Sat, Dec 13 · 10:00 AM</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-success/20 border border-success text-success-foreground">Approved</span>
+          </div>
+        </div>
+
+        <a href="../my-bookings/MyBookings.html" class="w-full min-h-12 inline-flex items-center justify-center px-5 py-3 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Go to My Bookings</span>
+        </a>
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>

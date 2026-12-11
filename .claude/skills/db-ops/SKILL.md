@@ -11,8 +11,8 @@ Wraps `pg_dump` / `pg_restore` / `pg_isready` against the PostgreSQL containers 
 
 | Target | What it is | Where to run the scripts |
 |---|---|---|
-| `dev` | The container `run-starter.sh` / `run-starter.bat` starts: `mono-reactnet-postgres`, database `mono-reactnet-db`, host port 5450 | Anywhere (it uses `docker exec`) |
-| `compose` | The `db` service of the root `docker-compose.yml` (project `mono-reactnet`, database `mono-reactnet-db`, host port 5451) | Repository root |
+| `dev` | The container `run-starter.sh` / `run-starter.bat` starts: `gym-app-postgres`, database `mono-reactnet-db`, host port 5450 | Anywhere (it uses `docker exec`) |
+| `compose` | The `db` service of the root `docker-compose.yml` (project `gym-app`, database `mono-reactnet-db`, host port 5451) | Repository root |
 | `staging` | The `db` service of `deploy/staging/docker-compose.staging.yml` on the staging server | On the server, in the folder holding `docker-compose.staging.yml` and `.env`. Needs explicit owner approval (below) |
 
 Override the dev container or database name with `DEV_DB_CONTAINER` / `DEV_DB_NAME` if `run-starter.*` was changed. If a name above no longer matches `run-starter.sh`, `docker-compose.yml` or `deploy/staging/`, those files win: re-read them and adjust `scripts/_common.sh`.
@@ -31,7 +31,7 @@ bash .claude/skills/db-ops/scripts/db-restore.sh dev <dump-file>    # destructiv
 
 ## Backup
 
-`db-backup.sh <target>` writes a timestamped, compressed custom-format dump to `$BACKUP_DIR`, default `~/db-backups/mono-reactnet/<target>/` (deliberately outside the repository so a dump can never be committed), then prunes to the most recent 14 for that target (`--keep N` to change). Safe to run unprompted for `dev` and `compose` (never destructive). For `staging` it needs owner approval like any other action on a shared server, and afterwards remind the user that a dump that only lives on the server is not a real backup: it must be copied off the box.
+`db-backup.sh <target>` writes a timestamped, compressed custom-format dump to `$BACKUP_DIR`, default `~/db-backups/gym-app/<target>/` (deliberately outside the repository so a dump can never be committed), then prunes to the most recent 14 for that target (`--keep N` to change). Safe to run unprompted for `dev` and `compose` (never destructive). For `staging` it needs owner approval like any other action on a shared server, and afterwards remind the user that a dump that only lives on the server is not a real backup: it must be copied off the box.
 
 ## Restore - destructive, confirm before running
 

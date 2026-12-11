@@ -4,20 +4,37 @@ using Core.Application.Common.Interfaces;
 using Core.Domain.Activity;
 using Core.Domain.Audit;
 using Core.Domain.Changelog;
+using Core.Domain.Events;
 using Core.Domain.Features;
+using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Domain.Jobs;
+using Core.Domain.Media;
 using Core.Domain.Notifications;
 using Core.Domain.Tickets;
 using Core.Domain.Webhooks;
 
 namespace Core.Infrastructure.Persistence;
 
-public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProtectionKeyContext
+public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProtectionKeyContext, ITenantFilterSource
 {
-    public CoreDbContext(DbContextOptions<CoreDbContext> options) : base(options)
+    private readonly ITenantScope? _tenantScope;
+
+    /// <param name="options">EF options.</param>
+    /// <param name="tenantScope">
+    /// The workspace the global tenancy filter uses. Null (contexts built outside DI, such as the job
+    /// log factory) means no workspace: gym-scoped queries return nothing, never everything.
+    /// </param>
+    public CoreDbContext(DbContextOptions<CoreDbContext> options, ITenantScope? tenantScope = null) : base(options)
     {
+        _tenantScope = tenantScope;
     }
+
+    /// <inheritdoc />
+    public Guid? CurrentWorkspaceId => _tenantScope?.WorkspaceId;
+
+    /// <inheritdoc />
+    public bool TenantFilterBypassed => _tenantScope?.IsBypassed ?? false;
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
@@ -53,6 +70,8 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<NotificationRecipient> NotificationRecipients => Set<NotificationRecipient>();
     public DbSet<UserNotification> UserNotifications => Set<UserNotification>();
     public DbSet<NotificationOutboxMessage> NotificationOutboxMessages => Set<NotificationOutboxMessage>();
+    public DbSet<OutboxEvent> OutboxEvents => Set<OutboxEvent>();
+    public DbSet<MediaAsset> MediaAssets => Set<MediaAsset>();
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<TicketComment> TicketComments => Set<TicketComment>();
     public DbSet<AppSettings> AppSettings => Set<AppSettings>();
@@ -65,6 +84,9 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<WebhookSubscription> WebhookSubscriptions => Set<WebhookSubscription>();
     public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
     public DbSet<WebhookDeliveryAttempt> WebhookDeliveryAttempts => Set<WebhookDeliveryAttempt>();
+    public DbSet<GymSettings> GymSettings => Set<GymSettings>();
+    public DbSet<GymPolicies> GymPolicies => Set<GymPolicies>();
+    public DbSet<MemberProfile> MemberProfiles => Set<MemberProfile>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -74,6 +96,8 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
         modelBuilder.HasPostgresExtension("citext");
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CoreDbContext).Assembly);
+
+        TenantQueryFilter.Apply(modelBuilder, this);
 
         SeedData(modelBuilder);
     }
@@ -110,12 +134,25 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
         // Role permissions
         // users.force-add is deliberately NOT granted to the Admin role: only platform admins (who hold every catalog
         // permission) or a role the platform admin grants it to may create accounts directly in multi mode.
-        var adminPermissionIds = PermissionCatalog.All.Where(p => p.Id != PermissionCatalog.Ids.UsersForceAdd).Select(p => p.Id).ToList();
+        // roles.manage is not granted to the Admin role either: only the platform admin manages roles, unless the platform
+        // admin switches GymPolicies.AdminsCanManageRoles on for a gym (see RoleManagementGuard).
+        var adminPermissionIds = PermissionCatalog.All
+            .Where(p => p.Id != PermissionCatalog.Ids.UsersForceAdd && p.Id != PermissionCatalog.Ids.RolesManage)
+            .Select(p => p.Id).ToList();
         modelBuilder.Entity<RolePermission>().HasData(
             adminPermissionIds.Select(id => new RolePermission { RoleId = adminRoleId, PermissionId = id }));
 
         modelBuilder.Entity<RolePermission>().HasData(
             new RolePermission { RoleId = userRoleId, PermissionId = PermissionCatalog.Ids.ChangelogRead });
+
+        // Default gym roles (Manager, Coach, Front desk, Member): global templates with stable ids.
+        modelBuilder.Entity<Role>().HasData(GymRoles.All.Select(r => new Role
+        {
+            Id = r.Id, Name = r.Name, Description = r.Description, Level = r.Level, WorkspaceId = null,
+            CreatedAt = seedCreatedAt, CreatedBy = "System",
+        }));
+        modelBuilder.Entity<RolePermission>().HasData(
+            GymRoles.All.SelectMany(r => r.PermissionIds.Select(p => new RolePermission { RoleId = r.Id, PermissionId = p })));
 
         // ── Seed system user (for activity group seeding) ─────────────────────────
         var seedUserId = Guid.Parse("00000000-0000-0000-0000-000000000099");

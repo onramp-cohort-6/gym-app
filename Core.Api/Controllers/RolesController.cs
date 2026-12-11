@@ -47,7 +47,6 @@ public sealed class RolesController : ControllerBase
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The created role id.</returns>
     [HttpPost]
-    [Authorize(Policy = PermissionCatalog.Policies.RolesManage)]
     public async Task<IActionResult> Create(CreateRoleCommand command, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(command, cancellationToken);
@@ -62,7 +61,6 @@ public sealed class RolesController : ControllerBase
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>An operation result.</returns>
     [HttpPut("{roleId:guid}")]
-    [Authorize(Policy = PermissionCatalog.Policies.RolesManage)]
     public async Task<IActionResult> Update(Guid roleId, UpdateRoleCommand command, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(command with { RoleId = roleId }, cancellationToken);
@@ -77,7 +75,6 @@ public sealed class RolesController : ControllerBase
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>An operation result.</returns>
     [HttpPut("{roleId:guid}/permissions")]
-    [Authorize(Policy = PermissionCatalog.Policies.RolesManage)]
     public async Task<IActionResult> AssignPermissions(Guid roleId, AssignRolePermissionsCommand command, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(command with { RoleId = roleId }, cancellationToken);
