@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gym Switcher — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Background App Header Context (Dimmed behind modal sheet) -->
+    <header class="px-page-margin h-16 flex items-center justify-between gap-3 border-b border-border" aria-hidden="true">
+      <div class="flex items-center gap-2.5">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBw9P7DyzjrI74oGTvcRNPmoMbXL8hM-YQBqBMWvM6yBxWS1BtTf0J9jcxmOBv-UL6nbqzd2wlkRqnSLAMZVU_Lht7vB4pJfLRxuXUIcV2Ar2Gcfk88_O0awzVnt02trqnO7KU25WW_LJW1htg--wo02Er3VzrSmABMhTjfegTvvBy0Q1zr5hwxBXv6wA4P-GF4ujbCCnv9oASR6atNVuL_3QUkvZhxTaE0NVySzrqANev0c44nKhgv9KxPVoU" alt class="w-9 h-9 rounded object-cover border border-border shrink-0">
+        <div class="flex flex-col">
+          <span class="font-label text-label-sm uppercase tracking-wider text-accent-foreground">GYMHIVE</span>
+          <span class="font-headline text-headline-sm uppercase text-on-surface">Atlantis Gym</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-10 h-10 rounded bg-surface-elevated border border-border"></span>
+        <span class="w-10 h-10 rounded bg-surface-elevated border border-border"></span>
+      </div>
+    </header>
+
+    <!-- Dimmed Background Content Placeholder -->
+    <div class="flex-1 px-page-margin pt-4 opacity-25 flex flex-col gap-4" aria-hidden="true">
+      <div class="h-24 rounded-lg bg-surface border border-border"></div>
+      <div class="h-48 rounded-lg bg-surface border border-border"></div>
+    </div>
+
+    <!-- Modal Bottom Sheet Backdrop & Container -->
+    <div class="fixed inset-0 z-40 max-w-md mx-auto bg-background/80 flex flex-col justify-end">
+      <section role="dialog" aria-modal="true" aria-labelledby="switcher-title" class="rounded-t-xl bg-surface border-t border-x border-border px-page-margin pt-3 pb-8 flex flex-col gap-5">
+        <!-- Drag Handle -->
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto" aria-hidden="true"></div>
+
+        <!-- Sheet Header -->
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-accent-foreground">GYMHIVE Workspaces</span>
+            <h1 id="switcher-title" data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile uppercase text-on-surface">Switch Gym</h1>
+          </div>
+          <a href="../home/Home.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Close gym switcher" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </a>
+        </div>
+
+        <!-- Joined Gyms List -->
+        <div class="flex flex-col gap-3" role="radiogroup" aria-label="Joined gyms">
+          <!-- Active Gym: Atlantis Gym -->
+          <button type="button" role="radio" aria-checked="true" class="w-full rounded-lg bg-surface-elevated border-2 border-primary p-3.5 flex items-center justify-between gap-3 text-left">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBw9P7DyzjrI74oGTvcRNPmoMbXL8hM-YQBqBMWvM6yBxWS1BtTf0J9jcxmOBv-UL6nbqzd2wlkRqnSLAMZVU_Lht7vB4pJfLRxuXUIcV2Ar2Gcfk88_O0awzVnt02trqnO7KU25WW_LJW1htg--wo02Er3VzrSmABMhTjfegTvvBy0Q1zr5hwxBXv6wA4P-GF4ujbCCnv9oASR6atNVuL_3QUkvZhxTaE0NVySzrqANev0c44nKhgv9KxPVoU" alt="Atlantis Gym emblem" class="w-12 h-12 rounded-lg object-cover border border-border shrink-0">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Atlantis Gym</h2>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded bg-primary-tint text-on-primary-tint">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Active</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Downtown Flagship</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[22px] text-accent-foreground shrink-0" aria-hidden="true">check_circle</span>
+          </button>
+
+          <!-- Second Joined Gym: Foundry Athletic -->
+          <button type="button" role="radio" aria-checked="false" class="w-full rounded-lg bg-background border border-border p-3.5 flex items-center justify-between gap-3 text-left hover:border-outline transition-colors duration-state-change">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAW5OQf_r5MOGEAamcVJBSZbVLso_99kCmRLUUATzRRbcWL4PzliknIEfQpSmHVomoxpwHgHEQ3ePEXUhs30s2YLeSFEV1anLH7-Gr4X5VPd7U7ZTBbzJFX8wQu6MM2VGYs4T-7dtuhcRVRvkoG2-W2-FBd7LKrIjScYCmRS8Zb8958ns8RPy-maL0A5PdeBY598SLj_cqJQ8cPO_fmeKQ8EsWwiKfUYyOuQPydlA7hJEM-mfcZ9qyXzaBy" alt="Foundry Athletic emblem" class="w-12 h-12 rounded-lg object-cover border border-border shrink-0">
+              <div class="min-w-0">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Foundry Athletic</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">District 4 · Harbor</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[22px] text-on-surface-variant shrink-0" aria-hidden="true">radio_button_unchecked</span>
+          </button>
+        </div>
+
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+          Switching gyms updates your feed, challenges, club chats, and check-in location.
+        </p>
+
+        <!-- Join Another Gym Action -->
+        <a href="../join-gym/JoinGym.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full min-h-12 inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] text-accent-foreground" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Join Another Gym</span>
+        </a>
+      </section>
+    </div>
+
+  </div>
+
+
+</body></html>

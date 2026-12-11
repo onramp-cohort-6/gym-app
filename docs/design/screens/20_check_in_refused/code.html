@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Check-in Refused — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col justify-between px-page-margin pt-4 pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="flex items-center justify-between gap-3 pb-4">
+      <a href="../qr-checkin/QRCheckIn.html" aria-label="Back to QR scanner" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <span data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Check-In Status</span>
+      <a href="../home/Home.html" aria-label="Return home" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </a>
+    </header>
+
+    <!-- Main Content: Reusable Refused & Informational States -->
+    <main class="flex-1 flex flex-col gap-5 py-2">
+
+      <!-- Active Primary Refusal State (Example: Outside Location Radius) -->
+      <section aria-label="Primary check-in result" class="rounded-lg bg-surface border border-error p-6 flex flex-col items-center text-center gap-3">
+        <div class="w-16 h-16 rounded-lg bg-error/20 border border-error flex items-center justify-center">
+          <span class="material-symbols-outlined text-[34px] text-error-foreground" aria-hidden="true">location_off</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-error-foreground">Check-In Refused · 0 PTS Awarded</span>
+          <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile uppercase text-on-surface">Outside Gym Radius</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            You appear to be outside <span class="text-on-surface font-medium">Atlantis Gym</span>&#39;s permitted <span class="tabular-nums">150m</span> verification radius. Move closer to the club entrance and scan again.
+          </p>
+        </div>
+
+        <div class="w-full flex flex-col gap-2.5 pt-2">
+          <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../qr-checkin/QRCheckIn.html" class="w-full min-h-12 inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-primary text-on-primary hover:opacity-90 active:scale-[0.98] transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_scanner</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Retry Scanning</span>
+          </a>
+          <a data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" href="../home/Home.html" class="w-full min-h-12 inline-flex items-center justify-center px-5 py-3 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Return Home</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Interchangeable Error & Informational State Variants -->
+      <section aria-label="Other check-in result states" class="flex flex-col gap-3">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Other Result States</h2>
+
+        <!-- State: Location Permission Denied -->
+        <article class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-[22px] text-warning-foreground shrink-0 mt-0.5" aria-hidden="true">gps_off</span>
+            <div class="flex-1 min-w-0">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Location Permission Denied</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+                Location access is required to verify you are at Atlantis Gym before awarding check-in points.
+              </p>
+            </div>
+          </div>
+          <button type="button" class="w-full min-h-12 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Open Location Settings</span>
+          </button>
+        </article>
+
+        <!-- State: Invalid Gym QR Code -->
+        <article class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-[22px] text-error-foreground shrink-0 mt-0.5" aria-hidden="true">qr_code_2</span>
+            <div class="flex-1 min-w-0">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Invalid Gym QR Code</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+                This code is not an active Atlantis Gym check-in poster. Scan the official front-desk QR stand.
+              </p>
+            </div>
+          </div>
+          <a href="../qr-checkin/QRCheckIn.html" class="w-full min-h-12 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_scanner</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Scan Official QR</span>
+          </a>
+        </article>
+
+        <!-- State: Already Checked In Today (Informational, Non-Punitive) -->
+        <article class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-[22px] text-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">info</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Already Checked In Today</h3>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded bg-surface-elevated text-on-surface-variant">Info</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty mt-1">
+                You already completed today&#39;s check-in at Atlantis Gym (<span class="tabular-nums">07:42 AM</span>). One check-in per club per calendar day earns points.
+              </p>
+            </div>
+          </div>
+          <a href="../home/Home.html" class="w-full min-h-12 inline-flex items-center justify-center px-4 py-2.5 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Return Home</span>
+          </a>
+        </article>
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>

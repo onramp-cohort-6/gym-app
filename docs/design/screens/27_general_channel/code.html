@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>General Channel — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="../chats/Chats.html" aria-label="Back to Chats" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline shrink-0 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="min-w-0">
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface truncate"># General</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block truncate">Atlantis Gym · Club Channel</span>
+        </div>
+      </div>
+
+      <button type="button" aria-label="Mute General channel" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline shrink-0 transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications_off</span>
+      </button>
+    </header>
+
+    <!-- Chronological Text Message Feed -->
+    <main class="flex-1 px-page-margin py-4 flex flex-col gap-4 overflow-y-auto">
+
+      <!-- Date Separator -->
+      <div class="flex items-center gap-3" role="separator" aria-label="Yesterday">
+        <span class="h-px flex-1 bg-border"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Yesterday</span>
+        <span class="h-px flex-1 bg-border"></span>
+      </div>
+
+      <!-- Incoming Message 1 -->
+      <article class="flex items-start gap-2.5 max-w-[85%] self-start">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDvaxWUIAhCh025u-GMX8vOwMM_DM9he6T5pBDH94Kqyd9mUtZgNSz6wNTk1pLOM7p8o0ppHxyfkQgX0urbuRr4TToOHwtJ8Zo8adMKmIlz13wFs2Ooy_2omIKwA-4-NN0KunkOybC_ciVQv76mqe2CPkiGfB11Q3T1L3wsG0G1JeWiqK5yT6Nd0F2vto-GjZYNUlZQjPBtJPeSDPAe981PEvvldv0D_P_EyTb7s3XrWO7Tj5gWGw" alt="Nadia Khoury" class="w-8 h-8 rounded-full object-cover border border-border shrink-0 mt-1">
+        <div class="flex flex-col gap-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nadia Khoury</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">18:10</span>
+          </div>
+          <div class="rounded-lg bg-surface border border-border p-3 flex items-start justify-between gap-2">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+              Anyone joining the 7:00 AM mobility &amp; kettlebell session tomorrow on the turf?
+            </p>
+            <a href="../report-content/ReportContent.html" aria-label="Message options for Nadia Khoury" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_vert</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Outgoing Message (Alex Kareem) -->
+      <article class="flex flex-col items-end gap-1 max-w-[85%] self-end">
+        <div class="flex items-center gap-2">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">18:14</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">You</span>
+        </div>
+        <div class="rounded-lg bg-primary-tint border border-primary p-3 flex items-start justify-between gap-2">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary-tint text-pretty">
+            Count me in! I&#39;ll be there 10 minutes early to warm up my shoulders.
+          </p>
+          <button type="button" aria-label="Delete your message" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-primary-tint hover:opacity-80 shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Date Separator: Today -->
+      <div class="flex items-center gap-3 pt-1" role="separator" aria-label="Today">
+        <span class="h-px flex-1 bg-border"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Today</span>
+        <span class="h-px flex-1 bg-border"></span>
+      </div>
+
+      <!-- Unread Message Separator -->
+      <div class="flex items-center gap-3" role="separator" aria-label="Unread messages">
+        <span class="h-px flex-1 bg-primary"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-accent-foreground">Unread Messages</span>
+        <span class="h-px flex-1 bg-primary"></span>
+      </div>
+
+      <!-- Incoming Message 2 (Unread) -->
+      <article class="flex items-start gap-2.5 max-w-[85%] self-start">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrCkuSG6t5FXghfLdhzdHtWN8DZNMaGNq1YdOcCYB536fJnHUsB3Yg6HXEuV9LGnQ9T2scizQWfldKGri_L7CGlyfHGs5PKrF6XDZIxu2gjlLc6LpaBbL-1kZTCcDKZFTS1IKp0bicr-vYTxC-TOqqiMHCjoRaMwWJKCNAMeySIiQlC4mYkOJPGFYRBOkwzxGbI7mgZSLIaUtBFvJoYuedTBrGGhWgSaZJcUhEmB-U-j3OdibKO0Cr" alt="Marcus Vance" class="w-8 h-8 rounded-full object-cover border border-border shrink-0 mt-1">
+        <div class="flex flex-col gap-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Marcus Vance</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">06:42</span>
+          </div>
+          <div class="rounded-lg bg-surface border border-border p-3 flex items-start justify-between gap-2">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+              Platform 2 and 3 are open right now. Don&#39;t forget to scan the front-desk QR for the 2x weekend points!
+            </p>
+            <a href="../report-content/ReportContent.html" aria-label="Message options for Marcus Vance" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_vert</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Incoming Message 3 (Unread) -->
+      <article class="flex items-start gap-2.5 max-w-[85%] self-start">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAtrc0T8x_KnDpaE01PfEJsinBRv3nh_4Rd_9FlOvTqltAx6rEHv6GqxcjyBgD1DMUBJ9G36YyLuDFXf2VmrqqN2W0CLcJvGz3kAuxEywvs2d2mrOUoGQJFCMukgymmGBUANoLz_jQOWh6hK-by9cHgJjlNaffwNiC9GsrRZy215oWBGh29dWHQPcZZd6Zfj0SIJxHoTuuvivrABzzacaLby3-LLGBzrG6Bg8yu6O3_9_kdNV0" alt="Sara Mansour" class="w-8 h-8 rounded-full object-cover border border-border shrink-0 mt-1">
+        <div class="flex flex-col gap-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Sara Mansour</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">06:48</span>
+          </div>
+          <div class="rounded-lg bg-surface border border-border p-3 flex items-start justify-between gap-2">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+              Just finished checking in—see everyone on the turf!
+            </p>
+            <a href="../report-content/ReportContent.html" aria-label="Message options for Sara Mansour" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_vert</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Sticky Text-Only Message Composer (Max 2,000 chars) -->
+    <footer class="sticky bottom-0 z-20 bg-background border-t border-border px-page-margin py-3">
+      <form class="flex items-center gap-2.5" onsubmit="event.preventDefault();">
+        <input type="text" maxlength="2000" aria-label="Message Atlantis Gym General channel" placeholder="Message #General (text only)..." class="flex-1 min-h-12 rounded bg-surface border border-border px-3.5 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-accent-foreground focus:ring-0">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" aria-label="Send message" class="w-12 h-12 inline-flex items-center justify-center rounded bg-primary text-on-primary hover:opacity-90 shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
+        </button>
+      </form>
+    </footer>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Session — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <a href="../service-detail/ServiceDetail.html" aria-label="Back to Service Detail" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Book a Session</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Atlantis Gym</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-page-margin pt-4 flex flex-col gap-5">
+
+      <!-- Selected Service Summary -->
+      <section aria-label="Selected service" class="rounded-lg bg-surface border border-border p-4 flex items-center justify-between gap-3">
+        <div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-accent-foreground block">Group Class</span>
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">HIIT Turf Conditioning</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">45 min · Main Turf Zone</p>
+        </div>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tabular-nums shrink-0">$18</span>
+      </section>
+
+      <!-- Coach Selection -->
+      <section aria-label="Select coach" class="flex flex-col gap-2">
+        <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Select Coach</h3>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" class="min-h-12 rounded-lg bg-surface-elevated border border-primary p-3 flex items-center gap-2.5 text-start">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDvaxWUIAhCh025u-GMX8vOwMM_DM9he6T5pBDH94Kqyd9mUtZgNSz6wNTk1pLOM7p8o0ppHxyfkQgX0urbuRr4TToOHwtJ8Zo8adMKmIlz13wFs2Ooy_2omIKwA-4-NN0KunkOybC_ciVQv76mqe2CPkiGfB11Q3T1L3wsG0G1JeWiqK5yT6Nd0F2vto-GjZYNUlZQjPBtJPeSDPAe981PEvvldv0D_P_EyTb7s3XrWO7Tj5gWGw" alt="Nadia Khoury" class="w-8 h-8 rounded-full object-cover border border-border shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Nadia Khoury</span>
+          </button>
+          <button type="button" class="min-h-12 rounded-lg bg-surface border border-border p-3 flex items-center gap-2.5 text-start hover:border-outline">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrCkuSG6t5FXghfLdhzdHtWN8DZNMaGNq1YdOcCYB536fJnHUsB3Yg6HXEuV9LGnQ9T2scizQWfldKGri_L7CGlyfHGs5PKrF6XDZIxu2gjlLc6LpaBbL-1kZTCcDKZFTS1IKp0bicr-vYTxC-TOqqiMHCjoRaMwWJKCNAMeySIiQlC4mYkOJPGFYRBOkwzxGbI7mgZSLIaUtBFvJoYuedTBrGGhWgSaZJcUhEmB-U-j3OdibKO0Cr" alt="Marcus Vance" class="w-8 h-8 rounded-full object-cover border border-border shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant truncate">Marcus Vance</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Horizontal Date Selector -->
+      <section aria-label="Select date" class="flex flex-col gap-2">
+        <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Select Date</h3>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" class="min-h-12 rounded-lg bg-primary text-on-primary py-2.5 px-2 flex flex-col items-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Sun</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md tabular-nums">Dec 07</span>
+          </button>
+          <button type="button" class="min-h-12 rounded-lg bg-surface border border-border text-on-surface py-2.5 px-2 flex flex-col items-center hover:border-outline">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Mon</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md tabular-nums">Dec 08</span>
+          </button>
+          <button type="button" class="min-h-12 rounded-lg bg-surface border border-border text-on-surface py-2.5 px-2 flex flex-col items-center hover:border-outline">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Tue</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md tabular-nums">Dec 09</span>
+          </button>
+          <button type="button" class="min-h-12 rounded-lg bg-surface border border-border text-on-surface py-2.5 px-2 flex flex-col items-center hover:border-outline">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Wed</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md tabular-nums">Dec 10</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Available, Full & Unavailable Time Slots -->
+      <section aria-label="Select time slot" class="flex flex-col gap-2">
+        <h3 data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Available Time Slots</h3>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" disabled class="min-h-12 rounded-lg bg-background border border-border p-3 flex items-center justify-between cursor-not-allowed">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">07:00 AM</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Full</span>
+          </button>
+          <button type="button" disabled class="min-h-12 rounded-lg bg-background border border-border p-3 flex items-center justify-between cursor-not-allowed">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">12:30 PM</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Unavailable</span>
+          </button>
+          <button type="button" class="min-h-12 rounded-lg bg-surface-elevated border border-primary p-3 flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">06:00 PM</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success-foreground tabular-nums">2 left</span>
+          </button>
+          <button type="button" class="min-h-12 rounded-lg bg-surface border border-border p-3 flex items-center justify-between hover:border-outline">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">07:30 PM</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success-foreground tabular-nums">5 left</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Selected Session Summary & Optional Note -->
+      <section aria-label="Booking summary" class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Selected Slot</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">Sun, Dec 07 · 06:00 PM (45m)</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 border-t border-border pt-2.5">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Informational Price</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">$18 (Pay at club)</span>
+        </div>
+      </section>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="booking-note" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Optional Note for Coach</label>
+        <textarea id="booking-note" rows="2" placeholder="Any injuries or training focus to share..." class="w-full rounded bg-surface border border-border px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-accent-foreground focus:ring-0"></textarea>
+      </div>
+
+      <!-- Approval Disclaimer + Submit -->
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+        Submitting a booking request does not guarantee a confirmed spot until reviewed by Atlantis Gym staff.
+      </p>
+
+      <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../my-bookings/MyBookings.html" class="w-full min-h-12 inline-flex items-center justify-center px-5 py-3 rounded bg-primary text-on-primary hover:opacity-90">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Submit Booking Request</span>
+      </a>
+
+      <!-- Confirmation States (Requested vs Auto-Approved) -->
+      <section aria-label="Confirmation states" class="flex flex-col gap-2.5 pt-2 border-t border-border">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Confirmation States</span>
+
+        <div class="rounded-lg bg-surface border border-warning p-3.5 flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-[20px] text-warning-foreground shrink-0 mt-0.5" aria-hidden="true">hourglass_top</span>
+          <div>
+            <h4 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Booking Request Submitted</h4>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Pending staff approval at Atlantis Gym.</p>
+          </div>
+        </div>
+
+        <div class="rounded-lg bg-surface border border-success p-3.5 flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-[20px] text-success-foreground shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+          <div>
+            <h4 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Booking Approved</h4>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Confirmed immediately when staff approval is not required.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>

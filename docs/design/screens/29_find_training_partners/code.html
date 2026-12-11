@@ -1,0 +1,260 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Training Partners — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="../chats/Chats.html" aria-label="Back to Chats" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline shrink-0 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="min-w-0">
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface truncate">Find Training Partners</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant block truncate">Atlantis Gym Members</span>
+        </div>
+      </div>
+
+      <a href="../partner-requests/PartnerRequests.html" class="min-h-12 inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-elevated border border-border text-on-surface hover:border-outline shrink-0">
+        <span data-design-text-token="label-md" class="font-label text-label-md">Requests</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm px-1.5 py-0.5 rounded bg-primary text-on-primary tabular-nums">2</span>
+      </a>
+    </header>
+
+    <main class="px-page-margin pt-4 flex flex-col gap-4">
+
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+        Connect with active Atlantis Gym members who share your training goals and schedule.
+      </p>
+
+      <!-- Search Input -->
+      <div class="relative">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute top-1/2 -translate-y-1/2 start-3.5" aria-hidden="true">search</span>
+        <input type="search" aria-label="Search Atlantis Gym members" placeholder="Search members by name or goal..." class="w-full min-h-12 rounded bg-surface border border-border ps-11 pe-3.5 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-accent-foreground focus:ring-0">
+      </div>
+
+      <!-- Filter Chips: Goals, Experience Level, Preferred Times -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter training partners">
+        <button type="button" class="min-h-12 inline-flex items-center px-3.5 py-2 rounded bg-primary text-on-primary shrink-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md">All</span>
+        </button>
+        <button type="button" class="min-h-12 inline-flex items-center px-3.5 py-2 rounded bg-surface border border-border text-on-surface hover:border-outline shrink-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Strength</span>
+        </button>
+        <button type="button" class="min-h-12 inline-flex items-center px-3.5 py-2 rounded bg-surface border border-border text-on-surface hover:border-outline shrink-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Intermediate</span>
+        </button>
+        <button type="button" class="min-h-12 inline-flex items-center px-3.5 py-2 rounded bg-surface border border-border text-on-surface hover:border-outline shrink-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Evenings</span>
+        </button>
+      </div>
+
+      <!-- AI Buddy Suggestions Entry Point -->
+      <a data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" href="../explore/Explore.html" class="rounded-lg bg-surface-elevated border border-primary p-3.5 flex items-center justify-between gap-3 hover:border-outline transition-colors duration-state-change">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+          </div>
+          <div class="min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">AI Buddy Suggestions</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Get tailored partner picks from your club</p>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-accent-foreground shrink-0" aria-hidden="true">arrow_forward</span>
+      </a>
+
+      <!-- Compact Member Discovery Cards -->
+      <section aria-label="Discoverable Atlantis Gym members" class="flex flex-col gap-3">
+
+        <!-- Member 1: Marcus Vance -->
+        <article class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrCkuSG6t5FXghfLdhzdHtWN8DZNMaGNq1YdOcCYB536fJnHUsB3Yg6HXEuV9LGnQ9T2scizQWfldKGri_L7CGlyfHGs5PKrF6XDZIxu2gjlLc6LpaBbL-1kZTCcDKZFTS1IKp0bicr-vYTxC-TOqqiMHCjoRaMwWJKCNAMeySIiQlC4mYkOJPGFYRBOkwzxGbI7mgZSLIaUtBFvJoYuedTBrGGhWgSaZJcUhEmB-U-j3OdibKO0Cr" alt="Marcus Vance" class="w-12 h-12 rounded-full object-cover border border-border shrink-0">
+              <div class="min-w-0">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Marcus Vance</h3>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant block truncate">Strength &amp; Hypertrophy · Advanced</span>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-1 rounded bg-success/20 border border-success text-success-foreground shrink-0">Open</span>
+          </div>
+
+          <div class="flex items-center gap-2 text-on-surface-variant">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Mon, Wed, Fri · 6:00 PM – 8:00 PM</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <a href="../member-profile/MemberProfile.html" class="min-h-12 inline-flex items-center justify-center px-3 py-2 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline">
+              <span data-design-text-token="label-md" class="font-label text-label-md">View Profile</span>
+            </a>
+            <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../train-together-request/TrainTogetherRequest.html" class="min-h-12 inline-flex items-center justify-center px-3 py-2 rounded bg-primary text-on-primary hover:opacity-90">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Train Together</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Member 2: Nadia Khoury -->
+        <article class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDvaxWUIAhCh025u-GMX8vOwMM_DM9he6T5pBDH94Kqyd9mUtZgNSz6wNTk1pLOM7p8o0ppHxyfkQgX0urbuRr4TToOHwtJ8Zo8adMKmIlz13wFs2Ooy_2omIKwA-4-NN0KunkOybC_ciVQv76mqe2CPkiGfB11Q3T1L3wsG0G1JeWiqK5yT6Nd0F2vto-GjZYNUlZQjPBtJPeSDPAe981PEvvldv0D_P_EyTb7s3XrWO7Tj5gWGw" alt="Nadia Khoury" class="w-12 h-12 rounded-full object-cover border border-border shrink-0">
+              <div class="min-w-0">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Nadia Khoury</h3>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant block truncate">Conditioning &amp; Mobility · Intermediate</span>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-1 rounded bg-success/20 border border-success text-success-foreground shrink-0">Open</span>
+          </div>
+
+          <div class="flex items-center gap-2 text-on-surface-variant">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Tue, Thu, Sat · 7:00 AM – 8:30 AM</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <a href="../member-profile/MemberProfile.html" class="min-h-12 inline-flex items-center justify-center px-3 py-2 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline">
+              <span data-design-text-token="label-md" class="font-label text-label-md">View Profile</span>
+            </a>
+            <a href="../train-together-request/TrainTogetherRequest.html" class="min-h-12 inline-flex items-center justify-center px-3 py-2 rounded bg-primary text-on-primary hover:opacity-90">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Train Together</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Member 3: Sara Mansour -->
+        <article class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAtrc0T8x_KnDpaE01PfEJsinBRv3nh_4Rd_9FlOvTqltAx6rEHv6GqxcjyBgD1DMUBJ9G36YyLuDFXf2VmrqqN2W0CLcJvGz3kAuxEywvs2d2mrOUoGQJFCMukgymmGBUANoLz_jQOWh6hK-by9cHgJjlNaffwNiC9GsrRZy215oWBGh29dWHQPcZZd6Zfj0SIJxHoTuuvivrABzzacaLby3-LLGBzrG6Bg8yu6O3_9_kdNV0" alt="Sara Mansour" class="w-12 h-12 rounded-full object-cover border border-border shrink-0">
+              <div class="min-w-0">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Sara Mansour</h3>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant block truncate">General Fitness · Beginner</span>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-1 rounded bg-success/20 border border-success text-success-foreground shrink-0">Open</span>
+          </div>
+
+          <div class="flex items-center gap-2 text-on-surface-variant">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Weekends · 10:00 AM – 12:00 PM</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <a href="../member-profile/MemberProfile.html" class="min-h-12 inline-flex items-center justify-center px-3 py-2 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline">
+              <span data-design-text-token="label-md" class="font-label text-label-md">View Profile</span>
+            </a>
+            <a href="../train-together-request/TrainTogetherRequest.html" class="min-h-12 inline-flex items-center justify-center px-3 py-2 rounded bg-primary text-on-primary hover:opacity-90">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Train Together</span>
+            </a>
+          </div>
+        </article>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>

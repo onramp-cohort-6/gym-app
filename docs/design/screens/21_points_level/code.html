@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Points &amp; Level — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <a href="../my-profile/MyProfile.html" aria-label="Back to My Profile" class="inline-flex items-center justify-center w-12 h-12 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Points &amp; Level</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Atlantis Gym</span>
+        </div>
+      </div>
+      <a href="../points-history/PointsHistory.html" class="min-h-12 inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-elevated border border-border text-on-surface hover:border-outline transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">History</span>
+      </a>
+    </header>
+
+    <main class="px-page-margin pt-4 flex flex-col gap-5">
+
+      <!-- Active Double-Points Event Banner -->
+      <section aria-label="Active double-points event" class="rounded-lg bg-primary-tint border border-primary p-4 flex items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-[22px] text-on-primary-tint shrink-0 mt-0.5" aria-hidden="true">bolt</span>
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-primary-tint">2x Points Weekend Active</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-tint/90">
+              Gym check-ins at Atlantis Gym earn double points until Sunday midnight.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Points Summary: Spendable vs Lifetime -->
+      <section aria-label="Points balances" class="grid grid-cols-2 gap-3">
+        <div class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Available Spendable</span>
+          <span data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface tabular-nums">1,940</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-accent-foreground">PTS for Club Shop</span>
+        </div>
+        <div class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">Lifetime Earned</span>
+          <span data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface tabular-nums">6,420</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">All-time club total</span>
+        </div>
+      </section>
+
+      <!-- Current Level & Next Level Progress -->
+      <section aria-label="Club level progress" class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-accent-foreground">Current Club Tier</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface">Level 4 · Iron Regular</h2>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md px-2.5 py-1 rounded bg-surface-elevated border border-border text-on-surface tabular-nums">78%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-sm bg-surface-elevated overflow-hidden">
+          <div class="h-full bg-primary rounded-sm" style="width: 78%;"></div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">6,420 / 7,500 lifetime PTS</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface tabular-nums">1,080 PTS to Level 5</span>
+        </div>
+      </section>
+
+      <!-- Weekly Attendance & Qualifying-Week Streak -->
+      <section aria-label="Weekly attendance and streak" class="rounded-lg bg-surface border border-border p-4 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Weekly Attendance</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">3 visits qualify a week · Extra bonuses at 4 &amp; 5 visits</p>
+          </div>
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-elevated border border-border shrink-0">
+            <span class="material-symbols-outlined text-[16px] text-accent-foreground" aria-hidden="true">local_fire_department</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">5W Streak</span>
+          </div>
+        </div>
+
+        <!-- Visual Day-by-Day Attendance Grid -->
+        <div class="grid grid-cols-7 gap-1.5" aria-label="This week check-in days">
+          <div class="rounded bg-success/20 border border-success py-2.5 flex flex-col items-center gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Mon</span>
+            <span class="material-symbols-outlined text-[16px] text-success-foreground" aria-hidden="true">check_circle</span>
+          </div>
+          <div class="rounded bg-surface-elevated border border-border py-2.5 flex flex-col items-center gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Tue</span>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">radio_button_unchecked</span>
+          </div>
+          <div class="rounded bg-success/20 border border-success py-2.5 flex flex-col items-center gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Wed</span>
+            <span class="material-symbols-outlined text-[16px] text-success-foreground" aria-hidden="true">check_circle</span>
+          </div>
+          <div class="rounded bg-surface-elevated border border-border py-2.5 flex flex-col items-center gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Thu</span>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">radio_button_unchecked</span>
+          </div>
+          <div class="rounded bg-success/20 border border-success py-2.5 flex flex-col items-center gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Fri</span>
+            <span class="material-symbols-outlined text-[16px] text-success-foreground" aria-hidden="true">check_circle</span>
+          </div>
+          <div class="rounded bg-surface-elevated border border-border py-2.5 flex flex-col items-center gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sat</span>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">radio_button_unchecked</span>
+          </div>
+          <div class="rounded bg-surface-elevated border border-border py-2.5 flex flex-col items-center gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Sun</span>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">radio_button_unchecked</span>
+          </div>
+        </div>
+
+        <!-- 3 / 4 / 5 Visit Milestones -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <div class="rounded bg-surface-elevated border border-success p-2.5 flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success-foreground">3 Visits</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Week Qualified</span>
+          </div>
+          <div class="rounded bg-surface-elevated border border-border p-2.5 flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">4 Visits</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">+40 PTS Bonus</span>
+          </div>
+          <div class="rounded bg-surface-elevated border border-border p-2.5 flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">5 Visits</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">+75 PTS Bonus</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Entry Points -->
+      <section aria-label="Rewards shortcuts" class="grid grid-cols-3 gap-2.5">
+        <a href="../badges/Badges.html" class="min-h-12 rounded-lg bg-surface-elevated border border-border p-3 flex flex-col items-center justify-center gap-1.5 text-center hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-warning-foreground" aria-hidden="true">military_tech</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Badges</span>
+        </a>
+        <a href="../leaderboard/Leaderboard.html" class="min-h-12 rounded-lg bg-surface-elevated border border-border p-3 flex flex-col items-center justify-center gap-1.5 text-center hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-accent-foreground" aria-hidden="true">leaderboard</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Leaderboard</span>
+        </a>
+        <a href="../explore/Explore.html" class="min-h-12 rounded-lg bg-surface-elevated border border-border p-3 flex flex-col items-center justify-center gap-1.5 text-center hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-on-surface" aria-hidden="true">storefront</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Gym Shop</span>
+        </a>
+      </section>
+
+      <!-- Recent Points Transactions -->
+      <section aria-label="Recent transactions" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Recent Activity</h2>
+          <a href="../points-history/PointsHistory.html" class="min-h-12 inline-flex items-center px-2 text-accent-foreground">
+            <span data-design-text-token="label-md" class="font-label text-label-md">See All</span>
+          </a>
+        </div>
+
+        <div class="rounded-lg bg-surface border border-border divide-y divide-border">
+          <div class="p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Gym Check-In (2x Event)</p>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Today · 08:15 AM</span>
+            </div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-success-foreground tabular-nums shrink-0">+100 PTS</span>
+          </div>
+          <div class="p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Training Buddy Bonus</p>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Yesterday · With Marcus Vance</span>
+            </div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-success-foreground tabular-nums shrink-0">+35 PTS</span>
+          </div>
+          <div class="p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Shop Redemption · Lifting Straps</p>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Dec 04 · Club Shop</span>
+            </div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-error-foreground tabular-nums shrink-0">-350 PTS</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>

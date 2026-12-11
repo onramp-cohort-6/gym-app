@@ -1,0 +1,317 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore — GYMHIVE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#191F28',
+        'on-background': '#FFFFFF',
+        'surface': '#222A35',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A5AFBD',
+        'surface-elevated': '#2C3542',
+        'on-surface-elevated': '#FFFFFF',
+        'primary': '#EA0142',
+        'on-primary': '#FFFFFF',
+        'accent-foreground': '#FF527B',
+        'primary-tint': '#40000B',
+        'on-primary-tint': '#FFDADA',
+        'border': '#343D49',
+        'outline': '#595F69',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-foreground': '#4ADE80',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-foreground': '#FBBF24',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-foreground': '#FF897D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Barlow Condensed"', 'sans-serif'],
+        'headline': ['"Barlow Condensed"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'arabic': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '24px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'arabic-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Shared Multi-Tenant App Header -->
+    <header class="sticky top-0 z-30 bg-background border-b border-border px-page-margin h-16 flex items-center justify-between gap-3">
+      <button type="button" aria-label="Switch active gym" class="flex items-center gap-2.5 text-left rounded hover:bg-surface p-1 -ml-1 transition-colors duration-state-change">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBw9P7DyzjrI74oGTvcRNPmoMbXL8hM-YQBqBMWvM6yBxWS1BtTf0J9jcxmOBv-UL6nbqzd2wlkRqnSLAMZVU_Lht7vB4pJfLRxuXUIcV2Ar2Gcfk88_O0awzVnt02trqnO7KU25WW_LJW1htg--wo02Er3VzrSmABMhTjfegTvvBy0Q1zr5hwxBXv6wA4P-GF4ujbCCnv9oASR6atNVuL_3QUkvZhxTaE0NVySzrqANev0c44nKhgv9KxPVoU" alt="Atlantis Gym emblem" class="w-9 h-9 rounded object-cover border border-border shrink-0">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-accent-foreground">GYMHIVE</span>
+          <span class="flex items-center gap-1">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm uppercase text-on-surface">Atlantis Gym</span>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+          </span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search club" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-elevated text-on-surface border border-border hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Explore Content -->
+    <main class="flex-1 px-page-margin pt-4 pb-24 flex flex-col gap-6">
+
+      <div>
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile uppercase text-on-surface">Explore Club</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Challenges, leaderboard, coaching, gear &amp; AI tools</p>
+      </div>
+
+      <!-- Featured Challenge Hero Card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface border border-border overflow-hidden flex flex-col">
+        <div class="relative h-44 bg-surface-elevated">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA0rJ9zz77mtTpUDDtSOhxjlfv2f1yH7SGdis_sTd1GF2Fhosi4EjiesnwxI1NIeyJMBx6BiTgJwIeGmzUevGGCgJifj-riTxVtfQ6XVRwENaZ7vjcPWfl7k_nDDP8WIHW1PPUJRxI7I8tNVVPXt6RCn7jqcEjhrKBrnpPvXNdXov4CfGxIt467Gl8_3WB-qhFeBJHZhcfogCQLtsRkhdUQ7__doc_eVBkrh-7m2vZKEmUIuNXdurWXlSJgPgZFlQ" alt="Olympic barbell plates in moody lighting" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-transparent p-4 flex flex-col justify-end">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-accent-foreground">Active Challenge</span>
+            <h2 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile uppercase text-on-surface">30-Day Iron Streak</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">142 members · +500 PTS reward</p>
+          </div>
+        </div>
+        <footer class="p-4 flex items-center justify-between gap-3">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">20 check-ins this month</span>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="px-4 py-2 rounded bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Join Challenge</span>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Club Leaderboard -->
+      <section aria-label="Club leaderboard" class="flex flex-col gap-3">
+        <div class="flex items-baseline justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface">Club Leaderboard</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-accent-foreground">This Month</span>
+        </div>
+
+        <div class="rounded-lg bg-surface border border-border divide-y divide-border">
+          <div class="p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-accent-foreground w-5 tabular-nums">01</span>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDvaxWUIAhCh025u-GMX8vOwMM_DM9he6T5pBDH94Kqyd9mUtZgNSz6wNTk1pLOM7p8o0ppHxyfkQgX0urbuRr4TToOHwtJ8Zo8adMKmIlz13wFs2Ooy_2omIKwA-4-NN0KunkOybC_ciVQv76mqe2CPkiGfB11Q3T1L3wsG0G1JeWiqK5yT6Nd0F2vto-GjZYNUlZQjPBtJPeSDPAe981PEvvldv0D_P_EyTb7s3XrWO7Tj5gWGw" alt="Nadia Khoury" class="w-9 h-9 rounded-full object-cover border border-border">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Nadia Khoury</span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">2,840 PTS</span>
+          </div>
+
+          <div class="p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface-variant w-5 tabular-nums">02</span>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrCkuSG6t5FXghfLdhzdHtWN8DZNMaGNq1YdOcCYB536fJnHUsB3Yg6HXEuV9LGnQ9T2scizQWfldKGri_L7CGlyfHGs5PKrF6XDZIxu2gjlLc6LpaBbL-1kZTCcDKZFTS1IKp0bicr-vYTxC-TOqqiMHCjoRaMwWJKCNAMeySIiQlC4mYkOJPGFYRBOkwzxGbI7mgZSLIaUtBFvJoYuedTBrGGhWgSaZJcUhEmB-U-j3OdibKO0Cr" alt="Marcus Vance" class="w-9 h-9 rounded-full object-cover border border-border">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Marcus Vance</span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">2,610 PTS</span>
+          </div>
+
+          <div class="p-3 flex items-center justify-between gap-3 bg-surface-elevated">
+            <div class="flex items-center gap-3">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface w-5 tabular-nums">03</span>
+              <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md">AK</span>
+              </div>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Alex Kareem (You)</span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary-tint tabular-nums">2,490 PTS</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Tools, Services & Partner Discovery -->
+      <section aria-label="AI, booking services, and partner discovery" class="flex flex-col gap-3">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface">AI &amp; Services</h2>
+        <div class="grid grid-cols-2 gap-3 items-stretch">
+          <a href="#ai-coach" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-elevated border border-border p-3.5 flex flex-col justify-between gap-3 hover:border-outline transition-colors duration-state-change">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-outlined text-[22px] text-accent-foreground" aria-hidden="true">smart_toy</span>
+              <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">arrow_forward</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">AI Coach</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">Workouts &amp; form tips</p>
+            </div>
+          </a>
+
+          <a href="#ai-assistant" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-elevated border border-border p-3.5 flex flex-col justify-between gap-3 hover:border-outline transition-colors duration-state-change">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-outlined text-[22px] text-accent-foreground" aria-hidden="true">support_agent</span>
+              <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">arrow_forward</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">AI Gym Assistant</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">Hours, rules &amp; services</p>
+            </div>
+          </a>
+
+          <a href="#group-classes" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-elevated border border-border p-3.5 flex flex-col justify-between gap-3 hover:border-outline transition-colors duration-state-change">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-outlined text-[22px] text-on-surface" aria-hidden="true">groups</span>
+              <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">arrow_forward</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Group Classes</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Next: 18:30 Engine 45</p>
+            </div>
+          </a>
+
+          <a href="#personal-training" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-elevated border border-border p-3.5 flex flex-col justify-between gap-3 hover:border-outline transition-colors duration-state-change">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-outlined text-[22px] text-on-surface" aria-hidden="true">fitness_center</span>
+              <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">arrow_forward</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Personal Training</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">1-on-1 club coaches</p>
+            </div>
+          </a>
+
+          <a href="#training-partners" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="col-span-2 rounded-lg bg-surface-elevated border border-border p-3.5 flex items-center justify-between gap-3 hover:border-outline transition-colors duration-state-change">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[22px] text-accent-foreground" aria-hidden="true">person_search</span>
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Training Partners</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Discover Atlantis members with matching schedules</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Club Shop -->
+      <section aria-label="Club shop" class="flex flex-col gap-3">
+        <div class="flex items-baseline justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface">Club Shop</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-accent-foreground">View All</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 items-stretch">
+          <article class="h-full rounded-lg bg-surface border border-border overflow-hidden flex flex-col">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBPC4lDnxu6Frlo_MnDFXn5Fa9g2spOrqre3Zaj0IUIsk_QzoNEuSJ5fLFGrkl3Y_ign2TmIlnv6AEAnZ49dJGtV7A-B1pjt_fipMLE77rxCaNFQMwGi5ECu9JBoAF27_UzYDljNcut5Xw99WdnhvFpFbBg1KU0NbhctMpM16lD1aJVAUR4_oSb7GayCV3yq20T8o8bpVxUzFuDkoQLQ_FOf82LLuAy5FB1yzqjncAFN6jVpRn0" alt="Atlantis Heavyweight Hoodie" class="w-full h-32 object-cover">
+            <div class="p-3 flex flex-col gap-1">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Club Hoodie</h3>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-accent-foreground tabular-nums">$68.00</p>
+            </div>
+          </article>
+
+          <article class="h-full rounded-lg bg-surface border border-border overflow-hidden flex flex-col">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA6gtCTyvifYJHisyE4vfJvqoYhRMQuUlHLWojdcMGnStztyFhNKP44AhboiqZUYFT-4Vsf-TgqQp3H7itXlP0oJEFReXCojmPB7XML4Ok7_iD6MB5sejPKTbZ9XEY3n0E60D18ijl9w8K0Fwu8BMmLcIPg358FIYzQs19Y_XSDF_OV8W-gNgqHe-Lbp7a8ikZAQ14hxlXNlfWQzTz0xBN8Lvf2Il0xErZtPmhI5Ilzj-eVohBE" alt="Pro Cotton Lifting Straps" class="w-full h-32 object-cover">
+            <div class="p-3 flex flex-col gap-1">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lifting Straps</h3>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-accent-foreground tabular-nums">$24.00</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Shared 5-Item Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-border">
+      <div class="max-w-md mx-auto grid grid-cols-5 h-16 items-center">
+        <a href="../home/Home.html" class="min-h-12 flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../explore/Explore.html" aria-current="page" class="min-h-12 flex flex-col items-center justify-center gap-1 text-accent-foreground">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">explore</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Explore</span>
+        </a>
+        <a href="../qr-checkin/QRCheckIn.html" class="min-h-12 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-on-surface">
+          <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_scanner</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Check-in</span>
+        </a>
+        <a href="../chats/Chats.html" class="relative min-h-12 flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chat_bubble</span>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute top-1.5 right-4 min-w-5 h-5 px-1 rounded bg-primary text-on-primary flex items-center justify-center tabular-nums">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">3</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Chats</span>
+        </a>
+        <a href="../my-profile/MyProfile.html" class="min-h-12 flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+
+</body></html>
