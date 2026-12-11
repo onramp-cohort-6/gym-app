@@ -39,7 +39,7 @@ jobs:
       # 1. Check out the repository so dotnet can read the .csproj files.
       # -----------------------------------------------------------------------
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # -----------------------------------------------------------------------
       # 2. Install the .NET 11 SDK.
@@ -106,7 +106,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Report: every severity and all three checks, never fails. Shown in the run summary below.
       - name: Scan the repository (report)
