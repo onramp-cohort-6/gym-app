@@ -17,8 +17,11 @@ Future<void> pumpApp(WidgetTester tester, {required String language}) async {
 Finder tab(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
-Finder title(String label) =>
-    find.descendant(of: find.byType(AppBar), matching: find.text(label));
+// AppTopBar shows its title in capitals.
+Finder title(String label) => find.descendant(
+  of: find.byType(AppBar),
+  matching: find.text(label.toUpperCase()),
+);
 
 void main() {
   testWidgets('each tab opens its own page', (tester) async {

@@ -8,5 +8,15 @@
   "navProfile": "الملف الشخصي",
   "placeholderTitle": "شاشة مؤقتة",
   "placeholderMessage": "لم يتم إنشاء شاشة {screen} بعد.",
-  "switchLanguage": "التبديل إلى الإنجليزية"
+  "switchLanguage": "التبديل إلى الإنجليزية",
+  "tryAgain": "إعادة المحاولة",
+  "loading": "جارٍ التحميل",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "errorTitle": "حدث خطأ ما",
+  "errorMessage": "يرجى المحاولة مرة أخرى بعد قليل.",
+  "offlineTitle": "لا يوجد اتصال بالإنترنت",
+  "offlineMessage": "تحقق من اتصالك ثم حاول مرة أخرى.",
+  "comingSoonTitle": "قريبًا",
+  "comingSoonMessage": "هذه الميزة غير متاحة بعد."
 }
