@@ -72,7 +72,8 @@ change before ending a session: asking first wins.
 - Only `main`, `stage`, `development` are long-lived. No direct pushes to them.
 - Feature PRs target `development`. Promotion: `development` -> `stage` -> `main`. The repository's
   default branch is still `main`, so set the base branch on every PR.
-- Squash feature PRs. Promotion PRs use a merge commit: never squash or rebase them.
+- Merge feature PRs with a merge commit, like promotion PRs. Never squash or rebase them: the branch
+  history stays intact and a branch built on another needs no rebase after its parent merges.
 
 ### Promotion rules (no exceptions, hotfixes included)
 - Feature branches go into `development` only.
