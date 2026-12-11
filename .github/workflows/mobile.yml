@@ -44,7 +44,7 @@ jobs:
         working-directory: Core.Mobile
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Find the app
         id: app
@@ -87,7 +87,7 @@ jobs:
         working-directory: Core.Mobile
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Find the app
         id: app
@@ -140,7 +140,7 @@ jobs:
       ASPNETCORE_URLS: http://localhost:5199
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
