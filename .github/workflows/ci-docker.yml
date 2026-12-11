@@ -78,7 +78,7 @@ jobs:
       # Tagging and publishing below are unchanged.
       # -----------------------------------------------------------------------
       - name: Build the app image for the scan
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: runtime
@@ -88,7 +88,7 @@ jobs:
           cache-from: type=gha,scope=gym-app
 
       - name: Build the migrator image for the scan
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: migrator
@@ -183,7 +183,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build the app image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: runtime
@@ -194,7 +194,7 @@ jobs:
           cache-to: type=gha,scope=gym-app,mode=max,ignore-error=true
 
       - name: Build the migrator image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: migrator
