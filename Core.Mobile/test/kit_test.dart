@@ -59,6 +59,16 @@ void main() {
             AppButton(label: 'Save', expand: false, onPressed: () {}),
             AppIconButton(icon: Symbols.send, label: 'Send', onPressed: () {}),
             const AppTextField(label: 'Password', isPassword: true),
+            AppFilterChip(
+              label: 'Morning',
+              isSelected: true,
+              onSelected: (_) {},
+            ),
+            AppTabs(
+              labels: const ['One', 'Two'],
+              selectedIndex: 0,
+              onSelected: (_) {},
+            ),
             AppListTile(title: 'Language', onTap: () {}),
           ],
         ),
@@ -126,5 +136,58 @@ void main() {
     expect(find.text('Check your connection and try again.'), findsNothing);
     await tester.tap(find.text('Try again'));
     expect(retries, 1);
+  });
+
+  testWidgets('a compact state fits a small phone with large text', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.reset);
+    await pumpKit(
+      tester,
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(320, 640),
+          textScaler: TextScaler.linear(2),
+        ),
+        child: AppStateView.error(isCompact: true, onRetry: () {}),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('showAppConfirmDialog is true only when confirmed', (
+    tester,
+  ) async {
+    final results = <bool>[];
+    await pumpKit(
+      tester,
+      Builder(
+        builder: (context) => AppButton(
+          label: 'Open',
+          onPressed: () async => results.add(
+            await showAppConfirmDialog(
+              context,
+              title: 'Leave?',
+              message: 'You can join again.',
+              confirmLabel: 'Leave gym',
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Future<void> openAnd(Future<void> Function() close) async {
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await close();
+      await tester.pumpAndSettle();
+    }
+
+    await openAnd(() => tester.tap(find.text('Leave gym')));
+    await openAnd(() => tester.tap(find.text('Cancel')));
+    await openAnd(() => tester.tapAt(const Offset(5, 5)));
+    expect(results, [true, false, false]);
   });
 }

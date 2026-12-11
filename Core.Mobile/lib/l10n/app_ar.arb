@@ -9,6 +9,7 @@
   "placeholderTitle": "شاشة مؤقتة",
   "placeholderMessage": "لم يتم إنشاء شاشة {screen} بعد.",
   "switchLanguage": "التبديل إلى الإنجليزية",
+  "cancel": "إلغاء",
   "tryAgain": "إعادة المحاولة",
   "loading": "جارٍ التحميل",
   "showPassword": "إظهار كلمة المرور",
@@ -18,5 +19,6 @@
   "offlineTitle": "لا يوجد اتصال بالإنترنت",
   "offlineMessage": "تحقق من اتصالك ثم حاول مرة أخرى.",
   "comingSoonTitle": "قريبًا",
-  "comingSoonMessage": "هذه الميزة غير متاحة بعد."
+  "comingSoonMessage": "هذه الميزة غير متاحة بعد.",
+  "openGallery": "فتح معرض مكونات الواجهة"
 }

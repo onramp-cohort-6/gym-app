@@ -19,6 +19,7 @@
   "@switchLanguage": {
     "description": "Names the language that the button switches to."
   },
+  "cancel": "Cancel",
   "tryAgain": "Try again",
   "loading": "Loading",
   "showPassword": "Show password",
@@ -28,5 +29,6 @@
   "offlineTitle": "You are offline",
   "offlineMessage": "Check your connection and try again.",
   "comingSoonTitle": "Coming soon",
-  "comingSoonMessage": "This feature is not available yet."
+  "comingSoonMessage": "This feature is not available yet.",
+  "openGallery": "Open the UI kit gallery"
 }
