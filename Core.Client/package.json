@@ -104,8 +104,8 @@
       "postcss-selector-parser": "6.1.5"
     },
     "gantt-task-react": {
-      "react": "19.2.3",
-      "react-dom": "19.2.3"
+      "react": "$react",
+      "react-dom": "$react-dom"
     },
     "react-syntax-highlighter": {
       "prismjs": "1.30.0"
