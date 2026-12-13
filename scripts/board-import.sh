@@ -68,7 +68,8 @@ if [ "$LINKS" = 1 ]; then
     [ -n "$num" ] || continue
     render_body "$id" >"$TMP/new.md"
     gh issue view "$num" --repo "$REPO" --json body -q .body >"$TMP/old.md"
-    if ! diff -q <(tr -d '\r' <"$TMP/old.md") "$TMP/new.md" >/dev/null; then
+    # $(...) drops trailing newlines, so a trailing blank line GitHub keeps is not a difference
+    if [ "$(tr -d '\r' <"$TMP/old.md")" != "$(cat "$TMP/new.md")" ]; then
       if [ "$DRY" = 1 ]; then echo "would update #$num [$id]"; else
         gh issue edit "$num" --repo "$REPO" --body-file "$TMP/new.md" >/dev/null
         echo "updated #$num [$id]"
