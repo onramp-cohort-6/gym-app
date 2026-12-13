@@ -96,14 +96,21 @@ prio_option() { # P0|P1|P2 -> option id
   jq -r --arg n "$n" '.data.organization.issueFields.nodes[]|select(.name=="Priority")|.options[]|select(.name==$n)|.id' "$TMP/orgfields.json"
 }
 PRIO_FAILED=0
-set_priority() { # issue url, P0|P1|P2
-  local nid opt
-  opt=$(prio_option "$2")
-  if [ -z "$PRIO_FIELD" ] || [ -z "$opt" ]; then PRIO_FAILED=$((PRIO_FAILED + 1)); return 0; fi
+# Start date and Target date are organization Issue fields too (IssueFieldDate), set with setIssueFieldValue.
+gh api graphql -f query='query($o:String!){organization(login:$o){issueFields(first:20){nodes{... on IssueFieldDate{id name} ... on IssueFieldSingleSelect{id name options{id name}}}}}}' \
+  -f o="$OWNER" >"$TMP/orgall.json"
+issue_field_id() { jq -r --arg n "$1" '.data.organization.issueFields.nodes[]|select(.name==$n)|.id' "$TMP/orgall.json"; }
+set_issue_fields() { # issue url, P0|P1|P2, YYYY-MM-DD  -> Priority + Start date + Target date in one call
+  local nid opt sd td fields
+  opt=$(prio_option "$2"); sd=$(issue_field_id "Start date"); td=$(issue_field_id "Target date")
   nid=$(gh issue view "$1" --json id -q .id)
-  if ! gh api graphql -f query='mutation($i:ID!,$f:ID!,$o:ID!){setIssueFieldValue(input:{issueId:$i,issueFields:[{fieldId:$f,singleSelectOptionId:$o}]}){issue{id}}}' \
-      -f i="$nid" -f f="$PRIO_FIELD" -f o="$opt" >/dev/null 2>"$TMP/err"; then
-    echo "  warn: Priority not set ($(head -c 120 "$TMP/err"))" >&2
+  fields=$(jq -nc --arg pf "$PRIO_FIELD" --arg po "$opt" --arg sd "$sd" --arg td "$td" --arg d "$3" '
+    [ (if $pf != "" and $po != "" then {fieldId:$pf,singleSelectOptionId:$po} else empty end),
+      (if $sd != "" then {fieldId:$sd,dateValue:$d} else empty end),
+      (if $td != "" then {fieldId:$td,dateValue:$d} else empty end) ]')
+  if ! gh api graphql --input - >/dev/null 2>"$TMP/err" < <(jq -nc --arg i "$nid" --argjson f "$fields" \
+      '{query:"mutation($i:ID!,$f:[IssueFieldCreateOrUpdateInput!]!){setIssueFieldValue(input:{issueId:$i,issueFields:$f}){issue{id}}}",variables:{i:$i,f:$f}}'); then
+    echo "  warn: issue fields not set ($(head -c 160 "$TMP/err"))" >&2
     PRIO_FAILED=$((PRIO_FAILED + 1))
   fi
 }
@@ -114,7 +121,6 @@ set_select() { # field, option name, item id
   if [ -z "$f" ] || [ -z "$o" ]; then echo "  warn: no option '$2' on field '$1', not set" >&2; return 0; fi
   gh project item-edit --id "$3" --project-id "$PID" --field-id "$f" --single-select-option-id "$o" >/dev/null
 }
-set_date() { gh project item-edit --id "$3" --project-id "$PID" --field-id "$(field_id "$1")" --date "$2" >/dev/null; }
 set_number() { gh project item-edit --id "$3" --project-id "$PID" --field-id "$(field_id "$1")" --number "$2" >/dev/null; }
 
 # "Dec 14" -> 2026-12-14, "Jan 3" -> 2027-01-03
@@ -159,14 +165,12 @@ while IFS= read -r row; do
   item=$(gh project item-add "$PROJECT" --owner "$OWNER" --url "$url" --format json --jq .id)
 
   set_select Sprint "$sprint" "$item"
-  set_priority "$url" "$prio"
   set_select Tier "$tier" "$item"
   set_select Owner "$owner" "$item"
   set_select Size "$size" "$item"
   [ -z "$feature" ] || set_select Feature "$feature" "$item"
   set_select Status "$([ "$sprint" = S0 ] && echo Ready || echo Backlog)" "$item"
-  set_date "Start date" "$(iso_date "$day")" "$item"
-  set_date "Target date" "$(iso_date "$day")" "$item"
+  set_issue_fields "$url" "$prio" "$(iso_date "$day")"
   set_number Estimate "$(case $size in S) echo 1;; M) echo 2;; L) echo 3;; esac)" "$item"
 
   echo "create #$num [$id]"
