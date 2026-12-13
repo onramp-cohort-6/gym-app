@@ -181,7 +181,7 @@ cd Core.Client && npm ci && npm run lint && npm run build
 | Check | When it runs | What fails | New |
 |---|---|---|---|
 | NuGet vulnerabilities (`security.yml`, `dotnet list package`) | every Monday and by hand | any vulnerable package | no |
-| Dependabot (`.github/dependabot.yml`: nuget, npm, github-actions, docker) | weekly | nothing: it opens grouped pull requests into `development` (minor and patch together, a major update alone) | yes |
+| Dependabot (`.github/dependabot.yml`: nuget, npm, github-actions, docker) | monthly | nothing: it opens grouped pull requests into `development` (minor and patch together, a major update alone) | yes |
 | CodeQL (`codeql.yml`: C# and JavaScript/TypeScript) | pull request into `stage`, every Tuesday, by hand | nothing blocks the merge today (not a required check); alerts appear under Security > Code scanning | yes |
 | Trivy on the app and migrator images (`ci-docker.yml`) | pull request into `stage` and push to `stage`, before the images are published | HIGH or CRITICAL vulnerabilities that have a fix | yes |
 | Trivy on the repository files (`security.yml`, second job: client lock file, secrets, Dockerfile configuration) | every Monday and by hand | fixable HIGH or CRITICAL vulnerabilities and HIGH or CRITICAL secrets | yes |
