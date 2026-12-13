@@ -63,7 +63,7 @@ jobs:
       # The backend needs the SDK and the package cache for its manual build (same as ci-backend.yml).
       - name: Setup .NET
         if: ${{ matrix.language == 'csharp' }}
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '11.0.x'
 
