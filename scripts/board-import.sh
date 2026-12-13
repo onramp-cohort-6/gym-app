@@ -133,7 +133,27 @@ iso_date() {
   esac
 }
 
-created=0; skipped=0; seen=0
+# board item id of an issue url (adds it when missing; the board may have auto-added it already)
+board_item() {
+  local nid
+  if item=$(gh project item-add "$PROJECT" --owner "$OWNER" --url "$1" --format json --jq .id 2>/dev/null); then return 0; fi
+  nid=$(gh issue view "$1" --json id -q .id)
+  item=$(gh api graphql -f query='query($i:ID!){node(id:$i){... on Issue{projectItems(first:20){nodes{id project{number}}}}}}' -f i="$nid" \
+    --jq ".data.node.projectItems.nodes[]|select(.project.number==$PROJECT)|.id")
+}
+# set every board field of one item (args: item sprint tier owner size feature prio day url)
+apply_fields() {
+  set_select Sprint "$2" "$1"; set_select Tier "$3" "$1"; set_select Owner "$4" "$1"; set_select Size "$5" "$1"
+  [ -z "$6" ] || set_select Feature "$6" "$1"
+  set_select Status "$([ "$2" = S0 ] && echo Ready || echo Backlog)" "$1"
+  set_issue_fields "$9" "$7" "$(iso_date "$8")"
+  set_number Estimate "$(case $5 in S) echo 1;; M) echo 2;; L) echo 3;; esac)" "$1"
+}
+# issues already on the board with a Sprint value are complete; others get repaired
+gh project item-list "$PROJECT" --owner "$OWNER" --format json --limit 1000 \
+  --jq '[.items[]|select(.content.type=="Issue" and .sprint!=null)|.content.number]' >"$TMP/complete.json"
+
+created=0; skipped=0; repaired=0; seen=0
 while IFS= read -r row; do
   id=$(jq -r .id <<<"$row"); title=$(jq -r .title <<<"$row")
   sprint=$(jq -r .sprint <<<"$row")
@@ -146,7 +166,14 @@ while IFS= read -r row; do
   labels="owner:$(tr '[:upper:]' '[:lower:]' <<<"$owner"),sprint:$sprint,$prio,tier-${tier#Tier },layer:$(tr '[:upper:]' '[:lower:]' <<<"$layer")"
 
   if jq -e --arg id "$id" 'has($id)' "$TMP/idmap.json" >/dev/null; then
-    echo "skip   [$id] already exists as #$(jq -r --arg id "$id" '.[$id]' "$TMP/idmap.json")"
+    num=$(jq -r --arg id "$id" '.[$id]' "$TMP/idmap.json")
+    if [ "$DRY" = 0 ] && ! jq -e --argjson n "$num" 'index($n)' "$TMP/complete.json" >/dev/null; then
+      url="https://github.com/$REPO/issues/$num"
+      board_item "$url"
+      apply_fields "$item" "$sprint" "$tier" "$owner" "$size" "$feature" "$prio" "$day" "$url"
+      echo "repair #$num [$id] (was missing board fields)"; repaired=$((repaired + 1)); continue
+    fi
+    echo "skip   [$id] already exists as #$num"
     skipped=$((skipped + 1)); continue
   fi
 
@@ -160,24 +187,17 @@ while IFS= read -r row; do
     continue
   fi
 
-  url=$(gh issue create --repo "$REPO" --title "$title" --label "$labels" --body-file "$TMP/body.md")
+  case "$owner" in Yasser) assignee=yasserbraidy;; Layla) assignee=LaylaAbboud02;; Ali) assignee=alihammoud17;; *) assignee="";; esac
+  url=$(gh issue create --repo "$REPO" --title "$title" --label "$labels" --body-file "$TMP/body.md" ${assignee:+--assignee "$assignee"})
   num="${url##*/}"
   jq --arg id "$id" --argjson n "$num" '. + {($id): $n}' "$TMP/idmap.json" >"$TMP/idmap.new" && mv "$TMP/idmap.new" "$TMP/idmap.json"
-  item=$(gh project item-add "$PROJECT" --owner "$OWNER" --url "$url" --format json --jq .id)
-
-  set_select Sprint "$sprint" "$item"
-  set_select Tier "$tier" "$item"
-  set_select Owner "$owner" "$item"
-  set_select Size "$size" "$item"
-  [ -z "$feature" ] || set_select Feature "$feature" "$item"
-  set_select Status "$([ "$sprint" = S0 ] && echo Ready || echo Backlog)" "$item"
-  set_issue_fields "$url" "$prio" "$(iso_date "$day")"
-  set_number Estimate "$(case $size in S) echo 1;; M) echo 2;; L) echo 3;; esac)" "$item"
+  board_item "$url"
+  apply_fields "$item" "$sprint" "$tier" "$owner" "$size" "$feature" "$prio" "$day" "$url"
 
   echo "create #$num [$id]"
   created=$((created + 1))
   sleep 1
 done < <(jq -c '.[]' "$PLAN")
 
-echo "done: created=$created skipped=$skipped"
+echo "done: created=$created repaired=$repaired skipped=$skipped"
 [ "$PRIO_FAILED" = 0 ] || echo "Priority was not set on $PRIO_FAILED issue(s): bulk-set it on the board by filtering label:P0 / label:P1 / label:P2"
