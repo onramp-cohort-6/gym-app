@@ -169,7 +169,7 @@ jobs:
           test -s openapi-v1.json
 
       - name: Upload the OpenAPI document
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: openapi-v1
           path: openapi-v1.json
