@@ -90,7 +90,7 @@
     "eslint-plugin-react-refresh": "^0.4.14",
     "globals": "14.0.0",
     "postcss": "^8.4.45",
-    "postcss-nesting": "^13.0.0",
+    "postcss-nesting": "^14.0.3",
     "prettier": "^3.3.3",
     "tailwindcss": "^4.0.2",
     "typescript": "^5.7.2",
