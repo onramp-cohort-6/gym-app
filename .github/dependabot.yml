@@ -1,4 +1,4 @@
-# Dependabot version updates (weekly, one pull request per ecosystem and week).
+# Dependabot version updates (monthly, one pull request per ecosystem and month).
 #
 # - Pull requests target `development`, like every feature pull request (CLAUDE.md, "Git workflow").
 # - Minor and patch updates of one ecosystem are grouped into one pull request; a major update
@@ -21,7 +21,7 @@ updates:
       - /Core.Test
     target-branch: development
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore(deps)
@@ -36,7 +36,7 @@ updates:
     directory: /Core.Client
     target-branch: development
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore(deps)
@@ -51,7 +51,7 @@ updates:
     directory: /
     target-branch: development
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore(deps)
@@ -68,7 +68,7 @@ updates:
     directory: /
     target-branch: development
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore(deps)
