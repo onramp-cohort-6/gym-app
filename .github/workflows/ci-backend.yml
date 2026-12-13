@@ -29,7 +29,7 @@ jobs:
       # 1. Check out the repository at the commit that triggered the workflow.
       # -----------------------------------------------------------------------
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # -----------------------------------------------------------------------
       # 2. Install the .NET 11 SDK.
