@@ -1,0 +1,40 @@
+name: Daily board
+
+# Moves the cards of the current sprint from Backlog to Ready and posts the status report.
+# Scheduled workflows only run from the default branch (main), so the cron and the "Run workflow"
+# button start working after development -> stage -> main. Until then run scripts/daily-board.sh by hand.
+on:
+  schedule:
+    - cron: "0 5 * * *" # 07:00 Beirut (UTC+2 in winter)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Print what would move, change nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-board
+  cancel-in-progress: false
+
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update the board
+        env:
+          # A token with org Projects read/write and repo Issues read/write. Never echoed.
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            scripts/daily-board.sh --dry-run
+          else
+            scripts/daily-board.sh
+          fi

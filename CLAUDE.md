@@ -93,7 +93,7 @@ change before ending a session: asking first wins.
   nothing else. PR into `development`: format check and analysis only. PR into `stage` and push to `stage`:
   also the tests and the OpenAPI export. The app pins its
   Flutter version in `Core.Mobile/.fvmrc`; the workflow does not read it yet and follows the stable channel.
-- Security scanning (new): Dependabot opens weekly grouped update PRs into `development`; CodeQL
+- Security scanning (new): Dependabot opens monthly grouped update PRs into `development`; CodeQL
   (`codeql.yml`) runs on PRs into `stage` and weekly, never on push to `development`; the image build in
   `ci-docker.yml` runs Trivy on both images before they are published and fails on fixable HIGH and CRITICAL
   vulnerabilities; `security.yml` adds a weekly Trivy scan of the repository files. Accepted findings go in

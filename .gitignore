@@ -63,3 +63,6 @@ Core.Client/.vite-cache/
 ## Personal Claude Code settings (never shared)
 .claude/settings.local.json
 Core.Client/.claude/settings.local.json
+
+# local planning files (board import input)
+docs/plan/
