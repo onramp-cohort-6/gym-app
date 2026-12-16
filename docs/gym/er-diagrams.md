@@ -1,6 +1,6 @@
 # ER diagrams - Gym Community Platform (OnRamp)
 
-Date: 2026-12-07. Version 4.1 (matches the starter code: Workspace.TimeZone, Workspace.LogoUrl, PushDevices). Status: PROPOSED draft for review, with the foundation below already built (checked against the code on 2026-12-09). Everything not listed as built is still proposed.
+Date: 2026-12-16. Version 4.2 (P.5: invite codes, notification switches, comeback rule; see "Changes in v4.2"). Version 4.1 (2026-12-07) matched the starter code: Workspace.TimeZone, Workspace.LogoUrl, PushDevices. Status: PROPOSED draft for review, with the foundation below already built (checked against the code on 2026-12-09). Everything not listed as built is still proposed.
 
 ## Built so far (foundation)
 - Tenancy: `IGymScoped` (`Core.Domain/Common`) and one global query filter on `WorkspaceId` (`Core.Infrastructure/Persistence/TenantQueryFilter.cs`, session workspace from `ITenantScope`; no workspace means no rows).
@@ -278,6 +278,8 @@ erDiagram
     text Description "NEW"
     int DeclineWaitDays "NEW, default 14, train together"
     int PartnerRequestExpiryDays "NEW, default 7"
+    int DailyPointCap "v4.2, default 300, points per member per gym-local day"
+    int BookingCancelWindowHours "v4.2, default 12, member cancels freely until this many hours before"
   }
 
   GymPolicies {
@@ -296,6 +298,7 @@ erDiagram
     bool IsActive "false after leaving"
     tstz JoinedAt
     uuid InvitedByUserId "no FK"
+    uuid ReferredByUserId "v4.2, nullable, no FK, member whose invite code was used"
     tstz LeftAt "NEW, nullable"
     bool HideRequestedByMember "NEW, asked when leaving"
     bool HideRequestedByGym "NEW, asked when leaving"
@@ -310,8 +313,10 @@ erDiagram
     varchar ExperienceLevel "NEW, Beginner Intermediate Advanced"
     jsonb PreferredTimes "NEW, days and hours"
     bool LookingForPartner "NEW"
-    bool DmsEnabled "NEW, direct messages open"
     bool ShowOnLeaderboard "NEW, default true"
+    varchar InviteCode UK "v4.2, nullable, 10 chars, made on first use"
+    bool PushEnabled "v4.2, default true"
+    bool InAppEnabled "v4.2, default true"
     uuid WorkspaceId FK "tenant"
   }
 
@@ -658,7 +663,7 @@ erDiagram
     tstz CheckedInAt "UTC"
     date LocalDate "gym local date, unique with gym and user when Accepted"
     varchar Status "Accepted or Refused"
-    varchar RefusalReason "LocationDenied, TooFar, BadQr, nullable"
+    varchar RefusalReason "LocationDenied, TooFar, QrInvalid, AlreadyToday, nullable"
     varchar Method "Qr or StaffCorrection"
     decimal Latitude "nullable"
     decimal Longitude "nullable"
@@ -1261,7 +1266,9 @@ erDiagram
     uuid WorkspaceId FK
     varchar Name
     int InactiveDays "default 14"
-    int MinVisitsBefore "was a regular before"
+    int MinStreakWeeks "default 2"
+    int LookbackDays "default 56"
+    int CooldownDays "default 30"
     text MessageTemplate "sent after staff approve"
     int HoldoutPercent "members who get no message, for proof"
     bool IsEnabled
@@ -1497,6 +1504,15 @@ erDiagram
 6. **Gym timezone**: the starter field `Workspace.TimeZone` (IANA id, e.g. Asia/Beirut), required for gyms. Every daily rule (one check-in per day, streaks, leaderboards, comeback days) uses the gym-local date; stored times stay UTC.
 7. **Story cleanup**: a story lives 24 hours (`ExpiresAt`). An hourly background job sets `Status = Expired` (hidden from the feed). The media file in R2 is deleted 7 days later. Same hosted-service pattern as the starter's data retention service.
 8. **WorkspaceId on the starter notification tables**: yes, added. It is a small starter change: port it back as one isolated `fix(starter):` commit.
+
+## Changes in v4.2 (P.5, 2026-12-16)
+1. **Invite code: a column, not a table.** `MemberProfiles.InviteCode` is made on first use. Member codes are 10 characters and gym codes 8, so they never clash. `POST /gyms/join` accepts either kind; a member code joins that member's gym and stores `WorkspaceMemberships.ReferredByUserId`. The code of a member who left gives the same 404 `Gym.InvalidJoinCode`. The Recruiter badge counts `ReferredByUserId`. `InvitedByUserId` stays for staff invites.
+2. **Notification switches.** One pair per gym on `MemberProfiles` (`PushEnabled`, `InAppEnabled`). They turn off social notifications only; booking, shop, escalation and account messages always arrive. F03 stores them (M1.5-B), M10.0-B adds the columns, M10.3-B enforces them. The starter `NotificationSettings` table is not used.
+3. **Comeback rule.** A member is a candidate when the last accepted check-in is 14+ days old (gym-local date) AND they had a streak of 2+ consecutive weeks in the 56 days before it, using the points streak week definition. Skip staff, members who left, members with an open case, and members who had a case in the last 30 days (`MinStreakWeeks`, `LookbackDays`, `CooldownDays` replace `MinVisitsBefore`).
+4. **Gym settings.** `GymSettings` gets `DailyPointCap` and `BookingCancelWindowHours`. The time zone stays `Workspace.TimeZone`, never `GymSettings`.
+5. **Check-in refusals.** `CheckIns.RefusalReason` names now match the API error codes (`LocationDenied`, `TooFar`, `QrInvalid`, `AlreadyToday`).
+6. **DMs.** `MemberProfiles.DmsEnabled` is removed because DMs exist only between partners.
+7. **Waiting for P.4 (Yasser).** Fixed roles vs `GymPolicies`, and `Users.DateOfBirth` as a date. These are not changed yet.
 
 ## Still unknown (verify)
 - VPS size and domain.
