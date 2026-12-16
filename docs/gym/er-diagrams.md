@@ -442,7 +442,7 @@ erDiagram
     uuid PlanId FK
     date StartsOn "gym local date"
     date ExpiresOn "gym local date"
-    varchar Status "Active, Expired, Cancelled"
+    varchar Status "Active, Frozen, Expired, Cancelled"
     decimal PriceAtPurchase "price copy, plans can change later"
     decimal DiscountAmount
     uuid RecordedByUserId FK "staff who sold it"
@@ -625,8 +625,9 @@ erDiagram
   CheckIns |o--o{ Bookings : "proves attendance"
   CoachPlanItems |o--o| Bookings : "creates request"
 
-  %% Booking statuses (spec 2026-12-04):
-  %% Requested, Approved, Rejected, CancellationRequested, CancelledByStaff, Withdrawn, Attended, NoShow
+  %% Booking statuses (v4.2, 2026-12-13):
+  %% Requested, Approved, Rejected, Withdrawn, CancelRequested, Cancelled, Attended, NoShow
+  %% old names (spec 2026-12-04): CancellationRequested, CancelledByStaff
 
   %% tenant links: every gym table belongs to one gym
   Workspaces ||--o{ SpaceHours : "tenant"
@@ -801,7 +802,7 @@ erDiagram
     uuid WorkspaceId FK
     varchar Title
     text Description
-    varchar Metric "CheckIns, Points, Sessions"
+    varchar Metric "V1: CheckIns only. Points, Sessions are P2"
     tstz StartsAt
     tstz EndsAt
     varchar Status "Draft, Active, Ended"
@@ -885,7 +886,8 @@ erDiagram
     int PointsPrice "nullable, set = can be bought with points"
     bool TrackStock "proposed"
     int StockQuantity "nullable, proposed"
-    int ReservationValidHours "set by staff"
+    int MaxPerReservation "v4.2, default 3"
+    int ReservationValidHours "set by staff, default 48"
     bool MemberMayCancel "set when the item is created"
     bool IsActive
   }
@@ -1050,7 +1052,7 @@ erDiagram
   Conversations {
     uuid Id PK
     uuid WorkspaceId FK
-    varchar Type "Direct or GymChannel"
+    varchar Type "Direct (partners only) or GymChannel"
     varchar Name "General for the gym channel, nullable for Direct"
     varchar DirectKey "sorted user ids, unique per gym for Direct"
     varchar Status "Open or ReadOnly"
@@ -1073,7 +1075,7 @@ erDiagram
     uuid ConversationId FK
     uuid SenderUserId FK
     text Body "max 2000 characters, kept in v1, body blanked 30 days after delete"
-    uuid ReplyToStoryId FK "nullable, story reply, only if DMs are open"
+    uuid ReplyToStoryId FK "nullable, story reply, only if the two are partners"
     varchar Status "Sent, Deleted, Hidden"
     tstz SentAt
     tstz DeletedAt "nullable, shows as deleted"
@@ -1512,7 +1514,8 @@ erDiagram
 4. **Gym settings.** `GymSettings` gets `DailyPointCap` and `BookingCancelWindowHours`. The time zone stays `Workspace.TimeZone`, never `GymSettings`.
 5. **Check-in refusals.** `CheckIns.RefusalReason` names now match the API error codes (`LocationDenied`, `TooFar`, `QrInvalid`, `AlreadyToday`).
 6. **DMs.** `MemberProfiles.DmsEnabled` is removed because DMs exist only between partners.
-7. **Waiting for P.4 (Yasser).** Fixed roles vs `GymPolicies`, and `Users.DateOfBirth` as a date. These are not changed yet.
+7. **From the v4.2 page (2026-12-13).** `MemberSubscriptions.Status` adds `Frozen` (`Active, Frozen, Expired, Cancelled`). Booking statuses are `Requested, Approved, Rejected, Withdrawn, CancelRequested, Cancelled, Attended, NoShow` (old names `CancellationRequested`, `CancelledByStaff`). `Challenges.Metric` is `CheckIns` only in V1; `Points` and `Sessions` are P2. `ShopItems` gets `MaxPerReservation` (default 3), and `ReservationValidHours` defaults to 48. `Conversations.Type` `Direct` is for partners only, and `Messages.ReplyToStoryId` is allowed only if the two are partners.
+8. **Waiting for P.4 (Yasser).** Fixed roles vs `GymPolicies`, and `Users.DateOfBirth` as a date. These are not changed yet.
 
 ## Still unknown (verify)
 - VPS size and domain.
