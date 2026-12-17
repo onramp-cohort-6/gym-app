@@ -41,7 +41,11 @@ builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, ClaimsUserIdProvider>();
 builder.Services.AddSingleton<HubConnectionRegistry>();
 builder.Services.AddOpenApi(options =>
-    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
+{
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+    options.AddDocumentTransformer<GymContractTransformer>();
+    options.AddOperationTransformer<GymContractTransformer>();
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddApplication();
 builder.Services.AddHttpContextAccessor();
