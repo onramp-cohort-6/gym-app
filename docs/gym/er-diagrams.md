@@ -278,7 +278,7 @@ erDiagram
     text Description "NEW"
     int DeclineWaitDays "NEW, default 14, train together"
     int PartnerRequestExpiryDays "NEW, default 7"
-    int DailyPointCap "v4.2, default 300, points per member per gym-local day"
+    int DailyPointCap "v4.2, 300, fixed in V1 (no edit screen or endpoint), may become a gym setting later"
     int BookingCancelWindowHours "v4.2, default 12, member cancels freely until this many hours before"
   }
 
@@ -1511,7 +1511,7 @@ erDiagram
 1. **Invite code: a column, not a table.** `MemberProfiles.InviteCode` is made on first use. Member codes are 10 characters and gym codes 8, so they never clash. `POST /gyms/join` accepts either kind; a member code joins that member's gym and stores `WorkspaceMemberships.ReferredByUserId`. The code of a member who left gives the same 404 `Gym.InvalidJoinCode`. The Recruiter badge counts `ReferredByUserId`. `InvitedByUserId` stays for staff invites.
 2. **Notification switches.** One pair per gym on `MemberProfiles` (`PushEnabled`, `InAppEnabled`). They turn off social notifications only; booking, shop, escalation and account messages always arrive. F03 stores them (M1.5-B), M10.0-B adds the columns, M10.3-B enforces them. The starter `NotificationSettings` table is not used.
 3. **Comeback rule.** A member is a candidate when the last accepted check-in is 14+ days old (gym-local date) AND they had a streak of 2+ consecutive weeks in the 56 days before it, using the points streak week definition. Skip staff, members who left, members with an open case, and members who had a case in the last 30 days (`MinStreakWeeks`, `LookbackDays`, `CooldownDays` replace `MinVisitsBefore`).
-4. **Gym settings.** `GymSettings` gets `DailyPointCap` and `BookingCancelWindowHours`. The time zone stays `Workspace.TimeZone`, never `GymSettings`.
+4. **Gym settings.** `GymSettings` gets `DailyPointCap` and `BookingCancelWindowHours`. The time zone stays `Workspace.TimeZone`, never `GymSettings`. The cap is stored per gym but treated as a constant in V1 (always 300, seeded, not editable).
 5. **Check-in refusals.** `CheckIns.RefusalReason` names now match the API error codes (`LocationDenied`, `TooFar`, `QrInvalid`, `AlreadyToday`).
 6. **DMs.** `MemberProfiles.DmsEnabled` is removed because DMs exist only between partners.
 7. **From the v4.2 page (2026-12-13).** `MemberSubscriptions.Status` adds `Frozen` (`Active, Frozen, Expired, Cancelled`). Booking statuses are `Requested, Approved, Rejected, Withdrawn, CancelRequested, Cancelled, Attended, NoShow` (old names `CancellationRequested`, `CancelledByStaff`). `Challenges.Metric` is `CheckIns` only in V1; `Points` and `Sessions` are P2. `ShopItems` gets `MaxPerReservation` (default 3), and `ReservationValidHours` defaults to 48. `Conversations.Type` `Direct` is for partners only, and `Messages.ReplyToStoryId` is allowed only if the two are partners.
