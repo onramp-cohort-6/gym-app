@@ -1,6 +1,6 @@
 # API contract - Gym Community Platform
 
-Status: P.6A skeleton (2026-12-17). Ali owns this file (F19). S0.1 adds the stub controllers, and Yasser's and Layla's routes go into their sections below. The machine-readable contract is the generated /openapi/v1.json; this file is the human-readable list and the conventions every route follows.
+Status: P.6A skeleton (2026-12-17). Ali owns this file (F19) and its follow-up items: S0.1 stub controllers (#63) and S0.2 stubs behind Stubs:Enabled (#64). Yasser and Layla list their routes in P.6Y (#57) and P.6L (#58); Ali adds them to their sections below in S0.1, and they review their parts. The machine-readable contract is the generated /openapi/v1.json; this file is the human-readable list and the conventions every route follows.
 
 ## Conventions
 
@@ -137,11 +137,11 @@ New permission knowledge.manage, added to PermissionCatalog with the M11 schema 
 
 ## Yasser's routes (P.6Y)
 
-To be added in S0.1.
+From P.6Y (#57). Ali adds them in S0.1; Yasser reviews.
 
 ## Layla's routes (P.6L)
 
-To be added in S0.1.
+From P.6L (#58). Ali adds them in S0.1; Layla reviews.
 
 ## SignalR events
 
