@@ -316,8 +316,8 @@ erDiagram
     bool LookingForPartner "NEW"
     bool ShowOnLeaderboard "NEW, default true"
     varchar InviteCode UK "v4.2, nullable, 10 chars, made on first use"
-    bool PushEnabled "v4.2, default true"
-    bool InAppEnabled "v4.2, default true"
+    bool PushEnabled "v4.2, default true, off = no push"
+    bool InAppEnabled "v4.2, default true, off = hide social activity"
     uuid WorkspaceId FK "tenant"
   }
 
@@ -1512,7 +1512,7 @@ erDiagram
 
 ## Changes in v4.2 (P.5, 2026-12-16)
 1. **Invite code: a column, not a table.** `MemberProfiles.InviteCode` is made on first use. Member codes are 10 characters and gym codes 8, so they never clash. `POST /gyms/join` accepts either kind; a member code joins that member's gym and stores `WorkspaceMemberships.ReferredByUserId`. The code of a member who left gives the same 404 `Gym.InvalidJoinCode`. The Recruiter badge counts `ReferredByUserId`. `InvitedByUserId` stays for staff invites.
-2. **Notification switches.** One pair per gym on `MemberProfiles` (`PushEnabled`, `InAppEnabled`). They turn off social notifications only; booking, shop, escalation and account messages always arrive. F03 stores them (M1.5-B), M10.0-B adds the columns, M10.3-B enforces them. The starter `NotificationSettings` table is not used.
+2. **Notification switches.** One pair per gym on `MemberProfiles` (`PushEnabled`, `InAppEnabled`), default true. `PushEnabled` off = no push at all; every notification still appears in the in-app list. `InAppEnabled` off = likes, comments, new posts, badges and challenge results are not added to the list; everything else always is. F03 stores them (M1.5-B), M10.0-B adds the columns, M10.3-B enforces them. The starter `NotificationSettings` table is not used.
 3. **Comeback rule.** A member is a candidate when the last accepted check-in is 14+ days old (gym-local date) AND they had a streak of 2+ consecutive weeks in the 56 days before it, using the points streak week definition. Skip staff, members who left, members with an open case, and members who had a case in the last 30 days (`MinStreakWeeks`, `LookbackDays`, `CooldownDays` replace `MinVisitsBefore`).
 4. **Gym settings.** `GymSettings` gets `DailyPointCap` and `BookingCancelWindowHours`. The time zone stays `Workspace.TimeZone`, never `GymSettings`. The cap is stored per gym but treated as a constant in V1 (always 300, seeded, not editable).
 5. **Check-in refusals.** `CheckIns.RefusalReason` names now match the API error codes (`LocationDenied`, `TooFar`, `QrInvalid`, `AlreadyToday`).
