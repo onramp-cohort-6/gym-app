@@ -43,7 +43,7 @@ internal sealed class GymContractTransformer : IOpenApiDocumentTransformer, IOpe
         new(M7, "Posts, comments, reactions and media.", [FeatureRegistry.Keys.GymSocial], "Comment.ReplyTooDeep"),
         new(M8, "Member chat and train-together partners.", [FeatureRegistry.Keys.GymChat, FeatureRegistry.Keys.GymTrainTogether], "Message.NotPartners"),
         new(M9, "Content reports and moderation.", [FeatureRegistry.Keys.GymReports], "Report.AlreadyOpen"),
-        new(M10, "Gym notifications and Comeback nudges.", [FeatureRegistry.Keys.GymComeback], "Notification.NotFound"),
+        new(M10, "Gym notifications and Comeback nudges.", [FeatureRegistry.Keys.NotificationsInbox, FeatureRegistry.Keys.GymComeback], "Notification.NotFound"),
         new(M11, "AI assistant, buddy matching and coach.", [FeatureRegistry.Keys.GymAiAssistant, FeatureRegistry.Keys.GymAiBuddyMatching, FeatureRegistry.Keys.GymAiCoach], "Knowledge.DocumentNotFound"),
         new(Platform, "Starter platform features: auth, account, workspaces, admin.", [], "Auth.InvalidCredentials"),
     ];
