@@ -280,6 +280,7 @@ erDiagram
     int PartnerRequestExpiryDays "NEW, default 7"
     int DailyPointCap "v4.2, 300, fixed in V1 (no edit screen or endpoint), may become a gym setting later"
     int BookingCancelWindowHours "v4.2, default 12, member cancels freely until this many hours before"
+    int NextReservationNumber "v4.2, default 1, taken with one atomic UPDATE per reservation"
   }
 
   GymPolicies {
@@ -696,6 +697,7 @@ erDiagram
     uuid UserId FK
     int Points "plus earns, minus spends"
     varchar Reason "Rule, ShopSpend, ShopRefund, StaffAward, ChallengeBonus"
+    varchar Note "v4.2, nullable, max 200, text typed by staff for adjustments and check-in corrections"
     uuid RuleId FK "nullable"
     varchar SourceType "polymorphic, no FK"
     uuid SourceId "polymorphic, no FK"
@@ -895,6 +897,7 @@ erDiagram
   ShopReservations {
     uuid Id PK
     uuid WorkspaceId FK
+    int ReservationNumber "v4.2, counts up per gym, unique with WorkspaceId, shown as R-0042"
     uuid UserId FK
     uuid ItemId FK
     int Quantity
@@ -1515,7 +1518,8 @@ erDiagram
 5. **Check-in refusals.** `CheckIns.RefusalReason` names now match the API error codes (`LocationDenied`, `TooFar`, `QrInvalid`, `AlreadyToday`).
 6. **DMs.** `MemberProfiles.DmsEnabled` is removed because DMs exist only between partners.
 7. **From the v4.2 page (2026-12-13).** `MemberSubscriptions.Status` adds `Frozen` (`Active, Frozen, Expired, Cancelled`). Booking statuses are `Requested, Approved, Rejected, Withdrawn, CancelRequested, Cancelled, Attended, NoShow` (old names `CancellationRequested`, `CancelledByStaff`). `Challenges.Metric` is `CheckIns` only in V1; `Points` and `Sessions` are P2. `ShopItems` gets `MaxPerReservation` (default 3), and `ReservationValidHours` defaults to 48. `Conversations.Type` `Direct` is for partners only, and `Messages.ReplyToStoryId` is allowed only if the two are partners.
-8. **Waiting for P.4 (Yasser).** Fixed roles vs `GymPolicies`, and `Users.DateOfBirth` as a date. These are not changed yet.
+8. **Point notes and reservation numbers (Ali, 2026-12-17, for P.6L).** `PointTransactions.Note` (nullable, max 200) holds the text staff type for adjustments and check-in corrections; `Reason` keeps its meaning. `ShopReservations.ReservationNumber` counts up per gym, is unique with `WorkspaceId` and is shown as `R-0042`. `GymSettings.NextReservationNumber` (default 1) hands out the next number with one atomic UPDATE per reservation.
+9. **Waiting for P.4 (Yasser).** Fixed roles vs `GymPolicies`, and `Users.DateOfBirth` as a date. These are not changed yet.
 
 ## Still unknown (verify)
 - VPS size and domain.
