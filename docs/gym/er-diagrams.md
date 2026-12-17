@@ -1519,7 +1519,6 @@ erDiagram
 6. **DMs.** `MemberProfiles.DmsEnabled` is removed because DMs exist only between partners.
 7. **From the v4.2 page (2026-12-13).** `MemberSubscriptions.Status` adds `Frozen` (`Active, Frozen, Expired, Cancelled`). Booking statuses are `Requested, Approved, Rejected, Withdrawn, CancelRequested, Cancelled, Attended, NoShow` (old names `CancellationRequested`, `CancelledByStaff`). `Challenges.Metric` is `CheckIns` only in V1; `Points` and `Sessions` are P2. `ShopItems` gets `MaxPerReservation` (default 3), and `ReservationValidHours` defaults to 48. `Conversations.Type` `Direct` is for partners only, and `Messages.ReplyToStoryId` is allowed only if the two are partners.
 8. **Point notes and reservation numbers (Ali, 2026-12-17, for P.6L).** `PointTransactions.Note` (nullable, max 200) holds the text staff type for adjustments and check-in corrections; `Reason` keeps its meaning. `ShopReservations.ReservationNumber` counts up per gym, is unique with `WorkspaceId` and is shown as `R-0042`. `GymSettings.NextReservationNumber` (default 1) hands out the next number with one atomic UPDATE per reservation.
-9. **Waiting for P.4 (Yasser).** Fixed roles vs `GymPolicies`, and `Users.DateOfBirth` as a date. These are not changed yet.
 
 ## Still unknown (verify)
 - VPS size and domain.
