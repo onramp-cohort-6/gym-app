@@ -35,9 +35,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog((context, loggerConfiguration) =>
     loggerConfiguration.ReadFrom.Configuration(context.Configuration));
 
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+        options.ModelBinderProviders.Insert(0, new GymLocalValueModelBinderProvider()))
     .AddJsonOptions(options =>
-        options.JsonSerializerOptions.Converters.Add(new DateTimeOffsetFormatConverter()));
+    {
+        options.JsonSerializerOptions.Converters.Add(new DateTimeOffsetFormatConverter());
+        options.JsonSerializerOptions.Converters.Add(new DateOnlyFormatConverter());
+        options.JsonSerializerOptions.Converters.Add(new TimeOnlyFormatConverter());
+    });
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, ClaimsUserIdProvider>();
 builder.Services.AddSingleton<HubConnectionRegistry>();
@@ -46,6 +51,7 @@ builder.Services.AddOpenApi(options =>
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
     options.AddDocumentTransformer<GymContractTransformer>();
     options.AddOperationTransformer<GymContractTransformer>();
+    options.AddSchemaTransformer<GymLocalValueSchemaTransformer>();
 });
 builder.Services.AddProblemDetails();
 builder.Services.AddApplication();
