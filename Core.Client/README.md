@@ -182,7 +182,7 @@ No test suite exists.
 
 ### Web push (optional, Firebase)
 
-Browser push registration is built but stays behind the `pushDevices` flag in `src/configs/features.config.ts` and the `notificationPush` policy capability. With either off, no Firebase code is downloaded and no request is made. To use it, create a Firebase web app and set these at BUILD time (`.env`, or Docker build args; `.env.example` lists them, never commit real values):
+Browser push registration is built but stays behind the `pushDevices` flag in `src/configs/features.config.ts` and the `notificationPush` policy capability. With either off, no Firebase code is downloaded and no request is made. To use it, create a Firebase web app and set these at BUILD time (environment variables or `.env`; `.env.example` lists them, never commit real values). In development the team's values come from Infisical (root README, "Secrets from Infisical"). The Docker image does not pass them to the client build yet (root README, same section).
 
 | Variable | Needed | Meaning |
 | --- | --- | --- |
