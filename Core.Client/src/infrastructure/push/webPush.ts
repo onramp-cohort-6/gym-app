@@ -8,9 +8,9 @@ import FirebaseConfig, {
  *
  * Nothing in this file imports the Firebase SDK statically. `firebase/app` and `firebase/messaging` are
  * loaded with dynamic `import()` inside the functions below, so the SDK is a separate chunk that no page
- * downloads until a user clicks "Enable on this browser" (or, for the foreground listener, until this
- * browser is already registered). Callers must check the `pushDevices` flag and the `notificationPush`
- * capability first: this module does not know about either.
+ * downloads until a user clicks "Enable on this browser" (the foreground listener needs no Firebase code:
+ * the worker posts those messages to the page itself). Callers must check the `pushDevices` flag and the
+ * `notificationPush` capability first: this module does not know about either.
  */
 
 /** Worker script served from the site root (`public/firebase-messaging-sw.js`). It needs no config. */
@@ -18,6 +18,8 @@ const SERVICE_WORKER_URL = '/firebase-messaging-sw.js'
 /** Firebase's own default scope, so the worker never controls the app's pages. */
 const SERVICE_WORKER_SCOPE = '/firebase-cloud-messaging-push-scope'
 const MARKER_KEY = 'push.registeredDevice'
+/** Message type the worker posts to a visible page. Keep in step with `public/firebase-messaging-sw.js`. */
+const FOREGROUND_PUSH_TYPE = 'app.push.foreground'
 
 export type WebPushSupport = 'supported' | 'unsupported' | 'not-configured'
 
@@ -193,15 +195,35 @@ export async function releaseWebPushToken(): Promise<void> {
     }
 }
 
-/** Listens for messages that arrive while the page is open (the worker handles the closed-page case). */
+const isForegroundPushMessage = (
+    data: unknown,
+): data is {
+    type: typeof FOREGROUND_PUSH_TYPE
+    title: unknown
+    body: unknown
+} =>
+    typeof data === 'object' &&
+    data !== null &&
+    (data as { type?: unknown }).type === FOREGROUND_PUSH_TYPE
+
+/**
+ * Listens for messages that arrive while the page is visible (the worker shows a system notification
+ * when no page is). The worker posts them to the page itself (`FOREGROUND_PUSH_TYPE`); Firebase's
+ * `onMessage` is not used because it only hears the Firebase SDK's own worker. Loads no Firebase code.
+ */
 export async function onForegroundPush(
     callback: (message: ForegroundPush) => void,
 ): Promise<() => void> {
-    const { module, messaging } = await loadMessaging()
-    return module.onMessage(messaging, (payload) => {
+    const container = navigator.serviceWorker
+    const listener = (event: MessageEvent) => {
+        if (!isForegroundPushMessage(event.data)) return
         callback({
-            title: payload.notification?.title ?? '',
-            body: payload.notification?.body ?? '',
+            title: typeof event.data.title === 'string' ? event.data.title : '',
+            body: typeof event.data.body === 'string' ? event.data.body : '',
         })
-    })
+    }
+    container.addEventListener('message', listener)
+    // Messages from a worker that does not control this page are queued until this is called.
+    container.startMessages()
+    return () => container.removeEventListener('message', listener)
 }
