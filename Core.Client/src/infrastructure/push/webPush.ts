@@ -159,7 +159,6 @@ export async function requestWebPushToken(): Promise<WebPushTokenResult> {
             SERVICE_WORKER_URL,
             { scope: SERVICE_WORKER_SCOPE },
         )
-        await navigator.serviceWorker.ready
 
         const token = await module.getToken(messaging, {
             vapidKey: FIREBASE_VAPID_KEY,
