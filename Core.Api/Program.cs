@@ -23,6 +23,7 @@ using Core.Api.Middleware;
 using Core.Api.OpenApi;
 using Core.Api.Services;
 using Core.Api.Spa;
+using Core.Api.Stubs;
 using Core.Application;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Options;
@@ -84,6 +85,9 @@ builder.Services.Configure<AppUrlOptions>(
 
 builder.Services.Configure<EmailOptions>(
     builder.Configuration.GetSection("Email"));
+
+builder.Services.Configure<StubOptions>(
+    builder.Configuration.GetSection("Stubs"));
 
 var maxFileSize = builder.Configuration.GetValue<long>("ImageProcessing:MaxFileSizeBytes", 5_242_880);
 builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = maxFileSize);
