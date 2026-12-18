@@ -1,0 +1,159 @@
+using System.Text.Json.Nodes;
+using Core.Application.Common.Features;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.OpenApi;
+
+namespace Core.Api.OpenApi;
+
+/// <summary>
+/// Shapes the generated OpenAPI document into the gym API contract (P.6A, docs/gym/api-contract.md):
+/// declares the twelve module tags (M1 to M11 plus Platform) in a fixed order, each with its feature
+/// key(s) (<c>x-feature-key</c>) and an example error code (<c>x-error-code-example</c>); adds the
+/// shared <c>ApiEnvelope</c>, <c>CursorPage</c> and <c>OffsetPage</c> component schemas; and gives every
+/// operation exactly one module tag chosen from its controller name. Paths, parameters, responses
+/// and security are left as generated. Registered via <c>AddOpenApi</c> in Program.cs.
+/// </summary>
+internal sealed class GymContractTransformer : IOpenApiDocumentTransformer, IOpenApiOperationTransformer
+{
+    private const string M1 = "M1 Identity and gyms";
+    private const string M2 = "M2 Memberships and accounting";
+    private const string M3 = "M3 Services and booking";
+    private const string M4 = "M4 Check-in, points, badges, leaderboards";
+    private const string M5 = "M5 Challenges";
+    private const string M6 = "M6 Gym shop";
+    private const string M7 = "M7 Social feed";
+    private const string M8 = "M8 Chat and train together";
+    private const string M9 = "M9 Reports and moderation";
+    private const string M10 = "M10 Notifications and Comeback";
+    private const string M11 = "M11 AI";
+    private const string Platform = "Platform";
+
+    private sealed record ModuleTag(string Name, string Description, string[] FeatureKeys, string ErrorCodeExample);
+
+    /// <summary>The module tags, in document order. Feature keys come from <see cref="FeatureRegistry.Keys"/> only.</summary>
+    private static readonly ModuleTag[] ModuleTags =
+    [
+        new(M1, "Accounts, gyms and joining a gym.", [], "Gym.InvalidJoinCode"),
+        new(M2, "Membership plans, subscriptions and gym accounting.", [FeatureRegistry.Keys.GymAccounting], "Subscription.NotActive"),
+        new(M3, "Gym services, schedules and booking.", [FeatureRegistry.Keys.GymServices], "Booking.SlotFull"),
+        new(M4, "Check-in, points, badges and leaderboards.", [FeatureRegistry.Keys.GymCheckIn], "CheckIn.TooFar"),
+        new(M5, "Gym challenges and participation.", [FeatureRegistry.Keys.GymChallenges], "Challenge.NotActive"),
+        new(M6, "The gym shop: products, stock and orders.", [FeatureRegistry.Keys.GymShop], "Shop.OutOfStock"),
+        new(M7, "Posts, comments, reactions and media.", [FeatureRegistry.Keys.GymSocial], "Comment.ReplyTooDeep"),
+        new(M8, "Member chat and train-together partners.", [FeatureRegistry.Keys.GymChat, FeatureRegistry.Keys.GymTrainTogether], "Message.NotPartners"),
+        new(M9, "Content reports and moderation.", [FeatureRegistry.Keys.GymReports], "Report.AlreadyOpen"),
+        new(M10, "Gym notifications and Comeback nudges.", [FeatureRegistry.Keys.NotificationsInbox, FeatureRegistry.Keys.GymComeback], "Notification.NotFound"),
+        new(M11, "AI assistant, buddy matching and coach.", [FeatureRegistry.Keys.GymAiAssistant, FeatureRegistry.Keys.GymAiBuddyMatching, FeatureRegistry.Keys.GymAiCoach], "Knowledge.DocumentNotFound"),
+        new(Platform, "Starter platform features: auth, account, workspaces, admin.", [], "Auth.InvalidCredentials"),
+    ];
+
+    /// <summary>
+    /// Controller name (without the "Controller" suffix) to module tag. Any controller not listed is Platform.
+    /// S0.1 adds an entry here for each gym stub controller as it lands.
+    /// </summary>
+    private static readonly Dictionary<string, string> ControllerModules = new(StringComparer.Ordinal)
+    {
+        ["Gyms"] = M1,
+        ["Media"] = M7,
+    };
+
+    public Task TransformAsync(
+        OpenApiDocument document,
+        OpenApiDocumentTransformerContext context,
+        CancellationToken cancellationToken)
+    {
+        // Replaces the generated per-controller tags; every operation now carries one of these.
+        document.Tags = new HashSet<OpenApiTag>(ModuleTags.Select(ToOpenApiTag));
+
+        document.Components ??= new OpenApiComponents();
+        document.Components.Schemas ??= new Dictionary<string, IOpenApiSchema>();
+        document.Components.Schemas.TryAdd("ApiEnvelope", ApiEnvelopeSchema());
+        document.Components.Schemas.TryAdd("CursorPage", CursorPageSchema());
+        document.Components.Schemas.TryAdd("OffsetPage", OffsetPageSchema());
+
+        return Task.CompletedTask;
+    }
+
+    public Task TransformAsync(
+        OpenApiOperation operation,
+        OpenApiOperationTransformerContext context,
+        CancellationToken cancellationToken)
+    {
+        var controller = (context.Description.ActionDescriptor as ControllerActionDescriptor)?.ControllerName;
+        var module = controller is not null && ControllerModules.TryGetValue(controller, out var mapped) ? mapped : Platform;
+
+        operation.Tags = new HashSet<OpenApiTagReference> { new(module, context.Document) };
+        return Task.CompletedTask;
+    }
+
+    private static OpenApiTag ToOpenApiTag(ModuleTag tag)
+    {
+        var extensions = new Dictionary<string, IOpenApiExtension>();
+        if (tag.FeatureKeys.Length > 0)
+        {
+            extensions["x-feature-key"] = StringExtension(string.Join(", ", tag.FeatureKeys));
+        }
+
+        extensions["x-error-code-example"] = StringExtension(tag.ErrorCodeExample);
+
+        return new OpenApiTag { Name = tag.Name, Description = tag.Description, Extensions = extensions };
+    }
+
+    private static JsonNodeExtension StringExtension(string value) => new(JsonValue.Create(value));
+
+    /// <summary>Mirrors <c>BaseResponse</c> / <c>BaseResponse&lt;T&gt;</c> (Core.Api/Common/Responses).</summary>
+    private static OpenApiSchema ApiEnvelopeSchema() => new()
+    {
+        Type = JsonSchemaType.Object,
+        Required = new HashSet<string> { "status" },
+        Properties = new Dictionary<string, IOpenApiSchema>
+        {
+            ["status"] = new OpenApiSchema { Type = JsonSchemaType.Boolean },
+            ["message"] = new OpenApiSchema { Type = JsonSchemaType.String | JsonSchemaType.Null },
+            ["code"] = new OpenApiSchema
+            {
+                Type = JsonSchemaType.String | JsonSchemaType.Null,
+                Description = "Module.Reason error code, null on success",
+            },
+            ["errors"] = new OpenApiSchema
+            {
+                Type = JsonSchemaType.Object | JsonSchemaType.Null,
+                AdditionalProperties = new OpenApiSchema
+                {
+                    Type = JsonSchemaType.Array,
+                    Items = new OpenApiSchema { Type = JsonSchemaType.String },
+                },
+            },
+            ["payload"] = new OpenApiSchema(),
+        },
+    };
+
+    private static OpenApiSchema CursorPageSchema() => new()
+    {
+        Type = JsonSchemaType.Object,
+        Properties = new Dictionary<string, IOpenApiSchema>
+        {
+            ["items"] = new OpenApiSchema { Type = JsonSchemaType.Array, Items = new OpenApiSchema() },
+            ["nextCursor"] = new OpenApiSchema
+            {
+                Type = JsonSchemaType.String | JsonSchemaType.Null,
+                Description = "opaque; null on the last page",
+            },
+        },
+    };
+
+    /// <summary>Mirrors <c>PagedResponse&lt;T&gt;</c> (Core.Application/Common/Paging).</summary>
+    private static OpenApiSchema OffsetPageSchema() => new()
+    {
+        Type = JsonSchemaType.Object,
+        Properties = new Dictionary<string, IOpenApiSchema>
+        {
+            ["items"] = new OpenApiSchema { Type = JsonSchemaType.Array, Items = new OpenApiSchema() },
+            ["page"] = new OpenApiSchema { Type = JsonSchemaType.Integer },
+            ["pageSize"] = new OpenApiSchema { Type = JsonSchemaType.Integer },
+            ["totalCount"] = new OpenApiSchema { Type = JsonSchemaType.Integer },
+            ["totalPages"] = new OpenApiSchema { Type = JsonSchemaType.Integer },
+        },
+    };
+}

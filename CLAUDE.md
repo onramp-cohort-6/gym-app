@@ -31,6 +31,7 @@ Ports differ from the guides too: API https 7125 and http 5121 (guides: 7025, 51
 ## Gym platform
 
 Data model: `docs/gym/er-diagrams.md`. One gym = one workspace.
+API contract: `docs/gym/api-contract.md` (conventions, routes per owner, SignalR events); generated: `/openapi/v1.json`.
 
 - Every gym-owned table has its own `WorkspaceId`, including child tables. A child row has the
   same `WorkspaceId` as its parent.
