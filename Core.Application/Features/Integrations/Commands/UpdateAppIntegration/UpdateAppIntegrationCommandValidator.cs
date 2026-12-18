@@ -5,6 +5,13 @@ namespace Core.Application.Features.Integrations.Commands.UpdateAppIntegration;
 
 public sealed class UpdateAppIntegrationCommandValidator : AbstractValidator<UpdateAppIntegrationCommand>
 {
+    /// <summary>
+    /// Longest secret accepted. A secret can be a whole credential file, not just a short key: the
+    /// <c>firebase-push</c> secret is a Google service-account JSON key, about 2,300-2,400 characters.
+    /// The column is unbounded <c>text</c>; this only caps the request size.
+    /// </summary>
+    public const int MaxSecretLength = 16000;
+
     public UpdateAppIntegrationCommandValidator()
     {
         RuleFor(x => x.Id).NotEmpty().WithMessage("Id is required");
@@ -22,8 +29,8 @@ public sealed class UpdateAppIntegrationCommandValidator : AbstractValidator<Upd
             .WithMessage("Category must be at most 100 characters");
 
         RuleFor(x => x.Secret)
-            .MaximumLength(2000).When(x => x.Secret is not null)
-            .WithMessage("Secret must be at most 2000 characters");
+            .MaximumLength(MaxSecretLength).When(x => x.Secret is not null)
+            .WithMessage($"Secret must be at most {MaxSecretLength} characters");
 
         RuleFor(x => x.SettingsJson)
             .Must(BeValidJsonObject).When(x => x.SettingsJson is not null)
