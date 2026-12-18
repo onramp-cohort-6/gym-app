@@ -143,7 +143,153 @@ New permission `knowledge.manage`, added to `PermissionCatalog` with the M11 sch
 
 ## Yasser's routes (P.6Y)
 
-From P.6Y (#57). Ali adds them in S0.1; Yasser reviews.
+Input from P.6Y (#57); Ali adds the stubs in S0.1 and Yasser reviews them. "Existing" routes are already in the API. ER column names follow v4.2 (#263).
+
+- Response lists only what goes in payload. Paging fields are left out: "cursor page" and "offset page" follow the conventions above.
+- Errors lists only the specific codes. 401, 403, 403 `Feature.Disabled` and 422 `Validation.Failed` (a missing or invalid field) apply everywhere.
+- Key: the route accepts an `Idempotency-Key` header.
+- ? marks an optional field.
+- Feature key: named under each heading. No key means the routes are never switched off.
+- Time-of-day values are `HH:mm` strings in gym-local time. A session response carries `startsAt` and `endsAt` (UTC) plus `localDate` and `localStartTime`. Staff write sessions in gym-local date and time.
+
+### M1 Sign in, gyms and profile (F01, F02, F03)
+
+Feature key: none.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| POST | `/auth/register` | public | Existing. email, password, firstName?, lastName?, username?. No date of birth or gender at sign-up | userId. The app then signs in | 409 `User.EmailTaken`, 409 `Username.Taken`, 403 `Auth.SignUpClosed` |
+| POST | `/auth/login` | public | Existing. identifier (email or username), password. The mobile app sends `X-Client: native` | accessToken, refreshToken, requiresMfa, mfaChallengeToken, mustChangePassword | 401 `Auth.InvalidCredentials`, 403 `Auth.AccountDeactivated` |
+| POST | `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password` | public or token | Existing, no change | Existing | Existing |
+| GET | `/auth/my-workspaces` | member | Existing. The gym switcher | items[]: workspaceId, workspaceName, displayName, logoUrl, timeZone, roleName, isCurrent, isWorkspaceActive | |
+| POST | `/auth/switch-workspace` | member | Existing. workspaceId, refreshToken (native) | New token pair for that gym | 403 `Auth.WorkspaceDeactivated` |
+| POST | `/gyms/join/preview` | member | Rate limited like join. code (gym code or member invite code). POST, so the code stays out of URLs | gymName, logoUrl, address, description, codeKind (Gym, Member) | 404 `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember` |
+| POST | `/gyms/join` | member | Existing. code (gym code or member invite code; a member code stores `ReferredByUserId`) | Existing: the gym id | 404 `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed` |
+| GET | `/me/profile` | member | | userId, firstName, lastName, displayName, avatarUrl, username, memberNumber, bio, goals, experienceLevel, preferredTimes, dateOfBirth?, gender?, levelName, lookingForPartner, showOnLeaderboard, pushEnabled, inAppEnabled | |
+| PUT | `/me/profile` | member | firstName, lastName, bio?, goals?, experienceLevel? (Beginner, Intermediate, Advanced), preferredTimes?, dateOfBirth? (`ddMMyyyy`), gender? | The updated profile | |
+| PUT | `/me/preferences` | member | lookingForPartner?, showOnLeaderboard?, pushEnabled?, inAppEnabled?. An omitted field stays unchanged. There is no "Allow Direct Messages" switch | The four values | |
+| POST, DELETE | `/users/me/avatar` | member | Existing | Existing | Existing |
+| GET | `/me/invite-code` | member | | inviteCode (10 characters, made on first use) | |
+| POST | `/gyms/mine/leave` | member | hideMyContent (bool). Hide covers posts, comments and chat messages. Unlike `POST /workspaces/{id}/leave`, it allows leaving the last gym | leftAt, contentHidden | 404 `Workspace.NotAMember`, 409 `Workspace.SoleAdmin` |
+| PUT | `/gyms/mine/members/{userId}/content-hidden` | `users.manage` | hide (bool). The gym's side of the leave choice | userId, contentHidden | 404 `Member.NotFound`, 409 `Member.NotLeft` |
+| GET | `/account/sessions` | member | Existing (settings and security) | Existing | |
+| DELETE | `/account/sessions/{sessionId}` | member | Existing | Existing | |
+| POST | `/users/me/change-password` | member | Existing | Existing | Existing |
+
+Explore has no route of its own. Each card reads its own feature (`/challenges`, `/leaderboards`, `/services`, `/partners/search`, `/shop/items`, the assistant). A card is hidden when its key is missing from `features` in the existing `GET /me/policy`. The gym switcher uses the two existing routes above. The dashboard no-access screen needs no new route.
+
+### M3 Services and booking (F06)
+
+Feature key: `gym.services`.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/services` | member | Cursor page; kind? (Class, Personal), date? (gym-local) | id, name, kind, description, durationMinutes, price (null shows Included), requiresApproval, coaches[], nextSession (id, startsAt, spotsLeft). `services.manage` also sees inactive services and every field | |
+| GET | `/services/{id}` | member | | The list fields plus defaultCapacity, spaceName, coaches[] (userId, displayName, avatarUrl, title) | 404 `Service.NotFound` |
+| GET | `/services/{id}/sessions` | member | from, to (gym-local dates, max 31 days, not paged); coachUserId? | items[]: id, startsAt, endsAt, localDate, localStartTime, coach, spaceName, capacity, spotsLeft, status, myBookingId, myBookingStatus | 404 `Service.NotFound`, 422 `Session.RangeTooLong` |
+| POST | `/bookings` | member | Key. sessionId, note? | id, status (Requested, or Approved at once when the service needs no approval), session summary | 404 `Session.NotFound`, 409 `Booking.SessionFull`, 409 `Booking.AlreadyBooked`, 409 `Session.NotBookable` |
+| GET | `/me/bookings` | member | Cursor page; view (upcoming, pending, history) | id, status, serviceName, kind, coachName, spaceName, startsAt, localDate, localStartTime, note, canWithdraw, canCancel | |
+| POST | `/bookings/{id}/withdraw` | member (own) | | id, status (Withdrawn) | 404 `Booking.NotFound`, 409 `Booking.WithdrawNotAllowed` (only while Requested) |
+| POST | `/bookings/{id}/cancel` | member (own) | | id, status: Cancelled when more than `BookingCancelWindowHours` before the start, otherwise CancelRequested for staff to decide | 404 `Booking.NotFound`, 409 `Booking.CancelNotAllowed` |
+| GET | `/bookings` | `bookings.manage` | Offset page; status?, from?, to?, serviceId?, sessionId?, userId?, search? | id, status, member (userId, displayName, avatarUrl), serviceName, startsAt, localDate, localStartTime, coachName, note, decidedByName, decidedAt | |
+| PUT | `/bookings/{id}/status` | `bookings.manage` | status (Approved, Rejected, Cancelled, Attended, NoShow), note? | id, status, decidedAt. Approval notifies the member | 404 `Booking.NotFound`, 409 `Booking.InvalidStatusMove`, 409 `Booking.SessionFull` |
+| POST | `/services` | `services.manage` | name, kind, description, durationMinutes, defaultCapacity, requiresCoach, requiresApproval, price?, isActive | The new service | |
+| PUT | `/services/{id}` | `services.manage` | Same as create. A service is switched off with isActive, never deleted | The updated service | 404 `Service.NotFound` |
+| GET | `/spaces` | `services.manage` | | items[]: id, name, concurrentSessions, slotMinutes, isActive, hours[] (dayOfWeek, opensAt, closesAt) | |
+| POST | `/spaces` | `services.manage` | name, concurrentSessions, slotMinutes?, isActive, hours[] | The new space | 422 `Space.InvalidHours` |
+| PUT | `/spaces/{id}` | `services.manage` | Same as create. hours replaces the whole set | The updated space | 404 `Space.NotFound`, 422 `Space.InvalidHours` |
+| GET | `/coaches` | `services.manage` or `availability.manage` | | items[]: userId, displayName, avatarUrl | |
+| GET | `/coaches/{userId}/availability` | `availability.manage` (own hours), else `services.manage` | | weekly[] (dayOfWeek, startTime, endTime), timeOff[] (id, startsAt, endsAt, reason) | 404 `Member.NotFound`, 403 `Availability.NotAllowed` |
+| PUT | `/coaches/{userId}/availability` | same | weekly[]. Replaces the set | weekly[] | 422 `Availability.InvalidRange`, 422 `Availability.Overlap` |
+| POST | `/coaches/{userId}/time-off` | same | startsAt, endsAt, reason? | id, startsAt, endsAt, reason | 422 `TimeOff.InvalidRange` |
+| DELETE | `/coaches/{userId}/time-off/{id}` | same | | | 404 `TimeOff.NotFound` |
+| GET | `/sessions` | `services.manage` | from, to (gym-local dates, max 31 days, not paged); serviceId?, coachUserId?, spaceId?, status? | The `/services/{id}/sessions` fields plus serviceId, seriesId, bookedCount | 422 `Session.RangeTooLong` |
+| POST | `/sessions` | `services.manage` | serviceId, coachUserId?, spaceId?, localDate, startTime, capacity?, repeatUntil? (makes a weekly series; 4 weeks of sessions are created now, a job adds the rest) | sessionId?, seriesId?, sessions[] created | 404 `Service.NotFound`, 422 `Session.OutsideCoachHours`, 409 `Session.CoachTimeOff`, 409 `Session.CoachBusy`, 409 `Session.SpaceBusy`, 422 `Session.InPast` |
+| PUT | `/sessions/{id}` | `services.manage` | Move one session: localDate, startTime, coachUserId?, spaceId?, capacity?, notifyMembers. Its bookings stay | The updated session | 404 `Session.NotFound`, plus the 409 and 422 codes of create |
+| POST | `/sessions/{id}/cancel` | `services.manage` | notifyMembers (bool), reason? | id, status (Cancelled), bookingsCancelled | 404 `Session.NotFound`, 409 `Session.AlreadyCancelled` |
+| POST | `/session-series/{id}/cancel` | `services.manage` | notifyMembers, reason? | seriesId, sessionsCancelled | 404 `Series.NotFound` |
+
+Attendance has no route of its own: the server marks a booking Attended when the booked member checks in, and staff correct it with `PUT /bookings/{id}/status`.
+
+### M8 General channel and chats list (F22)
+
+Feature key: `gym.chat`.
+
+The General channel reuses the `/conversations/{id}` routes of the M8 Direct chat section (P.6L). What changes for General:
+
+- `type` adds `General`.
+- `GET /conversations/{id}` also returns `name`.
+- Message items also return `senderName` and `senderAvatarUrl`, because General has many senders.
+- Message `status` is `Sent`, `Deleted` (by the sender) or `Hidden` (by staff, shown as "removed by staff"). Messages of a member who left with the hide choice are left out of results.
+- `replyToStoryId` on General answers 422 `Message.StoryReplyNotAllowed`.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/conversations` | member | Cursor page; type? (General, Direct) | id, type, name, partner (userId, displayName, avatarUrl; Direct only), lastMessage (senderName, bodyPreview, sentAt, status), unreadCount, isMuted, isReadOnly, lastActivityAt | |
+| GET | `/conversations/unread-count` | member | | total (for the tab badge) | |
+| POST | `/moderation/messages/{id}/hide` | `moderation.manage` | reason | id, status (Hidden) | 404 `Message.NotFound`, 422 `Message.NotModeratable` (General only; direct messages go through report cases) |
+| POST | `/moderation/messages/{id}/restore` | `moderation.manage` | | id, status (Sent) | 404 `Message.NotFound` |
+
+The staff moderation page reads `GET /conversations/{generalId}/messages`, so it needs no list route of its own.
+
+### M9 Reports and cases (F24)
+
+Feature key: `gym.reports`.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| POST | `/reports` | member | targetType (Post, Comment, Message; reels and stories are Posts), targetId, reason (Spam, Harassment, Inappropriate, Other), details? | id, caseId. A second report on the same item joins the open case | 404 `Report.TargetNotFound` (also for another gym's id, or a chat the reporter is not in), 409 `Report.AlreadyReported` |
+| GET | `/report-cases` | `moderation.manage` | Offset page; status? (Open, InReview, Resolved, Dismissed), targetType? | id, targetType, status, reportCount, firstReportedAt, reportedUser (userId, displayName, avatarUrl), preview (text copy, thumbnailUrl?) | |
+| GET | `/report-cases/{id}` | `moderation.manage` | | The list fields plus content (current text or media, contentStatus: Visible, Hidden, Deleted), reports[] (reporter, reason, details, reportedTextCopy, createdAt), actions[] (action, byName, note, createdAt) | 404 `ReportCase.NotFound` |
+| POST | `/report-cases/{id}/actions` | `moderation.manage` | action (HideContent, RemoveContent, RestoreContent, WarnMember, Dismiss, Note), note? | id, status, the new action. HideContent, RemoveContent, RestoreContent and WarnMember set Resolved; Dismiss sets Dismissed; Note sets InReview. WarnMember sends the member a notification | 404 `ReportCase.NotFound`, 409 `ReportCase.ActionNotApplicable` |
+
+`Note` is not in `ModerationActions.Action` in ER v4.2 yet; the ER needs one more value.
+
+### M10 Comeback (F16)
+
+Feature key: `gym.comeback`. Permission: `notifications.manage`.
+
+The daily scan is a job on the Jobs page and has no route. A member sees only the resulting notification.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/comeback/rules` | `notifications.manage` | | items[]: id, name, inactiveDays (14), minStreakWeeks (2), lookbackDays (56), cooldownDays (30), messageTemplate, holdoutPercent (20), isEnabled | |
+| POST | `/comeback/rules` | `notifications.manage` | Same fields without id | The new rule | 422 `Comeback.InvalidRule` |
+| PUT | `/comeback/rules/{id}` | `notifications.manage` | Same. A rule is switched off with isEnabled | The updated rule | 404 `Comeback.RuleNotFound`, 422 `Comeback.InvalidRule` |
+| GET | `/comeback/cases` | `notifications.manage` | Offset page; status?, ruleId? | id, member (userId, displayName, avatarUrl), ruleName, detectedAt, lastCheckInDate, daysInactive, status, studyGroup (null until approved), approvedByName, approvedAt, trackingEndsAt, returned | |
+| POST | `/comeback/cases/approve` | `notifications.manage` | caseIds[] (1 to 500), message? (replaces the rule text for this approval) | approved, treatment, holdout. About `holdoutPercent` of the approved cases are held out at random and get no message | 404 `ComebackCase.NotFound`, 409 `Comeback.CaseNotPending` |
+| POST | `/comeback/cases/reject` | `notifications.manage` | caseIds[] | rejected | 404 `ComebackCase.NotFound`, 409 `Comeback.CaseNotPending` |
+| GET | `/comeback/results` | `notifications.manage` | ruleId?, from?, to? (by approval date) | treatment and holdout, each with total, returned, stillTracking, returnRate (14-day window) | |
+
+There is no campaign table: a campaign is the set of cases approved together, and `StudyGroup` is set at approval, so the column is nullable until then.
+
+### M11 Assistant and escalations (F08)
+
+Feature key: `gym.ai.assistant`. Switching it off is the kill switch.
+
+The suggested questions on the assistant screen are client text, so they have no route. The answer comes back in the same response as the question; there is no streaming in V1.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| POST | `/assistant/conversations` | member | | id, title, status | |
+| GET | `/assistant/conversations` | member (own) | Cursor page | id, title, status, updatedAt, lastMessagePreview | |
+| GET | `/assistant/conversations/{id}` | member (own) | | id, title, status, escalation? (id, status, question, createdAt, answeredAt) | 404 `Assistant.ConversationNotFound` |
+| GET | `/assistant/conversations/{id}/messages` | member (own) | Cursor page, newest first | id, role (User, Assistant, Staff), content, createdAt, citations[] (rank, documentId, title, sourceType, snippet), canEscalate (low confidence) | 404 `Assistant.ConversationNotFound` |
+| POST | `/assistant/conversations/{id}/messages` | member (own) | content (max 1000 characters) | userMessageId, assistantMessage (as above) | 404 `Assistant.ConversationNotFound`, 429 `Assistant.RateLimited`, 429 `Assistant.BudgetExceeded`, 503 `Assistant.Unavailable` |
+| POST | `/assistant/conversations/{id}/escalations` | member (own) | messageId (the member's question) | id, status (Open), reason (LowConfidence or UserAsked), createdAt | 404 `Assistant.ConversationNotFound`, 409 `Escalation.AlreadyOpen` |
+| GET | `/assistant/escalations` | `knowledge.manage` | Offset page; status? (Open, Answered, Closed) | id, status, reason, member (userId, displayName, avatarUrl), question, createdAt, assignedToName, answeredAt | |
+| GET | `/assistant/escalations/{id}` | `knowledge.manage` | | The list fields plus draftReply and the conversation's recent messages with citations | 404 `Escalation.NotFound` |
+| POST | `/assistant/escalations/{id}/answer` | `knowledge.manage` | content | id, status (Answered), answerMessageId. Notifies the member | 404 `Escalation.NotFound`, 409 `Escalation.NotOpen` |
+| POST | `/assistant/escalations/{id}/close` | `knowledge.manage` | reason? | id, status (Closed) | 404 `Escalation.NotFound`, 409 `Escalation.NotOpen` |
+
+Citation numbers outside the retrieved set are rejected on the server, so every `rank` in a message points to a real source.
+
+### Points for Ali (from P.6Y)
+
+- HTTP 429 and 503 are not in the conventions yet; the assistant routes use both.
+- Time-of-day values (`HH:mm`, gym-local) need a line in the Times convention, like the date-only values.
+- The conversation type is `General` in the API; ER v4.2 names the column value `GymChannel`.
+- `ModerationActions.Action` needs the value `Note`; `ComebackCases.StudyGroup` must be nullable.
 
 ## Layla's routes (P.6L)
 
@@ -317,5 +463,8 @@ All events use the existing `NotificationHub` at `/api/v1/hubs/notifications`. O
 | `post.hidden` | `gym_{workspaceId}` | `{ postId }` | Removes hidden or deleted content from open screens |
 | `media.ready` | `user_{id}` | `{ mediaAssetId, status, failureReason }` | Tells the uploader the post is live, or why it failed |
 | `comment.created` | `gym_{workspaceId}` | `{ postId, commentId, parentCommentId }` | Live comment count and thread refresh |
+| `message.created` | `gym_{workspaceId}` for General, `user_{id}` of both partners for Direct | `{ conversationId, messageId, senderUserId }` | New chat message |
+| `message.deleted` | same as `message.created` | `{ conversationId, messageId, status }` | A message was deleted by its sender, or hidden or restored by staff |
+| `conversation.read` | same as `message.created` | `{ conversationId, userId, lastReadAt }` | Seen ticks and the unread badge |
 
-Chat events (`message.created`, seen ticks) are added with M8 by their owners.
+Chat events: `message.created`, `message.deleted` and `conversation.read` are listed above (P.6Y). Train-together events are added by their owner (P.6L).
