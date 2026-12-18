@@ -281,6 +281,7 @@ erDiagram
     int DailyPointCap "v4.2, 300, fixed in V1 (no edit screen or endpoint), may become a gym setting later"
     int BookingCancelWindowHours "v4.2, default 12, member cancels freely until this many hours before"
     int NextReservationNumber "v4.2, default 1, taken with one atomic UPDATE per reservation"
+    bool JoinRequiresApproval "v4.2, default true"
   }
 
   GymPolicies {
@@ -296,6 +297,7 @@ erDiagram
     uuid UserId FK "cascade"
     uuid WorkspaceId FK "cascade"
     uuid RoleId FK "restrict"
+    varchar Status "v4.2, Pending, Active, Rejected, Left; IsActive is true only when Active"
     bool IsActive "false after leaving"
     tstz JoinedAt
     uuid InvitedByUserId "no FK"
@@ -677,7 +679,7 @@ erDiagram
   PointRules {
     uuid Id PK
     uuid WorkspaceId FK
-    varchar Code "CheckIn, Streak3, Streak4, Streak5, Comeback14, ChallengeTop3, BuddyDay"
+    varchar Code "CheckIn, Streak3, Streak4, Streak5, Comeback14, ChallengeTop3, BuddyDay, Visit6, Visit7, Referral"
     int Points "gym can change"
     bool IsEnabled "gym can switch"
   }
@@ -696,6 +698,8 @@ erDiagram
     uuid WorkspaceId FK
     uuid UserId FK
     int Points "plus earns, minus spends"
+    int OriginalPoints "v4.2, nullable, set only when the daily cap cut the points"
+    decimal Multiplier "v4.2, nullable, 2 inside a double-points window"
     varchar Reason "Rule, ShopSpend, ShopRefund, StaffAward, ChallengeBonus"
     varchar Note "v4.2, nullable, max 200, text typed by staff for adjustments and check-in corrections"
     uuid RuleId FK "nullable"
@@ -713,6 +717,9 @@ erDiagram
     int LifetimePoints "stored count"
     int LevelNumber FK "from Levels"
     int StreakWeeks
+    int BestStreakWeeks "v4.2"
+    int EarnedToday "v4.2, earned points on EarnedTodayDate"
+    date EarnedTodayDate "v4.2, gym-local date"
     date LastCheckInDate
   }
 
@@ -1519,6 +1526,12 @@ erDiagram
 6. **DMs.** `MemberProfiles.DmsEnabled` is removed because DMs exist only between partners.
 7. **From the v4.2 page (2026-12-13).** `MemberSubscriptions.Status` adds `Frozen` (`Active, Frozen, Expired, Cancelled`). Booking statuses are `Requested, Approved, Rejected, Withdrawn, CancelRequested, Cancelled, Attended, NoShow` (old names `CancellationRequested`, `CancelledByStaff`). `Challenges.Metric` is `CheckIns` only in V1; `Points` and `Sessions` are P2. `ShopItems` gets `MaxPerReservation` (default 3), and `ReservationValidHours` defaults to 48. `Conversations.Type` `Direct` is for partners only, and `Messages.ReplyToStoryId` is allowed only if the two are partners.
 8. **Point notes and reservation numbers (Ali, 2026-12-17, for P.6L).** `PointTransactions.Note` (nullable, max 200) holds the text staff type for adjustments and check-in corrections; `Reason` keeps its meaning. `ShopReservations.ReservationNumber` counts up per gym, is unique with `WorkspaceId` and is shown as `R-0042`. `GymSettings.NextReservationNumber` (default 1) hands out the next number with one atomic UPDATE per reservation.
+9. **Review changes (Yasser and Ali, 2026-12-18).**
+   - **Join approval.** With `GymSettings.JoinRequiresApproval` on, `POST /gyms/join` (gym or member code) creates a `Pending` membership; a gym admin or the front desk approves or rejects it. `WorkspaceMemberships.Status` is the gym's truth and `IsActive` stays the starter's access flag: true only when `Active`, so `Pending`, `Rejected` and `Left` members get no gym content. One `Pending` or `Active` membership per user per gym (partial unique index); a `Rejected` user may ask again.
+   - **Referral.** The member whose code was used gets the `Referral` rule points (default 100) once, when the new member is approved and makes a first accepted check-in within 30 days of approval (idempotency key = referred membership id). The Recruiter badge uses the same rule. Referral points count toward the daily cap.
+   - **Streaks** (week = Monday to Sunday, gym-local). 0 visits breaks the streak, 1 to 2 keep it, 3 or more add 1 (max 1 per week). Visit bonuses in one week: 4th 40, 5th 75, 6th 100, 7th 125. The Regular, Iron Habit and Comeback rules count only weeks with 3 or more visits. `MemberPoints.BestStreakWeeks` keeps the best streak ever.
+   - **Point history.** `PointTransactions.Points` is what was given; `OriginalPoints` keeps the amount before the cap cut it; `Multiplier` shows a double window.
+   - **Cap counter.** `MemberPoints.EarnedToday` is updated in one atomic UPDATE (reset when `EarnedTodayDate` is not today's gym-local date, add, check the 300 cap), so two awards at the same moment cannot both pass the cap.
 
 ## Still unknown (verify)
 - VPS size and domain.
