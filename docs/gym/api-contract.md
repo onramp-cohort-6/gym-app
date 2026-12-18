@@ -9,16 +9,17 @@ Status: P.6A skeleton (2026-12-17). Ali owns this file (F19) and its follow-up i
 - **Envelope** (existing `BaseResponse`): `{ status, message, code, errors, payload }`. `code` is the error code, null on success; `errors` holds field errors on 422.
 - **Cursor page** (streams: feed, reels, comments, replies, standings, story viewers): query `?cursor=&take=`, `take` default 20, max 50. Payload `{ items, nextCursor }`; `nextCursor` is opaque (encoded `createdAt` + `id`) and null on the last page.
 - **Offset page** (staff tables, the starter's Phase 19 convention): query `?page=&pageSize=&search=`, `pageSize` default 50, max 100. Payload `{ items, page, pageSize, totalCount, totalPages }`.
-- **Error codes** `Module.Reason` (S0.10), for example `Post.MediaNotReady`, `Comment.ReplyTooDeep`, `Challenge.NotActive`, `Subscription.NotActive`. HTTP status: 422 validation, 404 not found, 409 conflict, 403 forbidden. An id from another gym is always 404, never 403.
+- **Error codes** `Module.Reason` (S0.10), for example `Post.MediaNotReady`, `Comment.ReplyTooDeep`, `Challenge.NotActive`, `Subscription.NotActive`. HTTP status: 422 validation, 404 not found, 409 conflict, 403 forbidden, 429 rate limit or budget used up (`Assistant.RateLimited`, `Assistant.BudgetExceeded`), 503 provider unavailable (`Assistant.Unavailable`). An id from another gym is always 404, never 403.
 - **Feature switches.** A route whose feature key is off answers 403 `Feature.Disabled`. A key covers only the routes listed for it, never a whole tag.
 - **Idempotent toggles.** Likes and challenge participation use PUT to set and DELETE to clear. Repeating either changes nothing.
 - **Idempotency-Key** (S0.11, #149): POST check-in, booking request, shop reservation and record payment (`POST /payments`) accept an `Idempotency-Key` header (a client-made UUID). A repeat with the same key returns the first result and changes nothing.
 - **Times.** Timestamps are UTC, serialized `ddMMyyyy HH:mm:ss` (the starter's converter).
-- **Date-only values** (`startsOn`, `expiresOn`, `dueOn`) are gym-local dates serialized `ddMMyyyy`, e.g. `17122026`, the same pattern as `User.DateOfBirth`. S0.1 adds a `DateOnly` converter next to `DateTimeOffsetFormatConverter`.
+- **Time-of-day values** (opening hours, session start, coach hours, preferred times) are gym-local `HH:mm` strings, e.g. `07:30` (`TimeOnly` with `TimeOnlyFormatConverter`; schema pattern `^([01]\d|2[0-3]):[0-5]\d$`).
+- **Date-only values** (`startsOn`, `expiresOn`, `dueOn`) are gym-local dates serialized `ddMMyyyy`, e.g. `17122026`, the same pattern as `User.DateOfBirth`. `DateOnlyFormatConverter` sits next to `DateTimeOffsetFormatConverter` (schema pattern `^\d{8}$`); query-string dates use the same format.
 - **Enums.** Gym enums (statuses, types, kinds) are sent as their names, e.g. `Active`, `Reel`, with a per-enum `JsonStringEnumConverter` attribute. Starter enums keep numbers, so the existing client does not break.
 - **Money.** Decimal, 2 places; the currency comes from the gym settings.
 - **Media.** A post, challenge cover or knowledge PDF references a `mediaAssetId` from `POST /media/uploads`. The server shows it only once the asset is `Ready`.
-- **Stubs** (S0.1, S0.2). Each stub returns the real envelope with sample data matching the Stitch text. With `Stubs:Enabled` off, a stub answers 501.
+- **Stubs** (S0.1, S0.2). Each stub returns the real envelope with sample data matching the Stitch text. With `Stubs:Enabled` off, a stub answers 501 `Stub.Disabled`. In `/openapi/v1.json` a stub operation carries `x-stub: true` and its route-specific codes in `x-error-codes`.
 
 ## Module tags
 
