@@ -155,5 +155,29 @@
         "type": "String"
       }
     }
+  },
+  "joinGymSubtitle": "Enter the club code from your gym's front desk. You can belong to multiple clubs on GYMHIVE.",
+  "fieldJoinCode": "Gym join code",
+  "joinFindGym": "Find gym",
+  "joinClubFound": "Club found",
+  "joinConfirm": "Confirm and join gym",
+  "joinRequest": "Request to join",
+  "joinStaffReview": "Staff will review your request.",
+  "joinUseAnotherCode": "Use a different code",
+  "joinInvitedByMember": "Member invite code",
+  "joinErrorInvalidCode": "Invalid or inactive join code. Ask your gym's front desk for an updated join code.",
+  "joinErrorAlreadyMember": "You are already a member of this gym.",
+  "joinErrorNetwork": "Could not reach the server. Check your connection and try again.",
+  "pendingTitle": "Your request was sent",
+  "pendingMessage": "Staff will review your request. You will get access as soon as they approve it.",
+  "pendingMessageGym": "Staff at {gym} will review your request. You will get access as soon as they approve it.",
+  "pendingCheck": "Check status",
+  "pendingStillWaiting": "Not approved yet. We will let you know.",
+  "@pendingMessageGym": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -117,5 +117,22 @@
   "authErrorResetUnavailable": "إعادة تعيين كلمة المرور بالبريد الإلكتروني غير متاحة حاليًا.",
   "authErrorNetwork": "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
   "validationPasswordMin": "استخدم {min} أحرف على الأقل.",
-  "forgotSentMessage": "إذا كان هناك حساب مرتبط بـ {email}، فقد أُرسلت تعليمات إعادة التعيين."
+  "forgotSentMessage": "إذا كان هناك حساب مرتبط بـ {email}، فقد أُرسلت تعليمات إعادة التعيين.",
+  "joinGymSubtitle": "أدخل رمز النادي من مكتب الاستقبال في ناديك. يمكنك الانضمام إلى أكثر من نادٍ على GYMHIVE.",
+  "fieldJoinCode": "رمز الانضمام إلى النادي",
+  "joinFindGym": "ابحث عن النادي",
+  "joinClubFound": "تم العثور على النادي",
+  "joinConfirm": "تأكيد الانضمام إلى النادي",
+  "joinRequest": "طلب الانضمام",
+  "joinStaffReview": "سيراجع فريق النادي طلبك.",
+  "joinUseAnotherCode": "استخدام رمز آخر",
+  "joinInvitedByMember": "رمز دعوة من عضو",
+  "joinErrorInvalidCode": "رمز الانضمام غير صالح أو غير مفعّل. اطلب من مكتب الاستقبال في ناديك رمزًا محدّثًا.",
+  "joinErrorAlreadyMember": "أنت عضو في هذا النادي بالفعل.",
+  "joinErrorNetwork": "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
+  "pendingTitle": "تم إرسال طلبك",
+  "pendingMessage": "سيراجع فريق النادي طلبك. ستحصل على الوصول فور موافقتهم.",
+  "pendingMessageGym": "سيراجع فريق {gym} طلبك. ستحصل على الوصول فور موافقتهم.",
+  "pendingCheck": "تحقق من الحالة",
+  "pendingStillWaiting": "لم تتم الموافقة بعد. سنخبرك عند ذلك."
 }
