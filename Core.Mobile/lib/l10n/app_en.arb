@@ -324,5 +324,37 @@
         "type": "String"
       }
     }
+  },
+  "bookingsTabUpcoming": "Upcoming",
+  "bookingsTabPending": "Pending",
+  "bookingsTabHistory": "History",
+  "bookingsAttendanceInfo": "Attendance is recorded by your accepted check-in on the day of the session.",
+  "bookingsEmptyTitle": "No bookings here yet",
+  "bookingsEmptyMessage": "Nothing in this list.",
+  "bookingsBrowse": "Browse services",
+  "bookingWithCoach": "Coach {name}",
+  "bookingStatusRequested": "Requested",
+  "bookingStatusApproved": "Approved",
+  "bookingStatusRejected": "Rejected",
+  "bookingStatusWithdrawn": "Withdrawn",
+  "bookingStatusCancelRequested": "Cancellation requested",
+  "bookingStatusCancelled": "Cancelled by staff",
+  "bookingStatusAttended": "Attended",
+  "bookingStatusNoShow": "No show",
+  "bookingWithdraw": "Withdraw request",
+  "bookingRequestCancel": "Request cancellation",
+  "bookingWithdrawTitle": "Withdraw this request?",
+  "bookingWithdrawMessage": "The gym's staff will no longer review it. You can book again later.",
+  "bookingCancelTitle": "Request cancellation?",
+  "bookingCancelMessage": "The gym's staff will review your cancellation request. Your booking stays approved until they confirm.",
+  "bookingWithdrawn": "Request withdrawn.",
+  "bookingCancelRequested": "Cancellation requested.",
+  "bookingActionError": "That is no longer possible. The list was refreshed.",
+  "@bookingWithCoach": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }
