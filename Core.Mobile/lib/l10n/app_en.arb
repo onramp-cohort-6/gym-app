@@ -180,5 +180,20 @@
       }
     }
   },
-  "joinRequestSentSecondGym": "Request sent. Staff will review it, and the gym shows as Pending in your gyms."
+  "joinRequestSentSecondGym": "Request sent. Staff will review it, and the gym shows as Pending in your gyms.",
+  "switcherActive": "Active",
+  "switcherUnavailable": "Unavailable",
+  "switcherNote": "Switching gyms updates your feed, challenges, club chats, and check-in location.",
+  "switcherJoinAnother": "Join another gym",
+  "switcherEmptyTitle": "You are not in any gym yet",
+  "switcherEmptyMessage": "Join a gym with the code from its front desk.",
+  "switcherError": "Could not switch gyms. Try again.",
+  "switcherSwitched": "Switched to {gym}.",
+  "@switcherSwitched": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -135,5 +135,13 @@
   "pendingMessageGym": "سيراجع فريق {gym} طلبك. ستحصل على الوصول فور موافقتهم.",
   "pendingCheck": "تحقق من الحالة",
   "pendingStillWaiting": "لم تتم الموافقة بعد. سنخبرك عند ذلك.",
-  "joinRequestSentSecondGym": "تم إرسال الطلب. سيراجعه فريق النادي، وسيظهر النادي «قيد الانتظار» في أنديتك."
+  "joinRequestSentSecondGym": "تم إرسال الطلب. سيراجعه فريق النادي، وسيظهر النادي «قيد الانتظار» في أنديتك.",
+  "switcherActive": "نشط",
+  "switcherUnavailable": "غير متاح",
+  "switcherNote": "تبديل النادي يحدّث منشوراتك وتحدياتك ومحادثات النادي وموقع تسجيل الحضور.",
+  "switcherJoinAnother": "الانضمام إلى نادٍ آخر",
+  "switcherEmptyTitle": "لست عضوًا في أي نادٍ بعد",
+  "switcherEmptyMessage": "انضم إلى نادٍ برمز الانضمام من مكتب الاستقبال.",
+  "switcherError": "تعذّر تبديل النادي. حاول مرة أخرى.",
+  "switcherSwitched": "تم التبديل إلى {gym}."
 }
