@@ -12,7 +12,6 @@ import 'package:gymhive/features/home/home_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// Every path in the app. Use these instead of writing a path in a widget.
 ///
