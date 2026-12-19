@@ -244,5 +244,22 @@
     }
   },
   "validationDate": "Enter a real date as DDMMYYYY.",
-  "fieldDateOfBirthFormat": "DDMMYYYY"
+  "fieldDateOfBirthFormat": "DDMMYYYY",
+  "exploreSubtitle": "Challenges, leaderboard, coaching, gear and AI tools.",
+  "exploreChallenges": "Challenges",
+  "exploreChallengesSubtitle": "Join a challenge and earn points",
+  "exploreLeaderboard": "Leaderboard",
+  "exploreLeaderboardSubtitle": "See how members rank this month",
+  "exploreAiCoach": "AI coach",
+  "exploreAiCoachSubtitle": "Plan gym services and sessions",
+  "exploreAssistant": "AI gym assistant",
+  "exploreAssistantSubtitle": "Hours, rules and services",
+  "exploreServices": "Classes and training",
+  "exploreServicesSubtitle": "Group classes and personal training",
+  "explorePartners": "Training partners",
+  "explorePartnersSubtitle": "Find members with matching schedules",
+  "exploreShop": "Club shop",
+  "exploreShopSubtitle": "Browse and reserve gear",
+  "exploreEmptyTitle": "Nothing to explore yet",
+  "exploreEmptyMessage": "Your gym has not turned on any of these features."
 }
