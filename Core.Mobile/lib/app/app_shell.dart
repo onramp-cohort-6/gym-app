@@ -23,25 +23,27 @@ class AppShell extends StatelessWidget {
         if (!didPop) shell.goBranch(0);
       },
       child: Scaffold(
-      body: shell,
-      bottomNavigationBar: AppBottomNav(
-        selectedIndex: shell.currentIndex,
-        // Tapping the open tab again returns to its first page.
-        onSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
-        items: [
-          AppNavItem(icon: Symbols.home, label: l10n.navHome),
-          AppNavItem(icon: Symbols.explore, label: l10n.navExplore),
-          AppNavItem(
-            icon: Symbols.qr_code_scanner,
-            label: l10n.navCheckIn,
-            isHighlighted: true,
+        body: shell,
+        bottomNavigationBar: AppBottomNav(
+          selectedIndex: shell.currentIndex,
+          // Tapping the open tab again returns to its first page.
+          onSelected: (index) => shell.goBranch(
+            index,
+            initialLocation: index == shell.currentIndex,
           ),
-          AppNavItem(icon: Symbols.chat_bubble, label: l10n.navChats),
-          AppNavItem(icon: Symbols.person, label: l10n.navProfile),
-        ],
+          items: [
+            AppNavItem(icon: Symbols.home, label: l10n.navHome),
+            AppNavItem(icon: Symbols.explore, label: l10n.navExplore),
+            AppNavItem(
+              icon: Symbols.qr_code_scanner,
+              label: l10n.navCheckIn,
+              isHighlighted: true,
+            ),
+            AppNavItem(icon: Symbols.chat_bubble, label: l10n.navChats),
+            AppNavItem(icon: Symbols.person, label: l10n.navProfile),
+          ],
+        ),
       ),
-    ),
     );
   }
 }
