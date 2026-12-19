@@ -18,6 +18,7 @@ import 'package:gymhive/features/join_gym/join_gym_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_pending_page.dart';
 import 'package:gymhive/features/services/book_session_page.dart';
 import 'package:gymhive/features/services/service_detail_page.dart';
+import 'package:gymhive/features/services/my_bookings_page.dart';
 import 'package:gymhive/features/services/services_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
@@ -498,18 +499,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppRoutes.badges,
                     AppScreen.badges,
                   ),
-                  _placeholder(
-                    AppRoutes.profile,
-                    AppRoutes.bookings,
-                    AppScreen.myBookings,
+                  GoRoute(
+                    path: AppRoutes.bookings.substring(
+                      AppRoutes.profile.length + 1,
+                    ),
+                    builder: (context, state) => const MyBookingsPage(),
                     routes: [
-                      // No booking detail screen exists yet: this is My bookings
-                      // opened on one booking.
-                      _placeholder(
-                        AppRoutes.bookings,
-                        AppRoutes.bookingPattern,
-                        AppScreen.myBookings,
-                        idParam: 'bookingId',
+                      // No booking detail screen exists yet: a link to one
+                      // booking opens My bookings.
+                      GoRoute(
+                        path: AppRoutes.bookingPattern.substring(
+                          AppRoutes.bookings.length + 1,
+                        ),
+                        builder: (context, state) => const MyBookingsPage(),
                       ),
                     ],
                   ),

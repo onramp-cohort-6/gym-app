@@ -103,3 +103,55 @@ class BookingException implements Exception {
   const BookingException(this.failure);
   final BookingFailure failure;
 }
+
+/// The three lists on My bookings (stub `MyBookingView`).
+enum MyBookingView { upcoming, pending, history }
+
+/// One of the member's bookings (stub `MyBookingDto`). The two flags come
+/// from the API: withdraw is allowed only while Requested, a cancellation
+/// request only after approval.
+class MyBooking {
+  const MyBooking({
+    required this.id,
+    required this.status,
+    required this.serviceName,
+    required this.kind,
+    required this.startsAt,
+    required this.canWithdraw,
+    required this.canCancel,
+    this.coachName,
+    this.spaceName,
+    this.note,
+  });
+
+  final String id;
+  final BookingStatus status;
+  final String serviceName;
+  final ServiceKind kind;
+  final String? coachName;
+  final String? spaceName;
+  final DateTime startsAt;
+  final String? note;
+  final bool canWithdraw;
+  final bool canCancel;
+
+  MyBooking withStatus(BookingStatus next) => MyBooking(
+    id: id,
+    status: next,
+    serviceName: serviceName,
+    kind: kind,
+    startsAt: startsAt,
+    coachName: coachName,
+    spaceName: spaceName,
+    note: note,
+    canWithdraw: next == BookingStatus.requested,
+    canCancel: next == BookingStatus.approved,
+  );
+}
+
+enum BookingActionFailure { notAllowed, network }
+
+class BookingActionException implements Exception {
+  const BookingActionException(this.failure);
+  final BookingActionFailure failure;
+}
