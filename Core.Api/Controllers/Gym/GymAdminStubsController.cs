@@ -53,9 +53,9 @@ public sealed class GymAdminStubsController : ControllerBase
     /// <summary>Find a member by name or member number (search min 2 chars, max 20 results). Needs users.read, checkin.manage or payments.record (checked by the handler).</summary>
     [HttpGet("members/lookup")]
     [Stub]
-    [ProducesResponseType<BaseResponse<IReadOnlyList<MemberLookupDto>>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<IReadOnlyList<MemberLookupDto>>> Lookup([FromQuery] string search) =>
-        this.StubOk(GymAdminSamples.Lookup(search));
+    [ProducesResponseType<BaseResponse<ListResponse<MemberLookupDto>>>(StatusCodes.Status200OK)]
+    public ActionResult<BaseResponse<ListResponse<MemberLookupDto>>> Lookup([FromQuery] string search) =>
+        this.StubOk(new ListResponse<MemberLookupDto>(GymAdminSamples.Lookup(search)));
 
     /// <summary>One member: profile, points, level, last visit, current subscription and open dues.</summary>
     [HttpGet("members/{userId:guid}")]

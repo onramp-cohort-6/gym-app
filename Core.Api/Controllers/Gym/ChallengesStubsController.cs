@@ -20,10 +20,10 @@ public sealed class ChallengesStubsController : ControllerBase
     /// <summary>Challenges with a joined flag per row; status Active or Ended, and Draft for staff (checked by the handler).</summary>
     [HttpGet]
     [Stub]
-    [ProducesResponseType<BaseResponse<IReadOnlyList<ChallengeListItemDto>>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<IReadOnlyList<ChallengeListItemDto>>> GetChallenges([FromQuery] ChallengeStatus? status = null) =>
-        this.StubOk<IReadOnlyList<ChallengeListItemDto>>(
-            ChallengeSamples.All.Where(c => status is null || c.Status == status).Select(ChallengeSamples.Row).ToList());
+    [ProducesResponseType<BaseResponse<ListResponse<ChallengeListItemDto>>>(StatusCodes.Status200OK)]
+    public ActionResult<BaseResponse<ListResponse<ChallengeListItemDto>>> GetChallenges([FromQuery] ChallengeStatus? status = null) =>
+        this.StubOk(new ListResponse<ChallengeListItemDto>(
+            ChallengeSamples.All.Where(c => status is null || c.Status == status).Select(ChallengeSamples.Row).ToList()));
 
     /// <summary>One challenge: dates, description, top-3 rewards, my score and rank.</summary>
     [HttpGet("{id:guid}")]

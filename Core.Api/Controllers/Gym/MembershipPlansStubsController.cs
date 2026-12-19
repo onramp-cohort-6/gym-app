@@ -2,6 +2,7 @@ using Core.Api.Common.Responses;
 using Core.Api.OpenApi;
 using Core.Api.Stubs;
 using Core.Api.Stubs.Samples;
+using Core.Application.Common.Paging;
 using Core.Application.Features.Memberships.Contracts;
 using Core.Domain.Identity;
 using Microsoft.AspNetCore.Authorization;
@@ -19,8 +20,8 @@ public sealed class MembershipPlansStubsController : ControllerBase
     /// <summary>Active plans for any member; memberships.manage also sees archived ones (checked by the handler).</summary>
     [HttpGet]
     [Stub]
-    [ProducesResponseType<BaseResponse<IReadOnlyList<MembershipPlanDto>>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<IReadOnlyList<MembershipPlanDto>>> GetPlans() => this.StubOk(MembershipSamples.Plans);
+    [ProducesResponseType<BaseResponse<ListResponse<MembershipPlanDto>>>(StatusCodes.Status200OK)]
+    public ActionResult<BaseResponse<ListResponse<MembershipPlanDto>>> GetPlans() => this.StubOk(new ListResponse<MembershipPlanDto>(MembershipSamples.Plans));
 
     /// <summary>Create a plan: name, description, duration days, price, sort order.</summary>
     [HttpPost]
