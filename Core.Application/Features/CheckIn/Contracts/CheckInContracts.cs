@@ -11,13 +11,14 @@ public enum CheckInStatus
     Refused,
 }
 
-/// <summary>Why a check-in was refused (ER: <c>CheckIns.RefusalReason</c>).</summary>
+/// <summary>Why a check-in was refused (ER v4.2: <c>CheckIns.RefusalReason</c>, same names as the <c>CheckIn.*</c> error codes).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<CheckInRefusalReason>))]
 public enum CheckInRefusalReason
 {
     LocationDenied,
     TooFar,
-    BadQr,
+    QrInvalid,
+    AlreadyToday,
 }
 
 /// <summary>How a check-in was made (ER: <c>CheckIns.Method</c>).</summary>
