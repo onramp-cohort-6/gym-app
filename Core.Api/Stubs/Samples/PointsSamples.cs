@@ -5,15 +5,21 @@ using static Core.Api.Stubs.Samples.GymSamples;
 namespace Core.Api.Stubs.Samples;
 
 /// <summary>
-/// M4 points, levels, badges and leaderboards. The sample caller is Layla (Silver, 540 points to spend).
+/// M4 points, levels, badges and leaderboards. The sample caller is Layla (Iron Regular, 6,420 lifetime and 1,940 to spend, as on screens 21 and 22).
 /// Transactions are <c>6a1d0004-0002-…</c>, double-points windows <c>6a1d0004-0003-…</c>.
 /// </summary>
 public static class PointsSamples
 {
+    /// <summary>The handbook levels (M4, Seed A), by minimum lifetime points.</summary>
     public static readonly IReadOnlyList<LevelDto> Levels =
-        [new(1, "Starter", 0), new(2, "Bronze", 200), new(3, "Silver", 600), new(4, "Gold", 1500), new(5, "Platinum", 3000)];
+    [
+        new(1, "Rookie", 0), new(2, "Starter", 500), new(3, "Committed", 2000), new(4, "Iron Regular", 4500),
+        new(5, "Gym Veteran", 7500), new(6, "Club Captain", 12000),
+    ];
 
     public static LevelDto LevelFor(int lifetime) => Levels.Last(l => l.MinLifetimePoints <= lifetime);
+
+    public static LevelDto? NextLevelFor(int lifetime) => Levels.FirstOrDefault(l => l.MinLifetimePoints > lifetime);
 
     /// <summary>Weekly visit bonuses: Streak3 to Streak5 and Visit6, Visit7 (the mixed naming is intended).</summary>
     public static readonly IReadOnlyList<WeekBonusDto> WeekBonuses = [new(3, 25), new(4, 40), new(5, 75), new(6, 100), new(7, 125)];
@@ -33,11 +39,11 @@ public static class PointsSamples
             new DateTimeOffset(2027, 1, 3, 22, 0, 0, TimeSpan.Zero), new DateTimeOffset(2027, 1, 10, 22, 0, 0, TimeSpan.Zero), 2),
     ];
 
-    public const int LaylaBalance = 540;
-    public const int LaylaLifetime = 870;
+    public const int LaylaBalance = 1940;
+    public const int LaylaLifetime = 6420;
 
-    public static readonly PointsSummaryDto LaylaSummary = new(LaylaBalance, LaylaLifetime, LevelFor(LaylaLifetime), Levels[3],
-        Levels[3].MinLifetimePoints - LaylaLifetime, 4, 2, 3, [new DateOnly(2026, 12, 14), new DateOnly(2026, 12, 15)], WeekBonuses, null);
+    public static readonly PointsSummaryDto LaylaSummary = new(LaylaBalance, LaylaLifetime, LevelFor(LaylaLifetime),
+        NextLevelFor(LaylaLifetime), NextLevelFor(LaylaLifetime)?.MinLifetimePoints - LaylaLifetime, 4, 2, 3, [new DateOnly(2026, 12, 14), new DateOnly(2026, 12, 15)], WeekBonuses, null);
 
     private static PointTransactionDto Tx(int n, int daysAgo, int points, PointReason reason, string title, string? detail = null) =>
         new(Guid.Parse($"6a1d0004-0002-4000-8000-{n:D12}"), Now.AddDays(-daysAgo).AddHours(-n), points, reason, title, detail);
@@ -59,7 +65,7 @@ public static class PointsSamples
 
     private static readonly Standing[] Standings =
     [
-        new(Omar, 420, 1640), new(Layla, 385, LaylaLifetime), new(Sara, 310, 760), new(Nour, 260, 540), new(Karim, 190, 320), new(Rami, 120, 150),
+        new(Omar, 420, 9800), new(Layla, 385, LaylaLifetime), new(Sara, 310, 3100), new(Nour, 260, 1250), new(Karim, 190, 640), new(Rami, 120, 150),
     ];
 
     public static LeaderboardDto Leaderboard(LeaderboardPeriod period)
