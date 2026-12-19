@@ -13,13 +13,11 @@ class SessionState {
   /// True only when staff approved the membership.
   bool get hasGym => membershipStatus == MembershipStatus.active;
 
-  SessionState copyWith({
-    bool? signedIn,
-    MembershipStatus? membershipStatus,
-  }) => SessionState(
-    signedIn: signedIn ?? this.signedIn,
-    membershipStatus: membershipStatus ?? this.membershipStatus,
-  );
+  SessionState copyWith({bool? signedIn, MembershipStatus? membershipStatus}) =>
+      SessionState(
+        signedIn: signedIn ?? this.signedIn,
+        membershipStatus: membershipStatus ?? this.membershipStatus,
+      );
 }
 
 /// Fake session for the router. Always signed in with an active gym.
