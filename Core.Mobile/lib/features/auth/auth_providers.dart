@@ -55,6 +55,34 @@ class SignInNotifier extends Notifier<ActionState> {
   }
 }
 
+final signUpProvider =
+    NotifierProvider.autoDispose<SignUpNotifier, ActionState>(
+      SignUpNotifier.new,
+    );
+
+class SignUpNotifier extends Notifier<ActionState> {
+  @override
+  ActionState build() => const ActionState.idle();
+
+  Future<void> submit(SignUpRequest request) async {
+    state = const ActionState(ActionStatus.loading);
+    try {
+      final result = await ref.read(authRepositoryProvider).signUp(request);
+      state = const ActionState(ActionStatus.success);
+      ref
+          .read(sessionProvider.notifier)
+          .set(
+            SessionState(
+              signedIn: true,
+              membershipStatus: result.membershipStatus,
+            ),
+          );
+    } on Object catch (error) {
+      state = ActionState(ActionStatus.failure, failure: _failureOf(error));
+    }
+  }
+}
+
 final forgotPasswordProvider =
     NotifierProvider.autoDispose<ForgotPasswordNotifier, ActionState>(
       ForgotPasswordNotifier.new,

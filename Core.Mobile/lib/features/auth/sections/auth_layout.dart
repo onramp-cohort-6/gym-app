@@ -43,6 +43,8 @@ class AuthLayout extends StatelessWidget {
 String authFailureMessage(AppLocalizations l10n, AuthFailure failure) =>
     switch (failure) {
       AuthFailure.invalidCredentials => l10n.authErrorInvalidCredentials,
+      AuthFailure.emailTaken => l10n.authErrorEmailTaken,
+      AuthFailure.usernameTaken => l10n.authErrorUsernameTaken,
       AuthFailure.resetUnavailable => l10n.authErrorResetUnavailable,
       AuthFailure.network => l10n.authErrorNetwork,
     };
