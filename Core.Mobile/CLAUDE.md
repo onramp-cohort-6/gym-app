@@ -49,6 +49,10 @@ features/<name>/
    `docs/gym/er-diagrams.md` win.
 3. Add the path to `AppRoutes` and the route to `lib/app/router.dart`. Pages inside a tab go in that tab's branch;
    full-screen pages go next to the shell route.
+   Open a tab page with `context.go` and a full-screen page with `context.push`, so back returns to where the member
+   was. Parameter names are the API ids (`bookingId`, `postId`). A screen without a page uses `PlaceholderPage` with
+   a name from `AppScreen`; delete the `AppScreen` value when the real page replaces it.
+   Deep links are `gymhive://app/...` (`AppDeepLinks`); each redirects to the page inside its tab.
 4. Add every text to both ARB files.
 5. Check it on the emulator in English and Arabic. Attach screenshots and list differences from the reference in the PR.
 
