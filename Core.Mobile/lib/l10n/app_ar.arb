@@ -523,5 +523,11 @@
   "partnersEmptyTitle": "لا يوجد أعضاء مطابقون",
   "partnersEmptyMessage": "جرّب مرشحات أو كلمات بحث أخرى.",
   "partnersRequests": "الطلبات",
-  "partnersOpen": "متاح"
+  "partnersOpen": "متاح",
+  "today": "اليوم",
+  "yesterday": "أمس",
+  "pointsHistoryEmpty": "لا توجد نقاط هنا بعد",
+  "pointsFilterAll": "الكل",
+  "pointsFilterEarned": "المكتسبة",
+  "pointsFilterSpent": "المنفقة"
 }

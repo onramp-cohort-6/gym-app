@@ -835,19 +835,40 @@
   "partnersAfternoon": "Afternoon",
   "partnersEvening": "Evening",
   "partnersTimeRange": "{from} – {to}",
-  "@partnersTimeRange": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@partnersTimeRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "partnersListSeparator": ", ",
   "partnersViewProfile": "View profile",
   "partnersTrainTogether": "Train together",
   "partnersRequestSent": "Request sent",
   "partnersAnswerRequest": "Answer request",
   "partnersAskAgainFrom": "Ask again from {date}",
-  "@partnersAskAgainFrom": {"placeholders": {"date": {"type": "String"}}},
+  "@partnersAskAgainFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "partnersCannotAskYet": "Cannot ask yet",
   "partnersLoadMore": "Load more",
   "partnersLoadMoreFailed": "Could not load more members.",
   "partnersEmptyTitle": "No members match",
   "partnersEmptyMessage": "Try other filters or search words.",
   "partnersRequests": "Requests",
-  "partnersOpen": "Open"
+  "partnersOpen": "Open",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "pointsHistoryEmpty": "No points here yet",
+  "pointsFilterAll": "All",
+  "pointsFilterEarned": "Earned",
+  "pointsFilterSpent": "Spent"
 }

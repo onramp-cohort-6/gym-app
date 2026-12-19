@@ -23,3 +23,86 @@ final myPointsProvider = FutureProvider<MyPoints>((ref) {
   if (repository == null) throw StateError('No points data source.');
   return repository.getMyPoints();
 });
+
+/// The filter above the history: null is all, else earned or spent.
+final pointsDirectionProvider =
+    NotifierProvider<PointsDirectionNotifier, PointsDirection?>(
+      PointsDirectionNotifier.new,
+    );
+
+class PointsDirectionNotifier extends Notifier<PointsDirection?> {
+  @override
+  PointsDirection? build() => null;
+
+  void select(PointsDirection? direction) => state = direction;
+}
+
+/// The loaded history rows and the cursor for the next page.
+class PointsHistory {
+  const PointsHistory({
+    required this.items,
+    required this.nextCursor,
+    this.isLoadingMore = false,
+  });
+
+  final List<PointsTransaction> items;
+  final String? nextCursor;
+  final bool isLoadingMore;
+
+  bool get hasMore => nextCursor != null;
+}
+
+/// `GET /me/points/transactions` for the selected filter, page by page.
+final pointsHistoryProvider =
+    AsyncNotifierProvider<PointsHistoryNotifier, PointsHistory>(
+      PointsHistoryNotifier.new,
+    );
+
+class PointsHistoryNotifier extends AsyncNotifier<PointsHistory> {
+  @override
+  Future<PointsHistory> build() async {
+    final repository = ref.watch(pointsRepositoryProvider);
+    if (repository == null) throw StateError('No points data source.');
+    final page = await repository.getTransactions(
+      direction: ref.watch(pointsDirectionProvider),
+    );
+    return PointsHistory(items: page.items, nextCursor: page.nextCursor);
+  }
+
+  /// Adds the next page. Does nothing while loading or on the last page.
+  Future<void> loadMore() async {
+    final current = state.value;
+    final repository = ref.read(pointsRepositoryProvider);
+    if (current == null ||
+        repository == null ||
+        !current.hasMore ||
+        current.isLoadingMore) {
+      return;
+    }
+    state = AsyncData(
+      PointsHistory(
+        items: current.items,
+        nextCursor: current.nextCursor,
+        isLoadingMore: true,
+      ),
+    );
+    final direction = ref.read(pointsDirectionProvider);
+    try {
+      final page = await repository.getTransactions(
+        cursor: current.nextCursor,
+        direction: direction,
+      );
+      // The filter changed meanwhile: build() already loads the new list.
+      if (direction != ref.read(pointsDirectionProvider)) return;
+      state = AsyncData(
+        PointsHistory(
+          items: [...current.items, ...page.items],
+          nextCursor: page.nextCursor,
+        ),
+      );
+    } catch (_) {
+      // Keep what is loaded. Pull to refresh starts over.
+      state = AsyncData(current);
+    }
+  }
+}
