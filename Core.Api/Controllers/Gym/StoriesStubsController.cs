@@ -19,9 +19,9 @@ public sealed class StoriesStubsController : ControllerBase
     /// <summary>Active stories grouped by author, unseen first. Any member.</summary>
     [HttpGet]
     [Stub]
-    [ProducesResponseType<BaseResponse<IReadOnlyList<StoryGroupDto>>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<IReadOnlyList<StoryGroupDto>>> GetStories() =>
-        this.StubOk(SocialSamples.StoryGroups(SocialSamples.SeenStories));
+    [ProducesResponseType<BaseResponse<ListResponse<StoryGroupDto>>>(StatusCodes.Status200OK)]
+    public ActionResult<BaseResponse<ListResponse<StoryGroupDto>>> GetStories() =>
+        this.StubOk(new ListResponse<StoryGroupDto>(SocialSamples.StoryGroups(SocialSamples.SeenStories)));
 
     /// <summary>Record that the caller viewed a story; idempotent, and the owner's own view is not counted. Any member.</summary>
     [HttpPost("{id:guid}/views")]

@@ -1,9 +1,7 @@
 using System.Text.Json.Serialization;
+using Core.Application.Features.Gyms.Contracts;
 
 namespace Core.Application.Features.Ai.Contracts;
-
-[JsonConverter(typeof(JsonStringEnumConverter<KnowledgeSourceType>))]
-public enum KnowledgeSourceType { Upload, Text, Faq, Policy }
 
 [JsonConverter(typeof(JsonStringEnumConverter<KnowledgeDocumentStatus>))]
 public enum KnowledgeDocumentStatus { Draft, Indexing, Indexed, Failed }

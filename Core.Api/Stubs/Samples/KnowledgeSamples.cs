@@ -1,4 +1,5 @@
 using Core.Application.Features.Ai.Contracts;
+using Core.Application.Features.Gyms.Contracts;
 using static Core.Api.Stubs.Samples.GymSamples;
 
 namespace Core.Api.Stubs.Samples;

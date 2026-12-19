@@ -70,9 +70,9 @@ public sealed class KnowledgeStubsController : ControllerBase
     /// <summary>Test search: a query in, ranked chunks with scores out; this gym's chunks only. Needs knowledge.manage (#153).</summary>
     [HttpPost("search")]
     [Stub]
-    [ProducesResponseType<BaseResponse<IReadOnlyList<KnowledgeSearchHitDto>>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<IReadOnlyList<KnowledgeSearchHitDto>>> Search([FromBody] KnowledgeSearchRequest request) =>
-        this.StubOk<IReadOnlyList<KnowledgeSearchHitDto>>(KnowledgeSamples.Hits.Take(Math.Clamp(request.Take ?? 5, 1, 20)).ToList());
+    [ProducesResponseType<BaseResponse<ListResponse<KnowledgeSearchHitDto>>>(StatusCodes.Status200OK)]
+    public ActionResult<BaseResponse<ListResponse<KnowledgeSearchHitDto>>> Search([FromBody] KnowledgeSearchRequest request) =>
+        this.StubOk(new ListResponse<KnowledgeSearchHitDto>(KnowledgeSamples.Hits.Take(Math.Clamp(request.Take ?? 5, 1, 20)).ToList()));
 
     private static KnowledgeDocumentDto Find(Guid id) =>
         KnowledgeSamples.Documents.FirstOrDefault(d => d.Id == id) ?? KnowledgeSamples.OpeningHours with { Id = id };
