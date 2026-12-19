@@ -15,6 +15,10 @@ public static class TrainTogetherSamples
     private static PreferredTimeSlot Slot(DayOfWeek day, int fromHour, int toHour, int toMinute = 0) =>
         new(day, new TimeOnly(fromHour, 0), new TimeOnly(toHour, toMinute));
 
+    /// <summary>A suggested training time given as gym-local (Beirut, UTC+2 in winter) wall-clock time, sent as UTC.</summary>
+    private static DateTimeOffset Suggested(int year, int month, int day, int localHour) =>
+        new DateTimeOffset(year, month, day, localHour, 0, 0, TimeSpan.FromHours(2)).ToUniversalTime();
+
     public static readonly IReadOnlyList<PartnershipDto> Partnerships =
     [
         new(Guid.Parse("6a1d0008-0004-4000-8000-000000000001"), Omar.Ref, PartnershipStatus.Active, Now.AddDays(-40), null, DirectChatSamples.OmarChatId),
@@ -36,10 +40,10 @@ public static class TrainTogetherSamples
     public static readonly IReadOnlyList<PartnerRequestDto> Incoming =
     [
         new(Guid.Parse("6a1d0008-0003-4000-8000-000000000001"), Nour.UserId, Nour.DisplayName, Nour.AvatarUrl,
-            "مرحبا! هل تريدين التمرن معي يوم الإثنين صباحاً؟", Slot(DayOfWeek.Monday, 7, 8, 30), PartnerRequestStatus.Pending,
+            "مرحبا! هل تريدين التمرن معي يوم الإثنين صباحاً؟", Suggested(2026, 12, 21, 7), PartnerRequestStatus.Pending,
             Now.AddHours(-6), Now.AddDays(7).AddHours(-6), null),
         new(Guid.Parse("6a1d0008-0003-4000-8000-000000000002"), Sara.UserId, Sara.DisplayName, Sara.AvatarUrl,
-            "Want to do Wednesday yoga together?", Slot(DayOfWeek.Wednesday, 18, 19), PartnerRequestStatus.Accepted,
+            "Want to do Wednesday yoga together?", Suggested(2026, 12, 2, 18), PartnerRequestStatus.Accepted,
             Now.AddDays(-21), Now.AddDays(-14), null),
     ];
 
@@ -48,7 +52,7 @@ public static class TrainTogetherSamples
         new(Guid.Parse("6a1d0008-0003-4000-8000-000000000003"), Rami.UserId, Rami.DisplayName, Rami.AvatarUrl,
             "Saturday morning run on the treadmills?", null, PartnerRequestStatus.Pending, Now.AddDays(-1), Now.AddDays(6), null),
         new(Guid.Parse("6a1d0008-0003-4000-8000-000000000004"), Omar.UserId, Omar.DisplayName, Omar.AvatarUrl,
-            "Could you spot me on squats?", Slot(DayOfWeek.Monday, 7, 8, 30), PartnerRequestStatus.Accepted, Now.AddDays(-41), Now.AddDays(-34), null),
+            "Could you spot me on squats?", Suggested(2026, 11, 9, 7), PartnerRequestStatus.Accepted, Now.AddDays(-41), Now.AddDays(-34), null),
     ];
 
     public static PartnerRequestDto Request(Guid id) =>

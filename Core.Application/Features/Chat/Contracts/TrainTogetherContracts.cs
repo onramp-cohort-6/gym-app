@@ -51,8 +51,8 @@ public sealed record PartnerSearchRowDto(
     RequestState RequestState,
     DateTimeOffset? CanRequestFrom);
 
-/// <summary>Body of <c>POST /partner-requests</c>. A null SuggestedTime means "my own preferred times".</summary>
-public sealed record CreatePartnerRequest(Guid TargetUserId, PreferredTimeSlot? SuggestedTime, string? Message);
+/// <summary>Body of <c>POST /partner-requests</c>. SuggestedTime is one proposed date and time (UTC, like booking times); null means "my own preferred times".</summary>
+public sealed record CreatePartnerRequest(Guid TargetUserId, DateTimeOffset? SuggestedTime, string? Message);
 
 /// <summary>A new request and when it expires.</summary>
 public sealed record PartnerRequestCreatedDto(Guid Id, PartnerRequestStatus Status, DateTimeOffset ExpiresAt);
@@ -64,7 +64,7 @@ public sealed record PartnerRequestDto(
     string DisplayName,
     string? AvatarUrl,
     string? Message,
-    PreferredTimeSlot? SuggestedTime,
+    DateTimeOffset? SuggestedTime,
     PartnerRequestStatus Status,
     DateTimeOffset CreatedAt,
     DateTimeOffset ExpiresAt,
