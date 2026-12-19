@@ -102,5 +102,25 @@
   "screenReels": "Reels",
   "screenStory": "Story",
   "screenStoryViewers": "Story viewers",
-  "screenReport": "Report"
+  "screenReport": "Report",
+  "sampleDataMessage": "Sample data. This screen is not connected to the server yet.",
+  "checkInLocationDeniedTitle": "Location access is off",
+  "checkInLocationDeniedMessage": "We need your location to confirm you are at the gym. No points were added.",
+  "checkInTooFarTitle": "You are outside the gym",
+  "checkInTooFarMessage": "You seem to be outside the gym's check-in area. Move closer to the entrance and scan again.",
+  "checkInQrInvalidTitle": "This QR code doesn't work",
+  "checkInQrInvalidMessage": "This is not your gym's current check-in code. Scan the QR code at the front desk.",
+  "checkInAlreadyTodayTitle": "Already checked in today",
+  "checkInAlreadyTodayMessage": "You already checked in today. One check-in a day earns points.",
+  "checkInAlreadyTodayAtMessage": "You already checked in today at {time}. One check-in a day earns points.",
+  "@checkInAlreadyTodayAtMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "checkInScanAgain": "Scan again",
+  "checkInOpenLocationSettings": "Open location settings",
+  "checkInBackHome": "Back to home"
 }
