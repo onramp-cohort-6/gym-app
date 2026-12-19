@@ -626,6 +626,7 @@ Add new service registrations to the relevant `DependencyInjection.cs`, never di
 | `Webhooks:*` | Outbound webhooks (Phase 14): `MaxSubscriptionsPerWorkspace` (10), `MaxPendingDeliveriesPerSubscription` (1000), `MaxPayloadBytes` (65536), `TestEventsPerMinute` (5), `DeliveryRetentionDays` (30), `AutoDisableAfterFailures` (10), `TimeoutSeconds` (10), `AllowInsecureHttp` (false; true in Development), `AllowPrivateNetworks` (false, tests only) |
 | `PasswordPolicy:MinLength` | Minimum password length (default 12; max 256 is fixed) |
 | `Swagger:Enabled` | OpenAPI + Swagger UI; default on only in Development |
+| `Stubs:Enabled` | Contract stub endpoints (S0.1, `docs/gym/api-contract.md`). Off: every `[Stub]` action answers 501 `Stub.Disabled`. Default `false`; `true` in Development. Env `Stubs__Enabled` |
 | `DataProtection:CertificatePath` / `:CertificatePassword` | PKCS#12 that encrypts the Data Protection key ring |
 | `PasswordPolicy:*` | Complexity rules (MinLength, RequireUppercase, etc.) |
 | `Email:Provider` | `"Logging"` (default, dev stub) or `"Resend"` — credentials in the `resend-email` `AppIntegration` row. Flat key, no shipped appsettings section |

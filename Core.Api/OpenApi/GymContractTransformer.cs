@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Core.Api.Stubs;
 using Core.Application.Common.Features;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.OpenApi;
@@ -10,9 +11,11 @@ namespace Core.Api.OpenApi;
 /// Shapes the generated OpenAPI document into the gym API contract (P.6A, docs/gym/api-contract.md):
 /// declares the twelve module tags (M1 to M11 plus Platform) in a fixed order, each with its feature
 /// key(s) (<c>x-feature-key</c>) and an example error code (<c>x-error-code-example</c>); adds the
-/// shared <c>ApiEnvelope</c>, <c>CursorPage</c> and <c>OffsetPage</c> component schemas; and gives every
-/// operation exactly one module tag chosen from its controller name. Paths, parameters, responses
-/// and security are left as generated. Registered via <c>AddOpenApi</c> in Program.cs.
+/// shared <c>ApiEnvelope</c>, <c>CursorPage</c> and <c>OffsetPage</c> component schemas; gives every
+/// operation exactly one module tag (the controller's <see cref="GymModuleAttribute"/>, else its controller
+/// name, else Platform); and marks stubs (S0.1) with <c>x-stub: true</c> and their <see cref="StubErrorsAttribute"/>
+/// codes as <c>x-error-codes</c>. Paths, parameters, responses and security are left as generated.
+/// Registered via <c>AddOpenApi</c> in Program.cs.
 /// </summary>
 internal sealed class GymContractTransformer : IOpenApiDocumentTransformer, IOpenApiOperationTransformer
 {
@@ -48,9 +51,26 @@ internal sealed class GymContractTransformer : IOpenApiDocumentTransformer, IOpe
         new(Platform, "Starter platform features: auth, account, workspaces, admin.", [], "Auth.InvalidCredentials"),
     ];
 
+    /// <summary><see cref="GymModuleAttribute"/> value to tag name.</summary>
+    private static readonly Dictionary<GymModuleTag, string> AttributeModules = new()
+    {
+        [GymModuleTag.M1] = M1,
+        [GymModuleTag.M2] = M2,
+        [GymModuleTag.M3] = M3,
+        [GymModuleTag.M4] = M4,
+        [GymModuleTag.M5] = M5,
+        [GymModuleTag.M6] = M6,
+        [GymModuleTag.M7] = M7,
+        [GymModuleTag.M8] = M8,
+        [GymModuleTag.M9] = M9,
+        [GymModuleTag.M10] = M10,
+        [GymModuleTag.M11] = M11,
+        [GymModuleTag.Platform] = Platform,
+    };
+
     /// <summary>
-    /// Controller name (without the "Controller" suffix) to module tag. Any controller not listed is Platform.
-    /// S0.1 adds an entry here for each gym stub controller as it lands.
+    /// Controller name (without the "Controller" suffix) to module tag, for controllers written before
+    /// <see cref="GymModuleAttribute"/>. New gym controllers carry the attribute instead.
     /// </summary>
     private static readonly Dictionary<string, string> ControllerModules = new(StringComparer.Ordinal)
     {
@@ -80,10 +100,29 @@ internal sealed class GymContractTransformer : IOpenApiDocumentTransformer, IOpe
         OpenApiOperationTransformerContext context,
         CancellationToken cancellationToken)
     {
-        var controller = (context.Description.ActionDescriptor as ControllerActionDescriptor)?.ControllerName;
-        var module = controller is not null && ControllerModules.TryGetValue(controller, out var mapped) ? mapped : Platform;
+        var action = context.Description.ActionDescriptor;
+        var controller = (action as ControllerActionDescriptor)?.ControllerName;
+        var attribute = action.EndpointMetadata.OfType<GymModuleAttribute>().FirstOrDefault();
+        var module = attribute is not null ? AttributeModules[attribute.Module]
+            : controller is not null && ControllerModules.TryGetValue(controller, out var mapped) ? mapped
+            : Platform;
 
         operation.Tags = new HashSet<OpenApiTagReference> { new(module, context.Document) };
+
+        if (action.EndpointMetadata.OfType<StubAttribute>().Any())
+        {
+            operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
+            operation.Extensions["x-stub"] = new JsonNodeExtension(JsonValue.Create(true));
+        }
+
+        var errors = action.EndpointMetadata.OfType<StubErrorsAttribute>().FirstOrDefault();
+        if (errors is { Codes.Count: > 0 })
+        {
+            operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
+            operation.Extensions["x-error-codes"] =
+                new JsonNodeExtension(new JsonArray(errors.Codes.Select(c => (JsonNode?)JsonValue.Create(c)).ToArray()));
+        }
+
         return Task.CompletedTask;
     }
 

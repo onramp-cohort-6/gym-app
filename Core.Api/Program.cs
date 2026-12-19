@@ -23,6 +23,7 @@ using Core.Api.Middleware;
 using Core.Api.OpenApi;
 using Core.Api.Services;
 using Core.Api.Spa;
+using Core.Api.Stubs;
 using Core.Application;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Options;
@@ -34,9 +35,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog((context, loggerConfiguration) =>
     loggerConfiguration.ReadFrom.Configuration(context.Configuration));
 
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+        options.ModelBinderProviders.Insert(0, new GymLocalValueModelBinderProvider()))
     .AddJsonOptions(options =>
-        options.JsonSerializerOptions.Converters.Add(new DateTimeOffsetFormatConverter()));
+    {
+        options.JsonSerializerOptions.Converters.Add(new DateTimeOffsetFormatConverter());
+        options.JsonSerializerOptions.Converters.Add(new DateOnlyFormatConverter());
+        options.JsonSerializerOptions.Converters.Add(new TimeOnlyFormatConverter());
+    });
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, ClaimsUserIdProvider>();
 builder.Services.AddSingleton<HubConnectionRegistry>();
@@ -45,6 +51,7 @@ builder.Services.AddOpenApi(options =>
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
     options.AddDocumentTransformer<GymContractTransformer>();
     options.AddOperationTransformer<GymContractTransformer>();
+    options.AddSchemaTransformer<GymLocalValueSchemaTransformer>();
 });
 builder.Services.AddProblemDetails();
 builder.Services.AddApplication();
@@ -84,6 +91,9 @@ builder.Services.Configure<AppUrlOptions>(
 
 builder.Services.Configure<EmailOptions>(
     builder.Configuration.GetSection("Email"));
+
+builder.Services.Configure<StubOptions>(
+    builder.Configuration.GetSection("Stubs"));
 
 var maxFileSize = builder.Configuration.GetValue<long>("ImageProcessing:MaxFileSizeBytes", 5_242_880);
 builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = maxFileSize);
