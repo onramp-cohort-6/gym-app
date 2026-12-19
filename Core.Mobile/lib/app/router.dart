@@ -5,6 +5,9 @@ import 'package:gymhive/app/app_screen.dart';
 import 'package:gymhive/app/app_shell.dart';
 import 'package:gymhive/app/placeholder_page.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/auth/forgot_password_page.dart';
+import 'package:gymhive/features/auth/sign_in_page.dart';
+import 'package:gymhive/features/auth/welcome_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/check_in/check_in_page.dart';
 import 'package:gymhive/features/explore/explore_page.dart';
@@ -546,10 +549,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // Full-screen pages: no bottom bar, opened with `push`.
-      top(AppRoutes.welcome, AppScreen.welcome),
-      top(AppRoutes.signIn, AppScreen.signIn),
+      GoRoute(
+        path: AppRoutes.welcome,
+        builder: (context, state) => const WelcomePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.signIn,
+        builder: (context, state) => const SignInPage(),
+      ),
       top(AppRoutes.signUp, AppScreen.createAccount),
-      top(AppRoutes.forgotPassword, AppScreen.forgotPassword),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordPage(),
+      ),
       top(AppRoutes.joinGym, AppScreen.joinGym),
       // A sibling, not a child: back must not return to the join page.
       top(AppRoutes.joinGymPending, AppScreen.joinPending),
