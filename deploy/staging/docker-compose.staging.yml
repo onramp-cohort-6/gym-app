@@ -75,6 +75,9 @@ services:
       RateLimiting__Auth__PermitLimit: ${AUTH_RATE_LIMIT_PER_MINUTE:-30}
       # Staging is internet-facing: Swagger is off unless explicitly enabled (set SWAGGER_ENABLED=true).
       Swagger__Enabled: ${SWAGGER_ENABLED:-false}
+      # Contract stubs (S0.1): off unless explicitly enabled (STUBS_ENABLED=true) for client teams that build against staging.
+      # Stubs return fixed sample data and save nothing. Never enable in production.
+      Stubs__Enabled: ${STUBS_ENABLED:-false}
       # Optional: encrypt the Data Protection key ring (TOTP seeds, integration secrets) with a PKCS#12 cert.
       # DATAPROTECTION_CERT_FILE is the file NAME inside ./secrets (mounted read-only at /run/secrets).
       DataProtection__CertificatePath: ${DATAPROTECTION_CERT_FILE:+/run/secrets/}${DATAPROTECTION_CERT_FILE:-}
