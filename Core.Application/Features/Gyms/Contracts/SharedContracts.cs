@@ -27,3 +27,22 @@ public enum ConversationType
     General,
     Direct,
 }
+
+/// <summary>State of a chat message (ER: <c>Messages.Status</c>). Used by the chats list, direct chats and message moderation.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<MessageStatus>))]
+public enum MessageStatus
+{
+    Sent,
+    Deleted,
+    Hidden,
+}
+
+/// <summary>Where a knowledge-base document came from. Shared by the knowledge base and the assistant's citations.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<KnowledgeSourceType>))]
+public enum KnowledgeSourceType
+{
+    Upload,
+    Text,
+    Faq,
+    Policy,
+}
