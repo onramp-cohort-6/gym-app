@@ -1,0 +1,105 @@
+/// A group class or a one-to-one session (stub `ServiceKind`).
+enum ServiceKind { groupClass, personal }
+
+/// The eight booking statuses of the API (stub `BookingStatus`).
+enum BookingStatus {
+  requested,
+  approved,
+  rejected,
+  withdrawn,
+  cancelRequested,
+  cancelled,
+  attended,
+  noShow,
+}
+
+class Coach {
+  const Coach({required this.id, required this.name, this.title});
+
+  final String id;
+  final String name;
+  final String? title;
+}
+
+/// What the services list and the detail page show (stub `ServiceDto`).
+/// [price] is informational: it is paid at the club, never in the app. Null
+/// means the service is included in the membership.
+class Service {
+  const Service({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.durationMinutes,
+    required this.requiresApproval,
+    required this.currency,
+    this.description,
+    this.price,
+    this.coaches = const [],
+    this.spaceName,
+    this.nextSession,
+  });
+
+  final String id;
+  final String name;
+  final ServiceKind kind;
+  final String? description;
+  final int durationMinutes;
+  final double? price;
+
+  /// The gym's currency code (`Workspace.Currency`).
+  final String currency;
+  final bool requiresApproval;
+  final List<Coach> coaches;
+  final String? spaceName;
+  final ServiceSession? nextSession;
+}
+
+/// One bookable occurrence of a service (stub `ServiceSessionDto`). The time
+/// is the gym's wall-clock time.
+class ServiceSession {
+  const ServiceSession({
+    required this.id,
+    required this.startsAt,
+    required this.capacity,
+    required this.spotsLeft,
+    this.coach,
+    this.spaceName,
+    this.myBookingStatus,
+  });
+
+  final String id;
+  final DateTime startsAt;
+  final int capacity;
+  final int spotsLeft;
+  final Coach? coach;
+  final String? spaceName;
+
+  /// Set when the member already has a booking for this session.
+  final BookingStatus? myBookingStatus;
+
+  bool get isFull => spotsLeft <= 0;
+  bool get isBooked => myBookingStatus != null;
+  bool get isBookable => !isFull && !isBooked;
+}
+
+/// The answer to a booking request (stub `BookingCreatedDto`).
+class BookingCreated {
+  const BookingCreated({
+    required this.id,
+    required this.status,
+    required this.serviceName,
+    required this.startsAt,
+  });
+
+  final String id;
+  final BookingStatus status;
+  final String serviceName;
+  final DateTime startsAt;
+}
+
+enum BookingFailure { sessionFull, alreadyBooked, notBookable, network }
+
+class BookingException implements Exception {
+  const BookingException(this.failure);
+  final BookingFailure failure;
+}

@@ -263,5 +263,66 @@
   "exploreShop": "Club shop",
   "exploreShopSubtitle": "Browse and reserve gear",
   "exploreEmptyTitle": "Nothing to explore yet",
-  "exploreEmptyMessage": "Your gym has not turned on any of these features."
+  "exploreEmptyMessage": "Your gym has not turned on any of these features.",
+  "filterAll": "All",
+  "serviceKindClass": "Group classes",
+  "serviceKindPersonal": "1-on-1 training",
+  "serviceSpotsLeft": "{n, plural, =1{1 spot left} other{{n} spots left}}",
+  "serviceMinutes": "{n} min",
+  "serviceNoSessions": "No upcoming sessions.",
+  "servicesEmptyTitle": "No services here yet",
+  "servicesEmptyMessage": "Nothing matches this filter.",
+  "priceIncluded": "Included",
+  "servicePayAtClub": "Pay at club",
+  "serviceDuration": "Duration",
+  "servicePrice": "Price",
+  "serviceSpace": "Space",
+  "serviceCoaches": "Coaches",
+  "serviceApprovalTitle": "Staff approval required",
+  "serviceApprovalMessage": "Your booking request will be reviewed by the gym's staff. Any payment is handled in person at the club.",
+  "serviceUpcoming": "Upcoming sessions",
+  "serviceBook": "Book a session",
+  "sessionFull": "Full",
+  "sessionBooked": "Booked",
+  "bookSelectCoach": "Coach",
+  "bookAnyCoach": "Any coach",
+  "bookSelectDate": "Date",
+  "bookAvailableSlots": "Available time slots",
+  "bookSelectedSlot": "Selected: {slot}",
+  "bookNote": "Optional note for the coach",
+  "bookApprovalInfo": "A booking request is not a confirmed spot until the gym's staff review it.",
+  "bookNoApprovalInfo": "No approval is needed: your spot is confirmed at once.",
+  "bookSubmitRequest": "Send booking request",
+  "bookSubmit": "Book now",
+  "bookErrorFull": "This session is full. Pick another slot.",
+  "bookErrorAlreadyBooked": "You already have a booking for this session.",
+  "bookErrorNotBookable": "This session can no longer be booked.",
+  "bookErrorNetwork": "Could not send your request. Check your connection and try again.",
+  "bookingRequestedTitle": "Booking request sent",
+  "bookingRequestedMessage": "Pending staff approval. We will tell you when it is decided.",
+  "bookingApprovedTitle": "Booking approved",
+  "bookingApprovedMessage": "Your spot is confirmed.",
+  "bookingViewMine": "View my bookings",
+  "bookingDone": "Done",
+  "@serviceSpotsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@serviceMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@bookSelectedSlot": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  }
 }
