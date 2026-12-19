@@ -1,6 +1,6 @@
 # ER diagrams - Gym Community Platform (OnRamp)
 
-Date: 2026-12-16. Version 4.2 (P.5: invite codes, notification switches, comeback rule; see "Changes in v4.2"). Version 4.1 (2026-12-07) matched the starter code: Workspace.TimeZone, Workspace.LogoUrl, PushDevices. Status: PROPOSED draft for review, with the foundation below already built (checked against the code on 2026-12-09). Everything not listed as built is still proposed.
+Date: 2026-12-19. Version 4.2 (P.5: invite codes, notification switches, comeback rule, review decisions; see "Changes in v4.2"). Version 4.1 (2026-12-07) matched the starter code: Workspace.TimeZone, Workspace.LogoUrl, PushDevices. Status: PROPOSED draft for review, with the foundation below already built (checked against the code on 2026-12-09). Everything not listed as built is still proposed.
 
 ## Built so far (foundation)
 - Tenancy: `IGymScoped` (`Core.Domain/Common`) and one global query filter on `WorkspaceId` (`Core.Infrastructure/Persistence/TenantQueryFilter.cs`, session workspace from `ITenantScope`; no workspace means no rows).
@@ -298,6 +298,8 @@ erDiagram
     uuid WorkspaceId FK "cascade"
     uuid RoleId FK "restrict"
     varchar Status "v4.2, Pending, Active, Rejected, Left; IsActive is true only when Active"
+    uuid ApprovedByUserId "v4.2, nullable, no FK, staff who approved or rejected"
+    tstz ApprovedAt "v4.2, nullable, when it was approved or rejected"
     bool IsActive "false after leaving"
     tstz JoinedAt
     uuid InvitedByUserId "no FK"
@@ -679,7 +681,7 @@ erDiagram
   PointRules {
     uuid Id PK
     uuid WorkspaceId FK
-    varchar Code "CheckIn, Streak3, Streak4, Streak5, Comeback14, ChallengeTop3, BuddyDay, Visit6, Visit7, Referral"
+    varchar Code "CheckIn, Streak3, Streak4, Streak5, Comeback14, ChallengeTop3, BuddyDay, Visit6, Visit7, Referral (T3)"
     int Points "gym can change"
     bool IsEnabled "gym can switch"
   }
@@ -718,6 +720,7 @@ erDiagram
     int LevelNumber FK "from Levels"
     int StreakWeeks
     int BestStreakWeeks "v4.2"
+    date StreakWeekStart "v4.2, gym-local Monday of the last week counted"
     int EarnedToday "v4.2, earned points on EarnedTodayDate"
     date EarnedTodayDate "v4.2, gym-local date"
     date LastCheckInDate
@@ -1097,7 +1100,7 @@ erDiagram
     uuid RequesterUserId FK
     uuid TargetUserId FK
     text Message
-    varchar SuggestedTime "nullable, own time or suggested time"
+    tstz SuggestedTime "nullable, one proposed date and time in UTC; null = own preferred times"
     varchar Status "Pending, Accepted, Declined, Expired, Cancelled"
     tstz ExpiresAt "created plus gym request expiry days"
     tstz RespondedAt "nullable, decline wait counts from here"
@@ -1527,11 +1530,17 @@ erDiagram
 7. **From the v4.2 page (2026-12-13).** `MemberSubscriptions.Status` adds `Frozen` (`Active, Frozen, Expired, Cancelled`). Booking statuses are `Requested, Approved, Rejected, Withdrawn, CancelRequested, Cancelled, Attended, NoShow` (old names `CancellationRequested`, `CancelledByStaff`). `Challenges.Metric` is `CheckIns` only in V1; `Points` and `Sessions` are P2. `ShopItems` gets `MaxPerReservation` (default 3), and `ReservationValidHours` defaults to 48. `Conversations.Type` `Direct` is for partners only, and `Messages.ReplyToStoryId` is allowed only if the two are partners.
 8. **Point notes and reservation numbers (Ali, 2026-12-17, for P.6L).** `PointTransactions.Note` (nullable, max 200) holds the text staff type for adjustments and check-in corrections; `Reason` keeps its meaning. `ShopReservations.ReservationNumber` counts up per gym, is unique with `WorkspaceId` and is shown as `R-0042`. `GymSettings.NextReservationNumber` (default 1) hands out the next number with one atomic UPDATE per reservation.
 9. **Review changes (Yasser and Ali, 2026-12-18).**
-   - **Join approval.** With `GymSettings.JoinRequiresApproval` on, `POST /gyms/join` (gym or member code) creates a `Pending` membership; a gym admin or the front desk approves or rejects it. `WorkspaceMemberships.Status` is the gym's truth and `IsActive` stays the starter's access flag: true only when `Active`, so `Pending`, `Rejected` and `Left` members get no gym content. One `Pending` or `Active` membership per user per gym (partial unique index); a `Rejected` user may ask again.
-   - **Referral.** The member whose code was used gets the `Referral` rule points (default 100) once, when the new member is approved and makes a first accepted check-in within 30 days of approval (idempotency key = referred membership id). The Recruiter badge uses the same rule. Referral points count toward the daily cap.
-   - **Streaks** (week = Monday to Sunday, gym-local). 0 visits breaks the streak, 1 to 2 keep it, 3 or more add 1 (max 1 per week). Visit bonuses in one week: 4th 40, 5th 75, 6th 100, 7th 125. The Regular, Iron Habit and Comeback rules count only weeks with 3 or more visits. `MemberPoints.BestStreakWeeks` keeps the best streak ever.
+   - **Join approval.** With `GymSettings.JoinRequiresApproval` on, `POST /gyms/join` (gym or member code) creates a `Pending` membership; a gym admin or the front desk approves or rejects it, which sets `ApprovedByUserId` and `ApprovedAt`. `WorkspaceMemberships.Status` is the gym's truth and `IsActive` stays the starter's access flag: true only when `Active`, so `Pending`, `Rejected` and `Left` members get no gym content. One `Pending` or `Active` membership per user per gym (partial unique index); a `Rejected` user may ask again.
+   - **Referral (deferred to T3, the last week; not in the first build).** The member whose code was used gets the `Referral` rule points (default 100) once, when the new member is approved and makes a first accepted check-in within 30 days of approval (idempotency key = referred membership id). The Recruiter badge uses the same rule. Referral points count toward the daily cap.
+   - **Streaks** (week = Monday to Sunday, gym-local). 0 visits breaks the streak, 1 to 2 keep it, 3 or more add 1 (max 1 per week). Visit bonuses in one week: 4th 40, 5th 75, 6th 100, 7th 125. The Regular, Iron Habit and Comeback rules count only weeks with 3 or more visits. `MemberPoints.BestStreakWeeks` keeps the best streak ever. `MemberPoints.StreakWeekStart` records the last week already counted, so the weekly update never adds 1 twice for the same week.
    - **Point history.** `PointTransactions.Points` is what was given; `OriginalPoints` keeps the amount before the cap cut it; `Multiplier` shows a double window.
    - **Cap counter.** `MemberPoints.EarnedToday` is updated in one atomic UPDATE (reset when `EarnedTodayDate` is not today's gym-local date, add, check the 300 cap), so two awards at the same moment cannot both pass the cap.
+10. **Review decisions (Yasser, 2026-12-19).**
+   - **Kept:** join approval, the streak rule and the 6th/7th visit bonuses (backend and seed only, no new screens). Referral points move to T3.
+   - **Train together.** `TrainTogetherRequests.SuggestedTime` is one date and time (`timestamptz`), as in the M8 stubs.
+   - **Roles (P.4).** Roles are fixed in V1: the starter Admin (level 1) and the seeded gym roles Manager, Coach, Front desk and Member. No custom roles in V1.
+   - **`GymPolicies` (P.4).** The table stays (it is built). V1 reads only `AdminsCanManageRoles` (default off, used by the role management guard); the member visibility switches are not used in V1.
+   - **`DateOfBirth` (P.4).** The API treats it as a date (`ddMMyyyy`, `DateOnly`). The starter column `Users.DateOfBirth` stays `ddMMyyyy` text, so the starter is not changed.
 
 ## Still unknown (verify)
 - VPS size and domain.
