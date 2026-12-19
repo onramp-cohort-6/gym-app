@@ -13,7 +13,16 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
+    // Android back inside a tab pops that tab's own pages first (the branch
+    // navigator handles it). Only when the tab is at its first page does back
+    // reach this scope: on Home it exits the app, on any other tab it goes to
+    // Home.
+    return PopScope(
+      canPop: shell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) shell.goBranch(0);
+      },
+      child: Scaffold(
       body: shell,
       bottomNavigationBar: AppBottomNav(
         selectedIndex: shell.currentIndex,
@@ -32,6 +41,7 @@ class AppShell extends StatelessWidget {
           AppNavItem(icon: Symbols.person, label: l10n.navProfile),
         ],
       ),
+    ),
     );
   }
 }
