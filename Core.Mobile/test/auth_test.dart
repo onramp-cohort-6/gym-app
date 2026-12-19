@@ -133,6 +133,54 @@ void main() {
     });
   });
 
+  group('create account', () {
+    Future<void> fill(WidgetTester tester, {String username = 'alex'}) async {
+      await tester.enterText(field(0), 'Alex');
+      await tester.enterText(field(1), 'Kareem');
+      await tester.enterText(field(2), 'alex@example.com');
+      await tester.enterText(field(3), username);
+      await tester.enterText(field(4), 'a-long-enough-password');
+      await tester.enterText(field(5), '14031995');
+    }
+
+    testWidgets('a missing gender stops the form', (tester) async {
+      await pumpSignedOut(tester);
+      await tapText(tester, 'Create account');
+      await fill(tester);
+      await tester.ensureVisible(find.byType(FilledButton).last);
+      await tester.tap(find.byType(FilledButton).last);
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a gender.'), findsOneWidget);
+    });
+
+    testWidgets('a taken username shows the error banner', (tester) async {
+      await pumpSignedOut(tester);
+      await tapText(tester, 'Create account');
+      await fill(tester, username: 'taken');
+      await tapText(tester, 'Male');
+      await tester.ensureVisible(find.byType(FilledButton).last);
+      await tester.tap(find.byType(FilledButton).last);
+      await tester.pumpAndSettle();
+      expect(find.text('This username is taken. Try another one.'), findsOne);
+    });
+
+    testWidgets('a valid form creates the account and asks for a gym', (
+      tester,
+    ) async {
+      final container = await pumpSignedOut(tester);
+      await tapText(tester, 'Create account');
+      await fill(tester);
+      await tapText(tester, 'Female');
+      await tester.ensureVisible(find.byType(FilledButton).last);
+      await tester.tap(find.byType(FilledButton).last);
+      await tester.pumpAndSettle();
+      final session = container.read(sessionProvider);
+      expect(session.signedIn, isTrue);
+      expect(session.membershipStatus, MembershipStatus.none);
+      expect(find.text('JOIN A GYM'), findsOneWidget);
+    });
+  });
+
   group('forgot password', () {
     Future<void> open(WidgetTester tester) async {
       await tapText(tester, 'Sign in');
