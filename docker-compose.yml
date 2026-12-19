@@ -85,6 +85,8 @@ services:
       FileStorage__Local__BasePath: wwwroot/uploads/avatars
       FileStorage__Local__BaseUrl: /uploads/avatars
       Swagger__Enabled: ${SWAGGER_ENABLED:-false}
+      # Contract stubs (S0.1): off unless STUBS_ENABLED=true; on, stub routes answer 200 with sample data instead of 501.
+      Stubs__Enabled: ${STUBS_ENABLED:-false}
       # Cache for permission names and feature switches. If Redis is down the API reads PostgreSQL.
       Redis__ConnectionString: redis:6379,password=${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
     restart: unless-stopped
