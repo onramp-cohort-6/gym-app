@@ -143,6 +143,8 @@ cd Core.Client && npm ci && npm run lint && npm run build
 
 # Development: API + Vite with hot reload in one command (needs the database up; see run-starter.sh)
 dotnet run --project Core.Api --launch-profile https
+# Same, with the team's dev secrets from Infisical (README, "Secrets from Infisical"); never print their values
+infisical run --env=dev -- dotnet run --project Core.Api --launch-profile https
 ```
 
 ## Starter updates

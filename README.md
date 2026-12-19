@@ -117,6 +117,43 @@ Ctrl+C stops both. The `http` launch profile runs the API alone. `dotnet test`, 
 - Database: Docker container `gym-app-postgres`, port 5450, database `mono-reactnet-db`
 - First sign-in: `admin@example.com` / `Admin@1234`. You are asked to set a new email and password.
 
+### Secrets from Infisical (optional)
+
+Provider credentials for development (Firebase push today) live in the team's Infisical project, not in
+the repository. Without them the app still runs; push and the other external providers simply stay off.
+
+1. Install the CLI: `brew install infisical/get-cli/infisical` on macOS; other systems:
+   https://infisical.com/docs/cli/overview.
+2. Ask the project owner to add you to the Infisical project. Access is checked by Infisical for every
+   request: logging in without being a member returns nothing.
+3. Sign in: `infisical login` (Infisical Cloud by default; a self-hosted instance needs `--domain`).
+4. Nothing to link: the committed `.infisical.yaml` names the project. It holds only the project id, no
+   credentials. Never commit an `INFISICAL_TOKEN`, a machine identity's client secret or an exported `.env`.
+5. Start the app with the secrets in its environment:
+
+   ```bash
+   infisical run --env=dev -- dotnet run --project Core.Api --launch-profile https
+   ```
+
+   The Vite dev server that `dotnet run` starts inherits the variables, so no `Core.Client/.env.local` is
+   needed. Environment variables override `appsettings*.json`.
+
+What the `dev` environment holds:
+
+| Name | Used by | Meaning |
+|---|---|---|
+| `Push__Provider` | API, at start | `Firebase` switches the push sender from the logging stub to FCM |
+| `VITE_FIREBASE_*` (7 values) | Vite, at dev/build time | Firebase web-app config and Web Push key; public values (see `Core.Client/README.md`, "Web push") |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | nobody, automatically | The server's FCM key. Paste it once per database as platform admin in Settings > Integration > Firebase Cloud Messaging ("Project ID" = `VITE_FIREBASE_PROJECT_ID`, "Service Account JSON" = this value), then switch the integration on |
+
+To copy the key without printing it: `infisical secrets get FIREBASE_SERVICE_ACCOUNT_JSON --env=dev --plain | pbcopy`
+(macOS). When someone leaves the team, remove them from the Infisical project and rotate what they could read.
+
+Not wired yet: the Docker image (`Dockerfile`, stage `client-build`) does not pass `VITE_FIREBASE_*` to the
+client build, so an image built today has no Firebase web config and web push reports "not configured". It
+needs build arguments in the `Dockerfile` and `ci-docker.yml`. CI builds the image once on `stage` and `main`
+re-tags it, so staging and production would share one Firebase web project.
+
 ## Publish and run as one app
 
 ```bash
