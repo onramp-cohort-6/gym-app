@@ -29,6 +29,7 @@ class CheckInResultPage extends ConsumerWidget {
       CheckInAccepted(:final result) => CheckInSuccessView(
         result: result,
         onDone: close,
+        onViewPoints: () => context.go(AppRoutes.points),
       ),
       CheckInRefused(:final refusal) => CheckInRefusedView(
         message: refusalMessage(

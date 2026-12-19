@@ -10,11 +10,13 @@ class CheckInSuccessView extends StatelessWidget {
   const CheckInSuccessView({
     required this.result,
     required this.onDone,
+    required this.onViewPoints,
     super.key,
   });
 
   final CheckInResult result;
   final VoidCallback onDone;
+  final VoidCallback onViewPoints;
 
   @override
   Widget build(BuildContext context) {
@@ -180,6 +182,12 @@ class CheckInSuccessView extends StatelessWidget {
         ],
         const SizedBox(height: AppSpacing.xl),
         AppButton(label: l10n.done, onPressed: onDone),
+        const SizedBox(height: AppSpacing.sm),
+        AppButton(
+          label: l10n.checkInViewPoints,
+          variant: AppButtonVariant.secondary,
+          onPressed: onViewPoints,
+        ),
       ],
     );
   }
