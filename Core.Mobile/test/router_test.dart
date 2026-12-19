@@ -127,7 +127,6 @@ void main() {
       h.session(session(MembershipStatus.none, signedIn: false));
       await tester.pumpAndSettle();
       for (final (path, name) in [
-        (AppRoutes.welcome, 'Welcome'),
         (AppRoutes.signIn, 'Sign in'),
         (AppRoutes.signUp, 'Create account'),
         (AppRoutes.forgotPassword, 'Forgot password'),
@@ -135,6 +134,9 @@ void main() {
         await go(tester, h, path);
         expect(title(name), findsOneWidget, reason: path);
       }
+      // The welcome page has no top bar: the brand stands in for the title.
+      await go(tester, h, AppRoutes.welcome);
+      expect(find.text('GYMHIVE'), findsOneWidget);
     });
 
     testWidgets('the pending screen builds while approval is pending', (
@@ -300,9 +302,9 @@ void main() {
       final h = await pumpApp(tester);
       h.session(session(MembershipStatus.none, signedIn: false));
       await tester.pumpAndSettle();
-      expect(title('Welcome'), findsOneWidget);
+      expect(find.text('GYMHIVE'), findsOneWidget);
       await go(tester, h, AppRoutes.profile);
-      expect(title('Welcome'), findsOneWidget);
+      expect(find.text('GYMHIVE'), findsOneWidget);
     });
 
     testWidgets('no gym goes to Join a gym', (tester) async {
