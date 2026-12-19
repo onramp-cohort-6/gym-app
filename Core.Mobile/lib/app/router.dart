@@ -16,6 +16,8 @@ import 'package:gymhive/features/gym_switcher/gym_switcher_page.dart';
 import 'package:gymhive/features/home/home_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_pending_page.dart';
+import 'package:gymhive/features/profile/edit_profile_page.dart';
+import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -508,20 +510,22 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppRoutes.reservations,
                     AppScreen.myReservations,
                   ),
-                  _placeholder(
-                    AppRoutes.profile,
-                    AppRoutes.editProfile,
-                    AppScreen.editProfile,
+                  GoRoute(
+                    path: AppRoutes.editProfile.substring(
+                      AppRoutes.profile.length + 1,
+                    ),
+                    builder: (context, state) => const EditProfilePage(),
                   ),
                   _placeholder(
                     AppRoutes.profile,
                     AppRoutes.settings,
                     AppScreen.settings,
                     routes: [
-                      _placeholder(
-                        AppRoutes.settings,
-                        AppRoutes.privacy,
-                        AppScreen.privacy,
+                      GoRoute(
+                        path: AppRoutes.privacy.substring(
+                          AppRoutes.settings.length + 1,
+                        ),
+                        builder: (context, state) => const PrivacyPage(),
                       ),
                       _placeholder(
                         AppRoutes.settings,

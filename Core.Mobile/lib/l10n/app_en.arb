@@ -124,7 +124,7 @@
   "fieldUsername": "Username",
   "fieldDateOfBirth": "Date of birth",
   "fieldDateOfBirthHint": "Select your date of birth",
-  "fieldGender": "Gender",
+  "fieldGender": "Gender (optional)",
   "genderMale": "Male",
   "genderFemale": "Female",
   "forgotSubtitle": "Enter your account email and we will send password reset instructions.",
@@ -195,6 +195,53 @@
     "placeholders": {
       "gym": {
         "type": "String"
+      }
+    }
+  },
+  "profileEdit": "Edit profile",
+  "profileWeeks": "{n, plural, =1{1 week} other{{n} weeks}}",
+  "profileCurrentStreak": "Current streak",
+  "profileBestStreak": "Best streak",
+  "fieldBio": "Bio",
+  "fieldBioHelper": "Used by the AI coach and training buddy suggestions.",
+  "fieldGoals": "Fitness goals",
+  "fieldExperience": "Experience level",
+  "experienceBeginner": "Beginner",
+  "experienceIntermediate": "Intermediate",
+  "experienceAdvanced": "Advanced",
+  "fieldTrainingDays": "Preferred training days and times",
+  "trainingRange": "{from}:00 to {to}:00",
+  "fieldDateOfBirthOptional": "Date of birth (optional)",
+  "prefLookingForPartner": "Looking for a training partner",
+  "prefLookingForPartnerHelper": "Appear in your gym's partner discovery and buddy suggestions.",
+  "profileSave": "Save changes",
+  "profileSaved": "Profile saved.",
+  "profileSaveError": "Could not save your profile. Try again.",
+  "privacyNote": "These settings apply only to your membership in this gym and follow the gym's visibility policies.",
+  "prefLeaderboard": "Show me on the leaderboard",
+  "prefLeaderboardHelper": "On by default. Shows your name and points in this gym's rankings.",
+  "prefNotifications": "Notifications",
+  "prefPush": "Push notifications",
+  "prefPushHelper": "Bookings, partner requests, messages and club announcements.",
+  "prefInApp": "In-app activity alerts",
+  "prefInAppHelper": "Likes, comments, badges and reservation reminders.",
+  "preferencesSave": "Save preferences",
+  "preferencesSaved": "Preferences saved.",
+  "preferencesSaveError": "Could not save your preferences. Try again.",
+  "@profileWeeks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@trainingRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
       }
     }
   }
