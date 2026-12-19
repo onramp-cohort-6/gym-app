@@ -1,38 +1,255 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymhive/app/app_screen.dart';
 import 'package:gymhive/app/app_shell.dart';
+import 'package:gymhive/app/placeholder_page.dart';
+import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/check_in/check_in_page.dart';
 import 'package:gymhive/features/explore/explore_page.dart';
 import 'package:gymhive/features/home/home_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
+import 'package:gymhive/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Every path in the app. Use these instead of writing a path in a widget.
+///
+/// `xPattern` is the route pattern, with `:name` parameters. The method of the
+/// same name builds a real path. Parameter names are the API ids.
+///
+/// Pages inside a tab are opened with `context.go`, so the tab keeps its stack.
+/// Full-screen pages (outside the shell) are opened with `context.push`, so
+/// back returns to where the member was.
 abstract final class AppRoutes {
+  // The five tabs.
   static const home = '/home';
   static const explore = '/explore';
   static const checkIn = '/check-in';
   static const chats = '/chats';
   static const profile = '/profile';
 
+  // Home tab.
+  static const postPattern = '/home/posts/:postId';
+  static String post(String postId) => _fill(postPattern, {'postId': postId});
+  static const notifications = '/home/notifications';
+
+  // Explore tab.
+  static const challenges = '/explore/challenges';
+  static const challengePattern = '/explore/challenges/:challengeId';
+  static String challenge(String challengeId) =>
+      _fill(challengePattern, {'challengeId': challengeId});
+  static const leaderboard = '/explore/leaderboard';
+  static const services = '/explore/services';
+  static const servicePattern = '/explore/services/:serviceId';
+  static String service(String serviceId) =>
+      _fill(servicePattern, {'serviceId': serviceId});
+  static const bookServicePattern = '/explore/services/:serviceId/book';
+  static String bookService(String serviceId) =>
+      _fill(bookServicePattern, {'serviceId': serviceId});
+  static const shop = '/explore/shop';
+  static const shopItemPattern = '/explore/shop/:shopItemId';
+  static String shopItem(String shopItemId) =>
+      _fill(shopItemPattern, {'shopItemId': shopItemId});
+  static const reserveShopItemPattern = '/explore/shop/:shopItemId/reserve';
+  static String reserveShopItem(String shopItemId) =>
+      _fill(reserveShopItemPattern, {'shopItemId': shopItemId});
+
+  /// The list of assistant chats, and the way to start a new one.
+  static const assistant = '/explore/assistant';
+  static const assistantChatPattern = '/explore/assistant/:conversationId';
+  static String assistantChat(String conversationId) =>
+      _fill(assistantChatPattern, {'conversationId': conversationId});
+  static const assistantSourcesPattern =
+      '/explore/assistant/:conversationId/sources';
+
+  /// Source excerpts of one answer. [messageId] is the query parameter.
+  static String assistantSources(String conversationId, {String? messageId}) =>
+      Uri(
+        path: _fill(assistantSourcesPattern, {'conversationId': conversationId}),
+        queryParameters: messageId == null ? null : {'messageId': messageId},
+      ).toString();
+  static const assistantEscalationPattern =
+      '/explore/assistant/:conversationId/escalation';
+  static String assistantEscalation(String conversationId) =>
+      _fill(assistantEscalationPattern, {'conversationId': conversationId});
+  static const coach = '/explore/coach';
+  static const coachPlanPattern = '/explore/coach/plans/:coachPlanId';
+  static String coachPlan(String coachPlanId) =>
+      _fill(coachPlanPattern, {'coachPlanId': coachPlanId});
+  static const coachBookings = '/explore/coach/bookings';
+  static const buddies = '/explore/buddies';
+
+  // Check-in tab.
+  static const checkInSuccess = '/check-in/success';
+  static const checkInRefused = '/check-in/refused';
+
+  // Chats tab.
+  static const generalChannel = '/chats/general';
+  static const directChatPattern = '/chats/direct/:conversationId';
+  static String directChat(String conversationId) =>
+      _fill(directChatPattern, {'conversationId': conversationId});
+  static const partners = '/chats/partners';
+  static const partnerRequests = '/chats/partner-requests';
+  static const partnershipPattern = '/chats/partnerships/:partnershipId';
+  static String partnership(String partnershipId) =>
+      _fill(partnershipPattern, {'partnershipId': partnershipId});
+
+  // Profile tab.
+  static const points = '/profile/points';
+  static const pointsHistory = '/profile/points/history';
+  static const badges = '/profile/badges';
+  static const bookings = '/profile/bookings';
+  static const bookingPattern = '/profile/bookings/:bookingId';
+  static String booking(String bookingId) =>
+      _fill(bookingPattern, {'bookingId': bookingId});
+  static const reservations = '/profile/reservations';
+  static const editProfile = '/profile/edit';
+  static const settings = '/profile/settings';
+  static const privacy = '/profile/settings/privacy';
+  static const security = '/profile/settings/security';
+  static const leaveGym = '/profile/settings/leave-gym';
+  static const membership = '/profile/membership';
+
+  // Full-screen pages, outside the shell. Open them with `context.push`.
+  static const welcome = '/welcome';
+  static const signIn = '/sign-in';
+  static const signUp = '/sign-up';
+  static const forgotPassword = '/forgot-password';
+  static const joinGym = '/join-gym';
+  static const joinGymPending = '/join-gym/pending';
+  static const gymSwitcher = '/gym-switcher';
+  static const createContent = '/create';
+  static const mediaUpload = '/create/upload';
+  static const reelPattern = '/reels/:postId';
+  static String reel(String postId) => _fill(reelPattern, {'postId': postId});
+  static const storyPattern = '/stories/:postId';
+  static String story(String postId) => _fill(storyPattern, {'postId': postId});
+  static const storyViewersPattern = '/stories/:postId/viewers';
+  static String storyViewers(String postId) =>
+      _fill(storyViewersPattern, {'postId': postId});
+  static const memberPattern = '/members/:userId';
+  static String member(String userId) => _fill(memberPattern, {'userId': userId});
+  static const trainTogetherPattern = '/members/:userId/train-together';
+  static String trainTogether(String userId) =>
+      _fill(trainTogetherPattern, {'userId': userId});
+
+  /// [type] is the kind of content (post, comment or message) and [targetId]
+  /// its id. Both are query parameters.
+  static const report = '/report';
+  static String reportContent({
+    required String type,
+    required String targetId,
+  }) => Uri(
+    path: report,
+    queryParameters: {'type': type, 'targetId': targetId},
+  ).toString();
+
   /// Debug builds only.
   static const gallery = '/kit';
+
+  /// Pages the member reaches before the app opens.
+  static const _authPaths = {welcome, signIn, signUp, forgotPassword};
+
+  static String _fill(String pattern, Map<String, String> params) {
+    var path = pattern;
+    params.forEach((name, value) {
+      path = path.replaceFirst(':$name', Uri.encodeComponent(value));
+    });
+    return path;
+  }
+}
+
+/// Links from outside the app: `gymhive://app/<path>`. Each one redirects to the
+/// real page, so the back stack is the tab's own.
+abstract final class AppDeepLinks {
+  static const scheme = 'gymhive';
+  static const host = 'app';
+  static const bookingPattern = '/bookings/:bookingId';
+  static const postPattern = '/posts/:postId';
+}
+
+/// Where the session sends [path], or null to stay.
+///
+/// Pure so it can be tested without a router.
+/// TODO: after sign-in, return to the page the member first asked for.
+@visibleForTesting
+String? sessionRedirect(SessionState session, String path) {
+  if (path == AppRoutes.gallery) return null;
+  final isAuthPath = AppRoutes._authPaths.contains(path);
+
+  if (!session.signedIn) return isAuthPath ? null : AppRoutes.welcome;
+
+  switch (session.membershipStatus) {
+    case MembershipStatus.none:
+      return path == AppRoutes.joinGym ? null : AppRoutes.joinGym;
+    case MembershipStatus.pending:
+      return path == AppRoutes.joinGymPending ? null : AppRoutes.joinGymPending;
+    case MembershipStatus.active:
+      // A member may open /join-gym to join a second gym.
+      if (isAuthPath || path == AppRoutes.joinGymPending) return AppRoutes.home;
+      return null;
+  }
+}
+
+/// A route for a screen whose page is not built yet.
+/// [idParam] is a path parameter shown on the page, to prove it arrived.
+GoRoute _placeholder(
+  String parent,
+  String fullPath,
+  AppScreen screen, {
+  String? idParam,
+  List<RouteBase> routes = const [],
+}) {
+  assert(fullPath.startsWith('$parent/'));
+  return GoRoute(
+    path: parent.isEmpty ? fullPath : fullPath.substring(parent.length + 1),
+    routes: routes,
+    builder: (context, state) => PlaceholderPage(
+      title: screen.title(AppLocalizations.of(context)),
+      detail: idParam == null
+          ? null
+          : (state.pathParameters[idParam] ?? state.uri.queryParameters[idParam]),
+    ),
+  );
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
+  // Tells the router to run the redirect again when the session changes.
+  final sessionChanged = ValueNotifier<int>(0);
+  ref.listen(sessionProvider, (_, _) => sessionChanged.value++);
+
+  GoRoute top(String path, AppScreen screen, {String? idParam, List<RouteBase> routes = const []}) =>
+      _placeholder('', path, screen, idParam: idParam, routes: routes);
+
   final router = GoRouter(
     initialLocation: AppRoutes.home,
+    refreshListenable: sessionChanged,
+    redirect: (context, state) =>
+        sessionRedirect(ref.read(sessionProvider), state.uri.path),
     routes: [
       if (kDebugMode)
         GoRoute(
           path: AppRoutes.gallery,
           builder: (context, state) => const GalleryPage(),
         ),
+
+      // Links from outside the app (see AppDeepLinks).
+      GoRoute(
+        path: AppDeepLinks.bookingPattern,
+        redirect: (context, state) =>
+            AppRoutes.booking(state.pathParameters['bookingId']!),
+      ),
+      GoRoute(
+        path: AppDeepLinks.postPattern,
+        redirect: (context, state) =>
+            AppRoutes.post(state.pathParameters['postId']!),
+      ),
+
       // The five tabs. Each branch keeps its own page stack.
       // The order must match the destinations in AppShell.
-      // Full-screen pages (sign-in, viewers) go next to this route, not in it.
+      // Pages that belong to a tab go in its branch.
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
@@ -41,6 +258,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.home,
                 builder: (context, state) => const HomePage(),
+                routes: [
+                  _placeholder(AppRoutes.home, AppRoutes.postPattern,
+                      AppScreen.postDetail, idParam: 'postId'),
+                  _placeholder(AppRoutes.home, AppRoutes.notifications,
+                      AppScreen.notifications),
+                ],
               ),
             ],
           ),
@@ -49,6 +272,45 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.explore,
                 builder: (context, state) => const ExplorePage(),
+                routes: [
+                  _placeholder(AppRoutes.explore, AppRoutes.challenges,
+                      AppScreen.challengeList),
+                  _placeholder(AppRoutes.explore, AppRoutes.challengePattern,
+                      AppScreen.challengeDetail, idParam: 'challengeId'),
+                  _placeholder(AppRoutes.explore, AppRoutes.leaderboard,
+                      AppScreen.leaderboard),
+                  _placeholder(AppRoutes.explore, AppRoutes.services,
+                      AppScreen.services),
+                  _placeholder(AppRoutes.explore, AppRoutes.servicePattern,
+                      AppScreen.serviceDetail, idParam: 'serviceId'),
+                  _placeholder(AppRoutes.explore, AppRoutes.bookServicePattern,
+                      AppScreen.bookSession, idParam: 'serviceId'),
+                  _placeholder(AppRoutes.explore, AppRoutes.shop,
+                      AppScreen.gymShop),
+                  _placeholder(AppRoutes.explore, AppRoutes.shopItemPattern,
+                      AppScreen.productDetail, idParam: 'shopItemId'),
+                  _placeholder(AppRoutes.explore,
+                      AppRoutes.reserveShopItemPattern,
+                      AppScreen.reserveProduct, idParam: 'shopItemId'),
+                  _placeholder(AppRoutes.explore, AppRoutes.assistant,
+                      AppScreen.aiAssistant),
+                  _placeholder(AppRoutes.explore, AppRoutes.assistantChatPattern,
+                      AppScreen.aiAssistant, idParam: 'conversationId'),
+                  _placeholder(AppRoutes.explore,
+                      AppRoutes.assistantSourcesPattern,
+                      AppScreen.sourceCitations, idParam: 'messageId'),
+                  _placeholder(AppRoutes.explore,
+                      AppRoutes.assistantEscalationPattern,
+                      AppScreen.staffEscalation, idParam: 'conversationId'),
+                  _placeholder(AppRoutes.explore, AppRoutes.coach,
+                      AppScreen.aiCoach),
+                  _placeholder(AppRoutes.explore, AppRoutes.coachPlanPattern,
+                      AppScreen.aiCoachPlan, idParam: 'coachPlanId'),
+                  _placeholder(AppRoutes.explore, AppRoutes.coachBookings,
+                      AppScreen.aiBookingRequests),
+                  _placeholder(AppRoutes.explore, AppRoutes.buddies,
+                      AppScreen.aiBuddySuggestions),
+                ],
               ),
             ],
           ),
@@ -57,6 +319,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.checkIn,
                 builder: (context, state) => const CheckInPage(),
+                routes: [
+                  _placeholder(AppRoutes.checkIn, AppRoutes.checkInSuccess,
+                      AppScreen.checkInSuccess),
+                  _placeholder(AppRoutes.checkIn, AppRoutes.checkInRefused,
+                      AppScreen.checkInRefused),
+                ],
               ),
             ],
           ),
@@ -65,6 +333,18 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.chats,
                 builder: (context, state) => const ChatsPage(),
+                routes: [
+                  _placeholder(AppRoutes.chats, AppRoutes.generalChannel,
+                      AppScreen.generalChannel),
+                  _placeholder(AppRoutes.chats, AppRoutes.directChatPattern,
+                      AppScreen.directChat, idParam: 'conversationId'),
+                  _placeholder(AppRoutes.chats, AppRoutes.partners,
+                      AppScreen.findPartners),
+                  _placeholder(AppRoutes.chats, AppRoutes.partnerRequests,
+                      AppScreen.partnerRequests),
+                  _placeholder(AppRoutes.chats, AppRoutes.partnershipPattern,
+                      AppScreen.myPartnership, idParam: 'partnershipId'),
+                ],
               ),
             ],
           ),
@@ -73,13 +353,72 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.profile,
                 builder: (context, state) => const ProfilePage(),
+                routes: [
+                  _placeholder(AppRoutes.profile, AppRoutes.points,
+                      AppScreen.pointsLevel, routes: [
+                    _placeholder(AppRoutes.points, AppRoutes.pointsHistory,
+                        AppScreen.pointsHistory),
+                  ]),
+                  _placeholder(AppRoutes.profile, AppRoutes.badges,
+                      AppScreen.badges),
+                  _placeholder(AppRoutes.profile, AppRoutes.bookings,
+                      AppScreen.myBookings, routes: [
+                    // No booking detail screen exists yet: this is My bookings
+                    // opened on one booking.
+                    _placeholder(AppRoutes.bookings, AppRoutes.bookingPattern,
+                        AppScreen.myBookings, idParam: 'bookingId'),
+                  ]),
+                  _placeholder(AppRoutes.profile, AppRoutes.reservations,
+                      AppScreen.myReservations),
+                  _placeholder(AppRoutes.profile, AppRoutes.editProfile,
+                      AppScreen.editProfile),
+                  _placeholder(AppRoutes.profile, AppRoutes.settings,
+                      AppScreen.settings, routes: [
+                    _placeholder(AppRoutes.settings, AppRoutes.privacy,
+                        AppScreen.privacy),
+                    _placeholder(AppRoutes.settings, AppRoutes.security,
+                        AppScreen.accountSecurity),
+                    _placeholder(AppRoutes.settings, AppRoutes.leaveGym,
+                        AppScreen.leaveGym),
+                  ]),
+                  _placeholder(AppRoutes.profile, AppRoutes.membership,
+                      AppScreen.membership),
+                ],
               ),
             ],
           ),
         ],
       ),
+
+      // Full-screen pages: no bottom bar, opened with `push`.
+      top(AppRoutes.welcome, AppScreen.welcome),
+      top(AppRoutes.signIn, AppScreen.signIn),
+      top(AppRoutes.signUp, AppScreen.createAccount),
+      top(AppRoutes.forgotPassword, AppScreen.forgotPassword),
+      top(AppRoutes.joinGym, AppScreen.joinGym),
+      // A sibling, not a child: back must not return to the join page.
+      top(AppRoutes.joinGymPending, AppScreen.joinPending),
+      top(AppRoutes.gymSwitcher, AppScreen.gymSwitcher),
+      top(AppRoutes.createContent, AppScreen.createContent, routes: [
+        _placeholder(AppRoutes.createContent, AppRoutes.mediaUpload,
+            AppScreen.mediaUpload),
+      ]),
+      top(AppRoutes.reelPattern, AppScreen.reels, idParam: 'postId'),
+      top(AppRoutes.storyPattern, AppScreen.story, idParam: 'postId', routes: [
+        _placeholder(AppRoutes.storyPattern, AppRoutes.storyViewersPattern,
+            AppScreen.storyViewers, idParam: 'postId'),
+      ]),
+      top(AppRoutes.report, AppScreen.report, idParam: 'targetId'),
+      top(AppRoutes.memberPattern, AppScreen.memberProfile,
+          idParam: 'userId', routes: [
+        _placeholder(AppRoutes.memberPattern, AppRoutes.trainTogetherPattern,
+            AppScreen.trainTogether, idParam: 'userId'),
+      ]),
     ],
   );
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    router.dispose();
+    sessionChanged.dispose();
+  });
   return router;
 });
