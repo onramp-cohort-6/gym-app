@@ -529,5 +529,10 @@
   "pointsHistoryEmpty": "لا توجد نقاط هنا بعد",
   "pointsFilterAll": "الكل",
   "pointsFilterEarned": "المكتسبة",
-  "pointsFilterSpent": "المنفقة"
+  "pointsFilterSpent": "المنفقة",
+  "badgesEarned": "{earned} من {total} مكتسبة",
+  "badgesHint": "اضغط على شارة لترى ما تعنيه.",
+  "badgeEarned": "مكتسبة",
+  "badgeEarnedOn": "اكتُسبت في {date}",
+  "badgeLocked": "مقفلة · {current} / {target}"
 }

@@ -13,6 +13,7 @@ import 'package:gymhive/features/auth/welcome_page.dart';
 import 'package:gymhive/features/assistant/assistant_page.dart';
 import 'package:gymhive/features/assistant/escalation_page.dart';
 import 'package:gymhive/features/assistant/sources_page.dart';
+import 'package:gymhive/features/badges/badges_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/chats/general_channel_page.dart';
 import 'package:gymhive/features/check_in/check_in_models.dart';
@@ -534,10 +535,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  _placeholder(
-                    AppRoutes.profile,
-                    AppRoutes.badges,
-                    AppScreen.badges,
+                  GoRoute(
+                    path: 'badges',
+                    builder: (context, state) => const BadgesPage(),
                   ),
                   GoRoute(
                     path: AppRoutes.bookings.substring(
