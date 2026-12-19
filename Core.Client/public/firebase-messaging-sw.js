@@ -8,7 +8,14 @@
  *
  * FCM's HTTP v1 payload for web arrives as { notification: { title, body }, data, fcmMessageId }.
  * A payload without a notification is shown with a generic title rather than dropped.
+ *
+ * Foreground: while a page of the app is visible, the worker posts our own message to the visible pages
+ * instead of showing a system notification. Firebase's page-side onMessage cannot be used: it only hears
+ * messages posted by the Firebase SDK's own worker. Keep FOREGROUND_PUSH_TYPE in step with
+ * src/infrastructure/push/webPush.ts.
  */
+
+const FOREGROUND_PUSH_TYPE = 'app.push.foreground'
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
@@ -24,12 +31,19 @@ self.addEventListener('push', (event) => {
     const notification = payload.notification || {}
     const title = notification.title || 'New notification'
 
-    // A visible page shows the message itself (as an in-app toast), so do not show it twice.
+    // A visible page shows the message itself (as an in-app toast), so hand it over and do not show it twice.
     event.waitUntil(
         self.clients
             .matchAll({ type: 'window', includeUncontrolled: true })
             .then((clients) => {
-                if (clients.some((client) => client.visibilityState === 'visible')) {
+                const visible = clients.filter((client) => client.visibilityState === 'visible')
+                if (visible.length > 0) {
+                    const message = {
+                        type: FOREGROUND_PUSH_TYPE,
+                        title: notification.title || '',
+                        body: notification.body || '',
+                    }
+                    visible.forEach((client) => client.postMessage(message))
                     return undefined
                 }
                 return self.registration.showNotification(title, {

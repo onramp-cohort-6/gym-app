@@ -12,11 +12,12 @@ import {
 } from '@/infrastructure/push/webPush'
 
 /**
- * Shows push messages that arrive while the app is open as a toast (the service worker handles the
- * closed or hidden case). Renders nothing. It subscribes, and so loads the Firebase chunk, only when ALL
- * hold: the `pushDevices` flag is `available`, the `notificationPush` capability is on, this browser
- * supports push, permission was already granted, and this browser is registered for the signed-in user.
- * Otherwise it does nothing at all, so a flagged-off or never-enabled app never downloads Firebase.
+ * Shows push messages that arrive while the app is visible as a toast: the service worker posts them to
+ * the visible page instead of showing a system notification (it shows one when no page is visible).
+ * Renders nothing. It listens only when ALL hold: the `pushDevices` flag is `available`, the
+ * `notificationPush` capability is on, this browser supports push, permission was already granted, and
+ * this browser is registered for the signed-in user. Otherwise it does nothing at all. It never loads
+ * the Firebase chunk.
  */
 const PushForeground = () => {
     const { isEnabled } = useMePolicy()
