@@ -14,6 +14,7 @@ import 'package:gymhive/features/check_in/check_in_page.dart';
 import 'package:gymhive/features/explore/explore_page.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_page.dart';
 import 'package:gymhive/features/home/home_page.dart';
+import 'package:gymhive/features/invite/invite_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_pending_page.dart';
 import 'package:gymhive/features/services/book_session_page.dart';
@@ -131,6 +132,9 @@ abstract final class AppRoutes {
   static const security = '/profile/settings/security';
   static const leaveGym = '/profile/settings/leave-gym';
   static const membership = '/profile/membership';
+
+  /// The member's own invite code.
+  static const invite = '/profile/invite';
 
   /// Staff shortcuts. Only staff are shown the entry point.
   static const staff = '/profile/staff';
@@ -555,6 +559,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppRoutes.profile,
                     AppRoutes.membership,
                     AppScreen.membership,
+                  ),
+                  GoRoute(
+                    path: AppRoutes.invite.substring(
+                      AppRoutes.profile.length + 1,
+                    ),
+                    builder: (context, state) => const InvitePage(),
                   ),
                   _placeholder(
                     AppRoutes.profile,

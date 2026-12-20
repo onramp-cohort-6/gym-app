@@ -411,5 +411,23 @@
         "type": "String"
       }
     }
+  },
+  "screenInviteCode": "Invite a friend",
+  "inviteTitle": "Invite a friend to {gym}",
+  "inviteIntro": "Share your personal code. Your friend enters it on the Join a gym screen.",
+  "inviteYourCode": "Your invite code",
+  "inviteCopy": "Copy code",
+  "inviteCopied": "Code copied.",
+  "inviteApproval": "Your friend still needs staff approval before they join.",
+  "invitePoints": "You earn points after your friend's first check-in.",
+  "inviteUnavailableTitle": "Invites are not available",
+  "inviteUnavailableMessage": "This gym does not offer personal invite codes right now.",
+  "profileInvite": "Invite a friend",
+  "@inviteTitle": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -279,5 +279,16 @@
   "leftMessage": "حسابك في GYMHIVE ما زال فعّالًا.",
   "leftSwitch": "تبديل النادي",
   "leftJoin": "الانضمام إلى نادٍ",
-  "leftNowIn": "أنت الآن في {gym}."
+  "leftNowIn": "أنت الآن في {gym}.",
+  "screenInviteCode": "ادعُ صديقًا",
+  "inviteTitle": "ادعُ صديقًا إلى {gym}",
+  "inviteIntro": "شارك رمزك الشخصي. يدخله صديقك في شاشة الانضمام إلى نادٍ.",
+  "inviteYourCode": "رمز الدعوة الخاص بك",
+  "inviteCopy": "نسخ الرمز",
+  "inviteCopied": "تم نسخ الرمز.",
+  "inviteApproval": "ما زال صديقك بحاجة إلى موافقة فريق النادي قبل الانضمام.",
+  "invitePoints": "تكسب نقاطًا بعد أول تسجيل حضور لصديقك.",
+  "inviteUnavailableTitle": "الدعوات غير متاحة",
+  "inviteUnavailableMessage": "لا يوفّر هذا النادي رموز دعوة شخصية حاليًا.",
+  "profileInvite": "ادعُ صديقًا"
 }
