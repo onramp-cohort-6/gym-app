@@ -25,18 +25,20 @@ class _Failing extends FakeLeaveGymRepository {
       : super.leave(workspaceId: workspaceId, hideContent: hideContent);
 
   @override
-  Future<LeaveGymInfo> currentGym() =>
-      failInfo ? throw StateError('offline') : super.currentGym();
+  Future<LeaveGymInfo> currentGym(String workspaceId) =>
+      failInfo ? throw StateError('offline') : super.currentGym(workspaceId);
 }
 
 Future<ProviderContainer> openLeave(
   WidgetTester tester, {
   required LeaveGymRepository repository,
   String language = 'en',
+  String activeGym = 'g1',
 }) async {
   final container = ProviderContainer(
     overrides: [leaveGymRepositoryProvider.overrideWithValue(repository)],
   );
+  container.read(activeGymIdProvider.notifier).set(activeGym);
   addTearDown(container.dispose);
   container.read(localeProvider.notifier).select(Locale(language));
   await tester.pumpWidget(
@@ -134,6 +136,69 @@ void main() {
     expect(find.text('Demo Gym Two (Harbor)'), findsOneWidget);
   });
 
+  testWidgets('the page names the active gym and leaving it lands elsewhere', (
+    tester,
+  ) async {
+    final repository = fake();
+    final container = await openLeave(
+      tester,
+      repository: repository,
+      activeGym: 'g2',
+    );
+    // The member switched to gym two: the page is about gym two.
+    expect(find.text('Leave Demo Gym Two (Harbor)?'), findsOneWidget);
+    expect(find.text('Leave Demo Gym One?'), findsNothing);
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave').last);
+    await tester.pumpAndSettle();
+    expect(repository.lastWorkspaceId, 'g2');
+    // It lands on gym one, never back on the gym that was left.
+    expect(container.read(activeGymIdProvider), 'g1');
+    expect(container.read(leftGymIdsProvider), {'g2'});
+    expect(find.text('You left Demo Gym Two (Harbor)'), findsOneWidget);
+    expect(find.text('You are now in Demo Gym One.'), findsOneWidget);
+  });
+
+  testWidgets('leave the only gym, join another, then leave that one', (
+    tester,
+  ) async {
+    final repository = FakeLeaveGymRepository(
+      latency: Duration.zero,
+      memberOf: {'g1'},
+    );
+    final container = await openLeave(tester, repository: repository);
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave').last);
+    await tester.pumpAndSettle();
+    expect(container.read(activeGymIdProvider), isNull);
+    expect(find.text('JOIN A GYM'), findsOneWidget);
+
+    // Joining sets the active gym again (the fakes are not linked: the leave
+    // fake is told about the new membership).
+    await tester.enterText(find.byType(TextFormField), 'abc123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Find gym'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm and join gym'));
+    await tester.pumpAndSettle();
+    repository.memberOf.add('g2');
+    expect(container.read(activeGymIdProvider), 'g2');
+    expect(find.byType(NavigationBar), findsOneWidget);
+
+    // The leave page now names the gym the member is in, not the first one.
+    container.read(routerProvider).push(AppRoutes.leaveGym);
+    await tester.pumpAndSettle();
+    expect(find.text('Leave Demo Gym Two (Harbor)?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave').last);
+    await tester.pumpAndSettle();
+    expect(repository.lastWorkspaceId, 'g2');
+    expect(container.read(activeGymIdProvider), isNull);
+    expect(find.text('JOIN A GYM'), findsOneWidget);
+  });
+
   testWidgets('leaving the only gym sends the member to Join a gym', (
     tester,
   ) async {
@@ -141,7 +206,7 @@ void main() {
       tester,
       repository: FakeLeaveGymRepository(
         latency: Duration.zero,
-        isOnlyGym: true,
+        memberOf: {'g1'},
       ),
     );
     await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave'));

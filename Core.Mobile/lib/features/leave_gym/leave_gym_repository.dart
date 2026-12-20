@@ -4,7 +4,8 @@ import 'package:gymhive/features/leave_gym/leave_gym_models.dart';
 /// the active gym comes from `GET /auth/my-workspaces`, leaving from the
 /// membership endpoints once they exist.
 abstract interface class LeaveGymRepository {
-  Future<LeaveGymInfo> currentGym();
+  /// The gym [workspaceId], the member's active one: its name is on the page.
+  Future<LeaveGymInfo> currentGym(String workspaceId);
 
   /// Ends the membership of [workspaceId]. [hideContent] asks to hide the
   /// member's posts, comments and chat messages from other members. Answers
@@ -16,30 +17,38 @@ abstract interface class LeaveGymRepository {
   });
 }
 
+/// Stands in for the API. It knows the demo gyms of the gym switcher and which
+/// of them the member belongs to ([memberOf]); leaving removes the gym, so the
+/// next gym is never one the member already left.
 class FakeLeaveGymRepository implements LeaveGymRepository {
   FakeLeaveGymRepository({
     this.latency = const Duration(milliseconds: 600),
-    this.gymName = 'Demo Gym One',
-    this.isOnlyGym = false,
-  });
+    Set<String>? memberOf,
+  }) : memberOf = memberOf ?? {'g1', 'g2'};
 
   final Duration latency;
-  final String gymName;
 
-  /// True when the member has no other active gym to land in.
-  final bool isOnlyGym;
+  /// The ids of the active gyms the member belongs to.
+  final Set<String> memberOf;
+
+  /// The names of the demo gyms, by id.
+  static const names = {
+    'g1': 'Demo Gym One',
+    'g2': 'Demo Gym Two (Harbor)',
+    'g4': 'Demo Gym Four',
+  };
 
   /// What the last [leave] call asked for, so tests can check it.
   bool? lastHideContent;
 
-  @override
-  Future<LeaveGymInfo> currentGym() async {
-    await Future<void>.delayed(latency);
-    return LeaveGymInfo(gymName: gymName);
-  }
-
   /// The gym id of the last [leave] call.
   String? lastWorkspaceId;
+
+  @override
+  Future<LeaveGymInfo> currentGym(String workspaceId) async {
+    await Future<void>.delayed(latency);
+    return LeaveGymInfo(gymName: names[workspaceId] ?? 'Demo Gym');
+  }
 
   @override
   Future<NextGym?> leave({
@@ -49,8 +58,13 @@ class FakeLeaveGymRepository implements LeaveGymRepository {
     await Future<void>.delayed(latency);
     lastHideContent = hideContent;
     lastWorkspaceId = workspaceId;
-    return isOnlyGym
+    memberOf.remove(workspaceId);
+    final remaining = (memberOf.toList()..sort());
+    return remaining.isEmpty
         ? null
-        : const NextGym(workspaceId: 'g2', name: 'Demo Gym Two (Harbor)');
+        : NextGym(
+            workspaceId: remaining.first,
+            name: names[remaining.first] ?? 'Demo Gym',
+          );
   }
 }

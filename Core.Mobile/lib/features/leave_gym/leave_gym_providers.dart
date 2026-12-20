@@ -8,9 +8,14 @@ final leaveGymRepositoryProvider = Provider<LeaveGymRepository>(
   (ref) => FakeLeaveGymRepository(),
 );
 
-final leaveGymInfoProvider = FutureProvider.autoDispose<LeaveGymInfo>(
-  (ref) => ref.watch(leaveGymRepositoryProvider).currentGym(),
-);
+/// The gym the page is about: the active gym when the page opens. It is read,
+/// not watched: after leaving, the active gym becomes the next one, and the
+/// page must keep saying which gym the member left.
+final leaveGymInfoProvider = FutureProvider.autoDispose<LeaveGymInfo>((ref) {
+  final gymId = ref.read(activeGymIdProvider);
+  if (gymId == null) throw StateError('no active gym');
+  return ref.watch(leaveGymRepositoryProvider).currentGym(gymId);
+});
 
 /// The member's choice about their content. Keep is the safe default.
 final contentChoiceProvider =
