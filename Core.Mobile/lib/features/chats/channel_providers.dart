@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/chats/channel_repository.dart';
 import 'package:gymhive/features/chats/chats_models.dart';
 import 'package:gymhive/features/chats/chats_providers.dart';
@@ -10,9 +11,15 @@ const generalConversationId = 'general';
 
 /// Echo after 1 second, so one phone shows the "other phone" behaviour the
 /// ticket asks for until the real hub exists.
-final channelRepositoryProvider = Provider<ChannelRepository>(
-  (ref) => FakeChannelRepository(echoAfter: const Duration(seconds: 1)),
-);
+final channelRepositoryProvider = Provider<ChannelRepository>((ref) {
+  // One channel per gym: a gym switch gets a new repository, so the channel
+  // of the gym that was left is dropped and loaded again.
+  ref.watch(activeGymIdProvider);
+  return FakeChannelRepository(
+    echoAfter: const Duration(seconds: 1),
+    store: ref.watch(chatStoreProvider),
+  );
+});
 
 final channelProvider =
     AsyncNotifierProvider.autoDispose<ChannelNotifier, ChannelState>(
@@ -27,6 +34,8 @@ class ChannelNotifier extends AsyncNotifier<ChannelState> {
 
   @override
   Future<ChannelState> build() async {
+    // The channel belongs to one gym: a switch rebuilds it for the new gym.
+    ref.watch(activeGymIdProvider);
     final repository = ref.watch(channelRepositoryProvider);
     final subscription = repository
         .incoming(generalConversationId)
@@ -110,6 +119,8 @@ class ChannelNotifier extends AsyncNotifier<ChannelState> {
       return false;
     }
     state = AsyncData(current.copyWith(isMuted: muted));
+    // The list shows the muted icon and no badge count.
+    if (!_isDisposed) ref.invalidate(conversationsProvider);
     return true;
   }
 }

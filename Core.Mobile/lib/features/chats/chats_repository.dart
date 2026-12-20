@@ -9,6 +9,13 @@ abstract interface class ChatsRepository {
   Future<void> markRead(String conversationId);
 }
 
+/// The in-memory state the fake chat repositories share, so a change made in
+/// the channel (muting it) shows in the list: one mute value, not two copies.
+class FakeChatStore {
+  /// Ids of the conversations the member muted.
+  final Set<String> muted = {};
+}
+
 /// Stands in for the API: the General channel and three partner chats, with
 /// unread counts, kept in memory so marking one read sticks.
 class FakeChatsRepository implements ChatsRepository {
@@ -16,10 +23,13 @@ class FakeChatsRepository implements ChatsRepository {
     this.latency = const Duration(milliseconds: 600),
     DateTime? now,
     String? gymId,
+    FakeChatStore? store,
     List<ConversationSummary>? conversations,
-  }) : _items = conversations ?? _sample(now ?? DateTime.now(), gymId);
+  }) : store = store ?? FakeChatStore(),
+       _items = conversations ?? _sample(now ?? DateTime.now(), gymId);
 
   final Duration latency;
+  final FakeChatStore store;
   List<ConversationSummary> _items;
 
   static List<ConversationSummary> _sample(DateTime now, String? gymId) =>
@@ -83,7 +93,9 @@ class FakeChatsRepository implements ChatsRepository {
   @override
   Future<List<ConversationSummary>> conversations() async {
     await Future<void>.delayed(latency);
-    return List.unmodifiable(_items);
+    return List.unmodifiable([
+      for (final c in _items) c.copyWith(isMuted: store.muted.contains(c.id)),
+    ]);
   }
 
   @override

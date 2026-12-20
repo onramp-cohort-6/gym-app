@@ -38,7 +38,7 @@ class ConversationRow extends StatelessWidget {
         children: [
           if (time != null)
             Text(_time(context, time), style: textTheme.labelSmall),
-          if (unread > 0)
+          if (unread > 0 && !conversation.isMuted)
             Semantics(
               label: l10n.chatsUnread(unread),
               child: AppStatusBadge(label: '$unread', status: AppStatus.accent),

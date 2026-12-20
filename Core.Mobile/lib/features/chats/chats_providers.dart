@@ -3,6 +3,12 @@ import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/chats/chats_models.dart';
 import 'package:gymhive/features/chats/chats_repository.dart';
 
+/// What the fake chat repositories share (the mute value). One per gym.
+final chatStoreProvider = Provider<FakeChatStore>((ref) {
+  ref.watch(activeGymIdProvider);
+  return FakeChatStore();
+});
+
 /// The chats of the active gym: the fake keeps one set of chats per gym, so a
 /// gym switch gets a new repository (the real API reads the session gym).
 final chatsRepositoryProvider = Provider<ChatsRepository>(
@@ -10,6 +16,7 @@ final chatsRepositoryProvider = Provider<ChatsRepository>(
   (ref) => FakeChatsRepository(
     latency: Duration.zero,
     gymId: ref.watch(activeGymIdProvider),
+    store: ref.watch(chatStoreProvider),
   ),
 );
 

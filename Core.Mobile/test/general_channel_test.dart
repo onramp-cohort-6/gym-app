@@ -6,15 +6,21 @@ import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/chats/channel_providers.dart';
 import 'package:gymhive/features/chats/channel_repository.dart';
 import 'package:gymhive/features/chats/chats_providers.dart';
+import 'package:gymhive/features/chats/chats_repository.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<ProviderContainer> openChannel(
   WidgetTester tester,
   FakeChannelRepository repository, {
   String language = 'en',
+  FakeChatStore? store,
 }) async {
   final container = ProviderContainer(
-    overrides: [channelRepositoryProvider.overrideWithValue(repository)],
+    overrides: [
+      channelRepositoryProvider.overrideWithValue(repository),
+      if (store != null) chatStoreProvider.overrideWithValue(store),
+    ],
   );
   addTearDown(container.dispose);
   container.read(localeProvider.notifier).select(Locale(language));
@@ -123,6 +129,53 @@ void main() {
     await tester.tap(find.byTooltip('Mute channel'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Unmute channel'), findsOneWidget);
+  });
+
+  testWidgets('muting the channel updates the chats list', (tester) async {
+    final store = FakeChatStore();
+    await openChannel(
+      tester,
+      FakeChannelRepository(store: store),
+      store: store,
+    );
+    await tester.tap(find.byTooltip('Mute channel'));
+    await tester.pumpAndSettle();
+    expect(store.muted, {'general'});
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Symbols.notifications_off), findsOneWidget);
+
+    await tester.tap(find.text('# General'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Unmute channel'));
+    await tester.pumpAndSettle();
+    expect(store.muted, isEmpty);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Symbols.notifications_off), findsNothing);
+  });
+
+  testWidgets('a muted conversation shows the icon and no unread badge', (
+    tester,
+  ) async {
+    final store = FakeChatStore()..muted.add('general');
+    final container = ProviderContainer(
+      overrides: [chatStoreProvider.overrideWithValue(store)],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const GymhiveApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    container.read(routerProvider).go(AppRoutes.chats);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Symbols.notifications_off), findsOneWidget);
+    // General has 2 unread, but is muted: only Marcus's 1 unread counts.
+    expect(find.text('2'), findsNothing);
+    expect(container.read(totalUnreadProvider), 1);
   });
 
   testWidgets('opening the channel clears its unread count', (tester) async {
