@@ -197,6 +197,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final language in ['en', 'ar']) {
+    testWidgets('the service detail fits 320x640 at 150% text in $language', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(tester, AppRoutes.service('s1'), language: language);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('the Arabic services list does not overflow', (tester) async {
     await open(tester, AppRoutes.services, language: 'ar');
     expect(tester.takeException(), isNull);
