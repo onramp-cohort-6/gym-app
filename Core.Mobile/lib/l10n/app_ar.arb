@@ -338,5 +338,21 @@
   "chatsDirectEmptyMessage": "تظهر هنا محادثاتك مع شركاء التدريب.",
   "chatsPartnerRequests": "طلبات الشراكة",
   "chatsFindPartners": "ابحث عن شركاء تدريب",
-  "chatsUnread": "{count, plural, =1{رسالة واحدة غير مقروءة} =2{رسالتان غير مقروءتين} few{{count} رسائل غير مقروءة} many{{count} رسالة غير مقروءة} other{{count} رسالة غير مقروءة}}"
+  "chatsUnread": "{count, plural, =1{رسالة واحدة غير مقروءة} =2{رسالتان غير مقروءتين} few{{count} رسائل غير مقروءة} many{{count} رسالة غير مقروءة} other{{count} رسالة غير مقروءة}}",
+  "chatGeneralTitle": "# العام",
+  "chatYou": "أنت",
+  "chatMessageLabel": "الرسالة",
+  "chatMessageHint": "اكتب رسالة",
+  "chatSend": "إرسال",
+  "chatSendError": "لم يتم إرسال رسالتك. حاول مرة أخرى.",
+  "chatDeleteMessage": "حذف الرسالة",
+  "chatDeleteTitle": "حذف هذه الرسالة؟",
+  "chatDeleteConfirm": "حذف",
+  "chatMessageDeleted": "تم حذف هذه الرسالة.",
+  "chatDeleteError": "تعذّر حذف الرسالة.",
+  "chatMute": "كتم القناة",
+  "chatUnmute": "إلغاء كتم القناة",
+  "chatMuteError": "تعذّر تغيير الإعداد.",
+  "chatEmptyTitle": "لا توجد رسائل بعد",
+  "chatEmptyMessage": "قل مرحبًا لنادييك."
 }
