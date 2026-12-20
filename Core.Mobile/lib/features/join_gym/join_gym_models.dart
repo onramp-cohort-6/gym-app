@@ -33,3 +33,12 @@ class JoinException implements Exception {
 
 /// The membership after a confirmed join.
 enum JoinOutcome { joined, pendingApproval }
+
+/// The answer of `POST /gyms/join`: the gym id (the contract's only field) and
+/// what the member's membership is now.
+class JoinResult {
+  const JoinResult({required this.gymId, required this.outcome});
+
+  final String gymId;
+  final JoinOutcome outcome;
+}

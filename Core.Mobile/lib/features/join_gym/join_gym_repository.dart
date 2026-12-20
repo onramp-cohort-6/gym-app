@@ -6,7 +6,7 @@ abstract interface class JoinGymRepository {
   Future<JoinPreview> preview(String code);
 
   /// Confirms the join. [JoinOutcome.pendingApproval] when staff must approve.
-  Future<JoinOutcome> join(String code);
+  Future<JoinResult> join(String code);
 
   /// Whether staff have approved the pending request yet.
   Future<bool> isApproved();
@@ -59,11 +59,13 @@ class FakeJoinGymRepository implements JoinGymRepository {
   }
 
   @override
-  Future<JoinOutcome> join(String code) async {
+  Future<JoinResult> join(String code) async {
     final preview = await this.preview(code);
+    // The demo gym ids are the ones of the gym switcher: `g4` is the gym that
+    // waits for approval, any other code lets the member into `g2`.
     return preview.requiresApproval
-        ? JoinOutcome.pendingApproval
-        : JoinOutcome.joined;
+        ? const JoinResult(gymId: 'g4', outcome: JoinOutcome.pendingApproval)
+        : const JoinResult(gymId: 'g2', outcome: JoinOutcome.joined);
   }
 
   @override

@@ -12,6 +12,7 @@ import 'package:gymhive/features/auth/welcome_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/check_in/check_in_page.dart';
 import 'package:gymhive/features/explore/explore_page.dart';
+import 'package:gymhive/features/gym_switcher/gym_switcher_page.dart';
 import 'package:gymhive/features/home/home_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_pending_page.dart';
@@ -577,7 +578,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.joinGymPending,
         builder: (context, state) => const JoinGymPendingPage(),
       ),
-      top(AppRoutes.gymSwitcher, AppScreen.gymSwitcher),
+      GoRoute(
+        path: AppRoutes.gymSwitcher,
+        builder: (context, state) => const GymSwitcherPage(),
+      ),
       top(
         AppRoutes.createContent,
         AppScreen.createContent,
