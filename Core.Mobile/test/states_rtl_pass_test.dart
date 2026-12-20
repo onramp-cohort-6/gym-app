@@ -1,0 +1,96 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/app.dart';
+import 'package:gymhive/app/locale_provider.dart';
+import 'package:gymhive/app/router.dart';
+import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/assistant/assistant_providers.dart';
+import 'package:gymhive/features/assistant/assistant_repository.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _signedOut = SessionState(
+  signedIn: false,
+  membershipStatus: MembershipStatus.none,
+);
+const _noGym = SessionState(
+  signedIn: true,
+  membershipStatus: MembershipStatus.none,
+);
+const _pending = SessionState(
+  signedIn: true,
+  membershipStatus: MembershipStatus.pending,
+);
+const _active = SessionState(
+  signedIn: true,
+  membershipStatus: MembershipStatus.active,
+);
+
+/// Every screen of this app that is built (not a placeholder), with the
+/// session it needs.
+final _screens = <(String, SessionState)>[
+  (AppRoutes.welcome, _signedOut),
+  (AppRoutes.signIn, _signedOut),
+  (AppRoutes.signUp, _signedOut),
+  (AppRoutes.joinGym, _noGym),
+  (AppRoutes.joinGymPending, _pending),
+  (AppRoutes.gymSwitcher, _active),
+  (AppRoutes.profile, _active),
+  (AppRoutes.editProfile, _active),
+  (AppRoutes.explore, _active),
+  (AppRoutes.services, _active),
+  (AppRoutes.bookings, _active),
+  (AppRoutes.invite, _active),
+  (AppRoutes.settings, _active),
+  (AppRoutes.security, _active),
+  (AppRoutes.privacy, _active),
+  (AppRoutes.leaveGym, _active),
+  (AppRoutes.chats, _active),
+  (AppRoutes.generalChannel, _active),
+  (AppRoutes.assistant, _active),
+  (AppRoutes.reportContent(type: 'post', targetId: 'p1'), _active),
+];
+
+void main() {
+  for (final language in ['en', 'ar']) {
+    for (final (route, session) in _screens) {
+      testWidgets('$route fits a small phone with large text in $language', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(320, 640);
+        tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        final container = ProviderContainer(
+          overrides: [
+            assistantRepositoryProvider.overrideWithValue(
+              FakeAssistantRepository(latency: Duration.zero),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.read(localeProvider.notifier).select(Locale(language));
+        container.read(sessionProvider.notifier).set(session);
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const GymhiveApp(),
+          ),
+        );
+        container.read(routerProvider).go(route);
+        // The first frame is the loading state.
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: 'loading');
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+        expect(tester.takeException(), isNull, reason: 'loaded');
+        expect(find.byType(Scaffold), findsWidgets);
+        final scaffold = find.byType(Scaffold).last;
+        expect(
+          Directionality.of(tester.element(scaffold)),
+          language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+        );
+      });
+    }
+  }
+}
