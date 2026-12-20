@@ -492,5 +492,21 @@
         "type": "int"
       }
     }
-  }
+  },
+  "chatGeneralTitle": "# General",
+  "chatYou": "You",
+  "chatMessageLabel": "Message",
+  "chatMessageHint": "Write a message",
+  "chatSend": "Send",
+  "chatSendError": "Your message was not sent. Try again.",
+  "chatDeleteMessage": "Delete message",
+  "chatDeleteTitle": "Delete this message?",
+  "chatDeleteConfirm": "Delete",
+  "chatMessageDeleted": "This message was deleted.",
+  "chatDeleteError": "Could not delete the message.",
+  "chatMute": "Mute channel",
+  "chatUnmute": "Unmute channel",
+  "chatMuteError": "Could not change the setting.",
+  "chatEmptyTitle": "No messages yet",
+  "chatEmptyMessage": "Say hello to your gym."
 }
