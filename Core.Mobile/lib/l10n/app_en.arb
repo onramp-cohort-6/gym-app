@@ -663,9 +663,21 @@
   "checkInRefusedNoPoints": "Refused · no points added",
   "checkInNoNewPoints": "No new points today",
   "checkInSampleTitle": "Try a sample scan",
-  "checkInSampleHint": "The camera scanner comes in a later update. Each button sends a sample scan.",
+  "checkInSampleHint": "Sends a sample scan without the camera.",
   "checkInSampleAtGym": "At the gym",
   "checkInSampleFarAway": "Far from the gym",
   "checkInSampleWrongQr": "Wrong QR code",
-  "checkInSampleNoLocation": "No location"
+  "checkInSampleNoLocation": "No location",
+  "checkInScanTitle": "Scan your gym's printed QR code",
+  "checkInScanHint": "We also check that you are at the gym. One check-in a day earns points.",
+  "checkInCameraLabel": "Camera, point it at the QR code",
+  "checkInTorchOn": "Turn the light on",
+  "checkInTorchOff": "Turn the light off",
+  "checkInCameraDeniedTitle": "Camera access is off",
+  "checkInCameraDeniedMessage": "Allow the camera to scan the QR code.",
+  "checkInOpenSettings": "Open settings",
+  "checkInCameraErrorTitle": "The camera doesn't work",
+  "checkInCameraErrorMessage": "Close other apps that use the camera, or ask the front desk to check you in.",
+  "checkInLocationNotFound": "We couldn't find your location. Scan again.",
+  "checkInSendFailed": "Your check-in wasn't sent. Scan again."
 }
