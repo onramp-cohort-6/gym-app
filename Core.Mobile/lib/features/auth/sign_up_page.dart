@@ -32,8 +32,9 @@ class SignUpPage extends ConsumerWidget {
               ref.read(signUpProvider.notifier).submit(request),
         ),
         const SizedBox(height: AppSpacing.xl),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(l10n.createAccountHaveAccount),
             TextButton(
