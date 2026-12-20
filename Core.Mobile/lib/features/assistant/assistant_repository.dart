@@ -14,16 +14,16 @@ abstract interface class AssistantRepository {
   /// Throws when the conversation does not exist.
   Future<AssistantConversation> conversation(String id);
 
-  /// The request sent for one answer ([messageId]), or null when none was
-  /// sent. A new question in the same conversation has its own answer, so it
-  /// never returns an earlier request.
+  /// The request sent for one question ([messageId], the member's message),
+  /// or null when none was sent. A new question in the same conversation has
+  /// its own id, so it never returns an earlier request.
   Future<Escalation?> escalation(
     String conversationId, {
     required String messageId,
   });
 
-  /// Sends the question behind the answer [messageId] to staff. A second call
-  /// for the same answer returns the existing request. Throws when it fails.
+  /// Sends the member's question [messageId] to staff. A second call for the
+  /// same question returns the existing request. Throws when it fails.
   Future<Escalation> escalate(
     String conversationId, {
     required String messageId,
@@ -48,7 +48,7 @@ class FakeAssistantRepository implements AssistantRepository {
 
   final _conversations = <String, List<AssistantMessage>>{};
 
-  /// Requests by the id of the answer they were sent for.
+  /// Requests by the id of the question they were sent for.
   final _escalations = <String, Escalation>{};
   int _next = 1;
 
@@ -176,19 +176,16 @@ class FakeAssistantRepository implements AssistantRepository {
     );
   }
 
-  /// The question the answer [messageId] replied to: the user message just
-  /// before it.
+  /// The text of the member's question [messageId].
   String _questionOf(String conversationId, String messageId) {
-    final messages = _conversations[conversationId];
-    final answer = messages?.indexWhere((m) => m.id == messageId) ?? -1;
-    if (messages == null || answer < 0) throw StateError('not found');
-    return messages
-        .sublist(0, answer)
-        .lastWhere((m) => m.role == AssistantRole.user)
-        .content;
+    final question = _conversations[conversationId]?.where(
+      (m) => m.id == messageId && m.role == AssistantRole.user,
+    );
+    if (question == null || question.isEmpty) throw StateError('not found');
+    return question.first.content;
   }
 
-  /// A staff member answers the request for the answer [messageId]. Used by
+  /// A staff member answers the request for the question [messageId]. Used by
   /// tests and Dev tools.
   void simulateStaffAnswer(String messageId, String reply) {
     final e = _escalations[messageId];

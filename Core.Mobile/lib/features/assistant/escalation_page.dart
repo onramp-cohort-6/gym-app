@@ -18,7 +18,7 @@ class EscalationPage extends ConsumerStatefulWidget {
 
   final String conversationId;
 
-  /// The answer the member tapped "Ask gym staff" on.
+  /// The member's question the tapped answer replies to.
   final String messageId;
 
   @override

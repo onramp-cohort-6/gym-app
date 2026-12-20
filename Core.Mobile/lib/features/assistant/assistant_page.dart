@@ -120,14 +120,18 @@ class AssistantPage extends ConsumerWidget {
                                     messageId: m.id,
                                   ),
                                 ),
-                          onAskStaff: () => id == null
-                              ? null
-                              : context.push(
-                                  AppRoutes.assistantEscalation(
-                                    id,
-                                    messageId: m.id,
-                                  ),
-                                ),
+                          // The contract's `messageId` is the member's question:
+                          // the one this answer replies to.
+                          onAskStaff: () {
+                            final question = _questionBefore(chat.messages, m);
+                            if (id == null || question == null) return;
+                            context.push(
+                              AppRoutes.assistantEscalation(
+                                id,
+                                messageId: question.id,
+                              ),
+                            );
+                          },
                         ),
                     ],
                   ),
@@ -146,3 +150,15 @@ String _failureMessage(AppLocalizations l10n, AssistantFailure failure) =>
       AssistantFailure.unavailable => l10n.assistantErrorUnavailable,
       AssistantFailure.offline => l10n.assistantError,
     };
+
+/// The member's question [answer] replies to: the user message just before it.
+AssistantMessage? _questionBefore(
+  List<AssistantMessage> messages,
+  AssistantMessage answer,
+) {
+  final at = messages.indexOf(answer);
+  for (var i = at - 1; i >= 0; i--) {
+    if (messages[i].role == AssistantRole.user) return messages[i];
+  }
+  return null;
+}

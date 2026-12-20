@@ -51,7 +51,7 @@ void main() {
     await openEscalation(tester, repository);
     await tester.tap(find.text('Send to gym staff'));
     await tester.pumpAndSettle();
-    repository.simulateStaffAnswer('a1', 'Yes, two guest passes per quarter.');
+    repository.simulateStaffAnswer('u0', 'Yes, two guest passes per quarter.');
     await tester.tap(find.text('Check for a reply'));
     await tester.pumpAndSettle();
     expect(find.text('Answered by staff'), findsOneWidget);
@@ -66,7 +66,7 @@ void main() {
     await openEscalation(tester, repository);
     await tester.tap(find.text('Send to gym staff'));
     await tester.pumpAndSettle();
-    repository.simulateClosed('a1');
+    repository.simulateClosed('u0');
     await tester.tap(find.text('Check for a reply'));
     await tester.pumpAndSettle();
     expect(
@@ -86,13 +86,13 @@ void main() {
     await tester.pumpAndSettle();
     container
         .read(routerProvider)
-        .go(AppRoutes.assistantEscalation('c1', messageId: 'a1'));
+        .go(AppRoutes.assistantEscalation('c1', messageId: 'u0'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Awaiting their reply'), findsOneWidget);
   });
 
   testWidgets(
-    'Ask gym staff sends the answer that was tapped, not the latest',
+    'Ask gym staff sends the question of the tapped answer, not the latest',
     (tester) async {
       final repository = FakeAssistantRepository(latency: Duration.zero);
       final container = await openEscalation(tester, repository);
@@ -113,11 +113,11 @@ void main() {
       await tester.tap(find.text('Send to gym staff'));
       await tester.pumpAndSettle();
       final sent = await tester.runAsync(
-        () => repository.escalation('c1', messageId: 'a1'),
+        () => repository.escalation('c1', messageId: 'u0'),
       );
       expect(sent?.question, 'Are guest passes included?');
       final other = await tester.runAsync(
-        () => repository.escalation('c1', messageId: 'a3'),
+        () => repository.escalation('c1', messageId: 'u2'),
       );
       expect(other, isNull);
     },
@@ -130,7 +130,7 @@ void main() {
     final container = await openEscalation(tester, repository);
     await tester.tap(find.text('Send to gym staff'));
     await tester.pumpAndSettle();
-    repository.simulateStaffAnswer('a1', 'Yes, two guest passes per quarter.');
+    repository.simulateStaffAnswer('u0', 'Yes, two guest passes per quarter.');
     await tester.tap(find.text('Check for a reply'));
     await tester.pumpAndSettle();
     expect(find.text('Answered by staff'), findsOneWidget);

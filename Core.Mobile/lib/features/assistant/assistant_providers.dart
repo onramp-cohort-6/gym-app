@@ -115,11 +115,11 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
   }
 }
 
-/// The answer a staff request is about: the conversation and the answer the
-/// member tapped "Ask gym staff" on.
+/// What a staff request is about: the conversation and the member's question
+/// (`messageId` of the contract) the tapped answer replies to.
 typedef EscalationTarget = ({String conversationId, String messageId});
 
-/// The request sent for one answer. Invalidate it to check for a reply.
+/// The request sent for one question. Invalidate it to check for a reply.
 final escalationProvider = FutureProvider.autoDispose
     .family<Escalation?, EscalationTarget>(
       (ref, target) => ref
@@ -127,17 +127,16 @@ final escalationProvider = FutureProvider.autoDispose
           .escalation(target.conversationId, messageId: target.messageId),
     );
 
-/// The question that would be sent: the one the tapped answer replied to.
+/// The question that would be sent.
 final escalationQuestionProvider = FutureProvider.autoDispose
     .family<String, EscalationTarget>((ref, target) async {
       final c = await ref
           .watch(assistantRepositoryProvider)
           .conversation(target.conversationId);
-      final answer = c.messages.indexWhere((m) => m.id == target.messageId);
-      if (answer < 0) throw StateError('not found');
       return c.messages
-          .sublist(0, answer)
-          .lastWhere((m) => m.role == AssistantRole.user)
+          .firstWhere(
+            (m) => m.id == target.messageId && m.role == AssistantRole.user,
+          )
           .content;
     });
 

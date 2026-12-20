@@ -97,8 +97,9 @@ abstract final class AppRoutes {
   static const assistantEscalationPattern =
       '/explore/assistant/:conversationId/escalation';
 
-  /// Ask staff about one answer. [messageId] (query parameter) is the answer
-  /// the member tapped, so the request is about that answer's question.
+  /// Ask staff about one question. [messageId] (query parameter) is the
+  /// member's question, the one the tapped answer replies to (the contract's
+  /// `messageId`).
   static String assistantEscalation(
     String conversationId, {
     required String messageId,
