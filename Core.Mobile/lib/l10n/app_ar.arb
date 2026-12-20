@@ -175,5 +175,22 @@
   "preferencesSaved": "تم حفظ التفضيلات.",
   "preferencesSaveError": "تعذّر حفظ تفضيلاتك. حاول مرة أخرى.",
   "validationDate": "أدخل تاريخًا حقيقيًا بصيغة DDMMYYYY.",
-  "fieldDateOfBirthFormat": "DDMMYYYY"
+  "fieldDateOfBirthFormat": "DDMMYYYY",
+  "exploreSubtitle": "التحديات ولوحة الصدارة والتدريب والمعدات وأدوات الذكاء الاصطناعي.",
+  "exploreChallenges": "التحديات",
+  "exploreChallengesSubtitle": "انضم إلى تحدٍّ واكسب نقاطًا",
+  "exploreLeaderboard": "لوحة الصدارة",
+  "exploreLeaderboardSubtitle": "شاهد ترتيب الأعضاء هذا الشهر",
+  "exploreAiCoach": "المدرب الذكي",
+  "exploreAiCoachSubtitle": "خطط لخدمات النادي وجلساته",
+  "exploreAssistant": "مساعد النادي الذكي",
+  "exploreAssistantSubtitle": "المواعيد والقواعد والخدمات",
+  "exploreServices": "الحصص والتدريب",
+  "exploreServicesSubtitle": "الحصص الجماعية والتدريب الشخصي",
+  "explorePartners": "شركاء التمرين",
+  "explorePartnersSubtitle": "اعثر على أعضاء بمواعيد متوافقة",
+  "exploreShop": "متجر النادي",
+  "exploreShopSubtitle": "تصفح المعدات واحجزها",
+  "exploreEmptyTitle": "لا يوجد ما يمكن استكشافه بعد",
+  "exploreEmptyMessage": "لم يفعّل ناديك أيًا من هذه الميزات."
 }
