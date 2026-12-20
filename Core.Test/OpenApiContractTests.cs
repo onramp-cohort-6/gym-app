@@ -6,11 +6,14 @@ namespace Core.Test;
 
 /// <summary>
 /// The OpenAPI document is ready for client generation (Dart S0.3, TypeScript S0.4): version 3.1, numbers
-/// described as numbers, and a unique, stable <c>operationId</c> on every operation. Read through the real <c>Core.Api</c> host.
+/// described as numbers, typed responses on the notification inbox, gym and media routes, notifications in M10,
+/// and a unique, stable <c>operationId</c> on every operation. Read through the real <c>Core.Api</c> host.
 /// </summary>
 [Collection("Integration")]
 public sealed class OpenApiContractTests(PgContainerFixture fixture) : IntegrationTestBase(fixture)
 {
+    private const string M10 = "M10 Notifications and Comeback";
+
     private readonly string _connectionString = fixture.ConnectionString;
 
     /// <summary>The document is OpenAPI 3.1, the version the client generators read.</summary>
@@ -39,6 +42,43 @@ public sealed class OpenApiContractTests(PgContainerFixture fixture) : Integrati
             .GetProperty("ActiveDoubleWindowDto").GetProperty("properties").GetProperty("multiplier");
         Assert.Equal("integer", multiplier.GetProperty("type").GetString());
         Assert.False(multiplier.TryGetProperty("pattern", out _));
+    }
+
+    /// <summary>
+    /// The notification inbox, gym and media actions declare their envelope as the 200 response, and the member
+    /// and staff notification routes carry the M10 tag.
+    /// </summary>
+    [Theory]
+    [InlineData("/api/v1/Notifications", "get", "BaseResponseOfNotificationPageResponse", M10)]
+    [InlineData("/api/v1/Notifications/unread-count", "get", "BaseResponseOfint", M10)]
+    [InlineData("/api/v1/Notifications/{id}/read", "put", "BaseResponse", M10)]
+    [InlineData("/api/v1/Notifications/read-all", "put", "BaseResponse", M10)]
+    [InlineData("/api/v1/Notifications/{id}/archive", "put", "BaseResponse", M10)]
+    [InlineData("/api/v1/Notifications/{id}", "delete", "BaseResponse", M10)]
+    [InlineData("/api/v1/Gyms/join", "post", "BaseResponseOfGuid", "M1 Identity and gyms")]
+    [InlineData("/api/v1/Gyms/mine/join-code/regenerate", "post", "BaseResponseOfJoinCodeDto", "M1 Identity and gyms")]
+    [InlineData("/api/v1/Media/uploads", "post", "BaseResponseOfMediaUploadDto", "M7 Social feed")]
+    [InlineData("/api/v1/Media/{id}/uploaded", "post", "BaseResponseOfMediaStatusDto", "M7 Social feed")]
+    [InlineData("/api/v1/Media/{id}", "get", "BaseResponseOfMediaStatusDto", "M7 Social feed")]
+    public async Task Inbox_gym_and_media_routes_declare_their_envelope(string path, string method, string schema, string tag)
+    {
+        using var doc = await GetDocumentAsync();
+
+        var operation = doc.RootElement.GetProperty("paths").GetProperty(path).GetProperty(method);
+        var reference = operation.GetProperty("responses").GetProperty("200").GetProperty("content")
+            .GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString();
+        Assert.Equal($"#/components/schemas/{schema}", reference);
+        Assert.Equal([tag], operation.GetProperty("tags").EnumerateArray().Select(t => t.GetString()!).ToArray());
+    }
+
+    /// <summary>The staff notification routes (NotificationsAdmin) are tagged M10 as well.</summary>
+    [Fact]
+    public async Task Staff_notification_routes_are_tagged_m10()
+    {
+        using var doc = await GetDocumentAsync();
+
+        var operation = doc.RootElement.GetProperty("paths").GetProperty("/api/v1/notifications/send").GetProperty("post");
+        Assert.Equal([M10], operation.GetProperty("tags").EnumerateArray().Select(t => t.GetString()!).ToArray());
     }
 
     /// <summary>

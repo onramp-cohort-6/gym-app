@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Core.Api.Common.Mapping;
+using Core.Api.Common.Responses;
 using Core.Application.Features.Notifications.Commands.ArchiveNotification;
 using Core.Application.Features.Notifications.Commands.DeleteUserNotification;
 using Core.Application.Features.Notifications.Commands.MarkAllNotificationsRead;
@@ -20,6 +21,7 @@ public sealed class NotificationsController(IMediator mediator) : ControllerBase
     // ── User inbox ────────────────────────────────────────────────────────────
 
     [HttpGet]
+    [ProducesResponseType<BaseResponse<NotificationPageResponse>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetInbox(
         [FromQuery] string? filter,
         [FromQuery] NotificationType? type,
@@ -32,6 +34,7 @@ public sealed class NotificationsController(IMediator mediator) : ControllerBase
     }
 
     [HttpGet("unread-count")]
+    [ProducesResponseType<BaseResponse<int>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetUnreadCount(CancellationToken cancellationToken = default)
     {
         var result = await mediator.Send(new GetUnreadCountQuery(), cancellationToken);
@@ -39,6 +42,7 @@ public sealed class NotificationsController(IMediator mediator) : ControllerBase
     }
 
     [HttpPut("{id:guid}/read")]
+    [ProducesResponseType<BaseResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> MarkRead(Guid id, CancellationToken cancellationToken = default)
     {
         var result = await mediator.Send(new MarkNotificationReadCommand(id), cancellationToken);
@@ -46,6 +50,7 @@ public sealed class NotificationsController(IMediator mediator) : ControllerBase
     }
 
     [HttpPut("read-all")]
+    [ProducesResponseType<BaseResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> MarkAllRead(CancellationToken cancellationToken = default)
     {
         var result = await mediator.Send(new MarkAllNotificationsReadCommand(), cancellationToken);
@@ -53,6 +58,7 @@ public sealed class NotificationsController(IMediator mediator) : ControllerBase
     }
 
     [HttpPut("{id:guid}/archive")]
+    [ProducesResponseType<BaseResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Archive(Guid id, CancellationToken cancellationToken = default)
     {
         var result = await mediator.Send(new ArchiveNotificationCommand(id), cancellationToken);
@@ -60,6 +66,7 @@ public sealed class NotificationsController(IMediator mediator) : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [ProducesResponseType<BaseResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> DeleteOwn(Guid id, CancellationToken cancellationToken = default)
     {
         var result = await mediator.Send(new DeleteUserNotificationCommand(id), cancellationToken);

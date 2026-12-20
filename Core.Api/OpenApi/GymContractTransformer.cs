@@ -76,6 +76,8 @@ internal sealed class GymContractTransformer : IOpenApiDocumentTransformer, IOpe
     {
         ["Gyms"] = M1,
         ["Media"] = M7,
+        ["Notifications"] = M10,
+        ["NotificationsAdmin"] = M10,
     };
 
     public Task TransformAsync(
