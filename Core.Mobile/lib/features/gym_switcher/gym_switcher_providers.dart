@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_models.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_repository.dart';
 
@@ -21,14 +22,15 @@ class SwitchingGymNotifier extends Notifier<String?> {
   @override
   String? build() => null;
 
-  /// True when the switch worked. Gym-scoped state (feed, chats, check-in) is
-  /// dropped by the features that own it once they exist; today only the list
-  /// here is read again.
+  /// True when the switch worked. It sets [activeGymIdProvider]; every
+  /// gym-scoped provider watches that, so the data of the gym that was left is
+  /// reloaded for the new one.
   Future<bool> switchTo(String workspaceId) async {
     if (state != null) return false;
     state = workspaceId;
     try {
       await ref.read(gymSwitcherRepositoryProvider).switchTo(workspaceId);
+      ref.read(activeGymIdProvider.notifier).set(workspaceId);
       ref.invalidate(myGymsProvider);
       return true;
     } on Object {

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
@@ -84,9 +85,11 @@ void main() {
 
   testWidgets('choosing another gym switches and goes Home', (tester) async {
     final repository = FakeGymSwitcherRepository(latency: Duration.zero);
-    await pumpSwitcher(tester, repository: repository);
+    final container = await pumpSwitcher(tester, repository: repository);
+    expect(container.read(activeGymIdProvider), 'g1');
     await tester.tap(find.text('Demo Gym Two (Harbor)'));
     await tester.pumpAndSettle();
+    expect(container.read(activeGymIdProvider), 'g2');
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text('Switched to Demo Gym Two (Harbor).'), findsOneWidget);
     // The list is read again and now marks the new gym.
@@ -105,9 +108,13 @@ void main() {
   });
 
   testWidgets('a failed switch shows an error and stays', (tester) async {
-    await pumpSwitcher(tester, repository: _Failing(failSwitch: true));
+    final container = await pumpSwitcher(
+      tester,
+      repository: _Failing(failSwitch: true),
+    );
     await tester.tap(find.text('Demo Gym Two (Harbor)'));
     await tester.pumpAndSettle();
+    expect(container.read(activeGymIdProvider), 'g1');
     expect(find.text('Could not switch gyms. Try again.'), findsOneWidget);
     expect(find.text('SWITCH GYM'), findsOneWidget);
   });
