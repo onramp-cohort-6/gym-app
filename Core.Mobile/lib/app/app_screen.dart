@@ -37,8 +37,7 @@ enum AppScreen {
   mediaUpload,
   reels,
   story,
-  storyViewers,
-  report;
+  storyViewers;
 
   /// The screen's name in the language of [l10n].
   String title(AppLocalizations l10n) => switch (this) {
@@ -77,6 +76,5 @@ enum AppScreen {
     AppScreen.reels => l10n.screenReels,
     AppScreen.story => l10n.screenStory,
     AppScreen.storyViewers => l10n.screenStoryViewers,
-    AppScreen.report => l10n.screenReport,
   };
 }

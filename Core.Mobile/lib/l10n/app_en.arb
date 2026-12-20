@@ -508,5 +508,21 @@
   "chatUnmute": "Unmute channel",
   "chatMuteError": "Could not change the setting.",
   "chatEmptyTitle": "No messages yet",
-  "chatEmptyMessage": "Say hello to your gym."
+  "chatEmptyMessage": "Say hello to your gym.",
+  "reportIntroPost": "Gym staff review reports. Tell us what is wrong with this post.",
+  "reportIntroComment": "Gym staff review reports. Tell us what is wrong with this comment.",
+  "reportIntroMessage": "Gym staff review reports. Tell us what is wrong with this message.",
+  "reportWhy": "Why are you reporting this?",
+  "reportReasonSpam": "Spam",
+  "reportReasonHarassment": "Harassment",
+  "reportReasonInappropriate": "Inappropriate content",
+  "reportReasonOther": "Other",
+  "reportDetails": "Additional details (optional)",
+  "reportSubmit": "Submit report",
+  "reportSubmitted": "Report submitted. Gym staff will review this content.",
+  "reportAlready": "You already reported this. Staff will review it.",
+  "reportError": "Could not send your report. Try again.",
+  "reportUnknownTitle": "Nothing to report",
+  "reportUnknownMessage": "This link does not point to a post, comment or message.",
+  "chatReportMessage": "Report message"
 }

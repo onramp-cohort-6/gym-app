@@ -355,5 +355,21 @@
   "chatUnmute": "إلغاء كتم القناة",
   "chatMuteError": "تعذّر تغيير الإعداد.",
   "chatEmptyTitle": "لا توجد رسائل بعد",
-  "chatEmptyMessage": "قل مرحبًا لنادييك."
+  "chatEmptyMessage": "قل مرحبًا لنادييك.",
+  "reportIntroPost": "يراجع طاقم النادي البلاغات. أخبرنا بما هو خاطئ في هذا المنشور.",
+  "reportIntroComment": "يراجع طاقم النادي البلاغات. أخبرنا بما هو خاطئ في هذا التعليق.",
+  "reportIntroMessage": "يراجع طاقم النادي البلاغات. أخبرنا بما هو خاطئ في هذه الرسالة.",
+  "reportWhy": "لماذا تبلّغ عن هذا؟",
+  "reportReasonSpam": "رسائل مزعجة",
+  "reportReasonHarassment": "مضايقة",
+  "reportReasonInappropriate": "محتوى غير لائق",
+  "reportReasonOther": "أخرى",
+  "reportDetails": "تفاصيل إضافية (اختياري)",
+  "reportSubmit": "إرسال البلاغ",
+  "reportSubmitted": "تم إرسال البلاغ. سيراجع طاقم النادي هذا المحتوى.",
+  "reportAlready": "لقد أبلغت عن هذا من قبل. سيراجعه الطاقم.",
+  "reportError": "تعذّر إرسال بلاغك. حاول مرة أخرى.",
+  "reportUnknownTitle": "لا شيء للإبلاغ عنه",
+  "reportUnknownMessage": "هذا الرابط لا يشير إلى منشور أو تعليق أو رسالة.",
+  "chatReportMessage": "الإبلاغ عن الرسالة"
 }
