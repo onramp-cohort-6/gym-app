@@ -22,5 +22,5 @@ public static class ProfileSamples
         new DateOnly(1996, 3, 14), Gender.Female, "Silver", true, true, true, true);
 
     public static JoinPreviewDto Preview(string code) =>
-        new(GymName, LogoUrl, GymSamples.Address, Description, code.Trim().Length == InviteCode.Length ? JoinCodeKind.Member : JoinCodeKind.Gym);
+        new(GymName, LogoUrl, GymSamples.Address, Description, code.Trim().Length == InviteCode.Length ? JoinCodeKind.Member : JoinCodeKind.Gym, RequiresApproval: true);
 }

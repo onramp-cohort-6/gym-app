@@ -5,7 +5,8 @@ namespace Core.Application.Features.Gyms.Contracts;
 
 /// <summary>Membership state of a gym member (filter of <c>GET /gyms/mine/members</c>).</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<GymMemberStatus>))]
-public enum GymMemberStatus { Active, Left }
+/// <remarks>ER v4.2 <c>WorkspaceMemberships.Status</c>: Pending and Rejected come from join approval.</remarks>
+public enum GymMemberStatus { Pending, Active, Rejected, Left }
 
 public sealed record GymSettingsDto(string? Address, string? Phone, string? Description, decimal? Latitude, decimal? Longitude, int CheckInRadiusMeters, int BookingCancelWindowHours, int PartnerRequestExpiryDays, int DeclineWaitDays);
 
@@ -19,5 +20,19 @@ public sealed record GymMemberDetailDto(
     SubscriptionDto? CurrentSubscription, IReadOnlyList<DueDto> OpenDues);
 
 public sealed record MemberLookupDto(Guid UserId, string DisplayName, string? AvatarUrl, string? MemberNumber);
+
+/// <summary>
+/// A join waiting for (or refused by) the gym (ER v4.2 join approval). <see cref="ReferredByName"/> is the member whose invite
+/// code was used; <see cref="DecidedAt"/> and <see cref="DecidedByName"/> are set once someone approved or rejected it.
+/// </summary>
+public sealed record JoinRequestRowDto(
+    Guid UserId, string DisplayName, string? AvatarUrl, DateTimeOffset RequestedAt, GymMemberStatus Status,
+    string? ReferredByName, DateTimeOffset? DecidedAt, string? DecidedByName);
+
+/// <summary>Body of <c>POST /gyms/mine/members/{userId}/reject</c>. The reason (max 200) only goes into the member's notification; it is not stored.</summary>
+public sealed record RejectJoinRequest(string? Reason);
+
+/// <summary>The outcome of approving or rejecting a join.</summary>
+public sealed record JoinDecisionDto(Guid UserId, GymMemberStatus Status, DateTimeOffset DecidedAt);
 
 public sealed record GymDashboardDto(int MembersToday, int CheckInsToday, int BookingsToday, int OverdueDues, int OpenReports, int ComebackReturned, int ComebackTracking);

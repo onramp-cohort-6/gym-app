@@ -41,5 +41,17 @@ public static class GymAdminSamples
                             || (m.MemberNumber?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false))
             .Take(20).Select(m => new MemberLookupDto(m.UserId, m.DisplayName, m.AvatarUrl, m.MemberNumber)).ToList();
 
+    private static readonly SampleMember Jad = new(Guid.Parse("6a1d0001-0000-4000-8000-000000000009"), "Jad", "Haddad", null, "Member");
+    private static readonly SampleMember Lina = new(Guid.Parse("6a1d0001-0000-4000-8000-000000000010"), "Lina", "Saab", null, "Member");
+    private static readonly SampleMember Tarek = new(Guid.Parse("6a1d0001-0000-4000-8000-000000000011"), "Tarek", "Fakhoury", null, "Member");
+
+    /// <summary>Join requests: two pending (one through Layla's invite code), one rejected by the front desk.</summary>
+    public static readonly IReadOnlyList<JoinRequestRowDto> JoinRequests =
+    [
+        new(Jad.UserId, Jad.DisplayName, Jad.AvatarUrl, Now.AddHours(-2), GymMemberStatus.Pending, Layla.DisplayName, null, null),
+        new(Lina.UserId, Lina.DisplayName, Lina.AvatarUrl, Now.AddHours(-20), GymMemberStatus.Pending, null, null, null),
+        new(Tarek.UserId, Tarek.DisplayName, Tarek.AvatarUrl, Now.AddDays(-3), GymMemberStatus.Rejected, null, Now.AddDays(-2), Maya.DisplayName),
+    ];
+
     public static readonly GymDashboardDto Dashboard = new(MembersToday: 64, CheckInsToday: 71, BookingsToday: 18, OverdueDues: 9, OpenReports: 2, ComebackReturned: 6, ComebackTracking: 14);
 }
