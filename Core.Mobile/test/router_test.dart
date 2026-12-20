@@ -76,7 +76,7 @@ void main() {
       (AppRoutes.assistant, 'Gym assistant', null),
       (AppRoutes.assistantChat('a1'), 'Gym assistant', null),
       (AppRoutes.assistantSources('a1', messageId: 'm1'), 'Sources', null),
-      (AppRoutes.assistantEscalation('a1'), 'Ask staff', 'a1'),
+      (AppRoutes.assistantEscalation('a1'), 'Ask staff', null),
       (AppRoutes.coach, 'AI coach', null),
       (AppRoutes.coachPlan('cp1'), 'Coach plan', 'cp1'),
       (AppRoutes.coachBookings, 'Booking requests', null),
