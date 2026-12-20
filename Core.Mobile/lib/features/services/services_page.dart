@@ -73,8 +73,8 @@ class _ServicesPageState extends ConsumerState<ServicesPage> {
                 AsyncError() => AppStateView.error(
                   onRetry: () => ref.invalidate(servicesProvider),
                 ),
-                _ => const Column(
-                  children: [AppSkeletonCard(), AppSkeletonCard()],
+                _ => ListView(
+                  children: const [AppSkeletonCard(), AppSkeletonCard()],
                 ),
               },
             ),

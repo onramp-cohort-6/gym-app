@@ -22,13 +22,14 @@ class ServiceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
             children: [
               AppStatusBadge(
                 label: kindText(l10n, service.kind),
                 status: AppStatus.accent,
               ),
-              const Spacer(),
               if (next != null && next.spotsLeft <= 3)
                 AppStatusBadge(
                   label: l10n.serviceSpotsLeft(next.spotsLeft),
