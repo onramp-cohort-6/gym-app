@@ -104,7 +104,14 @@ class _Facts extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Text(label, style: textTheme.bodyMedium)),
-          Text(value, style: textTheme.titleSmall),
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(
+            child: Text(
+              value,
+              style: textTheme.titleSmall,
+              textAlign: TextAlign.end,
+            ),
+          ),
         ],
       ),
     );
