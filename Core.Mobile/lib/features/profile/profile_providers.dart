@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/profile/profile_models.dart';
 import 'package:gymhive/features/profile/profile_repository.dart';
 
@@ -6,10 +7,12 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
   (ref) => FakeProfileRepository(),
 );
 
-/// The member's profile in the active gym. Read again after every save.
-final myProfileProvider = FutureProvider.autoDispose<MyProfile>(
-  (ref) => ref.watch(profileRepositoryProvider).myProfile(),
-);
+/// The member's profile in the active gym. Read again after every save and
+/// after a gym switch (it is gym-scoped).
+final myProfileProvider = FutureProvider.autoDispose<MyProfile>((ref) {
+  ref.watch(activeGymIdProvider);
+  return ref.watch(profileRepositoryProvider).myProfile();
+});
 
 enum SaveStatus { idle, saving, saved, failure }
 
