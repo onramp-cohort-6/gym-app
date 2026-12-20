@@ -1,17 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/chats/chats_models.dart';
 import 'package:gymhive/features/chats/chats_repository.dart';
 
+/// The chats of the active gym: the fake keeps one set of chats per gym, so a
+/// gym switch gets a new repository (the real API reads the session gym).
 final chatsRepositoryProvider = Provider<ChatsRepository>(
   // No delay: the tab badge loads this at app start, on every screen.
-  (ref) => FakeChatsRepository(latency: Duration.zero),
+  (ref) => FakeChatsRepository(
+    latency: Duration.zero,
+    gymId: ref.watch(activeGymIdProvider),
+  ),
 );
 
-/// The member's conversations. Read again after a conversation is opened.
+/// The member's conversations in the active gym. Read again after a
+/// conversation is opened and after a gym switch, which drops the list of the
+/// gym that was left.
 final conversationsProvider =
-    FutureProvider.autoDispose<List<ConversationSummary>>(
-      (ref) => ref.watch(chatsRepositoryProvider).conversations(),
-    );
+    FutureProvider.autoDispose<List<ConversationSummary>>((ref) {
+      ref.watch(activeGymIdProvider);
+      return ref.watch(chatsRepositoryProvider).conversations();
+    });
 
 /// Unread messages in all conversations, for the badge on the Chats tab.
 /// Muted conversations do not count. 0 while the list is loading or failed.

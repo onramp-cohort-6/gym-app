@@ -15,13 +15,37 @@ class FakeChatsRepository implements ChatsRepository {
   FakeChatsRepository({
     this.latency = const Duration(milliseconds: 600),
     DateTime? now,
+    String? gymId,
     List<ConversationSummary>? conversations,
-  }) : _items = conversations ?? _sample(now ?? DateTime.now());
+  }) : _items = conversations ?? _sample(now ?? DateTime.now(), gymId);
 
   final Duration latency;
   List<ConversationSummary> _items;
 
-  static List<ConversationSummary> _sample(DateTime now) => [
+  static List<ConversationSummary> _sample(DateTime now, String? gymId) =>
+      gymId == null || gymId == 'g1' ? _gymOne(now) : _otherGym(now);
+
+  /// What a second demo gym has: its own General channel and partner.
+  static List<ConversationSummary> _otherGym(DateTime now) => [
+    ConversationSummary(
+      id: 'general',
+      type: ConversationType.gymChannel,
+      title: 'General',
+      unreadCount: 0,
+      lastMessage: 'Coach Omar: Rowing machines are back from service',
+      lastMessageAt: now.subtract(const Duration(minutes: 9)),
+    ),
+    ConversationSummary(
+      id: 'd9',
+      type: ConversationType.direct,
+      title: 'Layla Haddad',
+      unreadCount: 3,
+      lastMessage: 'Spin class on Thursday?',
+      lastMessageAt: now.subtract(const Duration(minutes: 30)),
+    ),
+  ];
+
+  static List<ConversationSummary> _gymOne(DateTime now) => [
     ConversationSummary(
       id: 'general',
       type: ConversationType.gymChannel,

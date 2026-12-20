@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
@@ -39,6 +40,36 @@ Future<ProviderContainer> openChats(
 }
 
 void main() {
+  testWidgets('switching gym reloads the chats and drops the old gym', (
+    tester,
+  ) async {
+    // The default repository: one set of chats per gym.
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.read(localeProvider.notifier).select(const Locale('en'));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const GymhiveApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    container.read(routerProvider).go(AppRoutes.chats);
+    await tester.pumpAndSettle();
+    expect(container.read(activeGymIdProvider), 'g1');
+    expect(find.text('Marcus Vance'), findsOneWidget);
+    expect(find.text('Layla Haddad'), findsNothing);
+
+    container.read(activeGymIdProvider.notifier).set('g2');
+    await tester.pumpAndSettle();
+    expect(find.text('Layla Haddad'), findsOneWidget);
+    expect(find.text('Marcus Vance'), findsNothing);
+    expect(find.text('Nadia Khoury'), findsNothing);
+    expect(find.text('Sara Al-Mansoor'), findsNothing);
+    final chats = container.read(conversationsProvider).requireValue;
+    expect(chats.map((c) => c.title), ['General', 'Layla Haddad']);
+  });
+
   testWidgets('lists the General channel and the partner chats', (
     tester,
   ) async {
