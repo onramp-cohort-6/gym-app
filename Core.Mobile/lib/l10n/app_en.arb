@@ -196,9 +196,6 @@
       }
     }
   },
-  "fieldDateOfBirth": "Date of birth",
-  "fieldDateOfBirthHint": "Select your date of birth",
-  "validationGender": "Choose a gender.",
   "profileEdit": "Edit profile",
   "profileWeeks": "{n, plural, =1{1 week} other{{n} weeks}}",
   "profileCurrentStreak": "Current streak",
