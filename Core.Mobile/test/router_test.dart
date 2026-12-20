@@ -109,7 +109,7 @@ void main() {
       (AppRoutes.reel('p1'), 'Reels', 'p1'),
       (AppRoutes.story('p1'), 'Story', 'p1'),
       (AppRoutes.storyViewers('p1'), 'Story viewers', 'p1'),
-      (AppRoutes.reportContent(type: 'post', targetId: 'p1'), 'Report', 'p1'),
+      (AppRoutes.reportContent(type: 'post', targetId: 'p1'), 'Report', null),
       (AppRoutes.member('u1'), 'Member', 'u1'),
       (AppRoutes.trainTogether('u1'), 'Train together', 'u1'),
     ];
