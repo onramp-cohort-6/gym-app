@@ -114,3 +114,42 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
     if (question != null) await ask(question);
   }
 }
+
+/// What a staff request is about: the conversation and the member's question
+/// (`messageId` of the contract) the tapped answer replies to.
+typedef EscalationTarget = ({String conversationId, String messageId});
+
+/// The request sent for one question. Invalidate it to check for a reply.
+final escalationProvider = FutureProvider.autoDispose
+    .family<Escalation?, EscalationTarget>(
+      (ref, target) => ref
+          .watch(assistantRepositoryProvider)
+          .escalation(target.conversationId, messageId: target.messageId),
+    );
+
+/// The question that would be sent.
+final escalationQuestionProvider = FutureProvider.autoDispose
+    .family<String, EscalationTarget>((ref, target) async {
+      final c = await ref
+          .watch(assistantRepositoryProvider)
+          .conversation(target.conversationId);
+      return c.messages
+          .firstWhere(
+            (m) => m.id == target.messageId && m.role == AssistantRole.user,
+          )
+          .content;
+    });
+
+/// True when the question was sent to staff.
+Future<bool> sendToStaff(WidgetRef ref, EscalationTarget target) async {
+  try {
+    await ref
+        .read(assistantRepositoryProvider)
+        .escalate(target.conversationId, messageId: target.messageId);
+    return true;
+  } on Object {
+    return false;
+  } finally {
+    ref.invalidate(escalationProvider(target));
+  }
+}

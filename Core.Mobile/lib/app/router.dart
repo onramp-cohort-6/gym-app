@@ -10,6 +10,7 @@ import 'package:gymhive/features/auth/sign_in_page.dart';
 import 'package:gymhive/features/auth/sign_up_page.dart';
 import 'package:gymhive/features/auth/welcome_page.dart';
 import 'package:gymhive/features/assistant/assistant_page.dart';
+import 'package:gymhive/features/assistant/escalation_page.dart';
 import 'package:gymhive/features/assistant/sources_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/chats/general_channel_page.dart';
@@ -95,8 +96,17 @@ abstract final class AppRoutes {
       ).toString();
   static const assistantEscalationPattern =
       '/explore/assistant/:conversationId/escalation';
-  static String assistantEscalation(String conversationId) =>
-      _fill(assistantEscalationPattern, {'conversationId': conversationId});
+
+  /// Ask staff about one question. [messageId] (query parameter) is the
+  /// member's question, the one the tapped answer replies to (the contract's
+  /// `messageId`).
+  static String assistantEscalation(
+    String conversationId, {
+    required String messageId,
+  }) => Uri(
+    path: _fill(assistantEscalationPattern, {'conversationId': conversationId}),
+    queryParameters: {'messageId': messageId},
+  ).toString();
   static const coach = '/explore/coach';
   static const coachPlanPattern = '/explore/coach/plans/:coachPlanId';
   static String coachPlan(String coachPlanId) =>
@@ -403,11 +413,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                       messageId: state.uri.queryParameters['messageId'],
                     ),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.assistantEscalationPattern,
-                    AppScreen.staffEscalation,
-                    idParam: 'conversationId',
+                  GoRoute(
+                    path: AppRoutes.assistantEscalationPattern.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => EscalationPage(
+                      conversationId: state.pathParameters['conversationId']!,
+                      messageId: state.uri.queryParameters['messageId'] ?? '',
+                    ),
                   ),
                   _placeholder(
                     AppRoutes.explore,
