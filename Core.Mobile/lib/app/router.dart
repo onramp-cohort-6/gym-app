@@ -10,6 +10,7 @@ import 'package:gymhive/features/auth/sign_in_page.dart';
 import 'package:gymhive/features/auth/sign_up_page.dart';
 import 'package:gymhive/features/auth/welcome_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
+import 'package:gymhive/features/chats/general_channel_page.dart';
 import 'package:gymhive/features/check_in/check_in_page.dart';
 import 'package:gymhive/features/explore/explore_page.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_page.dart';
@@ -452,10 +453,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.chats,
                 builder: (context, state) => const ChatsPage(),
                 routes: [
-                  _placeholder(
-                    AppRoutes.chats,
-                    AppRoutes.generalChannel,
-                    AppScreen.generalChannel,
+                  GoRoute(
+                    path: AppRoutes.generalChannel.substring(
+                      AppRoutes.chats.length + 1,
+                    ),
+                    builder: (context, state) => const GeneralChannelPage(),
                   ),
                   _placeholder(
                     AppRoutes.chats,
