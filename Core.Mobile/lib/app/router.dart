@@ -9,6 +9,8 @@ import 'package:gymhive/features/auth/forgot_password_page.dart';
 import 'package:gymhive/features/auth/sign_in_page.dart';
 import 'package:gymhive/features/auth/sign_up_page.dart';
 import 'package:gymhive/features/auth/welcome_page.dart';
+import 'package:gymhive/features/assistant/assistant_page.dart';
+import 'package:gymhive/features/assistant/sources_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/chats/general_channel_page.dart';
 import 'package:gymhive/features/check_in/check_in_page.dart';
@@ -378,22 +380,28 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppScreen.reserveProduct,
                     idParam: 'shopItemId',
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.assistant,
-                    AppScreen.aiAssistant,
+                  GoRoute(
+                    path: AppRoutes.assistant.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => const AssistantPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.assistantChatPattern,
-                    AppScreen.aiAssistant,
-                    idParam: 'conversationId',
+                  GoRoute(
+                    path: AppRoutes.assistantChatPattern.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => AssistantPage(
+                      conversationId: state.pathParameters['conversationId'],
+                    ),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.assistantSourcesPattern,
-                    AppScreen.sourceCitations,
-                    idParam: 'messageId',
+                  GoRoute(
+                    path: AppRoutes.assistantSourcesPattern.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => SourcesPage(
+                      conversationId: state.pathParameters['conversationId']!,
+                      messageId: state.uri.queryParameters['messageId'],
+                    ),
                   ),
                   _placeholder(
                     AppRoutes.explore,
