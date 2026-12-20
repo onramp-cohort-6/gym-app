@@ -530,5 +530,33 @@
   "reportError": "Could not send your report. Try again.",
   "reportUnknownTitle": "Nothing to report",
   "reportUnknownMessage": "This link does not point to a post, comment or message.",
-  "chatReportMessage": "Report message"
+  "chatReportMessage": "Report message",
+  "assistantIntro": "Ask about your gym's hours, points, bookings and policies. Answers come from your gym's own documents and show their sources.",
+  "assistantSuggested": "Suggested questions",
+  "assistantSuggestHours": "What are the gym's opening hours?",
+  "assistantSuggestPoints": "How do I earn points?",
+  "assistantSuggestCancellation": "What is the cancellation policy?",
+  "assistantSuggestTraining": "What personal training services are available?",
+  "assistantLabel": "Gym assistant",
+  "assistantFromStaff": "Answered by gym staff",
+  "assistantLowConfidence": "I could not find enough reliable information in your gym's documents to answer that.",
+  "assistantAskStaff": "Ask gym staff",
+  "assistantOpenSource": "Open source {rank}: {title}",
+  "assistantChecking": "Checking your gym's documents...",
+  "assistantError": "Could not get an answer.",
+  "assistantRetry": "Try again",
+  "assistantQuestionLabel": "Your question",
+  "assistantQuestionHint": "Ask the gym assistant",
+  "sourcesEmptyTitle": "No sources",
+  "sourcesEmptyMessage": "This answer does not list any documents.",
+  "@assistantOpenSource": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }
