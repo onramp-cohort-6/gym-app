@@ -5,6 +5,7 @@ import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/auth/auth_providers.dart';
 import 'package:gymhive/features/auth/auth_repository.dart';
+import 'package:gymhive/features/auth/sections/date_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Pumps the app signed out, with an instant fake repository.
@@ -140,8 +141,38 @@ void main() {
       await tester.enterText(field(2), 'alex@example.com');
       await tester.enterText(field(3), username);
       await tester.enterText(field(4), 'a-long-enough-password');
-      await tester.enterText(field(5), '14031995');
+      await tester.ensureVisible(find.byType(DateField));
+      await tester.tap(find.byType(DateField));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
     }
+
+    testWidgets('the date of birth is picked, not typed', (tester) async {
+      await pumpSignedOut(tester);
+      await tapText(tester, 'Create account');
+      await tester.ensureVisible(find.byType(DateField));
+      expect(find.text('Select your date of birth'), findsOneWidget);
+      await tester.tap(find.byType(DateField));
+      await tester.pumpAndSettle();
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      // The picker opens on 1 January, 25 years ago.
+      expect(
+        find.text('January 1, ${DateTime.now().year - 25}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a missing date of birth stops the form', (tester) async {
+      await pumpSignedOut(tester);
+      await tapText(tester, 'Create account');
+      await tester.ensureVisible(find.byType(FilledButton).last);
+      await tester.tap(find.byType(FilledButton).last);
+      await tester.pumpAndSettle();
+      expect(find.text('This field is required.'), findsWidgets);
+    });
 
     testWidgets('a missing gender stops the form', (tester) async {
       await pumpSignedOut(tester);
