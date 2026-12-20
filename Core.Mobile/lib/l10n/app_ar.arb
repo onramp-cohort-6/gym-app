@@ -328,5 +328,15 @@
   "deviceWindows": "حاسوب ويندوز",
   "deviceMac": "ماك",
   "deviceLinux": "حاسوب لينكس",
-  "deviceUnknown": "جهاز غير معروف"
+  "deviceUnknown": "جهاز غير معروف",
+  "chatsFilterAll": "الكل",
+  "chatsFilterChannels": "القنوات",
+  "chatsFilterPartners": "الشركاء",
+  "chatsChannels": "قناة النادي",
+  "chatsDirect": "محادثات الشركاء",
+  "chatsDirectEmptyTitle": "لا توجد محادثات شركاء بعد",
+  "chatsDirectEmptyMessage": "تظهر هنا محادثاتك مع شركاء التدريب.",
+  "chatsPartnerRequests": "طلبات الشراكة",
+  "chatsFindPartners": "ابحث عن شركاء تدريب",
+  "chatsUnread": "{count, plural, =1{رسالة واحدة غير مقروءة} =2{رسالتان غير مقروءتين} few{{count} رسائل غير مقروءة} many{{count} رسالة غير مقروءة} other{{count} رسالة غير مقروءة}}"
 }

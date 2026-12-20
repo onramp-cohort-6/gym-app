@@ -481,5 +481,22 @@
         "type": "String"
       }
     }
+  },
+  "chatsFilterAll": "All",
+  "chatsFilterChannels": "Channels",
+  "chatsFilterPartners": "Partners",
+  "chatsChannels": "Club channel",
+  "chatsDirect": "Partner chats",
+  "chatsDirectEmptyTitle": "No partner chats yet",
+  "chatsDirectEmptyMessage": "Chats with your training partners appear here.",
+  "chatsPartnerRequests": "Partner requests",
+  "chatsFindPartners": "Find training partners",
+  "chatsUnread": "{count, plural, one{1 unread message} other{{count} unread messages}}",
+  "@chatsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
