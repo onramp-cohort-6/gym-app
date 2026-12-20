@@ -3,8 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/join_gym/join_gym_models.dart';
 import 'package:gymhive/features/join_gym/join_gym_providers.dart';
 import 'package:gymhive/features/join_gym/join_gym_repository.dart';
+import 'package:gymhive/kit/kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Pumps the app for a signed-in member who has no gym yet.
@@ -12,13 +14,12 @@ Future<ProviderContainer> pumpNoGym(
   WidgetTester tester, {
   String language = 'en',
   MembershipStatus status = MembershipStatus.none,
+  JoinGymRepository repository = const FakeJoinGymRepository(
+    latency: Duration.zero,
+  ),
 }) async {
   final container = ProviderContainer(
-    overrides: [
-      joinGymRepositoryProvider.overrideWithValue(
-        const FakeJoinGymRepository(latency: Duration.zero),
-      ),
-    ],
+    overrides: [joinGymRepositoryProvider.overrideWithValue(repository)],
   );
   addTearDown(container.dispose);
   container.read(localeProvider.notifier).select(Locale(language));
@@ -144,6 +145,72 @@ void main() {
       find.text('Not approved yet. We will let you know.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the waiting screen shows the gym name and logo', (tester) async {
+    await pumpNoGym(tester);
+    await findGym(tester, 'approve');
+    await tester.tap(find.widgetWithText(FilledButton, 'Request to join'));
+    await tester.pumpAndSettle();
+    expect(find.text('Demo Gym (approval)'), findsOneWidget);
+    expect(find.byType(AppAvatar), findsOneWidget);
+  });
+
+  testWidgets('an approved request opens the app', (tester) async {
+    final container = await pumpNoGym(
+      tester,
+      repository: const FakeJoinGymRepository(
+        latency: Duration.zero,
+        status: RequestStatus.approved,
+      ),
+    );
+    await findGym(tester, 'approve');
+    await tester.tap(find.widgetWithText(FilledButton, 'Request to join'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Check status'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(sessionProvider).membershipStatus,
+      MembershipStatus.active,
+    );
+    expect(container.read(pendingGymProvider), isNull);
+  });
+
+  testWidgets('a rejected request says so and offers another gym', (
+    tester,
+  ) async {
+    final container = await pumpNoGym(
+      tester,
+      repository: const FakeJoinGymRepository(
+        latency: Duration.zero,
+        status: RequestStatus.rejected,
+      ),
+    );
+    await findGym(tester, 'approve');
+    await tester.tap(find.widgetWithText(FilledButton, 'Request to join'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Check status'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your request was declined'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Check status'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Join another gym'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(sessionProvider).membershipStatus,
+      MembershipStatus.none,
+    );
+    expect(find.text('JOIN A GYM'), findsOneWidget);
+  });
+
+  testWidgets('the waiting screen is right-to-left in Arabic', (tester) async {
+    await pumpNoGym(tester, language: 'ar', status: MembershipStatus.pending);
+    expect(find.text('تم إرسال طلبك'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.text('تم إرسال طلبك'))),
+      TextDirection.rtl,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Use a different code goes back to the field', (tester) async {

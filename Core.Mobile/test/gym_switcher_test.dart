@@ -48,6 +48,29 @@ Future<ProviderContainer> pumpSwitcher(
 }
 
 void main() {
+  testWidgets('a gym waiting for approval is greyed out and cannot be chosen', (
+    tester,
+  ) async {
+    final container = await pumpSwitcher(tester);
+    expect(find.text('Demo Gym Four'), findsOneWidget);
+    expect(find.text('Waiting for approval'), findsOneWidget);
+    final opacity = tester.widget<Opacity>(
+      find.ancestor(
+        of: find.text('Demo Gym Four'),
+        matching: find.byType(Opacity),
+      ),
+    );
+    expect(opacity.opacity, 0.5);
+
+    await tester.tap(find.text('Demo Gym Four'));
+    await tester.pumpAndSettle();
+    expect(find.text('SWITCH GYM'), findsOneWidget);
+    final gyms = await tester.runAsync(
+      () => container.read(gymSwitcherRepositoryProvider).myGyms(),
+    );
+    expect(gyms!.firstWhere((g) => g.isCurrent).workspaceId, 'g1');
+  });
+
   testWidgets('lists the gyms with the active one marked', (tester) async {
     await pumpSwitcher(tester);
     expect(find.text('SWITCH GYM'), findsOneWidget);
