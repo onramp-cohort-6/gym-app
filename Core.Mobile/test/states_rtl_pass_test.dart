@@ -38,6 +38,7 @@ final _screens = <(String, SessionState)>[
   (AppRoutes.editProfile, _active),
   (AppRoutes.explore, _active),
   (AppRoutes.services, _active),
+  (AppRoutes.service('s1'), _active),
   (AppRoutes.bookings, _active),
   (AppRoutes.invite, _active),
   (AppRoutes.settings, _active),
