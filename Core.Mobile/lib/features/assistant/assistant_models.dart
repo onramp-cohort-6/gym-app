@@ -51,7 +51,29 @@ class AssistantConversation {
 }
 
 /// Longest question the app sends.
-const questionMaxLength = 500;
+const questionMaxLength = 1000;
+
+/// Why a question got no answer. The API answers 429 `Assistant.RateLimited`,
+/// 429 `Assistant.BudgetExceeded`, 503 `Assistant.Unavailable`; no connection
+/// is [offline].
+enum AssistantFailure {
+  rateLimited,
+  budgetExceeded,
+  unavailable,
+  offline;
+
+  /// Only a failure that can pass on its own offers Retry: offline and
+  /// unavailable. A rate limit or a used-up budget does not change by
+  /// retrying at once.
+  bool get canRetry =>
+      this == AssistantFailure.offline || this == AssistantFailure.unavailable;
+}
+
+class AssistantException implements Exception {
+  const AssistantException(this.failure);
+
+  final AssistantFailure failure;
+}
 
 /// Questions offered on an empty chat. Words only; the gym's own answers come
 /// from its documents.

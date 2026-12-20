@@ -388,5 +388,8 @@
   "assistantQuestionLabel": "سؤالك",
   "assistantQuestionHint": "اسأل مساعد النادي",
   "sourcesEmptyTitle": "لا توجد مصادر",
-  "sourcesEmptyMessage": "لا تذكر هذه الإجابة أي مستندات."
+  "sourcesEmptyMessage": "لا تذكر هذه الإجابة أي مستندات.",
+  "assistantErrorRateLimited": "حاول مرة أخرى بعد دقيقة.",
+  "assistantErrorBudget": "لقد استخدمت أسئلة اليوم.",
+  "assistantErrorUnavailable": "المساعد غير متاح حاليًا."
 }

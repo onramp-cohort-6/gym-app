@@ -21,12 +21,15 @@ class FakeAssistantRepository implements AssistantRepository {
   FakeAssistantRepository({
     this.latency = const Duration(milliseconds: 900),
     this.failures = 0,
+    this.failWith = AssistantFailure.offline,
   });
 
   final Duration latency;
 
-  /// The next [failures] calls to [ask] throw.
+  /// The next [failures] calls to [ask] throw an [AssistantException] with
+  /// [failWith].
   int failures;
+  final AssistantFailure failWith;
 
   final _conversations = <String, List<AssistantMessage>>{};
   int _next = 1;
@@ -102,7 +105,7 @@ class FakeAssistantRepository implements AssistantRepository {
     await Future<void>.delayed(latency);
     if (failures > 0) {
       failures--;
-      throw StateError('offline');
+      throw AssistantException(failWith);
     }
     final id = conversationId ?? 'c${_next++}';
     final messages = _conversations.putIfAbsent(id, () => []);

@@ -81,15 +81,20 @@ class AssistantPage extends ConsumerWidget {
                           child: Column(
                             children: [
                               AppBanner(
-                                message: l10n.assistantError,
+                                message: _failureMessage(
+                                  l10n,
+                                  chat.failure ?? AssistantFailure.offline,
+                                ),
                                 status: AppStatus.error,
                               ),
-                              const SizedBox(height: AppSpacing.sm),
-                              AppButton(
-                                label: l10n.assistantRetry,
-                                variant: AppButtonVariant.secondary,
-                                onPressed: notifier.retry,
-                              ),
+                              if (chat.failure?.canRetry ?? true) ...[
+                                const SizedBox(height: AppSpacing.sm),
+                                AppButton(
+                                  label: l10n.assistantRetry,
+                                  variant: AppButtonVariant.secondary,
+                                  onPressed: notifier.retry,
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -128,3 +133,11 @@ class AssistantPage extends ConsumerWidget {
     );
   }
 }
+
+String _failureMessage(AppLocalizations l10n, AssistantFailure failure) =>
+    switch (failure) {
+      AssistantFailure.rateLimited => l10n.assistantErrorRateLimited,
+      AssistantFailure.budgetExceeded => l10n.assistantErrorBudget,
+      AssistantFailure.unavailable => l10n.assistantErrorUnavailable,
+      AssistantFailure.offline => l10n.assistantError,
+    };

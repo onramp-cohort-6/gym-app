@@ -1,17 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/assistant/assistant_models.dart';
 import 'package:gymhive/features/assistant/assistant_repository.dart';
 
-final assistantRepositoryProvider = Provider<AssistantRepository>(
+/// The assistant answers from the active gym's documents: a gym switch gets a
+/// new repository, so the conversations of the gym that was left are dropped.
+final assistantRepositoryProvider = Provider<AssistantRepository>((ref) {
+  ref.watch(activeGymIdProvider);
   // No delay in the fake: screens that open it must not leave timers behind.
-  (ref) => FakeAssistantRepository(latency: Duration.zero),
-);
+  return FakeAssistantRepository(latency: Duration.zero);
+});
 
 /// A saved conversation, for the sources page.
 final assistantConversationProvider = FutureProvider.autoDispose
-    .family<AssistantConversation, String>(
-      (ref, id) => ref.watch(assistantRepositoryProvider).conversation(id),
-    );
+    .family<AssistantConversation, String>((ref, id) {
+      ref.watch(activeGymIdProvider);
+      return ref.watch(assistantRepositoryProvider).conversation(id);
+    });
 
 class AssistantChatState {
   const AssistantChatState({
@@ -19,6 +24,7 @@ class AssistantChatState {
     this.messages = const [],
     this.isAsking = false,
     this.failedQuestion,
+    this.failure,
   });
 
   final String? conversationId;
@@ -29,6 +35,9 @@ class AssistantChatState {
 
   /// The question that did not get an answer, for Retry.
   final String? failedQuestion;
+
+  /// Why [failedQuestion] got no answer.
+  final AssistantFailure? failure;
 }
 
 final assistantChatProvider = NotifierProvider.autoDispose
@@ -43,6 +52,8 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
 
   @override
   AssistantChatState build() {
+    // A gym switch starts the chat again: it belongs to one gym.
+    ref.watch(activeGymIdProvider);
     if (initialId != null) _load(initialId!);
     return AssistantChatState(
       conversationId: initialId,
@@ -86,11 +97,14 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
           .read(assistantRepositoryProvider)
           .ask(conversationId: state.conversationId, question: question);
       state = AssistantChatState(conversationId: c.id, messages: c.messages);
-    } on Object {
+    } on Object catch (error) {
       state = AssistantChatState(
         conversationId: state.conversationId,
         messages: state.messages.sublist(0, state.messages.length - 1),
         failedQuestion: question,
+        failure: error is AssistantException
+            ? error.failure
+            : AssistantFailure.offline,
       );
     }
   }

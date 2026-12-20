@@ -558,5 +558,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "assistantErrorRateLimited": "Try again in a minute.",
+  "assistantErrorBudget": "You've used today's questions.",
+  "assistantErrorUnavailable": "The assistant is unavailable right now."
 }
