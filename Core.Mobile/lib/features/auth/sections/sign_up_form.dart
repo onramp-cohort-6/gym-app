@@ -1,6 +1,6 @@
-import 'package:flutter/services.dart';
 import 'package:gymhive/features/auth/auth_models.dart';
 import 'package:gymhive/features/auth/auth_validators.dart';
+import 'package:gymhive/features/auth/sections/date_field.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,20 +26,13 @@ class _SignUpFormState extends State<SignUpForm> {
   final _email = TextEditingController();
   final _username = TextEditingController();
   final _password = TextEditingController();
-  final _dateOfBirth = TextEditingController();
+  DateTime? _dateOfBirth;
   Gender? _gender;
   bool _genderMissing = false;
 
   @override
   void dispose() {
-    for (final c in [
-      _firstName,
-      _lastName,
-      _email,
-      _username,
-      _password,
-      _dateOfBirth,
-    ]) {
+    for (final c in [_firstName, _lastName, _email, _username, _password]) {
       c.dispose();
     }
     super.dispose();
@@ -56,7 +49,7 @@ class _SignUpFormState extends State<SignUpForm> {
         email: _email.text.trim(),
         username: _username.text.trim(),
         password: _password.text,
-        dateOfBirth: _dateOfBirth.text.trim(),
+        dateOfBirth: apiDate(_dateOfBirth!),
         gender: _gender!,
       ),
     );
@@ -115,17 +108,16 @@ class _SignUpFormState extends State<SignUpForm> {
             validator: (v) => passwordField(l10n, v),
           ),
           gap,
-          AppTextField(
+          DateField(
             label: l10n.fieldDateOfBirth,
             hint: l10n.fieldDateOfBirthHint,
-            controller: _dateOfBirth,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.done,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(8),
-            ],
-            validator: (v) => dateOfBirthField(l10n, v),
+            value: _dateOfBirth,
+            onChanged: (date) => setState(() => _dateOfBirth = date),
+            firstDate: DateTime(1900),
+            lastDate: DateTime.now(),
+            // Opens on a likely year, so the member scrolls less.
+            initialDate: DateTime(DateTime.now().year - 25),
+            validator: (v) => v == null ? l10n.validationRequired : null,
           ),
           gap,
           Text(l10n.fieldGender, style: textTheme.labelLarge),
