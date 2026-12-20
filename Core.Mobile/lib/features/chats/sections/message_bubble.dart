@@ -8,12 +8,20 @@ import 'package:material_ui/material_ui.dart';
 /// One message. The member's own messages sit at the end side and can be
 /// deleted; others show the sender's name.
 class MessageBubble extends StatelessWidget {
-  const MessageBubble({required this.message, this.onDelete, super.key});
+  const MessageBubble({
+    required this.message,
+    this.onDelete,
+    this.onReport,
+    super.key,
+  });
 
   final ChatMessage message;
 
   /// Null for other members' messages.
   final VoidCallback? onDelete;
+
+  /// Null for the member's own messages (nobody reports themselves).
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +62,12 @@ class MessageBubble extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Text(time, style: textTheme.labelSmall),
+                  if (!mine && !message.isDeleted && onReport != null)
+                    IconButton(
+                      tooltip: l10n.chatReportMessage,
+                      icon: const Icon(Symbols.flag, size: 18),
+                      onPressed: onReport,
+                    ),
                   if (mine && !message.isDeleted && onDelete != null)
                     IconButton(
                       tooltip: l10n.chatDeleteMessage,

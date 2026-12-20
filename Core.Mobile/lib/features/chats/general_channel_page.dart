@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/chats/channel_providers.dart';
 import 'package:gymhive/features/chats/chats_models.dart';
 import 'package:gymhive/features/chats/sections/composer.dart';
@@ -87,6 +89,14 @@ class GeneralChannelPage extends ConsumerWidget {
                           MessageBubble(
                             message: m,
                             onDelete: m.isMine ? () => delete(m) : null,
+                            onReport: m.isMine
+                                ? null
+                                : () => context.push(
+                                    AppRoutes.reportContent(
+                                      type: 'message',
+                                      targetId: m.id,
+                                    ),
+                                  ),
                           ),
                       ],
                     ),
