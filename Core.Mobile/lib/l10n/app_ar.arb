@@ -175,5 +175,7 @@
   "prefInAppHelper": "الإعجابات والتعليقات والشارات وتذكيرات الحجز.",
   "preferencesSave": "حفظ التفضيلات",
   "preferencesSaved": "تم حفظ التفضيلات.",
-  "preferencesSaveError": "تعذّر حفظ تفضيلاتك. حاول مرة أخرى."
+  "preferencesSaveError": "تعذّر حفظ تفضيلاتك. حاول مرة أخرى.",
+  "validationDate": "أدخل تاريخًا حقيقيًا بصيغة DDMMYYYY.",
+  "fieldDateOfBirthFormat": "DDMMYYYY"
 }
