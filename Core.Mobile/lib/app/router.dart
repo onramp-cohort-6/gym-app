@@ -22,6 +22,8 @@ import 'package:gymhive/features/services/service_detail_page.dart';
 import 'package:gymhive/features/services/my_bookings_page.dart';
 import 'package:gymhive/features/services/services_page.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_page.dart';
+import 'package:gymhive/features/settings/account_security_page.dart';
+import 'package:gymhive/features/settings/settings_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
@@ -531,10 +533,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                     builder: (context, state) => const EditProfilePage(),
                   ),
-                  _placeholder(
-                    AppRoutes.profile,
-                    AppRoutes.settings,
-                    AppScreen.settings,
+                  GoRoute(
+                    path: AppRoutes.settings.substring(
+                      AppRoutes.profile.length + 1,
+                    ),
+                    builder: (context, state) => const SettingsPage(),
                     routes: [
                       GoRoute(
                         path: AppRoutes.privacy.substring(
@@ -542,10 +545,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                         ),
                         builder: (context, state) => const PrivacyPage(),
                       ),
-                      _placeholder(
-                        AppRoutes.settings,
-                        AppRoutes.security,
-                        AppScreen.accountSecurity,
+                      GoRoute(
+                        path: AppRoutes.security.substring(
+                          AppRoutes.settings.length + 1,
+                        ),
+                        builder: (context, state) =>
+                            const AccountSecurityPage(),
                       ),
                       GoRoute(
                         path: AppRoutes.leaveGym.substring(
