@@ -171,7 +171,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
           const SizedBox(height: AppSpacing.lg),
           AppTextField(
             label: l10n.fieldDateOfBirthOptional,
-            hint: l10n.fieldDateOfBirthHint,
+            hint: l10n.fieldDateOfBirthFormat,
             controller: _dob,
             keyboardType: TextInputType.number,
             inputFormatters: [

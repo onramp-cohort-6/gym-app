@@ -245,5 +245,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "validationDate": "Enter a real date as DDMMYYYY.",
+  "fieldDateOfBirthFormat": "DDMMYYYY"
 }
