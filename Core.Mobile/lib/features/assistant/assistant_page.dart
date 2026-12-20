@@ -122,7 +122,12 @@ class AssistantPage extends ConsumerWidget {
                                 ),
                           onAskStaff: () => id == null
                               ? null
-                              : context.push(AppRoutes.assistantEscalation(id)),
+                              : context.push(
+                                  AppRoutes.assistantEscalation(
+                                    id,
+                                    messageId: m.id,
+                                  ),
+                                ),
                         ),
                     ],
                   ),

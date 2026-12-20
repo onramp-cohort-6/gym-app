@@ -51,7 +51,7 @@ void main() {
     await openEscalation(tester, repository);
     await tester.tap(find.text('Send to gym staff'));
     await tester.pumpAndSettle();
-    repository.simulateStaffAnswer('c1', 'Yes, two guest passes per quarter.');
+    repository.simulateStaffAnswer('a1', 'Yes, two guest passes per quarter.');
     await tester.tap(find.text('Check for a reply'));
     await tester.pumpAndSettle();
     expect(find.text('Answered by staff'), findsOneWidget);
@@ -66,7 +66,7 @@ void main() {
     await openEscalation(tester, repository);
     await tester.tap(find.text('Send to gym staff'));
     await tester.pumpAndSettle();
-    repository.simulateClosed('c1');
+    repository.simulateClosed('a1');
     await tester.tap(find.text('Check for a reply'));
     await tester.pumpAndSettle();
     expect(
@@ -84,9 +84,70 @@ void main() {
     await tester.pumpAndSettle();
     container.read(routerProvider).go(AppRoutes.explore);
     await tester.pumpAndSettle();
-    container.read(routerProvider).go(AppRoutes.assistantEscalation('c1'));
+    container
+        .read(routerProvider)
+        .go(AppRoutes.assistantEscalation('c1', messageId: 'a1'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Awaiting their reply'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Ask gym staff sends the answer that was tapped, not the latest',
+    (tester) async {
+      final repository = FakeAssistantRepository(latency: Duration.zero);
+      final container = await openEscalation(tester, repository);
+      // Back to the chat and ask a second question the documents do not cover.
+      container.read(routerProvider).pop();
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Is there a sauna?');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ask gym staff'), findsNWidgets(2));
+      // The list is newest first: the last button is the first answer's.
+      await tester.ensureVisible(find.text('Ask gym staff').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ask gym staff').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Are guest passes included?'), findsOneWidget);
+      expect(find.text('Is there a sauna?'), findsNothing);
+      await tester.tap(find.text('Send to gym staff'));
+      await tester.pumpAndSettle();
+      final sent = await tester.runAsync(
+        () => repository.escalation('c1', messageId: 'a1'),
+      );
+      expect(sent?.question, 'Are guest passes included?');
+      final other = await tester.runAsync(
+        () => repository.escalation('c1', messageId: 'a3'),
+      );
+      expect(other, isNull);
+    },
+  );
+
+  testWidgets('after staff reply a new question is a new request', (
+    tester,
+  ) async {
+    final repository = FakeAssistantRepository(latency: Duration.zero);
+    final container = await openEscalation(tester, repository);
+    await tester.tap(find.text('Send to gym staff'));
+    await tester.pumpAndSettle();
+    repository.simulateStaffAnswer('a1', 'Yes, two guest passes per quarter.');
+    await tester.tap(find.text('Check for a reply'));
+    await tester.pumpAndSettle();
+    expect(find.text('Answered by staff'), findsOneWidget);
+
+    // Back in the same chat the member asks another question.
+    container.read(routerProvider).pop();
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Is there a sauna?');
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pumpAndSettle();
+    // The newest answer's button is the first one.
+    await tester.tap(find.text('Ask gym staff').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Is there a sauna?'), findsOneWidget);
+    expect(find.text('Send to gym staff'), findsOneWidget);
+    expect(find.text('Answered by staff'), findsNothing);
+    expect(find.text('Yes, two guest passes per quarter.'), findsNothing);
   });
 
   testWidgets('a failed send shows the error and keeps the button', (

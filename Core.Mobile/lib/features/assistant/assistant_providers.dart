@@ -115,27 +115,42 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
   }
 }
 
-/// The request sent from a conversation. Invalidate it to check for a reply.
+/// The answer a staff request is about: the conversation and the answer the
+/// member tapped "Ask gym staff" on.
+typedef EscalationTarget = ({String conversationId, String messageId});
+
+/// The request sent for one answer. Invalidate it to check for a reply.
 final escalationProvider = FutureProvider.autoDispose
-    .family<Escalation?, String>(
-      (ref, id) => ref.watch(assistantRepositoryProvider).escalation(id),
+    .family<Escalation?, EscalationTarget>(
+      (ref, target) => ref
+          .watch(assistantRepositoryProvider)
+          .escalation(target.conversationId, messageId: target.messageId),
     );
 
-/// The question that would be sent: the last one the member asked.
+/// The question that would be sent: the one the tapped answer replied to.
 final escalationQuestionProvider = FutureProvider.autoDispose
-    .family<String, String>((ref, id) async {
-      final c = await ref.watch(assistantRepositoryProvider).conversation(id);
-      return c.messages.lastWhere((m) => m.role == AssistantRole.user).content;
+    .family<String, EscalationTarget>((ref, target) async {
+      final c = await ref
+          .watch(assistantRepositoryProvider)
+          .conversation(target.conversationId);
+      final answer = c.messages.indexWhere((m) => m.id == target.messageId);
+      if (answer < 0) throw StateError('not found');
+      return c.messages
+          .sublist(0, answer)
+          .lastWhere((m) => m.role == AssistantRole.user)
+          .content;
     });
 
 /// True when the question was sent to staff.
-Future<bool> sendToStaff(WidgetRef ref, String conversationId) async {
+Future<bool> sendToStaff(WidgetRef ref, EscalationTarget target) async {
   try {
-    await ref.read(assistantRepositoryProvider).escalate(conversationId);
+    await ref
+        .read(assistantRepositoryProvider)
+        .escalate(target.conversationId, messageId: target.messageId);
     return true;
   } on Object {
     return false;
   } finally {
-    ref.invalidate(escalationProvider(conversationId));
+    ref.invalidate(escalationProvider(target));
   }
 }

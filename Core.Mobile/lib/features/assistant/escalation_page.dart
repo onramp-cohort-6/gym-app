@@ -10,9 +10,16 @@ import 'package:material_ui/material_ui.dart';
 /// Send a question the assistant could not answer to the gym's staff, then
 /// follow it: Awaiting, then Answered with the staff reply (or Closed).
 class EscalationPage extends ConsumerStatefulWidget {
-  const EscalationPage({required this.conversationId, super.key});
+  const EscalationPage({
+    required this.conversationId,
+    required this.messageId,
+    super.key,
+  });
 
   final String conversationId;
+
+  /// The answer the member tapped "Ask gym staff" on.
+  final String messageId;
 
   @override
   ConsumerState<EscalationPage> createState() => _EscalationPageState();
@@ -21,10 +28,13 @@ class EscalationPage extends ConsumerStatefulWidget {
 class _EscalationPageState extends ConsumerState<EscalationPage> {
   bool _isSending = false;
 
+  EscalationTarget get _target =>
+      (conversationId: widget.conversationId, messageId: widget.messageId);
+
   Future<void> _send() async {
     final l10n = AppLocalizations.of(context);
     setState(() => _isSending = true);
-    final ok = await sendToStaff(ref, widget.conversationId);
+    final ok = await sendToStaff(ref, _target);
     if (!mounted) return;
     setState(() => _isSending = false);
     if (!ok) {
@@ -40,9 +50,9 @@ class _EscalationPageState extends ConsumerState<EscalationPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final id = widget.conversationId;
-    final request = ref.watch(escalationProvider(id));
-    final question = ref.watch(escalationQuestionProvider(id));
+    final target = _target;
+    final request = ref.watch(escalationProvider(target));
+    final question = ref.watch(escalationQuestionProvider(target));
 
     Widget quote(String text) => AppCard(
       child: Column(
@@ -59,7 +69,7 @@ class _EscalationPageState extends ConsumerState<EscalationPage> {
       if (request.hasError || (request.isLoading && !request.hasValue)) {
         return request.hasError
             ? AppStateView.error(
-                onRetry: () => ref.invalidate(escalationProvider(id)),
+                onRetry: () => ref.invalidate(escalationProvider(target)),
               )
             : const Column(children: [AppSkeletonCard(), AppSkeletonCard()]);
       }
@@ -83,7 +93,7 @@ class _EscalationPageState extends ConsumerState<EscalationPage> {
             ],
           ),
           AsyncError() => AppStateView.error(
-            onRetry: () => ref.invalidate(escalationQuestionProvider(id)),
+            onRetry: () => ref.invalidate(escalationQuestionProvider(target)),
           ),
           _ => const Column(children: [AppSkeletonCard()]),
         };
@@ -137,7 +147,7 @@ class _EscalationPageState extends ConsumerState<EscalationPage> {
               label: l10n.escalationCheck,
               icon: Symbols.refresh,
               variant: AppButtonVariant.secondary,
-              onPressed: () => ref.invalidate(escalationProvider(id)),
+              onPressed: () => ref.invalidate(escalationProvider(target)),
             ),
           ],
         ],

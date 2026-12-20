@@ -96,8 +96,16 @@ abstract final class AppRoutes {
       ).toString();
   static const assistantEscalationPattern =
       '/explore/assistant/:conversationId/escalation';
-  static String assistantEscalation(String conversationId) =>
-      _fill(assistantEscalationPattern, {'conversationId': conversationId});
+
+  /// Ask staff about one answer. [messageId] (query parameter) is the answer
+  /// the member tapped, so the request is about that answer's question.
+  static String assistantEscalation(
+    String conversationId, {
+    required String messageId,
+  }) => Uri(
+    path: _fill(assistantEscalationPattern, {'conversationId': conversationId}),
+    queryParameters: {'messageId': messageId},
+  ).toString();
   static const coach = '/explore/coach';
   static const coachPlanPattern = '/explore/coach/plans/:coachPlanId';
   static String coachPlan(String coachPlanId) =>
@@ -410,6 +418,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                     builder: (context, state) => EscalationPage(
                       conversationId: state.pathParameters['conversationId']!,
+                      messageId: state.uri.queryParameters['messageId'] ?? '',
                     ),
                   ),
                   _placeholder(

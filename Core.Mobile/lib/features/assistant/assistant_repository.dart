@@ -14,12 +14,20 @@ abstract interface class AssistantRepository {
   /// Throws when the conversation does not exist.
   Future<AssistantConversation> conversation(String id);
 
-  /// The request sent from this conversation, or null when none was sent.
-  Future<Escalation?> escalation(String conversationId);
+  /// The request sent for one answer ([messageId]), or null when none was
+  /// sent. A new question in the same conversation has its own answer, so it
+  /// never returns an earlier request.
+  Future<Escalation?> escalation(
+    String conversationId, {
+    required String messageId,
+  });
 
-  /// Sends the conversation's last question to staff. A second call returns
-  /// the existing request. Throws when it fails.
-  Future<Escalation> escalate(String conversationId);
+  /// Sends the question behind the answer [messageId] to staff. A second call
+  /// for the same answer returns the existing request. Throws when it fails.
+  Future<Escalation> escalate(
+    String conversationId, {
+    required String messageId,
+  });
 }
 
 /// Stands in for the API. It answers from three fake documents by keyword and
@@ -39,6 +47,8 @@ class FakeAssistantRepository implements AssistantRepository {
   final AssistantFailure failWith;
 
   final _conversations = <String, List<AssistantMessage>>{};
+
+  /// Requests by the id of the answer they were sent for.
   final _escalations = <String, Escalation>{};
   int _next = 1;
 
@@ -140,43 +150,50 @@ class FakeAssistantRepository implements AssistantRepository {
   }
 
   @override
-  Future<Escalation?> escalation(String conversationId) async {
+  Future<Escalation?> escalation(
+    String conversationId, {
+    required String messageId,
+  }) async {
     await Future<void>.delayed(latency);
-    return _escalations[conversationId];
+    return _escalations[messageId];
   }
 
   @override
-  Future<Escalation> escalate(String conversationId) async {
+  Future<Escalation> escalate(
+    String conversationId, {
+    required String messageId,
+  }) async {
     await Future<void>.delayed(latency);
     if (failures > 0) {
       failures--;
       throw StateError('offline');
     }
-    final existing = _escalations[conversationId];
+    final existing = _escalations[messageId];
     if (existing != null) return existing;
-    final messages = _conversations[conversationId] ?? const [];
-    final question = messages
-        .lastWhere(
-          (m) => m.role == AssistantRole.user,
-          orElse: () => AssistantMessage(
-            id: 'none',
-            role: AssistantRole.user,
-            content: '',
-            createdAt: DateTime.now(),
-          ),
-        )
-        .content;
-    return _escalations[conversationId] = Escalation(
+    return _escalations[messageId] = Escalation(
       status: EscalationStatus.open,
-      question: question,
+      question: _questionOf(conversationId, messageId),
     );
   }
 
-  /// A staff member answers the request. Used by tests and Dev tools.
-  void simulateStaffAnswer(String conversationId, String reply) {
-    final e = _escalations[conversationId];
+  /// The question the answer [messageId] replied to: the user message just
+  /// before it.
+  String _questionOf(String conversationId, String messageId) {
+    final messages = _conversations[conversationId];
+    final answer = messages?.indexWhere((m) => m.id == messageId) ?? -1;
+    if (messages == null || answer < 0) throw StateError('not found');
+    return messages
+        .sublist(0, answer)
+        .lastWhere((m) => m.role == AssistantRole.user)
+        .content;
+  }
+
+  /// A staff member answers the request for the answer [messageId]. Used by
+  /// tests and Dev tools.
+  void simulateStaffAnswer(String messageId, String reply) {
+    final e = _escalations[messageId];
     if (e == null) return;
-    _escalations[conversationId] = Escalation(
+    _escalations[messageId] = Escalation(
       status: EscalationStatus.answered,
       question: e.question,
       staffName: 'Coach Tariq',
@@ -186,10 +203,10 @@ class FakeAssistantRepository implements AssistantRepository {
   }
 
   /// Staff close the request without a reply.
-  void simulateClosed(String conversationId) {
-    final e = _escalations[conversationId];
+  void simulateClosed(String messageId) {
+    final e = _escalations[messageId];
     if (e == null) return;
-    _escalations[conversationId] = Escalation(
+    _escalations[messageId] = Escalation(
       status: EscalationStatus.closed,
       question: e.question,
     );
