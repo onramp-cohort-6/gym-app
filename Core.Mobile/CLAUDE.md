@@ -76,3 +76,18 @@ features/<name>/
 - **Unbuilt features**: show a coming-soon state and make no request.
 - **Gyms**: never hardcode a gym's name, logo or colors. Gym data belongs to the active gym and is dropped on a switch.
 - **Packages**: agree on a new dependency with the team first.
+
+## Before opening a PR to development
+
+CI runs only format and analysis on a PR into `development`, so run the rest yourself. Always, in this order, and paste
+a short result of each in the PR body:
+
+1. `fvm dart format .`, `fvm flutter analyze`, `fvm flutter test`: all must be clean.
+2. The `arch-audit` skill on the changed files.
+3. The `quality-audit` skill (l10n en and ar complete, RTL, loading, empty and error states).
+4. The `security-audit` skill when the PR touches auth, storage, deep links, permissions, network or the
+   AndroidManifest.
+5. The `api-client-sync` skill when the backend contract changed.
+
+Fix a blocker before opening the PR. List non-blocking findings under "Known issues" in the PR body. The skills are in
+`Core.Mobile/.claude/skills/` (index in its `README.md`).
