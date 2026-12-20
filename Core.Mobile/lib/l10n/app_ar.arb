@@ -523,5 +523,14 @@
   "partnersEmptyTitle": "لا يوجد أعضاء مطابقون",
   "partnersEmptyMessage": "جرّب مرشحات أو كلمات بحث أخرى.",
   "partnersRequests": "الطلبات",
-  "partnersOpen": "متاح"
+  "partnersOpen": "متاح",
+  "shopBalance": "نقاط متاحة للإنفاق",
+  "shopHint": "احجز من التطبيق واستلم من مكتب الاستقبال.",
+  "shopFilterAll": "الكل",
+  "shopEmpty": "لا توجد منتجات هنا حاليًا",
+  "shopInStock": "متوفر",
+  "shopOutOfStock": "غير متوفر",
+  "shopAvailable": "المتوفر: {count}",
+  "shopCounterOnly": "الدفع في الاستقبال فقط",
+  "shopOrPoints": "أو {points}"
 }
