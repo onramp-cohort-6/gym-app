@@ -7,7 +7,8 @@ namespace Core.Test;
 /// <summary>
 /// The OpenAPI document is ready for client generation (Dart S0.3, TypeScript S0.4): version 3.1, numbers
 /// described as numbers, typed responses on the notification inbox, gym and media routes, notifications in M10,
-/// and a unique, stable <c>operationId</c> on every operation. Read through the real <c>Core.Api</c> host.
+/// a unique, stable <c>operationId</c> on every operation, and body timestamps as <c>ddMMyyyy HH:mm:ss</c> strings.
+/// Read through the real <c>Core.Api</c> host.
 /// </summary>
 [Collection("Integration")]
 public sealed class OpenApiContractTests(PgContainerFixture fixture) : IntegrationTestBase(fixture)
@@ -105,6 +106,73 @@ public sealed class OpenApiContractTests(PgContainerFixture fixture) : Integrati
         Assert.DoesNotContain(ids, id => id!.Contains("Stubs_", StringComparison.Ordinal));
         Assert.Contains("MyPoints_GetPoints", ids);
         Assert.Contains("Notifications_GetInbox", ids);
+    }
+
+    /// <summary>
+    /// No schema in the document claims <c>format: date-time</c> except a query-string timestamp, which the default
+    /// MVC binder reads as ISO 8601. Bodies carry <c>ddMMyyyy HH:mm:ss</c>, so a generator must not parse them as ISO 8601.
+    /// </summary>
+    [Fact]
+    public async Task Only_query_string_timestamps_keep_format_date_time()
+    {
+        using var doc = await GetDocumentAsync();
+
+        var found = new List<string>();
+        CollectDateTimeFormats(doc.RootElement, "#", found);
+
+        Assert.NotEmpty(found);
+        Assert.All(found, path => Assert.Matches(@"/parameters/\d+/schema$", path));
+        var from = doc.RootElement.GetProperty("paths").GetProperty("/api/v1/Activity").GetProperty("get")
+            .GetProperty("parameters").EnumerateArray().Single(p => p.GetProperty("name").GetString() == "from");
+        Assert.Equal("query", from.GetProperty("in").GetString());
+        Assert.Equal("date-time", from.GetProperty("schema").GetProperty("format").GetString());
+    }
+
+    /// <summary>
+    /// A body timestamp is a string with the <c>ddMMyyyy HH:mm:ss</c> pattern and no format; a nullable one keeps <c>null</c>.
+    /// </summary>
+    [Fact]
+    public async Task Body_timestamps_are_ddMMyyyy_HHmmss_strings()
+    {
+        using var doc = await GetDocumentAsync();
+        var schemas = doc.RootElement.GetProperty("components").GetProperty("schemas");
+
+        var occurredAt = schemas.GetProperty("PointTransactionDto").GetProperty("properties").GetProperty("occurredAt");
+        Assert.Equal("string", occurredAt.GetProperty("type").GetString());
+        Assert.Equal(TimestampPattern, occurredAt.GetProperty("pattern").GetString());
+        Assert.False(occurredAt.TryGetProperty("format", out _));
+
+        var endedAt = schemas.GetProperty("PartnershipDto").GetProperty("properties").GetProperty("endedAt");
+        Assert.Equal(["null", "string"], endedAt.GetProperty("type").EnumerateArray().Select(t => t.GetString()!).Order().ToArray());
+        Assert.Equal(TimestampPattern, endedAt.GetProperty("pattern").GetString());
+        Assert.False(endedAt.TryGetProperty("format", out _));
+    }
+
+    private const string TimestampPattern = @"^\d{8} \d{2}:\d{2}:\d{2}$";
+
+    private static void CollectDateTimeFormats(JsonElement element, string path, List<string> found)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            if (element.TryGetProperty("format", out var format) && format.ValueKind == JsonValueKind.String
+                && format.GetString() == "date-time")
+            {
+                found.Add(path);
+            }
+
+            foreach (var property in element.EnumerateObject())
+            {
+                CollectDateTimeFormats(property.Value, $"{path}/{property.Name}", found);
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+        {
+            var index = 0;
+            foreach (var item in element.EnumerateArray())
+            {
+                CollectDateTimeFormats(item, $"{path}/{index++}", found);
+            }
+        }
     }
 
     private async Task<JsonDocument> GetDocumentAsync()
