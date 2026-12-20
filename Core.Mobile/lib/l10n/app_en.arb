@@ -356,5 +356,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pendingRejectedTitle": "Your request was declined",
+  "pendingRejectedMessage": "The gym's staff declined your request. You can try another code, or ask the gym's staff why.",
+  "pendingJoinAnother": "Join another gym",
+  "switcherWaiting": "Waiting for approval"
 }

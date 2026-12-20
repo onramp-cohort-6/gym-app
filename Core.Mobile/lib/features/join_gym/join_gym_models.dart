@@ -31,5 +31,9 @@ class JoinException implements Exception {
   final JoinFailure failure;
 }
 
+/// Where a pending request stands. Shaped like the membership status of the
+/// S0.1 stub `MyGymDto`.
+enum RequestStatus { pending, approved, rejected }
+
 /// The membership after a confirmed join.
 enum JoinOutcome { joined, pendingApproval }

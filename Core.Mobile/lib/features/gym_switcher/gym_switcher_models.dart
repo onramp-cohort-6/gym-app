@@ -7,6 +7,7 @@ class GymMembership {
     required this.roleName,
     required this.isCurrent,
     required this.isWorkspaceActive,
+    this.isPendingApproval = false,
     this.displayName,
     this.logoUrl,
   });
@@ -23,6 +24,9 @@ class GymMembership {
   final String? displayName;
   final String? logoUrl;
 
+  /// Staff have not approved the join request yet: the gym cannot be entered.
+  final bool isPendingApproval;
+
   /// What to show: the gym's display name, else its name.
   String get title => displayName ?? workspaceName;
 
@@ -32,6 +36,7 @@ class GymMembership {
     roleName: roleName,
     isCurrent: isCurrent ?? this.isCurrent,
     isWorkspaceActive: isWorkspaceActive,
+    isPendingApproval: isPendingApproval,
     displayName: displayName,
     logoUrl: logoUrl,
   );
