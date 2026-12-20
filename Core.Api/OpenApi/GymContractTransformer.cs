@@ -13,7 +13,7 @@ namespace Core.Api.OpenApi;
 /// key(s) (<c>x-feature-key</c>) and an example error code (<c>x-error-code-example</c>); adds the
 /// shared <c>ApiEnvelope</c>, <c>CursorPage</c> and <c>OffsetPage</c> component schemas; gives every
 /// operation exactly one module tag (the controller's <see cref="GymModuleAttribute"/>, else its controller
-/// name, else Platform); and marks stubs (S0.1) with <c>x-stub: true</c> and their <see cref="StubErrorsAttribute"/>
+/// name, else Platform) and a stable <c>operationId</c> (<c>Controller_Action</c>, see <see cref="OperationId"/>); and marks stubs (S0.1) with <c>x-stub: true</c> and their <see cref="StubErrorsAttribute"/>
 /// codes as <c>x-error-codes</c>. Paths, parameters, responses and security are left as generated.
 /// Registered via <c>AddOpenApi</c> in Program.cs.
 /// </summary>
@@ -108,6 +108,7 @@ internal sealed class GymContractTransformer : IOpenApiDocumentTransformer, IOpe
             : Platform;
 
         operation.Tags = new HashSet<OpenApiTagReference> { new(module, context.Document) };
+        operation.OperationId ??= OperationId(action as ControllerActionDescriptor);
 
         if (action.EndpointMetadata.OfType<StubAttribute>().Any())
         {
@@ -124,6 +125,26 @@ internal sealed class GymContractTransformer : IOpenApiDocumentTransformer, IOpe
         }
 
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// <c>{Controller}_{Action}</c>, with a trailing <c>Stubs</c> dropped from the controller name, e.g.
+    /// <c>MyPoints_GetPoints</c>. Client generators name their methods after it, so a real controller that
+    /// replaces a stub keeps the stub's controller name (without <c>Stubs</c>) and its action names.
+    /// An explicit <c>[EndpointName]</c> is kept as it is.
+    /// </summary>
+    private static string? OperationId(ControllerActionDescriptor? action)
+    {
+        if (action is null)
+        {
+            return null;
+        }
+
+        const string StubSuffix = "Stubs";
+        var controller = action.ControllerName.EndsWith(StubSuffix, StringComparison.Ordinal)
+            ? action.ControllerName[..^StubSuffix.Length]
+            : action.ControllerName;
+        return $"{controller}_{action.ActionName}";
     }
 
     private static OpenApiTag ToOpenApiTag(ModuleTag tag)
