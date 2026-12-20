@@ -214,7 +214,7 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
 
   Widget _buttons() {
     void onPressed() {}
-    return _Section('AppButton, AppIconButton', [
+    return _Section('AppButton, AppIconButton, AppSpinner', [
       AppButton(label: _t('Book class', 'احجز الحصة'), onPressed: onPressed),
       AppButton(
         label: _t('Join challenge', 'انضم إلى التحدي'),
@@ -231,12 +231,19 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
         variant: AppButtonVariant.destructive,
         onPressed: onPressed,
       ),
+      AppButton(
+        label: _t('Forgot password?', 'نسيت كلمة المرور؟'),
+        variant: AppButtonVariant.link,
+        expand: false,
+        onPressed: onPressed,
+      ),
       AppButton(label: _t('Disabled', 'غير مفعّل'), onPressed: null),
       AppButton(
         label: _t('Saving', 'جارٍ الحفظ'),
         isLoading: true,
         onPressed: onPressed,
       ),
+      const AppSpinner(),
       Row(
         spacing: AppSpacing.sm,
         children: [
