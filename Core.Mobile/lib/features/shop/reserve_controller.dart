@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/idempotency_key.dart';
+import 'package:gymhive/features/shop/reservations_providers.dart';
 import 'package:gymhive/features/shop/shop_models.dart';
 import 'package:gymhive/features/shop/shop_providers.dart';
 
@@ -72,7 +73,8 @@ class ReserveController extends Notifier<ReserveState> {
       ref
         ..invalidate(shopItemProvider(itemId))
         ..invalidate(shopItemsProvider)
-        ..invalidate(shopWalletProvider);
+        ..invalidate(shopWalletProvider)
+        ..invalidate(shopReservationsProvider);
       link.close();
     }
   }

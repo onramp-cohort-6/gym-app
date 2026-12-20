@@ -29,6 +29,17 @@ abstract interface class ShopRepository {
     required String idempotencyKey,
   });
 
+  /// `GET /me/shop-reservations`, newest first. Pass the last page's
+  /// `nextCursor` to get the next one.
+  Future<ShopReservationsPage> getReservations(
+    ReservationView view, {
+    String? cursor,
+  });
+
+  /// `POST /shop/reservations/{id}/cancel`. Completes with the points that
+  /// were returned. Throws a [ShopException] when refused.
+  Future<int> cancelReservation(String id);
+
   /// The points balance and the gym's currency, from their own routes.
   Future<ShopWallet> getWallet();
 }
