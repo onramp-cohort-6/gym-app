@@ -1,5 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gymhive/app/locale_provider.dart';
+import 'package:gymhive/app/router.dart';
+import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,6 +67,7 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.section,
               children: [
+                if (kDebugMode) _devSession(),
                 _typography(),
                 _colors(),
                 _buttons(),
@@ -80,6 +85,62 @@ class _GalleryPageState extends ConsumerState<GalleryPage> {
         ),
       ),
     );
+  }
+
+  /// Sets the fake session and opens the page that state leads to.
+  void _setSession(SessionState session, String route) {
+    ref.read(sessionProvider.notifier).set(session);
+    context.go(route);
+  }
+
+  Widget _devSession() {
+    return _Section(_t('Dev session', 'جلسة المطور'), [
+      Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.sm,
+        children: [
+          for (final (label, session, route) in [
+            (
+              _t('Signed out', 'تسجيل الخروج'),
+              const SessionState(
+                signedIn: false,
+                membershipStatus: MembershipStatus.none,
+              ),
+              AppRoutes.welcome,
+            ),
+            (
+              _t('No gym', 'بدون نادٍ'),
+              const SessionState(
+                signedIn: true,
+                membershipStatus: MembershipStatus.none,
+              ),
+              AppRoutes.joinGym,
+            ),
+            (
+              _t('Pending approval', 'بانتظار الموافقة'),
+              const SessionState(
+                signedIn: true,
+                membershipStatus: MembershipStatus.pending,
+              ),
+              AppRoutes.joinGymPending,
+            ),
+            (
+              _t('Active member', 'عضو فعّال'),
+              const SessionState(
+                signedIn: true,
+                membershipStatus: MembershipStatus.active,
+              ),
+              AppRoutes.home,
+            ),
+          ])
+            AppButton(
+              label: label,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => _setSession(session, route),
+            ),
+        ],
+      ),
+    ]);
   }
 
   Widget _typography() {
