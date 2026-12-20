@@ -146,6 +146,35 @@ void main() {
     );
   });
 
+  testWidgets('a member who has a gym keeps it while a second gym reviews', (
+    tester,
+  ) async {
+    final container = await pumpNoGym(tester);
+    await findGym(tester, 'approve');
+    // The member already belongs to a gym: only the first gym is active.
+    container
+        .read(sessionProvider.notifier)
+        .set(
+          const SessionState(
+            signedIn: true,
+            membershipStatus: MembershipStatus.active,
+          ),
+        );
+    await tester.tap(find.widgetWithText(FilledButton, 'Request to join'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(sessionProvider).membershipStatus,
+      MembershipStatus.active,
+    );
+    expect(find.text('WAITING FOR STAFF APPROVAL'), findsNothing);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(
+      find.textContaining('shows as Pending in your gyms'),
+      findsOneWidget,
+    );
+    expect(container.read(pendingGymProvider), 'Demo Gym (approval)');
+  });
+
   testWidgets('Use a different code goes back to the field', (tester) async {
     await pumpNoGym(tester);
     await findGym(tester, 'abc123');

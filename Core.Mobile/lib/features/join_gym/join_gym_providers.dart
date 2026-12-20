@@ -54,6 +54,9 @@ class JoinGymNotifier extends Notifier<JoinState> {
     final code = state.code;
     if (preview == null || code == null) return;
     state = JoinState(JoinStatus.joining, preview: preview, code: code);
+    // A member who already has a gym keeps it while a second gym reviews the
+    // request: only a member with no gym waits on the waiting screen.
+    final hadGym = ref.read(sessionProvider).hasGym;
     try {
       final outcome = await ref.read(joinGymRepositoryProvider).join(code);
       final isPending = outcome == JoinOutcome.pendingApproval;
@@ -65,16 +68,18 @@ class JoinGymNotifier extends Notifier<JoinState> {
       if (isPending) {
         ref.read(pendingGymProvider.notifier).set(preview.gymName);
       }
-      ref
-          .read(sessionProvider.notifier)
-          .set(
-            SessionState(
-              signedIn: true,
-              membershipStatus: outcome == JoinOutcome.pendingApproval
-                  ? MembershipStatus.pending
-                  : MembershipStatus.active,
-            ),
-          );
+      if (!(isPending && hadGym)) {
+        ref
+            .read(sessionProvider.notifier)
+            .set(
+              SessionState(
+                signedIn: true,
+                membershipStatus: isPending
+                    ? MembershipStatus.pending
+                    : MembershipStatus.active,
+              ),
+            );
+      }
     } on Object catch (error) {
       state = JoinState(
         JoinStatus.failure,

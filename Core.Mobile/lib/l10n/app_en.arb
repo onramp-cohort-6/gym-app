@@ -179,5 +179,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "joinRequestSentSecondGym": "Request sent. Staff will review it, and the gym shows as Pending in your gyms."
 }

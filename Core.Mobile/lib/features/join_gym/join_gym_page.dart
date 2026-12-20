@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gymhive/app/router.dart';
+import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/join_gym/join_gym_models.dart';
 import 'package:gymhive/features/join_gym/join_gym_providers.dart';
 import 'package:gymhive/features/join_gym/sections/code_form.dart';
@@ -21,9 +22,16 @@ class JoinGymPage extends ConsumerWidget {
 
     // A member who already has a gym is not redirected by the session, so
     // joining a second gym sends them Home from here. A request that needs
-    // approval is redirected to the waiting page by the session.
+    // approval is redirected to the waiting page by the session only when the
+    // member has no gym; a member who has one stays in it and is told the
+    // request was sent.
     ref.listen(joinGymProvider, (_, next) {
       if (next.status == JoinStatus.joined) context.go(AppRoutes.home);
+      if (next.status == JoinStatus.pending &&
+          ref.read(sessionProvider).hasGym) {
+        showAppSnackBar(context, l10n.joinRequestSentSecondGym);
+        context.go(AppRoutes.home);
+      }
     });
 
     final preview = state.preview;
