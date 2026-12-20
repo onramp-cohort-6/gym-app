@@ -423,5 +423,57 @@
         "type": "String"
       }
     }
+  },
+  "settingsAccount": "Account",
+  "settingsPreferences": "Preferences",
+  "settingsGyms": "Gyms",
+  "settingsOther": "Other",
+  "settingsLanguage": "App language",
+  "signOut": "Sign out",
+  "signOutTitle": "Sign out?",
+  "signOutMessage": "You will need to sign in again on this device.",
+  "accountGlobalTitle": "Global GYMHIVE account",
+  "accountEmail": "Email",
+  "accountUsername": "Username",
+  "passwordTitle": "Change password",
+  "passwordCurrent": "Current password",
+  "passwordNew": "New password",
+  "passwordConfirm": "Confirm new password",
+  "passwordUpdate": "Update password",
+  "passwordChanged": "Password updated.",
+  "passwordError": "Could not update your password. Try again.",
+  "passwordWrongCurrent": "Your current password is not right.",
+  "passwordUnchanged": "Choose a password different from the current one.",
+  "passwordMismatch": "The passwords do not match.",
+  "sessionsTitle": "Active sessions",
+  "sessionsEmpty": "No other devices are signed in.",
+  "sessionThisDevice": "This device",
+  "sessionSignedIn": "Signed in {date}",
+  "sessionActiveNow": "Active now",
+  "sessionUnusual": "Unusual activity",
+  "sessionRevoke": "Revoke",
+  "sessionRevokeTitle": "Revoke this session?",
+  "sessionRevokeMessage": "This signs {device} out of GYMHIVE immediately.",
+  "sessionRevoked": "Session revoked.",
+  "sessionRevokeError": "Could not revoke the session. The list was refreshed.",
+  "deviceAndroid": "Android device",
+  "deviceIos": "iPhone or iPad",
+  "deviceWindows": "Windows computer",
+  "deviceMac": "Mac",
+  "deviceLinux": "Linux computer",
+  "deviceUnknown": "Unknown device",
+  "@sessionSignedIn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@sessionRevokeMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
   }
 }
