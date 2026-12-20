@@ -83,7 +83,7 @@ void main() {
       (AppRoutes.buddies, 'Training buddy suggestions', null),
       (AppRoutes.checkInSuccess, 'Checked in', null),
       (AppRoutes.checkInRefused, 'Check-in refused', null),
-      (AppRoutes.generalChannel, 'General channel', null),
+      (AppRoutes.generalChannel, '# General', null),
       (AppRoutes.directChat('d1'), 'Chat', 'd1'),
       (AppRoutes.partners, 'Find training partners', null),
       (AppRoutes.partnerRequests, 'Partner requests', null),
