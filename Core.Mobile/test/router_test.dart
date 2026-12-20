@@ -101,6 +101,7 @@ void main() {
       (AppRoutes.leaveGym, 'Leave gym', null),
       (AppRoutes.membership, 'Membership', null),
       (AppRoutes.staff, 'Staff shortcuts', null),
+      (AppRoutes.invite, 'Invite a friend', null),
       (AppRoutes.joinGym, 'Join a gym', null),
       (AppRoutes.gymSwitcher, 'Switch gym', null),
       (AppRoutes.createContent, 'Create', null),
