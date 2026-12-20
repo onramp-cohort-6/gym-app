@@ -73,9 +73,10 @@ class BookSessionNotifier extends Notifier<BookState> {
 
 /// One list of My bookings.
 final myBookingsProvider = FutureProvider.autoDispose
-    .family<List<MyBooking>, MyBookingView>(
-      (ref, view) => ref.watch(servicesRepositoryProvider).myBookings(view),
-    );
+    .family<List<MyBooking>, MyBookingView>((ref, view) {
+      ref.watch(activeGymIdProvider);
+      return ref.watch(servicesRepositoryProvider).myBookings(view);
+    });
 
 /// Withdraws a requested booking or asks to cancel an approved one. True when
 /// it worked; the lists are read again either way, since the server decides.
