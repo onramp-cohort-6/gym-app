@@ -65,6 +65,11 @@ class ProfilePage extends ConsumerWidget {
                 route: AppRoutes.settings,
               ),
               _Shortcut(
+                icon: Symbols.group_add,
+                title: l10n.profileInvite,
+                route: AppRoutes.invite,
+              ),
+              _Shortcut(
                 icon: Symbols.apartment,
                 title: l10n.screenMembership,
                 route: AppRoutes.membership,
