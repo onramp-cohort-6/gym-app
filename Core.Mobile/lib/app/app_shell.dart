@@ -1,17 +1,19 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymhive/features/chats/chats_providers.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The frame around the five main tabs: the current page and the bottom bar.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({required this.shell, super.key});
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     // Android back inside a tab pops that tab's own pages first (the branch
     // navigator handles it). Only when the tab is at its first page does back
@@ -39,7 +41,11 @@ class AppShell extends StatelessWidget {
               label: l10n.navCheckIn,
               isHighlighted: true,
             ),
-            AppNavItem(icon: Symbols.chat_bubble, label: l10n.navChats),
+            AppNavItem(
+              icon: Symbols.chat_bubble,
+              label: l10n.navChats,
+              badgeCount: ref.watch(totalUnreadProvider),
+            ),
             AppNavItem(icon: Symbols.person, label: l10n.navProfile),
           ],
         ),
