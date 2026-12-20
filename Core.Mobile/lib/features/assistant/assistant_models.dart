@@ -56,3 +56,24 @@ const questionMaxLength = 500;
 /// Questions offered on an empty chat. Words only; the gym's own answers come
 /// from its documents.
 const suggestedQuestionKeys = ['hours', 'points', 'cancellation', 'training'];
+
+/// `EscalationRequests.Status`.
+enum EscalationStatus { open, answered, closed }
+
+/// A question forwarded to the gym's staff. The AI draft the API keeps for
+/// staff is never part of this model.
+class Escalation {
+  const Escalation({
+    required this.status,
+    required this.question,
+    this.staffName,
+    this.reply,
+    this.answeredAt,
+  });
+
+  final EscalationStatus status;
+  final String question;
+  final String? staffName;
+  final String? reply;
+  final DateTime? answeredAt;
+}

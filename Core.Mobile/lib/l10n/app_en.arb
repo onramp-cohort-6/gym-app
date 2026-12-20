@@ -552,5 +552,22 @@
         "type": "String"
       }
     }
+  },
+  "escalationIntro": "The assistant could not verify this from your gym's documents. Send your question to the gym's staff. They answer as they become available.",
+  "escalationYourQuestion": "Your question",
+  "escalationSend": "Send to gym staff",
+  "escalationSendError": "Could not send your question. Try again.",
+  "escalationAwaiting": "Sent to gym staff. Awaiting their reply. You will see it here once answered.",
+  "escalationAnswered": "Answered by staff",
+  "escalationFromStaff": "{name} · Gym staff",
+  "escalationStaffFallback": "Staff",
+  "escalationClosed": "This request was closed without a reply.",
+  "escalationCheck": "Check for a reply",
+  "@escalationFromStaff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

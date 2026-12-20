@@ -10,6 +10,7 @@ import 'package:gymhive/features/auth/sign_in_page.dart';
 import 'package:gymhive/features/auth/sign_up_page.dart';
 import 'package:gymhive/features/auth/welcome_page.dart';
 import 'package:gymhive/features/assistant/assistant_page.dart';
+import 'package:gymhive/features/assistant/escalation_page.dart';
 import 'package:gymhive/features/assistant/sources_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/chats/general_channel_page.dart';
@@ -403,11 +404,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                       messageId: state.uri.queryParameters['messageId'],
                     ),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.assistantEscalationPattern,
-                    AppScreen.staffEscalation,
-                    idParam: 'conversationId',
+                  GoRoute(
+                    path: AppRoutes.assistantEscalationPattern.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => EscalationPage(
+                      conversationId: state.pathParameters['conversationId']!,
+                    ),
                   ),
                   _placeholder(
                     AppRoutes.explore,

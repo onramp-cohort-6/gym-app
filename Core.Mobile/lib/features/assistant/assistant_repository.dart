@@ -13,6 +13,13 @@ abstract interface class AssistantRepository {
 
   /// Throws when the conversation does not exist.
   Future<AssistantConversation> conversation(String id);
+
+  /// The request sent from this conversation, or null when none was sent.
+  Future<Escalation?> escalation(String conversationId);
+
+  /// Sends the conversation's last question to staff. A second call returns
+  /// the existing request. Throws when it fails.
+  Future<Escalation> escalate(String conversationId);
 }
 
 /// Stands in for the API. It answers from three fake documents by keyword and
@@ -29,6 +36,7 @@ class FakeAssistantRepository implements AssistantRepository {
   int failures;
 
   final _conversations = <String, List<AssistantMessage>>{};
+  final _escalations = <String, Escalation>{};
   int _next = 1;
 
   static const _hours = Citation(
@@ -126,5 +134,61 @@ class FakeAssistantRepository implements AssistantRepository {
     final messages = _conversations[id];
     if (messages == null) throw StateError('not found');
     return AssistantConversation(id: id, messages: List.of(messages));
+  }
+
+  @override
+  Future<Escalation?> escalation(String conversationId) async {
+    await Future<void>.delayed(latency);
+    return _escalations[conversationId];
+  }
+
+  @override
+  Future<Escalation> escalate(String conversationId) async {
+    await Future<void>.delayed(latency);
+    if (failures > 0) {
+      failures--;
+      throw StateError('offline');
+    }
+    final existing = _escalations[conversationId];
+    if (existing != null) return existing;
+    final messages = _conversations[conversationId] ?? const [];
+    final question = messages
+        .lastWhere(
+          (m) => m.role == AssistantRole.user,
+          orElse: () => AssistantMessage(
+            id: 'none',
+            role: AssistantRole.user,
+            content: '',
+            createdAt: DateTime.now(),
+          ),
+        )
+        .content;
+    return _escalations[conversationId] = Escalation(
+      status: EscalationStatus.open,
+      question: question,
+    );
+  }
+
+  /// A staff member answers the request. Used by tests and Dev tools.
+  void simulateStaffAnswer(String conversationId, String reply) {
+    final e = _escalations[conversationId];
+    if (e == null) return;
+    _escalations[conversationId] = Escalation(
+      status: EscalationStatus.answered,
+      question: e.question,
+      staffName: 'Coach Tariq',
+      reply: reply,
+      answeredAt: DateTime.now(),
+    );
+  }
+
+  /// Staff close the request without a reply.
+  void simulateClosed(String conversationId) {
+    final e = _escalations[conversationId];
+    if (e == null) return;
+    _escalations[conversationId] = Escalation(
+      status: EscalationStatus.closed,
+      question: e.question,
+    );
   }
 }
