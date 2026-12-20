@@ -278,5 +278,6 @@
   "leftTitle": "غادرت {gym}",
   "leftMessage": "حسابك في GYMHIVE ما زال فعّالًا.",
   "leftSwitch": "تبديل النادي",
-  "leftJoin": "الانضمام إلى نادٍ"
+  "leftJoin": "الانضمام إلى نادٍ",
+  "leftNowIn": "أنت الآن في {gym}."
 }

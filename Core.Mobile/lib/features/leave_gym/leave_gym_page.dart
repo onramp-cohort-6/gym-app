@@ -46,6 +46,7 @@ class LeaveGymPage extends ConsumerWidget {
         child: switch (info) {
           AsyncData(:final value) when status == LeaveStatus.left => LeftView(
             gymName: value.gymName,
+            nowIn: ref.watch(leaveNextGymProvider)?.name,
             // Back to the switcher, as the ticket asks.
             onSwitch: () {
               context.go(AppRoutes.home);

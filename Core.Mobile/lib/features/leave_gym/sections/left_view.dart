@@ -9,10 +9,14 @@ class LeftView extends StatelessWidget {
     required this.gymName,
     required this.onSwitch,
     required this.onJoin,
+    this.nowIn,
     super.key,
   });
 
   final String gymName;
+
+  /// The gym the session moved to, when the member has another one.
+  final String? nowIn;
   final VoidCallback onSwitch;
   final VoidCallback onJoin;
 
@@ -43,6 +47,14 @@ class LeftView extends StatelessWidget {
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium,
           ),
+          if (nowIn != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.leftNowIn(nowIn!),
+              textAlign: TextAlign.center,
+              style: textTheme.titleSmall,
+            ),
+          ],
           const SizedBox(height: AppSpacing.xl),
           AppButton(label: l10n.leftSwitch, onPressed: onSwitch),
           const SizedBox(height: AppSpacing.sm),

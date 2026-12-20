@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
+import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_models.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_providers.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_repository.dart';
@@ -15,16 +17,19 @@ class _Failing extends FakeLeaveGymRepository {
   final bool failLeave;
 
   @override
-  Future<void> leave({required bool hideContent}) => failLeave
+  Future<NextGym?> leave({
+    required String workspaceId,
+    required bool hideContent,
+  }) => failLeave
       ? throw StateError('offline')
-      : super.leave(hideContent: hideContent);
+      : super.leave(workspaceId: workspaceId, hideContent: hideContent);
 
   @override
   Future<LeaveGymInfo> currentGym() =>
       failInfo ? throw StateError('offline') : super.currentGym();
 }
 
-Future<void> openLeave(
+Future<ProviderContainer> openLeave(
   WidgetTester tester, {
   required LeaveGymRepository repository,
   String language = 'en',
@@ -42,6 +47,7 @@ Future<void> openLeave(
   await tester.pumpAndSettle();
   container.read(routerProvider).push(AppRoutes.leaveGym);
   await tester.pumpAndSettle();
+  return container;
 }
 
 void main() {
@@ -101,6 +107,54 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Switch gym'));
     await tester.pumpAndSettle();
     expect(find.text('SWITCH GYM'), findsOneWidget);
+  });
+
+  testWidgets('leaving with another gym moves the session to it', (
+    tester,
+  ) async {
+    final repository = fake();
+    final container = await openLeave(tester, repository: repository);
+    expect(container.read(activeGymIdProvider), 'g1');
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave').last);
+    await tester.pumpAndSettle();
+    expect(repository.lastWorkspaceId, 'g1');
+    expect(container.read(activeGymIdProvider), 'g2');
+    expect(
+      container.read(sessionProvider).membershipStatus,
+      MembershipStatus.active,
+    );
+    expect(find.text('You are now in Demo Gym Two (Harbor).'), findsOneWidget);
+    // The left gym is gone from the switcher and cannot be opened again.
+    await tester.tap(find.widgetWithText(FilledButton, 'Switch gym'));
+    await tester.pumpAndSettle();
+    expect(find.text('SWITCH GYM'), findsOneWidget);
+    expect(find.text('Demo Gym One'), findsNothing);
+    expect(find.text('Demo Gym Two (Harbor)'), findsOneWidget);
+  });
+
+  testWidgets('leaving the only gym sends the member to Join a gym', (
+    tester,
+  ) async {
+    final container = await openLeave(
+      tester,
+      repository: FakeLeaveGymRepository(
+        latency: Duration.zero,
+        isOnlyGym: true,
+      ),
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave').last);
+    await tester.pumpAndSettle();
+    expect(container.read(activeGymIdProvider), isNull);
+    expect(
+      container.read(sessionProvider).membershipStatus,
+      MembershipStatus.none,
+    );
+    expect(find.text('JOIN A GYM'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
   });
 
   testWidgets('a failed leave shows the error and stays', (tester) async {

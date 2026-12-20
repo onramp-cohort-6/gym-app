@@ -403,5 +403,13 @@
         "type": "String"
       }
     }
+  },
+  "leftNowIn": "You are now in {gym}.",
+  "@leftNowIn": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
   }
 }

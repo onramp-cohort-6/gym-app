@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
+import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_models.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_repository.dart';
 
@@ -30,20 +32,57 @@ final leaveGymProvider =
       LeaveGymNotifier.new,
     );
 
+/// The gym the session moved to after leaving, or null when there is none.
+final leaveNextGymProvider = NotifierProvider<LeaveNextGymNotifier, NextGym?>(
+  LeaveNextGymNotifier.new,
+);
+
+class LeaveNextGymNotifier extends Notifier<NextGym?> {
+  @override
+  NextGym? build() => null;
+
+  void set(NextGym? gym) => state = gym;
+}
+
 class LeaveGymNotifier extends Notifier<LeaveStatus> {
   @override
   LeaveStatus build() => LeaveStatus.idle;
 
+  /// Leaves the active gym and updates the session: the gym is forgotten
+  /// (nothing of it opens any more), and the session moves to the other
+  /// active gym, or, with none left, to no gym at all (the router then sends
+  /// the member to Join a gym).
   Future<void> leave() async {
     if (state == LeaveStatus.leaving) return;
+    final leftId = ref.read(activeGymIdProvider);
+    if (leftId == null) {
+      state = LeaveStatus.failure;
+      return;
+    }
     state = LeaveStatus.leaving;
     try {
-      await ref
+      final next = await ref
           .read(leaveGymRepositoryProvider)
           .leave(
+            workspaceId: leftId,
             hideContent: ref.read(contentChoiceProvider) == ContentChoice.hide,
           );
+      ref.read(leftGymIdsProvider.notifier).add(leftId);
+      ref.read(leaveNextGymProvider.notifier).set(next);
+      // The state is set before the session changes: with no gym left the
+      // router leaves this page.
       state = LeaveStatus.left;
+      ref.read(activeGymIdProvider.notifier).set(next?.workspaceId);
+      if (next == null) {
+        ref
+            .read(sessionProvider.notifier)
+            .set(
+              const SessionState(
+                signedIn: true,
+                membershipStatus: MembershipStatus.none,
+              ),
+            );
+      }
     } on Object {
       state = LeaveStatus.failure;
     }

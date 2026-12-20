@@ -15,3 +15,12 @@ enum ContentChoice { keep, hide }
 class LeaveGymException implements Exception {
   const LeaveGymException();
 }
+
+/// The gym the session lands in after leaving, when the member has another
+/// active one. The server picks it, like it does at sign-in.
+class NextGym {
+  const NextGym({required this.workspaceId, required this.name});
+
+  final String workspaceId;
+  final String name;
+}
