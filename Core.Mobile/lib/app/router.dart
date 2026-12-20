@@ -12,6 +12,7 @@ import 'package:gymhive/features/home/home_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Every path in the app. Use these instead of writing a path in a widget.
 ///
@@ -83,6 +84,10 @@ abstract final class AppRoutes {
   static const buddies = '/explore/buddies';
 
   // Check-in tab.
+  // The result of a scan is passed through `extra` (`context.go(path, extra:
+  // result)`), never in the path or query, so it never appears in a link. A
+  // request without it (a deep link, a restored session) redirects to
+  // [checkIn] instead of showing an empty result.
   static const checkInSuccess = '/check-in/success';
   static const checkInRefused = '/check-in/refused';
 
@@ -112,6 +117,9 @@ abstract final class AppRoutes {
   static const security = '/profile/settings/security';
   static const leaveGym = '/profile/settings/leave-gym';
   static const membership = '/profile/membership';
+
+  /// Staff shortcuts. Only staff are shown the entry point.
+  static const staff = '/profile/staff';
 
   // Full-screen pages, outside the shell. Open them with `context.push`.
   static const welcome = '/welcome';
@@ -195,6 +203,10 @@ String? sessionRedirect(SessionState session, String path) {
   }
 }
 
+/// Sends a page that needs a result in `extra` back to [AppRoutes.checkIn].
+String? _requireCheckInResult(BuildContext context, GoRouterState state) =>
+    state.extra == null ? AppRoutes.checkIn : null;
+
 /// A route for a screen whose page is not built yet.
 /// [idParam] is a path parameter shown on the page, to prove it arrived.
 GoRoute _placeholder(
@@ -202,12 +214,14 @@ GoRoute _placeholder(
   String fullPath,
   AppScreen screen, {
   String? idParam,
+  GoRouterRedirect? redirect,
   List<RouteBase> routes = const [],
 }) {
   assert(fullPath.startsWith('$parent/'));
   return GoRoute(
     path: parent.isEmpty ? fullPath : fullPath.substring(parent.length + 1),
     routes: routes,
+    redirect: redirect,
     builder: (context, state) => PlaceholderPage(
       title: screen.title(AppLocalizations.of(context)),
       detail: idParam == null
@@ -395,11 +409,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppRoutes.checkIn,
                     AppRoutes.checkInSuccess,
                     AppScreen.checkInSuccess,
+                    redirect: _requireCheckInResult,
                   ),
                   _placeholder(
                     AppRoutes.checkIn,
                     AppRoutes.checkInRefused,
                     AppScreen.checkInRefused,
+                    redirect: _requireCheckInResult,
                   ),
                 ],
               ),
@@ -516,6 +532,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppRoutes.profile,
                     AppRoutes.membership,
                     AppScreen.membership,
+                  ),
+                  _placeholder(
+                    AppRoutes.profile,
+                    AppRoutes.staff,
+                    AppScreen.staffShortcuts,
                   ),
                 ],
               ),
