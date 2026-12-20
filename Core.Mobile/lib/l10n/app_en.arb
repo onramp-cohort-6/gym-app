@@ -358,5 +358,58 @@
   "pendingRejectedTitle": "Your request was declined",
   "pendingRejectedMessage": "The gym's staff declined your request. You can try another code, or ask the gym's staff why.",
   "pendingJoinAnother": "Join another gym",
-  "switcherWaiting": "Waiting for approval"
+  "switcherWaiting": "Waiting for approval",
+  "leaveTitle": "Leave {gym}?",
+  "leaveLoseAccess": "You will lose access to {gym}: its feed, channels, chats, challenges, bookings and member-only features. Your membership ends now.",
+  "leaveAccountKept": "Leaving a gym does not delete your GYMHIVE account. You can switch to another gym or join a new one any time.",
+  "leaveContentTitle": "Your posts, comments and chat messages",
+  "leaveKeepTitle": "Keep my content",
+  "leaveKeepSubtitle": "Your posts, comments and chat messages stay visible to this gym's members.",
+  "leaveHideTitle": "Ask to hide my content",
+  "leaveHideSubtitle": "Hide your posts, comments and chat messages from other members. Nothing is deleted, and the gym's staff keep their records.",
+  "leaveConfirm": "Confirm leave",
+  "leaveConfirmTitle": "Leave {gym}?",
+  "leaveConfirmKeep": "Your membership ends. Your posts, comments and chat messages stay visible.",
+  "leaveConfirmHide": "Your membership ends. We will ask to hide your posts, comments and chat messages from other members. Nothing is deleted.",
+  "leaveError": "Could not leave the gym. Try again.",
+  "leftTitle": "You left {gym}",
+  "leftMessage": "Your GYMHIVE account is still active.",
+  "leftSwitch": "Switch gym",
+  "leftJoin": "Join a gym",
+  "@leaveTitle": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "@leaveLoseAccess": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "@leaveConfirmTitle": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "@leftTitle": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "leftNowIn": "You are now in {gym}.",
+  "@leftNowIn": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  }
 }
