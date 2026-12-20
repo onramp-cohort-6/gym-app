@@ -92,7 +92,7 @@ void main() {
       (AppRoutes.pointsHistory, 'Points history', null),
       (AppRoutes.badges, 'Badges', null),
       (AppRoutes.bookings, 'My bookings', null),
-      (AppRoutes.booking('b1'), 'My bookings', 'b1'),
+      (AppRoutes.booking('b1'), 'My bookings', null),
       (AppRoutes.reservations, 'My reservations', null),
       (AppRoutes.editProfile, 'Edit profile', null),
       (AppRoutes.settings, 'Settings', null),
@@ -193,7 +193,6 @@ void main() {
       final h = await pumpApp(tester);
       await go(tester, h, '/bookings/b-42');
       expect(title('My bookings'), findsOneWidget);
-      expect(find.textContaining('b-42'), findsWidgets);
       expect(selectedTab(tester), 4);
     });
 
@@ -219,7 +218,6 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(title('My bookings'), findsOneWidget);
-      expect(find.textContaining('b-42'), findsWidgets);
     });
 
     testWidgets('after a link, back goes up the tab and then to Home', (

@@ -7,6 +7,15 @@ abstract interface class ServicesRepository {
   Future<Service> service(String id);
   Future<List<ServiceSession>> sessions(String serviceId);
   Future<BookingCreated> book(String sessionId, {String? note});
+
+  /// `GET /me/bookings?view=`.
+  Future<List<MyBooking>> myBookings(MyBookingView view);
+
+  /// `POST /bookings/{id}/withdraw`: only while Requested.
+  Future<void> withdraw(String bookingId);
+
+  /// `POST /bookings/{id}/cancel`: asks staff to cancel an approved booking.
+  Future<void> requestCancel(String bookingId);
 }
 
 /// Stands in for the API. Three services: a class that needs approval, a
@@ -67,6 +76,95 @@ class FakeServicesRepository implements ServicesRepository {
       capacity: 12,
     ),
   ];
+
+  late final List<MyBooking> _bookings = _seed();
+
+  /// One booking in each of the eight statuses, so every chip can be seen.
+  List<MyBooking> _seed() {
+    MyBooking make(
+      String id,
+      BookingStatus status,
+      String name,
+      ServiceKind kind,
+      String coach,
+      Duration offset,
+    ) => MyBooking(
+      id: id,
+      status: status,
+      serviceName: name,
+      kind: kind,
+      coachName: coach,
+      startsAt: _now.add(offset),
+      canWithdraw: status == BookingStatus.requested,
+      canCancel: status == BookingStatus.approved,
+    );
+    return [
+      make(
+        'b1',
+        BookingStatus.approved,
+        'Strength Coaching Session',
+        ServiceKind.personal,
+        'Marcus Vance',
+        const Duration(days: 1),
+      ),
+      make(
+        'b2',
+        BookingStatus.requested,
+        'HIIT Turf Conditioning',
+        ServiceKind.groupClass,
+        'Nadia Khoury',
+        const Duration(hours: 6),
+      ),
+      make(
+        'b3',
+        BookingStatus.cancelRequested,
+        'Strength Coaching Session',
+        ServiceKind.personal,
+        'Marcus Vance',
+        const Duration(days: 2),
+      ),
+      make(
+        'b4',
+        BookingStatus.attended,
+        'Mobility and Yoga Flow',
+        ServiceKind.groupClass,
+        'Sara Haddad',
+        const Duration(days: -3),
+      ),
+      make(
+        'b5',
+        BookingStatus.rejected,
+        'HIIT Turf Conditioning',
+        ServiceKind.groupClass,
+        'Nadia Khoury',
+        const Duration(days: -6),
+      ),
+      make(
+        'b6',
+        BookingStatus.cancelled,
+        'Strength Coaching Session',
+        ServiceKind.personal,
+        'Marcus Vance',
+        const Duration(days: -9),
+      ),
+      make(
+        'b7',
+        BookingStatus.withdrawn,
+        'Mobility and Yoga Flow',
+        ServiceKind.groupClass,
+        'Sara Haddad',
+        const Duration(days: -12),
+      ),
+      make(
+        'b8',
+        BookingStatus.noShow,
+        'HIIT Turf Conditioning',
+        ServiceKind.groupClass,
+        'Nadia Khoury',
+        const Duration(days: -15),
+      ),
+    ];
+  }
 
   final Map<String, BookingStatus> _booked = {};
   final Map<String, int> _taken = {};
@@ -171,11 +269,81 @@ class FakeServicesRepository implements ServicesRepository {
         : BookingStatus.approved;
     _booked[sessionId] = status;
     _taken[sessionId] = (_taken[sessionId] ?? 0) + 1;
+    _bookings.insert(
+      0,
+      MyBooking(
+        id: 'b-$sessionId',
+        status: status,
+        serviceName: entry.name,
+        kind: entry.kind,
+        coachName: session.coach?.name,
+        spaceName: entry.space,
+        startsAt: session.startsAt,
+        note: note,
+        canWithdraw: status == BookingStatus.requested,
+        canCancel: status == BookingStatus.approved,
+      ),
+    );
     return BookingCreated(
       id: 'b-$sessionId',
       status: status,
       serviceName: entry.name,
       startsAt: session.startsAt,
     );
+  }
+
+  @override
+  Future<List<MyBooking>> myBookings(MyBookingView view) async {
+    await Future<void>.delayed(latency);
+    bool inView(MyBooking b) => switch (view) {
+      MyBookingView.upcoming =>
+        b.status == BookingStatus.approved && b.startsAt.isAfter(_now),
+      MyBookingView.pending =>
+        b.status == BookingStatus.requested ||
+            b.status == BookingStatus.cancelRequested,
+      MyBookingView.history =>
+        b.status != BookingStatus.requested &&
+            b.status != BookingStatus.cancelRequested &&
+            !(b.status == BookingStatus.approved && b.startsAt.isAfter(_now)),
+    };
+    final list = _bookings.where(inView).toList()
+      ..sort(
+        (a, b) => view == MyBookingView.history
+            ? b.startsAt.compareTo(a.startsAt)
+            : a.startsAt.compareTo(b.startsAt),
+      );
+    return list;
+  }
+
+  MyBooking _find(String id) {
+    final i = _bookings.indexWhere((b) => b.id == id);
+    if (i < 0) {
+      throw const BookingActionException(BookingActionFailure.notAllowed);
+    }
+    return _bookings[i];
+  }
+
+  void _set(MyBooking booking, BookingStatus status) {
+    _bookings[_bookings.indexOf(booking)] = booking.withStatus(status);
+  }
+
+  @override
+  Future<void> withdraw(String bookingId) async {
+    await Future<void>.delayed(latency);
+    final booking = _find(bookingId);
+    if (!booking.canWithdraw) {
+      throw const BookingActionException(BookingActionFailure.notAllowed);
+    }
+    _set(booking, BookingStatus.withdrawn);
+  }
+
+  @override
+  Future<void> requestCancel(String bookingId) async {
+    await Future<void>.delayed(latency);
+    final booking = _find(bookingId);
+    if (!booking.canCancel) {
+      throw const BookingActionException(BookingActionFailure.notAllowed);
+    }
+    _set(booking, BookingStatus.cancelRequested);
   }
 }
