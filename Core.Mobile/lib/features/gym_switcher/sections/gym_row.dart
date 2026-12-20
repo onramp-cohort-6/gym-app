@@ -29,6 +29,8 @@ class GymRow extends StatelessWidget {
         dimension: AppSizes.iconLg / 2,
         child: CircularProgressIndicator(strokeWidth: 2),
       );
+    } else if (gym.isPendingApproval) {
+      trailing = AppStatusBadge(label: l10n.switcherWaiting);
     } else if (!gym.isWorkspaceActive) {
       trailing = AppStatusBadge(
         label: l10n.switcherUnavailable,
@@ -49,7 +51,7 @@ class GymRow extends StatelessWidget {
         color: AppColors.onSurfaceVariant,
       );
     }
-    return AppListTile(
+    final tile = AppListTile(
       title: gym.title,
       subtitle: gym.roleName,
       leading: AppAvatar(
@@ -59,5 +61,7 @@ class GymRow extends StatelessWidget {
       trailing: trailing,
       onTap: onTap,
     );
+    // A gym waiting for approval is shown greyed out.
+    return gym.isPendingApproval ? Opacity(opacity: 0.5, child: tile) : tile;
   }
 }
