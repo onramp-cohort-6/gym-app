@@ -63,15 +63,15 @@ class MessageBubble extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Text(time, style: textTheme.labelSmall),
                   if (!mine && !message.isDeleted && onReport != null)
-                    IconButton(
-                      tooltip: l10n.chatReportMessage,
-                      icon: const Icon(Symbols.flag, size: 18),
+                    AppIconButton(
+                      label: l10n.chatReportMessage,
+                      icon: Symbols.flag,
                       onPressed: onReport,
                     ),
                   if (mine && !message.isDeleted && onDelete != null)
-                    IconButton(
-                      tooltip: l10n.chatDeleteMessage,
-                      icon: const Icon(Symbols.delete, size: 18),
+                    AppIconButton(
+                      label: l10n.chatDeleteMessage,
+                      icon: Symbols.delete,
                       onPressed: onDelete,
                     ),
                 ],

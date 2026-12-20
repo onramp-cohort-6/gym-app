@@ -73,8 +73,8 @@ class ChatsPage extends ConsumerWidget {
                 ),
               ),
               ..._sections(context, l10n, value, filter, open, heading),
-              ListTile(
-                title: Text(l10n.chatsPartnerRequests),
+              AppListTile(
+                title: l10n.chatsPartnerRequests,
                 leading: const Icon(Symbols.group_add),
                 trailing: const Icon(Symbols.chevron_right),
                 onTap: () => context.go(AppRoutes.partnerRequests),

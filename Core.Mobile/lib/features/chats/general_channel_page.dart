@@ -48,11 +48,9 @@ class GeneralChannelPage extends ConsumerWidget {
       appBar: AppTopBar(
         title: l10n.chatGeneralTitle,
         actions: [
-          IconButton(
-            tooltip: muted ? l10n.chatUnmute : l10n.chatMute,
-            icon: Icon(
-              muted ? Symbols.notifications_off : Symbols.notifications,
-            ),
+          AppIconButton(
+            label: muted ? l10n.chatUnmute : l10n.chatMute,
+            icon: muted ? Symbols.notifications_off : Symbols.notifications,
             onPressed: channel.hasValue
                 ? () async {
                     final ok = await notifier.toggleMute();
