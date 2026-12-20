@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209082930_RemoveRolesManageFromAdminAddDashboardAccess";
+    public override string LastMigrationId => "20261220174419_AddIdempotencyRecords";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1498,6 +1498,62 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("ExternalLogins");
+            });
+
+        modelBuilder.Entity("Core.Domain.Identity.IdempotencyRecord", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("Key")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("LockedUntil")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("RequestHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<byte[]>("ResponseBody")
+                    .HasColumnType("bytea");
+
+                b.Property<string>("ResponseContentType")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int?>("ResponseStatus")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Route")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<DateTimeOffset>("StartedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("State")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ExpiresAt");
+
+                b.HasIndex("UserId", "WorkspaceId", "Route", "Key")
+                    .IsUnique();
+
+                b.ToTable("IdempotencyRecords");
             });
 
         modelBuilder.Entity("Core.Domain.Identity.MfaOneTimeCode", b =>
