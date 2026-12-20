@@ -217,3 +217,16 @@ The `authority` field on a route is `[]` for any authenticated user, or a string
 - Before deleting a branch, confirm its tip is an ancestor of `development`, and re-fetch first to catch new pushes.
 - Commit explicit paths only (rule 37). Never commit secrets, `.env`, `bin/`, `obj/` or `node_modules/`.
 - Do not run the full test suite while implementing; run it once, right before merging to `stage`. Build (or type-check) is allowed at any time.
+
+## Before opening a PR to development
+
+CI runs only lint on a PR into `development`, and the client has no test suite, so run the checks yourself.
+Always, in this order, and paste a short result of each in the PR body:
+
+1. `npm run prettier`, `npm run lint`, `npm run build`: all must be clean.
+2. The `arch-audit` skill on the changed files.
+3. The `security-audit` skill when the PR touches auth, token storage, routing guards, the API layer or the nginx headers.
+4. The `api-client-sync` skill when the backend contract changed.
+5. The `docs-sync` skill when a feature, endpoint, config key or package changed.
+
+Fix a blocker before opening the PR. List non-blocking findings under "Known issues" in the PR body.
