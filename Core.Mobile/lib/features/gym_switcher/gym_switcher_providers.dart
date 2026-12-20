@@ -7,10 +7,21 @@ final gymSwitcherRepositoryProvider = Provider<GymSwitcherRepository>(
   (ref) => FakeGymSwitcherRepository(),
 );
 
-/// The gyms the member belongs to. Read again after every switch.
-final myGymsProvider = FutureProvider.autoDispose<List<GymMembership>>(
-  (ref) => ref.watch(gymSwitcherRepositoryProvider).myGyms(),
-);
+/// The gyms the member belongs to. Read again after every switch. The current
+/// gym is marked from [activeGymIdProvider], the one value the whole app
+/// follows, and a gym the member left is not listed.
+final myGymsProvider = FutureProvider.autoDispose<List<GymMembership>>((
+  ref,
+) async {
+  final activeId = ref.watch(activeGymIdProvider);
+  final left = ref.watch(leftGymIdsProvider);
+  final gyms = await ref.watch(gymSwitcherRepositoryProvider).myGyms();
+  return [
+    for (final gym in gyms)
+      if (!left.contains(gym.workspaceId))
+        gym.copyWith(isCurrent: gym.workspaceId == activeId),
+  ];
+});
 
 /// The gym being switched to, or null. Only one switch runs at a time.
 final switchingGymProvider =

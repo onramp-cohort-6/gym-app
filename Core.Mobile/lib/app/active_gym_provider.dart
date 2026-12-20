@@ -17,3 +17,17 @@ class ActiveGymIdNotifier extends Notifier<String?> {
 
   void set(String? workspaceId) => state = workspaceId;
 }
+
+/// Ids of the gyms the member left in this session. The server stops listing a
+/// gym once the membership ends; this keeps the list right until it is read
+/// again, so a left gym can never be chosen or opened.
+final leftGymIdsProvider = NotifierProvider<LeftGymIdsNotifier, Set<String>>(
+  LeftGymIdsNotifier.new,
+);
+
+class LeftGymIdsNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void add(String workspaceId) => state = {...state, workspaceId};
+}
