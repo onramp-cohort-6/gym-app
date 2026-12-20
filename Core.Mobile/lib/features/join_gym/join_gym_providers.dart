@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/join_gym/join_gym_models.dart';
 import 'package:gymhive/features/join_gym/join_gym_repository.dart';
@@ -58,8 +59,8 @@ class JoinGymNotifier extends Notifier<JoinState> {
     // request: only a member with no gym waits on the waiting screen.
     final hadGym = ref.read(sessionProvider).hasGym;
     try {
-      final outcome = await ref.read(joinGymRepositoryProvider).join(code);
-      final isPending = outcome == JoinOutcome.pendingApproval;
+      final result = await ref.read(joinGymRepositoryProvider).join(code);
+      final isPending = result.outcome == JoinOutcome.pendingApproval;
       state = JoinState(
         isPending ? JoinStatus.pending : JoinStatus.joined,
         preview: preview,
@@ -67,6 +68,12 @@ class JoinGymNotifier extends Notifier<JoinState> {
       );
       if (isPending) {
         ref.read(pendingGymProvider.notifier).set(preview.gymName);
+      } else {
+        // The gym is the member's again if they had left it, and it becomes
+        // the active one when the member had no gym (a member who has one
+        // keeps it until they switch).
+        ref.read(leftGymIdsProvider.notifier).remove(result.gymId);
+        if (!hadGym) ref.read(activeGymIdProvider.notifier).set(result.gymId);
       }
       if (!(isPending && hadGym)) {
         ref

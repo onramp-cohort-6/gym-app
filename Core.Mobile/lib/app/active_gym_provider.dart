@@ -30,4 +30,6 @@ class LeftGymIdsNotifier extends Notifier<Set<String>> {
   Set<String> build() => const {};
 
   void add(String workspaceId) => state = {...state, workspaceId};
+
+  void remove(String workspaceId) => state = {...state}..remove(workspaceId);
 }

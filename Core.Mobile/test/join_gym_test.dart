@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
@@ -22,6 +23,10 @@ Future<ProviderContainer> pumpNoGym(
   );
   addTearDown(container.dispose);
   container.read(localeProvider.notifier).select(Locale(language));
+  // A member with no gym has no active gym either.
+  if (status != MembershipStatus.active) {
+    container.read(activeGymIdProvider.notifier).set(null);
+  }
   container
       .read(sessionProvider.notifier)
       .set(SessionState(signedIn: true, membershipStatus: status));
@@ -116,6 +121,18 @@ void main() {
       MembershipStatus.active,
     );
     expect(find.byType(NavigationBar), findsOneWidget);
+    // A member with no gym gets the joined gym as the active one.
+    expect(container.read(activeGymIdProvider), 'g2');
+  });
+
+  testWidgets('joining a gym the member left lists it again', (tester) async {
+    final container = await pumpNoGym(tester);
+    container.read(leftGymIdsProvider.notifier).add('g2');
+    await findGym(tester, 'abc123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm and join gym'));
+    await tester.pumpAndSettle();
+    expect(container.read(leftGymIdsProvider), isNot(contains('g2')));
+    expect(container.read(activeGymIdProvider), 'g2');
   });
 
   testWidgets('a gym with approval: the preview warns, then waits', (
@@ -160,6 +177,7 @@ void main() {
             membershipStatus: MembershipStatus.active,
           ),
         );
+    container.read(activeGymIdProvider.notifier).set('g1');
     await tester.tap(find.widgetWithText(FilledButton, 'Request to join'));
     await tester.pumpAndSettle();
     expect(
@@ -173,6 +191,8 @@ void main() {
       findsOneWidget,
     );
     expect(container.read(pendingGymProvider), 'Demo Gym (approval)');
+    // The member keeps the gym they are in.
+    expect(container.read(activeGymIdProvider), 'g1');
   });
 
   testWidgets('Use a different code goes back to the field', (tester) async {
