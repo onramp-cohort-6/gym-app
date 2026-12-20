@@ -7,6 +7,7 @@ import 'package:gymhive/app/placeholder_page.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/auth/forgot_password_page.dart';
 import 'package:gymhive/features/auth/sign_in_page.dart';
+import 'package:gymhive/features/auth/sign_up_page.dart';
 import 'package:gymhive/features/auth/welcome_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/check_in/check_in_page.dart';
@@ -557,7 +558,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.signIn,
         builder: (context, state) => const SignInPage(),
       ),
-      top(AppRoutes.signUp, AppScreen.createAccount),
+      GoRoute(
+        path: AppRoutes.signUp,
+        builder: (context, state) => const SignUpPage(),
+      ),
       GoRoute(
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordPage(),

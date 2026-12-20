@@ -116,6 +116,15 @@
   "fieldPassword": "Password",
   "signInForgotLink": "Forgot password?",
   "signInNewHere": "New to GYMHIVE?",
+  "createAccountSubtitle": "Set up your profile before joining your gym.",
+  "createAccountHaveAccount": "Already have an account?",
+  "fieldFirstName": "First name",
+  "fieldLastName": "Last name",
+  "fieldEmail": "Email",
+  "fieldUsername": "Username",
+  "fieldGender": "Gender",
+  "genderMale": "Male",
+  "genderFemale": "Female",
   "forgotSubtitle": "Enter your account email and we will send password reset instructions.",
   "fieldAccountEmail": "Account email",
   "forgotSend": "Send reset instructions",
@@ -127,9 +136,19 @@
   "validationRequired": "This field is required.",
   "validationEmail": "Enter a valid email address.",
   "authErrorInvalidCredentials": "Incorrect email, username, or password. Check your credentials and try again.",
+  "authErrorEmailTaken": "This email is already registered. Sign in instead.",
+  "authErrorUsernameTaken": "This username is taken. Try another one.",
   "authErrorResetUnavailable": "Password reset by email is not available right now.",
   "authErrorNetwork": "Could not reach the server. Check your connection and try again.",
+  "validationPasswordMin": "Use at least {min} characters.",
   "forgotSentMessage": "If an account exists for {email}, reset instructions have been sent.",
+  "@validationPasswordMin": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
   "@forgotSentMessage": {
     "placeholders": {
       "email": {
