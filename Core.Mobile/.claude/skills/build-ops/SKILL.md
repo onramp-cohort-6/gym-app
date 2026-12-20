@@ -25,8 +25,9 @@ Print one PASS/FAIL line per step with the first error. A FAIL in 4 to 6 is fixe
 
 - `.fvmrc` pins Flutter; `pubspec.yaml` `environment.sdk` is compatible. CI (`.github/workflows/mobile.yml`) follows the stable channel, not `.fvmrc`: report drift between them as Info.
 - `version:` in `pubspec.yaml` is `name+build` (for example `0.1.0+1`). The build number must grow with every build given to anyone; the name follows the release tag (see `tag-release-logs`).
-- `android/`: `minSdk`, `targetSdk`, `applicationId`, the `INTERNET` permission in the **main** manifest (a new Flutter project only has it in `debug/` and `profile/`; a release build without it cannot reach the API), `allowBackup`, `usesCleartextTraffic`.
+- `android/`: `minSdk`, `targetSdk`, `applicationId`, the `INTERNET` permission in the **main** manifest (a new Flutter project only has it in `debug/` and `profile/`; a release build without it cannot reach the API; the main manifest has it since the "release build basics" fix), `allowBackup`, `usesCleartextTraffic`.
 - `android/app/build.gradle.kts`: report whether the release build type still uses the debug signing config (it does today, with a TODO). That is acceptable for a demo APK and a **blocker** for a store build.
+  - **TODO (delivery ticket #216, "Signed release APK shared by link"):** release signing, `isMinifyEnabled`/`isShrinkResources` and the obfuscation flags are deliberately left for that ticket. Do not add them from this skill or in an unrelated PR; when #216 lands, turn this item into a PASS/FAIL check and remove the TODO.
 - `.gitignore` covers `build/`, `.dart_tool/`, `android/local.properties`, `android/key.properties`, `*.jks`, `*.keystore`, and the symbols folder. `git ls-files | grep -iE "\.jks$|\.keystore$|key\.properties|local\.properties"` is empty.
 - `.dockerignore` and other root files: do not touch (rules in the root `CLAUDE.md`).
 
