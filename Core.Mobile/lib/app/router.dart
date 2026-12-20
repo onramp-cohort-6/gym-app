@@ -16,6 +16,9 @@ import 'package:gymhive/features/gym_switcher/gym_switcher_page.dart';
 import 'package:gymhive/features/home/home_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_pending_page.dart';
+import 'package:gymhive/features/services/book_session_page.dart';
+import 'package:gymhive/features/services/service_detail_page.dart';
+import 'package:gymhive/features/services/services_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
@@ -326,22 +329,27 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppRoutes.leaderboard,
                     AppScreen.leaderboard,
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.services,
-                    AppScreen.services,
+                  GoRoute(
+                    path: AppRoutes.services.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => const ServicesPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.servicePattern,
-                    AppScreen.serviceDetail,
-                    idParam: 'serviceId',
+                  GoRoute(
+                    path: AppRoutes.servicePattern.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => ServiceDetailPage(
+                      serviceId: state.pathParameters['serviceId']!,
+                    ),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.bookServicePattern,
-                    AppScreen.bookSession,
-                    idParam: 'serviceId',
+                  GoRoute(
+                    path: AppRoutes.bookServicePattern.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => BookSessionPage(
+                      serviceId: state.pathParameters['serviceId']!,
+                    ),
                   ),
                   _placeholder(
                     AppRoutes.explore,
