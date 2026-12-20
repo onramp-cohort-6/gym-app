@@ -89,7 +89,7 @@ void main() {
       (AppRoutes.bookService('s1'), 'Book a session', null),
       (AppRoutes.shop, 'Gym shop', null),
       (AppRoutes.shopItem('i1'), 'Product', null),
-      (AppRoutes.reserveShopItem('i1'), 'Reserve a product', 'i1'),
+      (AppRoutes.reserveShopItem('i1'), 'Reserve a product', null),
       (AppRoutes.assistant, 'Gym assistant', null),
       (AppRoutes.assistantChat('a1'), 'Gym assistant', null),
       (AppRoutes.assistantSources('a1', messageId: 'm1'), 'Sources', null),
