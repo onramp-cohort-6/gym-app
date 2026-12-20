@@ -67,7 +67,15 @@ class JoinGymNotifier extends Notifier<JoinState> {
         code: code,
       );
       if (isPending) {
-        ref.read(pendingGymProvider.notifier).set(preview.gymName);
+        ref
+            .read(pendingGymProvider.notifier)
+            .set(
+              PendingGym(
+                gymId: result.gymId,
+                name: preview.gymName,
+                logoUrl: preview.logoUrl,
+              ),
+            );
       } else {
         // The gym is the member's again if they had left it, and it becomes
         // the active one when the member had no gym (a member who has one
@@ -101,31 +109,85 @@ class JoinGymNotifier extends Notifier<JoinState> {
   void reset() => state = const JoinState.idle();
 }
 
-/// The name of the gym whose approval the member is waiting for.
-final pendingGymProvider = NotifierProvider<PendingGymNotifier, String?>(
+/// The gym whose approval the member is waiting for.
+class PendingGym {
+  const PendingGym({
+    required this.gymId,
+    required this.name,
+    this.logoUrl,
+    this.isRejected = false,
+  });
+
+  /// The gym id `POST /gyms/join` answered.
+  final String gymId;
+  final String name;
+  final String? logoUrl;
+
+  /// Staff declined the request.
+  final bool isRejected;
+}
+
+final pendingGymProvider = NotifierProvider<PendingGymNotifier, PendingGym?>(
   PendingGymNotifier.new,
 );
 
-class PendingGymNotifier extends Notifier<String?> {
+class PendingGymNotifier extends Notifier<PendingGym?> {
   @override
-  String? build() => null;
+  PendingGym? build() => null;
 
-  void set(String? gymName) => state = gymName;
+  void set(PendingGym? gym) => state = gym;
 }
 
-/// Asks whether staff approved the request; on yes the session becomes active.
-Future<bool> checkApproval(WidgetRef ref) async {
-  final approved = await ref.read(joinGymRepositoryProvider).isApproved();
-  if (approved) {
-    ref.read(pendingGymProvider.notifier).set(null);
-    ref
-        .read(sessionProvider.notifier)
-        .set(
-          const SessionState(
-            signedIn: true,
-            membershipStatus: MembershipStatus.active,
-          ),
-        );
+/// Asks what staff decided. Approved: the session becomes active. Rejected:
+/// the pending gym is marked so the screen can say so.
+Future<RequestStatus> checkApproval(WidgetRef ref) async {
+  final status = await ref.read(joinGymRepositoryProvider).requestStatus();
+  switch (status) {
+    case RequestStatus.approved:
+      // The approved gym becomes the active one (the member had no gym).
+      final approved = ref.read(pendingGymProvider);
+      if (approved != null) {
+        ref.read(leftGymIdsProvider.notifier).remove(approved.gymId);
+        ref.read(activeGymIdProvider.notifier).set(approved.gymId);
+      }
+      ref.read(pendingGymProvider.notifier).set(null);
+      ref
+          .read(sessionProvider.notifier)
+          .set(
+            const SessionState(
+              signedIn: true,
+              membershipStatus: MembershipStatus.active,
+            ),
+          );
+    case RequestStatus.rejected:
+      final gym = ref.read(pendingGymProvider);
+      if (gym != null) {
+        ref
+            .read(pendingGymProvider.notifier)
+            .set(
+              PendingGym(
+                gymId: gym.gymId,
+                name: gym.name,
+                logoUrl: gym.logoUrl,
+                isRejected: true,
+              ),
+            );
+      }
+    case RequestStatus.pending:
+      break;
   }
-  return approved;
+  return status;
+}
+
+/// After a rejection: forget the request and go back to joining a gym.
+void leaveRejectedRequest(WidgetRef ref) {
+  ref.read(pendingGymProvider.notifier).set(null);
+  ref
+      .read(sessionProvider.notifier)
+      .set(
+        const SessionState(
+          signedIn: true,
+          membershipStatus: MembershipStatus.none,
+        ),
+      );
 }

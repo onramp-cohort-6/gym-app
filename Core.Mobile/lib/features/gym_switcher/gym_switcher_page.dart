@@ -57,7 +57,10 @@ class GymSwitcherPage extends ConsumerWidget {
                 GymRow(
                   gym: gym,
                   isSwitching: switching == gym.workspaceId,
-                  onTap: gym.isCurrent || !gym.isWorkspaceActive
+                  onTap:
+                      gym.isCurrent ||
+                          !gym.isWorkspaceActive ||
+                          gym.isPendingApproval
                       ? null
                       : () => choose(gym),
                 ),

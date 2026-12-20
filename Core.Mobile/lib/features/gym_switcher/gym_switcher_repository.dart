@@ -7,7 +7,7 @@ abstract interface class GymSwitcherRepository {
   Future<void> switchTo(String workspaceId);
 }
 
-/// Stands in for the API: three demo gyms, one of them suspended. Switching
+/// Stands in for the API: four demo gyms, one suspended and one waiting for approval. Switching
 /// changes which one is current, so the list reflects it when read again.
 class FakeGymSwitcherRepository implements GymSwitcherRepository {
   FakeGymSwitcherRepository({
@@ -37,6 +37,14 @@ class FakeGymSwitcherRepository implements GymSwitcherRepository {
                roleName: 'Member',
                isCurrent: false,
                isWorkspaceActive: false,
+             ),
+             GymMembership(
+               workspaceId: 'g4',
+               workspaceName: 'Demo Gym Four',
+               roleName: 'Member',
+               isCurrent: false,
+               isWorkspaceActive: true,
+               isPendingApproval: true,
              ),
            ];
 

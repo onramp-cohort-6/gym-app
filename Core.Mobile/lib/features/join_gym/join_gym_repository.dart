@@ -8,8 +8,8 @@ abstract interface class JoinGymRepository {
   /// Confirms the join. [JoinOutcome.pendingApproval] when staff must approve.
   Future<JoinResult> join(String code);
 
-  /// Whether staff have approved the pending request yet.
-  Future<bool> isApproved();
+  /// What staff decided about the pending request so far.
+  Future<RequestStatus> requestStatus();
 }
 
 /// Stands in for the API. Codes, so every state can be reached by hand (the
@@ -20,9 +20,13 @@ abstract interface class JoinGymRepository {
 class FakeJoinGymRepository implements JoinGymRepository {
   const FakeJoinGymRepository({
     this.latency = const Duration(milliseconds: 600),
+    this.status = RequestStatus.pending,
   });
 
   final Duration latency;
+
+  /// What [requestStatus] answers: staff have not decided yet by default.
+  final RequestStatus status;
 
   @override
   Future<JoinPreview> preview(String code) async {
@@ -69,8 +73,8 @@ class FakeJoinGymRepository implements JoinGymRepository {
   }
 
   @override
-  Future<bool> isApproved() async {
+  Future<RequestStatus> requestStatus() async {
     await Future<void>.delayed(latency);
-    return false;
+    return status;
   }
 }
