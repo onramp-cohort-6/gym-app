@@ -84,8 +84,9 @@ class _CodeView extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         AppBanner(message: l10n.inviteApproval),
-        const SizedBox(height: AppSpacing.sm),
-        AppBanner(message: l10n.invitePoints),
+        // l10n.invitePoints ("You earn points after your friend's first
+        // check-in") stays in the ARB files but is not shown: referral points
+        // deferred to T3, see #263.
       ],
     );
   }

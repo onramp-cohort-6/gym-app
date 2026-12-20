@@ -57,14 +57,15 @@ void main() {
     expect(find.text('ALEX7K2P'), findsOneWidget);
   });
 
-  testWidgets('shows the code, the approval note and the points note', (
+  testWidgets('shows the code and the approval note, not the points note', (
     tester,
   ) async {
     await openInvite(tester);
     expect(find.text('Invite a friend to Demo Gym One'), findsOneWidget);
     expect(find.text('ALEX7K2P'), findsOneWidget);
     expect(find.textContaining('still needs staff approval'), findsOneWidget);
-    expect(find.textContaining('earn points after'), findsOneWidget);
+    // Referral points are deferred to T3 (see #263).
+    expect(find.textContaining('earn points after'), findsNothing);
   });
 
   testWidgets('Copy code puts the code on the clipboard', (tester) async {
