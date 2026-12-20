@@ -29,7 +29,7 @@ class ExplorePage extends ConsumerWidget {
         ),
       ),
       (
-        feature: null,
+        feature: FeatureKeys.checkIn,
         card: ExploreCard(
           icon: Symbols.leaderboard,
           title: l10n.exploreLeaderboard,

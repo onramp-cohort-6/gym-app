@@ -56,13 +56,20 @@ void main() {
     expect(find.text('Club shop'), findsNothing);
   });
 
-  testWidgets('with every switch off only the always-on card remains', (
+  testWidgets('the Leaderboard card follows the check-in switch', (
     tester,
   ) async {
+    await openExplore(tester, off: {FeatureKeys.checkIn});
+    expect(find.text('Leaderboard'), findsNothing);
+    expect(find.text('Challenges'), findsOneWidget);
+  });
+
+  testWidgets('with every switch off the empty state shows', (tester) async {
     await openExplore(
       tester,
       off: {
         FeatureKeys.challenges,
+        FeatureKeys.checkIn,
         FeatureKeys.shop,
         FeatureKeys.services,
         FeatureKeys.trainTogether,
@@ -70,8 +77,8 @@ void main() {
         FeatureKeys.aiCoach,
       },
     );
-    expect(find.text('Leaderboard'), findsOneWidget);
-    expect(find.text('Nothing to explore yet'), findsNothing);
+    expect(find.text('Leaderboard'), findsNothing);
+    expect(find.text('Nothing to explore yet'), findsOneWidget);
   });
 
   testWidgets('a card opens its feature and back returns to Explore', (
