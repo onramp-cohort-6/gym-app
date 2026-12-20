@@ -12,11 +12,9 @@ using Core.Application.Common.Options;
 namespace Core.Api.Middleware;
 
 /// <summary>
-/// <c>Idempotency-Key</c> for the POST actions marked <see cref="IdempotentAttribute"/> (S0.11). Same key, same user, same
-/// gym, same route and same request: the stored first answer is replayed (header <c>Idempotent-Replayed: true</c>) and the
-/// action does not run again. Same key with another request: 409 <c>Idempotency.KeyReused</c>. Same key while the first
-/// request still runs: 409 <c>Idempotency.InProgress</c>. Only a 2xx answer is stored; any other result frees the key.
-/// Runs after authorization, so an unauthenticated request never reaches the store.
+/// <c>Idempotency-Key</c> for POST actions marked <see cref="IdempotentAttribute"/> (S0.11): a repeat of the same request
+/// replays the stored first answer (<c>Idempotent-Replayed: true</c>); another request under the key is 409 KeyReused; one
+/// still running is 409 InProgress. Only 2xx answers are stored. Runs after authorization.
 /// </summary>
 public sealed class IdempotencyMiddleware(RequestDelegate next)
 {

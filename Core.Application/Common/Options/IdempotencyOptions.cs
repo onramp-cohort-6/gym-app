@@ -5,12 +5,12 @@ public sealed class IdempotencyOptions
 {
     public const string SectionName = "Idempotency";
 
-    /// <summary>How long a key is remembered. 24 hours covers retries and an offline queue and keeps the table small.</summary>
+    /// <summary>How long a key is remembered (covers retries and an offline queue).</summary>
     public int TtlHours { get; set; } = 24;
 
-    /// <summary>How long a running first request owns its key before a repeat may take over (a crashed request must not block the key forever).</summary>
+    /// <summary>How long a running first request owns its key before a repeat may take over.</summary>
     public int LockSeconds { get; set; } = 60;
 
-    /// <summary>Largest request body that is hashed, and largest response that is stored (bytes). Above it the request is refused (413) or the key released.</summary>
+    /// <summary>Largest request body hashed and largest response stored, in bytes.</summary>
     public int MaxBodyBytes { get; set; } = 64 * 1024;
 }

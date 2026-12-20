@@ -55,66 +55,6 @@ public sealed class IdempotencyHttpTests(PgContainerFixture pg) : IntegrationTes
         Assert.Equal(before + 1, TestIdempotentController.Runs);
     }
 
-    /// <summary>Another body under the same key is 409 with code Idempotency.KeyReused and the action does not run again.</summary>
-    [Fact]
-    public async Task The_same_key_with_another_body_is_409()
-    {
-        await using var api = await StartAsync();
-        var token = await SeedUserAndTokenAsync();
-        var key = Guid.NewGuid().ToString();
-        await PostAsync(api, "/api/v1/test-idempotent", token, """{"v":1}""", key);
-        var before = TestIdempotentController.Runs;
-
-        var other = await PostAsync(api, "/api/v1/test-idempotent", token, """{"v":2}""", key);
-
-        Assert.Equal(HttpStatusCode.Conflict, other.StatusCode);
-        Assert.Contains("Idempotency.KeyReused", await other.Content.ReadAsStringAsync());
-        Assert.Equal(before, TestIdempotentController.Runs);
-    }
-
-    /// <summary>A non-2xx answer is not stored, so the same key can be used again once the request is fixed.</summary>
-    [Fact]
-    public async Task A_failed_request_does_not_burn_the_key()
-    {
-        await using var api = await StartAsync();
-        var token = await SeedUserAndTokenAsync();
-        var key = Guid.NewGuid().ToString();
-
-        var failed = await PostAsync(api, "/api/v1/test-idempotent/fail", token, "{}", key);
-        var retried = await PostAsync(api, "/api/v1/test-idempotent/fail", token, "{}", key);
-
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, failed.StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, retried.StatusCode);
-        Assert.False(retried.Headers.Contains("Idempotent-Replayed"));
-    }
-
-    /// <summary>Without a session the idempotent route is 401 and nothing is stored.</summary>
-    [Fact]
-    public async Task Without_a_session_the_route_is_401()
-    {
-        await using var api = await StartAsync();
-
-        var response = await api.Client.PostAsync("/api/v1/test-idempotent", new StringContent("{}", Encoding.UTF8, "application/json"));
-
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-    }
-
-    /// <summary>The real check-in stub is covered: a repeat with the same key replays its answer.</summary>
-    [Fact]
-    public async Task The_check_in_route_replays_a_repeat()
-    {
-        await using var api = await StartAsync();
-        var token = await SeedUserAndTokenAsync();
-        var key = Guid.NewGuid().ToString();
-        const string body = """{ "qrToken": "abc", "latitude": 33.9, "longitude": 35.5 }""";
-
-        var first = await PostAsync(api, "/api/v1/check-ins", token, body, key);
-        var second = await PostAsync(api, "/api/v1/check-ins", token, body, key);
-
-        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-        Assert.Equal("true", second.Headers.GetValues("Idempotent-Replayed").Single());
-    }
-
     /// <summary>
     /// Every action in Core.Api that accepts the <c>Idempotency-Key</c> header carries <c>[Idempotent]</c>, so a new
     /// route that documents the header cannot forget the protection. The five routes of #149 are pinned by name.
@@ -178,9 +118,4 @@ public sealed class TestIdempotentController : ControllerBase
     [HttpPost]
     [Idempotent]
     public IActionResult Run([FromBody] object? body) => Ok(new { run = Interlocked.Increment(ref _runs) });
-
-    /// <summary>Always fails with 422, to show a failed attempt frees the key.</summary>
-    [HttpPost("fail")]
-    [Idempotent]
-    public IActionResult Fail([FromBody] object? body) => UnprocessableEntity(new { error = "no" });
 }

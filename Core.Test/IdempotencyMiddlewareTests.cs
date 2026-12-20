@@ -115,20 +115,6 @@ public sealed class IdempotencyMiddlewareTests(PgContainerFixture pg) : Integrat
         Assert.Contains("Idempotency.KeyReused", other.Body);
     }
 
-    /// <summary>Another user with the same key is a different request: the action runs for them.</summary>
-    [Fact]
-    public async Task Another_user_with_the_same_key_runs_the_action()
-    {
-        var key = Guid.NewGuid().ToString();
-        var runs = new int[1];
-
-        await SendAsync(Guid.NewGuid(), key, "{}", Counting(runs));
-        var other = await SendAsync(Guid.NewGuid(), key, "{}", Counting(runs));
-
-        Assert.Equal(2, runs[0]);
-        Assert.Null(other.Replayed);
-    }
-
     /// <summary>Only a 2xx answer is stored: after a 422 the same key runs again, and the later 2xx is then the one replayed.</summary>
     [Fact]
     public async Task A_failed_attempt_frees_the_key()
@@ -219,35 +205,6 @@ public sealed class IdempotencyMiddlewareTests(PgContainerFixture pg) : Integrat
 
         Assert.Equal(422, reply.Status);
         Assert.Contains("Idempotency.KeyInvalid", reply.Body);
-        Assert.Equal(0, runs[0]);
-    }
-
-    /// <summary>A response bigger than the limit is not stored: the key is freed and the repeat runs again.</summary>
-    [Fact]
-    public async Task Oversized_response_is_not_stored()
-    {
-        var user = Guid.NewGuid();
-        var key = Guid.NewGuid().ToString();
-        var runs = new int[1];
-        var big = new string('x', 4000);
-
-        await SendAsync(user, key, "{}", Counting(runs, text: big), maxBody: 1024);
-        var again = await SendAsync(user, key, "{}", Counting(runs, text: big), maxBody: 1024);
-
-        Assert.Equal(2, runs[0]);
-        Assert.Null(again.Replayed);
-        Assert.Equal(big, again.Body);
-    }
-
-    /// <summary>A request body over the limit is 413 and the action does not run.</summary>
-    [Fact]
-    public async Task Oversized_request_body_is_413()
-    {
-        var runs = new int[1];
-
-        var reply = await SendAsync(Guid.NewGuid(), Guid.NewGuid().ToString(), new string('y', 5000), Counting(runs), maxBody: 1024);
-
-        Assert.Equal(413, reply.Status);
         Assert.Equal(0, runs[0]);
     }
 

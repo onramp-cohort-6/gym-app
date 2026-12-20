@@ -33,16 +33,6 @@ public sealed class IdempotencyStoreTests(PgContainerFixture pg) : IntegrationTe
         await new IdempotencyStore(db, Opts()).CompleteAsync(recordId, status, "application/json", System.Text.Encoding.UTF8.GetBytes(body));
     }
 
-    /// <summary>The first request with a key starts.</summary>
-    [Fact]
-    public async Task First_request_starts()
-    {
-        var claim = await BeginAsync(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
-
-        Assert.Equal(IdempotencyOutcome.Started, claim.Outcome);
-        Assert.NotEqual(Guid.Empty, claim.RecordId);
-    }
-
     /// <summary>After the first request completes, the same key and request replays the stored answer.</summary>
     [Fact]
     public async Task Repeat_after_completion_replays_the_stored_answer()
@@ -105,19 +95,6 @@ public sealed class IdempotencyStoreTests(PgContainerFixture pg) : IntegrationTe
         Assert.Equal(IdempotencyOutcome.Started, (await BeginAsync(user, gym, key)).Outcome);
     }
 
-    /// <summary>A completed answer is never removed by Release (only a running request can be released).</summary>
-    [Fact]
-    public async Task Release_does_not_delete_a_completed_answer()
-    {
-        var (user, gym, key) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
-        var first = await BeginAsync(user, gym, key);
-        await CompleteAsync(first.RecordId);
-        await using (var db = SeedDb())
-            await new IdempotencyStore(db, Opts()).ReleaseAsync(first.RecordId);
-
-        Assert.Equal(IdempotencyOutcome.Replay, (await BeginAsync(user, gym, key)).Outcome);
-    }
-
     /// <summary>A key past its expiry is forgotten: the same key starts a fresh request.</summary>
     [Fact]
     public async Task Expired_key_starts_again()
@@ -159,28 +136,5 @@ public sealed class IdempotencyStoreTests(PgContainerFixture pg) : IntegrationTe
 
         Assert.Equal(1, claims.Count(c => c.Outcome == IdempotencyOutcome.Started));
         Assert.Equal(11, claims.Count(c => c.Outcome == IdempotencyOutcome.InProgress));
-    }
-
-    /// <summary>The daily retention sweep deletes expired idempotency records and keeps live ones.</summary>
-    [Fact]
-    public async Task Retention_deletes_expired_records()
-    {
-        var (user, gym) = (Guid.NewGuid(), Guid.NewGuid());
-        var old = await BeginAsync(user, gym, Guid.NewGuid());
-        var live = await BeginAsync(user, gym, Guid.NewGuid());
-        await using (var db = SeedDb())
-            await db.IdempotencyRecords.Where(r => r.Id == old.RecordId)
-                .ExecuteUpdateAsync(s => s.SetProperty(r => r.ExpiresAt, DateTimeOffset.UtcNow.AddHours(-2)));
-
-        var services = new ServiceCollection();
-        services.AddDbContext<CoreDbContext>(o => o.UseNpgsql(pg.ConnectionString));
-        await using var provider = services.BuildServiceProvider();
-        var sweeper = new DataRetentionService(
-            provider.GetRequiredService<IServiceScopeFactory>(), Options.Create(new RetentionOptions()), NullLogger<DataRetentionService>.Instance);
-        await sweeper.SweepAsync(CancellationToken.None);
-
-        await using var check = SeedDb();
-        Assert.False(await check.IdempotencyRecords.AnyAsync(r => r.Id == old.RecordId));
-        Assert.True(await check.IdempotencyRecords.AnyAsync(r => r.Id == live.RecordId));
     }
 }

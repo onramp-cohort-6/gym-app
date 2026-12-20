@@ -9,10 +9,8 @@ using Core.Infrastructure.Persistence;
 namespace Core.Infrastructure.Services;
 
 /// <summary>
-/// PostgreSQL implementation of <see cref="IIdempotencyStore"/>. The claim is an insert guarded by the unique index
-/// on (user, gym, route, key): the loser of a race gets a unique violation and reads the winner's row. Redis is
-/// deliberately not used: here it is an optional cache that fails open, while exactly-once needs a durable atomic claim.
-/// Takeovers and completions are single conditional statements, so two requests can never both win.
+/// PostgreSQL store: the claim is an insert guarded by a unique index, so the loser of a race reads the winner's row.
+/// Not Redis: here it is an optional fail-open cache, while exactly-once needs a durable atomic claim.
 /// </summary>
 public sealed class IdempotencyStore(CoreDbContext db, IOptions<IdempotencyOptions> options) : IIdempotencyStore
 {

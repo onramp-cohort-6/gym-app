@@ -3,16 +3,16 @@ namespace Core.Application.Common.Interfaces;
 /// <summary>What <see cref="IIdempotencyStore.TryBeginAsync"/> found.</summary>
 public enum IdempotencyOutcome
 {
-    /// <summary>First time (or the key expired): the caller runs the request and then completes or releases the record.</summary>
+    /// <summary>Run the request, then complete or release the record.</summary>
     Started,
 
     /// <summary>Same key and same request already finished: replay the stored answer.</summary>
     Replay,
 
-    /// <summary>Same key but a different request: 409 <c>Idempotency.KeyReused</c>.</summary>
+    /// <summary>A different request used this key (409).</summary>
     KeyReused,
 
-    /// <summary>Same key and request, the first one is still running: 409 <c>Idempotency.InProgress</c>.</summary>
+    /// <summary>The first request is still running (409).</summary>
     InProgress,
 }
 
