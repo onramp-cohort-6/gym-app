@@ -53,6 +53,14 @@ final shopItemsProvider = FutureProvider<List<ShopItem>>((ref) async {
   return items;
 });
 
+/// `GET /shop/items/{id}`. No automatic retry: an unknown product stays
+/// unknown, and the page has its own retry button.
+final shopItemProvider = FutureProvider.autoDispose
+    .family<ShopItemDetails, String>(
+      (ref, id) => _repository(ref).getItem(id),
+      retry: (_, _) => null,
+    );
+
 /// The member's points and the gym's currency.
 final shopWalletProvider = FutureProvider<ShopWallet>(
   (ref) => _repository(ref).getWallet(),

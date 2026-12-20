@@ -888,5 +888,44 @@
         "type": "String"
       }
     }
-  }
+  },
+  "shopAtCounter": "{price} at the counter",
+  "@shopAtCounter": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "shopQuantity": "Quantity",
+  "shopQuantityMax": "Up to {max} per reservation",
+  "@shopQuantityMax": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "shopQuantityLess": "One less",
+  "shopQuantityMore": "One more",
+  "shopHeldTitle": "How long we keep it",
+  "shopHeldMessage": "{hours, plural, =1{1 hour} other{{hours} hours}} after you reserve.",
+  "@shopHeldMessage": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "shopCollectTitle": "Where to collect",
+  "shopCollectMessage": "At your gym's front desk, during opening hours. No time slot needed.",
+  "shopCancelTitle": "Cancelling",
+  "shopCancelAllowed": "You can cancel in the app before you collect it. Points you paid come back.",
+  "shopCancelNotAllowed": "You can't cancel this one in the app. Ask the front desk.",
+  "shopNotEnoughPoints": "You don't have enough points for this quantity. You can still pay at the counter.",
+  "shopOutOfStockMessage": "This product is out of stock at your gym right now.",
+  "shopReserve": "Reserve",
+  "shopItemGoneTitle": "Product not found",
+  "shopItemGoneMessage": "Your gym no longer offers this product.",
+  "shopBackToShop": "Back to the shop"
 }

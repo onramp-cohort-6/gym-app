@@ -39,6 +39,7 @@ import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/points/points_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
+import 'package:gymhive/features/shop/product_page.dart';
 import 'package:gymhive/features/shop/shop_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -83,8 +84,12 @@ abstract final class AppRoutes {
   static String shopItem(String shopItemId) =>
       _fill(shopItemPattern, {'shopItemId': shopItemId});
   static const reserveShopItemPattern = '/explore/shop/:shopItemId/reserve';
-  static String reserveShopItem(String shopItemId) =>
-      _fill(reserveShopItemPattern, {'shopItemId': shopItemId});
+
+  /// [quantity] is a query parameter.
+  static String reserveShopItem(String shopItemId, {int? quantity}) => Uri(
+    path: _fill(reserveShopItemPattern, {'shopItemId': shopItemId}),
+    queryParameters: quantity == null ? null : {'quantity': '$quantity'},
+  ).toString();
 
   /// The list of assistant chats, and the way to start a new one.
   static const assistant = '/explore/assistant';
@@ -387,11 +392,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'shop',
                     builder: (context, state) => const ShopPage(),
                     routes: [
-                      _placeholder(
-                        AppRoutes.shop,
-                        AppRoutes.shopItemPattern,
-                        AppScreen.productDetail,
-                        idParam: 'shopItemId',
+                      GoRoute(
+                        path: ':shopItemId',
+                        builder: (context, state) => ProductPage(
+                          itemId: state.pathParameters['shopItemId']!,
+                        ),
                         routes: [
                           _placeholder(
                             AppRoutes.shopItemPattern,
