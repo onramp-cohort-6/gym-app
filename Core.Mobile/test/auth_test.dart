@@ -5,7 +5,6 @@ import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/auth/auth_providers.dart';
 import 'package:gymhive/features/auth/auth_repository.dart';
-import 'package:gymhive/features/auth/sections/date_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Pumps the app signed out, with an instant fake repository.
@@ -141,31 +140,22 @@ void main() {
       await tester.enterText(field(2), 'alex@example.com');
       await tester.enterText(field(3), username);
       await tester.enterText(field(4), 'a-long-enough-password');
-      await tester.ensureVisible(find.byType(DateField));
-      await tester.tap(find.byType(DateField));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
     }
 
-    testWidgets('the date of birth is picked, not typed', (tester) async {
+    testWidgets('sign-up asks for no date of birth and no gender', (
+      tester,
+    ) async {
       await pumpSignedOut(tester);
       await tapText(tester, 'Create account');
-      await tester.ensureVisible(find.byType(DateField));
-      expect(find.text('Select your date of birth'), findsOneWidget);
-      await tester.tap(find.byType(DateField));
-      await tester.pumpAndSettle();
-      expect(find.byType(DatePickerDialog), findsOneWidget);
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
-      // The picker opens on 1 January, 25 years ago.
-      expect(
-        find.text('January 1, ${DateTime.now().year - 25}'),
-        findsOneWidget,
-      );
+      expect(find.text('Date of birth'), findsNothing);
+      expect(find.textContaining('gender'), findsNothing);
+      expect(find.text('Male'), findsNothing);
+      expect(find.text('Female'), findsNothing);
+      // Five fields: first name, last name, email, username, password.
+      expect(find.byType(TextFormField), findsNWidgets(5));
     });
 
-    testWidgets('a missing date of birth stops the form', (tester) async {
+    testWidgets('a missing required field stops the form', (tester) async {
       await pumpSignedOut(tester);
       await tapText(tester, 'Create account');
       await tester.ensureVisible(find.byType(FilledButton).last);
@@ -174,21 +164,10 @@ void main() {
       expect(find.text('This field is required.'), findsWidgets);
     });
 
-    testWidgets('a missing gender stops the form', (tester) async {
-      await pumpSignedOut(tester);
-      await tapText(tester, 'Create account');
-      await fill(tester);
-      await tester.ensureVisible(find.byType(FilledButton).last);
-      await tester.tap(find.byType(FilledButton).last);
-      await tester.pumpAndSettle();
-      expect(find.text('Choose a gender.'), findsOneWidget);
-    });
-
     testWidgets('a taken username shows the error banner', (tester) async {
       await pumpSignedOut(tester);
       await tapText(tester, 'Create account');
       await fill(tester, username: 'taken');
-      await tapText(tester, 'Male');
       await tester.ensureVisible(find.byType(FilledButton).last);
       await tester.tap(find.byType(FilledButton).last);
       await tester.pumpAndSettle();
@@ -201,7 +180,6 @@ void main() {
       final container = await pumpSignedOut(tester);
       await tapText(tester, 'Create account');
       await fill(tester);
-      await tapText(tester, 'Female');
       await tester.ensureVisible(find.byType(FilledButton).last);
       await tester.tap(find.byType(FilledButton).last);
       await tester.pumpAndSettle();

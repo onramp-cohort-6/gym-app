@@ -1,6 +1,5 @@
 import 'package:gymhive/features/auth/auth_models.dart';
 import 'package:gymhive/features/auth/auth_validators.dart';
-import 'package:gymhive/features/auth/sections/date_field.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,9 +25,6 @@ class _SignUpFormState extends State<SignUpForm> {
   final _email = TextEditingController();
   final _username = TextEditingController();
   final _password = TextEditingController();
-  DateTime? _dateOfBirth;
-  Gender? _gender;
-  bool _genderMissing = false;
 
   @override
   void dispose() {
@@ -39,9 +35,7 @@ class _SignUpFormState extends State<SignUpForm> {
   }
 
   void _submit() {
-    final valid = _key.currentState!.validate();
-    setState(() => _genderMissing = _gender == null);
-    if (!valid || _gender == null) return;
+    if (!_key.currentState!.validate()) return;
     widget.onSubmit(
       SignUpRequest(
         firstName: _firstName.text.trim(),
@@ -49,8 +43,6 @@ class _SignUpFormState extends State<SignUpForm> {
         email: _email.text.trim(),
         username: _username.text.trim(),
         password: _password.text,
-        dateOfBirth: apiDate(_dateOfBirth!),
-        gender: _gender!,
       ),
     );
   }
@@ -58,7 +50,6 @@ class _SignUpFormState extends State<SignUpForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
     const gap = SizedBox(height: AppSpacing.lg);
     return Form(
       key: _key,
@@ -107,46 +98,6 @@ class _SignUpFormState extends State<SignUpForm> {
             helperText: l10n.validationPasswordMin(passwordMinLength),
             validator: (v) => passwordField(l10n, v),
           ),
-          gap,
-          DateField(
-            label: l10n.fieldDateOfBirth,
-            hint: l10n.fieldDateOfBirthHint,
-            value: _dateOfBirth,
-            onChanged: (date) => setState(() => _dateOfBirth = date),
-            firstDate: DateTime(1900),
-            lastDate: DateTime.now(),
-            // Opens on a likely year, so the member scrolls less.
-            initialDate: DateTime(DateTime.now().year - 25),
-            validator: (v) => v == null ? l10n.validationRequired : null,
-          ),
-          gap,
-          Text(l10n.fieldGender, style: textTheme.labelLarge),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            children: [
-              for (final (gender, label) in [
-                (Gender.male, l10n.genderMale),
-                (Gender.female, l10n.genderFemale),
-              ])
-                AppFilterChip(
-                  label: label,
-                  isSelected: _gender == gender,
-                  onSelected: (_) => setState(() {
-                    _gender = gender;
-                    _genderMissing = false;
-                  }),
-                ),
-            ],
-          ),
-          if (_genderMissing)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
-              child: Text(
-                l10n.validationGender,
-                style: textTheme.bodySmall!.copyWith(color: AppColors.error),
-              ),
-            ),
           const SizedBox(height: AppSpacing.xl),
           AppButton(
             label: l10n.authCreateAccount,

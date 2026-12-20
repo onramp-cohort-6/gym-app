@@ -1,9 +1,5 @@
 import 'package:gymhive/app/session_provider.dart';
 
-/// The starter's gender enum: only Male and Female (the mock also showed
-/// "Prefer not to say"; the ER and the API do not have it).
-enum Gender { male, female }
-
 /// Why an auth call failed. The page maps each value to a message.
 enum AuthFailure {
   invalidCredentials,
@@ -26,7 +22,9 @@ class SignInRequest {
   final String password;
 }
 
-/// Body of the registration call. [dateOfBirth] is `ddMMyyyy` like the API.
+/// Body of the registration call. Date of birth and gender are not part of
+/// sign-up (the register endpoint does not take them); they are optional in
+/// Edit profile.
 class SignUpRequest {
   const SignUpRequest({
     required this.firstName,
@@ -34,8 +32,6 @@ class SignUpRequest {
     required this.email,
     required this.username,
     required this.password,
-    required this.dateOfBirth,
-    required this.gender,
   });
 
   final String firstName;
@@ -43,8 +39,6 @@ class SignUpRequest {
   final String email;
   final String username;
   final String password;
-  final String dateOfBirth;
-  final Gender gender;
 }
 
 /// What a successful sign-in or registration tells the router.
