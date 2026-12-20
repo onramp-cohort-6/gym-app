@@ -36,8 +36,16 @@ Finder title(String label) => find.descendant(
 int selectedTab(WidgetTester tester) =>
     tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
 
-Future<void> go(WidgetTester tester, Harness h, String location) async {
-  h.router.go(location);
+// A scan result for the check-in result pages, which need one in `extra`.
+const scanResult = Object();
+
+Future<void> go(
+  WidgetTester tester,
+  Harness h,
+  String location, {
+  Object? extra,
+}) async {
+  h.router.go(location, extra: extra);
   await tester.pumpAndSettle();
 }
 
@@ -92,6 +100,7 @@ void main() {
       (AppRoutes.security, 'Account and security', null),
       (AppRoutes.leaveGym, 'Leave gym', null),
       (AppRoutes.membership, 'Membership', null),
+      (AppRoutes.staff, 'Staff shortcuts', null),
       (AppRoutes.joinGym, 'Join a gym', null),
       (AppRoutes.gymSwitcher, 'Switch gym', null),
       (AppRoutes.createContent, 'Create', null),
@@ -107,7 +116,7 @@ void main() {
     for (final (path, name, id) in cases) {
       testWidgets('$path builds $name', (tester) async {
         final h = await pumpApp(tester);
-        await go(tester, h, path);
+        await go(tester, h, path, extra: scanResult);
         expect(title(name), findsOneWidget);
         if (id != null) expect(find.textContaining(id), findsWidgets);
       });
@@ -138,6 +147,26 @@ void main() {
     });
   });
 
+  group('check-in results', () {
+    for (final path in [AppRoutes.checkInSuccess, AppRoutes.checkInRefused]) {
+      testWidgets('$path without a result redirects to /check-in', (
+        tester,
+      ) async {
+        final h = await pumpApp(tester);
+        await go(tester, h, path);
+        expect(h.router.state.uri.path, AppRoutes.checkIn);
+        expect(title('Check-in'), findsOneWidget);
+        expect(selectedTab(tester), 2);
+      });
+
+      testWidgets('$path with a result stays', (tester) async {
+        final h = await pumpApp(tester);
+        await go(tester, h, path, extra: scanResult);
+        expect(h.router.state.uri.path, path);
+      });
+    }
+  });
+
   group('tab pages open on their own tab', () {
     final cases = <(String, int)>[
       (AppRoutes.post('p1'), 0),
@@ -149,7 +178,7 @@ void main() {
     for (final (path, tabIndex) in cases) {
       testWidgets('$path is on tab $tabIndex', (tester) async {
         final h = await pumpApp(tester);
-        await go(tester, h, path);
+        await go(tester, h, path, extra: scanResult);
         expect(selectedTab(tester), tabIndex);
       });
     }
