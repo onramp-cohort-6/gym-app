@@ -391,5 +391,15 @@
   "sourcesEmptyMessage": "لا تذكر هذه الإجابة أي مستندات.",
   "assistantErrorRateLimited": "حاول مرة أخرى بعد دقيقة.",
   "assistantErrorBudget": "لقد استخدمت أسئلة اليوم.",
-  "assistantErrorUnavailable": "المساعد غير متاح حاليًا."
+  "assistantErrorUnavailable": "المساعد غير متاح حاليًا.",
+  "escalationIntro": "لم يتمكن المساعد من التحقق من هذا في مستندات ناديك. أرسل سؤالك إلى طاقم النادي. يردّون عند توفرهم.",
+  "escalationYourQuestion": "سؤالك",
+  "escalationSend": "إرسال إلى طاقم النادي",
+  "escalationSendError": "تعذّر إرسال سؤالك. حاول مرة أخرى.",
+  "escalationAwaiting": "تم الإرسال إلى طاقم النادي. بانتظار ردّهم. سترى الرد هنا عند الإجابة.",
+  "escalationAnswered": "أجاب الطاقم",
+  "escalationFromStaff": "{name} · طاقم النادي",
+  "escalationStaffFallback": "الطاقم",
+  "escalationClosed": "تم إغلاق هذا الطلب بدون رد.",
+  "escalationCheck": "التحقق من وجود رد"
 }

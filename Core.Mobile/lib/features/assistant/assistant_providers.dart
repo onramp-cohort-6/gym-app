@@ -114,3 +114,28 @@ class AssistantChatNotifier extends Notifier<AssistantChatState> {
     if (question != null) await ask(question);
   }
 }
+
+/// The request sent from a conversation. Invalidate it to check for a reply.
+final escalationProvider = FutureProvider.autoDispose
+    .family<Escalation?, String>(
+      (ref, id) => ref.watch(assistantRepositoryProvider).escalation(id),
+    );
+
+/// The question that would be sent: the last one the member asked.
+final escalationQuestionProvider = FutureProvider.autoDispose
+    .family<String, String>((ref, id) async {
+      final c = await ref.watch(assistantRepositoryProvider).conversation(id);
+      return c.messages.lastWhere((m) => m.role == AssistantRole.user).content;
+    });
+
+/// True when the question was sent to staff.
+Future<bool> sendToStaff(WidgetRef ref, String conversationId) async {
+  try {
+    await ref.read(assistantRepositoryProvider).escalate(conversationId);
+    return true;
+  } on Object {
+    return false;
+  } finally {
+    ref.invalidate(escalationProvider(conversationId));
+  }
+}
