@@ -13,6 +13,8 @@ import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/check_in/check_in_page.dart';
 import 'package:gymhive/features/explore/explore_page.dart';
 import 'package:gymhive/features/home/home_page.dart';
+import 'package:gymhive/features/join_gym/join_gym_page.dart';
+import 'package:gymhive/features/join_gym/join_gym_pending_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -566,9 +568,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordPage(),
       ),
-      top(AppRoutes.joinGym, AppScreen.joinGym),
+      GoRoute(
+        path: AppRoutes.joinGym,
+        builder: (context, state) => const JoinGymPage(),
+      ),
       // A sibling, not a child: back must not return to the join page.
-      top(AppRoutes.joinGymPending, AppScreen.joinPending),
+      GoRoute(
+        path: AppRoutes.joinGymPending,
+        builder: (context, state) => const JoinGymPendingPage(),
+      ),
       top(AppRoutes.gymSwitcher, AppScreen.gymSwitcher),
       top(
         AppRoutes.createContent,
