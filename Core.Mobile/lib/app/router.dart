@@ -23,6 +23,7 @@ import 'package:gymhive/features/services/service_detail_page.dart';
 import 'package:gymhive/features/services/my_bookings_page.dart';
 import 'package:gymhive/features/services/services_page.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_page.dart';
+import 'package:gymhive/features/report/report_page.dart';
 import 'package:gymhive/features/settings/account_security_page.dart';
 import 'package:gymhive/features/settings/settings_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
@@ -640,7 +641,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      top(AppRoutes.report, AppScreen.report, idParam: 'targetId'),
+      GoRoute(
+        path: AppRoutes.report,
+        builder: (context, state) => ReportPage(
+          type: state.uri.queryParameters['type'],
+          targetId: state.uri.queryParameters['targetId'] ?? '',
+        ),
+      ),
       top(
         AppRoutes.memberPattern,
         AppScreen.memberProfile,
