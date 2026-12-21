@@ -166,6 +166,7 @@ Open a pull request into `development`. Projects receive the fix after it reache
 - Zustand (state), React Hook Form + Zod (forms)
 - @microsoft/signalr ^10.0.0 (real-time notifications)
 - ApexCharts, react-csv
+- openapi-typescript ^7.13.0 (dev only: generated gym API types)
 
 ## Setup
 
@@ -242,7 +243,7 @@ src/
   components/     — app-level shared components (ComingSoon, FeatureGuard, FeatureSwitches, GoogleSignIn, InfoTip, PeriodSelect, PushForeground, SupportSessionBanner, ledger)
   configs/        — app.config, endpoint.config, features.config, firebase.config, routes.config
   core/           — ApiClient/ApiResponse/TokenProvider interfaces + re-exports (do not modify)
-  infrastructure/ — HTTP client (ApiClient, ApiProvider, HandleResponse), AuthService, API functions, push/ (lazy Firebase web push)
+  infrastructure/ — HTTP client (ApiClient, ApiProvider, HandleResponse), AuthService, API functions, gym API client (api/gym/ over the generated types in api/generated/), push/ (lazy Firebase web push)
   domain/         — business interfaces, base entities, constants
   features/       — one folder per page/feature (see anatomy below)
   hooks/          — shared hooks (useNotificationHub, useJobRunStream, useMePolicy, useAppSettings, useNavigationTree, useIsPhone, scopeGuards)
@@ -264,7 +265,7 @@ src/features/[Name]/
   sections/[Name]/       — UI blocks that receive props only, no direct API calls
 ```
 
-All HTTP goes through `apiClient` from `@/core` (wrapped in `handleResponse<ApiResponse<T>>`); API functions live in `src/infrastructure/api/`; endpoint paths live in `src/configs/endpoint.config.ts`.
+All HTTP goes through `apiClient` from `@/core` (wrapped in `handleResponse<ApiResponse<T>>`); API functions live in `src/infrastructure/api/`; endpoint paths live in `src/configs/endpoint.config.ts`, except the gym paths, which come from the generated `paths` type (see "Generated gym API client").
 
 ## Adding a Feature
 

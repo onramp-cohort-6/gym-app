@@ -50,7 +50,7 @@ src/
                      routes.config, navigation.config + navigation-icon.config (the
                      app-owned nav tree and icon map — the kit files only re-export them)
   core/            — ApiClient/ApiResponse/TokenProvider interfaces + re-exports (do not modify)
-  infrastructure/  — HTTP client (ApiClient, ApiProvider, BaseService, HandleResponse), AuthService, API functions
+  infrastructure/  — HTTP client (ApiClient, ApiProvider, BaseService, HandleResponse), AuthService, API functions, gym API client (api/gym/ over the generated types in api/generated/)
   domain/          — business interfaces (IUser, IRole, etc.), base entities, constants
   features/        — all app pages
   hooks/           — shared hooks (useNotificationHub, useJobRunStream, useMePolicy, useAppSettings, useNavigationTree, useIsPhone, scopeGuards)
@@ -98,7 +98,7 @@ return handleResponse<ApiResponse<IFoo[]>>(raw)
 
 API functions live in `src/infrastructure/api/` only. One file per domain (e.g. `userApi.ts`, `roleApi.ts`). Export DTOs and async functions named `api[Verb][Resource]`.
 
-Endpoints are defined in `src/configs/endpoint.config.ts`.
+Endpoints are defined in `src/configs/endpoint.config.ts`. Gym routes (OpenAPI tags M1 to M11) are the exception: their paths come from the generated `paths` type and go through `call()` (see "Generated gym API client (S0.4)").
 
 ## Data Layer
 
