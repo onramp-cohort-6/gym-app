@@ -1106,5 +1106,15 @@
   "partnershipNotFoundMessage": "It may belong to another gym.",
   "partnershipKeepActive": "Keep active",
   "partnershipPair": "{me} & {partner}",
-  "@partnershipPair": {"placeholders": {"me": {"type": "String"}, "partner": {"type": "String"}}}
+  "@partnershipPair": {"placeholders": {"me": {"type": "String"}, "partner": {"type": "String"}}},
+  "chatSeen": "Seen",
+  "chatReadOnly": "This training partnership has ended. The chat is kept as read-only.",
+  "chatLoadOlder": "Load earlier messages",
+  "chatLoadOlderError": "Could not load earlier messages.",
+  "chatNotFoundTitle": "Chat not found",
+  "chatNotFoundMessage": "It may belong to another gym.",
+  "chatDirectEmptyMessage": "Say hello to {name}.",
+  "@chatDirectEmptyMessage": {"placeholders": {"name": {"type": "String"}}},
+  "chatDirectMute": "Mute chat",
+  "chatDirectUnmute": "Unmute chat"
 }

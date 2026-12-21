@@ -685,5 +685,14 @@
   "partnershipNotFoundTitle": "لم يتم العثور على الشراكة",
   "partnershipNotFoundMessage": "قد تكون تابعة لنادٍ آخر.",
   "partnershipKeepActive": "إبقاؤها نشطة",
-  "partnershipPair": "{me} و{partner}"
+  "partnershipPair": "{me} و{partner}",
+  "chatSeen": "تمت المشاهدة",
+  "chatReadOnly": "انتهت هذه الشراكة في التمرين. المحادثة محفوظة للقراءة فقط.",
+  "chatLoadOlder": "تحميل رسائل أقدم",
+  "chatLoadOlderError": "تعذر تحميل الرسائل الأقدم.",
+  "chatNotFoundTitle": "لم يتم العثور على المحادثة",
+  "chatNotFoundMessage": "قد تكون تابعة لنادٍ آخر.",
+  "chatDirectEmptyMessage": "ألقِ التحية على {name}.",
+  "chatDirectMute": "كتم المحادثة",
+  "chatDirectUnmute": "إلغاء كتم المحادثة"
 }

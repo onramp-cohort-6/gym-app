@@ -102,3 +102,57 @@ class ChannelState {
         lastReadAt: lastReadAt,
       );
 }
+
+/// An open direct chat: the partner, what the member may do and the messages,
+/// oldest first.
+class DirectChatState {
+  const DirectChatState({
+    required this.partnerId,
+    required this.partnerName,
+    required this.isReadOnly,
+    required this.isMuted,
+    required this.messages,
+    this.partnerReadAt,
+    this.nextCursor,
+    this.isLoadingOlder = false,
+  });
+
+  final String? partnerId;
+  final String partnerName;
+
+  /// The partnership ended: history stays, sending is off.
+  final bool isReadOnly;
+  final bool isMuted;
+  final List<ChatMessage> messages;
+  final DateTime? partnerReadAt;
+
+  /// More messages before the oldest one here.
+  final String? nextCursor;
+  final bool isLoadingOlder;
+
+  /// The member's newest message the partner has read, which shows "Seen".
+  String? get seenMessageId {
+    final readAt = partnerReadAt;
+    if (readAt == null) return null;
+    return messages
+        .where((m) => m.isMine && !m.isDeleted && !m.sentAt.isAfter(readAt))
+        .lastOrNull
+        ?.id;
+  }
+
+  DirectChatState copyWith({
+    bool? isMuted,
+    List<ChatMessage>? messages,
+    String? Function()? nextCursor,
+    bool? isLoadingOlder,
+  }) => DirectChatState(
+    partnerId: partnerId,
+    partnerName: partnerName,
+    isReadOnly: isReadOnly,
+    isMuted: isMuted ?? this.isMuted,
+    messages: messages ?? this.messages,
+    partnerReadAt: partnerReadAt,
+    nextCursor: nextCursor == null ? this.nextCursor : nextCursor(),
+    isLoadingOlder: isLoadingOlder ?? this.isLoadingOlder,
+  );
+}
