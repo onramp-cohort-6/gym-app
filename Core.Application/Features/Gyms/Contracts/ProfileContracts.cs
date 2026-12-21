@@ -15,7 +15,8 @@ public enum JoinCodeKind
 public sealed record JoinPreviewRequest(string Code);
 
 /// <summary>What the join screen shows before the member confirms.</summary>
-public sealed record JoinPreviewDto(string GymName, string? LogoUrl, string? Address, string? Description, JoinCodeKind CodeKind);
+/// <remarks><see cref="RequiresApproval"/> is <c>GymSettings.JoinRequiresApproval</c> (ER v4.2): joining then creates a Pending membership.</remarks>
+public sealed record JoinPreviewDto(string GymName, string? LogoUrl, string? Address, string? Description, JoinCodeKind CodeKind, bool RequiresApproval);
 
 /// <summary>
 /// The caller's own profile in the session gym. <see cref="Gender"/> is the starter enum, sent as a number

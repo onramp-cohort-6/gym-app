@@ -43,20 +43,21 @@ public static class PointsSamples
     public const int LaylaLifetime = 6420;
 
     public static readonly PointsSummaryDto LaylaSummary = new(LaylaBalance, LaylaLifetime, LevelFor(LaylaLifetime),
-        NextLevelFor(LaylaLifetime), NextLevelFor(LaylaLifetime)?.MinLifetimePoints - LaylaLifetime, 4, 2, 3, [new DateOnly(2026, 12, 14), new DateOnly(2026, 12, 15)], WeekBonuses, null);
+        NextLevelFor(LaylaLifetime), NextLevelFor(LaylaLifetime)?.MinLifetimePoints - LaylaLifetime, 4, 9, 2, 3, [new DateOnly(2026, 12, 14), new DateOnly(2026, 12, 15)], WeekBonuses, null);
 
-    private static PointTransactionDto Tx(int n, int daysAgo, int points, PointReason reason, string title, string? detail = null) =>
-        new(Guid.Parse($"6a1d0004-0002-4000-8000-{n:D12}"), Now.AddDays(-daysAgo).AddHours(-n), points, reason, title, detail);
+    private static PointTransactionDto Tx(
+        int n, int daysAgo, int points, PointReason reason, string title, string? detail = null, int? originalPoints = null, decimal? multiplier = null) =>
+        new(Guid.Parse($"6a1d0004-0002-4000-8000-{n:D12}"), Now.AddDays(-daysAgo).AddHours(-n), points, reason, title, detail, originalPoints, multiplier);
 
-    /// <summary>Layla's points history, newest first.</summary>
+    /// <summary>Layla's points history, newest first. One check-in fell in a double-points window; one challenge bonus was cut by the daily cap.</summary>
     public static readonly IReadOnlyList<PointTransactionDto> LaylaTransactions =
     [
         Tx(1, 2, 10, PointReason.Rule, "Check-in", "Tuesday 15 December"),
-        Tx(2, 3, 10, PointReason.Rule, "Check-in", "Monday 14 December"),
+        Tx(2, 3, 20, PointReason.Rule, "Check-in", "Monday 14 December", multiplier: 2),
         Tx(3, 5, -150, PointReason.ShopSpend, "Protein shake x2", "Reservation R-0041"),
         Tx(4, 6, 40, PointReason.Rule, "4th visit this week", null),
         Tx(5, 7, 25, PointReason.Rule, "3rd visit this week", null),
-        Tx(6, 16, 100, PointReason.ChallengeBonus, "November check-in challenge", "3rd place"),
+        Tx(6, 16, 100, PointReason.ChallengeBonus, "November check-in challenge", "3rd place", originalPoints: 150),
         Tx(7, 19, 50, PointReason.StaffAward, "Thank you from the front desk", "Helped set up the spin room"),
         Tx(8, 22, 75, PointReason.ShopRefund, "Reservation R-0037 cancelled", "Points returned"),
     ];
