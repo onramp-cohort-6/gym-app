@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261220174419_AddIdempotencyRecords";
+    public override string LastMigrationId => "20261221132537_AddMembershipStatusAndInviteCode";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1000,6 +1000,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("boolean")
                     .HasDefaultValue(true);
 
+                b.Property<bool>("JoinRequiresApproval")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true);
+
                 b.Property<decimal?>("Latitude")
                     .HasPrecision(9, 6)
                     .HasColumnType("numeric(9,6)");
@@ -1037,11 +1042,6 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
 
-                b.Property<bool>("DmsEnabled")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("boolean")
-                    .HasDefaultValue(false);
-
                 b.Property<string>("ExperienceLevel")
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
@@ -1049,6 +1049,10 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Goals")
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
+
+                b.Property<string>("InviteCode")
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)");
 
                 b.Property<bool>("LookingForPartner")
                     .ValueGeneratedOnAdd()
@@ -1071,6 +1075,10 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.HasKey("WorkspaceMembershipId");
+
+                b.HasIndex("InviteCode")
+                    .IsUnique()
+                    .HasFilter("\"InviteCode\" IS NOT NULL");
 
                 b.HasIndex("WorkspaceId");
 
@@ -3005,6 +3013,12 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
 
+                b.Property<DateTimeOffset?>("ApprovedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("ApprovedByUserId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTimeOffset?>("ContentHiddenAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -3036,8 +3050,18 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("LeftAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<Guid?>("ReferredByUserId")
+                    .HasColumnType("uuid");
+
                 b.Property<Guid>("RoleId")
                     .HasColumnType("uuid");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Active");
 
                 b.Property<DateTimeOffset?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -3058,7 +3082,8 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("WorkspaceId");
 
                 b.HasIndex("UserId", "WorkspaceId")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("\"Status\" IN ('Pending', 'Active')");
 
                 b.ToTable("WorkspaceMemberships");
             });
