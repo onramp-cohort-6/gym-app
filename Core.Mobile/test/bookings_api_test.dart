@@ -146,7 +146,7 @@ void main() {
       note: 'First time',
       idempotencyKey: 'key-1',
     );
-    await api.book(sessionId: 'x-1');
+    await api.book(sessionId: 'x-1', idempotencyKey: 'key-1');
 
     final [first, second] = requests;
     expect(first.method, 'POST');
@@ -156,7 +156,7 @@ void main() {
       'sessionId': 'x-1',
       'note': 'First time',
     });
-    expect(second.headers['Idempotency-Key'], hasLength(36));
+    expect(second.headers['Idempotency-Key'], 'key-1');
     expect(created.status, BookingStatus.requested);
     expect(created.session.gymStartTime, const GymTime(18, 0));
   });

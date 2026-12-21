@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:gymhive/infrastructure/api/core/api_dates.dart';
 import 'package:gymhive/infrastructure/api/core/api_result.dart';
-import 'package:gymhive/infrastructure/api/core/idempotency.dart';
 import 'package:gymhive/infrastructure/api/core/paging.dart';
 import 'package:gymhive/infrastructure/api/generated/gym/gym_api.dart';
 
@@ -98,15 +97,15 @@ class BookingsApi {
   );
 
   /// Books a session: Requested, or Approved at once when the service needs no approval. Make [idempotencyKey]
-  /// with [newIdempotencyKey] once per tap and pass it again when retrying; without one, a new key is made.
+  /// with [newIdempotencyKey] once per tap and pass it again when retrying, so a retry never books twice.
   Future<BookingCreatedDto> book({
     required String sessionId,
     String? note,
-    String? idempotencyKey,
+    required String idempotencyKey,
   }) => guard(
     () async => requirePayload(
       (await _client.bookingsCreate(
-        idempotencyKey: idempotencyKey ?? newIdempotencyKey(),
+        idempotencyKey: idempotencyKey,
         body: CreateBookingRequest(sessionId: sessionId, note: note),
       )).payload,
     ),

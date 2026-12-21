@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:gymhive/infrastructure/api/core/api_dates.dart';
 import 'package:gymhive/infrastructure/api/core/api_result.dart';
-import 'package:gymhive/infrastructure/api/core/idempotency.dart';
 import 'package:gymhive/infrastructure/api/core/paging.dart';
 import 'package:gymhive/infrastructure/api/generated/gym/gym_api.dart';
 
@@ -51,17 +50,17 @@ class CheckInApi {
   );
 
   /// Checks in with the scanned [qrToken]. Leave [latitude] and [longitude] empty when location is denied. Make
-  /// [idempotencyKey] with [newIdempotencyKey] once per scan and pass it again when retrying; without one, a new
-  /// key is made.
+  /// [idempotencyKey] with [newIdempotencyKey] once per scan and pass it again when retrying, so a retry never
+  /// checks in twice.
   Future<CheckInResultDto> checkIn({
     required String qrToken,
     num? latitude,
     num? longitude,
-    String? idempotencyKey,
+    required String idempotencyKey,
   }) => guard(
     () async => requirePayload(
       (await _client.checkInsCheckIn(
-        idempotencyKey: idempotencyKey ?? newIdempotencyKey(),
+        idempotencyKey: idempotencyKey,
         body: CreateCheckInRequest(
           qrToken: qrToken,
           latitude: latitude,
