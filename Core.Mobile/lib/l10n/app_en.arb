@@ -598,5 +598,25 @@
   },
   "checkInScanAgain": "Scan again",
   "checkInOpenLocationSettings": "Open location settings",
-  "checkInBackHome": "Back to home"
+  "checkInBackHome": "Back to home",
+  "notificationsTabAll": "All",
+  "notificationsTabUnread": "Unread",
+  "notificationsTabUnreadCount": "Unread ({count})",
+  "@notificationsTabUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsMarkAllRead": "Mark all read",
+  "notificationsToday": "Today",
+  "notificationsYesterday": "Yesterday",
+  "notificationsEarlier": "Earlier",
+  "notificationsEmptyTitle": "No notifications",
+  "notificationsUnreadEmptyTitle": "No unread notifications",
+  "notificationsEmptyMessage": "You're all caught up.",
+  "notificationsUnreadDot": "Unread",
+  "notificationsActionError": "Couldn't update your notifications. Try again.",
+  "notificationsLoadMore": "Load more"
 }
