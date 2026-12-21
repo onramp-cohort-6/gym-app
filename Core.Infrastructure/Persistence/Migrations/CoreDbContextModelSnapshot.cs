@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221132952_AddBookingTables";
+    public override string LastMigrationId => "20261221133230_AddChatAndModerationTables";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1298,6 +1298,156 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         ReleasedAt = new DateTimeOffset(new DateTime(2025, 9, 29, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                         Version = "1.3.5"
                     });
+            });
+
+        modelBuilder.Entity("Core.Domain.Chat.Conversation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("ClosedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<string>("DirectKey")
+                    .HasMaxLength(80)
+                    .HasColumnType("character varying(80)");
+
+                b.Property<string>("Name")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Open");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_Conversations_WorkspaceId_GymChannel")
+                    .HasFilter("\"Type\" = 'GymChannel'");
+
+                b.HasIndex("WorkspaceId", "DirectKey")
+                    .IsUnique()
+                    .HasFilter("\"DirectKey\" IS NOT NULL");
+
+                b.ToTable("Conversations", t =>
+                    {
+                        t.HasCheckConstraint("CK_Conversations_DirectKey", "(\"Type\" = 'Direct') = (\"DirectKey\" IS NOT NULL)");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Chat.ConversationParticipant", b =>
+            {
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("IsMuted")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset>("JoinedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("LastReadAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("LeftAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("ConversationId", "UserId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("UserId", "WorkspaceId");
+
+                b.ToTable("ConversationParticipants");
+            });
+
+        modelBuilder.Entity("Core.Domain.Chat.Message", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset?>("DeletedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("ReplyToStoryId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("SenderUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("SentAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Sent");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SenderUserId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("ConversationId", "SentAt");
+
+                b.ToTable("Messages");
             });
 
         modelBuilder.Entity("Core.Domain.Events.OutboxEvent", b =>
@@ -3851,6 +4001,188 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("MediaAssets");
             });
 
+        modelBuilder.Entity("Core.Domain.Moderation.ModerationAction", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Action")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<Guid>("ActionByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("CaseId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ActionByUserId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("CaseId", "CreatedAt");
+
+                b.ToTable("ModerationActions");
+            });
+
+        modelBuilder.Entity("Core.Domain.Moderation.Report", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("CaseId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<string>("Details")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("ReportedTextCopy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("ReporterUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ReporterUserId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("CaseId", "ReporterUserId")
+                    .IsUnique();
+
+                b.ToTable("Reports");
+            });
+
+        modelBuilder.Entity("Core.Domain.Moderation.ReportCase", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("CommentId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("FirstReportedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("MessageId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("PostId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("ReportCount")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<Guid>("ReportedUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("ResolvedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("ResolvedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Open");
+
+                b.Property<string>("TargetType")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CommentId")
+                    .IsUnique()
+                    .HasFilter("\"CommentId\" IS NOT NULL");
+
+                b.HasIndex("MessageId")
+                    .IsUnique()
+                    .HasFilter("\"MessageId\" IS NOT NULL");
+
+                b.HasIndex("PostId")
+                    .IsUnique()
+                    .HasFilter("\"PostId\" IS NOT NULL");
+
+                b.HasIndex("ReportedUserId");
+
+                b.HasIndex("ResolvedByUserId");
+
+                b.HasIndex("WorkspaceId", "Status", "FirstReportedAt");
+
+                b.ToTable("ReportCases", t =>
+                    {
+                        t.HasCheckConstraint("CK_ReportCases_ReportCount", "\"ReportCount\" >= 0");
+
+                        t.HasCheckConstraint("CK_ReportCases_Target", "num_nonnulls(\"PostId\", \"CommentId\", \"MessageId\") = 1 AND ((\"TargetType\" = 'Post' AND \"PostId\" IS NOT NULL) OR (\"TargetType\" = 'Comment' AND \"CommentId\" IS NOT NULL) OR (\"TargetType\" = 'Message' AND \"MessageId\" IS NOT NULL))");
+                    });
+            });
+
         modelBuilder.Entity("Core.Domain.Notifications.Notification", b =>
             {
                 b.Property<Guid>("Id")
@@ -4505,6 +4837,57 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("ChangelogRelease");
             });
 
+        modelBuilder.Entity("Core.Domain.Chat.Conversation", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Chat.ConversationParticipant", b =>
+            {
+                b.HasOne("Core.Domain.Chat.Conversation", null)
+                    .WithMany()
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Chat.Message", b =>
+            {
+                b.HasOne("Core.Domain.Chat.Conversation", null)
+                    .WithMany()
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("SenderUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Core.Domain.Gyms.GymPolicies", b =>
             {
                 b.HasOne("Core.Domain.Identity.Workspace", null)
@@ -4843,6 +5226,73 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("OwnerUserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Moderation.ModerationAction", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("ActionByUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Moderation.ReportCase", null)
+                    .WithMany()
+                    .HasForeignKey("CaseId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Moderation.Report", b =>
+            {
+                b.HasOne("Core.Domain.Moderation.ReportCase", null)
+                    .WithMany()
+                    .HasForeignKey("CaseId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("ReporterUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Moderation.ReportCase", b =>
+            {
+                b.HasOne("Core.Domain.Chat.Message", null)
+                    .WithMany()
+                    .HasForeignKey("MessageId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("ReportedUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("ResolvedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
 
                 b.HasOne("Core.Domain.Identity.Workspace", null)
                     .WithMany()
