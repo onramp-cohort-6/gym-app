@@ -62,6 +62,11 @@ export type Payload<O> = 'payload' extends keyof Envelope<O>
     ? NonNullable<Envelope<O>['payload' & keyof Envelope<O>]>
     : void
 
+/** The query parameters of one route: `GymQuery<'get', '/api/v1/payments'>`. */
+export type GymQuery<M extends HttpMethod, P extends PathFor<M>> = NonNullable<
+    Param<Operation<M, P>, 'query'>
+>
+
 /** The options argument may be left out when nothing in it is required. */
 type OptionsArg<O> =
     Partial<CallOptions<O>> extends CallOptions<O>
