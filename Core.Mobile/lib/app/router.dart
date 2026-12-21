@@ -33,6 +33,7 @@ import 'package:gymhive/features/leave_gym/leave_gym_page.dart';
 import 'package:gymhive/features/report/report_page.dart';
 import 'package:gymhive/features/settings/account_security_page.dart';
 import 'package:gymhive/features/settings/settings_page.dart';
+import 'package:gymhive/features/partners/partner_requests_page.dart';
 import 'package:gymhive/features/partners/partners_page.dart';
 import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
@@ -502,10 +503,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                     builder: (context, state) => const PartnersPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.chats,
-                    AppRoutes.partnerRequests,
-                    AppScreen.partnerRequests,
+                  GoRoute(
+                    path: AppRoutes.partnerRequests.substring(
+                      AppRoutes.chats.length + 1,
+                    ),
+                    builder: (context, state) => const PartnerRequestsPage(),
                   ),
                   _placeholder(
                     AppRoutes.chats,
