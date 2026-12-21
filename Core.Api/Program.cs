@@ -52,6 +52,7 @@ builder.Services.AddOpenApi(options =>
     options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1;
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
     options.AddDocumentTransformer<GymContractTransformer>();
+    options.AddDocumentTransformer<NoServersDocumentTransformer>();
     options.AddOperationTransformer<GymContractTransformer>();
     options.AddSchemaTransformer<GymLocalValueSchemaTransformer>();
     options.AddSchemaTransformer<NumericSchemaTransformer>();
