@@ -79,7 +79,7 @@ interface RawOptions {
 /** `apiClient` already points at `/api/v1` (`VITE_API_BASE_URL`); the spec's paths repeat it. */
 const SPEC_PREFIX = /^\/api\/v1(?=\/)/i
 
-export function buildUrl(
+function buildUrl(
     path: string,
     params: RawOptions['params'] = {},
     query: RawOptions['query'] = {},
