@@ -1,0 +1,66 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/infrastructure/api/core/api_client.dart';
+import 'package:gymhive/infrastructure/api/core/api_dates.dart';
+import 'package:gymhive/infrastructure/api/core/api_result.dart';
+import 'package:gymhive/infrastructure/api/generated/platform/platform_api.dart';
+
+export 'package:gymhive/infrastructure/api/core/api_result.dart'
+    show ApiException, ApiFailureKind;
+export 'package:gymhive/infrastructure/api/generated/platform/exports.dart'
+    show GetMyProfileResponse, SessionResponse;
+
+/// The starter account routes the settings screens use (`generated/platform/`). Every method throws
+/// [ApiException] on failure.
+///
+/// Serves `SettingsRepository` (#81): `account()` is [profile], `changePassword` is [changePassword],
+/// `sessions()` is [sessions] and `revokeSession` is [revokeSession]. `PUT /account/profile` is not offered:
+/// the starter declares no response type for it, and the member edits the gym profile (`/me/profile`,
+/// `GymsApi`) instead.
+class AccountApi {
+  AccountApi(this._client);
+
+  final PlatformClient _client;
+
+  /// The account fields: name, email, birthday, phone, address. `GET /account/profile`.
+  Future<GetMyProfileResponse> profile() => guard(
+    () async => requirePayload((await _client.accountGetProfile()).payload),
+  );
+
+  /// Changes the password. A wrong current password is a 401 `Auth.InvalidCredentials`; the password policy
+  /// is a 422 with field errors.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await guard(
+      () => _client.userCredentialsChangePassword(
+        body: ChangePasswordCommand(
+          currentPassword: currentPassword,
+          newPassword: newPassword,
+        ),
+      ),
+    );
+  }
+
+  /// The member's signed-in devices, the current one marked.
+  Future<List<SessionResponse>> sessions() => guard(
+    () async =>
+        requirePayload((await _client.accountSessionsGetSessions()).payload),
+  );
+
+  /// Signs one device out.
+  Future<void> revokeSession(String sessionId) async {
+    await guard(
+      () => _client.accountSessionsRevokeSession(sessionId: sessionId),
+    );
+  }
+}
+
+final accountApiProvider = Provider<AccountApi>(
+  (ref) => AccountApi(ref.watch(platformApiProvider).platform),
+);
+
+extension SessionResponseDates on SessionResponse {
+  DateTime get createdAtUtc => parseApiTimestamp(createdAt);
+  DateTime get expiresAtUtc => parseApiTimestamp(expiresAt);
+}
