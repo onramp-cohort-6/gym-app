@@ -77,12 +77,12 @@ A regional Arabic locale switches to Arabic-Indic digits: always a violation. `t
 
 `grep -rnE "package:(http|dio|chopper|retrofit)|dart:io|HttpClient|Uri\.parse\(" lib`
 
-Widgets, sections and providers never call HTTP. Network code lives only in `<name>_repository.dart` (or the generated client once S0.3 lands). Until then a repository returns fake data shaped like the S0.1 stub DTOs: no invented endpoints, no sample data presented as real. `dart:io` for file paths in a repository is fine; report it as Info.
+Widgets, sections and providers never call HTTP. Network code lives only in `lib/infrastructure/api/` (S0.3): the generated client in `generated/`, Dio in `core/`, and the `<domain>_api.dart` files features use through their providers; `test/architecture_test.dart` enforces the imports. A repository still on fake data returns data shaped like the stub DTOs: no invented endpoints, no sample data presented as real. `dart:io` for file paths in a repository is fine; report it as Info.
 
 ## Rule 11: Riverpod by hand
 
 `grep -rnE "riverpod_annotation|riverpod_generator|build_runner|@riverpod|@Riverpod|part '.*\.g\.dart'|freezed|json_serializable" lib pubspec.yaml`
-must return nothing: providers are written by hand, no code generation. Also flag `ChangeNotifier`, `setState` holding data shared across widgets, global mutable singletons, and a provider that is created inside `build`. `Provider.autoDispose` for per-screen data is preferred.
+must return nothing outside the generated API client: providers are written by hand. The only exceptions are `build_runner` and `json_serializable` in `pubspec.yaml`, `build.yaml` (limited to `lib/infrastructure/api/generated/`) and the `part '*.g.dart'` lines inside that folder. Also flag `ChangeNotifier`, `setState` holding data shared across widgets, global mutable singletons, and a provider that is created inside `build`. `Provider.autoDispose` for per-screen data is preferred.
 
 ## Rule 12: routes only through AppRoutes
 
