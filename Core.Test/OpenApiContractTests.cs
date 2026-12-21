@@ -72,6 +72,40 @@ public sealed class OpenApiContractTests(PgContainerFixture fixture) : Integrati
         Assert.Equal([tag], operation.GetProperty("tags").EnumerateArray().Select(t => t.GetString()!).ToArray());
     }
 
+    /// <summary>
+    /// The starter routes the member app uses for its gym switcher and account settings declare their envelope as
+    /// the 200 response, so the generated client gets typed results.
+    /// </summary>
+    [Theory]
+    [InlineData("/api/v1/account/profile", "get", "BaseResponseOfGetMyProfileResponse")]
+    [InlineData("/api/v1/users/me/change-password", "post", "BaseResponse")]
+    [InlineData("/api/v1/account/sessions", "get", "BaseResponseOfIReadOnlyListOfSessionResponse")]
+    [InlineData("/api/v1/account/sessions/{sessionId}", "delete", "BaseResponse")]
+    [InlineData("/api/v1/Auth/my-workspaces", "get", "BaseResponseOfIReadOnlyListOfWorkspaceMembershipResponse")]
+    public async Task Account_routes_the_app_uses_declare_their_envelope(string path, string method, string schema)
+    {
+        using var doc = await GetDocumentAsync();
+
+        var operation = doc.RootElement.GetProperty("paths").GetProperty(path).GetProperty(method);
+        var reference = operation.GetProperty("responses").GetProperty("200").GetProperty("content")
+            .GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString();
+        Assert.Equal($"#/components/schemas/{schema}", reference);
+    }
+
+    /// <summary>
+    /// <c>POST /auth/switch-workspace</c> stays without a declared body: a native client gets the refresh token in the
+    /// body and a web client gets a cookie instead, so one type would mislead one of them. The sign-in item decides.
+    /// </summary>
+    [Fact]
+    public async Task Switch_workspace_declares_no_body()
+    {
+        using var doc = await GetDocumentAsync();
+
+        var response = doc.RootElement.GetProperty("paths").GetProperty("/api/v1/Auth/switch-workspace")
+            .GetProperty("post").GetProperty("responses").GetProperty("200");
+        Assert.False(response.TryGetProperty("content", out _));
+    }
+
     /// <summary>The staff notification routes (NotificationsAdmin) are tagged M10 as well.</summary>
     [Fact]
     public async Task Staff_notification_routes_are_tagged_m10()
