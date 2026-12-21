@@ -5,12 +5,14 @@ using Core.Domain.Activity;
 using Core.Domain.Audit;
 using Core.Domain.Bookings;
 using Core.Domain.Changelog;
+using Core.Domain.Chat;
 using Core.Domain.Events;
 using Core.Domain.Features;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Domain.Jobs;
 using Core.Domain.Media;
+using Core.Domain.Moderation;
 using Core.Domain.Notifications;
 using Core.Domain.Tickets;
 using Core.Domain.Webhooks;
@@ -97,6 +99,12 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<SessionSeries> SessionSeries => Set<SessionSeries>();
     public DbSet<Session> Sessions => Set<Session>();
     public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+    public DbSet<ConversationParticipant> ConversationParticipants => Set<ConversationParticipant>();
+    public DbSet<Message> Messages => Set<Message>();
+    public DbSet<ReportCase> ReportCases => Set<ReportCase>();
+    public DbSet<Report> Reports => Set<Report>();
+    public DbSet<ModerationAction> ModerationActions => Set<ModerationAction>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
