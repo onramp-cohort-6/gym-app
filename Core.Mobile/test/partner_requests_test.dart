@@ -113,7 +113,7 @@ void main() {
     expect(find.text('Decline'), findsOneWidget);
   });
 
-  testWidgets('accept marks the request accepted', (tester) async {
+  testWidgets('accept opens the new partnership', (tester) async {
     final adapter = await _open(
       tester,
       _server(
@@ -127,6 +127,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_posts(adapter), ['/api/v1/partner-requests/r1/accept']);
+    expect(find.text('MY PARTNERSHIP'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     expect(find.text('Accepted'), findsOneWidget);
     expect(find.text('Accept'), findsNothing);
     expect(find.textContaining('now training partners'), findsOneWidget);

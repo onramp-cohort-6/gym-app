@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gymhive/app/feature_switches.dart';
+import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/partners/partner_requests_providers.dart';
 import 'package:gymhive/features/partners/partners_models.dart';
 import 'package:gymhive/features/partners/sections/request_card.dart';
@@ -96,6 +98,22 @@ class _RequestList extends ConsumerWidget {
       }
     }
 
+    Future<void> accept(PartnerRequestDto request) async {
+      String? partnershipId;
+      await run(() async {
+        final (result, id) = await ref
+            .read(provider.notifier)
+            .accept(request.id);
+        partnershipId = id;
+        return result;
+      }, doneMessage: l10n.partnerRequestAcceptedMessage(request.displayName));
+      // The design takes the member to the partnership they just made.
+      final id = partnershipId;
+      if (id != null && context.mounted) {
+        await context.push(AppRoutes.partnership(id));
+      }
+    }
+
     Future<void> decline(PartnerRequestDto request) async {
       final confirmed = await showAppConfirmDialog(
         context,
@@ -148,12 +166,7 @@ class _RequestList extends ConsumerWidget {
                 request: request,
                 isIncoming: isIncoming,
                 isBusy: value.busyIds.contains(request.id),
-                onAccept: () => run(
-                  () => ref.read(provider.notifier).accept(request.id),
-                  doneMessage: l10n.partnerRequestAcceptedMessage(
-                    request.displayName,
-                  ),
-                ),
+                onAccept: () => accept(request),
                 onDecline: () => decline(request),
                 onCancel: () =>
                     run(() => ref.read(provider.notifier).cancel(request.id)),

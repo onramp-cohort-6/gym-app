@@ -58,11 +58,18 @@ class PartnerRequestsNotifier extends AsyncNotifier<PartnerRequests> {
     }
   }
 
-  Future<RequestActionResult> accept(String requestId) => _act(
-    requestId,
-    PartnerRequestStatus.accepted,
-    (api) => api.accept(requestId),
-  );
+  /// With the id of the new partnership when it went through.
+  Future<(RequestActionResult, String?)> accept(String requestId) async {
+    String? partnershipId;
+    final result = await _act(requestId, PartnerRequestStatus.accepted, (
+      api,
+    ) async {
+      final accepted = await api.accept(requestId);
+      partnershipId = accepted.partnershipId;
+      return accepted;
+    });
+    return (result, partnershipId);
+  }
 
   Future<RequestActionResult> decline(String requestId) => _act(
     requestId,
