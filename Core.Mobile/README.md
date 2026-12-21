@@ -56,7 +56,7 @@ The app calls the API through a Dart client generated from the API's OpenAPI doc
 | Path | What | Edit by hand? |
 |---|---|---|
 | `openapi/v1.json` | Snapshot of the API's `/openapi/v1.json` | No: the script writes it |
-| `lib/infrastructure/api/generated/` | Generated client and models: `gym/` for the gym modules M1 to M11 (`platform/` follows for the starter routes the app uses) | No: deleted and written again on every run |
+| `lib/infrastructure/api/generated/` | Generated client and models: `gym/` for the gym modules M1 to M11, `platform/` for the starter routes the app uses (`swagger_parser.yaml` lists them) | No: deleted and written again on every run |
 | `lib/infrastructure/api/core/` | Dio setup, errors, dates, paging, idempotency keys | Yes |
 | `lib/infrastructure/api/<domain>_api.dart` | One file per domain with its Riverpod provider. Features use only these | Yes |
 

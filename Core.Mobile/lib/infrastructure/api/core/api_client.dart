@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/infrastructure/api/core/api_result.dart';
 import 'package:gymhive/infrastructure/api/generated/gym/gym_api.dart';
+import 'package:gymhive/infrastructure/api/generated/platform/platform_api.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 
 /// The API origin, without `/api/v1` (every generated path starts with it). Set it with
@@ -98,6 +99,11 @@ final dioProvider = Provider<Dio>((ref) {
 /// The generated client. Only the API files in `lib/infrastructure/api/` read it; features read those.
 final gymApiProvider = Provider<GymApi>(
   (ref) => GymApi(ref.watch(dioProvider)),
+);
+
+/// The generated client for the starter routes the app uses, on the same [dioProvider].
+final platformApiProvider = Provider<PlatformApi>(
+  (ref) => PlatformApi(ref.watch(dioProvider)),
 );
 
 class _HeadersInterceptor extends Interceptor {
