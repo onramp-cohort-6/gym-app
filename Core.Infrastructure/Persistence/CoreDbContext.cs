@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces;
 using Core.Domain.Activity;
 using Core.Domain.Audit;
+using Core.Domain.Bookings;
 using Core.Domain.Changelog;
 using Core.Domain.Events;
 using Core.Domain.Features;
@@ -88,6 +89,14 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<GymSettings> GymSettings => Set<GymSettings>();
     public DbSet<GymPolicies> GymPolicies => Set<GymPolicies>();
     public DbSet<MemberProfile> MemberProfiles => Set<MemberProfile>();
+    public DbSet<Space> Spaces => Set<Space>();
+    public DbSet<SpaceHours> SpaceHours => Set<SpaceHours>();
+    public DbSet<Service> Services => Set<Service>();
+    public DbSet<CoachAvailability> CoachAvailability => Set<CoachAvailability>();
+    public DbSet<CoachTimeOff> CoachTimeOff => Set<CoachTimeOff>();
+    public DbSet<SessionSeries> SessionSeries => Set<SessionSeries>();
+    public DbSet<Session> Sessions => Set<Session>();
+    public DbSet<Booking> Bookings => Set<Booking>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

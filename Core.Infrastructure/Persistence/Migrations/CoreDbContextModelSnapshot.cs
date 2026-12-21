@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221132537_AddMembershipStatusAndInviteCode";
+    public override string LastMigrationId => "20261221132952_AddBookingTables";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -624,6 +624,457 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("WorkspaceId", "CreatedAt");
 
                 b.ToTable("activity_logs");
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.Booking", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("CheckInId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset?>("DecidedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("DecidedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("MemberUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<Guid>("SessionId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Member");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Requested");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DecidedByUserId");
+
+                b.HasIndex("MemberUserId");
+
+                b.HasIndex("SessionId", "MemberUserId")
+                    .IsUnique()
+                    .HasFilter("\"Status\" IN ('Requested', 'Approved', 'CancelRequested')");
+
+                b.HasIndex("SessionId", "Status");
+
+                b.HasIndex("WorkspaceId", "MemberUserId");
+
+                b.ToTable("Bookings");
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.CoachAvailability", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("CoachUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<int>("DayOfWeek")
+                    .HasColumnType("integer");
+
+                b.Property<TimeOnly>("EndTime")
+                    .HasColumnType("time without time zone");
+
+                b.Property<TimeOnly>("StartTime")
+                    .HasColumnType("time without time zone");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CoachUserId");
+
+                b.HasIndex("WorkspaceId", "CoachUserId");
+
+                b.ToTable("CoachAvailability", t =>
+                    {
+                        t.HasCheckConstraint("CK_CoachAvailability_Times", "\"EndTime\" > \"StartTime\"");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.CoachTimeOff", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("CoachUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("EndsAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset>("StartsAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CoachUserId");
+
+                b.HasIndex("WorkspaceId", "CoachUserId", "StartsAt");
+
+                b.ToTable("CoachTimeOff", t =>
+                    {
+                        t.HasCheckConstraint("CK_CoachTimeOff_Times", "\"EndsAt\" > \"StartsAt\"");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.Service", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<int>("DefaultCapacity")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(1);
+
+                b.Property<string>("Description")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<int>("DurationMinutes")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("IsActive")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true);
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<decimal?>("Price")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<bool>("RequiresApproval")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true);
+
+                b.Property<bool>("RequiresCoach")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId");
+
+                b.ToTable("Services", t =>
+                    {
+                        t.HasCheckConstraint("CK_Services_DefaultCapacity", "\"DefaultCapacity\" >= 1");
+
+                        t.HasCheckConstraint("CK_Services_DurationMinutes", "\"DurationMinutes\" > 0");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.Session", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Capacity")
+                    .HasColumnType("integer");
+
+                b.Property<Guid?>("CoachUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("EndsAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("SeriesId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ServiceId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("SpaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("StartsAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Scheduled");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SeriesId");
+
+                b.HasIndex("ServiceId");
+
+                b.HasIndex("SpaceId");
+
+                b.HasIndex("CoachUserId", "StartsAt");
+
+                b.HasIndex("WorkspaceId", "StartsAt");
+
+                b.ToTable("Sessions", t =>
+                    {
+                        t.HasCheckConstraint("CK_Sessions_Capacity", "\"Capacity\" >= 1");
+
+                        t.HasCheckConstraint("CK_Sessions_Times", "\"EndsAt\" > \"StartsAt\"");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.SessionSeries", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("CancelledAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("Capacity")
+                    .HasColumnType("integer");
+
+                b.Property<Guid?>("CoachUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<int>("DayOfWeek")
+                    .HasColumnType("integer");
+
+                b.Property<DateOnly>("RepeatUntil")
+                    .HasColumnType("date");
+
+                b.Property<Guid>("ServiceId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("SpaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<TimeOnly>("StartTime")
+                    .HasColumnType("time without time zone");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CoachUserId");
+
+                b.HasIndex("ServiceId");
+
+                b.HasIndex("SpaceId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.ToTable("SessionSeries", t =>
+                    {
+                        t.HasCheckConstraint("CK_SessionSeries_Capacity", "\"Capacity\" IS NULL OR \"Capacity\" >= 1");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.Space", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("ConcurrentSessions")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(1);
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<bool>("IsActive")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true);
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int?>("SlotMinutes")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId", "Name")
+                    .IsUnique();
+
+                b.ToTable("Spaces", t =>
+                    {
+                        t.HasCheckConstraint("CK_Spaces_ConcurrentSessions", "\"ConcurrentSessions\" >= 1");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.SpaceHours", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<TimeOnly>("ClosesAt")
+                    .HasColumnType("time without time zone");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<int>("DayOfWeek")
+                    .HasColumnType("integer");
+
+                b.Property<TimeOnly>("OpensAt")
+                    .HasColumnType("time without time zone");
+
+                b.Property<Guid>("SpaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("SpaceId", "DayOfWeek");
+
+                b.ToTable("SpaceHours", t =>
+                    {
+                        t.HasCheckConstraint("CK_SpaceHours_Times", "\"ClosesAt\" > \"OpensAt\"");
+                    });
             });
 
         modelBuilder.Entity("Core.Domain.Changelog.ChangelogEntry", b =>
@@ -3899,6 +4350,150 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Group");
             });
 
+        modelBuilder.Entity("Core.Domain.Bookings.Booking", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("DecidedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("MemberUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Bookings.Session", null)
+                    .WithMany()
+                    .HasForeignKey("SessionId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.CoachAvailability", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("CoachUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.CoachTimeOff", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("CoachUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.Service", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.Session", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("CoachUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Bookings.SessionSeries", null)
+                    .WithMany()
+                    .HasForeignKey("SeriesId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Bookings.Service", null)
+                    .WithMany()
+                    .HasForeignKey("ServiceId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Bookings.Space", null)
+                    .WithMany()
+                    .HasForeignKey("SpaceId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.SessionSeries", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("CoachUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Bookings.Service", null)
+                    .WithMany()
+                    .HasForeignKey("ServiceId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Bookings.Space", null)
+                    .WithMany()
+                    .HasForeignKey("SpaceId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.Space", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.SpaceHours", b =>
+            {
+                b.HasOne("Core.Domain.Bookings.Space", null)
+                    .WithMany("Hours")
+                    .HasForeignKey("SpaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Core.Domain.Changelog.ChangelogEntry", b =>
             {
                 b.HasOne("Core.Domain.Changelog.ChangelogRelease", "ChangelogRelease")
@@ -4353,6 +4948,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Core.Domain.Activity.UserActivityGroup", b =>
             {
                 b.Navigation("Events");
+            });
+
+        modelBuilder.Entity("Core.Domain.Bookings.Space", b =>
+            {
+                b.Navigation("Hours");
             });
 
         modelBuilder.Entity("Core.Domain.Changelog.ChangelogRelease", b =>
