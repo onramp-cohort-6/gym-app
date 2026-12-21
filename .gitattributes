@@ -1,0 +1,3 @@
+# Generated files: GitHub collapses them in pull request diffs and leaves them out of language stats.
+Core.Mobile/lib/infrastructure/api/generated/** linguist-generated=true
+Core.Mobile/openapi/v1.json linguist-generated=true
