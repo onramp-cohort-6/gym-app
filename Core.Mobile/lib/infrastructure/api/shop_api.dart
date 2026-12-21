@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:gymhive/infrastructure/api/core/api_dates.dart';
 import 'package:gymhive/infrastructure/api/core/api_result.dart';
-import 'package:gymhive/infrastructure/api/core/idempotency.dart';
 import 'package:gymhive/infrastructure/api/core/paging.dart';
 import 'package:gymhive/infrastructure/api/generated/gym/gym_api.dart';
 
@@ -78,16 +77,17 @@ class ShopApi {
   );
 
   /// Reserves a product. Make [idempotencyKey] with [newIdempotencyKey] once per tap and pass the same key when
-  /// retrying, so a repeat never reserves twice; without one, a new key is made for this call.
+  /// retrying, so a repeat never reserves twice. It is required: a key made per call would turn a retry into a
+  /// second reservation.
   Future<ReservationCreatedDto> reserve({
     required String itemId,
     required int quantity,
     required PayWith payWith,
-    String? idempotencyKey,
+    required String idempotencyKey,
   }) => guard(
     () async => requirePayload(
       (await _client.shopReservationsReserve(
-        idempotencyKey: idempotencyKey ?? newIdempotencyKey(),
+        idempotencyKey: idempotencyKey,
         body: CreateReservationRequest(
           itemId: itemId,
           quantity: quantity,
