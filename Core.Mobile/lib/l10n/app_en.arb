@@ -599,6 +599,75 @@
   "checkInScanAgain": "Scan again",
   "checkInOpenLocationSettings": "Open location settings",
   "checkInBackHome": "Back to home",
+  "close": "Close",
+  "done": "Done",
+  "pointsValue": "{points} pts",
+  "@pointsValue": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsGained": "+{points} pts",
+  "@pointsGained": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsLost": "-{points} pts",
+  "@pointsLost": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "streakWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@streakWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkInSuccessTitle": "Checked in",
+  "checkInVerified": "QR code and location verified",
+  "checkInEarnedToday": "Earned today",
+  "checkInBalance": "Available balance",
+  "checkInBreakdownTitle": "Points breakdown",
+  "checkInWeekTitle": "This week",
+  "checkInWeekVisits": "{visits} of {target} visits",
+  "@checkInWeekVisits": {
+    "placeholders": {
+      "visits": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "checkInWeekHint": "{target} visits make a qualifying week.",
+  "@checkInWeekHint": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "checkInStreak": "Qualifying-week streak",
+  "checkInBadgeUnlocked": "Badge unlocked",
+  "checkInRefusedNoPoints": "Refused · no points added",
+  "checkInNoNewPoints": "No new points today",
+  "checkInSampleTitle": "Try a sample scan",
+  "checkInSampleHint": "The camera scanner comes in a later update. Each button sends a sample scan.",
+  "checkInSampleAtGym": "At the gym",
+  "checkInSampleFarAway": "Far from the gym",
+  "checkInSampleWrongQr": "Wrong QR code",
+  "checkInSampleNoLocation": "No location",
   "notificationsTabAll": "All",
   "notificationsTabUnread": "Unread",
   "notificationsTabUnreadCount": "Unread ({count})",

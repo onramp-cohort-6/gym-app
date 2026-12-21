@@ -15,7 +15,9 @@ import 'package:gymhive/features/assistant/escalation_page.dart';
 import 'package:gymhive/features/assistant/sources_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/chats/general_channel_page.dart';
+import 'package:gymhive/features/check_in/check_in_models.dart';
 import 'package:gymhive/features/check_in/check_in_page.dart';
+import 'package:gymhive/features/check_in/check_in_result_page.dart';
 import 'package:gymhive/features/explore/explore_page.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_page.dart';
 import 'package:gymhive/features/home/home_page.dart';
@@ -238,9 +240,9 @@ String? sessionRedirect(SessionState session, String path) {
   }
 }
 
-/// Sends a page that needs a result in `extra` back to [AppRoutes.checkIn].
-String? _requireCheckInResult(BuildContext context, GoRouterState state) =>
-    state.extra == null ? AppRoutes.checkIn : null;
+/// Sends a page that needs a [T] in `extra` back to [AppRoutes.checkIn].
+String? _requireCheckInResult<T>(BuildContext context, GoRouterState state) =>
+    state.extra is T ? null : AppRoutes.checkIn;
 
 /// A route for a screen whose page is not built yet.
 /// [idParam] is a path parameter shown on the page, to prove it arrived.
@@ -249,14 +251,12 @@ GoRoute _placeholder(
   String fullPath,
   AppScreen screen, {
   String? idParam,
-  GoRouterRedirect? redirect,
   List<RouteBase> routes = const [],
 }) {
   assert(fullPath.startsWith('$parent/'));
   return GoRoute(
     path: parent.isEmpty ? fullPath : fullPath.substring(parent.length + 1),
     routes: routes,
-    redirect: redirect,
     builder: (context, state) => PlaceholderPage(
       title: screen.title(AppLocalizations.of(context)),
       detail: idParam == null
@@ -455,17 +455,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.checkIn,
                 builder: (context, state) => const CheckInPage(),
                 routes: [
-                  _placeholder(
-                    AppRoutes.checkIn,
-                    AppRoutes.checkInSuccess,
-                    AppScreen.checkInSuccess,
-                    redirect: _requireCheckInResult,
+                  GoRoute(
+                    path: 'success',
+                    redirect: _requireCheckInResult<CheckInAccepted>,
+                    builder: (context, state) => CheckInResultPage(
+                      outcome: state.extra! as CheckInAccepted,
+                    ),
                   ),
-                  _placeholder(
-                    AppRoutes.checkIn,
-                    AppRoutes.checkInRefused,
-                    AppScreen.checkInRefused,
-                    redirect: _requireCheckInResult,
+                  GoRoute(
+                    path: 'refused',
+                    redirect: _requireCheckInResult<CheckInRefused>,
+                    builder: (context, state) => CheckInResultPage(
+                      outcome: state.extra! as CheckInRefused,
+                    ),
                   ),
                 ],
               ),
