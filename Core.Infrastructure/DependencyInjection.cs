@@ -42,6 +42,7 @@ public static class DependencyInjection
         services.AddScoped<IGymRepository, GymRepository>();
         services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();
+        services.AddScoped<IGymTimeZoneProvider, GymTimeZoneProvider>();
         services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
         services.Configure<MediaOptions>(configuration.GetSection(MediaOptions.SectionName));
         services.AddScoped<IFeatureSwitchRepository, FeatureSwitchRepository>();

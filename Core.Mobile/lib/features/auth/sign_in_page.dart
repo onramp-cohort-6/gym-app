@@ -37,8 +37,9 @@ class SignInPage extends ConsumerWidget {
           onForgotPassword: () => context.push(AppRoutes.forgotPassword),
         ),
         const SizedBox(height: AppSpacing.xl),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(l10n.signInNewHere),
             TextButton(

@@ -116,6 +116,15 @@
   "fieldPassword": "Password",
   "signInForgotLink": "Forgot password?",
   "signInNewHere": "New to GYMHIVE?",
+  "createAccountSubtitle": "Set up your profile before joining your gym.",
+  "createAccountHaveAccount": "Already have an account?",
+  "fieldFirstName": "First name",
+  "fieldLastName": "Last name",
+  "fieldEmail": "Email",
+  "fieldUsername": "Username",
+  "fieldGender": "Gender",
+  "genderMale": "Male",
+  "genderFemale": "Female",
   "forgotSubtitle": "Enter your account email and we will send password reset instructions.",
   "fieldAccountEmail": "Account email",
   "forgotSend": "Send reset instructions",
@@ -127,14 +136,467 @@
   "validationRequired": "This field is required.",
   "validationEmail": "Enter a valid email address.",
   "authErrorInvalidCredentials": "Incorrect email, username, or password. Check your credentials and try again.",
+  "authErrorEmailTaken": "This email is already registered. Sign in instead.",
+  "authErrorUsernameTaken": "This username is taken. Try another one.",
   "authErrorResetUnavailable": "Password reset by email is not available right now.",
   "authErrorNetwork": "Could not reach the server. Check your connection and try again.",
+  "validationPasswordMin": "Use at least {min} characters.",
   "forgotSentMessage": "If an account exists for {email}, reset instructions have been sent.",
+  "@validationPasswordMin": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
   "@forgotSentMessage": {
     "placeholders": {
       "email": {
         "type": "String"
       }
     }
-  }
+  },
+  "joinGymSubtitle": "Enter the club code from your gym's front desk. You can belong to multiple clubs on GYMHIVE.",
+  "fieldJoinCode": "Gym join code",
+  "joinFindGym": "Find gym",
+  "joinClubFound": "Club found",
+  "joinConfirm": "Confirm and join gym",
+  "joinRequest": "Request to join",
+  "joinStaffReview": "Staff will review your request.",
+  "joinUseAnotherCode": "Use a different code",
+  "joinInvitedByMember": "Member invite code",
+  "joinErrorInvalidCode": "Invalid or inactive join code. Ask your gym's front desk for an updated join code.",
+  "joinErrorAlreadyMember": "You are already a member of this gym.",
+  "joinErrorNetwork": "Could not reach the server. Check your connection and try again.",
+  "pendingTitle": "Your request was sent",
+  "pendingMessage": "Staff will review your request. You will get access as soon as they approve it.",
+  "pendingMessageGym": "Staff at {gym} will review your request. You will get access as soon as they approve it.",
+  "pendingCheck": "Check status",
+  "pendingStillWaiting": "Not approved yet. We will let you know.",
+  "@pendingMessageGym": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "joinRequestSentSecondGym": "Request sent. Staff will review it, and the gym shows as Pending in your gyms.",
+  "switcherActive": "Active",
+  "switcherUnavailable": "Unavailable",
+  "switcherNote": "Switching gyms updates your feed, challenges, club chats, and check-in location.",
+  "switcherJoinAnother": "Join another gym",
+  "switcherEmptyTitle": "You are not in any gym yet",
+  "switcherEmptyMessage": "Join a gym with the code from its front desk.",
+  "switcherError": "Could not switch gyms. Try again.",
+  "switcherSwitched": "Switched to {gym}.",
+  "@switcherSwitched": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEdit": "Edit profile",
+  "profileWeeks": "{n, plural, =1{1 week} other{{n} weeks}}",
+  "profileCurrentStreak": "Current streak",
+  "profileBestStreak": "Best streak",
+  "fieldBio": "Bio",
+  "fieldBioHelper": "Used by the AI coach and training buddy suggestions.",
+  "fieldGoals": "Fitness goals",
+  "fieldExperience": "Experience level",
+  "experienceBeginner": "Beginner",
+  "experienceIntermediate": "Intermediate",
+  "experienceAdvanced": "Advanced",
+  "fieldTrainingDays": "Preferred training days and times",
+  "trainingRange": "{from}:00 to {to}:00",
+  "fieldDateOfBirthOptional": "Date of birth (optional)",
+  "prefLookingForPartner": "Looking for a training partner",
+  "prefLookingForPartnerHelper": "Appear in your gym's partner discovery and buddy suggestions.",
+  "profileSave": "Save changes",
+  "profileSaved": "Profile saved.",
+  "profileSaveError": "Could not save your profile. Try again.",
+  "privacyNote": "These settings apply only to your membership in this gym and follow the gym's visibility policies.",
+  "prefLeaderboard": "Show me on the leaderboard",
+  "prefLeaderboardHelper": "On by default. Shows your name and points in this gym's rankings.",
+  "prefNotifications": "Notifications",
+  "prefPush": "Push notifications",
+  "prefPushHelper": "Bookings, partner requests, messages and club announcements.",
+  "prefInApp": "In-app activity alerts",
+  "prefInAppHelper": "Likes, comments, badges and reservation reminders.",
+  "preferencesSave": "Save preferences",
+  "preferencesSaved": "Preferences saved.",
+  "preferencesSaveError": "Could not save your preferences. Try again.",
+  "@profileWeeks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@trainingRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "validationDate": "Enter a real date as DDMMYYYY.",
+  "fieldDateOfBirthFormat": "DDMMYYYY",
+  "exploreSubtitle": "Challenges, leaderboard, coaching, gear and AI tools.",
+  "exploreChallenges": "Challenges",
+  "exploreChallengesSubtitle": "Join a challenge and earn points",
+  "exploreLeaderboard": "Leaderboard",
+  "exploreLeaderboardSubtitle": "See how members rank this month",
+  "exploreAiCoach": "AI coach",
+  "exploreAiCoachSubtitle": "Plan gym services and sessions",
+  "exploreAssistant": "AI gym assistant",
+  "exploreAssistantSubtitle": "Hours, rules and services",
+  "exploreServices": "Classes and training",
+  "exploreServicesSubtitle": "Group classes and personal training",
+  "explorePartners": "Training partners",
+  "explorePartnersSubtitle": "Find members with matching schedules",
+  "exploreShop": "Club shop",
+  "exploreShopSubtitle": "Browse and reserve gear",
+  "exploreEmptyTitle": "Nothing to explore yet",
+  "exploreEmptyMessage": "Your gym has not turned on any of these features.",
+  "filterAll": "All",
+  "serviceKindClass": "Group classes",
+  "serviceKindPersonal": "1-on-1 training",
+  "serviceSpotsLeft": "{n, plural, =1{1 spot left} other{{n} spots left}}",
+  "serviceMinutes": "{n} min",
+  "serviceNoSessions": "No upcoming sessions.",
+  "servicesEmptyTitle": "No services here yet",
+  "servicesEmptyMessage": "Nothing matches this filter.",
+  "priceIncluded": "Included",
+  "servicePayAtClub": "Pay at club",
+  "serviceDuration": "Duration",
+  "servicePrice": "Price",
+  "serviceSpace": "Space",
+  "serviceCoaches": "Coaches",
+  "serviceApprovalTitle": "Staff approval required",
+  "serviceApprovalMessage": "Your booking request will be reviewed by the gym's staff. Any payment is handled in person at the club.",
+  "serviceUpcoming": "Upcoming sessions",
+  "serviceBook": "Book a session",
+  "sessionFull": "Full",
+  "sessionBooked": "Booked",
+  "bookSelectCoach": "Coach",
+  "bookAnyCoach": "Any coach",
+  "bookSelectDate": "Date",
+  "bookAvailableSlots": "Available time slots",
+  "bookSelectedSlot": "Selected: {slot}",
+  "bookNote": "Optional note for the coach",
+  "bookApprovalInfo": "A booking request is not a confirmed spot until the gym's staff review it.",
+  "bookNoApprovalInfo": "No approval is needed: your spot is confirmed at once.",
+  "bookSubmitRequest": "Send booking request",
+  "bookSubmit": "Book now",
+  "bookErrorFull": "This session is full. Pick another slot.",
+  "bookErrorAlreadyBooked": "You already have a booking for this session.",
+  "bookErrorNotBookable": "This session can no longer be booked.",
+  "bookErrorNetwork": "Could not send your request. Check your connection and try again.",
+  "bookingRequestedTitle": "Booking request sent",
+  "bookingRequestedMessage": "Pending staff approval. We will tell you when it is decided.",
+  "bookingApprovedTitle": "Booking approved",
+  "bookingApprovedMessage": "Your spot is confirmed.",
+  "bookingViewMine": "View my bookings",
+  "bookingDone": "Done",
+  "@serviceSpotsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@serviceMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@bookSelectedSlot": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingsTabUpcoming": "Upcoming",
+  "bookingsTabPending": "Pending",
+  "bookingsTabHistory": "History",
+  "bookingsAttendanceInfo": "Attendance is recorded by your accepted check-in on the day of the session.",
+  "bookingsEmptyTitle": "No bookings here yet",
+  "bookingsEmptyMessage": "Nothing in this list.",
+  "bookingsBrowse": "Browse services",
+  "bookingWithCoach": "Coach {name}",
+  "bookingStatusRequested": "Requested",
+  "bookingStatusApproved": "Approved",
+  "bookingStatusRejected": "Rejected",
+  "bookingStatusWithdrawn": "Withdrawn",
+  "bookingStatusCancelRequested": "Cancellation requested",
+  "bookingStatusCancelled": "Cancelled by staff",
+  "bookingStatusAttended": "Attended",
+  "bookingStatusNoShow": "No show",
+  "bookingWithdraw": "Withdraw request",
+  "bookingRequestCancel": "Request cancellation",
+  "bookingWithdrawTitle": "Withdraw this request?",
+  "bookingWithdrawMessage": "The gym's staff will no longer review it. You can book again later.",
+  "bookingCancelTitle": "Request cancellation?",
+  "bookingCancelMessage": "The gym's staff will review your cancellation request. Your booking stays approved until they confirm.",
+  "bookingWithdrawn": "Request withdrawn.",
+  "bookingCancelRequested": "Cancellation requested.",
+  "bookingActionError": "That is no longer possible. The list was refreshed.",
+  "@bookingWithCoach": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingRejectedTitle": "Your request was declined",
+  "pendingRejectedMessage": "The gym's staff declined your request. You can try another code, or ask the gym's staff why.",
+  "pendingJoinAnother": "Join another gym",
+  "switcherWaiting": "Waiting for approval",
+  "leaveTitle": "Leave {gym}?",
+  "leaveLoseAccess": "You will lose access to {gym}: its feed, channels, chats, challenges, bookings and member-only features. Your membership ends now.",
+  "leaveAccountKept": "Leaving a gym does not delete your GYMHIVE account. You can switch to another gym or join a new one any time.",
+  "leaveContentTitle": "Your posts, comments and chat messages",
+  "leaveKeepTitle": "Keep my content",
+  "leaveKeepSubtitle": "Your posts, comments and chat messages stay visible to this gym's members.",
+  "leaveHideTitle": "Ask to hide my content",
+  "leaveHideSubtitle": "Hide your posts, comments and chat messages from other members. Nothing is deleted, and the gym's staff keep their records.",
+  "leaveConfirm": "Confirm leave",
+  "leaveConfirmTitle": "Leave {gym}?",
+  "leaveConfirmKeep": "Your membership ends. Your posts, comments and chat messages stay visible.",
+  "leaveConfirmHide": "Your membership ends. We will ask to hide your posts, comments and chat messages from other members. Nothing is deleted.",
+  "leaveError": "Could not leave the gym. Try again.",
+  "leftTitle": "You left {gym}",
+  "leftMessage": "Your GYMHIVE account is still active.",
+  "leftSwitch": "Switch gym",
+  "leftJoin": "Join a gym",
+  "@leaveTitle": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "@leaveLoseAccess": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "@leaveConfirmTitle": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "@leftTitle": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "leftNowIn": "You are now in {gym}.",
+  "@leftNowIn": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "screenInviteCode": "Invite a friend",
+  "inviteTitle": "Invite a friend to {gym}",
+  "inviteIntro": "Share your personal code. Your friend enters it on the Join a gym screen.",
+  "inviteYourCode": "Your invite code",
+  "inviteCopy": "Copy code",
+  "inviteCopied": "Code copied.",
+  "inviteApproval": "Your friend still needs staff approval before they join.",
+  "invitePoints": "You earn points after your friend's first check-in.",
+  "inviteUnavailableTitle": "Invites are not available",
+  "inviteUnavailableMessage": "This gym does not offer personal invite codes right now.",
+  "profileInvite": "Invite a friend",
+  "@inviteTitle": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAccount": "Account",
+  "settingsPreferences": "Preferences",
+  "settingsGyms": "Gyms",
+  "settingsOther": "Other",
+  "settingsLanguage": "App language",
+  "signOut": "Sign out",
+  "signOutTitle": "Sign out?",
+  "signOutMessage": "You will need to sign in again on this device.",
+  "accountGlobalTitle": "Global GYMHIVE account",
+  "accountEmail": "Email",
+  "accountUsername": "Username",
+  "passwordTitle": "Change password",
+  "passwordCurrent": "Current password",
+  "passwordNew": "New password",
+  "passwordConfirm": "Confirm new password",
+  "passwordUpdate": "Update password",
+  "passwordChanged": "Password updated.",
+  "passwordError": "Could not update your password. Try again.",
+  "passwordWrongCurrent": "Your current password is not right.",
+  "passwordUnchanged": "Choose a password different from the current one.",
+  "passwordMismatch": "The passwords do not match.",
+  "sessionsTitle": "Active sessions",
+  "sessionsEmpty": "No other devices are signed in.",
+  "sessionThisDevice": "This device",
+  "sessionSignedIn": "Signed in {date}",
+  "sessionActiveNow": "Active now",
+  "sessionUnusual": "Unusual activity",
+  "sessionRevoke": "Revoke",
+  "sessionRevokeTitle": "Revoke this session?",
+  "sessionRevokeMessage": "This signs {device} out of GYMHIVE immediately.",
+  "sessionRevoked": "Session revoked.",
+  "sessionRevokeError": "Could not revoke the session. The list was refreshed.",
+  "deviceAndroid": "Android device",
+  "deviceIos": "iPhone or iPad",
+  "deviceWindows": "Windows computer",
+  "deviceMac": "Mac",
+  "deviceLinux": "Linux computer",
+  "deviceUnknown": "Unknown device",
+  "@sessionSignedIn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@sessionRevokeMessage": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "chatsFilterAll": "All",
+  "chatsFilterChannels": "Channels",
+  "chatsFilterPartners": "Partners",
+  "chatsChannels": "Club channel",
+  "chatsDirect": "Partner chats",
+  "chatsDirectEmptyTitle": "No partner chats yet",
+  "chatsDirectEmptyMessage": "Chats with your training partners appear here.",
+  "chatsPartnerRequests": "Partner requests",
+  "chatsFindPartners": "Find training partners",
+  "chatsUnread": "{count, plural, one{1 unread message} other{{count} unread messages}}",
+  "@chatsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatGeneralTitle": "# General",
+  "chatYou": "You",
+  "chatMessageLabel": "Message",
+  "chatMessageHint": "Write a message",
+  "chatSend": "Send",
+  "chatSendError": "Your message was not sent. Try again.",
+  "chatDeleteMessage": "Delete message",
+  "chatDeleteTitle": "Delete this message?",
+  "chatDeleteConfirm": "Delete",
+  "chatMessageDeleted": "This message was deleted.",
+  "chatDeleteError": "Could not delete the message.",
+  "chatMute": "Mute channel",
+  "chatUnmute": "Unmute channel",
+  "chatMuteError": "Could not change the setting.",
+  "chatEmptyTitle": "No messages yet",
+  "chatEmptyMessage": "Say hello to your gym.",
+  "reportIntroPost": "Gym staff review reports. Tell us what is wrong with this post.",
+  "reportIntroComment": "Gym staff review reports. Tell us what is wrong with this comment.",
+  "reportIntroMessage": "Gym staff review reports. Tell us what is wrong with this message.",
+  "reportWhy": "Why are you reporting this?",
+  "reportReasonSpam": "Spam",
+  "reportReasonHarassment": "Harassment",
+  "reportReasonInappropriate": "Inappropriate content",
+  "reportReasonOther": "Other",
+  "reportDetails": "Additional details (optional)",
+  "reportSubmit": "Submit report",
+  "reportSubmitted": "Report submitted. Gym staff will review this content.",
+  "reportAlready": "You already reported this. Staff will review it.",
+  "reportError": "Could not send your report. Try again.",
+  "reportUnknownTitle": "Nothing to report",
+  "reportUnknownMessage": "This link does not point to a post, comment or message.",
+  "chatReportMessage": "Report message",
+  "assistantIntro": "Ask about your gym's hours, points, bookings and policies. Answers come from your gym's own documents and show their sources.",
+  "assistantSuggested": "Suggested questions",
+  "assistantSuggestHours": "What are the gym's opening hours?",
+  "assistantSuggestPoints": "How do I earn points?",
+  "assistantSuggestCancellation": "What is the cancellation policy?",
+  "assistantSuggestTraining": "What personal training services are available?",
+  "assistantLabel": "Gym assistant",
+  "assistantFromStaff": "Answered by gym staff",
+  "assistantLowConfidence": "I could not find enough reliable information in your gym's documents to answer that.",
+  "assistantAskStaff": "Ask gym staff",
+  "assistantOpenSource": "Open source {rank}: {title}",
+  "assistantChecking": "Checking your gym's documents...",
+  "assistantError": "Could not get an answer.",
+  "assistantRetry": "Try again",
+  "assistantQuestionLabel": "Your question",
+  "assistantQuestionHint": "Ask the gym assistant",
+  "sourcesEmptyTitle": "No sources",
+  "sourcesEmptyMessage": "This answer does not list any documents.",
+  "@assistantOpenSource": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantErrorRateLimited": "Try again in a minute.",
+  "assistantErrorBudget": "You've used today's questions.",
+  "assistantErrorUnavailable": "The assistant is unavailable right now.",
+  "escalationIntro": "The assistant could not verify this from your gym's documents. Send your question to the gym's staff. They answer as they become available.",
+  "escalationYourQuestion": "Your question",
+  "escalationSend": "Send to gym staff",
+  "escalationSendError": "Could not send your question. Try again.",
+  "escalationAwaiting": "Sent to gym staff. Awaiting their reply. You will see it here once answered.",
+  "escalationAnswered": "Answered by staff",
+  "escalationFromStaff": "{name} · Gym staff",
+  "escalationStaffFallback": "Staff",
+  "escalationClosed": "This request was closed without a reply.",
+  "escalationCheck": "Check for a reply",
+  "@escalationFromStaff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleDataMessage": "Sample data. This screen is not connected to the server yet.",
+  "checkInLocationDeniedTitle": "Location access is off",
+  "checkInLocationDeniedMessage": "We need your location to confirm you are at the gym. No points were added.",
+  "checkInTooFarTitle": "You are outside the gym",
+  "checkInTooFarMessage": "You seem to be outside the gym's check-in area. Move closer to the entrance and scan again.",
+  "checkInQrInvalidTitle": "This QR code doesn't work",
+  "checkInQrInvalidMessage": "This is not your gym's current check-in code. Scan the QR code at the front desk.",
+  "checkInAlreadyTodayTitle": "Already checked in today",
+  "checkInAlreadyTodayMessage": "You already checked in today. One check-in a day earns points.",
+  "checkInAlreadyTodayAtMessage": "You already checked in today at {time}. One check-in a day earns points.",
+  "@checkInAlreadyTodayAtMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "checkInScanAgain": "Scan again",
+  "checkInOpenLocationSettings": "Open location settings",
+  "checkInBackHome": "Back to home"
 }

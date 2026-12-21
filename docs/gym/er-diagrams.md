@@ -1,6 +1,6 @@
 # ER diagrams - Gym Community Platform (OnRamp)
 
-Date: 2026-12-07. Version 4.1 (matches the starter code: Workspace.TimeZone, Workspace.LogoUrl, PushDevices). Status: PROPOSED draft for review, with the foundation below already built (checked against the code on 2026-12-09). Everything not listed as built is still proposed.
+Date: 2026-12-19. Version 4.2 (P.5: invite codes, notification switches, comeback rule, review decisions; see "Changes in v4.2"). Version 4.1 (2026-12-07) matched the starter code: Workspace.TimeZone, Workspace.LogoUrl, PushDevices. Status: PROPOSED draft for review, with the foundation below already built (checked against the code on 2026-12-09). Everything not listed as built is still proposed.
 
 ## Built so far (foundation)
 - Tenancy: `IGymScoped` (`Core.Domain/Common`) and one global query filter on `WorkspaceId` (`Core.Infrastructure/Persistence/TenantQueryFilter.cs`, session workspace from `ITenantScope`; no workspace means no rows).
@@ -278,6 +278,10 @@ erDiagram
     text Description "NEW"
     int DeclineWaitDays "NEW, default 14, train together"
     int PartnerRequestExpiryDays "NEW, default 7"
+    int DailyPointCap "v4.2, 300, fixed in V1 (no edit screen or endpoint), may become a gym setting later"
+    int BookingCancelWindowHours "v4.2, default 12, member cancels freely until this many hours before"
+    int NextReservationNumber "v4.2, default 1, taken with one atomic UPDATE per reservation"
+    bool JoinRequiresApproval "v4.2, default true"
   }
 
   GymPolicies {
@@ -293,9 +297,13 @@ erDiagram
     uuid UserId FK "cascade"
     uuid WorkspaceId FK "cascade"
     uuid RoleId FK "restrict"
+    varchar Status "v4.2, Pending, Active, Rejected, Left; IsActive is true only when Active"
+    uuid ApprovedByUserId "v4.2, nullable, no FK, staff who approved or rejected"
+    tstz ApprovedAt "v4.2, nullable, when it was approved or rejected"
     bool IsActive "false after leaving"
     tstz JoinedAt
     uuid InvitedByUserId "no FK"
+    uuid ReferredByUserId "v4.2, nullable, no FK, member whose invite code was used"
     tstz LeftAt "NEW, nullable"
     bool HideRequestedByMember "NEW, asked when leaving"
     bool HideRequestedByGym "NEW, asked when leaving"
@@ -310,8 +318,10 @@ erDiagram
     varchar ExperienceLevel "NEW, Beginner Intermediate Advanced"
     jsonb PreferredTimes "NEW, days and hours"
     bool LookingForPartner "NEW"
-    bool DmsEnabled "NEW, direct messages open"
     bool ShowOnLeaderboard "NEW, default true"
+    varchar InviteCode UK "v4.2, nullable, 10 chars, made on first use"
+    bool PushEnabled "v4.2, default true, off = no push"
+    bool InAppEnabled "v4.2, default true, off = hide social activity"
     uuid WorkspaceId FK "tenant"
   }
 
@@ -437,7 +447,7 @@ erDiagram
     uuid PlanId FK
     date StartsOn "gym local date"
     date ExpiresOn "gym local date"
-    varchar Status "Active, Expired, Cancelled"
+    varchar Status "Active, Frozen, Expired, Cancelled"
     decimal PriceAtPurchase "price copy, plans can change later"
     decimal DiscountAmount
     uuid RecordedByUserId FK "staff who sold it"
@@ -620,8 +630,9 @@ erDiagram
   CheckIns |o--o{ Bookings : "proves attendance"
   CoachPlanItems |o--o| Bookings : "creates request"
 
-  %% Booking statuses (spec 2026-12-04):
-  %% Requested, Approved, Rejected, CancellationRequested, CancelledByStaff, Withdrawn, Attended, NoShow
+  %% Booking statuses (v4.2, 2026-12-13):
+  %% Requested, Approved, Rejected, Withdrawn, CancelRequested, Cancelled, Attended, NoShow
+  %% old names (spec 2026-12-04): CancellationRequested, CancelledByStaff
 
   %% tenant links: every gym table belongs to one gym
   Workspaces ||--o{ SpaceHours : "tenant"
@@ -658,7 +669,7 @@ erDiagram
     tstz CheckedInAt "UTC"
     date LocalDate "gym local date, unique with gym and user when Accepted"
     varchar Status "Accepted or Refused"
-    varchar RefusalReason "LocationDenied, TooFar, BadQr, nullable"
+    varchar RefusalReason "LocationDenied, TooFar, QrInvalid, AlreadyToday, nullable"
     varchar Method "Qr or StaffCorrection"
     decimal Latitude "nullable"
     decimal Longitude "nullable"
@@ -670,7 +681,7 @@ erDiagram
   PointRules {
     uuid Id PK
     uuid WorkspaceId FK
-    varchar Code "CheckIn, Streak3, Streak4, Streak5, Comeback14, ChallengeTop3, BuddyDay"
+    varchar Code "CheckIn, Streak3, Streak4, Streak5, Comeback14, ChallengeTop3, BuddyDay, Visit6, Visit7 (seeded, IsEnabled false), Referral (T3)"
     int Points "gym can change"
     bool IsEnabled "gym can switch"
   }
@@ -689,7 +700,10 @@ erDiagram
     uuid WorkspaceId FK
     uuid UserId FK
     int Points "plus earns, minus spends"
+    int OriginalPoints "v4.2, nullable, set only when the daily cap cut the points"
+    decimal Multiplier "v4.2, nullable, 2 inside a double-points window"
     varchar Reason "Rule, ShopSpend, ShopRefund, StaffAward, ChallengeBonus"
+    varchar Note "v4.2, nullable, max 200, text typed by staff for adjustments and check-in corrections"
     uuid RuleId FK "nullable"
     varchar SourceType "polymorphic, no FK"
     uuid SourceId "polymorphic, no FK"
@@ -705,6 +719,10 @@ erDiagram
     int LifetimePoints "stored count"
     int LevelNumber FK "from Levels"
     int StreakWeeks
+    int BestStreakWeeks "v4.2"
+    date StreakWeekStart "v4.2, gym-local Monday of the last week counted"
+    int EarnedToday "v4.2, earned points on EarnedTodayDate"
+    date EarnedTodayDate "v4.2, gym-local date"
     date LastCheckInDate
   }
 
@@ -796,7 +814,7 @@ erDiagram
     uuid WorkspaceId FK
     varchar Title
     text Description
-    varchar Metric "CheckIns, Points, Sessions"
+    varchar Metric "V1: CheckIns only. Points, Sessions are P2"
     tstz StartsAt
     tstz EndsAt
     varchar Status "Draft, Active, Ended"
@@ -880,7 +898,8 @@ erDiagram
     int PointsPrice "nullable, set = can be bought with points"
     bool TrackStock "proposed"
     int StockQuantity "nullable, proposed"
-    int ReservationValidHours "set by staff"
+    int MaxPerReservation "v4.2, default 3"
+    int ReservationValidHours "set by staff, default 48"
     bool MemberMayCancel "set when the item is created"
     bool IsActive
   }
@@ -888,6 +907,7 @@ erDiagram
   ShopReservations {
     uuid Id PK
     uuid WorkspaceId FK
+    int ReservationNumber "v4.2, counts up per gym, unique with WorkspaceId, shown as R-0042"
     uuid UserId FK
     uuid ItemId FK
     int Quantity
@@ -1045,7 +1065,7 @@ erDiagram
   Conversations {
     uuid Id PK
     uuid WorkspaceId FK
-    varchar Type "Direct or GymChannel"
+    varchar Type "Direct (partners only) or GymChannel"
     varchar Name "General for the gym channel, nullable for Direct"
     varchar DirectKey "sorted user ids, unique per gym for Direct"
     varchar Status "Open or ReadOnly"
@@ -1068,7 +1088,7 @@ erDiagram
     uuid ConversationId FK
     uuid SenderUserId FK
     text Body "max 2000 characters, kept in v1, body blanked 30 days after delete"
-    uuid ReplyToStoryId FK "nullable, story reply, only if DMs are open"
+    uuid ReplyToStoryId FK "nullable, story reply, only if the two are partners"
     varchar Status "Sent, Deleted, Hidden"
     tstz SentAt
     tstz DeletedAt "nullable, shows as deleted"
@@ -1080,7 +1100,7 @@ erDiagram
     uuid RequesterUserId FK
     uuid TargetUserId FK
     text Message
-    varchar SuggestedTime "nullable, own time or suggested time"
+    tstz SuggestedTime "nullable, one proposed date and time in UTC; null = own preferred times"
     varchar Status "Pending, Accepted, Declined, Expired, Cancelled"
     tstz ExpiresAt "created plus gym request expiry days"
     tstz RespondedAt "nullable, decline wait counts from here"
@@ -1261,7 +1281,9 @@ erDiagram
     uuid WorkspaceId FK
     varchar Name
     int InactiveDays "default 14"
-    int MinVisitsBefore "was a regular before"
+    int MinStreakWeeks "default 2"
+    int LookbackDays "default 56"
+    int CooldownDays "default 30"
     text MessageTemplate "sent after staff approve"
     int HoldoutPercent "members who get no message, for proof"
     bool IsEnabled
@@ -1497,6 +1519,28 @@ erDiagram
 6. **Gym timezone**: the starter field `Workspace.TimeZone` (IANA id, e.g. Asia/Beirut), required for gyms. Every daily rule (one check-in per day, streaks, leaderboards, comeback days) uses the gym-local date; stored times stay UTC.
 7. **Story cleanup**: a story lives 24 hours (`ExpiresAt`). An hourly background job sets `Status = Expired` (hidden from the feed). The media file in R2 is deleted 7 days later. Same hosted-service pattern as the starter's data retention service.
 8. **WorkspaceId on the starter notification tables**: yes, added. It is a small starter change: port it back as one isolated `fix(starter):` commit.
+
+## Changes in v4.2 (P.5, 2026-12-16)
+1. **Invite code: a column, not a table.** `MemberProfiles.InviteCode` is made on first use. Member codes are 10 characters and gym codes 8, so they never clash. `POST /gyms/join` accepts either kind; a member code joins that member's gym and stores `WorkspaceMemberships.ReferredByUserId`. The code of a member who left gives the same 404 `Gym.InvalidJoinCode`. The Recruiter badge counts `ReferredByUserId`. `InvitedByUserId` stays for staff invites.
+2. **Notification switches.** One pair per gym on `MemberProfiles` (`PushEnabled`, `InAppEnabled`), default true. `PushEnabled` off = no push at all; every notification still appears in the in-app list. `InAppEnabled` off = likes, comments, new posts, badges and challenge results are not added to the list; everything else always is. F03 stores them (M1.5-B), M10.0-B adds the columns, M10.3-B enforces them. The starter `NotificationSettings` table is not used.
+3. **Comeback rule.** A member is a candidate when the last accepted check-in is 14+ days old (gym-local date) AND they had a streak of 2+ consecutive weeks in the 56 days before it, using the points streak week definition. Skip staff, members who left, members with an open case, and members who had a case in the last 30 days (`MinStreakWeeks`, `LookbackDays`, `CooldownDays` replace `MinVisitsBefore`).
+4. **Gym settings.** `GymSettings` gets `DailyPointCap` and `BookingCancelWindowHours`. The time zone stays `Workspace.TimeZone`, never `GymSettings`. The cap is stored per gym but treated as a constant in V1 (always 300, seeded, not editable). It counts only earned points; points returned from a cancelled shop reservation do not count toward it.
+5. **Check-in refusals.** `CheckIns.RefusalReason` names now match the API error codes (`LocationDenied`, `TooFar`, `QrInvalid`, `AlreadyToday`).
+6. **DMs.** `MemberProfiles.DmsEnabled` is removed because DMs exist only between partners.
+7. **From the v4.2 page (2026-12-13).** `MemberSubscriptions.Status` adds `Frozen` (`Active, Frozen, Expired, Cancelled`). Booking statuses are `Requested, Approved, Rejected, Withdrawn, CancelRequested, Cancelled, Attended, NoShow` (old names `CancellationRequested`, `CancelledByStaff`). `Challenges.Metric` is `CheckIns` only in V1; `Points` and `Sessions` are P2. `ShopItems` gets `MaxPerReservation` (default 3), and `ReservationValidHours` defaults to 48. `Conversations.Type` `Direct` is for partners only, and `Messages.ReplyToStoryId` is allowed only if the two are partners.
+8. **Point notes and reservation numbers (Ali, 2026-12-17, for P.6L).** `PointTransactions.Note` (nullable, max 200) holds the text staff type for adjustments and check-in corrections; `Reason` keeps its meaning. `ShopReservations.ReservationNumber` counts up per gym, is unique with `WorkspaceId` and is shown as `R-0042`. `GymSettings.NextReservationNumber` (default 1) hands out the next number with one atomic UPDATE per reservation.
+9. **Review changes (Yasser and Ali, 2026-12-18).**
+   - **Join approval.** With `GymSettings.JoinRequiresApproval` on, `POST /gyms/join` (gym or member code) creates a `Pending` membership; a gym admin or the front desk approves or rejects it, which sets `ApprovedByUserId` and `ApprovedAt`. `WorkspaceMemberships.Status` is the gym's truth and `IsActive` stays the starter's access flag: true only when `Active`, so `Pending`, `Rejected` and `Left` members get no gym content. One `Pending` or `Active` membership per user per gym (partial unique index); a `Rejected` user may ask again.
+   - **Referral (deferred to T3, the last week; not in the first build).** The member whose code was used gets the `Referral` rule points (default 100) once, when the new member is approved and makes a first accepted check-in within 30 days of approval (idempotency key = referred membership id). The Recruiter badge uses the same rule. Referral points count toward the daily cap.
+   - **Streaks** (week = Monday to Sunday, gym-local). 0 visits breaks the streak, 1 to 2 keep it, 3 or more add 1 (max 1 per week). Visit bonuses in one week: 4th 40 and 5th 75. The 6th (100) and 7th (125) are seeded in PointRules as Visit6 and Visit7 with IsEnabled = false; staff can switch them on later with no code change. The Regular, Iron Habit and Comeback rules count only weeks with 3 or more visits. `MemberPoints.BestStreakWeeks` keeps the best streak ever. `MemberPoints.StreakWeekStart` records the last week already counted, so the weekly update never adds 1 twice for the same week.
+   - **Point history.** `PointTransactions.Points` is what was given; `OriginalPoints` keeps the amount before the cap cut it; `Multiplier` shows a double window.
+   - **Cap counter.** `MemberPoints.EarnedToday` is updated in one atomic UPDATE (reset when `EarnedTodayDate` is not today's gym-local date, add, check the 300 cap), so two awards at the same moment cannot both pass the cap.
+10. **Review decisions (Yasser, 2026-12-19).**
+   - **Kept:** join approval and the streak rule (backend only, no new screens). Visit6 and Visit7 are seeded but switched off (IsEnabled = false). Referral points move to T3.
+   - **Train together.** `TrainTogetherRequests.SuggestedTime` is one date and time (`timestamptz`), as in the M8 stubs.
+   - **Roles (P.4).** Roles are fixed in V1: the starter Admin (level 1) and the seeded gym roles Manager, Coach, Front desk and Member. No custom roles in V1.
+   - **`GymPolicies` (P.4).** The table stays (it is built). V1 reads only `AdminsCanManageRoles` (default off, used by the role management guard); the member visibility switches are not used in V1.
+   - **`DateOfBirth` (P.4).** The API treats it as a date (`ddMMyyyy`, `DateOnly`). The starter column `Users.DateOfBirth` stays `ddMMyyyy` text, so the starter is not changed.
 
 ## Still unknown (verify)
 - VPS size and domain.

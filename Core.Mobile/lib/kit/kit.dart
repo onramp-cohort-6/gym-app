@@ -16,6 +16,7 @@ export 'package:gymhive/kit/widgets/app_list_tile.dart';
 export 'package:gymhive/kit/widgets/app_sheet.dart';
 export 'package:gymhive/kit/widgets/app_skeleton.dart';
 export 'package:gymhive/kit/widgets/app_snack_bar.dart';
+export 'package:gymhive/kit/widgets/app_spinner.dart';
 export 'package:gymhive/kit/widgets/app_state_view.dart';
 export 'package:gymhive/kit/widgets/app_status_badge.dart';
 export 'package:gymhive/kit/widgets/app_tabs.dart';

@@ -1,0 +1,69 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/settings/settings_models.dart';
+import 'package:gymhive/features/settings/settings_repository.dart';
+
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => FakeSettingsRepository(),
+);
+
+final accountProvider = FutureProvider.autoDispose<AccountInfo>(
+  (ref) => ref.watch(settingsRepositoryProvider).account(),
+);
+
+final sessionsProvider = FutureProvider.autoDispose<List<SessionInfo>>(
+  (ref) => ref.watch(settingsRepositoryProvider).sessions(),
+);
+
+/// True when the other device was signed out. The list is read again.
+Future<bool> revokeSession(WidgetRef ref, String sessionId) async {
+  try {
+    await ref.read(settingsRepositoryProvider).revokeSession(sessionId);
+    return true;
+  } on Object {
+    return false;
+  } finally {
+    ref.invalidate(sessionsProvider);
+  }
+}
+
+enum PasswordStatus { idle, saving, saved, wrongCurrent, failure }
+
+final changePasswordProvider =
+    NotifierProvider.autoDispose<ChangePasswordNotifier, PasswordStatus>(
+      ChangePasswordNotifier.new,
+    );
+
+class ChangePasswordNotifier extends Notifier<PasswordStatus> {
+  @override
+  PasswordStatus build() => PasswordStatus.idle;
+
+  Future<void> change(String current, String next) async {
+    if (state == PasswordStatus.saving) return;
+    state = PasswordStatus.saving;
+    try {
+      await ref
+          .read(settingsRepositoryProvider)
+          .changePassword(currentPassword: current, newPassword: next);
+      state = PasswordStatus.saved;
+    } on PasswordException catch (error) {
+      state = error.failure == PasswordFailure.wrongCurrent
+          ? PasswordStatus.wrongCurrent
+          : PasswordStatus.failure;
+    } on Object {
+      state = PasswordStatus.failure;
+    }
+  }
+}
+
+/// Signs the member out on this device. The router then shows the welcome page.
+void signOut(WidgetRef ref) {
+  ref
+      .read(sessionProvider.notifier)
+      .set(
+        const SessionState(
+          signedIn: false,
+          membershipStatus: MembershipStatus.none,
+        ),
+      );
+}

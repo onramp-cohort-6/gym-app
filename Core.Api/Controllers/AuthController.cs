@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Core.Api.Common;
 using Core.Api.Common.Mapping;
+using Core.Api.Common.Responses;
 using Core.Application.Common;
 using Core.Application.Features.Auth.Commands.CancelMfaReset;
 using Core.Application.Features.Auth.Commands.ForgotPassword;
@@ -186,6 +187,7 @@ public sealed class AuthController : ControllerBase
 
     /// <summary>Every workspace the signed-in identity belongs to — populates the workspace switcher.</summary>
     [HttpGet("my-workspaces")]
+    [ProducesResponseType<BaseResponse<IReadOnlyList<WorkspaceMembershipResponse>>>(StatusCodes.Status200OK)]
     [Authorize]
     public async Task<IActionResult> GetMyWorkspaces(CancellationToken cancellationToken)
     {
