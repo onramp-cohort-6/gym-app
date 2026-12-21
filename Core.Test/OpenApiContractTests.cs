@@ -27,6 +27,17 @@ public sealed class OpenApiContractTests(PgContainerFixture fixture) : Integrati
     }
 
     /// <summary>
+    /// The document has no <c>servers</c> list, so the host that exported it never reaches generated clients.
+    /// </summary>
+    [Fact]
+    public async Task The_document_has_no_servers()
+    {
+        using var doc = await GetDocumentAsync();
+
+        Assert.False(doc.RootElement.TryGetProperty("servers", out _));
+    }
+
+    /// <summary>
     /// No schema lists <c>string</c> next to <c>integer</c> or <c>number</c>, and a numeric DTO field is a plain
     /// integer without the digit pattern.
     /// </summary>
