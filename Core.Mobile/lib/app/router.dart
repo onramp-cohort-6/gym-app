@@ -31,6 +31,7 @@ import 'package:gymhive/features/leave_gym/leave_gym_page.dart';
 import 'package:gymhive/features/report/report_page.dart';
 import 'package:gymhive/features/settings/account_security_page.dart';
 import 'package:gymhive/features/settings/settings_page.dart';
+import 'package:gymhive/features/partners/partners_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
@@ -489,10 +490,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppScreen.directChat,
                     idParam: 'conversationId',
                   ),
-                  _placeholder(
-                    AppRoutes.chats,
-                    AppRoutes.partners,
-                    AppScreen.findPartners,
+                  GoRoute(
+                    path: AppRoutes.partners.substring(
+                      AppRoutes.chats.length + 1,
+                    ),
+                    builder: (context, state) => const PartnersPage(),
                   ),
                   _placeholder(
                     AppRoutes.chats,

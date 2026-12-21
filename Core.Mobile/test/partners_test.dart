@@ -1,0 +1,202 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/app.dart';
+import 'package:gymhive/app/feature_switches.dart';
+import 'package:gymhive/app/locale_provider.dart';
+import 'package:gymhive/app/router.dart';
+import 'package:gymhive/infrastructure/api/core/api_client.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_http.dart';
+
+Map<String, Object?> _row(
+  String id,
+  String name, {
+  String state = 'None',
+  String? canRequestFrom,
+}) => {
+  'userId': id,
+  'displayName': name,
+  'avatarUrl': null,
+  'goals': 'Bench 100 kg.',
+  'experienceLevel': 'Advanced',
+  'preferredTimes': [
+    {'day': 'Monday', 'from': '18:00', 'to': '19:30'},
+    {'day': 'Wednesday', 'from': '18:00', 'to': '19:30'},
+  ],
+  'requestState': state,
+  'canRequestFrom': canRequestFrom,
+};
+
+ResponseBody _page(List<Object?> items, {String? next}) =>
+    jsonBody(200, ok({'items': items, 'nextCursor': next}));
+
+Future<(ProviderContainer, FakeHttpAdapter)> _open(
+  WidgetTester tester,
+  ResponseBody Function(RequestOptions request) respond, {
+  String locale = 'en',
+  FeatureSwitches switches = const FeatureSwitches(),
+}) async {
+  tester.view.physicalSize = const Size(400, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final adapter = FakeHttpAdapter(respond);
+  final container = ProviderContainer(
+    overrides: [
+      dioProvider.overrideWithValue(
+        createApiDio(
+          baseUrl: 'http://api.test',
+          tokens: InMemoryTokenProvider(),
+          language: () => locale,
+          adapter: adapter,
+        ),
+      ),
+      featureSwitchesProvider.overrideWithValue(switches),
+    ],
+  );
+  addTearDown(container.dispose);
+  container.read(localeProvider.notifier).select(Locale(locale));
+  await tester.pumpWidget(
+    UncontrolledProviderScope(container: container, child: const GymhiveApp()),
+  );
+  await tester.pumpAndSettle();
+  container.read(routerProvider).go(AppRoutes.partners);
+  await tester.pumpAndSettle();
+  return (container, adapter);
+}
+
+Iterable<RequestOptions> _searches(FakeHttpAdapter adapter) =>
+    adapter.requests.where((r) => r.path == '/api/v1/partners/search');
+
+void main() {
+  testWidgets('shows each member with goals, level, times and the action', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      (_) => _page([
+        _row('u1', 'Marcus Vance'),
+        _row('u2', 'Nadia Khoury', state: 'Sent'),
+        _row('u3', 'Sara Mansour', state: 'Received'),
+        _row(
+          'u4',
+          'Omar Saleh',
+          state: 'Waiting',
+          canRequestFrom: '26122026 10:00:00',
+        ),
+      ]),
+    );
+
+    expect(find.text('Marcus Vance'), findsOneWidget);
+    expect(find.text('Bench 100 kg. · Advanced'), findsNWidgets(4));
+    expect(find.textContaining('Mon, Wed'), findsNWidgets(4));
+    expect(find.text('Train together'), findsOneWidget);
+    expect(find.text('Request sent'), findsOneWidget);
+    expect(find.text('Answer request'), findsOneWidget);
+    expect(find.textContaining('Ask again from Dec 26'), findsOneWidget);
+  });
+
+  testWidgets('the level and time filters and the search reach the API', (
+    tester,
+  ) async {
+    final (_, adapter) = await _open(tester, (_) => _page([]));
+
+    await tester.tap(find.text('Intermediate'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Evening'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), ' Nadia ');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+
+    expect(_searches(adapter).last.queryParameters, {
+      'search': 'Nadia',
+      'level': 'Intermediate',
+      'time': '18:00',
+    });
+    expect(find.text('No members match'), findsOneWidget);
+  });
+
+  testWidgets('a failed load can be retried', (tester) async {
+    var fail = true;
+    await _open(
+      tester,
+      (_) => fail ? emptyBody(500) : _page([_row('u1', 'Marcus Vance')]),
+    );
+    expect(find.text('Try again'), findsOneWidget);
+
+    fail = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Marcus Vance'), findsOneWidget);
+  });
+
+  testWidgets('a server without the route shows coming soon', (tester) async {
+    await _open(
+      tester,
+      (_) => jsonBody(501, {'status': false, 'code': 'Stub.Disabled'}),
+    );
+
+    expect(find.text('Coming soon'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+  });
+
+  testWidgets('with the feature off no request is made', (tester) async {
+    final (_, adapter) = await _open(
+      tester,
+      (_) => _page([]),
+      switches: const FeatureSwitches(off: {FeatureKeys.trainTogether}),
+    );
+
+    expect(_searches(adapter), isEmpty);
+    expect(find.text('Coming soon'), findsOneWidget);
+  });
+
+  testWidgets('load more adds the next page', (tester) async {
+    final (_, adapter) = await _open(
+      tester,
+      (request) => request.queryParameters['cursor'] == 'c2'
+          ? _page([_row('u2', 'Nadia Khoury')])
+          : _page([_row('u1', 'Marcus Vance')], next: 'c2'),
+    );
+
+    await tester.tap(find.text('Load more'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Marcus Vance'), findsOneWidget);
+    expect(find.text('Nadia Khoury'), findsOneWidget);
+    expect(find.text('Load more'), findsNothing);
+    expect(_searches(adapter), hasLength(2));
+  });
+
+  testWidgets('Train together opens the request route for that member', (
+    tester,
+  ) async {
+    final (container, _) = await _open(
+      tester,
+      (_) => _page([_row('u1', 'Marcus Vance')]),
+    );
+
+    await tester.tap(find.text('Train together'));
+    await tester.pumpAndSettle();
+
+    expect(
+      container.read(routerProvider).state.uri.path,
+      AppRoutes.trainTogether('u1'),
+    );
+  });
+
+  testWidgets('works in Arabic with Western digits', (tester) async {
+    await _open(
+      tester,
+      (_) => _page([_row('u1', 'Marcus Vance')]),
+      locale: 'ar',
+    );
+
+    expect(find.text('Marcus Vance'), findsOneWidget);
+    expect(find.textContaining(RegExp('[٠-٩]')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+}
