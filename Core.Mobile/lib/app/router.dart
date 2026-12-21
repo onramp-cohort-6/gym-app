@@ -39,6 +39,7 @@ import 'package:gymhive/features/settings/account_security_page.dart';
 import 'package:gymhive/features/settings/settings_page.dart';
 import 'package:gymhive/features/partners/buddy_suggestions_page.dart';
 import 'package:gymhive/features/partners/member_profile_page.dart';
+import 'package:gymhive/features/partners/my_partnership_page.dart';
 import 'package:gymhive/features/partners/partner_requests_page.dart';
 import 'package:gymhive/features/partners/partners_page.dart';
 import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
@@ -527,11 +528,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                     builder: (context, state) => const PartnerRequestsPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.chats,
-                    AppRoutes.partnershipPattern,
-                    AppScreen.myPartnership,
-                    idParam: 'partnershipId',
+                  GoRoute(
+                    path: AppRoutes.partnershipPattern.substring(
+                      AppRoutes.chats.length + 1,
+                    ),
+                    builder: (context, state) => MyPartnershipPage(
+                      partnershipId: state.pathParameters['partnershipId']!,
+                    ),
                   ),
                 ],
               ),

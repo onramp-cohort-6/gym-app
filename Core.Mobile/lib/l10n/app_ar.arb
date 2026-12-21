@@ -640,5 +640,18 @@
   "partnersErrorNotLooking": "لم يعد هذا العضو يبحث عن شريك.",
   "partnersErrorGone": "لم يعد هذا العضو في النادي.",
   "partnersErrorOffline": "لا يوجد اتصال. تحقق من الإنترنت وحاول مجددًا.",
-  "partnersErrorOther": "تعذّر إرسال الطلب. حاول مجددًا."
+  "partnersErrorOther": "تعذّر إرسال الطلب. حاول مجددًا.",
+  "partnershipStartedOn": "بدأت في {date}",
+  "partnershipActive": "نشطة",
+  "partnershipEnded": "منتهية",
+  "partnershipOpenChat": "فتح محادثة الشريك",
+  "partnershipBonusTitle": "مكافأة الرفيق في اليوم نفسه",
+  "partnershipBonusMessage": "عندما تسجل أنت و{name} الحضور في اليوم نفسه تحصلان معًا على مكافأة، حتى لو تمرنتما في ساعات مختلفة.",
+  "partnershipEnd": "إنهاء الشراكة",
+  "partnershipEndTitle": "إنهاء هذه الشراكة؟",
+  "partnershipEndMessage": "تبقى محادثتك مع {name} محفوظة، لكن لا يمكن لأي منكما إرسال رسائل جديدة فيها.",
+  "partnershipEndConfirm": "إنهاؤها",
+  "partnershipEndedMessage": "سجل محادثتك مع {name} محفوظ للقراءة فقط.",
+  "partnershipNotFoundTitle": "لم يتم العثور على الشراكة",
+  "partnershipNotFoundMessage": "قد تكون تابعة لنادٍ آخر."
 }

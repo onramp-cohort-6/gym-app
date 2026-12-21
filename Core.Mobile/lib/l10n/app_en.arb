@@ -1032,5 +1032,22 @@
   "partnersErrorNotLooking": "This member is no longer looking for a partner.",
   "partnersErrorGone": "This member is no longer in the gym.",
   "partnersErrorOffline": "No connection. Check your internet and try again.",
-  "partnersErrorOther": "Could not send the request. Try again."
+  "partnersErrorOther": "Could not send the request. Try again.",
+  "partnershipStartedOn": "Started {date}",
+  "@partnershipStartedOn": {"placeholders": {"date": {"type": "String"}}},
+  "partnershipActive": "Active",
+  "partnershipEnded": "Ended",
+  "partnershipOpenChat": "Open partner chat",
+  "partnershipBonusTitle": "Same-day buddy bonus",
+  "partnershipBonusMessage": "When you and {name} both check in on the same gym day, you both earn a bonus, even if you train at different hours.",
+  "@partnershipBonusMessage": {"placeholders": {"name": {"type": "String"}}},
+  "partnershipEnd": "End partnership",
+  "partnershipEndTitle": "End this partnership?",
+  "partnershipEndMessage": "Your chat with {name} is kept, but nobody can send new messages in it.",
+  "@partnershipEndMessage": {"placeholders": {"name": {"type": "String"}}},
+  "partnershipEndConfirm": "End it",
+  "partnershipEndedMessage": "Your chat history with {name} is kept as read-only.",
+  "@partnershipEndedMessage": {"placeholders": {"name": {"type": "String"}}},
+  "partnershipNotFoundTitle": "Partnership not found",
+  "partnershipNotFoundMessage": "It may belong to another gym."
 }
