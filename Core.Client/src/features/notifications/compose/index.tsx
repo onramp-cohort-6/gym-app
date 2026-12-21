@@ -17,6 +17,9 @@ const NotificationsCompose = () => {
                     isSubmitting={state.isSubmitting}
                     workspaces={state.workspaces}
                     users={state.users}
+                    isGymScoped={state.isGymScoped}
+                    gymWorkspaceId={state.gymWorkspaceId}
+                    gymMembers={state.gymMembers}
                     deliveryChannels={state.deliveryChannels}
                     onSubmit={(data) => void state.handleSubmit(data)}
                 />

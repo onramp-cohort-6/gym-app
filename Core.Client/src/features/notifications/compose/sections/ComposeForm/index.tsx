@@ -57,6 +57,9 @@ const ComposeForm = ({
     isSubmitting,
     workspaces,
     users,
+    isGymScoped,
+    gymWorkspaceId,
+    gymMembers,
     deliveryChannels,
     onSubmit,
 }: ComposeFormProps) => {
@@ -71,18 +74,26 @@ const ComposeForm = ({
 
     const userOptions = useMemo<Option[]>(
         () =>
-            users.map((u) => ({
-                value: u.id,
-                label: u.email,
-            })),
-        [users],
+            isGymScoped
+                ? gymMembers
+                : users.map((u) => ({
+                      value: u.id,
+                      label: u.email,
+                  })),
+        [isGymScoped, gymMembers, users],
     )
 
-    const scopeOptions: ScopeOption[] = [
-        { value: 'All', label: 'All' },
-        { value: 'ByWorkspace', label: 'By Workspace' },
-        { value: 'ByUser', label: 'By User' },
-    ]
+    // Gym staff can only reach their own gym: no "All", no workspace picker.
+    const scopeOptions: ScopeOption[] = isGymScoped
+        ? [
+              { value: 'ByWorkspace', label: 'Everyone in my gym' },
+              { value: 'ByUser', label: 'Pick members' },
+          ]
+        : [
+              { value: 'All', label: 'All' },
+              { value: 'ByWorkspace', label: 'By Workspace' },
+              { value: 'ByUser', label: 'By User' },
+          ]
 
     const typeOptions: TypeOption[] = [
         { value: 'Info', label: 'Info' },
@@ -102,8 +113,8 @@ const ComposeForm = ({
         resolver: zodResolver(schema),
         defaultValues: {
             type: 'Info',
-            scope: 'All',
-            workspaceIds: [],
+            scope: isGymScoped ? 'ByWorkspace' : 'All',
+            workspaceIds: isGymScoped && gymWorkspaceId ? [gymWorkspaceId] : [],
             userIds: [],
             expiresAt: null,
             sendWhatsApp: false,
@@ -125,7 +136,13 @@ const ComposeForm = ({
             targeting: {
                 scope: values.scope,
                 workspaceIds:
-                    values.scope === 'ByWorkspace' ? values.workspaceIds : [],
+                    values.scope !== 'ByWorkspace'
+                        ? []
+                        : isGymScoped
+                          ? gymWorkspaceId
+                              ? [gymWorkspaceId]
+                              : []
+                          : values.workspaceIds,
                 userIds: values.scope === 'ByUser' ? values.userIds : [],
             },
             expiresAt: values.expiresAt ? values.expiresAt.toISOString() : null,
@@ -192,7 +209,7 @@ const ComposeForm = ({
                     onChange={(opt) => setValue('scope', opt?.value ?? 'All')}
                 />
 
-                {scope === 'ByWorkspace' && (
+                {scope === 'ByWorkspace' && !isGymScoped && (
                     <div className="mt-3">
                         <div className="text-sm font-medium mb-1">
                             Workspaces
@@ -220,7 +237,9 @@ const ComposeForm = ({
 
                 {scope === 'ByUser' && (
                     <div className="mt-3">
-                        <div className="text-sm font-medium mb-1">Users</div>
+                        <div className="text-sm font-medium mb-1">
+                            {isGymScoped ? 'Members' : 'Users'}
+                        </div>
                         <Select<Option, true>
                             isMulti
                             options={userOptions}
