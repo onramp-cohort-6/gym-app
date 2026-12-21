@@ -173,4 +173,19 @@ void main() {
     expect(find.text('إرسال الطلب'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final locale in ['en', 'ar']) {
+    testWidgets('fits a small phone with large text in $locale', (
+      tester,
+    ) async {
+      await _openSheet(tester, locale: locale);
+      tester.view.physicalSize = const Size(320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
