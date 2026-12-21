@@ -6,6 +6,8 @@ export interface UsePagedListOptions<T> {
     enabled: boolean
     /** Identity of the list (for example a workspace id): a change goes back to page 1 and clears the search. */
     resetKey?: string
+    /** Identity of the active filters: a change goes back to page 1 and keeps the search. */
+    filterKey?: string
     /** Bump to refetch the current page (for example after an invite was sent). */
     refreshKey?: number
     pageSize?: number
@@ -36,6 +38,7 @@ export interface PagedListState<T> {
 export default function usePagedList<T>({
     enabled,
     resetKey = '',
+    filterKey = '',
     refreshKey = 0,
     pageSize = 20,
     searchDelayMs = 400,
@@ -60,6 +63,11 @@ export default function usePagedList<T>({
         setSearchInput('')
         setAppliedSearch('')
     }, [resetKey])
+
+    // A different filter set starts from the top; the search text stays.
+    useEffect(() => {
+        setPage(1)
+    }, [filterKey])
 
     // The search box applies after a pause, and always restarts at page 1.
     useEffect(() => {
@@ -109,6 +117,7 @@ export default function usePagedList<T>({
         refreshKey,
         reloadToken,
         resetKey,
+        filterKey,
     ])
 
     const reload = useCallback(() => setReloadToken((value) => value + 1), [])
