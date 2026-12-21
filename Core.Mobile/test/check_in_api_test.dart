@@ -82,7 +82,7 @@ void main() {
         longitude: 35.5,
         idempotencyKey: 'key-1',
       );
-      await api.checkIn(qrToken: 'qr-1');
+      await api.checkIn(qrToken: 'qr-1', idempotencyKey: 'key-2');
 
       final [first, second] = requests;
       expect(first.method, 'POST');
@@ -98,7 +98,7 @@ void main() {
         'latitude': null,
         'longitude': null,
       });
-      expect(second.headers['Idempotency-Key'], hasLength(36));
+      expect(second.headers['Idempotency-Key'], 'key-2');
       expect(result.gymDate, const GymDate(2026, 12, 21));
       expect(result.breakdown, hasLength(2));
       expect(

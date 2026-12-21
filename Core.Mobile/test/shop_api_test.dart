@@ -82,48 +82,49 @@ void main() {
     expect(page.hasNextPage, isTrue);
   });
 
-  test('a reservation sends its body and an Idempotency-Key', () async {
-    final (api, adapter) = _api(
-      (_) => {
-        'id': 'r-1',
-        'reservationNumber': 'R-0042',
-        'status': 'Reserved',
-        'reservedAt': '21122026 08:00:00',
-        'expiresAt': '22122026 08:00:00',
-        'pointsSpent': 300,
-        'amountDue': 0,
-        'balance': 1200,
-      },
-    );
+  test(
+    'a reservation sends its body, and a retry sends the same Idempotency-Key',
+    () async {
+      final (api, adapter) = _api(
+        (_) => {
+          'id': 'r-1',
+          'reservationNumber': 'R-0042',
+          'status': 'Reserved',
+          'reservedAt': '21122026 08:00:00',
+          'expiresAt': '22122026 08:00:00',
+          'pointsSpent': 300,
+          'amountDue': 0,
+          'balance': 1200,
+        },
+      );
 
-    final created = await api.reserve(
-      itemId: 'i-1',
-      quantity: 2,
-      payWith: PayWith.points,
-      idempotencyKey: 'key-1',
-    );
-    await api.reserve(itemId: 'i-1', quantity: 2, payWith: PayWith.points);
+      final created = await api.reserve(
+        itemId: 'i-1',
+        quantity: 2,
+        payWith: PayWith.points,
+        idempotencyKey: 'key-1',
+      );
+      await api.reserve(
+        itemId: 'i-1',
+        quantity: 2,
+        payWith: PayWith.points,
+        idempotencyKey: 'key-1',
+      );
 
-    final [first, second] = adapter.requests;
-    expect(first.method, 'POST');
-    expect(first.path, '/api/v1/shop/reservations');
-    expect(first.headers['Idempotency-Key'], 'key-1');
-    expect(jsonDecode(first.data as String), {
-      'itemId': 'i-1',
-      'quantity': 2,
-      'payWith': 'Points',
-    });
-    expect(
-      second.headers['Idempotency-Key'],
-      matches(
-        RegExp(
-          r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-        ),
-      ),
-    );
-    expect(created.status, ReservationStatus.reserved);
-    expect(created.expiresAtUtc, DateTime.utc(2026, 12, 22, 8));
-  });
+      final [first, second] = adapter.requests;
+      expect(first.method, 'POST');
+      expect(first.path, '/api/v1/shop/reservations');
+      expect(first.headers['Idempotency-Key'], 'key-1');
+      expect(jsonDecode(first.data as String), {
+        'itemId': 'i-1',
+        'quantity': 2,
+        'payWith': 'Points',
+      });
+      expect(second.headers['Idempotency-Key'], 'key-1');
+      expect(created.status, ReservationStatus.reserved);
+      expect(created.expiresAtUtc, DateTime.utc(2026, 12, 22, 8));
+    },
+  );
 
   test('my reservations come back as a cursor page', () async {
     final (api, adapter) = _api(
