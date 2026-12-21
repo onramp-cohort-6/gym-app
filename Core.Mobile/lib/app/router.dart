@@ -6,6 +6,7 @@ import 'package:gymhive/app/app_shell.dart';
 import 'package:gymhive/app/placeholder_page.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/notifications/notifications_page.dart';
+import 'package:gymhive/app/sheet_page.dart';
 import 'package:gymhive/features/auth/forgot_password_page.dart';
 import 'package:gymhive/features/auth/sign_in_page.dart';
 import 'package:gymhive/features/auth/sign_up_page.dart';
@@ -35,6 +36,7 @@ import 'package:gymhive/features/settings/account_security_page.dart';
 import 'package:gymhive/features/settings/settings_page.dart';
 import 'package:gymhive/features/partners/partners_page.dart';
 import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
+import 'package:gymhive/features/partners/train_together_sheet.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/points/points_page.dart';
@@ -679,18 +681,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           targetId: state.uri.queryParameters['targetId'] ?? '',
         ),
       ),
-      top(
-        AppRoutes.memberPattern,
-        AppScreen.memberProfile,
-        idParam: 'userId',
-        routes: [
-          _placeholder(
-            AppRoutes.memberPattern,
-            AppRoutes.trainTogetherPattern,
-            AppScreen.trainTogether,
-            idParam: 'userId',
+      top(AppRoutes.memberPattern, AppScreen.memberProfile, idParam: 'userId'),
+      // Not nested under the member page: the sheet opens over whichever page
+      // pushed it. `extra` is the member's name, when the caller knows it.
+      GoRoute(
+        path: AppRoutes.trainTogetherPattern,
+        pageBuilder: (context, state) => SheetPage(
+          key: state.pageKey,
+          child: TrainTogetherSheet(
+            userId: state.pathParameters['userId']!,
+            memberName: state.extra as String?,
           ),
-        ],
+        ),
       ),
     ],
   );
