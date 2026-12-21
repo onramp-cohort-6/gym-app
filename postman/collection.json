@@ -6088,7 +6088,7 @@
         },
         {
           "name": "Create Media Upload",
-          "description": "Starts a direct image upload to R2: PUT the file to uploadUrl with exactly the returned headers, then call Mark Media Uploaded. Store the returned id as {{mediaId}}. kind 1 = Image (video is not available). mimeType image/jpeg, image/png or image/webp; at most 5 MB, 1080 x 1440. 409 Media.StorageNotConfigured unless FileStorage:Provider is Cloudflare; 422 Media.KindNotSupported.",
+          "description": "Starts a direct image upload to R2: PUT the file to uploadUrl with exactly the returned headers, then call Mark Media Uploaded. Store the returned id as {{mediaId}}. kind Image (Video is not available; kind and status are sent as names). mimeType image/jpeg, image/png or image/webp; at most 5 MB, 1080 x 1440. 409 Media.StorageNotConfigured unless FileStorage:Provider is Cloudflare; 422 Media.KindNotSupported.",
           "request": {
             "method": "POST",
             "header": [
@@ -6099,7 +6099,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"kind\": 1,\n  \"mimeType\": \"image/webp\",\n  \"sizeBytes\": 204800,\n  \"width\": 1080,\n  \"height\": 1440\n}",
+              "raw": "{\n  \"kind\": \"Image\",\n  \"mimeType\": \"image/webp\",\n  \"sizeBytes\": 204800,\n  \"width\": 1080,\n  \"height\": 1440\n}",
               "options": {
                 "raw": {
                   "language": "json"

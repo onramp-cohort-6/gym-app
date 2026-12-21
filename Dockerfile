@@ -15,7 +15,7 @@
 # =============================================================================
 # Stage 1: build the React client (Node)
 # =============================================================================
-FROM node:20-alpine AS client-build
+FROM node:26-alpine AS client-build
 WORKDIR /client
 
 # package*.json first: the npm ci layer is reused until a dependency changes. The cache mount keeps
@@ -84,6 +84,9 @@ RUN dotnet ef migrations bundle \
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS migrator
 # Pick up Ubuntu security fixes published after the base image was built (Trivy fails the image on fixable HIGH/CRITICAL).
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends libgssapi-krb5-2 && rm -rf /var/lib/apt/lists/*
+# /usr/bin/pebble is a Go service manager from the base image that nothing here runs. apt cannot update it and Trivy
+# flags fixable HIGH findings in it (Go stdlib, x/net), so remove it.
+RUN rm -f /usr/bin/pebble
 WORKDIR /app
 COPY --from=migrations-build /app/efbundle .
 # appsettings.json is read only for the design-time host; the connection string
@@ -98,6 +101,8 @@ FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 
 # Same reason as the migrator stage: apply security updates newer than the base image.
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
+# Same as the migrator stage: the unused pebble binary from the base image carries fixable HIGH findings.
+RUN rm -f /usr/bin/pebble
 
 # Non-root user: if the app is compromised, the attacker does not get root in the container.
 # The aspnet:11.0 base image is Ubuntu-based and has no addgroup/adduser wrappers,

@@ -254,6 +254,50 @@ public sealed class AppIntegrationSettingsGateTests(PgContainerFixture pg) : Int
         Assert.DoesNotContain(submittedSecret, response.SecretMasked);
     }
 
+    /// <summary>
+    /// A secret the size of a real Google service-account JSON key (the <c>firebase-push</c>
+    /// secret, about 2,400 characters) is accepted and stored; the old 2,000-character limit
+    /// refused every such key.
+    /// </summary>
+    [Fact]
+    public async Task UpdateAppIntegration_accepts_a_service_account_sized_secret()
+    {
+        var superAdmin = await SeedSuperAdminAsync();
+        var integration = await SeedIntegrationAsync(schemaJson: MixedSchema);
+        var secret = "{\"type\":\"service_account\",\"private_key\":\"" + new string('k', 2400) + "\"}";
+
+        await using var ctx = As(superAdmin.Id, superAdmin.Email);
+        var result = await ctx.Sender.Send(new UpdateAppIntegrationCommand(
+            Id: integration.Id, Name: null, Description: null, Category: null,
+            IsEnabled: null, Secret: secret, SettingsJson: null));
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+        await using var db = SeedDb();
+        var row = await db.AppIntegrations.SingleAsync(i => i.Id == integration.Id);
+        Assert.Equal(secret, ctx.Get<IAppIntegrationSecretProtector>().Decrypt(row.SecretEncrypted!));
+    }
+
+    /// <summary>
+    /// A secret longer than <see cref="UpdateAppIntegrationCommandValidator.MaxSecretLength"/> is
+    /// refused by validation and nothing is written.
+    /// </summary>
+    [Fact]
+    public async Task UpdateAppIntegration_secret_over_the_limit_is_rejected_and_saves_nothing()
+    {
+        var superAdmin = await SeedSuperAdminAsync();
+        var integration = await SeedIntegrationAsync(schemaJson: MixedSchema);
+
+        await using var ctx = As(superAdmin.Id, superAdmin.Email);
+        var result = await ctx.Sender.Send(new UpdateAppIntegrationCommand(
+            Id: integration.Id, Name: "Mutated Name", Description: null, Category: null,
+            IsEnabled: null, Secret: new string('s', UpdateAppIntegrationCommandValidator.MaxSecretLength + 1),
+            SettingsJson: null));
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal("Validation.Failed", result.Error.Code);
+        await AssertRowUnchangedAsync(integration.Id, integration.Name, null, null, expectedIsEnabled: false);
+    }
+
     [Fact]
     public async Task UpdateAppIntegration_non_platform_admin_is_forbidden()
     {

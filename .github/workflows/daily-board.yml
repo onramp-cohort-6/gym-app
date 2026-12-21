@@ -5,7 +5,7 @@ name: Daily board
 # button start working after development -> stage -> main. Until then run scripts/daily-board.sh by hand.
 on:
   schedule:
-    - cron: "0 5 * * *" # 07:00 Beirut (UTC+2 in winter)
+    - cron: "5 22 * * *" # 00:05 Beirut (UTC+2 in winter); script uses the Beirut date, so the new day is used
   workflow_dispatch:
     inputs:
       dry_run:

@@ -46,6 +46,29 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('AppButton link variant is plain text that still taps', (
+    tester,
+  ) async {
+    var taps = 0;
+    await pumpKit(
+      tester,
+      AppButton(
+        label: 'Forgot password?',
+        variant: AppButtonVariant.link,
+        expand: false,
+        onPressed: () => taps++,
+      ),
+    );
+    await tester.tap(find.text('Forgot password?'));
+    expect(taps, 1);
+    expect(tester.getSize(find.byType(FilledButton)).height, 48);
+  });
+
+  testWidgets('AppSpinner has the size it is given', (tester) async {
+    await pumpKit(tester, const AppSpinner(size: 24));
+    expect(tester.getSize(find.byType(AppSpinner)), const Size.square(24));
+  });
+
   for (final language in ['en', 'ar']) {
     testWidgets('controls are large enough and labelled ($language)', (
       tester,

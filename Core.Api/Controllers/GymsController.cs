@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Core.Api.Common.Mapping;
+using Core.Api.Common.Responses;
 using Core.Application.Features.Gyms.Commands.JoinGymByCode;
 using Core.Application.Features.Gyms.Commands.RegenerateJoinCode;
 
@@ -17,6 +18,7 @@ public sealed class GymsController(IMediator mediator) : ControllerBase
     /// <summary>Join a gym with its join code. Rate limited like the auth endpoints; a wrong code is a generic 404.</summary>
     [HttpPost("join")]
     [EnableRateLimiting("auth")]
+    [ProducesResponseType<BaseResponse<Guid>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Join([FromBody] JoinGymByCodeCommand command, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(command, cancellationToken);
@@ -25,6 +27,7 @@ public sealed class GymsController(IMediator mediator) : ControllerBase
 
     /// <summary>New join code for the session gym (gym admin). The old code stops working at once.</summary>
     [HttpPost("mine/join-code/regenerate")]
+    [ProducesResponseType<BaseResponse<JoinCodeDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> RegenerateJoinCode(CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new RegenerateJoinCodeCommand(), cancellationToken);

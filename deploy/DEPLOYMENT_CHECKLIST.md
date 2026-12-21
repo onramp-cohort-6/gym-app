@@ -25,6 +25,7 @@ frontend build / container environment.
 | 15 | `PUSH_PROVIDER` | no | `Logging` or `Firebase` | `Logging` (default) |
 | 16 | `AUTH_RATE_LIMIT_PER_MINUTE` | no | Requests per minute per client IP for login/refresh/register/reset/verify-email | `30` (default) |
 | 17 | `SWAGGER_ENABLED` | no | Serve Swagger/OpenAPI. Keep `false` on anything internet-facing | `false` (default) |
+| 17a | `STUBS_ENABLED` | no | Contract stub routes (S0.1) answer 200 with fixed sample data instead of 501. Staging only, when client teams build against it; never production | `false` (default) |
 | 18 | `REDIS_PASSWORD` | yes | Password of the bundled Redis cache. No commas or spaces (it is embedded in a connection string) | `openssl rand -hex 24` |
 | 19 | `REDIS_KEY_PREFIX` | no | Key prefix. Must be unique per instance if several instances ever share one Redis | `client1` (default `starter`) |
 | 20 | `REDIS_TTL_SECONDS` | no | Safety-net expiry of cached entries (explicit invalidation is the main mechanism) | `120` (default) |
