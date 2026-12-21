@@ -41,7 +41,8 @@ public sealed record ActiveDoubleWindowDto(string Name, DateTimeOffset EndsAt, i
 
 /// <summary>
 /// The caller's points screen. <see cref="WeekDays"/> are the gym-local dates this week with an accepted check-in;
-/// <see cref="NextLevel"/> and <see cref="PointsToNextLevel"/> are null at the top level.
+/// <see cref="NextLevel"/> and <see cref="PointsToNextLevel"/> are null at the top level. <see cref="BestStreakWeeks"/> is the
+/// longest streak so far (ER v4.2 <c>MemberPoints.BestStreakWeeks</c>).
 /// </summary>
 public sealed record PointsSummaryDto(
     int Balance,
@@ -50,14 +51,20 @@ public sealed record PointsSummaryDto(
     LevelDto? NextLevel,
     int? PointsToNextLevel,
     int StreakWeeks,
+    int BestStreakWeeks,
     int WeekVisits,
     int WeekTarget,
     IReadOnlyList<DateOnly> WeekDays,
     IReadOnlyList<WeekBonusDto> WeekBonuses,
     ActiveDoubleWindowDto? ActiveDoubleWindow);
 
-/// <summary>One points movement: plus earns, minus spends.</summary>
-public sealed record PointTransactionDto(Guid Id, DateTimeOffset OccurredAt, int Points, PointReason Reason, string Title, string? Detail);
+/// <summary>
+/// One points movement: plus earns, minus spends. <see cref="Points"/> is what was given; <see cref="OriginalPoints"/> is the
+/// amount before the daily cap cut it (null when it did not); <see cref="Multiplier"/> is 2 inside a double-points window
+/// (null outside one). ER v4.2 <c>PointTransactions</c>.
+/// </summary>
+public sealed record PointTransactionDto(
+    Guid Id, DateTimeOffset OccurredAt, int Points, PointReason Reason, string Title, string? Detail, int? OriginalPoints, decimal? Multiplier);
 
 /// <summary>One leaderboard row.</summary>
 public sealed record LeaderboardEntryDto(int Rank, Guid UserId, string DisplayName, string? AvatarUrl, string LevelName, int Points);

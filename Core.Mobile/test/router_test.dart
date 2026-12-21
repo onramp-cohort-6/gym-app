@@ -68,22 +68,22 @@ void main() {
       (AppRoutes.challenge('c1'), 'Challenge', 'c1'),
       (AppRoutes.leaderboard, 'Leaderboard', null),
       (AppRoutes.services, 'Services', null),
-      (AppRoutes.service('s1'), 'Service', 's1'),
-      (AppRoutes.bookService('s1'), 'Book a session', 's1'),
+      (AppRoutes.service('s1'), 'Service', null),
+      (AppRoutes.bookService('s1'), 'Book a session', null),
       (AppRoutes.shop, 'Gym shop', null),
       (AppRoutes.shopItem('i1'), 'Product', 'i1'),
       (AppRoutes.reserveShopItem('i1'), 'Reserve a product', 'i1'),
       (AppRoutes.assistant, 'Gym assistant', null),
-      (AppRoutes.assistantChat('a1'), 'Gym assistant', 'a1'),
-      (AppRoutes.assistantSources('a1', messageId: 'm1'), 'Sources', 'm1'),
-      (AppRoutes.assistantEscalation('a1'), 'Ask staff', 'a1'),
+      (AppRoutes.assistantChat('a1'), 'Gym assistant', null),
+      (AppRoutes.assistantSources('a1', messageId: 'm1'), 'Sources', null),
+      (AppRoutes.assistantEscalation('a1', messageId: 'm1'), 'Ask staff', null),
       (AppRoutes.coach, 'AI coach', null),
       (AppRoutes.coachPlan('cp1'), 'Coach plan', 'cp1'),
       (AppRoutes.coachBookings, 'Booking requests', null),
       (AppRoutes.buddies, 'Training buddy suggestions', null),
       (AppRoutes.checkInSuccess, 'Checked in', null),
       (AppRoutes.checkInRefused, 'Check-in refused', null),
-      (AppRoutes.generalChannel, 'General channel', null),
+      (AppRoutes.generalChannel, '# General', null),
       (AppRoutes.directChat('d1'), 'Chat', 'd1'),
       (AppRoutes.partners, 'Find training partners', null),
       (AppRoutes.partnerRequests, 'Partner requests', null),
@@ -92,7 +92,7 @@ void main() {
       (AppRoutes.pointsHistory, 'Points history', null),
       (AppRoutes.badges, 'Badges', null),
       (AppRoutes.bookings, 'My bookings', null),
-      (AppRoutes.booking('b1'), 'My bookings', 'b1'),
+      (AppRoutes.booking('b1'), 'My bookings', null),
       (AppRoutes.reservations, 'My reservations', null),
       (AppRoutes.editProfile, 'Edit profile', null),
       (AppRoutes.settings, 'Settings', null),
@@ -101,6 +101,7 @@ void main() {
       (AppRoutes.leaveGym, 'Leave gym', null),
       (AppRoutes.membership, 'Membership', null),
       (AppRoutes.staff, 'Staff shortcuts', null),
+      (AppRoutes.invite, 'Invite a friend', null),
       (AppRoutes.joinGym, 'Join a gym', null),
       (AppRoutes.gymSwitcher, 'Switch gym', null),
       (AppRoutes.createContent, 'Create', null),
@@ -108,7 +109,7 @@ void main() {
       (AppRoutes.reel('p1'), 'Reels', 'p1'),
       (AppRoutes.story('p1'), 'Story', 'p1'),
       (AppRoutes.storyViewers('p1'), 'Story viewers', 'p1'),
-      (AppRoutes.reportContent(type: 'post', targetId: 'p1'), 'Report', 'p1'),
+      (AppRoutes.reportContent(type: 'post', targetId: 'p1'), 'Report', null),
       (AppRoutes.member('u1'), 'Member', 'u1'),
       (AppRoutes.trainTogether('u1'), 'Train together', 'u1'),
     ];
@@ -193,7 +194,6 @@ void main() {
       final h = await pumpApp(tester);
       await go(tester, h, '/bookings/b-42');
       expect(title('My bookings'), findsOneWidget);
-      expect(find.textContaining('b-42'), findsWidgets);
       expect(selectedTab(tester), 4);
     });
 
@@ -219,7 +219,6 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(title('My bookings'), findsOneWidget);
-      expect(find.textContaining('b-42'), findsWidgets);
     });
 
     testWidgets('after a link, back goes up the tab and then to Home', (

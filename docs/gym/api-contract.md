@@ -19,6 +19,7 @@ Status: P.6A skeleton (2026-12-17). Ali owns this file (F19) and its follow-up i
 - **Enums.** Gym enums (statuses, types, kinds) are sent as their names, e.g. `Active`, `Reel`, with a per-enum `JsonStringEnumConverter` attribute. Starter enums keep numbers, so the existing client does not break.
 - **Money.** Decimal, 2 places; the currency comes from the gym settings.
 - **Media.** A post, challenge cover or knowledge PDF references a `mediaAssetId` from `POST /media/uploads`. The server shows it only once the asset is `Ready`.
+- **OpenAPI document** (`/openapi/v1.json`) is OpenAPI 3.1, the version the client generators read. Every operation has an `operationId` `Controller_Action` (a stub controller's `Stubs` suffix dropped, e.g. `MyPoints_GetPoints`); the generated client methods are named after it, so a real controller that replaces a stub keeps the stub's controller name (without `Stubs`) and its action names. Numbers are described as `integer` or `number` only (the server still reads a number sent as a string). A timestamp in a JSON body is a string with the pattern `^\d{8} \d{2}:\d{2}:\d{2}$` (`ddMMyyyy HH:mm:ss`, UTC) and no `format`; a timestamp in a query string (`from`/`to` on the starter's activity and jobs routes) stays `format: date-time`, because the query binder reads ISO 8601.
 - **Stubs** (S0.1, S0.2). Each stub returns the real envelope with sample data matching the Stitch text. With `Stubs:Enabled` off, a stub answers 501 `Stub.Disabled`. In `/openapi/v1.json` a stub operation carries `x-stub: true` and its route-specific codes in `x-error-codes`.
 
 ## Module tags
@@ -52,9 +53,12 @@ Status: P.6A skeleton (2026-12-17). Ali owns this file (F19) and its follow-up i
 | GET | `/gyms/mine/settings` | gym admin | `GymSettings`: address, phone, description, latitude, longitude, check-in radius, booking cancel window, partner request expiry, decline wait |
 | PUT | `/gyms/mine/settings` | gym admin | Same fields; radius 25 to 1000 m (422 `GymSettings.RadiusOutOfRange`) |
 | POST | `/gyms/mine/join-code/regenerate` | gym admin | Existing |
-| GET | `/gyms/mine/members` | `users.read` | Offset page; `search`, `status` (active, left), `role`. Row: name, avatar, role, points, last visit, subscription status |
+| GET | `/gyms/mine/members` | `users.read` | Offset page; `search`, `status` (Pending, Active, Rejected, Left; ER v4.2 `WorkspaceMemberships.Status`), `role`. Row: name, avatar, role, points, last visit, subscription status |
 | GET | `/gyms/mine/members/{userId}` | `users.read` | Profile, points, level, last visit, current subscription, open dues |
 | GET | `/gyms/mine/members/lookup` | `users.read`, `checkin.manage` or `payments.record` | `search` (min 2 chars), max 20 results. Returns only id, name, photo and member number, so Front desk can find a member without `users.read` |
+| GET | `/gyms/mine/join-requests` | `checkin.manage` | Join approval (ER v4.2): with `GymSettings.JoinRequiresApproval` on, a join waits here. Offset page; `status` (Pending, Rejected; default Pending). Row: userId, displayName, avatarUrl, requestedAt, status, referredByName? (the member whose invite code was used), decidedAt?, decidedByName?. Its own route with `checkin.manage` (Admin, Manager, Front desk), because Front desk has no `users.read` for the members list |
+| POST | `/gyms/mine/members/{userId}/approve` | `checkin.manage` | Approves a Pending join: status Active, sets `ApprovedByUserId` and `ApprovedAt`. Returns userId, status, decidedAt. 404 `Member.NotFound`, 409 `Member.NotPending` |
+| POST | `/gyms/mine/members/{userId}/reject` | `checkin.manage` | reason? (max 200). Rejects a Pending join: status Rejected, sets `ApprovedByUserId` and `ApprovedAt`. The reason goes only into the member's notification; it is not stored (no ER column). A rejected user may ask again. Returns userId, status, decidedAt. 404 `Member.NotFound`, 409 `Member.NotPending` |
 | GET | `/gyms/mine/dashboard` | `dashboard.access` | Tiles: members today, check-ins, bookings, overdue dues, open reports, comeback results |
 
 `DailyPointCap` is stored on `GymSettings` (default 300 points per member per gym-local day, ER v4.2) but is treated as a constant in V1: it is not in GET/PUT `/gyms/mine/settings` and no route changes it. A later version may make it editable.
@@ -162,10 +166,10 @@ Feature key: none.
 | POST | `/auth/register` | public | Existing. email, password, firstName?, lastName?, username?. No date of birth or gender at sign-up | userId. The app then signs in | 409 `User.EmailTaken`, 409 `Username.Taken`, 403 `Auth.SignUpClosed` |
 | POST | `/auth/login` | public | Existing. identifier (email or username), password. The mobile app sends `X-Client: native` | accessToken, refreshToken, requiresMfa, mfaChallengeToken, mustChangePassword | 401 `Auth.InvalidCredentials`, 403 `Auth.AccountDeactivated` |
 | POST | `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password` | public or token | Existing, no change | Existing | Existing |
-| GET | `/auth/my-workspaces` | member | Existing. The gym switcher | items[]: workspaceId, workspaceName, displayName, logoUrl, timeZone, roleName, isCurrent, isWorkspaceActive | |
+| GET | `/auth/my-workspaces` | member | Existing. The gym switcher | items[]: workspaceId, workspaceName, displayName, logoUrl, timeZone, roleName, isCurrent, isWorkspaceActive. Adds membershipStatus (Pending, Active), so the switcher shows a pending gym greyed out (ER v4.2 join approval; built in #267) | |
 | POST | `/auth/switch-workspace` | member | Existing. workspaceId, refreshToken (native) | New token pair for that gym | 403 `Auth.WorkspaceDeactivated` |
-| POST | `/gyms/join/preview` | member | Rate limited like join. code (gym code or member invite code). POST, so the code stays out of URLs | gymName, logoUrl, address, description, codeKind (Gym, Member) | 404 `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember` |
-| POST | `/gyms/join` | member | Existing. code (gym code or member invite code; a member code stores `ReferredByUserId`) | Existing: the gym id | 404 `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed` |
+| POST | `/gyms/join/preview` | member | Rate limited like join. code (gym code or member invite code). POST, so the code stays out of URLs | gymName, logoUrl, address, description, codeKind (Gym, Member), requiresApproval (`GymSettings.JoinRequiresApproval`, ER v4.2) | 404 `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember` |
+| POST | `/gyms/join` | member | Existing. code (gym code or member invite code; a member code stores `ReferredByUserId`) | Existing: the gym id. Adds status (Pending, Active): Pending while the gym requires approval (ER v4.2; built in #267) | 404 `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed` |
 | GET | `/me/profile` | member | | userId, firstName, lastName, displayName, avatarUrl, username, memberNumber, bio, goals, experienceLevel, preferredTimes, dateOfBirth?, gender?, levelName, lookingForPartner, showOnLeaderboard, pushEnabled, inAppEnabled | |
 | PUT | `/me/profile` | member | firstName, lastName, bio?, goals?, experienceLevel? (Beginner, Intermediate, Advanced), preferredTimes?, dateOfBirth? (`ddMMyyyy`), gender? | The updated profile | |
 | PUT | `/me/preferences` | member | lookingForPartner?, showOnLeaderboard?, pushEnabled?, inAppEnabled?. An omitted field stays unchanged. There is no "Allow Direct Messages" switch | The four values | |
@@ -327,8 +331,8 @@ Feature key: `gym.checkIn`.
 
 | Method | Route | Who | Request | Response | Errors |
 |---|---|---|---|---|---|
-| GET | `/me/points` | member | | balance, lifetimePoints, level (number, name, minLifetimePoints), nextLevel (same fields, null at the top), pointsToNextLevel, streakWeeks, weekVisits, weekTarget, weekDays[], weekBonuses[] (visits, points), activeDoubleWindow (name, endsAt, multiplier) | |
-| GET | `/me/points/transactions` | member | Cursor page; direction? (earned, spent) | id, occurredAt, points, reason, title, detail | |
+| GET | `/me/points` | member | | balance, lifetimePoints, level (number, name, minLifetimePoints), nextLevel (same fields, null at the top), pointsToNextLevel, streakWeeks, bestStreakWeeks (`MemberPoints.BestStreakWeeks`, ER v4.2; the profile's streak card reads it here), weekVisits, weekTarget, weekDays[], weekBonuses[] (visits, points), activeDoubleWindow (name, endsAt, multiplier) | |
+| GET | `/me/points/transactions` | member | Cursor page; direction? (earned, spent) | id, occurredAt, points, reason, title, detail, originalPoints? (the amount before the daily cap cut it, null otherwise), multiplier? (2 inside a double-points window, null otherwise); ER v4.2 `PointTransactions` | |
 | GET | `/leaderboards` | member | period (month, all) | periodStart, periodEnd, entries[] (top 10: rank, userId, displayName, avatarUrl, levelName, points), me (rank, points, isHidden) | |
 | GET | `/point-rules` | `points.rules.manage` | | items[]: code, points, isEnabled | |
 | PUT | `/point-rules/{code}` | `points.rules.manage` | points, isEnabled | The updated rule | 404 `PointRule.NotFound` |
@@ -336,7 +340,7 @@ Feature key: `gym.checkIn`.
 | POST | `/double-points-windows` | `points.rules.manage` | name, startsAt, endsAt, multiplier | The new window | 409 `DoublePoints.Overlaps` |
 | PUT | `/double-points-windows/{id}` | `points.rules.manage` | Same as create | The updated window | 404 `DoublePoints.NotFound`, 409 `DoublePoints.Overlaps` |
 | DELETE | `/double-points-windows/{id}` | `points.rules.manage` | | | 404 `DoublePoints.NotFound` |
-| GET | `/gyms/mine/members/{userId}/points` | `points.adjust` | cursor, take | balance, lifetimePoints, levelName, transactions (cursor page) | 404 `Member.NotFound` |
+| GET | `/gyms/mine/members/{userId}/points` | `points.adjust` | cursor, take | balance, lifetimePoints, levelName, transactions (cursor page, same rows as `/me/points/transactions`, with originalPoints? and multiplier?) | 404 `Member.NotFound` |
 | POST | `/gyms/mine/members/{userId}/points/adjustments` | `points.adjust` | Key. points (plus or minus), reason (max 200, saved as `PointTransactions.Note`) | transactionId, balance | 404 `Member.NotFound`, 409 `Points.InsufficientBalance` |
 
 ### M4 Badges (F12)

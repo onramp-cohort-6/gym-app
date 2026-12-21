@@ -48,10 +48,14 @@ builder.Services.AddSingleton<IUserIdProvider, ClaimsUserIdProvider>();
 builder.Services.AddSingleton<HubConnectionRegistry>();
 builder.Services.AddOpenApi(options =>
 {
+    // 3.1, not the newer default: the client generators (Dart S0.3, TypeScript S0.4) read 3.1.
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1;
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
     options.AddDocumentTransformer<GymContractTransformer>();
     options.AddOperationTransformer<GymContractTransformer>();
     options.AddSchemaTransformer<GymLocalValueSchemaTransformer>();
+    options.AddSchemaTransformer<NumericSchemaTransformer>();
+    options.AddSchemaTransformer<TimestampSchemaTransformer>();
 });
 builder.Services.AddProblemDetails();
 builder.Services.AddApplication();
