@@ -57,5 +57,14 @@ String coachFailureText(AppLocalizations l10n, CoachFailure failure) =>
       CoachFailure.noMatchingSessions => l10n.coachErrorNoSessions,
       CoachFailure.planNotFound => l10n.coachErrorNotFound,
       CoachFailure.planNotDraft => l10n.coachErrorNotDraft,
+      CoachFailure.planNotAccepted => l10n.coachErrorNotAccepted,
       CoachFailure.offline => l10n.coachErrorOffline,
     };
+
+/// Why one item was not booked, from the codes of `POST /bookings`.
+String bookingErrorText(AppLocalizations l10n, String code) => switch (code) {
+  'Booking.SessionFull' => l10n.coachBookingFull,
+  'Booking.AlreadyBooked' => l10n.coachBookingAlready,
+  'Session.NotBookable' || 'Session.NotFound' => l10n.coachBookingClosed,
+  _ => l10n.coachBookingFailed,
+};

@@ -468,5 +468,19 @@
   "coachErrorNoSessions": "لا توجد حصص تناسب أوقاتك. غيّر أوقاتك المفضّلة وحاول مرة أخرى.",
   "coachErrorNotFound": "لم يتم العثور على هذه الخطة.",
   "coachErrorNotDraft": "تم الرد على هذه الخطة من قبل.",
-  "coachErrorOffline": "حدث خطأ. تحقق من اتصالك وحاول مرة أخرى."
+  "coachErrorOffline": "حدث خطأ. تحقق من اتصالك وحاول مرة أخرى.",
+  "coachReviewBookings": "مراجعة طلبات الحجز ({count})",
+  "coachBookingsIntro": "اختر الحصص التي تريدها. لن يُرسل أي شيء قبل أن تؤكد.",
+  "coachNeedsApproval": "تحتاج إلى موافقة الموظفين",
+  "coachInstantConfirmation": "تُؤكَّد فورًا",
+  "coachSubmitRequests": "إرسال طلبات الحجز ({count})",
+  "coachConfirmTitle": "إرسال هذه الطلبات؟",
+  "coachConfirmMessage": "الحصص المطلوب حجزها: {count}. ما يحتاج منها إلى موافقة ينتظر موظفي النادي.",
+  "coachConfirmSend": "إرسال الطلبات",
+  "coachGoToBookings": "الانتقال إلى حجوزاتي",
+  "coachBookingFull": "هذه الحصة ممتلئة",
+  "coachBookingAlready": "حجزت هذه الحصة من قبل",
+  "coachBookingClosed": "لا يمكن حجز هذه الحصة",
+  "coachBookingFailed": "تعذّر حجز هذه الحصة",
+  "coachErrorNotAccepted": "اقبل الخطة قبل الحجز."
 }

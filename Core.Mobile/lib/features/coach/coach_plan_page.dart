@@ -95,6 +95,8 @@ class _CoachPlanPageState extends ConsumerState<CoachPlanPage> {
       CoachPlanStatus.declined => (l10n.coachStatusDeclined, AppStatus.error),
     };
 
+    final bookable = plan.items.where((item) => item.isBookable).length;
+
     return SafeArea(
       top: false,
       child: ListView(
@@ -139,6 +141,12 @@ class _CoachPlanPageState extends ConsumerState<CoachPlanPage> {
               onPressed: _isDeciding ? null : () => _decide(accept: false),
             ),
           ],
+          if (plan.status == CoachPlanStatus.accepted && bookable > 0)
+            AppButton(
+              label: l10n.coachReviewBookings(bookable),
+              onPressed: () =>
+                  context.push(AppRoutes.coachBookingsFor(plan.id)),
+            ),
         ],
       ),
     );

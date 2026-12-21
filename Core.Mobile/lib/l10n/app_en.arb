@@ -697,5 +697,22 @@
   "coachErrorNoSessions": "No sessions match your times. Change your preferred times and try again.",
   "coachErrorNotFound": "This plan was not found.",
   "coachErrorNotDraft": "This plan was already answered.",
-  "coachErrorOffline": "Something went wrong. Check your connection and try again."
+  "coachErrorOffline": "Something went wrong. Check your connection and try again.",
+  "coachReviewBookings": "Review booking requests ({count})",
+  "@coachReviewBookings": {"placeholders": {"count": {"type": "int"}}},
+  "coachBookingsIntro": "Pick the sessions you want. Nothing is sent until you confirm.",
+  "coachNeedsApproval": "Needs staff approval",
+  "coachInstantConfirmation": "Confirmed at once",
+  "coachSubmitRequests": "Send booking requests ({count})",
+  "@coachSubmitRequests": {"placeholders": {"count": {"type": "int"}}},
+  "coachConfirmTitle": "Send these requests?",
+  "coachConfirmMessage": "Sessions to book: {count}. Those that need approval wait for the gym's staff.",
+  "@coachConfirmMessage": {"placeholders": {"count": {"type": "int"}}},
+  "coachConfirmSend": "Send requests",
+  "coachGoToBookings": "Go to My bookings",
+  "coachBookingFull": "This session is full",
+  "coachBookingAlready": "You already booked this",
+  "coachBookingClosed": "This session can't be booked",
+  "coachBookingFailed": "Could not book this",
+  "coachErrorNotAccepted": "Accept the plan before booking."
 }
