@@ -64,10 +64,13 @@ export default function usePagedList<T>({
         setAppliedSearch('')
     }, [resetKey])
 
-    // A different filter set starts from the top; the search text stays.
-    useEffect(() => {
+    // A different filter set starts from the top; the search text stays. Adjusted while rendering (not in an
+    // effect), so the fetch below never runs once with the new filters and the old page.
+    const [seenFilterKey, setSeenFilterKey] = useState(filterKey)
+    if (seenFilterKey !== filterKey) {
+        setSeenFilterKey(filterKey)
         setPage(1)
-    }, [filterKey])
+    }
 
     // The search box applies after a pause, and always restarts at page 1.
     useEffect(() => {

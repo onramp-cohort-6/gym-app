@@ -1,4 +1,4 @@
-import { createElement, useCallback, useMemo, useState } from 'react'
+import { createElement, useCallback, useMemo, useRef, useState } from 'react'
 import usePagedList from '@/hooks/usePagedList'
 import Notification from '@/kit/ui/Notification'
 import toast from '@/kit/ui/toast'
@@ -68,8 +68,11 @@ export default function useListPage<
     const [drawerOpen, setDrawerOpen] = useState(false)
     const [editing, setEditing] = useState<T | null>(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
+    // A second submit (a fast double Enter) is ignored while one is in flight; state alone updates too late.
+    const submitting = useRef(false)
     const [removing, setRemoving] = useState<T | null>(null)
     const [isRemoving, setIsRemoving] = useState(false)
+    const removingNow = useRef(false)
 
     const labels = useMemo(
         () => ({ ...DEFAULT_LABELS, ...labelOverrides }),
@@ -108,6 +111,8 @@ export default function useListPage<
 
     const submit = useCallback(
         async (values: TValues): Promise<boolean> => {
+            if (submitting.current) return false
+            submitting.current = true
             setIsSubmitting(true)
             try {
                 if (editing) {
@@ -127,6 +132,7 @@ export default function useListPage<
                 showApiErrorToast(error, labels.saveFailed)
                 return false
             } finally {
+                submitting.current = false
                 setIsSubmitting(false)
             }
         },
@@ -134,7 +140,8 @@ export default function useListPage<
     )
 
     const confirmRemoval = useCallback(async () => {
-        if (!removing || !remove) return
+        if (!removing || !remove || removingNow.current) return
+        removingNow.current = true
         setIsRemoving(true)
         try {
             await remove(removing)
@@ -144,6 +151,7 @@ export default function useListPage<
         } catch (error) {
             showApiErrorToast(error, labels.removeFailed)
         } finally {
+            removingNow.current = false
             setIsRemoving(false)
         }
     }, [removing, remove, labels, reload])

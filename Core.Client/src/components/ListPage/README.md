@@ -67,3 +67,10 @@ server refused: the drawer stays open with the typed values and the error is sho
 - Column sorting is not part of it: the list endpoints sort on the server and take no sort parameter yet.
 - `rowActions(item)` adds extra buttons before Edit and Delete. `drawerWidth` and `pageSizes` are optional.
 - Nothing here calls the API itself, so the generated client (#66) plugs in by changing the functions you pass.
+- Define `labels` outside the component (a constant) or memoize them. An object literal written inside the hook
+  call is a new object every render, which rebuilds the callbacks and the table columns each time.
+- Under `manualSorting` a column with an `accessorKey` shows sort arrows that do nothing (the server does the
+  sorting and takes no sort parameter yet). Give such columns `enableSorting: false`. Columns with only an `id`
+  and a `cell`, as in the demo, have no arrows.
+- A second submit while a save is in flight (a fast double Enter) is ignored, and the drawer ignores close
+  requests (overlay, Esc, close button) until the save has answered.

@@ -29,6 +29,10 @@ function ListPage<T, TValues, TFilters extends object = Record<string, never>>({
     const { list, drawer, removal, labels, canCreate, canEdit, canRemove } =
         state
     const { openEdit } = drawer
+    // Closing mid-save would lose the typed values if the server then refuses, so it waits for the answer.
+    const closeDrawer = () => {
+        if (!drawer.isSubmitting) drawer.close()
+    }
     const openRemoval = removal.open
 
     const hasActions = canEdit || canRemove || Boolean(rowActions)
@@ -130,8 +134,8 @@ function ListPage<T, TValues, TFilters extends object = Record<string, never>>({
                 isOpen={drawer.isOpen}
                 width={drawerWidth}
                 title={drawer.item ? labels.editTitle : labels.createTitle}
-                onClose={drawer.close}
-                onRequestClose={drawer.close}
+                onClose={closeDrawer}
+                onRequestClose={closeDrawer}
             >
                 {drawer.isOpen &&
                     renderForm({
