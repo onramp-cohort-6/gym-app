@@ -849,5 +849,17 @@
   "partnersEmptyTitle": "No members match",
   "partnersEmptyMessage": "Try other filters or search words.",
   "partnersRequests": "Requests",
-  "partnersOpen": "Open"
+  "partnersOpen": "Open",
+  "memberLooking": "Looking for a training partner",
+  "memberMessage": "Message",
+  "memberTrainingProfile": "Training profile",
+  "memberGoals": "Goals",
+  "memberExperience": "Experience",
+  "memberSchedule": "Usual times",
+  "memberAchievements": "Achievements",
+  "memberLevel": "Level {number} · {name}",
+  "@memberLevel": {"placeholders": {"number": {"type": "int"}, "name": {"type": "String"}}},
+  "memberNoBadges": "No badges yet",
+  "memberNotFoundTitle": "Member not found",
+  "memberNotFoundMessage": "They may have left this gym."
 }

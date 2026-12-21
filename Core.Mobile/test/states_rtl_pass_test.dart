@@ -74,6 +74,7 @@ final _screens = <(String, SessionState)>[
   (AppRoutes.chats, _active),
   (AppRoutes.generalChannel, _active),
   (AppRoutes.partners, _active),
+  (AppRoutes.member('u1'), _active),
   (AppRoutes.assistant, _active),
   (AppRoutes.reportContent(type: 'post', targetId: 'p1'), _active),
 ];

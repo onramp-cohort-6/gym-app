@@ -33,6 +33,7 @@ import 'package:gymhive/features/leave_gym/leave_gym_page.dart';
 import 'package:gymhive/features/report/report_page.dart';
 import 'package:gymhive/features/settings/account_security_page.dart';
 import 'package:gymhive/features/settings/settings_page.dart';
+import 'package:gymhive/features/partners/member_profile_page.dart';
 import 'package:gymhive/features/partners/partners_page.dart';
 import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
@@ -679,10 +680,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           targetId: state.uri.queryParameters['targetId'] ?? '',
         ),
       ),
-      top(
-        AppRoutes.memberPattern,
-        AppScreen.memberProfile,
-        idParam: 'userId',
+      GoRoute(
+        path: AppRoutes.memberPattern,
+        builder: (context, state) =>
+            MemberProfilePage(userId: state.pathParameters['userId']!),
         routes: [
           _placeholder(
             AppRoutes.memberPattern,

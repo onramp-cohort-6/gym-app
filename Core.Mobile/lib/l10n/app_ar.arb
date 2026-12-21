@@ -523,5 +523,16 @@
   "partnersEmptyTitle": "لا يوجد أعضاء مطابقون",
   "partnersEmptyMessage": "جرّب مرشحات أو كلمات بحث أخرى.",
   "partnersRequests": "الطلبات",
-  "partnersOpen": "متاح"
+  "partnersOpen": "متاح",
+  "memberLooking": "يبحث عن شريك تمرين",
+  "memberMessage": "مراسلة",
+  "memberTrainingProfile": "ملف التمرين",
+  "memberGoals": "الأهداف",
+  "memberExperience": "الخبرة",
+  "memberSchedule": "الأوقات المعتادة",
+  "memberAchievements": "الإنجازات",
+  "memberLevel": "المستوى {number} · {name}",
+  "memberNoBadges": "لا توجد شارات بعد",
+  "memberNotFoundTitle": "لم يتم العثور على العضو",
+  "memberNotFoundMessage": "ربما غادر هذا النادي."
 }
