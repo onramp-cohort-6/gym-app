@@ -48,7 +48,6 @@ class TrainTogetherSheet extends ConsumerWidget {
         padding: EdgeInsetsDirectional.only(
           start: AppSpacing.page,
           end: AppSpacing.page,
-          top: AppSpacing.lg,
           bottom: AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: Column(
