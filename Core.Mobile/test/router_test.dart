@@ -95,7 +95,7 @@ void main() {
       (AppRoutes.assistantSources('a1', messageId: 'm1'), 'Sources', null),
       (AppRoutes.assistantEscalation('a1', messageId: 'm1'), 'Ask staff', null),
       (AppRoutes.coach, 'AI coach', null),
-      (AppRoutes.coachPlan('cp1'), 'Coach plan', 'cp1'),
+      (AppRoutes.coachPlan('cp1'), 'Coach plan', null),
       (AppRoutes.coachBookings, 'Booking requests', null),
       (AppRoutes.buddies, 'Training buddy suggestions', null),
       (AppRoutes.checkInSuccess, 'Checked in', null),

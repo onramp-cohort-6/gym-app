@@ -12,6 +12,8 @@ import 'package:gymhive/features/auth/welcome_page.dart';
 import 'package:gymhive/features/assistant/assistant_page.dart';
 import 'package:gymhive/features/assistant/escalation_page.dart';
 import 'package:gymhive/features/assistant/sources_page.dart';
+import 'package:gymhive/features/coach/coach_page.dart';
+import 'package:gymhive/features/coach/coach_plan_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/chats/general_channel_page.dart';
 import 'package:gymhive/features/check_in/check_in_models.dart';
@@ -422,16 +424,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                       messageId: state.uri.queryParameters['messageId'] ?? '',
                     ),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.coach,
-                    AppScreen.aiCoach,
+                  GoRoute(
+                    path: AppRoutes.coach.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => const CoachPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.coachPlanPattern,
-                    AppScreen.aiCoachPlan,
-                    idParam: 'coachPlanId',
+                  GoRoute(
+                    path: AppRoutes.coachPlanPattern.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => CoachPlanPage(
+                      coachPlanId: state.pathParameters['coachPlanId']!,
+                    ),
                   ),
                   _placeholder(
                     AppRoutes.explore,
