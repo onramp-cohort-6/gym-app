@@ -401,5 +401,18 @@
   "escalationFromStaff": "{name} · طاقم النادي",
   "escalationStaffFallback": "الطاقم",
   "escalationClosed": "تم إغلاق هذا الطلب بدون رد.",
-  "escalationCheck": "التحقق من وجود رد"
+  "escalationCheck": "التحقق من وجود رد",
+  "sampleDataMessage": "بيانات تجريبية. هذه الشاشة غير متصلة بالخادم بعد.",
+  "checkInLocationDeniedTitle": "الوصول إلى الموقع متوقف",
+  "checkInLocationDeniedMessage": "نحتاج إلى موقعك لنتأكد من وجودك في النادي. لم تتم إضافة أي نقاط.",
+  "checkInTooFarTitle": "أنت خارج النادي",
+  "checkInTooFarMessage": "يبدو أنك خارج منطقة تسجيل الحضور في النادي. اقترب من المدخل ثم امسح الرمز مرة أخرى.",
+  "checkInQrInvalidTitle": "رمز QR هذا لا يعمل",
+  "checkInQrInvalidMessage": "هذا ليس رمز تسجيل الحضور الحالي لناديك. امسح رمز QR الموجود عند مكتب الاستقبال.",
+  "checkInAlreadyTodayTitle": "سجّلت حضورك اليوم",
+  "checkInAlreadyTodayMessage": "لقد سجّلت حضورك اليوم. تسجيل حضور واحد في اليوم يمنحك النقاط.",
+  "checkInAlreadyTodayAtMessage": "لقد سجّلت حضورك اليوم عند {time}. تسجيل حضور واحد في اليوم يمنحك النقاط.",
+  "checkInScanAgain": "امسح مرة أخرى",
+  "checkInOpenLocationSettings": "افتح إعدادات الموقع",
+  "checkInBackHome": "العودة إلى الرئيسية"
 }
