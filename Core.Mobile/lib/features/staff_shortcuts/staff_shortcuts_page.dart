@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/staff_shortcuts_provider.dart';
 import 'package:gymhive/features/staff_shortcuts/sections/staff_count_tile.dart';
+import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_providers.dart';
 import 'package:gymhive/infrastructure/api/staff_api.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -16,16 +17,28 @@ class StaffShortcutsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final provider = staffShortcutsProvider(ref.watch(activeGymIdProvider));
+    final gymId = ref.watch(activeGymIdProvider);
+    final provider = staffShortcutsProvider(gymId);
+    final joinProvider = joinRequestCountProvider(gymId);
     final shortcuts = ref.watch(provider);
     void retry() => ref.invalidate(provider);
+    Future<void> refresh() async {
+      ref.invalidate(joinProvider);
+      try {
+        ref.invalidate(provider);
+        await ref.read(provider.future);
+      } on ApiException {
+        // The page shows the failure from the provider's state.
+      }
+    }
+
     return Scaffold(
       appBar: AppTopBar(title: l10n.screenStaffShortcuts),
       body: SafeArea(
         top: false,
         child: switch (shortcuts) {
           AsyncData(:final value?) => RefreshIndicator(
-            onRefresh: () => ref.refresh(provider.future),
+            onRefresh: refresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsetsDirectional.symmetric(
@@ -50,6 +63,26 @@ class StaffShortcutsPage extends ConsumerWidget {
                     title: l10n.staffTodaysCheckIns,
                     count: count,
                   ),
+                // The join requests list needs the same permission as check-ins.
+                if (value.todaysCheckIns != null)
+                  switch (ref.watch(joinProvider)) {
+                    AsyncData(value: final count?) => StaffCountTile(
+                      icon: Symbols.person_add,
+                      title: l10n.staffJoinRequests,
+                      count: count,
+                    ),
+                    AsyncData() => const SizedBox.shrink(),
+                    AsyncError() => Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: AppSpacing.lg,
+                      ),
+                      child: AppStateView.error(
+                        isCompact: true,
+                        onRetry: () => ref.invalidate(joinProvider),
+                      ),
+                    ),
+                    _ => const AppSkeletonListTile(),
+                  },
               ],
             ),
           ),

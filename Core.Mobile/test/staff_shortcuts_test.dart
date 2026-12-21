@@ -26,6 +26,7 @@ Future<ProviderContainer> _open(
   ResponseBody Function() answer, {
   String route = AppRoutes.staff,
   String language = 'en',
+  ResponseBody Function()? joins,
 }) async {
   final container = ProviderContainer(
     overrides: [
@@ -37,7 +38,11 @@ Future<ProviderContainer> _open(
           baseUrl: 'http://api.test',
           tokens: InMemoryTokenProvider(),
           language: () => language,
-          adapter: FakeHttpAdapter((_) => answer()),
+          adapter: FakeHttpAdapter(
+            (request) => request.path.endsWith('join-requests')
+                ? (joins ?? () => _joinPage(0))()
+                : answer(),
+          ),
         ),
       ),
     ],
@@ -58,6 +63,17 @@ Future<ProviderContainer> _open(
 }
 
 ResponseBody _forbidden() => emptyBody(403);
+
+ResponseBody _joinPage(int total) => jsonBody(
+  200,
+  ok({
+    'items': <Object?>[],
+    'page': 1,
+    'pageSize': 1,
+    'totalCount': total,
+    'totalPages': total,
+  }),
+);
 
 Future<void> _scrollToEnd(WidgetTester tester) async {
   await tester.drag(find.byType(Scrollable).last, const Offset(0, -2000));
@@ -95,6 +111,51 @@ void main() {
       expect(find.text('Check-ins today'), findsOneWidget);
       expect(find.text('41'), findsOneWidget);
       expect(find.text('Bookings waiting for approval'), findsNothing);
+    });
+
+    testWidgets('shows the join requests to staff who check members in', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        () => jsonBody(200, ok(_counts(checkIns: 41))),
+        joins: () => _joinPage(5),
+      );
+      expect(find.text('Join requests'), findsOneWidget);
+      expect(find.text('5'), findsOneWidget);
+    });
+
+    testWidgets('no join requests row without check-in permission', (
+      tester,
+    ) async {
+      var asked = false;
+      await _open(
+        tester,
+        () => jsonBody(200, ok(_counts(bookings: 3))),
+        joins: () {
+          asked = true;
+          return _joinPage(5);
+        },
+      );
+      expect(find.text('Join requests'), findsNothing);
+      expect(asked, isFalse);
+    });
+
+    testWidgets('a failed join requests count keeps the other rows', (
+      tester,
+    ) async {
+      var fail = true;
+      await _open(
+        tester,
+        () => jsonBody(200, ok(_counts(checkIns: 41))),
+        joins: () => fail ? emptyBody(500) : _joinPage(5),
+      );
+      expect(find.text('41'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      fail = false;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('5'), findsOneWidget);
     });
 
     testWidgets('keeps Western digits in Arabic', (tester) async {

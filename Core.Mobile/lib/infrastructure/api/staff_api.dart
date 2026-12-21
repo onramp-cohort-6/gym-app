@@ -19,6 +19,14 @@ class StaffApi {
   Future<StaffShortcutsDto> shortcuts() => guard(
     () async => requirePayload((await _client.staffShortcutsGet()).payload),
   );
+
+  /// How many join requests are waiting in the session gym. 403 without `checkin.manage`. The shortcuts
+  /// answer has no such count, so this reads the total of the smallest page of the list.
+  Future<int> pendingJoinRequests() => guard(
+    () async => requirePayload(
+      (await _client.gymAdminGetJoinRequests(page: 1, pageSize: 1)).payload,
+    ).totalCount,
+  );
 }
 
 final staffApiProvider = Provider<StaffApi>(
