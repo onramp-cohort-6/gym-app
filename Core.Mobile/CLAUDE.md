@@ -49,6 +49,10 @@ features/<name>/
    `docs/gym/er-diagrams.md` win.
 3. Add the path to `AppRoutes` and the route to `lib/app/router.dart`. Pages inside a tab go in that tab's branch;
    full-screen pages go next to the shell route.
+   Open a tab page with `context.go` and a full-screen page with `context.push`, so back returns to where the member
+   was. Parameter names are the API ids (`bookingId`, `postId`). A screen without a page uses `PlaceholderPage` with
+   a name from `AppScreen`; delete the `AppScreen` value when the real page replaces it.
+   Deep links are `gymhive://app/...` (`AppDeepLinks`); each redirects to the page inside its tab.
 4. Add every text to both ARB files.
 5. Check it on the emulator in English and Arabic. Attach screenshots and list differences from the reference in the PR.
 
@@ -76,3 +80,18 @@ features/<name>/
 - **Unbuilt features**: show a coming-soon state and make no request.
 - **Gyms**: never hardcode a gym's name, logo or colors. Gym data belongs to the active gym and is dropped on a switch.
 - **Packages**: agree on a new dependency with the team first.
+
+## Before opening a PR to development
+
+CI runs only format and analysis on a PR into `development`, so run the rest yourself. Always, in this order, and paste
+a short result of each in the PR body:
+
+1. `fvm dart format .`, `fvm flutter analyze`, `fvm flutter test`: all must be clean.
+2. The `arch-audit` skill on the changed files.
+3. The `quality-audit` skill (l10n en and ar complete, RTL, loading, empty and error states).
+4. The `security-audit` skill when the PR touches auth, storage, deep links, permissions, network or the
+   AndroidManifest.
+5. The `api-client-sync` skill when the backend contract changed.
+
+Fix a blocker before opening the PR. List non-blocking findings under "Known issues" in the PR body. The skills are in
+`Core.Mobile/.claude/skills/` (index in its `README.md`).

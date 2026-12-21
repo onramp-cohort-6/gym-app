@@ -1,0 +1,476 @@
+# API contract - Gym Community Platform
+
+Status: P.6A skeleton (2026-12-17). Ali owns this file (F19) and its follow-up items: S0.1 stub controllers (#63) and S0.2 stubs behind `Stubs:Enabled` (#64). Yasser and Layla list their routes in P.6Y (#57) and P.6L (#58); Ali adds them to their sections below in S0.1, and they review their parts. The machine-readable contract is the generated `/openapi/v1.json`; this file is the human-readable list and the conventions every route follows.
+
+## Conventions
+
+- **Base path** `/api/v1`. JSON, camelCase. Bearer token on every route unless marked public.
+- **Session gym.** Gym routes act on the session gym (the `workspace_id` claim, through `CallerContextService`). No gym id in the URL. Plain resource names: `/posts`, `/challenges`, `/membership-plans`. Staff and member routes are told apart by permission, not by a URL prefix.
+- **Envelope** (existing `BaseResponse`): `{ status, message, code, errors, payload }`. `code` is the error code, null on success; `errors` holds field errors on 422.
+- **Cursor page** (streams: feed, reels, comments, replies, standings, story viewers): query `?cursor=&take=`, `take` default 20, max 50. Payload `{ items, nextCursor }`; `nextCursor` is opaque (encoded `createdAt` + `id`) and null on the last page.
+- **Offset page** (staff tables, the starter's Phase 19 convention): query `?page=&pageSize=&search=`, `pageSize` default 50, max 100. Payload `{ items, page, pageSize, totalCount, totalPages }`.
+- **Error codes** `Module.Reason` (S0.10), for example `Post.MediaNotReady`, `Comment.ReplyTooDeep`, `Challenge.NotActive`, `Subscription.NotActive`. HTTP status: 422 validation, 404 not found, 409 conflict, 403 forbidden, 429 rate limit or budget used up (`Assistant.RateLimited`, `Assistant.BudgetExceeded`), 503 provider unavailable (`Assistant.Unavailable`). An id from another gym is always 404, never 403.
+- **Feature switches.** A route whose feature key is off answers 403 `Feature.Disabled`. A key covers only the routes listed for it, never a whole tag.
+- **Idempotent toggles.** Likes and challenge participation use PUT to set and DELETE to clear. Repeating either changes nothing.
+- **Idempotency-Key** (S0.11, #149): POST check-in, booking request, shop reservation and record payment (`POST /payments`) accept an `Idempotency-Key` header (a client-made UUID). A repeat with the same key returns the first result and changes nothing.
+- **Times.** Timestamps are UTC, serialized `ddMMyyyy HH:mm:ss` (the starter's converter).
+- **Gym-local helpers** (M3.10-B, #175). `GymTime` (`Core.Application/Common/GymTime`) is the one place that converts between UTC instants and the gym wall clock (`Workspace.TimeZone`): `ToUtc`, `ToLocal`, `Today`, `StartOfWeek` (Monday), `LocalDayRangeUtc`. A local time that does not exist on the spring-forward night is 422 `Gym.LocalTimeDoesNotExist` for user input; `ToUtcLenient` moves it to the first valid instant for jobs. An ambiguous time takes the first occurrence. 422 `Gym.TimeZoneRequired` / `Gym.TimeZoneInvalid` when the gym has no usable zone.
+- **Time-of-day values** (opening hours, session start, coach hours, preferred times) are gym-local `HH:mm` strings, e.g. `07:30` (`TimeOnly` with `TimeOnlyFormatConverter`; schema pattern `^([01]\d|2[0-3]):[0-5]\d$`).
+- **Date-only values** (`startsOn`, `expiresOn`, `dueOn`) are gym-local dates serialized `ddMMyyyy`, e.g. `17122026`, the same pattern as `User.DateOfBirth`. `DateOnlyFormatConverter` sits next to `DateTimeOffsetFormatConverter` (schema pattern `^\d{8}$`); query-string dates use the same format.
+- **Enums.** Gym enums (statuses, types, kinds) are sent as their names, e.g. `Active`, `Reel`, with a per-enum `JsonStringEnumConverter` attribute. Starter enums keep numbers, so the existing client does not break.
+- **Money.** Decimal, 2 places; the currency comes from the gym settings.
+- **Media.** A post, challenge cover or knowledge PDF references a `mediaAssetId` from `POST /media/uploads`. The server shows it only once the asset is `Ready`.
+- **OpenAPI document** (`/openapi/v1.json`) is OpenAPI 3.1, the version the client generators read. It has no `servers` list: every path starts with `/api/v1`, and each client sets its own base URL (the origin only). Starter routes the member app calls declare their 200 envelope so the generated clients are typed (`GET /account/profile`, `POST /users/me/change-password`, `GET /account/sessions`, `DELETE /account/sessions/{sessionId}`, `GET /auth/my-workspaces`); `POST /auth/switch-workspace` does not, because native and web clients get different bodies (the sign-in item settles it). Every operation has an `operationId` `Controller_Action` (a stub controller's `Stubs` suffix dropped, e.g. `MyPoints_GetPoints`); the generated client methods are named after it, so a real controller that replaces a stub keeps the stub's controller name (without `Stubs`) and its action names. Numbers are described as `integer` or `number` only (the server still reads a number sent as a string). An enum schema never lists `null` among its values; a nullable enum property says so itself (`oneOf` with a `null` type). A timestamp in a JSON body is a string with the pattern `^\d{8} \d{2}:\d{2}:\d{2}$` (`ddMMyyyy HH:mm:ss`, UTC) and no `format`; a timestamp in a query string (`from`/`to` on the starter's activity and jobs routes) stays `format: date-time`, because the query binder reads ISO 8601.
+- **Stubs** (S0.1, S0.2). Each stub returns the real envelope with sample data matching the Stitch text. With `Stubs:Enabled` off, a stub answers 501 `Stub.Disabled`. In `/openapi/v1.json` a stub operation carries `x-stub: true` and its route-specific codes in `x-error-codes`.
+
+## Module tags
+
+| Tag | Feature key | Owner |
+|---|---|---|
+| M1 Identity and gyms | (none) | Yasser, Ali (gym admin) |
+| M2 Memberships and accounting | `gym.accounting` | Ali |
+| M3 Services and booking | `gym.services` | Yasser |
+| M4 Check-in, points, badges, leaderboards | `gym.checkIn` | Layla |
+| M5 Challenges | `gym.challenges` | Ali |
+| M6 Gym shop | `gym.shop` | Layla |
+| M7 Social feed | `gym.social` | Ali |
+| M8 Chat and train together | `gym.chat`, `gym.trainTogether` | Yasser, Layla |
+| M9 Reports and moderation | `gym.reports` | Yasser |
+| M10 Notifications and Comeback | `notifications.inbox` (inbox routes), `gym.comeback` (Comeback routes only) | Layla, Yasser |
+| M11 AI | `gym.ai.assistant`, `gym.ai.buddyMatching`, `gym.ai.coach` | Ali, Yasser, Layla |
+| Platform | (starter keys) | starter |
+
+## Ali's routes (P.6A)
+
+"Existing" routes are already in the API. "Member" means any active member of the session gym.
+
+### M1 Gym administration (F04)
+
+| Method | Route | Who | Notes |
+|---|---|---|---|
+| GET | `/workspaces/mine/settings` | gym admin | Existing: name, display name, logo, time zone, currency |
+| PUT | `/workspaces/mine/settings` | gym admin | Existing |
+| POST, DELETE | `/workspaces/mine/logo` | gym admin | Existing |
+| GET | `/gyms/mine/settings` | gym admin | `GymSettings`: address, phone, description, latitude, longitude, check-in radius, booking cancel window, partner request expiry, decline wait |
+| PUT | `/gyms/mine/settings` | gym admin | Same fields; radius 25 to 1000 m (422 `GymSettings.RadiusOutOfRange`) |
+| POST | `/gyms/mine/join-code/regenerate` | gym admin | Existing |
+| GET | `/gyms/mine/members` | `users.read` | Offset page; `search`, `status` (Pending, Active, Rejected, Left; ER v4.2 `WorkspaceMemberships.Status`), `role`. Row: name, avatar, role, points, last visit, subscription status |
+| GET | `/gyms/mine/members/{userId}` | `users.read` | Profile, points, level, last visit, current subscription, open dues |
+| GET | `/gyms/mine/members/lookup` | `users.read`, `checkin.manage` or `payments.record` | `search` (min 2 chars), max 20 results. Returns only id, name, photo and member number, so Front desk can find a member without `users.read` |
+| GET | `/gyms/mine/join-requests` | `checkin.manage` | Join approval (ER v4.2): with `GymSettings.JoinRequiresApproval` on, a join waits here. Offset page; `status` (Pending, Rejected; default Pending). Row: userId, displayName, avatarUrl, requestedAt, status, referredByName? (the member whose invite code was used), decidedAt?, decidedByName?. Its own route with `checkin.manage` (Admin, Manager, Front desk), because Front desk has no `users.read` for the members list |
+| POST | `/gyms/mine/members/{userId}/approve` | `checkin.manage` | Approves a Pending join: status Active, sets `ApprovedByUserId` and `ApprovedAt`. Returns userId, status, decidedAt. 404 `Member.NotFound`, 409 `Member.NotPending` |
+| POST | `/gyms/mine/members/{userId}/reject` | `checkin.manage` | reason? (max 200). Rejects a Pending join: status Rejected, sets `ApprovedByUserId` and `ApprovedAt`. The reason goes only into the member's notification; it is not stored (no ER column). A rejected user may ask again. Returns userId, status, decidedAt. 404 `Member.NotFound`, 409 `Member.NotPending` |
+| GET | `/gyms/mine/dashboard` | `dashboard.access` | Tiles: members today, check-ins, bookings, overdue dues, open reports, comeback results |
+
+`DailyPointCap` is stored on `GymSettings` (default 300 points per member per gym-local day, ER v4.2) but is treated as a constant in V1: it is not in GET/PUT `/gyms/mine/settings` and no route changes it. A later version may make it editable.
+
+Staff invites, roles and per-gym feature switches use the existing workspace member, invite, role and `/platform/workspaces/{id}/features` routes.
+
+### M2 Memberships and accounting (F14)
+
+| Method | Route | Who | Notes |
+|---|---|---|---|
+| GET | `/membership-plans` | member | Active plans; `memberships.manage` also sees archived ones |
+| POST | `/membership-plans` | `memberships.manage` | Name, description, duration days, price, sort order |
+| PUT | `/membership-plans/{id}` | `memberships.manage` | Price changes never touch sold subscriptions |
+| POST | `/membership-plans/{id}/archive` | `memberships.manage` | Sets `IsActive` false; no delete |
+| GET | `/subscriptions` | `memberships.manage` | Offset page; `userId`, `status` (`Active`, `Frozen`, `Expired`, `Cancelled`) |
+| POST | `/subscriptions` | `memberships.manage` | Assign: user, plan, start date, discount. Creates the due |
+| POST | `/subscriptions/{id}/freeze` | `memberships.manage` | 409 `Subscription.NotActive` |
+| POST | `/subscriptions/{id}/unfreeze` | `memberships.manage` | Moves the end date by the frozen days |
+| POST | `/subscriptions/{id}/cancel` | `memberships.manage` | |
+| POST | `/subscriptions/{id}/renew` | `memberships.manage` | New subscription with `RenewedFromId` |
+| GET | `/dues` | `memberships.manage` | Offset page; `status` (`Open`, `Paid`, `Overdue`, `Waived`), `userId` |
+| POST | `/dues/{id}/waive` | `memberships.manage` | Reason required |
+| POST | `/payments` | `payments.record` | Amount, method, kind, due ids; closes the dues it pays, returns the receipt number. `Idempotency-Key` header |
+| GET | `/payments` | `payments.record` | Offset page; `userId`, date range |
+| GET | `/payments/{id}/receipt` | `payments.record` or the paying member | Printable receipt data, numbered per gym |
+| GET | `/me/membership` | member | Current plan, end date, open dues, recent receipts |
+
+### M5 Challenges (F15)
+
+| Method | Route | Who | Notes |
+|---|---|---|---|
+| GET | `/challenges` | member | `status` (`Active`, `Ended`; `Draft` for staff); joined flag per row |
+| GET | `/challenges/{id}` | member | Dates, description, top-3 rewards, my score and rank |
+| PUT | `/challenges/{id}/participation` | member | Join; idempotent. 409 `Challenge.NotActive` |
+| DELETE | `/challenges/{id}/participation` | member | Leave while active |
+| GET | `/challenges/{id}/standings` | member | Cursor page; check-in count and rank; members with `ShowOnLeaderboard` off are hidden |
+| POST | `/challenges` | `challenges.manage` | Title, description, dates, cover `mediaAssetId`, rewards for ranks 1 to 3 (bonus over 30). Metric fixed to `CheckIns` |
+| PUT | `/challenges/{id}` | `challenges.manage` | Dates and rewards locked once `Active` |
+| POST | `/challenges/{id}/publish` | `challenges.manage` | `Draft` to `Active` |
+| DELETE | `/challenges/{id}` | `challenges.manage` | `Draft` only |
+
+### M7 Social feed (F21)
+
+| Method | Route | Who | Notes |
+|---|---|---|---|
+| GET | `/feed` | member | Cursor page of Posts and Reels, newest first, only `Published` with `Ready` media |
+| GET | `/reels` | member | Cursor page of Reels |
+| GET | `/stories` | member | Active stories grouped by author, unseen first |
+| POST | `/posts` | member | `type` (`Post`, `Reel`, `Story`), `caption`, `mediaAssetId`. `Pending` until media is `Ready` |
+| GET | `/posts/{id}` | member | Post with my like flag |
+| DELETE | `/posts/{id}` | author | Soft delete |
+| PUT, DELETE | `/posts/{id}/like` | member | Idempotent; 409 `Post.StoryNotLikeable` on stories |
+| GET | `/posts/{id}/comments` | member | Cursor page of top-level comments |
+| POST | `/posts/{id}/comments` | member | Body, optional `parentCommentId`; 422 `Comment.ReplyTooDeep` on a reply to a reply |
+| GET | `/comments/{id}/replies` | member | Cursor page |
+| DELETE | `/comments/{id}` | author | Soft delete |
+| PUT, DELETE | `/comments/{id}/like` | member | Idempotent |
+| POST | `/stories/{id}/views` | member | Idempotent; the owner's own view is not counted |
+| GET | `/stories/{id}/viewers` | story author | Cursor page |
+| GET | `/moderation/content` | `moderation.manage` | Offset page; `type` (`Post`, `Reel`, `Story`, `Comment`), `status` |
+| POST | `/moderation/posts/{id}/hide`, `/moderation/posts/{id}/restore` | `moderation.manage` | Reason; hidden content leaves the app at once |
+| POST | `/moderation/comments/{id}/hide`, `/moderation/comments/{id}/restore` | `moderation.manage` | Same |
+
+Story replies go through the DM route (P.6L) with a `replyToStoryId` field, partners only.
+
+### Media (F20)
+
+| Method | Route | Who | Notes |
+|---|---|---|---|
+| POST | `/media/uploads` | member | Existing. Adds kind `Video` and `durationSeconds` (max 60; 422 `Media.VideoTooLong`); reels and stories 1080x1920 |
+| POST | `/media/{id}/uploaded` | owner | Existing |
+| GET | `/media/{id}` | owner | Existing; `Processing` and `Ready` once the worker lands |
+
+### M11 Knowledge base (F27)
+
+New permission `knowledge.manage`, added to `PermissionCatalog` with the M11 schema item (#153).
+
+| Method | Route | Who | Notes |
+|---|---|---|---|
+| GET | `/knowledge/documents` | `knowledge.manage` | Offset page; title, source type, language, `status` (`Draft`, `Indexing`, `Indexed`, `Failed`), indexed at |
+| POST | `/knowledge/documents` | `knowledge.manage` | Text (`title`, `content`, `language`) or PDF (`mediaAssetId`) |
+| GET | `/knowledge/documents/{id}` | `knowledge.manage` | With chunk count |
+| PUT | `/knowledge/documents/{id}` | `knowledge.manage` | Re-indexes only when the content hash changes |
+| DELETE | `/knowledge/documents/{id}` | `knowledge.manage` | Removes its chunks |
+| POST | `/knowledge/documents/{id}/reindex` | `knowledge.manage` | 202; status goes to `Indexing` |
+| POST | `/knowledge/search` | `knowledge.manage` | Test search: query in, ranked chunks with scores out; this gym's chunks only |
+
+## Yasser's routes (P.6Y)
+
+Input from P.6Y (#57); Ali adds the stubs in S0.1 and Yasser reviews them. "Existing" routes are already in the API. ER column names follow v4.2 (#263).
+
+- Response lists only what goes in payload. Paging fields are left out: "cursor page" and "offset page" follow the conventions above.
+- Errors lists only the specific codes. 401, 403, 403 `Feature.Disabled` and 422 `Validation.Failed` (a missing or invalid field) apply everywhere.
+- Key: the route accepts an `Idempotency-Key` header.
+- ? marks an optional field.
+- Feature key: named under each heading. No key means the routes are never switched off.
+- Time-of-day values are `HH:mm` strings in gym-local time. A session response carries `startsAt` and `endsAt` (UTC) plus `localDate` and `localStartTime`. Staff write sessions in gym-local date and time.
+
+### M1 Sign in, gyms and profile (F01, F02, F03)
+
+Feature key: none.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| POST | `/auth/register` | public | Existing. email, password, firstName?, lastName?, username?. No date of birth or gender at sign-up | userId. The app then signs in | 409 `User.EmailTaken`, 409 `Username.Taken`, 403 `Auth.SignUpClosed` |
+| POST | `/auth/login` | public | Existing. identifier (email or username), password. The mobile app sends `X-Client: native` | accessToken, refreshToken, requiresMfa, mfaChallengeToken, mustChangePassword | 401 `Auth.InvalidCredentials`, 403 `Auth.AccountDeactivated` |
+| POST | `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password` | public or token | Existing, no change | Existing | Existing |
+| GET | `/auth/my-workspaces` | member | Existing. The gym switcher | items[]: workspaceId, workspaceName, displayName, logoUrl, timeZone, roleName, isCurrent, isWorkspaceActive. Adds membershipStatus (Pending, Active), so the switcher shows a pending gym greyed out (ER v4.2 join approval; built in #267) | |
+| POST | `/auth/switch-workspace` | member | Existing. workspaceId, refreshToken (native) | New token pair for that gym | 403 `Auth.WorkspaceDeactivated` |
+| POST | `/gyms/join/preview` | member | Rate limited like join. code (gym code or member invite code). POST, so the code stays out of URLs | gymName, logoUrl, address, description, codeKind (Gym, Member), requiresApproval (`GymSettings.JoinRequiresApproval`, ER v4.2) | 404 `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember` |
+| POST | `/gyms/join` | member | Existing. code (gym code or member invite code; a member code stores `ReferredByUserId`) | Existing: the gym id. Adds status (Pending, Active): Pending while the gym requires approval (ER v4.2; built in #267) | 404 `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed` |
+| GET | `/me/profile` | member | | userId, firstName, lastName, displayName, avatarUrl, username, memberNumber, bio, goals, experienceLevel, preferredTimes, dateOfBirth?, gender?, levelName, lookingForPartner, showOnLeaderboard, pushEnabled, inAppEnabled | |
+| PUT | `/me/profile` | member | firstName, lastName, bio?, goals?, experienceLevel? (Beginner, Intermediate, Advanced), preferredTimes?, dateOfBirth? (`ddMMyyyy`), gender? | The updated profile | |
+| PUT | `/me/preferences` | member | lookingForPartner?, showOnLeaderboard?, pushEnabled?, inAppEnabled?. An omitted field stays unchanged. There is no "Allow Direct Messages" switch | The four values | |
+| POST, DELETE | `/users/me/avatar` | member | Existing | Existing | Existing |
+| GET | `/me/invite-code` | member | | inviteCode (10 characters, made on first use) | |
+| POST | `/gyms/mine/leave` | member | hideMyContent (bool). Hide covers posts, comments and chat messages. Unlike `POST /workspaces/{id}/leave`, it allows leaving the last gym | leftAt, contentHidden | 404 `Workspace.NotAMember`, 409 `Workspace.SoleAdmin` |
+| PUT | `/gyms/mine/members/{userId}/content-hidden` | `users.manage` | hide (bool). The gym's side of the leave choice | userId, contentHidden | 404 `Member.NotFound`, 409 `Member.NotLeft` |
+| GET | `/account/sessions` | member | Existing (settings and security) | Existing | |
+| DELETE | `/account/sessions/{sessionId}` | member | Existing | Existing | |
+| POST | `/users/me/change-password` | member | Existing | Existing | Existing |
+
+Explore has no route of its own. Each card reads its own feature (`/challenges`, `/leaderboards`, `/services`, `/partners/search`, `/shop/items`, the assistant). A card is hidden when its key is missing from `features` in the existing `GET /me/policy`. The gym switcher uses the two existing routes above. The dashboard no-access screen needs no new route.
+
+### M3 Services and booking (F06)
+
+Feature key: `gym.services`.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/services` | member | Cursor page; kind? (Class, Personal), date? (gym-local) | id, name, kind, description, durationMinutes, price (null shows Included), requiresApproval, coaches[], nextSession (id, startsAt, spotsLeft). `services.manage` also sees inactive services and every field | |
+| GET | `/services/{id}` | member | | The list fields plus defaultCapacity, spaceName, coaches[] (userId, displayName, avatarUrl, title) | 404 `Service.NotFound` |
+| GET | `/services/{id}/sessions` | member | from, to (gym-local dates, max 31 days, not paged); coachUserId? | items[]: id, startsAt, endsAt, localDate, localStartTime, coach, spaceName, capacity, spotsLeft, status, myBookingId, myBookingStatus | 404 `Service.NotFound`, 422 `Session.RangeTooLong` |
+| POST | `/bookings` | member | Key. sessionId, note? | id, status (Requested, or Approved at once when the service needs no approval), session summary | 404 `Session.NotFound`, 409 `Booking.SessionFull`, 409 `Booking.AlreadyBooked`, 409 `Session.NotBookable` |
+| GET | `/me/bookings` | member | Cursor page; view (upcoming, pending, history) | id, status, serviceName, kind, coachName, spaceName, startsAt, localDate, localStartTime, note, canWithdraw, canCancel | |
+| POST | `/bookings/{id}/withdraw` | member (own) | | id, status (Withdrawn) | 404 `Booking.NotFound`, 409 `Booking.WithdrawNotAllowed` (only while Requested) |
+| POST | `/bookings/{id}/cancel` | member (own) | | id, status: Cancelled when more than `BookingCancelWindowHours` before the start, otherwise CancelRequested for staff to decide | 404 `Booking.NotFound`, 409 `Booking.CancelNotAllowed` |
+| GET | `/bookings` | `bookings.manage` | Offset page; status?, from?, to?, serviceId?, sessionId?, userId?, search? | id, status, member (userId, displayName, avatarUrl), serviceName, startsAt, localDate, localStartTime, coachName, note, decidedByName, decidedAt | |
+| PUT | `/bookings/{id}/status` | `bookings.manage` | status (Approved, Rejected, Cancelled, Attended, NoShow), note? | id, status, decidedAt. Approval notifies the member | 404 `Booking.NotFound`, 409 `Booking.InvalidStatusMove`, 409 `Booking.SessionFull` |
+| POST | `/services` | `services.manage` | name, kind, description, durationMinutes, defaultCapacity, requiresCoach, requiresApproval, price?, isActive | The new service | |
+| PUT | `/services/{id}` | `services.manage` | Same as create. A service is switched off with isActive, never deleted | The updated service | 404 `Service.NotFound` |
+| GET | `/spaces` | `services.manage` | | items[]: id, name, concurrentSessions, slotMinutes, isActive, hours[] (dayOfWeek, opensAt, closesAt) | |
+| POST | `/spaces` | `services.manage` | name, concurrentSessions, slotMinutes?, isActive, hours[] | The new space | 422 `Space.InvalidHours` |
+| PUT | `/spaces/{id}` | `services.manage` | Same as create. hours replaces the whole set | The updated space | 404 `Space.NotFound`, 422 `Space.InvalidHours` |
+| GET | `/coaches` | `services.manage` or `availability.manage` | | items[]: userId, displayName, avatarUrl | |
+| GET | `/coaches/{userId}/availability` | `availability.manage` (own hours), else `services.manage` | | weekly[] (dayOfWeek, startTime, endTime), timeOff[] (id, startsAt, endsAt, reason) | 404 `Member.NotFound`, 403 `Availability.NotAllowed` |
+| PUT | `/coaches/{userId}/availability` | same | weekly[]. Replaces the set | weekly[] | 422 `Availability.InvalidRange`, 422 `Availability.Overlap` |
+| POST | `/coaches/{userId}/time-off` | same | startsAt, endsAt, reason? | id, startsAt, endsAt, reason | 422 `TimeOff.InvalidRange` |
+| DELETE | `/coaches/{userId}/time-off/{id}` | same | | | 404 `TimeOff.NotFound` |
+| GET | `/sessions` | `services.manage` | from, to (gym-local dates, max 31 days, not paged); serviceId?, coachUserId?, spaceId?, status? | The `/services/{id}/sessions` fields plus serviceId, seriesId, bookedCount | 422 `Session.RangeTooLong` |
+| POST | `/sessions` | `services.manage` | serviceId, coachUserId?, spaceId?, localDate, startTime, capacity?, repeatUntil? (makes a weekly series; 4 weeks of sessions are created now, a job adds the rest) | sessionId?, seriesId?, sessions[] created | 404 `Service.NotFound`, 422 `Session.OutsideCoachHours`, 409 `Session.CoachTimeOff`, 409 `Session.CoachBusy`, 409 `Session.SpaceBusy`, 422 `Session.InPast` |
+| PUT | `/sessions/{id}` | `services.manage` | Move one session: localDate, startTime, coachUserId?, spaceId?, capacity?, notifyMembers. Its bookings stay | The updated session | 404 `Session.NotFound`, plus the 409 and 422 codes of create |
+| POST | `/sessions/{id}/cancel` | `services.manage` | notifyMembers (bool), reason? | id, status (Cancelled), bookingsCancelled | 404 `Session.NotFound`, 409 `Session.AlreadyCancelled` |
+| POST | `/session-series/{id}/cancel` | `services.manage` | notifyMembers, reason? | seriesId, sessionsCancelled | 404 `Series.NotFound` |
+
+Attendance has no route of its own: the server marks a booking Attended when the booked member checks in, and staff correct it with `PUT /bookings/{id}/status`.
+
+### M8 General channel and chats list (F22)
+
+Feature key: `gym.chat`.
+
+The General channel reuses the `/conversations/{id}` routes of the M8 Direct chat section (P.6L). What changes for General:
+
+- `type` adds `General`.
+- `GET /conversations/{id}` also returns `name`.
+- Message items also return `senderName` and `senderAvatarUrl`, because General has many senders.
+- Message `status` is `Sent`, `Deleted` (by the sender) or `Hidden` (by staff, shown as "removed by staff"). Messages of a member who left with the hide choice are left out of results.
+- `replyToStoryId` on General answers 422 `Message.StoryReplyNotAllowed`.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/conversations` | member | Cursor page; type? (General, Direct) | id, type, name, partner (userId, displayName, avatarUrl; Direct only), lastMessage (senderName, bodyPreview, sentAt, status), unreadCount, isMuted, isReadOnly, lastActivityAt | |
+| GET | `/conversations/unread-count` | member | | total (for the tab badge) | |
+| POST | `/moderation/messages/{id}/hide` | `moderation.manage` | reason | id, status (Hidden) | 404 `Message.NotFound`, 422 `Message.NotModeratable` (General only; direct messages go through report cases) |
+| POST | `/moderation/messages/{id}/restore` | `moderation.manage` | | id, status (Sent) | 404 `Message.NotFound` |
+
+The staff moderation page reads `GET /conversations/{generalId}/messages`, so it needs no list route of its own.
+
+### M9 Reports and cases (F24)
+
+Feature key: `gym.reports`.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| POST | `/reports` | member | targetType (Post, Comment, Message; reels and stories are Posts), targetId, reason (Spam, Harassment, Inappropriate, Other), details? | id, caseId. A second report on the same item joins the open case | 404 `Report.TargetNotFound` (also for another gym's id, or a chat the reporter is not in), 409 `Report.AlreadyReported` |
+| GET | `/report-cases` | `moderation.manage` | Offset page; status? (Open, InReview, Resolved, Dismissed), targetType? | id, targetType, status, reportCount, firstReportedAt, reportedUser (userId, displayName, avatarUrl), preview (text copy, thumbnailUrl?) | |
+| GET | `/report-cases/{id}` | `moderation.manage` | | The list fields plus content (current text or media, contentStatus: Visible, Hidden, Deleted), reports[] (reporter, reason, details, reportedTextCopy, createdAt), actions[] (action, byName, note, createdAt) | 404 `ReportCase.NotFound` |
+| POST | `/report-cases/{id}/actions` | `moderation.manage` | action (HideContent, RemoveContent, RestoreContent, WarnMember, Dismiss, Note), note? | id, status, the new action. HideContent, RemoveContent, RestoreContent and WarnMember set Resolved; Dismiss sets Dismissed; Note sets InReview. WarnMember sends the member a notification | 404 `ReportCase.NotFound`, 409 `ReportCase.ActionNotApplicable` |
+
+`Note` is not in `ModerationActions.Action` in ER v4.2 yet; the ER needs one more value.
+
+### M10 Comeback (F16)
+
+Feature key: `gym.comeback`. Permission: `notifications.manage`.
+
+The daily scan is a job on the Jobs page and has no route. A member sees only the resulting notification.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/comeback/rules` | `notifications.manage` | | items[]: id, name, inactiveDays (14), minStreakWeeks (2), lookbackDays (56), cooldownDays (30), messageTemplate, holdoutPercent (20), isEnabled | |
+| POST | `/comeback/rules` | `notifications.manage` | Same fields without id | The new rule | 422 `Comeback.InvalidRule` |
+| PUT | `/comeback/rules/{id}` | `notifications.manage` | Same. A rule is switched off with isEnabled | The updated rule | 404 `Comeback.RuleNotFound`, 422 `Comeback.InvalidRule` |
+| GET | `/comeback/cases` | `notifications.manage` | Offset page; status?, ruleId? | id, member (userId, displayName, avatarUrl), ruleName, detectedAt, lastCheckInDate, daysInactive, status, studyGroup (null until approved), approvedByName, approvedAt, trackingEndsAt, returned | |
+| POST | `/comeback/cases/approve` | `notifications.manage` | caseIds[] (1 to 500), message? (replaces the rule text for this approval) | approved, treatment, holdout. About `holdoutPercent` of the approved cases are held out at random and get no message | 404 `ComebackCase.NotFound`, 409 `Comeback.CaseNotPending` |
+| POST | `/comeback/cases/reject` | `notifications.manage` | caseIds[] | rejected | 404 `ComebackCase.NotFound`, 409 `Comeback.CaseNotPending` |
+| GET | `/comeback/results` | `notifications.manage` | ruleId?, from?, to? (by approval date) | treatment and holdout, each with total, returned, stillTracking, returnRate (14-day window) | |
+
+There is no campaign table: a campaign is the set of cases approved together, and `StudyGroup` is set at approval, so the column is nullable until then.
+
+### M11 Assistant and escalations (F08)
+
+Feature key: `gym.ai.assistant`. Switching it off is the kill switch.
+
+The suggested questions on the assistant screen are client text, so they have no route. The answer comes back in the same response as the question; there is no streaming in V1.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| POST | `/assistant/conversations` | member | | id, title, status | |
+| GET | `/assistant/conversations` | member (own) | Cursor page | id, title, status, updatedAt, lastMessagePreview | |
+| GET | `/assistant/conversations/{id}` | member (own) | | id, title, status, escalation? (id, status, question, createdAt, answeredAt) | 404 `Assistant.ConversationNotFound` |
+| GET | `/assistant/conversations/{id}/messages` | member (own) | Cursor page, newest first | id, role (User, Assistant, Staff), content, createdAt, citations[] (rank, documentId, title, sourceType, snippet), canEscalate (low confidence) | 404 `Assistant.ConversationNotFound` |
+| POST | `/assistant/conversations/{id}/messages` | member (own) | content (max 1000 characters) | userMessageId, assistantMessage (as above) | 404 `Assistant.ConversationNotFound`, 429 `Assistant.RateLimited`, 429 `Assistant.BudgetExceeded`, 503 `Assistant.Unavailable` |
+| POST | `/assistant/conversations/{id}/escalations` | member (own) | messageId (the member's question) | id, status (Open), reason (LowConfidence or UserAsked), createdAt | 404 `Assistant.ConversationNotFound`, 409 `Escalation.AlreadyOpen` |
+| GET | `/assistant/escalations` | `knowledge.manage` | Offset page; status? (Open, Answered, Closed) | id, status, reason, member (userId, displayName, avatarUrl), question, createdAt, assignedToName, answeredAt | |
+| GET | `/assistant/escalations/{id}` | `knowledge.manage` | | The list fields plus draftReply and the conversation's recent messages with citations | 404 `Escalation.NotFound` |
+| POST | `/assistant/escalations/{id}/answer` | `knowledge.manage` | content | id, status (Answered), answerMessageId. Notifies the member | 404 `Escalation.NotFound`, 409 `Escalation.NotOpen` |
+| POST | `/assistant/escalations/{id}/close` | `knowledge.manage` | reason? | id, status (Closed) | 404 `Escalation.NotFound`, 409 `Escalation.NotOpen` |
+
+Citation numbers outside the retrieved set are rejected on the server, so every `rank` in a message points to a real source.
+
+### Points for Ali (from P.6Y)
+
+- HTTP 429 and 503 are not in the conventions yet; the assistant routes use both.
+- Time-of-day values (`HH:mm`, gym-local) need a line in the Times convention, like the date-only values.
+- The conversation type is `General` in the API; ER v4.2 names the column value `GymChannel`.
+- `ModerationActions.Action` needs the value `Note`; `ComebackCases.StudyGroup` must be nullable.
+
+## Layla's routes (P.6L)
+
+Input from P.6L (#58); Layla reviews the stubs in S0.1. "Existing" routes are already in the API.
+
+- Response lists only what goes in payload. Paging fields are left out: "cursor page" and "offset page" follow the conventions above.
+- Errors lists only the specific codes. 401, 403, 403 `Feature.Disabled` and 422 `Validation.Failed` (a missing or invalid field) apply everywhere.
+- Key: the route accepts an `Idempotency-Key` header. Besides check-in and shop reservation, points adjustments and coach bookings use it too.
+- ? marks an optional field.
+- Feature key: named under each heading. No key means the routes are never switched off.
+- preferredTimes is always a list of day, from and to, in gym-local time.
+
+### M4 Check-in (F10)
+
+Feature key: `gym.checkIn`, except the QR and join code routes, which have no key.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/check-ins/status` | member | | checkedInToday, checkedInAt, gymLatitude, gymLongitude, radiusMeters | |
+| POST | `/check-ins` | member | Key. qrToken, latitude?, longitude? (both empty when location is denied) | id, checkedInAt, localDate, pointsEarned, breakdown[] (label, points), balance, weekVisits, weekTarget, streakWeeks, newBadges[] | 422 `CheckIn.LocationDenied`, 422 `CheckIn.TooFar`, 422 `CheckIn.QrInvalid`, 409 `CheckIn.AlreadyToday` |
+| GET | `/me/check-ins` | member | Cursor page | id, checkedInAt, pointsEarned | |
+| GET | `/check-ins` | `checkin.manage` | Offset page; from, to, userId?, status?, method? | id, userId, memberName, checkedInAt, localDate, status, refusalReason, method, distanceMeters, correctedByName, correctionReason | |
+| POST | `/check-ins/corrections` | `checkin.manage` | userId (from `/gyms/mine/members/lookup`), localDate, reason (max 200) | id, localDate, method (StaffCorrection), pointsEarned | 404 `Member.NotFound`, 409 `CheckIn.AlreadyToday`, 422 `CheckIn.DateInFuture` |
+| GET | `/gyms/mine/check-in-qr` | `checkin.manage` | | qrToken, gymName | |
+| POST | `/gyms/mine/check-in-qr/rotate` | `checkin.manage` | | qrToken; the old one stops working at once | |
+| GET | `/gyms/mine/join-code` | `checkin.manage` | | joinCode, joinCodeActive | |
+| POST | `/gyms/mine/join-code/regenerate` | gym admin | | Existing: joinCode, joinCodeActive | 403 `Workspace.NotAdmin`, 422 `Gym.TimeZoneRequired` |
+
+An error carries no payload, so the "already checked in" screen reads the time from `GET /check-ins/status`.
+
+### M4 Points, levels and leaderboards (F11)
+
+Feature key: `gym.checkIn`.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/me/points` | member | | balance, lifetimePoints, level (number, name, minLifetimePoints), nextLevel (same fields, null at the top), pointsToNextLevel, streakWeeks, bestStreakWeeks (`MemberPoints.BestStreakWeeks`, ER v4.2; the profile's streak card reads it here), weekVisits, weekTarget, weekDays[], weekBonuses[] (visits, points), activeDoubleWindow (name, endsAt, multiplier) | |
+| GET | `/me/points/transactions` | member | Cursor page; direction? (earned, spent) | id, occurredAt, points, reason, title, detail, originalPoints? (the amount before the daily cap cut it, null otherwise), multiplier? (2 inside a double-points window, null otherwise); ER v4.2 `PointTransactions` | |
+| GET | `/leaderboards` | member | period (month, all) | periodStart, periodEnd, entries[] (top 10: rank, userId, displayName, avatarUrl, levelName, points), me (rank, points, isHidden) | |
+| GET | `/point-rules` | `points.rules.manage` | | items[]: code, points, isEnabled | |
+| PUT | `/point-rules/{code}` | `points.rules.manage` | points, isEnabled | The updated rule | 404 `PointRule.NotFound` |
+| GET | `/double-points-windows` | `points.rules.manage` | | items[]: id, name, startsAt, endsAt, multiplier | |
+| POST | `/double-points-windows` | `points.rules.manage` | name, startsAt, endsAt, multiplier | The new window | 409 `DoublePoints.Overlaps` |
+| PUT | `/double-points-windows/{id}` | `points.rules.manage` | Same as create | The updated window | 404 `DoublePoints.NotFound`, 409 `DoublePoints.Overlaps` |
+| DELETE | `/double-points-windows/{id}` | `points.rules.manage` | | | 404 `DoublePoints.NotFound` |
+| GET | `/gyms/mine/members/{userId}/points` | `points.adjust` | cursor, take | balance, lifetimePoints, levelName, transactions (cursor page, same rows as `/me/points/transactions`, with originalPoints? and multiplier?) | 404 `Member.NotFound` |
+| POST | `/gyms/mine/members/{userId}/points/adjustments` | `points.adjust` | Key. points (plus or minus), reason (max 200, saved as `PointTransactions.Note`) | transactionId, balance | 404 `Member.NotFound`, 409 `Points.InsufficientBalance` |
+
+### M4 Badges (F12)
+
+Feature key: `gym.checkIn`.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/me/badges` | member | | earnedCount, items[] (all 8): code, name, description, iconKey, isEarned, awardedAt, progressCurrent, progressTarget | |
+
+### M6 Gym shop (F13)
+
+Feature key: `gym.shop`.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/shop/categories` | member | | items[]: id, name. `shop.manage` also sees sortOrder, isActive and inactive ones | |
+| POST | `/shop/categories` | `shop.manage` | name, sortOrder | The new category | 409 `Shop.CategoryNameTaken` |
+| PUT | `/shop/categories/{id}` | `shop.manage` | name, sortOrder, isActive | The updated category | 404 `Shop.CategoryNotFound`, 409 `Shop.CategoryNameTaken` |
+| GET | `/shop/items` | member | Offset page; categoryId? | id, categoryId, name, photoUrl, price, pointsPrice, isInStock. `shop.manage` also sees every product field and inactive ones | |
+| GET | `/shop/items/{id}` | member | | List fields plus description, availableQuantity, maxPerReservation, reservationValidHours, memberMayCancel | 404 `Shop.ItemNotFound` |
+| POST | `/shop/items` | `shop.manage` | categoryId, name, description, mediaAssetId?, price, pointsPrice?, trackStock, stockQuantity?, maxPerReservation, reservationValidHours, memberMayCancel, isActive | The new product, with id and photoUrl | 404 `Shop.CategoryNotFound`, 404 `Media.NotFound` |
+| PUT | `/shop/items/{id}` | `shop.manage` | Same as create | The updated product | 404 `Shop.ItemNotFound`, 404 `Shop.CategoryNotFound`, 404 `Media.NotFound` |
+| POST | `/shop/reservations` | member | Key. itemId, quantity, payWith (Counter, Points) | id, reservationNumber (shown as R-0042), status, reservedAt, expiresAt, pointsSpent, amountDue, balance | 404 `Shop.ItemNotFound`, 409 `Shop.OutOfStock`, 422 `Shop.QuantityAboveMax`, 409 `Shop.InsufficientPoints`, 422 `Shop.PointsNotAccepted` |
+| GET | `/me/shop-reservations` | member | Cursor page; view (active, history) | id, reservationNumber, itemId, itemName, photoUrl, quantity, status, payWith, pointsSpent, amountDue, reservedAt, expiresAt, canCancel | |
+| GET | `/shop/reservations` | `shop.fulfil` | Offset page; status? | /me/shop-reservations fields plus userId, memberName, handledByName, collectedAt | |
+| POST | `/shop/reservations/{id}/cancel` | member (own) or `shop.fulfil` | | id, status, pointsReturned, balance (own only) | 404 `Shop.ReservationNotFound`, 409 `Shop.CancelNotAllowed` (members only), 409 `Shop.ReservationNotOpen` |
+| POST | `/shop/reservations/{id}/fulfil` | `shop.fulfil` | | id, status (Collected), collectedAt | 404 `Shop.ReservationNotFound`, 409 `Shop.ReservationNotOpen` |
+
+Products and categories are switched off with isActive, never deleted, because old reservations point to them.
+
+### M10 Notifications (F07)
+
+Feature key: `notifications.inbox` for the inbox, `notifications.compose` for send, `notifications.sent` for sent; none for push devices.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/notifications` | member | page, pageSize, filter (All, Unread, Archived), type? | Existing. Adds entityType and entityId, so a tap opens the right screen | |
+| GET | `/notifications/unread-count` | member | | Existing | |
+| PUT | `/notifications/{id}/read` | member | | Existing | |
+| PUT | `/notifications/read-all` | member | | Existing | |
+| POST | `/notifications/send` | `notifications.manage` | title, body, type, channels, targeting, link?, expiresAt? | Existing: the new id. Staff already reach only their own gym | 403 `Notifications.OutOfScope` |
+| GET | `/notifications/sent` | `notifications.manage` | page, pageSize | Existing | |
+| POST | `/account/push-devices` | member | token, platform, name? | Existing | 409 `PushDevice.TokenInUse` |
+| DELETE | `/account/push-devices/{deviceId}` | member | | Existing | 404 `PushDevice.NotFound` |
+
+The push and in-app switches belong to the profile settings (F03, #171).
+
+### M1 Staff shortcuts and member profile (F05, F03)
+
+Feature key: none.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/staff/shortcuts` | `bookings.manage`, `shop.fulfil` or `checkin.manage` | | pendingBookings, openReservations, todaysCheckIns (counts; null without that permission) | |
+| GET | `/gyms/mine/members/{userId}/profile` | member | | userId, displayName, avatarUrl, bio, goals, experienceLevel, preferredTimes, lookingForPartner, level, badges[], isPartner, conversationId (partners only) | 404 `Member.NotFound` |
+
+### M8 Train together (F23)
+
+Feature key: `gym.trainTogether`.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/partners/search` | member | Cursor page; search?, goal?, level?, time? | userId, displayName, avatarUrl, goals, experienceLevel, preferredTimes, requestState (None, Sent, Received, Waiting), canRequestFrom | |
+| POST | `/partner-requests` | member | targetUserId, suggestedTime? (empty means own times), message? | id, status, expiresAt | 404 `Member.NotFound`, 409 `Partner.RequestPending`, 409 `Partner.DeclineWaitActive`, 409 `Partner.AlreadyPartners`, 409 `Partner.NotLooking`, 422 `Partner.SelfRequest` |
+| GET | `/partner-requests` | member | Cursor page; direction (incoming, outgoing) | id, userId, displayName, avatarUrl, message, suggestedTime, status, createdAt, expiresAt, canRequestFrom | |
+| POST | `/partner-requests/{id}/accept` | receiver | | partnershipId, conversationId | 404 `Partner.RequestNotFound`, 409 `Partner.RequestNotPending` |
+| POST | `/partner-requests/{id}/decline` | receiver | | id, status | 404 `Partner.RequestNotFound`, 409 `Partner.RequestNotPending` |
+| POST | `/partner-requests/{id}/cancel` | sender | | id, status | 404 `Partner.RequestNotFound`, 409 `Partner.RequestNotPending` |
+| GET | `/me/partnerships` | member | | items[]: id, partner (userId, displayName, avatarUrl), status, startedAt, endedAt, conversationId | |
+| POST | `/partnerships/{id}/end` | either partner | | id, status, endedAt | 404 `Partner.PartnershipNotFound`, 409 `Partner.AlreadyEnded` |
+
+A member can have several active partnerships.
+
+### M8 Direct chat (F23)
+
+Feature key: `gym.chat`.
+
+Proposed as one set of routes shared with the General channel (Yasser, #192). The chats list is Yasser's (#193).
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/conversations/{id}` | participant | | id, type, partner, isReadOnly, isMuted, partnerLastReadAt (for seen ticks) | 404 `Conversation.NotFound` |
+| GET | `/conversations/{id}/messages` | participant | Cursor page | id, senderUserId, body (empty when deleted), status, sentAt, replyToStory | 404 `Conversation.NotFound` |
+| POST | `/conversations/{id}/messages` | participant | body (max 2000 characters), replyToStoryId? (partners only) | The new message | 404 `Conversation.NotFound`, 409 `Conversation.ReadOnly` |
+| DELETE | `/conversations/{id}/messages/{messageId}` | sender | | Soft delete | 404 `Message.NotFound` |
+| PUT | `/conversations/{id}/read` | participant | | lastReadAt | 404 `Conversation.NotFound` |
+| PUT, DELETE | `/conversations/{id}/mute` | participant | | Idempotent; PUT mutes, DELETE unmutes | 404 `Conversation.NotFound` |
+
+### M11 Buddy suggestions (F25)
+
+Feature key: `gym.ai.buddyMatching`.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/buddy-suggestions` | member | | items[]: id, userId, displayName, avatarUrl, goals, experienceLevel, preferredTimes, explanation, sharedFactors[] | |
+| POST | `/buddy-suggestions/{id}/dismiss` | member | | | 404 `Buddy.NotFound` |
+
+"Send request" on a suggestion uses `POST /partner-requests`.
+
+### M11 AI coach and AI usage (F17, F26), P2
+
+Feature key: `gym.ai.coach` for the coach; none for AI usage.
+
+P2, so S0.1 can leave these out.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| POST | `/coach/plans` | member | goal, experienceLevel, preferredTimes, notes? | id, status, goal, summary, disclaimer, items[] (id, title, note, serviceId, sessionId, startsAt, coachName, price, requiresApproval) | 422 `Coach.NoMatchingSessions` |
+| GET | `/coach/plans/{id}` | member (own) | | Same as create | 404 `Coach.PlanNotFound` |
+| POST | `/coach/plans/{id}/accept` | member (own) | | id, status | 404 `Coach.PlanNotFound`, 409 `Coach.PlanNotDraft` |
+| POST | `/coach/plans/{id}/decline` | member (own) | | id, status | 404 `Coach.PlanNotFound`, 409 `Coach.PlanNotDraft` |
+| POST | `/coach/plans/{id}/bookings` | member (own) | Key. itemIds[] | results[]: itemId, bookingId, bookingStatus, errorCode | 404 `Coach.PlanNotFound`, 409 `Coach.PlanNotAccepted` |
+| GET | `/ai-usage` | gym admin | from, to | totals, items[]: date, feature, requests, promptTokens, completionTokens, costUsd | 403 `Workspace.NotAdmin` |
+
+## SignalR events
+
+All events use the existing `NotificationHub` at `/api/v1/hubs/notifications`. On connect the user joins `user_{userId}` and, once gym events exist, `gym_{workspaceId}` for the session gym. Events are hints: the app re-reads through the API, which stays the source of truth.
+
+| Event | Group | Payload | Purpose |
+|---|---|---|---|
+| `notification.new` | `user_{id}` | existing | In-app notification |
+| `notification.deleted` | `user_{id}` | existing | |
+| `post.created` | `gym_{workspaceId}` | `{ postId, type, authorUserId }` | "New posts" pill; sent when the post becomes `Published` |
+| `post.hidden` | `gym_{workspaceId}` | `{ postId }` | Removes hidden or deleted content from open screens |
+| `media.ready` | `user_{id}` | `{ mediaAssetId, status, failureReason }` | Tells the uploader the post is live, or why it failed |
+| `comment.created` | `gym_{workspaceId}` | `{ postId, commentId, parentCommentId }` | Live comment count and thread refresh |
+| `message.created` | `gym_{workspaceId}` for General, `user_{id}` of both partners for Direct | `{ conversationId, messageId, senderUserId }` | New chat message |
+| `message.deleted` | same as `message.created` | `{ conversationId, messageId, status }` | A message was deleted by its sender, or hidden or restored by staff |
+| `conversation.read` | same as `message.created` | `{ conversationId, userId, lastReadAt }` | Seen ticks and the unread badge |
+
+Chat events: `message.created`, `message.deleted` and `conversation.read` are listed above (P.6Y). Train-together events are added by their owner (P.6L).

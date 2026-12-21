@@ -31,6 +31,7 @@ Ports differ from the guides too: API https 7125 and http 5121 (guides: 7025, 51
 ## Gym platform
 
 Data model: `docs/gym/er-diagrams.md`. One gym = one workspace.
+API contract: `docs/gym/api-contract.md` (conventions, routes per owner, SignalR events); generated: `/openapi/v1.json`.
 
 - Every gym-owned table has its own `WorkspaceId`, including child tables. A child row has the
   same `WorkspaceId` as its parent.
@@ -70,6 +71,15 @@ change before ending a session: asking first wins.
 ### Branches
 - Every task uses its own short-lived branch from `development` and a draft PR into `development`.
   Delete the branch after the merge.
+- Before creating a branch, look for an existing issue for the task: take the ticket ID from the task or
+  the intended branch name (`S0.11`, `M3.10-B`) and search with
+  `gh issue list --repo onramp-cohort-6/gym-app --state all --search "<id>"`.
+  - One clear match: create the branch with
+    `gh issue develop <N> --name <type>/<ticket-id>-<slug> --base development`, so the issue and the branch
+    are linked, and put the ticket ID in the branch name.
+  - Several or unclear matches: show them and ask which one. Never guess.
+  - No match: say so and ask before branching. Never create an issue on your own.
+  - Promotion branches and pure CI fixes need no issue: say "none needed" and branch as usual.
 - Only `main`, `stage`, `development` are long-lived. No direct pushes to them.
 - Feature PRs target `development`. Promotion: `development` -> `stage` -> `main`. The repository's
   default branch is still `main`, so set the base branch on every PR.
@@ -142,6 +152,8 @@ cd Core.Client && npm ci && npm run lint && npm run build
 
 # Development: API + Vite with hot reload in one command (needs the database up; see run-starter.sh)
 dotnet run --project Core.Api --launch-profile https
+# Same, with the team's dev secrets from Infisical (README, "Secrets from Infisical"); never print their values
+infisical run --env=dev -- dotnet run --project Core.Api --launch-profile https
 ```
 
 ## Starter updates

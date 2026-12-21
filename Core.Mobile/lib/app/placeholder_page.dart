@@ -11,9 +11,12 @@ import 'package:material_ui/material_ui.dart';
 /// Stands in for a tab whose feature is not built yet.
 /// Delete it when the last tab has a real page.
 class PlaceholderPage extends ConsumerWidget {
-  const PlaceholderPage({required this.title, super.key});
+  const PlaceholderPage({required this.title, this.detail, super.key});
 
   final String title;
+
+  /// An id from the route, shown under the message while the page is a stand-in.
+  final String? detail;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,7 +44,9 @@ class PlaceholderPage extends ConsumerWidget {
       body: AppStateView.empty(
         icon: Symbols.construction,
         title: l10n.placeholderTitle,
-        message: l10n.placeholderMessage(title),
+        message: detail == null
+            ? l10n.placeholderMessage(title)
+            : '${l10n.placeholderMessage(title)}\n$detail',
       ),
     );
   }
