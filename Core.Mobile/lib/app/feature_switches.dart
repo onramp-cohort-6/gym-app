@@ -8,6 +8,7 @@ abstract final class FeatureKeys {
   static const trainTogether = 'gym.trainTogether';
   static const aiAssistant = 'gym.ai.assistant';
   static const aiCoach = 'gym.ai.coach';
+  static const buddyMatching = 'gym.ai.buddyMatching';
 
   /// Check-in and the points and leaderboard that come from it.
   static const checkIn = 'gym.checkIn';

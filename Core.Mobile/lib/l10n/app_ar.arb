@@ -523,5 +523,8 @@
   "partnersEmptyTitle": "لا يوجد أعضاء مطابقون",
   "partnersEmptyMessage": "جرّب مرشحات أو كلمات بحث أخرى.",
   "partnersRequests": "الطلبات",
-  "partnersOpen": "متاح"
+  "partnersOpen": "متاح",
+  "buddyDismiss": "تجاهل",
+  "buddyEmptyTitle": "لا توجد اقتراحات حاليًا",
+  "buddyEmptyMessage": "عد لاحقًا. ملء ملف التمرين يساعدنا في إيجاد من يناسبك."
 }

@@ -849,5 +849,8 @@
   "partnersEmptyTitle": "No members match",
   "partnersEmptyMessage": "Try other filters or search words.",
   "partnersRequests": "Requests",
-  "partnersOpen": "Open"
+  "partnersOpen": "Open",
+  "buddyDismiss": "Dismiss",
+  "buddyEmptyTitle": "No suggestions right now",
+  "buddyEmptyMessage": "Check back later. Filling in your training profile helps us find a match."
 }
