@@ -91,6 +91,10 @@ function buildUrl(
             if (value === undefined) {
                 throw new Error(`Missing path parameter "${name}" for ${path}.`)
             }
+            // encodeURIComponent keeps dots, and "." or ".." would make the URL resolve to another route.
+            if (value === '.' || value === '..') {
+                throw new Error(`Invalid path parameter "${name}" for ${path}.`)
+            }
             return encodeURIComponent(String(value))
         })
 
