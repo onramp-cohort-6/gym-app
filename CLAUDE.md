@@ -94,7 +94,7 @@ change before ending a session: asking first wins.
   rules set by a repository admin, so follow these rules even when GitHub allows otherwise.
 
 ### What CI runs
-- PR into `development`: size check, backend build and client lint (only for the parts changed). No tests.
+- PR into `development`: size check, backend build, and client lint, type check and generated-API-types check (only for the parts changed). No tests.
 - PR into `stage` and push to `stage`: full CI. The push publishes the images, tagged `tree-<git tree hash>`.
 - Push to `main`: retags the images of the same tree. The full CI runs there only if they are missing.
 - Nothing runs on push to `development`.
