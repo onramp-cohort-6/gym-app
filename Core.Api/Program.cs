@@ -56,6 +56,7 @@ builder.Services.AddOpenApi(options =>
     options.AddSchemaTransformer<GymLocalValueSchemaTransformer>();
     options.AddSchemaTransformer<NumericSchemaTransformer>();
     options.AddSchemaTransformer<TimestampSchemaTransformer>();
+    options.AddSchemaTransformer<EnumNullSchemaTransformer>();
 });
 builder.Services.AddProblemDetails();
 builder.Services.AddApplication();

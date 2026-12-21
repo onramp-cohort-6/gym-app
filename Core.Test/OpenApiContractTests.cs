@@ -72,6 +72,33 @@ public sealed class OpenApiContractTests(PgContainerFixture fixture) : Integrati
         Assert.Equal([tag], operation.GetProperty("tags").EnumerateArray().Select(t => t.GetString()!).ToArray());
     }
 
+    /// <summary>
+    /// No enum schema lists <c>null</c> among its values; a nullable enum property keeps <c>null</c> on the property
+    /// itself (<c>oneOf</c> with a <c>null</c> type), as <c>PartnerSearchRowDto.experienceLevel</c> shows.
+    /// </summary>
+    [Fact]
+    public async Task Enum_schemas_never_list_null_and_nullable_properties_keep_it()
+    {
+        using var doc = await GetDocumentAsync();
+        var schemas = doc.RootElement.GetProperty("components").GetProperty("schemas");
+
+        var withNull = schemas.EnumerateObject()
+            .Where(s => s.Value.TryGetProperty("enum", out var values)
+                && values.EnumerateArray().Any(v => v.ValueKind == JsonValueKind.Null))
+            .Select(s => s.Name)
+            .ToList();
+        Assert.Empty(withNull);
+
+        var experience = schemas.GetProperty("ExperienceLevel").GetProperty("enum").EnumerateArray()
+            .Select(v => v.GetString()).ToArray();
+        Assert.Equal(["Beginner", "Intermediate", "Advanced"], experience);
+
+        var property = schemas.GetProperty("PartnerSearchRowDto").GetProperty("properties").GetProperty("experienceLevel");
+        var oneOf = property.GetProperty("oneOf").EnumerateArray().Select(o => o.GetRawText()).ToArray();
+        Assert.Contains(oneOf, o => o.Contains("\"null\""));
+        Assert.Contains(oneOf, o => o.Contains("#/components/schemas/ExperienceLevel"));
+    }
+
     /// <summary>The staff notification routes (NotificationsAdmin) are tagged M10 as well.</summary>
     [Fact]
     public async Task Staff_notification_routes_are_tagged_m10()
