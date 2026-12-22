@@ -250,3 +250,4 @@ Gym pages live under `src/features/gym/<page>/` with the usual anatomy, and sit 
 
 - **Check-in QR** (`/gym/check-in-qr`, `checkin.manage`): the printable QR (the print sheet is portalled beside the app root and is the only thing printed; it carries no join code), replacing the QR, and the join code with "New code" (the server allows gym admins only).
 - **Shop** (`gym.shop` feature): Products and Categories (`shop.manage`) on the list-page pattern. Products take no search (`searchable={false}`, filtered by category); categories arrive all at once and are searched in the browser. Photos go through `utils/uploadGymImage.ts`.
+- **Reservations** (`/gym/shop/reservations`, `shop.fulfil`): the queue opens on Reserved; Fulfil and Cancel ask first.
