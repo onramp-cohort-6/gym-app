@@ -11,11 +11,10 @@ import type { RoleDemoFormProps, RoleDemoValues } from '../../interfaces'
 const schema = z.object({
     name: z.string().trim().min(1, 'Name required').max(100),
     description: z.string().max(500),
-    level: z.number().int().min(0),
+    level: z.number().int().min(1),
 })
 
 const levelOptions = [
-    { value: 0, label: 'SuperAdmin' },
     { value: 1, label: 'Admin' },
     { value: 2, label: 'User' },
 ]
@@ -84,9 +83,14 @@ const RoleDemoForm = ({
                     render={({ field }) => (
                         <Select
                             options={levelOptions}
-                            value={levelOptions.find(
-                                (option) => option.value === field.value,
-                            )}
+                            value={
+                                levelOptions.find(
+                                    (option) => option.value === field.value,
+                                ) ?? {
+                                    value: field.value,
+                                    label: `Level ${field.value}`,
+                                }
+                            }
                             onChange={(option) =>
                                 field.onChange(option?.value ?? 2)
                             }
