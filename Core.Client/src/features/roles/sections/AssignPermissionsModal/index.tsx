@@ -74,7 +74,7 @@ const AssignPermissionsModal = ({
                 </p>
             )}
 
-            <div className="max-h-[55vh] overflow-auto pr-2">
+            <div className="max-h-[55vh] overflow-auto pe-2">
                 <div className="flex flex-col gap-5">
                     {grouped.map(([group, names]) => (
                         <div key={group}>

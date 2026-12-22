@@ -17,7 +17,7 @@ const MyPermissionsSection = ({
         <div>
             <h4 className="text-base font-semibold mb-3">
                 My Permissions
-                <span className="ml-2 text-sm font-normal text-gray-400">
+                <span className="ms-2 text-sm font-normal text-gray-400">
                     ({myPermissions.length})
                 </span>
             </h4>

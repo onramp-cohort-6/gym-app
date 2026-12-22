@@ -1,6 +1,7 @@
 import { cloneElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import Logo from '@/kit/template/Logo'
+import LanguageSwitch from '@/components/LanguageSwitch'
 import type { CommonProps } from '@/kit/types/common'
 
 type SideProps = CommonProps
@@ -11,6 +12,7 @@ const Side = ({ children, ...rest }: SideProps) => {
         <div className="flex h-full p-6 bg-white dark:bg-gray-950">
             <div className=" flex flex-col justify-center items-center flex-1">
                 <div className="w-full xl:max-w-[450px] px-8 max-w-[380px]">
+                    <LanguageSwitch className="justify-end mb-6" />
                     {children
                         ? cloneElement(children as React.ReactElement, {
                               ...rest,

@@ -22,7 +22,11 @@
             }
         },
         "platform": "Platform",
-        "jobs": "Jobs"
+        "jobs": "Jobs",
+        "dashboard": "Dashboard",
+        "userManagement": "User Management",
+        "accountRolesPermissions": "Roles & Permissions",
+        "notifications": "Notifications"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -626,5 +630,13 @@
         "logoSaved": "Logo updated",
         "logoRemoved": "Logo removed",
         "logoFailed": "Unable to change the logo"
+    },
+    "language": {
+        "title": "Language",
+        "description": "Choose the language the app is displayed in.",
+        "comingSoon": "Coming soon",
+        "french": "French",
+        "spanish": "Spanish",
+        "german": "German"
     }
 }
