@@ -241,6 +241,10 @@
             "next": "Next"
         }
     },
+    "authSide": {
+        "title": "Run your gym from one place",
+        "body": "Members, classes and check-ins, in the same colors as the member app."
+    },
     "signIn": {
         "identifier": "Email or username",
         "identifierWithPhone": "Email, username or phone number",
