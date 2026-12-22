@@ -23,9 +23,9 @@ class _StaffShortcutsPageState extends ConsumerState<StaffShortcutsPage> {
   void initState() {
     super.initState();
     // Profile keeps the counts it loaded, so read them again on every opening.
-    // Not loaded yet (a deep link): the first watch below reads them anyway.
+    // Still loading (a deep link starts the read here): nothing to redo.
     final provider = staffShortcutsProvider(ref.read(activeGymIdProvider));
-    if (!ref.read(provider.exist)) return;
+    if (ref.read(provider).isLoading) return;
     // Providers cannot be changed while the page is being built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.invalidate(provider);
