@@ -97,8 +97,7 @@ class PartnerCard extends StatelessWidget {
                   label: againFrom == null
                       ? l10n.partnersCannotAskYet
                       : l10n.partnersAskAgainFrom(
-                          westernDigits(DateFormat.MMMd(language))
-                              .format(againFrom),
+                          DateFormat.MMMd(language).format(againFrom),
                         ),
                   expand: false,
                   onPressed: null,
