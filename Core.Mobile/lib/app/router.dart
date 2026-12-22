@@ -25,6 +25,7 @@ import 'package:gymhive/features/home/home_page.dart';
 import 'package:gymhive/features/invite/invite_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_pending_page.dart';
+import 'package:gymhive/features/leaderboard/leaderboard_page.dart';
 import 'package:gymhive/features/services/book_session_page.dart';
 import 'package:gymhive/features/services/service_detail_page.dart';
 import 'package:gymhive/features/services/my_bookings_page.dart';
@@ -348,10 +349,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppScreen.challengeDetail,
                     idParam: 'challengeId',
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.leaderboard,
-                    AppScreen.leaderboard,
+                  GoRoute(
+                    path: AppRoutes.leaderboard.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => const LeaderboardPage(),
                   ),
                   GoRoute(
                     path: AppRoutes.services.substring(
