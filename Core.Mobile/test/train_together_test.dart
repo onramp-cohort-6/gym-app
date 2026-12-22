@@ -47,7 +47,9 @@ Future<(ProviderContainer, FakeHttpAdapter)> _openSheet(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final adapter = FakeHttpAdapter(
-    (request) => request.path == '/api/v1/partner-requests'
+    // A GET on the same path reads the requests for the list's count.
+    (request) =>
+        request.path == '/api/v1/partner-requests' && request.method == 'POST'
         ? (send?.call() ?? jsonBody(200, ok(_created)))
         : _search(),
   );
@@ -80,7 +82,10 @@ Future<(ProviderContainer, FakeHttpAdapter)> _openSheet(
 
 Map<String, Object?> _sent(FakeHttpAdapter adapter) {
   final data = adapter.requests
-      .singleWhere((RequestOptions r) => r.path == '/api/v1/partner-requests')
+      .singleWhere(
+        (RequestOptions r) =>
+            r.path == '/api/v1/partner-requests' && r.method == 'POST',
+      )
       .data;
   return (data is String ? jsonDecode(data) : jsonDecode(jsonEncode(data)))
       as Map<String, Object?>;
