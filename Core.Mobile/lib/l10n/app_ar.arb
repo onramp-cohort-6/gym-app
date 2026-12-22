@@ -694,5 +694,10 @@
   "chatNotFoundMessage": "قد تكون تابعة لنادٍ آخر.",
   "chatDirectEmptyMessage": "ألقِ التحية على {name}.",
   "chatDirectMute": "كتم المحادثة",
-  "chatDirectUnmute": "إلغاء كتم المحادثة"
+  "chatDirectUnmute": "إلغاء كتم المحادثة",
+  "chatPartnerProfile": "شريك التمرين · عرض الملف",
+  "chatRepliedToStory": "رد على قصة {name}",
+  "chatRepliedToYourStory": "رد على قصتك",
+  "chatToday": "اليوم",
+  "chatYesterday": "أمس"
 }

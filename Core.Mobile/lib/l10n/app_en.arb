@@ -1116,5 +1116,11 @@
   "chatDirectEmptyMessage": "Say hello to {name}.",
   "@chatDirectEmptyMessage": {"placeholders": {"name": {"type": "String"}}},
   "chatDirectMute": "Mute chat",
-  "chatDirectUnmute": "Unmute chat"
+  "chatDirectUnmute": "Unmute chat",
+  "chatPartnerProfile": "Training Partner · View Profile",
+  "chatRepliedToStory": "Replied to {name}'s story",
+  "@chatRepliedToStory": {"placeholders": {"name": {"type": "String"}}},
+  "chatRepliedToYourStory": "Replied to your story",
+  "chatToday": "Today",
+  "chatYesterday": "Yesterday"
 }

@@ -75,12 +75,6 @@ class DirectChatPage extends ConsumerWidget {
       appBar: AppTopBar(
         title: value?.partnerName ?? l10n.screenDirectChat,
         actions: [
-          if (partnerId != null)
-            AppIconButton(
-              label: l10n.partnersViewProfile,
-              icon: Symbols.person,
-              onPressed: () => context.push(AppRoutes.member(partnerId)),
-            ),
           if (value != null && switches.isEnabled(FeatureKeys.trainTogether))
             AppIconButton(
               label: l10n.screenMyPartnership,
@@ -101,6 +95,11 @@ class DirectChatPage extends ConsumerWidget {
       body: switch (chat) {
         AsyncData(:final value) => Column(
           children: [
+            if (partnerId != null)
+              AppListTile(
+                title: l10n.chatPartnerProfile,
+                onTap: () => context.push(AppRoutes.member(partnerId)),
+              ),
             Expanded(
               child: DirectChatMessages(
                 chat: value,

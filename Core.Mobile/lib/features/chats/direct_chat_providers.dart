@@ -66,6 +66,7 @@ class DirectChatNotifier extends AsyncNotifier<DirectChatState> {
         sentAt: dto.sentAtUtc.toLocal(),
         isMine: dto.senderUserId != partnerId,
         isDeleted: dto.status != MessageStatus.sent,
+        isStoryReply: dto.replyToStory != null,
       );
 
   static List<ChatMessage> _oldestFirst(List<ChatMessage> messages) =>

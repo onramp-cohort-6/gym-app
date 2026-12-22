@@ -2,6 +2,7 @@ import 'package:gymhive/features/chats/chats_models.dart';
 import 'package:gymhive/features/chats/sections/message_bubble.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
+import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +25,18 @@ class DirectChatMessages extends StatelessWidget {
   final void Function(ChatMessage message) onReport;
 
   static const _bottom = ValueKey('direct-chat-bottom');
+
+  String _dayLabel(BuildContext context, DateTime sentAt) {
+    final l10n = AppLocalizations.of(context);
+    final now = DateTime.now();
+    if (DateUtils.isSameDay(sentAt, now)) return l10n.chatToday;
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    if (DateUtils.isSameDay(sentAt, yesterday)) return l10n.chatYesterday;
+    final format = DateFormat.MMMEd(
+      Localizations.localeOf(context).languageCode,
+    )..useNativeDigits = false;
+    return format.format(sentAt);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +61,8 @@ class DirectChatMessages extends StatelessWidget {
                   title: l10n.chatEmptyTitle,
                   message: l10n.chatDirectEmptyMessage(chat.partnerName),
                 ),
-              for (final m in chat.messages.reversed) ...[
+              for (final (index, m)
+                  in chat.messages.indexed.toList().reversed) ...[
                 // Growing upwards: what comes first here is below the bubble.
                 if (m.id == seen)
                   Align(
@@ -72,6 +86,21 @@ class DirectChatMessages extends StatelessWidget {
                       : null,
                   onReport: m.isMine ? null : () => onReport(m),
                 ),
+                if (m.isStoryReply && !m.isDeleted)
+                  _Note(
+                    m.isMine
+                        ? l10n.chatRepliedToStory(chat.partnerName)
+                        : l10n.chatRepliedToYourStory,
+                    alignment: m.isMine
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.centerStart,
+                  ),
+                if (index == 0 ||
+                    !DateUtils.isSameDay(
+                      chat.messages[index - 1].sentAt,
+                      m.sentAt,
+                    ))
+                  _Note(_dayLabel(context, m.sentAt)),
               ],
               if (chat.nextCursor != null)
                 Padding(
@@ -90,4 +119,28 @@ class DirectChatMessages extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A short line between messages: a day, or what a message answers.
+class _Note extends StatelessWidget {
+  const _Note(this.text, {this.alignment = AlignmentDirectional.center});
+
+  final String text;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: alignment,
+    child: Padding(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.labelSmall!
+            .copyWith(color: AppColors.onSurfaceVariant),
+      ),
+    ),
+  );
 }

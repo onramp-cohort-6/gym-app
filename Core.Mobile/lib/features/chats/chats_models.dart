@@ -59,6 +59,7 @@ class ChatMessage {
     required this.sentAt,
     required this.isMine,
     this.isDeleted = false,
+    this.isStoryReply = false,
   });
 
   final String id;
@@ -68,6 +69,9 @@ class ChatMessage {
   final DateTime sentAt;
   final bool isMine;
   final bool isDeleted;
+
+  /// Sent as an answer to a story (direct chats only).
+  final bool isStoryReply;
 
   ChatMessage asDeleted() => ChatMessage(
     id: id,

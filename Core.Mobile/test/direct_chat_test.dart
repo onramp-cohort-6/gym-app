@@ -140,6 +140,57 @@ void main() {
     expect(_calls(adapter, 'PUT'), ['/api/v1/conversations/c1/read']);
   });
 
+  testWidgets('the header says who this is and opens the profile', (
+    tester,
+  ) async {
+    await _open(tester, _Server());
+
+    await tester.tap(find.text('Training Partner · View Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('MEMBER'), findsOneWidget);
+  });
+
+  testWidgets('each day is named once above its messages', (tester) async {
+    await _open(
+      tester,
+      _Server(
+        messages: [
+          _message('m3', 'Three', sentAt: '21112026 09:00:00'),
+          _message('m2', 'Two', sentAt: '20112026 09:00:00'),
+          _message('m1', 'One', sentAt: '20112026 08:00:00'),
+        ],
+      ),
+    );
+
+    expect(find.text('Fri, Nov 20'), findsOneWidget);
+    expect(find.text('Sat, Nov 21'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Fri, Nov 20')).dy,
+      lessThan(tester.getTopLeft(find.text('One')).dy),
+    );
+  });
+
+  testWidgets('a story reply says so', (tester) async {
+    await _open(
+      tester,
+      _Server(
+        messages: [
+          {
+            ..._message('m1', 'Nice pacing!', mine: true),
+            'replyToStory': {
+              'storyId': 's1',
+              'thumbnailUrl': null,
+              'isExpired': true,
+            },
+          },
+        ],
+      ),
+    );
+
+    expect(find.text("Replied to Marcus Vance's story"), findsOneWidget);
+  });
+
   testWidgets('sends a message and shows it', (tester) async {
     final server = _Server()
       ..onSend = () => jsonBody(200, ok(_message('m9', 'Hello', mine: true)));
