@@ -720,5 +720,25 @@
   "apiErrorShopOutOfStock": "This item is out of stock.",
   "apiErrorCommentReplyTooDeep": "You can't reply to a reply. Reply to the main comment.",
   "apiErrorPartnerRequestPending": "There is already a pending request with this member.",
-  "apiErrorReportAlreadyReported": "You already reported this."
+  "apiErrorReportAlreadyReported": "You already reported this.",
+  "notificationsTabAll": "All",
+  "notificationsTabUnread": "Unread",
+  "notificationsTabUnreadCount": "Unread ({count})",
+  "@notificationsTabUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsMarkAllRead": "Mark all read",
+  "notificationsToday": "Today",
+  "notificationsYesterday": "Yesterday",
+  "notificationsEarlier": "Earlier",
+  "notificationsEmptyTitle": "No notifications",
+  "notificationsUnreadEmptyTitle": "No unread notifications",
+  "notificationsEmptyMessage": "You're all caught up.",
+  "notificationsUnreadDot": "Unread",
+  "notificationsActionError": "Couldn't update your notifications. Try again.",
+  "notificationsLoadMore": "Load more"
 }
