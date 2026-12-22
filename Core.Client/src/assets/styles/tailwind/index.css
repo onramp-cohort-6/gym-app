@@ -69,9 +69,10 @@
 
 /*
  * White text on a red fill (the count badge): dark mode's --error (#ff897d) is a text colour, too light under
- * white, so the fill takes the design tokens' `error`.
+ * white, so the fill takes the design tokens' `error`. The dot has no text and keeps the lighter red, which
+ * shows better on the dark surfaces.
  */
-.dark .bg-error.text-white {
+.dark .bg-error.text-white:not(.badge-dot) {
 	background-color: #ba1a1a;
 }
 
