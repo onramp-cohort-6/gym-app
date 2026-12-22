@@ -231,6 +231,12 @@ The `authority` field on a route is `[]` for any authenticated user, or a string
 - Commit explicit paths only (rule 37). Never commit secrets, `.env`, `bin/`, `obj/` or `node_modules/`.
 - Do not run the full test suite while implementing; run it once, right before merging to `stage`. Build (or type-check) is allowed at any time.
 
+## Gym staff pages
+
+Gym pages live under `src/features/gym/<page>/` with the usual anatomy and sit in the "Gym" menu group, gated by the permission string (`PERMISSION` in `domain/constants/permissions.constant.ts`). They call the typed gym client (`infrastructure/api/gym/`); a route that is still a server stub throws `NotImplementedError` outside development and the page shows "not available yet". Strings are under `gym.*` in `en.json` (other locales fall back to English).
+
+- **Check-in log** (`/gym/check-ins`, `checkin.manage`, `gym.checkIn` feature): list-page pattern with no search box (`searchable={false}`), filtered by a required date range, method and status. "Log a correction" is the create action: member lookup, day and a required reason (max 200); the row shows method "Staff correction" with who and why. Dates stay `ddMMyyyy` strings end to end (`check-in-log/dates.ts`); the default range counts from the browser's calendar.
+
 ## Before opening a PR to development
 
 CI runs only lint on a PR into `development`, and the client has no test suite, so run the checks yourself.

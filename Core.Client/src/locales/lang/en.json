@@ -22,7 +22,9 @@
             }
         },
         "platform": "Platform",
-        "jobs": "Jobs"
+        "jobs": "Jobs",
+        "gym": "Gym",
+        "checkInLog": "Check-in log"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -610,5 +612,52 @@
         "logoSaved": "Logo updated",
         "logoRemoved": "Logo removed",
         "logoFailed": "Unable to change the logo"
+    },
+    "gym": {
+        "unavailable": "Not available yet.",
+        "checkIn": {
+            "title": "Check-in log",
+            "addCorrection": "Log a correction",
+            "corrected": "Correction logged",
+            "saveFailed": "Could not save the correction. Try again.",
+            "save": "Save",
+            "cancel": "Cancel",
+            "from": "From",
+            "to": "To",
+            "allMethods": "All methods",
+            "allStatuses": "All statuses",
+            "time": "Checked in",
+            "member": "Member",
+            "day": "Day",
+            "method": "Method",
+            "status": "Status",
+            "distance": "Distance",
+            "meters": "{{count}} m",
+            "correction": "Correction",
+            "methods": {
+                "Qr": "QR scan",
+                "StaffCorrection": "Staff correction"
+            },
+            "statuses": {
+                "Accepted": "Accepted",
+                "Refused": "Refused"
+            },
+            "refusals": {
+                "LocationDenied": "Location denied",
+                "TooFar": "Too far from the gym",
+                "QrInvalid": "QR code not valid",
+                "AlreadyToday": "Already checked in today"
+            },
+            "correctionHint": "Use this when a member was at the gym but could not check in. The entry is logged as a staff correction with your name and the reason.",
+            "searchMember": "Search by name (2 letters or more)",
+            "typeToSearch": "Type at least 2 letters",
+            "memberRequired": "Choose a member",
+            "dateRequired": "Choose a day",
+            "dateInFuture": "The day cannot be in the future",
+            "reason": "Reason",
+            "reasonPlaceholder": "Why is this check-in being added?",
+            "reasonRequired": "A reason is required",
+            "reasonTooLong": "At most 200 characters"
+        }
     }
 }

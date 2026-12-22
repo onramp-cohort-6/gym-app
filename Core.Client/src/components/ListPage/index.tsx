@@ -23,6 +23,7 @@ function ListPage<T, TValues, TFilters extends object = Record<string, never>>({
     renderForm,
     filtersSlot,
     rowActions,
+    searchable = true,
     drawerWidth = 480,
     pageSizes = [10, 20, 50, 100],
 }: ListPageProps<T, TValues, TFilters>) {
@@ -106,12 +107,14 @@ function ListPage<T, TValues, TFilters extends object = Record<string, never>>({
             </div>
             <AdaptiveCard>
                 <div className="mb-4 flex flex-wrap items-center gap-2">
-                    <PagedSearch
-                        className="max-w-xs"
-                        value={list.searchInput}
-                        placeholder={labels.searchPlaceholder}
-                        onChange={list.setSearchInput}
-                    />
+                    {searchable && (
+                        <PagedSearch
+                            className="max-w-xs"
+                            value={list.searchInput}
+                            placeholder={labels.searchPlaceholder}
+                            onChange={list.setSearchInput}
+                        />
+                    )}
                     {filtersSlot}
                 </div>
                 <DataTable

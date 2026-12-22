@@ -116,6 +116,8 @@ export interface ListPageProps<
     filtersSlot?: ReactNode
     /** Extra buttons in each row's actions cell, before Edit and Delete. */
     rowActions?: (item: T) => ReactNode
+    /** Hide the search box for a list whose endpoint takes no search term. */
+    searchable?: boolean
     drawerWidth?: number
     pageSizes?: number[]
 }

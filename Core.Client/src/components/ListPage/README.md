@@ -65,6 +65,7 @@ server refused: the drawer stays open with the typed values and the error is sho
 - Success toasts and the server's error message come from `labels` and `showApiErrorToast`. Pass translated
   labels; any key left out is English.
 - Column sorting is not part of it: the list endpoints sort on the server and take no sort parameter yet.
+- `searchable={false}` hides the search box, for an endpoint that takes no search term.
 - `rowActions(item)` adds extra buttons before Edit and Delete. `drawerWidth` and `pageSizes` are optional.
 - Nothing here calls the API itself, so the generated client (#66) plugs in by changing the functions you pass.
 - Define `labels` outside the component (a constant) or memoize them. An object literal written inside the hook

@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { lazyFeature } from '@/components/FeatureGuard/lazyFeature'
 import { FEATURE_KEYS } from '@/configs/featureKeys'
+import { PERMISSION } from '@/domain/constants/permissions.constant'
 import authRoute from './authRoute'
 import othersRoute from './othersRoute'
 import type { Routes } from '@/kit/types/routes'
@@ -106,6 +107,15 @@ export const protectedRoutes: Routes = [
             () => import('@/features/list-page-demo'),
         ),
         authority: ['super_admin'],
+    },
+    {
+        key: 'checkInLog',
+        path: '/gym/check-ins',
+        component: lazyFeature(
+            FEATURE_KEYS.gymCheckIn,
+            () => import('@/features/gym/check-in-log'),
+        ),
+        authority: [PERMISSION.checkInManage],
     },
     {
         key: 'workspaces',
