@@ -15,13 +15,15 @@ namespace Core.Api.Middleware;
 /// <c>Idempotency-Key</c> for POST actions marked <see cref="IdempotentAttribute"/> (S0.11): a repeat of the same request
 /// replays the stored first answer (<c>Idempotent-Replayed: true</c>); another request under the key is 409 KeyReused; one
 /// still running is 409 InProgress. Only 2xx answers are stored. Once the action has succeeded the key is never freed,
-/// even if storing the answer fails. Runs after authorization.
+/// even if storing the answer fails. A replay is only given to a caller who still passes <see cref="ICallerContextService"/>.
+/// Runs after authorization.
 /// </summary>
 public sealed class IdempotencyMiddleware(RequestDelegate next, ILogger<IdempotencyMiddleware> logger)
 {
     private const string ReplayedHeader = "Idempotent-Replayed";
 
-    public async Task InvokeAsync(HttpContext context, IIdempotencyStore store, IOptions<IdempotencyOptions> options)
+    public async Task InvokeAsync(
+        HttpContext context, IIdempotencyStore store, IOptions<IdempotencyOptions> options, ICallerContextService callerContext)
     {
         var endpoint = context.GetEndpoint();
         if (endpoint?.Metadata.GetMetadata<IdempotentAttribute>() is null
@@ -72,6 +74,14 @@ public sealed class IdempotencyMiddleware(RequestDelegate next, ILogger<Idempote
         switch (claim.Outcome)
         {
             case IdempotencyOutcome.Replay:
+                // A first run is checked by the action's handler; a replay skips it, so check the live membership here.
+                var caller = await callerContext.GetAsync(context.RequestAborted);
+                if (caller.IsFailure)
+                {
+                    await WriteErrorAsync(context, StatusCodes.Status401Unauthorized, caller.Error);
+                    return;
+                }
+
                 context.Response.StatusCode = claim.ResponseStatus;
                 context.Response.ContentType = claim.ResponseContentType;
                 context.Response.Headers[ReplayedHeader] = "true";

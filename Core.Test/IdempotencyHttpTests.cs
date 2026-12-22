@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Core.Api.Controllers.Gym;
 using Core.Api.Idempotency;
 using Core.Application.Common.Interfaces;
@@ -40,7 +41,7 @@ public sealed class IdempotencyHttpTests(PgContainerFixture pg) : IntegrationTes
     public async Task A_repeated_post_runs_the_action_once()
     {
         await using var api = await StartAsync();
-        var token = await SeedUserAndTokenAsync();
+        var (_, token) = await SeedUserAndTokenAsync();
         var key = Guid.NewGuid().ToString();
         var before = TestIdempotentController.Runs;
 
@@ -53,6 +54,33 @@ public sealed class IdempotencyHttpTests(PgContainerFixture pg) : IntegrationTes
         Assert.Equal("true", second.Headers.GetValues("Idempotent-Replayed").Single());
         Assert.Equal(await first.Content.ReadAsStringAsync(), await second.Content.ReadAsStringAsync());
         Assert.Equal(before + 1, TestIdempotentController.Runs);
+    }
+
+    /// <summary>
+    /// A member removed from the gym keeps a valid token for a few minutes: the stored answer is not replayed to them,
+    /// they get the same 401 as on any other request, and the action does not run again.
+    /// </summary>
+    [Fact]
+    public async Task A_removed_member_does_not_get_a_replay()
+    {
+        await using var api = await StartAsync();
+        var (userId, token) = await SeedUserAndTokenAsync();
+        var key = Guid.NewGuid().ToString();
+        var first = await PostAsync(api, "/api/v1/test-idempotent", token, """{"v":1}""", key);
+        var runs = TestIdempotentController.Runs;
+        await using (var db = SeedDb())
+        {
+            await db.WorkspaceMemberships.Where(m => m.UserId == userId)
+                .ExecuteUpdateAsync(s => s.SetProperty(m => m.IsActive, false));
+        }
+
+        var second = await PostAsync(api, "/api/v1/test-idempotent", token, """{"v":1}""", key);
+
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, second.StatusCode);
+        Assert.False(second.Headers.Contains("Idempotent-Replayed"));
+        Assert.Contains("Auth.WorkspaceAccessRevoked", await second.Content.ReadAsStringAsync());
+        Assert.Equal(runs, TestIdempotentController.Runs);
     }
 
     /// <summary>
@@ -75,7 +103,7 @@ public sealed class IdempotencyHttpTests(PgContainerFixture pg) : IntegrationTes
             actions.Select(m => $"{m.DeclaringType!.Name}.{m.Name}").Order());
     }
 
-    private async Task<string> SeedUserAndTokenAsync()
+    private async Task<(Guid UserId, string Token)> SeedUserAndTokenAsync()
     {
         var id = Guid.NewGuid();
         var workspace = new Workspace { Id = Guid.NewGuid(), Name = $"ws-{Uid()}" };
@@ -99,7 +127,7 @@ public sealed class IdempotencyHttpTests(PgContainerFixture pg) : IntegrationTes
 
         await using var ctx = AsAnon();
         var user = await ctx.Get<IUserRepository>().GetByIdWithRoleAsync(id) ?? throw new InvalidOperationException("seeded user missing");
-        return (await ctx.Get<ITokenIssuanceService>().IssueAsync(user, workspace.Id)).AccessToken;
+        return (id, (await ctx.Get<ITokenIssuanceService>().IssueAsync(user, workspace.Id)).AccessToken);
     }
 }
 

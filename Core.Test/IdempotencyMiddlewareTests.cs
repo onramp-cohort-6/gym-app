@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Core.Api.Idempotency;
 using Core.Api.Middleware;
+using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Options;
 using Core.Infrastructure.Services;
@@ -53,7 +54,7 @@ public sealed class IdempotencyMiddlewareTests(PgContainerFixture pg) : Integrat
         await using var db = SeedDb();
         var middleware = new IdempotencyMiddleware(c => action(c), NullLogger<IdempotencyMiddleware>.Instance);
         IIdempotencyStore store = new IdempotencyStore(db, Opts(maxBody));
-        await middleware.InvokeAsync(ctx, wrapStore?.Invoke(store) ?? store, Opts(maxBody));
+        await middleware.InvokeAsync(ctx, wrapStore?.Invoke(store) ?? store, Opts(maxBody), new ActiveCaller());
 
         ctx.Response.Body.Position = 0;
         var text = await new StreamReader(ctx.Response.Body).ReadToEndAsync();
@@ -180,6 +181,14 @@ public sealed class IdempotencyMiddlewareTests(PgContainerFixture pg) : Integrat
         Assert.Equal(!holdAlsoFails, record.LockedUntil == record.ExpiresAt);
     }
 
+    /// <summary>A caller who is still a member; the refusal is covered through the real pipeline in IdempotencyHttpTests.</summary>
+    private sealed class ActiveCaller : ICallerContextService
+    {
+        public Task<Result<CallerContext>> GetAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(Result<CallerContext>.Success(new CallerContext(
+                Guid.NewGuid(), null, false, Gym, Guid.NewGuid(), 1, new HashSet<string>(), null, true, false)));
+    }
+
     /// <summary>The real store, except that the answer can never be saved.</summary>
     private sealed class UnsavableStore(IIdempotencyStore inner, bool holdAlsoFails) : IIdempotencyStore
     {
@@ -290,7 +299,7 @@ public sealed class IdempotencyMiddlewareTests(PgContainerFixture pg) : Integrat
         ctx.SetEndpoint(new Endpoint(null, new EndpointMetadataCollection(new IdempotentAttribute()), "test"));
 
         await using var db = SeedDb();
-        await new IdempotencyMiddleware(c => Counting(runs)(c), NullLogger<IdempotencyMiddleware>.Instance).InvokeAsync(ctx, new IdempotencyStore(db, Opts()), Opts());
+        await new IdempotencyMiddleware(c => Counting(runs)(c), NullLogger<IdempotencyMiddleware>.Instance).InvokeAsync(ctx, new IdempotencyStore(db, Opts()), Opts(), new ActiveCaller());
 
         Assert.Equal(401, ctx.Response.StatusCode);
         Assert.Equal(0, runs[0]);
