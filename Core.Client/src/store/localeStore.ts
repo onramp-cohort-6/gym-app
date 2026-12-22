@@ -1,13 +1,24 @@
 import appConfig from '@/configs/app.config'
 import { create } from 'zustand'
 import { devtools, persist } from 'zustand/middleware'
-import i18n from 'i18next'
-import { dateLocales } from '@/locales'
+import i18n from '@/locales'
 import dayjs from 'dayjs'
+import { languages } from '@/configs/languages.config'
+import { useThemeStore } from '@/store/themeStore'
+import type { Language } from '@/configs/languages.config'
 
 type LocaleState = {
     currentLang: string
     setLang: (payload: string) => void
+}
+
+const findLanguage = (code: string) =>
+    languages.find((language) => language.code === code) ?? languages[0]
+
+const applyLanguage = ({ code }: Language) => {
+    i18n.changeLanguage(code)
+    dayjs.locale(code)
+    document.documentElement.lang = code
 }
 
 export const useLocaleStore = create<LocaleState>()(
@@ -16,23 +27,27 @@ export const useLocaleStore = create<LocaleState>()(
             (set) => ({
                 currentLang: appConfig.locale,
                 setLang: (lang: string) => {
-                    const formattedLang = lang.replace(
-                        /-([a-z])/g,
-                        function (g) {
-                            return g[1].toUpperCase()
-                        },
-                    )
+                    const language = findLanguage(lang)
+                    applyLanguage(language)
+                    useThemeStore.getState().setDirection(language.direction)
 
-                    i18n.changeLanguage(formattedLang)
-
-                    dateLocales[formattedLang]().then(() => {
-                        dayjs.locale(formattedLang)
-                    })
-
-                    return set({ currentLang: lang })
+                    return set({ currentLang: language.code })
                 },
             }),
-            { name: 'locale' },
+            {
+                name: 'locale',
+                onRehydrateStorage: () => (state) => {
+                    const language = findLanguage(
+                        state?.currentLang ?? appConfig.locale,
+                    )
+                    applyLanguage(language)
+                    // A left-to-right language leaves the direction alone, so that a choice made
+                    // in the preferences panel survives a reload.
+                    if (language.direction === 'rtl') {
+                        useThemeStore.getState().setDirection('rtl')
+                    }
+                },
+            },
         ),
     ),
 )

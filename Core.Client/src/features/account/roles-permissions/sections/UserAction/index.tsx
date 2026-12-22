@@ -63,7 +63,7 @@ const CustomControl = ({ children, ...props }: ControlProps<StatusOption>) => {
     return (
         <Control {...props}>
             {selected && (
-                <div className="flex ml-3">
+                <div className="flex ms-3">
                     <Badge className={selected.dotBackground} />
                 </div>
             )}

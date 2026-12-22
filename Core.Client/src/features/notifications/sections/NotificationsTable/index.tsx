@@ -73,10 +73,10 @@ const NotificationsTable = ({
                     return (
                         <div
                             className={classNames(
-                                'pl-3 -ml-3 border-l-4',
+                                'ps-3 -ms-3 border-s-4',
                                 row.original.isRead
-                                    ? 'border-l-transparent'
-                                    : 'border-l-amber-400',
+                                    ? 'border-s-transparent'
+                                    : 'border-s-amber-400',
                             )}
                         >
                             <Tag

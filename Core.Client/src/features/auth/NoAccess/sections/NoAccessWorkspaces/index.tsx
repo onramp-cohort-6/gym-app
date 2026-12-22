@@ -23,7 +23,7 @@ const NoAccessWorkspaces = ({
                     {t(`noAccess.${notice.kind}`, { gym: notice.gymName })}
                 </p>
             )}
-            <ul className="mb-6 flex flex-col gap-3 text-left">
+            <ul className="mb-6 flex flex-col gap-3 text-start">
                 {workspaces.map((w) => (
                     <li
                         key={w.workspaceId}
