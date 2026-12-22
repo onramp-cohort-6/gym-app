@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { ComingSoonBadge } from '@/components/ComingSoon'
 import Button from '@/kit/ui/Button'
 import Input from '@/kit/ui/Input'
 import Select from '@/kit/ui/Select'
@@ -59,7 +60,6 @@ const ComposeForm = ({
     users,
     isGymScoped,
     gymWorkspaceId,
-    gymMembers,
     deliveryChannels,
     onSubmit,
 }: ComposeFormProps) => {
@@ -74,21 +74,16 @@ const ComposeForm = ({
 
     const userOptions = useMemo<Option[]>(
         () =>
-            isGymScoped
-                ? gymMembers
-                : users.map((u) => ({
-                      value: u.id,
-                      label: u.email,
-                  })),
-        [isGymScoped, gymMembers, users],
+            users.map((u) => ({
+                value: u.id,
+                label: u.email,
+            })),
+        [users],
     )
 
     // Gym staff can only reach their own gym: no "All", no workspace picker.
     const scopeOptions: ScopeOption[] = isGymScoped
-        ? [
-              { value: 'ByWorkspace', label: 'Everyone in my gym' },
-              { value: 'ByUser', label: 'Pick members' },
-          ]
+        ? [{ value: 'ByWorkspace', label: 'Everyone in my gym' }]
         : [
               { value: 'All', label: 'All' },
               { value: 'ByWorkspace', label: 'By Workspace' },
@@ -208,6 +203,12 @@ const ComposeForm = ({
                     value={scopeOptions.find((o) => o.value === scope)}
                     onChange={(opt) => setValue('scope', opt?.value ?? 'All')}
                 />
+                {isGymScoped && (
+                    <div className="mt-2 flex items-center gap-2 text-sm text-gray-500">
+                        Pick members
+                        <ComingSoonBadge feature="gymMemberPicker" />
+                    </div>
+                )}
 
                 {scope === 'ByWorkspace' && !isGymScoped && (
                     <div className="mt-3">
@@ -235,11 +236,9 @@ const ComposeForm = ({
                     </div>
                 )}
 
-                {scope === 'ByUser' && (
+                {scope === 'ByUser' && !isGymScoped && (
                     <div className="mt-3">
-                        <div className="text-sm font-medium mb-1">
-                            {isGymScoped ? 'Members' : 'Users'}
-                        </div>
+                        <div className="text-sm font-medium mb-1">Users</div>
                         <Select<Option, true>
                             isMulti
                             options={userOptions}

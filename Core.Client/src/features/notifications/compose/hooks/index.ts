@@ -2,24 +2,18 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { apiGetWorkspaces } from '@/infrastructure/api/workspaceApi'
 import { apiGetUsers } from '@/infrastructure/api/userApi'
-import { apiGetGymMembers } from '@/infrastructure/api/gym/gymAdminApi'
-import { fetchAllPages } from '@/infrastructure/api/utils/paging'
 import { useSessionUser } from '@/store/authStore'
 import { apiSendNotification } from '@/infrastructure/api/notificationApi'
 import { useMePolicy } from '@/hooks/useMePolicy'
 import type { IWorkspace } from '@/domain/interfaces/IWorkspace'
 import type { IUser } from '@/domain/interfaces/IUser'
 import type { SendNotificationInput } from '@/domain/interfaces/INotification'
-import type {
-    ComposeRecipientOption,
-    NotificationsComposeState,
-} from '../interfaces'
+import type { NotificationsComposeState } from '../interfaces'
 
 export default function useNotificationsComposeState(): NotificationsComposeState {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [workspaces, setWorkspaces] = useState<IWorkspace[]>([])
     const [users, setUsers] = useState<IUser[]>([])
-    const [gymMembers, setGymMembers] = useState<ComposeRecipientOption[]>([])
 
     const navigate = useNavigate()
     const policy = useMePolicy()
@@ -31,15 +25,9 @@ export default function useNotificationsComposeState(): NotificationsComposeStat
     const isGymScoped = !(authority ?? []).includes('super_admin')
 
     const load = useCallback(async () => {
-        if (isGymScoped) {
-            const members = await fetchAllPages((page) =>
-                apiGetGymMembers({ page, pageSize: 100, status: 'Active' }),
-            )
-            setGymMembers(
-                members.map((m) => ({ value: m.userId, label: m.displayName })),
-            )
-            return
-        }
+        // Gym staff reach their own gym only: nothing to load (the member
+        // picker waits for the real members list).
+        if (isGymScoped) return
         const [workspacesRes, usersRes] = await Promise.all([
             apiGetWorkspaces(),
             apiGetUsers(),
@@ -68,7 +56,6 @@ export default function useNotificationsComposeState(): NotificationsComposeStat
         users,
         isGymScoped,
         gymWorkspaceId: gymWorkspaceId ?? null,
-        gymMembers,
         deliveryChannels: {
             email: policy.isFeatureAvailable('notificationEmailChannel'),
             sms: policy.isFeatureAvailable('notificationSmsChannel'),

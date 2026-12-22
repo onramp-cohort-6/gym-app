@@ -10,17 +10,10 @@ export interface NotificationsComposeState {
     isGymScoped: boolean
     /** The session gym (workspace) id; the target of "everyone in my gym". */
     gymWorkspaceId: string | null
-    /** Active members of the session gym, for the member picker. */
-    gymMembers: ComposeRecipientOption[]
     /** Delivery channels (beyond in-app) whose service is active, per `GET /me/policy`. */
     deliveryChannels: ComposeDeliveryChannels
 
     handleSubmit: (data: SendNotificationInput) => Promise<void>
-}
-
-export interface ComposeRecipientOption {
-    value: string
-    label: string
 }
 
 export interface ComposeDeliveryChannels {
@@ -35,7 +28,6 @@ export interface ComposeFormProps {
     users: IUser[]
     isGymScoped: boolean
     gymWorkspaceId: string | null
-    gymMembers: ComposeRecipientOption[]
     deliveryChannels: ComposeDeliveryChannels
     onSubmit: (data: SendNotificationInput) => void
 }
