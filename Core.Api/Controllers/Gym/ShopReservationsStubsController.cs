@@ -1,4 +1,5 @@
 using Core.Api.Common.Responses;
+using Core.Api.Idempotency;
 using Core.Api.OpenApi;
 using Core.Api.Stubs;
 using Core.Api.Stubs.Samples;
@@ -21,6 +22,7 @@ public sealed class ShopReservationsStubsController : ControllerBase
     /// <summary>Reserve a product to collect at the counter, paying there or with points now. Idempotency-Key header. Any member.</summary>
     [HttpPost]
     [Stub]
+    [Idempotent]
     [StubErrors("Shop.ItemNotFound", "Shop.OutOfStock", "Shop.QuantityAboveMax", "Shop.InsufficientPoints", "Shop.PointsNotAccepted")]
     [ProducesResponseType<BaseResponse<ReservationCreatedDto>>(StatusCodes.Status200OK)]
     public ActionResult<BaseResponse<ReservationCreatedDto>> Reserve(
