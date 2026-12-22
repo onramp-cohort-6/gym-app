@@ -1,4 +1,3 @@
-import 'package:gymhive/features/partners/partners_format.dart';
 import 'package:gymhive/infrastructure/api/partners_api.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -37,7 +36,7 @@ class PartnershipDetails extends StatelessWidget {
     final avatar = partner.avatarUrl;
     final isActive = partnership.status == PartnershipStatus.active;
     final isEnded = partnership.status == PartnershipStatus.ended;
-    final started = westernDigits(DateFormat.yMMMd(language))
+    final started = DateFormat.yMMMd(language)
         .format(partnership.startedAtUtc.toLocal());
 
     return ListView(
