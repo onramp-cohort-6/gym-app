@@ -86,10 +86,10 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
                 return;
         }
 
-        await RunAndStoreAsync(context, store, claim.RecordId, maxBytes);
+        await RunAndStoreAsync(context, store, claim, maxBytes);
     }
 
-    private async Task RunAndStoreAsync(HttpContext context, IIdempotencyStore store, Guid recordId, int maxBytes)
+    private async Task RunAndStoreAsync(HttpContext context, IIdempotencyStore store, IdempotencyClaim claim, int maxBytes)
     {
         var original = context.Response.Body;
         await using var buffer = new MemoryStream();
@@ -102,7 +102,7 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
             var status = context.Response.StatusCode;
             if (status is >= 200 and < 300 && buffer.Length <= maxBytes)
             {
-                await store.CompleteAsync(recordId, status, context.Response.ContentType, buffer.ToArray(), CancellationToken.None);
+                await store.CompleteAsync(claim.RecordId, claim.LeaseId, status, context.Response.ContentType, buffer.ToArray(), CancellationToken.None);
                 stored = true;
             }
         }
@@ -112,7 +112,7 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
             if (!stored)
             {
                 // Failed, not storable or aborted: free the key so the client can retry it.
-                await store.ReleaseAsync(recordId, CancellationToken.None);
+                await store.ReleaseAsync(claim.RecordId, claim.LeaseId, CancellationToken.None);
             }
         }
 

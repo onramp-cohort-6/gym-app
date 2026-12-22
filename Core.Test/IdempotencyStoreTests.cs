@@ -27,10 +27,10 @@ public sealed class IdempotencyStoreTests(PgContainerFixture pg) : IntegrationTe
         return await new IdempotencyStore(db, Opts(lockSeconds)).TryBeginAsync(user, gym, route, key, hash);
     }
 
-    private async Task CompleteAsync(Guid recordId, int status = 200, string body = "first")
+    private async Task CompleteAsync(IdempotencyClaim claim, int status = 200, string body = "first")
     {
         await using var db = SeedDb();
-        await new IdempotencyStore(db, Opts()).CompleteAsync(recordId, status, "application/json", System.Text.Encoding.UTF8.GetBytes(body));
+        await new IdempotencyStore(db, Opts()).CompleteAsync(claim.RecordId, claim.LeaseId, status, "application/json", System.Text.Encoding.UTF8.GetBytes(body));
     }
 
     /// <summary>After the first request completes, the same key and request replays the stored answer.</summary>
@@ -39,7 +39,7 @@ public sealed class IdempotencyStoreTests(PgContainerFixture pg) : IntegrationTe
     {
         var (user, gym, key) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         var first = await BeginAsync(user, gym, key);
-        await CompleteAsync(first.RecordId, 201, "stored-body");
+        await CompleteAsync(first, 201, "stored-body");
 
         var repeat = await BeginAsync(user, gym, key);
 
@@ -57,7 +57,7 @@ public sealed class IdempotencyStoreTests(PgContainerFixture pg) : IntegrationTe
         var first = await BeginAsync(user, gym, key, "h1");
 
         Assert.Equal(IdempotencyOutcome.KeyReused, (await BeginAsync(user, gym, key, "other")).Outcome);
-        await CompleteAsync(first.RecordId);
+        await CompleteAsync(first);
         Assert.Equal(IdempotencyOutcome.KeyReused, (await BeginAsync(user, gym, key, "other")).Outcome);
     }
 
@@ -90,7 +90,7 @@ public sealed class IdempotencyStoreTests(PgContainerFixture pg) : IntegrationTe
         var (user, gym, key) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         var first = await BeginAsync(user, gym, key);
         await using (var db = SeedDb())
-            await new IdempotencyStore(db, Opts()).ReleaseAsync(first.RecordId);
+            await new IdempotencyStore(db, Opts()).ReleaseAsync(first.RecordId, first.LeaseId);
 
         Assert.Equal(IdempotencyOutcome.Started, (await BeginAsync(user, gym, key)).Outcome);
     }
@@ -101,7 +101,7 @@ public sealed class IdempotencyStoreTests(PgContainerFixture pg) : IntegrationTe
     {
         var (user, gym, key) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         var first = await BeginAsync(user, gym, key);
-        await CompleteAsync(first.RecordId);
+        await CompleteAsync(first);
         await using (var db = SeedDb())
             await db.IdempotencyRecords.Where(r => r.Id == first.RecordId)
                 .ExecuteUpdateAsync(s => s.SetProperty(r => r.ExpiresAt, DateTimeOffset.UtcNow.AddMinutes(-1)));
@@ -124,6 +124,29 @@ public sealed class IdempotencyStoreTests(PgContainerFixture pg) : IntegrationTe
         Assert.Equal(IdempotencyOutcome.Started, takeover.Outcome);
         Assert.Equal(first.RecordId, takeover.RecordId);
         Assert.Equal(IdempotencyOutcome.InProgress, (await BeginAsync(user, gym, key)).Outcome);
+    }
+
+    /// <summary>After a takeover the slow first request can neither complete nor release the claim; the new one can.</summary>
+    [Fact]
+    public async Task A_taken_over_request_cannot_complete_or_release_the_new_claim()
+    {
+        var (user, gym, key) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var slow = await BeginAsync(user, gym, key);
+        await using (var db = SeedDb())
+            await db.IdempotencyRecords.Where(r => r.Id == slow.RecordId)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.LockedUntil, DateTimeOffset.UtcNow.AddSeconds(-1)));
+        var takeover = await BeginAsync(user, gym, key);
+        Assert.NotEqual(slow.LeaseId, takeover.LeaseId);
+
+        await CompleteAsync(slow, body: "stale");
+        await using (var db = SeedDb())
+            await new IdempotencyStore(db, Opts()).ReleaseAsync(slow.RecordId, slow.LeaseId);
+
+        Assert.Equal(IdempotencyOutcome.InProgress, (await BeginAsync(user, gym, key)).Outcome);
+        await CompleteAsync(takeover, body: "current");
+        var replay = await BeginAsync(user, gym, key);
+        Assert.Equal(IdempotencyOutcome.Replay, replay.Outcome);
+        Assert.Equal("current", System.Text.Encoding.UTF8.GetString(replay.ResponseBody!));
     }
 
     /// <summary>Parallel requests with one key: exactly one starts, the others see it running.</summary>

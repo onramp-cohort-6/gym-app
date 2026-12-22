@@ -29,13 +29,14 @@ public sealed class IdempotencyStore(CoreDbContext db, IOptions<IdempotencyOptio
                 RequestHash = requestHash, State = IdempotencyState.InProgress, StartedAt = now,
                 ExpiresAt = now.AddHours(Math.Max(1, settings.TtlHours)),
                 LockedUntil = now.AddSeconds(Math.Max(5, settings.LockSeconds)),
+                LeaseId = Guid.NewGuid(),
             };
 
             try
             {
                 db.IdempotencyRecords.Add(record);
                 await db.SaveChangesAsync(cancellationToken);
-                return new IdempotencyClaim(IdempotencyOutcome.Started, record.Id);
+                return new IdempotencyClaim(IdempotencyOutcome.Started, record.Id, LeaseId: record.LeaseId);
             }
             catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
             {
@@ -68,11 +69,14 @@ public sealed class IdempotencyStore(CoreDbContext db, IOptions<IdempotencyOptio
 
             // In progress. A crashed first request must not hold the key forever: take over once its lease ran out.
             var lease = now.AddSeconds(Math.Max(5, settings.LockSeconds));
+            var leaseId = Guid.NewGuid();
             var taken = await db.IdempotencyRecords
                 .Where(r => r.Id == existing.Id && r.State == IdempotencyState.InProgress && r.LockedUntil <= now)
-                .ExecuteUpdateAsync(s => s.SetProperty(r => r.LockedUntil, lease), cancellationToken);
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(r => r.LockedUntil, lease)
+                    .SetProperty(r => r.LeaseId, leaseId), cancellationToken);
             return taken == 1
-                ? new IdempotencyClaim(IdempotencyOutcome.Started, existing.Id)
+                ? new IdempotencyClaim(IdempotencyOutcome.Started, existing.Id, LeaseId: leaseId)
                 : new IdempotencyClaim(IdempotencyOutcome.InProgress, existing.Id);
         }
 
@@ -80,16 +84,19 @@ public sealed class IdempotencyStore(CoreDbContext db, IOptions<IdempotencyOptio
         return new IdempotencyClaim(IdempotencyOutcome.InProgress, Guid.Empty);
     }
 
-    public async Task CompleteAsync(Guid recordId, int status, string? contentType, byte[] body, CancellationToken cancellationToken = default) =>
+    public async Task CompleteAsync(
+        Guid recordId, Guid leaseId, int status, string? contentType, byte[] body, CancellationToken cancellationToken = default) =>
         await db.IdempotencyRecords
-            .Where(r => r.Id == recordId && r.State == IdempotencyState.InProgress)
+            .Where(r => r.Id == recordId && r.LeaseId == leaseId && r.State == IdempotencyState.InProgress)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(r => r.State, IdempotencyState.Completed)
                 .SetProperty(r => r.ResponseStatus, status)
                 .SetProperty(r => r.ResponseContentType, contentType)
                 .SetProperty(r => r.ResponseBody, body), cancellationToken);
 
-    public async Task ReleaseAsync(Guid recordId, CancellationToken cancellationToken = default) =>
-        await db.IdempotencyRecords.Where(r => r.Id == recordId && r.State == IdempotencyState.InProgress).ExecuteDeleteAsync(cancellationToken);
+    public async Task ReleaseAsync(Guid recordId, Guid leaseId, CancellationToken cancellationToken = default) =>
+        await db.IdempotencyRecords
+            .Where(r => r.Id == recordId && r.LeaseId == leaseId && r.State == IdempotencyState.InProgress)
+            .ExecuteDeleteAsync(cancellationToken);
 
 }

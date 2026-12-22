@@ -22,7 +22,8 @@ public sealed record IdempotencyClaim(
     Guid RecordId,
     int ResponseStatus = 0,
     string? ResponseContentType = null,
-    byte[]? ResponseBody = null);
+    byte[]? ResponseBody = null,
+    Guid LeaseId = default);
 
 /// <summary>
 /// The durable store behind the <c>Idempotency-Key</c> middleware (S0.11). PostgreSQL, because the claim must be
@@ -37,10 +38,16 @@ public interface IIdempotencyStore
     Task<IdempotencyClaim> TryBeginAsync(
         Guid userId, Guid workspaceId, string route, Guid key, string requestHash, CancellationToken cancellationToken = default);
 
-    /// <summary>Stores the 2xx answer of a started request so repeats replay it.</summary>
+    /// <summary>
+    /// Stores the 2xx answer of a started request so repeats replay it. Does nothing when another request has taken the
+    /// key over since (<paramref name="leaseId"/> is no longer the current one).
+    /// </summary>
     Task CompleteAsync(
-        Guid recordId, int status, string? contentType, byte[] body, CancellationToken cancellationToken = default);
+        Guid recordId, Guid leaseId, int status, string? contentType, byte[] body, CancellationToken cancellationToken = default);
 
-    /// <summary>Forgets a started request (it failed, or its answer is not storable) so the key can be used again.</summary>
-    Task ReleaseAsync(Guid recordId, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Forgets a started request (it failed, or its answer is not storable) so the key can be used again. Does nothing
+    /// when <paramref name="leaseId"/> is no longer the current one.
+    /// </summary>
+    Task ReleaseAsync(Guid recordId, Guid leaseId, CancellationToken cancellationToken = default);
 }

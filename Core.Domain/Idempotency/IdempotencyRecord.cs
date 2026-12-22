@@ -50,4 +50,7 @@ public sealed class IdempotencyRecord : Entity
 
     /// <summary>While in progress: after this instant a repeat may take the key over.</summary>
     public DateTimeOffset LockedUntil { get; set; }
+
+    /// <summary>Which request holds the lease now: new on every takeover, and needed to complete or release.</summary>
+    public Guid LeaseId { get; set; }
 }
