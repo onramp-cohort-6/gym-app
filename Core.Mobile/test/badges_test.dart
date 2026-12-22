@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/app.dart';
+import 'package:gymhive/app/check_in_revision_provider.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/badges/badges_models.dart';
@@ -54,6 +56,21 @@ void main() {
       badges.earnedCount,
       badges.items.where((badge) => badge.isEarned).length,
     );
+  });
+
+  test('badges load again after a gym switch or a check-in', () async {
+    final repository = _CountingBadges();
+    final container = ProviderContainer(
+      overrides: [badgesRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    container.listen(myBadgesProvider, (_, _) {});
+    await container.read(myBadgesProvider.future);
+    container.read(activeGymIdProvider.notifier).set('g2');
+    await container.read(myBadgesProvider.future);
+    container.read(checkInRevisionProvider.notifier).bump();
+    await container.read(myBadgesProvider.future);
+    expect(repository.calls, 3);
   });
 
   Future<void> openBadges(
@@ -115,5 +132,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
+  }
+}
+
+/// Counts how often the badges are loaded.
+class _CountingBadges extends SampleBadgesRepository {
+  _CountingBadges() : super(latency: Duration.zero);
+
+  var calls = 0;
+
+  @override
+  Future<MyBadges> getMyBadges() {
+    calls++;
+    return super.getMyBadges();
   }
 }
