@@ -274,7 +274,7 @@ const PhoneNumbersFields = () => {
                                     {entry.dialCode} {entry.number}
                                 </p>
                             </div>
-                            <div className="flex items-center gap-2 ml-auto">
+                            <div className="flex items-center gap-2 ms-auto">
                                 {entry.isVerified ? (
                                     <Tag className="text-xs bg-emerald-100 text-emerald-700">
                                         Confirmed

@@ -1,4 +1,5 @@
 using Core.Application.Common.Cqrs;
+using Core.Domain.Identity;
 
 namespace Core.Application.Features.Auth.Queries.GetMyWorkspaces;
 
@@ -14,6 +15,7 @@ public sealed record WorkspaceMembershipResponse(
     int RoleLevel,
     bool IsCurrent,
     bool IsWorkspaceActive,
+    WorkspaceKind Kind,
     string? DisplayName = null,
     string? LogoUrl = null,
     string? TimeZone = null,

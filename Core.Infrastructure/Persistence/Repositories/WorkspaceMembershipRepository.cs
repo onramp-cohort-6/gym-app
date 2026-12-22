@@ -46,6 +46,7 @@ public sealed class WorkspaceMembershipRepository(
                     m.Role.Name,
                     m.Role.Level,
                     m.Workspace.IsActive && !m.Workspace.IsSuspended,
+                    m.Workspace.Kind,
                     m.Workspace.DisplayName,
                     m.Workspace.LogoUrl,
                     m.Workspace.TimeZone,
@@ -67,7 +68,12 @@ public sealed class WorkspaceMembershipRepository(
                 .AsNoTracking()
                 .Include(m => m.Workspace)
                 .Include(m => m.Role)
-                .FirstOrDefaultAsync(m => m.UserId == userId && m.WorkspaceId == workspaceId, cancellationToken);
+                .Where(m => m.UserId == userId && m.WorkspaceId == workspaceId)
+                // A user can hold old Rejected or Left rows next to the current one (ER v4.2): prefer Active, then
+                // Pending, then the newest history row.
+                .OrderBy(m => m.Status == MembershipStatus.Active ? 0 : m.Status == MembershipStatus.Pending ? 1 : 2)
+                .ThenByDescending(m => m.JoinedAt)
+                .FirstOrDefaultAsync(cancellationToken);
         }
         catch (Exception ex)
         {

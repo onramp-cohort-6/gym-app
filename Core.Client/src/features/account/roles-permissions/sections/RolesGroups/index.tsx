@@ -32,11 +32,11 @@ const RolesGroups = ({ roleList }: RolesGroupsProps) => {
                     <p className="mt-2">{role.description}</p>
                     <div className="flex items-center justify-between mt-4">
                         <div className="flex flex-col">
-                            <div className="-ml-2">
+                            <div className="-ms-2">
                                 <UsersAvatarGroup
                                     avatarProps={{
                                         className:
-                                            'cursor-pointer -mr-2 border-2 border-white dark:border-gray-500',
+                                            'cursor-pointer -me-2 border-2 border-white dark:border-gray-500',
                                         size: 28,
                                     }}
                                     avatarGroupProps={{ maxCount: 3 }}
