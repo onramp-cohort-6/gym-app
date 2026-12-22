@@ -4,8 +4,8 @@ import Tag from '@/kit/ui/Tag'
 import useListPage from '@/components/ListPage/hooks/useListPage'
 import {
     apiCreateService,
+    apiGetAllServices,
     apiGetService,
-    apiGetServices,
     apiUpdateService,
 } from '@/infrastructure/api/gym/servicesApi'
 import { apiGetMyWorkspaces } from '@/infrastructure/api/workspaceApi'
@@ -23,10 +23,6 @@ import type {
     ServicesState,
 } from '../interfaces'
 
-/** The server's largest cursor page, and a stop so a bad cursor can never loop forever. */
-const TAKE = 50
-const MAX_CURSOR_PAGES = 40
-
 const INITIAL_FILTERS: ServiceFilters = { kind: '' }
 
 const toRequest = (values: ServiceFormValues): SaveServiceRequest => ({
@@ -40,23 +36,6 @@ const toRequest = (values: ServiceFormValues): SaveServiceRequest => ({
     requiresApproval: values.requiresApproval,
     isActive: values.isActive,
 })
-
-/** `GET /services` is cursor-paged, so the whole (small) list is read and paged here. */
-async function readAllServices(kind: ServiceFilters['kind']) {
-    const all: ServiceListItemDto[] = []
-    let cursor: string | undefined
-    for (let i = 0; i < MAX_CURSOR_PAGES; i++) {
-        const page = await apiGetServices({
-            kind: kind || undefined,
-            cursor,
-            take: TAKE,
-        })
-        all.push(...page.items)
-        if (!page.nextCursor) break
-        cursor = page.nextCursor
-    }
-    return all
-}
 
 /** The session gym's currency, or null. Prices show as plain numbers without it. */
 function useGymCurrency() {
@@ -110,7 +89,7 @@ export default function useServices(): ServicesState {
         initialFilters: INITIAL_FILTERS,
         labels,
         fetchPage: async ({ page = 1, pageSize = 20, filters }) => {
-            const all = await readAllServices(filters.kind)
+            const all = await apiGetAllServices(filters.kind || undefined)
             const start = (page - 1) * pageSize
             return {
                 items: all.slice(start, start + pageSize),
