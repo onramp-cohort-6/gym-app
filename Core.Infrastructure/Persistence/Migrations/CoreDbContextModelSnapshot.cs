@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222101231_AddIdempotencyLeaseId";
+    public override string LastMigrationId => "20261222192930_SeedPlatformSetupAndKnowledgePermission";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2013,7 +2013,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         MfaTotpEnabled = true,
                         MfaWhatsAppEnabled = true,
                         RequireEmailVerification = false,
-                        SetupCompleted = false
+                        SetupCompleted = true
                     });
             });
 
@@ -2639,6 +2639,14 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         CreatedBy = "System",
                         Description = "Open the staff web dashboard (members use the mobile app)",
                         Name = "dashboard.access"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001214"),
+                        CreatedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                        CreatedBy = "System",
+                        Description = "Manage the knowledge base and answer assistant escalations",
+                        Name = "knowledge.manage"
                     });
             });
 
@@ -3138,6 +3146,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     },
                     new
                     {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000001"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001214")
+                    },
+                    new
+                    {
                         RoleId = new Guid("00000000-0000-0000-0000-000000000002"),
                         PermissionId = new Guid("00000000-0000-0000-0000-000000001102")
                     },
@@ -3235,6 +3248,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     {
                         RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
                         PermissionId = new Guid("00000000-0000-0000-0000-000000001213")
+                    },
+                    new
+                    {
+                        RoleId = new Guid("00000000-0000-0000-0000-000000000003"),
+                        PermissionId = new Guid("00000000-0000-0000-0000-000000001214")
                     },
                     new
                     {
