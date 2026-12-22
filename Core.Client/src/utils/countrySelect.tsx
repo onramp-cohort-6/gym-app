@@ -61,7 +61,7 @@ export function formatCountryOptionLabel(option: CountryOption) {
             />
             <span className="truncate">{option.label}</span>
             {option.value !== option.label && (
-                <span className="text-gray-400 ml-auto">{option.value}</span>
+                <span className="text-gray-400 ms-auto">{option.value}</span>
             )}
         </span>
     )

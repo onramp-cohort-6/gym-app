@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymhive/app/staff_shortcuts_provider.dart';
 import 'package:gymhive/features/chats/chats_providers.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -11,6 +12,9 @@ class AppShell extends ConsumerWidget {
   const AppShell({required this.shell, super.key});
 
   final StatefulNavigationShell shell;
+
+  /// Position of Profile in the bottom bar and the router's branches.
+  static const _profileTab = 4;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,10 +33,12 @@ class AppShell extends ConsumerWidget {
         bottomNavigationBar: AppBottomNav(
           selectedIndex: shell.currentIndex,
           // Tapping the open tab again returns to its first page.
-          onSelected: (index) => shell.goBranch(
-            index,
-            initialLocation: index == shell.currentIndex,
-          ),
+          onSelected: (index) {
+            // Tabs stay alive, so opening Profile reads the staff counts again
+            // (and retries a failed load, which hides the entry).
+            if (index == _profileTab) ref.invalidate(staffShortcutsProvider);
+            shell.goBranch(index, initialLocation: index == shell.currentIndex);
+          },
           items: [
             AppNavItem(icon: Symbols.home, label: l10n.navHome),
             AppNavItem(icon: Symbols.explore, label: l10n.navExplore),
