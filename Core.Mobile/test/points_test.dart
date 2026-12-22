@@ -147,11 +147,7 @@ void main() {
       await container.read(myPointsProvider.future);
       await container
           .read(checkInControllerProvider.notifier)
-          .submit(
-            qrToken: SampleCheckInRepository.qrToken,
-            latitude: SampleCheckInRepository.gymLatitude,
-            longitude: SampleCheckInRepository.gymLongitude,
-          );
+          .submitSample(SampleScan.atGym);
       await container.read(myPointsProvider.future);
       expect(repository.calls, 2);
     });

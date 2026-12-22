@@ -48,8 +48,9 @@ class CheckInResultPage extends ConsumerWidget {
         isInformation: refusal == CheckInRefusal.alreadyToday,
         onNextStep: switch (refusal) {
           CheckInRefusal.tooFar || CheckInRefusal.qrInvalid => close,
-          // Opening the location settings comes with the scanner (#86).
-          CheckInRefusal.locationDenied || CheckInRefusal.alreadyToday => null,
+          CheckInRefusal.locationDenied =>
+            ref.read(locationSourceProvider).openLocationSettings,
+          CheckInRefusal.alreadyToday => null,
         },
         onHome: () => context.go(AppRoutes.home),
       ),

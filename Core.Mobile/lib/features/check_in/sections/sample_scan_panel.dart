@@ -3,8 +3,8 @@ import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Debug builds only, until the camera scanner lands (#86): sends sample
-/// scans so every result screen can be reached.
+/// Sample data only: sends a scan without the camera, so every result screen
+/// can be reached on an emulator.
 class SampleScanPanel extends StatelessWidget {
   const SampleScanPanel({
     required this.onScan,

@@ -446,7 +446,7 @@
   "checkInRefusedNoPoints": "مرفوض · لم تتم إضافة نقاط",
   "checkInNoNewPoints": "لا نقاط جديدة اليوم",
   "checkInSampleTitle": "جرّب مسحًا تجريبيًا",
-  "checkInSampleHint": "ماسح الكاميرا سيأتي في تحديث لاحق. كل زر يرسل مسحًا تجريبيًا.",
+  "checkInSampleHint": "يرسل مسحًا تجريبيًا بدون الكاميرا.",
   "checkInSampleAtGym": "في النادي",
   "checkInSampleFarAway": "بعيدًا عن النادي",
   "checkInSampleWrongQr": "رمز QR خاطئ",
@@ -484,5 +484,17 @@
   "notificationsEmptyMessage": "اطّلعت على كل شيء.",
   "notificationsUnreadDot": "غير مقروء",
   "notificationsActionError": "تعذّر تحديث إشعاراتك. حاول مرة أخرى.",
-  "notificationsLoadMore": "عرض المزيد"
+  "notificationsLoadMore": "عرض المزيد",
+  "checkInScanTitle": "امسح رمز QR المطبوع في ناديك",
+  "checkInScanHint": "نتحقق أيضًا من وجودك في النادي. تسجيل حضور واحد في اليوم يمنحك النقاط.",
+  "checkInCameraLabel": "الكاميرا، وجّهها نحو رمز QR",
+  "checkInTorchOn": "تشغيل الضوء",
+  "checkInTorchOff": "إطفاء الضوء",
+  "checkInCameraDeniedTitle": "الوصول إلى الكاميرا متوقف",
+  "checkInCameraDeniedMessage": "اسمح باستخدام الكاميرا لمسح رمز QR.",
+  "checkInOpenSettings": "افتح الإعدادات",
+  "checkInCameraErrorTitle": "الكاميرا لا تعمل",
+  "checkInCameraErrorMessage": "أغلق التطبيقات الأخرى التي تستخدم الكاميرا، أو اطلب من مكتب الاستقبال تسجيل حضورك.",
+  "checkInLocationNotFound": "لم نتمكن من تحديد موقعك. امسح مرة أخرى.",
+  "checkInSendFailed": "لم يتم إرسال تسجيل حضورك. امسح مرة أخرى."
 }
