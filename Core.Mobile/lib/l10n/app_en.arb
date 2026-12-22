@@ -55,7 +55,43 @@
   "screenPostDetail": "Post",
   "screenChallengeList": "Challenges",
   "screenChallengeDetail": "Challenge",
-  "screenLeaderboard": "Leaderboard",
+  "leaderboardTitle": "Leaderboard",
+  "leaderboardMonth": "This month",
+  "leaderboardAllTime": "All time",
+  "leaderboardPeriod": "Period: {month}",
+  "@leaderboardPeriod": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardTiesNote": "Ties share the same rank",
+  "leaderboardYourRank": "Your rank: {rank}",
+  "@leaderboardYourRank": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardNotRanked": "You are not ranked yet",
+  "leaderboardPoints": "{count, plural, =1{1 pt} other{{points} pts}}",
+  "@leaderboardPoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardPrivacy": "Privacy settings",
+  "leaderboardHiddenTitle": "You are hidden from the leaderboard",
+  "leaderboardHiddenMessage": "Other members cannot see your name or points. You still earn points and badges.",
+  "leaderboardEmptyTitle": "No rankings yet",
+  "leaderboardEmptyMessage": "Members appear here once they earn points.",
   "screenServices": "Services",
   "screenServiceDetail": "Service",
   "screenBookSession": "Book a session",
@@ -747,5 +783,10 @@
     }
   },
   "pointsCurrentStreak": "Current streak",
-  "pointsBestStreak": "Best streak"
+  "pointsBestStreak": "Best streak",
+  "apiErrorChallengeNotActive": "This challenge is not active.",
+  "apiErrorShopOutOfStock": "This item is out of stock.",
+  "apiErrorCommentReplyTooDeep": "You can't reply to a reply. Reply to the main comment.",
+  "apiErrorPartnerRequestPending": "There is already a pending request with this member.",
+  "apiErrorReportAlreadyReported": "You already reported this."
 }
