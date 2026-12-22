@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/feature_switches.dart';
-import 'package:gymhive/features/partners/partners_format.dart';
 import 'package:gymhive/features/partners/partners_providers.dart';
 import 'package:gymhive/features/partners/sections/train_together_form.dart';
 import 'package:gymhive/infrastructure/api/partners_api.dart';
@@ -34,8 +33,7 @@ class TrainTogetherSheet extends ConsumerWidget {
       showAppSnackBar(
         context,
         l10n.partnersSentMessage(
-          westernDigits(DateFormat.MMMd(language))
-              .format(created.expiresAtUtc.toLocal()),
+          DateFormat.MMMd(language).format(created.expiresAtUtc.toLocal()),
         ),
         status: AppStatus.success,
       );

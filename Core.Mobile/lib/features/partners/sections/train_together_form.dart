@@ -1,5 +1,4 @@
 import 'package:flutter/services.dart';
-import 'package:gymhive/features/partners/partners_format.dart';
 import 'package:gymhive/features/partners/partners_models.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -143,7 +142,7 @@ class _TrainTogetherFormState extends State<TrainTogetherForm> {
           AppButton(
             label: date == null
                 ? l10n.partnersChooseDate
-                : westernDigits(DateFormat.MMMEd(language)).format(date),
+                : DateFormat.MMMEd(language).format(date),
             icon: Symbols.calendar_today,
             variant: AppButtonVariant.secondary,
             onPressed: _pickDate,
@@ -151,7 +150,7 @@ class _TrainTogetherFormState extends State<TrainTogetherForm> {
           AppButton(
             label: time == null
                 ? l10n.partnersChooseTime
-                : westernDigits(DateFormat.jm(language))
+                : DateFormat.jm(language)
                       .format(DateTime(2026, 1, 5, time.hour, time.minute)),
             icon: Symbols.schedule,
             variant: AppButtonVariant.secondary,
