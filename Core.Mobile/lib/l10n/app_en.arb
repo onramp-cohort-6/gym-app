@@ -856,5 +856,6 @@
   "partnersBuddyTitle": "AI Buddy Suggestions",
   "partnersBuddySubtitle": "Get tailored partner picks from your club",
   "buddyPreferences": "Preferences",
-  "buddyIntro": "Suggestions are based on your fitness goals, experience level and preferred training times at your gym."
+  "buddyIntro": "Suggestions are based on your fitness goals, experience level and preferred training times at your gym.",
+  "partnerRequestFailed": "That did not work. Try again."
 }
