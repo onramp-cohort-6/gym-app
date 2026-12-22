@@ -46,6 +46,7 @@ public sealed class WorkspaceMembershipRepository(
                     m.Role.Name,
                     m.Role.Level,
                     m.Workspace.IsActive && !m.Workspace.IsSuspended,
+                    m.Workspace.Kind,
                     m.Workspace.DisplayName,
                     m.Workspace.LogoUrl,
                     m.Workspace.TimeZone,

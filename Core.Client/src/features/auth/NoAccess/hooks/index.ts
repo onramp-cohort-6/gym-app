@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { useAuth } from '@/auth'
 import { extractUserFromJwt } from '@/auth/sessionScope'
 import { switchWorkspaceSession } from '@/auth/switchWorkspaceSession'
-import { GYM_ROLE_ID } from '@/domain/constants'
+import { GYM_ROLE_ID, WORKSPACE_KIND } from '@/domain/constants'
 import { hasDashboardAccess } from '@/hooks/useDashboardAccess'
 import { apiGetMyWorkspaces } from '@/infrastructure/api/workspaceApi'
 import type { WorkspaceMembership } from '@/infrastructure/api/workspaceApi'
@@ -17,8 +17,9 @@ const gymName = (w: WorkspaceMembership) => w.displayName || w.workspaceName
 
 /**
  * The gyms worth offering to a session that has no dashboard access in its current gym: usable, not the current
- * one, and a role other than the default Member (compared by id, never by name). Most senior role first. A custom
- * role can still lack dashboard access: that is only known after switching, so it is checked then.
+ * one, not a Personal workspace (a self-registered member is Admin of their own), and a role other than the default
+ * Member (compared by id, never by name). Most senior role first. A custom role can still lack dashboard access:
+ * that is only known after switching, so it is checked then.
  */
 function pickCandidates(workspaces: WorkspaceMembership[]) {
     return workspaces
@@ -26,6 +27,7 @@ function pickCandidates(workspaces: WorkspaceMembership[]) {
             (w) =>
                 w.isWorkspaceActive &&
                 !w.isCurrent &&
+                w.kind !== WORKSPACE_KIND.personal &&
                 w.roleId !== GYM_ROLE_ID.member,
         )
         .sort(
