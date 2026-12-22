@@ -99,6 +99,15 @@ export const protectedRoutes: Routes = [
         authority: ['super_admin'],
     },
     {
+        key: 'listPageDemo',
+        path: '/list-page-demo',
+        component: lazyFeature(
+            FEATURE_KEYS.roles,
+            () => import('@/features/list-page-demo'),
+        ),
+        authority: ['super_admin'],
+    },
+    {
         key: 'workspaces',
         path: '/workspaces',
         component: lazy(() => import('@/features/workspaces')),
