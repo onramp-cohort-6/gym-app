@@ -115,6 +115,15 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.checkInManage],
     },
     {
+        key: 'shopProducts',
+        path: '/gym/shop/products',
+        component: lazyFeature(
+            FEATURE_KEYS.gymShop,
+            () => import('@/features/gym/shop-products'),
+        ),
+        authority: [PERMISSION.shopManage],
+    },
+    {
         key: 'shopCategories',
         path: '/gym/shop/categories',
         component: lazyFeature(

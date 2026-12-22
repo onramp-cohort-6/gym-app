@@ -49,6 +49,16 @@ const navigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
+                key: 'gym.shopProducts',
+                path: '/gym/shop/products',
+                title: 'Products',
+                translateKey: 'nav.shopProducts',
+                icon: 'shopProducts',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.shopManage],
+                subMenu: [],
+            },
+            {
                 key: 'gym.shopCategories',
                 path: '/gym/shop/categories',
                 title: 'Categories',

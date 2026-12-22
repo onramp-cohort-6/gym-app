@@ -1,15 +1,21 @@
+import type { PagedResult } from '../utils/paging'
 import { call } from './call'
-import type { GymSchema } from './call'
+import type { GymQuery, GymSchema } from './call'
 
 /**
- * M6 Gym shop, staff side: categories. Every route is a contract stub for now
- * (sample data in development, `NotImplementedError` otherwise). Categories are switched off
+ * M6 Gym shop, staff side: categories and products. Every route is a contract stub for now
+ * (sample data in development, `NotImplementedError` otherwise). Categories and products are switched off
  * with `isActive`, never deleted.
  */
 
 export type ShopCategoryDto = GymSchema<'ShopCategoryDto'>
 export type CreateShopCategoryRequest = GymSchema<'CreateShopCategoryRequest'>
 export type UpdateShopCategoryRequest = GymSchema<'UpdateShopCategoryRequest'>
+export type ShopItemRowDto = GymSchema<'ShopItemRowDto'>
+export type ShopItemDto = GymSchema<'ShopItemDto'>
+export type SaveShopItemRequest = GymSchema<'SaveShopItemRequest'>
+
+export type ShopItemsQuery = GymQuery<'get', '/api/v1/shop/items'>
 
 export async function apiGetShopCategories(): Promise<ShopCategoryDto[]> {
     const result = await call('get', '/api/v1/shop/categories')
@@ -30,4 +36,27 @@ export function apiUpdateShopCategory(
         params: { id },
         body,
     })
+}
+
+export function apiGetShopItems(
+    query: ShopItemsQuery = {},
+): Promise<PagedResult<ShopItemRowDto>> {
+    return call('get', '/api/v1/shop/items', { query })
+}
+
+export function apiGetShopItem(id: string): Promise<ShopItemDto> {
+    return call('get', '/api/v1/shop/items/{id}', { params: { id } })
+}
+
+export function apiCreateShopItem(
+    body: SaveShopItemRequest,
+): Promise<ShopItemDto> {
+    return call('post', '/api/v1/shop/items', { body })
+}
+
+export function apiUpdateShopItem(
+    id: string,
+    body: SaveShopItemRequest,
+): Promise<ShopItemDto> {
+    return call('put', '/api/v1/shop/items/{id}', { params: { id }, body })
 }
