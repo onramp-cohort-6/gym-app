@@ -703,5 +703,11 @@
   "checkInSampleAtGym": "At the gym",
   "checkInSampleFarAway": "Far from the gym",
   "checkInSampleWrongQr": "Wrong QR code",
-  "checkInSampleNoLocation": "No location"
+  "checkInSampleNoLocation": "No location",
+
+  "apiErrorChallengeNotActive": "This challenge is not active.",
+  "apiErrorShopOutOfStock": "This item is out of stock.",
+  "apiErrorCommentReplyTooDeep": "You can't reply to a reply. Reply to the main comment.",
+  "apiErrorPartnerRequestPending": "There is already a pending request with this member.",
+  "apiErrorReportAlreadyReported": "You already reported this."
 }
