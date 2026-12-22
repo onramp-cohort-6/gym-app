@@ -100,6 +100,42 @@ void main() {
     });
   });
 
+  group('fresh counts', () {
+    testWidgets('opening the page again reads the counts again', (
+      tester,
+    ) async {
+      var bookings = 27;
+      final container = await _open(
+        tester,
+        () => jsonBody(200, ok(_counts(bookings: bookings))),
+        route: AppRoutes.profile,
+      );
+      bookings = 58;
+      container.read(routerProvider).push(AppRoutes.staff);
+      await tester.pumpAndSettle();
+      expect(find.text('58'), findsOneWidget);
+      expect(find.text('27'), findsNothing);
+    });
+
+    testWidgets('opening the Profile tab again retries a failed load', (
+      tester,
+    ) async {
+      var fail = true;
+      await _open(
+        tester,
+        () => fail ? emptyBody(500) : jsonBody(200, ok(_counts(checkIns: 4))),
+        route: AppRoutes.profile,
+      );
+      fail = false;
+      await tester.tap(find.text('Home').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Profile').last);
+      await tester.pumpAndSettle();
+      await _scrollToEnd(tester);
+      expect(find.text('Staff shortcuts'), findsOneWidget);
+    });
+  });
+
   group('staff page', () {
     testWidgets('shows only the counts the permissions allow', (tester) async {
       await _open(

@@ -11,11 +11,29 @@ import 'package:material_ui/material_ui.dart';
 
 /// What waits for staff in the active gym. Each row shows only when the API
 /// gave its count, so staff see only what their permissions allow.
-class StaffShortcutsPage extends ConsumerWidget {
+class StaffShortcutsPage extends ConsumerStatefulWidget {
   const StaffShortcutsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StaffShortcutsPage> createState() => _StaffShortcutsPageState();
+}
+
+class _StaffShortcutsPageState extends ConsumerState<StaffShortcutsPage> {
+  @override
+  void initState() {
+    super.initState();
+    // Profile keeps the counts it loaded, so read them again on every opening.
+    // Not loaded yet (a deep link): the first watch below reads them anyway.
+    final provider = staffShortcutsProvider(ref.read(activeGymIdProvider));
+    if (!ref.read(provider.exist)) return;
+    // Providers cannot be changed while the page is being built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.invalidate(provider);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final gymId = ref.watch(activeGymIdProvider);
     final provider = staffShortcutsProvider(gymId);
