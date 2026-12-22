@@ -3,6 +3,12 @@ import CalendarView from '@/kit/shared/CalendarView'
 import { calendarDay } from '../hooks/time'
 import type { SessionCalendarProps } from '../interfaces'
 
+const EVENT_BACKGROUND: Record<string, string> = {
+    blue: 'bg-[#bce9fb]',
+    green: 'bg-[#bee9d3]',
+    red: 'bg-[#fbddd9]',
+}
+
 /** Week and day views only: the sessions endpoint serves at most 31 days. */
 const SessionCalendar = ({
     events,
@@ -21,6 +27,19 @@ const SessionCalendar = ({
             allDaySlot={false}
             slotMinTime="05:00:00"
             slotEventOverlap={false}
+            // Taller rows, so a 45 minute session has room for its two lines.
+            slotDuration="00:15:00"
+            slotLabelInterval="01:00"
+            // The kit's own event layout cuts the text off in a narrow week column.
+            eventContent={({ event, timeText }) => (
+                <div
+                    className={`h-full w-full overflow-hidden rounded px-1 text-xs leading-tight text-gray-900 ${EVENT_BACKGROUND[event.extendedProps.eventColor]}`}
+                    title={`${timeText} ${event.title} · ${event.extendedProps.detail}`}
+                >
+                    <div className="truncate font-bold">{event.title}</div>
+                    <div className="truncate">{event.extendedProps.detail}</div>
+                </div>
+            )}
             height="auto"
             headerToolbar={{
                 left: 'title',

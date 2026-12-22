@@ -17,7 +17,7 @@ export interface SessionEvent {
     title: string
     start: string
     end: string
-    extendedProps: { eventColor: string }
+    extendedProps: { eventColor: 'blue' | 'green' | 'red'; detail: string }
 }
 
 /** What the form holds: native date (`yyyy-mm-dd`) and time (`HH:mm`) input values, all gym-local. */

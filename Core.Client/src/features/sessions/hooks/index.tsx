@@ -25,7 +25,11 @@ import type {
 } from '../interfaces'
 
 const NO_LOOKUPS: SessionLookups = { services: [], spaces: [], coaches: [] }
-const STATUS_COLOR = { Scheduled: 'blue', Done: 'green', Cancelled: 'red' }
+const STATUS_COLOR = {
+    Scheduled: 'blue',
+    Done: 'green',
+    Cancelled: 'red',
+} as const
 
 const pushSuccess = (title: string) =>
     toast.push(<Notification type="success" title={title} />, {
@@ -112,9 +116,12 @@ export default function useSessions(): SessionsState {
                     : t(`gymSessions.${session.status.toLowerCase()}`)
             return {
                 id: session.id,
-                title: `${names.get(session.serviceId) ?? ''} · ${state}`,
+                title: names.get(session.serviceId) ?? '',
                 ...sessionTimes(session),
-                extendedProps: { eventColor: STATUS_COLOR[session.status] },
+                extendedProps: {
+                    eventColor: STATUS_COLOR[session.status],
+                    detail: state,
+                },
             }
         })
     }, [sessions, lookups, t])
