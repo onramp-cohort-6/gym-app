@@ -22,7 +22,8 @@
             }
         },
         "platform": "Platform",
-        "jobs": "Jobs"
+        "jobs": "Jobs",
+        "services": "Services"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -610,5 +611,51 @@
         "logoSaved": "Logo updated",
         "logoRemoved": "Logo removed",
         "logoFailed": "Unable to change the logo"
+    },
+    "gymServices": {
+        "title": "Services",
+        "add": "Add service",
+        "edit": "Edit",
+        "cancel": "Cancel",
+        "save": "Save",
+        "createTitle": "New service",
+        "editTitle": "Edit service",
+        "created": "Service created",
+        "updated": "Service saved",
+        "saveFailed": "Could not save the service.",
+        "loadFailed": "Could not load the services.",
+        "detailFailed": "Could not load this service.",
+        "retry": "Try again",
+        "name": "Name",
+        "kind": "Type",
+        "kinds": {
+            "Class": "Class",
+            "Personal": "Personal"
+        },
+        "allKinds": "All types",
+        "description": "Description",
+        "duration": "Duration",
+        "durationMinutes": "Duration (minutes)",
+        "minutes": "{{count}} min",
+        "capacity": "Capacity",
+        "price": "Price",
+        "priceHint": "Leave empty if included",
+        "included": "Included",
+        "approval": "Needs approval",
+        "requiresApproval": "Requires approval",
+        "requiresCoach": "Requires a coach",
+        "status": "Status",
+        "active": "Active",
+        "inactive": "Inactive",
+        "yes": "Yes",
+        "no": "No",
+        "errors": {
+            "name": "Enter a name",
+            "nameLong": "Use at most 100 characters",
+            "descriptionLong": "Use at most 1000 characters",
+            "duration": "Enter whole minutes, 1 to 1440",
+            "capacity": "Enter a whole number, 1 or more",
+            "price": "Enter a price such as 35 or 35.50"
+        }
     }
 }

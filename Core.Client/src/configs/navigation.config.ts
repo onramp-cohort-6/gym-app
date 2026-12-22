@@ -100,6 +100,16 @@ const navigationConfig: NavigationTree[] = [
         ],
     },
     {
+        key: 'services',
+        path: '/services',
+        title: 'Services',
+        translateKey: 'nav.services',
+        icon: 'services',
+        type: NAV_ITEM_TYPE_ITEM,
+        authority: ['services.manage'],
+        subMenu: [],
+    },
+    {
         key: 'notifications',
         path: '/notifications',
         title: 'Notifications',
