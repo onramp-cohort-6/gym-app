@@ -14,9 +14,10 @@ namespace Core.Api.Middleware;
 /// <summary>
 /// <c>Idempotency-Key</c> for POST actions marked <see cref="IdempotentAttribute"/> (S0.11): a repeat of the same request
 /// replays the stored first answer (<c>Idempotent-Replayed: true</c>); another request under the key is 409 KeyReused; one
-/// still running is 409 InProgress. Only 2xx answers are stored. Runs after authorization.
+/// still running is 409 InProgress. Only 2xx answers are stored. Once the action has succeeded the key is never freed,
+/// even if storing the answer fails. Runs after authorization.
 /// </summary>
-public sealed class IdempotencyMiddleware(RequestDelegate next)
+public sealed class IdempotencyMiddleware(RequestDelegate next, ILogger<IdempotencyMiddleware> logger)
 {
     private const string ReplayedHeader = "Idempotent-Replayed";
 
@@ -94,7 +95,7 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
         var original = context.Response.Body;
         await using var buffer = new MemoryStream();
         context.Response.Body = buffer;
-        var stored = false;
+        var keepClaim = false;
         try
         {
             await next(context);
@@ -102,14 +103,15 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
             var status = context.Response.StatusCode;
             if (status is >= 200 and < 300 && buffer.Length <= maxBytes)
             {
-                await store.CompleteAsync(claim.RecordId, claim.LeaseId, status, context.Response.ContentType, buffer.ToArray(), CancellationToken.None);
-                stored = true;
+                // The action has committed: from here the key must not be freed, or a retry would run it again.
+                keepClaim = true;
+                await StoreAnswerAsync(store, claim, status, context.Response.ContentType, buffer.ToArray());
             }
         }
         finally
         {
             context.Response.Body = original;
-            if (!stored)
+            if (!keepClaim)
             {
                 // Failed, not storable or aborted: free the key so the client can retry it.
                 await store.ReleaseAsync(claim.RecordId, claim.LeaseId, CancellationToken.None);
@@ -118,6 +120,30 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
 
         buffer.Position = 0;
         await buffer.CopyToAsync(original, context.RequestAborted);
+    }
+
+    /// <summary>
+    /// Stores the answer of an action that succeeded. A failure here is logged, not thrown: the client still gets the
+    /// success, and the claim is held so repeats answer 409 InProgress instead of running the action again.
+    /// </summary>
+    private async Task StoreAnswerAsync(IIdempotencyStore store, IdempotencyClaim claim, int status, string? contentType, byte[] body)
+    {
+        try
+        {
+            await store.CompleteAsync(claim.RecordId, claim.LeaseId, status, contentType, body, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Could not store the idempotent answer of record {RecordId}; holding its key.", claim.RecordId);
+            try
+            {
+                await store.HoldAsync(claim.RecordId, claim.LeaseId, CancellationToken.None);
+            }
+            catch (Exception holdEx)
+            {
+                logger.LogError(holdEx, "Could not hold record {RecordId}; a repeat may run again once the lease ends.", claim.RecordId);
+            }
+        }
     }
 
     /// <summary>SHA-256 over method, path, query and body, so another target or payload under the same key is a reuse. Null when the body exceeds the limit.</summary>

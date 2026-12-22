@@ -46,6 +46,12 @@ public interface IIdempotencyStore
         Guid recordId, Guid leaseId, int status, string? contentType, byte[] body, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Keeps a started request claimed until the record expires, for an action that succeeded but whose answer could not
+    /// be stored: repeats then get InProgress and never run. Does nothing when <paramref name="leaseId"/> is no longer the current one.
+    /// </summary>
+    Task HoldAsync(Guid recordId, Guid leaseId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Forgets a started request (it failed, or its answer is not storable) so the key can be used again. Does nothing
     /// when <paramref name="leaseId"/> is no longer the current one.
     /// </summary>

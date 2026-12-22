@@ -4,9 +4,12 @@ using System.Text;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Core.Api.Idempotency;
 using Core.Api.Middleware;
+using Core.Application.Common.Interfaces;
 using Core.Application.Common.Options;
 using Core.Infrastructure.Services;
 using Core.Test.Infrastructure;
@@ -31,7 +34,8 @@ public sealed class IdempotencyMiddlewareTests(PgContainerFixture pg) : Integrat
     /// <summary>Runs one request through the middleware. <paramref name="action"/> is the endpoint behind it.</summary>
     private async Task<Reply> SendAsync(
         Guid user, string? key, string body, Func<HttpContext, Task> action,
-        bool idempotent = true, string path = "/api/v1/check-ins", int maxBody = 64 * 1024, string? template = null)
+        bool idempotent = true, string path = "/api/v1/check-ins", int maxBody = 64 * 1024, string? template = null,
+        Func<IIdempotencyStore, IIdempotencyStore>? wrapStore = null)
     {
         var ctx = new DefaultHttpContext();
         ctx.Request.Method = HttpMethods.Post;
@@ -47,8 +51,9 @@ public sealed class IdempotencyMiddlewareTests(PgContainerFixture pg) : Integrat
             : new RouteEndpoint(_ => Task.CompletedTask, RoutePatternFactory.Parse(template), 0, metadata, "test"));
 
         await using var db = SeedDb();
-        var middleware = new IdempotencyMiddleware(c => action(c));
-        await middleware.InvokeAsync(ctx, new IdempotencyStore(db, Opts(maxBody)), Opts(maxBody));
+        var middleware = new IdempotencyMiddleware(c => action(c), NullLogger<IdempotencyMiddleware>.Instance);
+        IIdempotencyStore store = new IdempotencyStore(db, Opts(maxBody));
+        await middleware.InvokeAsync(ctx, wrapStore?.Invoke(store) ?? store, Opts(maxBody));
 
         ctx.Response.Body.Position = 0;
         var text = await new StreamReader(ctx.Response.Body).ReadToEndAsync();
@@ -149,6 +154,50 @@ public sealed class IdempotencyMiddlewareTests(PgContainerFixture pg) : Integrat
         Assert.Equal(1, runs[0]);
     }
 
+    /// <summary>
+    /// The action succeeded but its answer cannot be stored: the client still gets the success and the key stays claimed,
+    /// so a repeat is 409 and never runs the action again. The claim is extended to the record's expiry when possible.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_failed_save_after_success_keeps_the_claim(bool holdAlsoFails)
+    {
+        var user = Guid.NewGuid();
+        var key = Guid.NewGuid();
+        var runs = new int[1];
+
+        var first = await SendAsync(user, key.ToString(), "{}", Counting(runs), wrapStore: s => new UnsavableStore(s, holdAlsoFails));
+        var repeat = await SendAsync(user, key.ToString(), "{}", Counting(runs));
+
+        Assert.Equal(200, first.Status);
+        Assert.Equal("""{"run":1}""", first.Body);
+        Assert.Equal(409, repeat.Status);
+        Assert.Contains("Idempotency.InProgress", repeat.Body);
+        Assert.Equal(1, runs[0]);
+        await using var db = SeedDb();
+        var record = await db.IdempotencyRecords.AsNoTracking().SingleAsync(r => r.Key == key);
+        Assert.Equal(!holdAlsoFails, record.LockedUntil == record.ExpiresAt);
+    }
+
+    /// <summary>The real store, except that the answer can never be saved.</summary>
+    private sealed class UnsavableStore(IIdempotencyStore inner, bool holdAlsoFails) : IIdempotencyStore
+    {
+        public Task<IdempotencyClaim> TryBeginAsync(
+            Guid userId, Guid workspaceId, string route, Guid key, string requestHash, CancellationToken cancellationToken = default) =>
+            inner.TryBeginAsync(userId, workspaceId, route, key, requestHash, cancellationToken);
+
+        public Task CompleteAsync(
+            Guid recordId, Guid leaseId, int status, string? contentType, byte[] body, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("save failed");
+
+        public Task HoldAsync(Guid recordId, Guid leaseId, CancellationToken cancellationToken = default) =>
+            holdAlsoFails ? throw new InvalidOperationException("hold failed") : inner.HoldAsync(recordId, leaseId, cancellationToken);
+
+        public Task ReleaseAsync(Guid recordId, Guid leaseId, CancellationToken cancellationToken = default) =>
+            inner.ReleaseAsync(recordId, leaseId, cancellationToken);
+    }
+
     /// <summary>A repeat that arrives while the first request is still running is 409 Idempotency.InProgress and does not run the action.</summary>
     [Fact]
     public async Task Repeat_while_the_first_is_running_is_409_in_progress()
@@ -241,7 +290,7 @@ public sealed class IdempotencyMiddlewareTests(PgContainerFixture pg) : Integrat
         ctx.SetEndpoint(new Endpoint(null, new EndpointMetadataCollection(new IdempotentAttribute()), "test"));
 
         await using var db = SeedDb();
-        await new IdempotencyMiddleware(c => Counting(runs)(c)).InvokeAsync(ctx, new IdempotencyStore(db, Opts()), Opts());
+        await new IdempotencyMiddleware(c => Counting(runs)(c), NullLogger<IdempotencyMiddleware>.Instance).InvokeAsync(ctx, new IdempotencyStore(db, Opts()), Opts());
 
         Assert.Equal(401, ctx.Response.StatusCode);
         Assert.Equal(0, runs[0]);

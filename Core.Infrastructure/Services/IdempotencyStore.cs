@@ -94,6 +94,11 @@ public sealed class IdempotencyStore(CoreDbContext db, IOptions<IdempotencyOptio
                 .SetProperty(r => r.ResponseContentType, contentType)
                 .SetProperty(r => r.ResponseBody, body), cancellationToken);
 
+    public async Task HoldAsync(Guid recordId, Guid leaseId, CancellationToken cancellationToken = default) =>
+        await db.IdempotencyRecords
+            .Where(r => r.Id == recordId && r.LeaseId == leaseId && r.State == IdempotencyState.InProgress)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.LockedUntil, r => r.ExpiresAt), cancellationToken);
+
     public async Task ReleaseAsync(Guid recordId, Guid leaseId, CancellationToken cancellationToken = default) =>
         await db.IdempotencyRecords
             .Where(r => r.Id == recordId && r.LeaseId == leaseId && r.State == IdempotencyState.InProgress)
