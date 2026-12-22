@@ -55,43 +55,6 @@
   "screenPostDetail": "Post",
   "screenChallengeList": "Challenges",
   "screenChallengeDetail": "Challenge",
-  "leaderboardTitle": "Leaderboard",
-  "leaderboardMonth": "This month",
-  "leaderboardAllTime": "All time",
-  "leaderboardPeriod": "Period: {month}",
-  "@leaderboardPeriod": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "leaderboardTiesNote": "Ties share the same rank",
-  "leaderboardYourRank": "Your rank: {rank}",
-  "@leaderboardYourRank": {
-    "placeholders": {
-      "rank": {
-        "type": "String"
-      }
-    }
-  },
-  "leaderboardNotRanked": "You are not ranked yet",
-  "leaderboardPoints": "{count, plural, =1{1 pt} other{{points} pts}}",
-  "@leaderboardPoints": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "leaderboardPrivacy": "Privacy settings",
-  "leaderboardHiddenTitle": "You are hidden from the leaderboard",
-  "leaderboardHiddenMessage": "Other members cannot see your name or points. You still earn points and badges.",
-  "leaderboardEmptyTitle": "No rankings yet",
-  "leaderboardEmptyMessage": "Members appear here once they earn points.",
   "screenServices": "Services",
   "screenServiceDetail": "Service",
   "screenBookSession": "Book a session",
@@ -699,11 +662,65 @@
   "checkInRefusedNoPoints": "Refused · no points added",
   "checkInNoNewPoints": "No new points today",
   "checkInSampleTitle": "Try a sample scan",
-  "checkInSampleHint": "The camera scanner comes in a later update. Each button sends a sample scan.",
+  "checkInSampleHint": "Sends a sample scan without the camera.",
   "checkInSampleAtGym": "At the gym",
   "checkInSampleFarAway": "Far from the gym",
   "checkInSampleWrongQr": "Wrong QR code",
   "checkInSampleNoLocation": "No location",
+  "checkInScanTitle": "Scan your gym's printed QR code",
+  "checkInScanHint": "We also check that you are at the gym. One check-in a day earns points.",
+  "checkInCameraLabel": "Camera, point it at the QR code",
+  "checkInTorchOn": "Turn the light on",
+  "checkInTorchOff": "Turn the light off",
+  "checkInCameraDeniedTitle": "Camera access is off",
+  "checkInCameraDeniedMessage": "Allow the camera to scan the QR code.",
+  "checkInOpenSettings": "Open settings",
+  "checkInCameraErrorTitle": "The camera doesn't work",
+  "checkInCameraErrorMessage": "Close other apps that use the camera, or ask the front desk to check you in.",
+  "checkInLocationNotFound": "We couldn't find your location. Scan again.",
+  "checkInSendFailed": "Your check-in wasn't sent. Scan again.",
+  "leaderboardTitle": "Leaderboard",
+  "leaderboardMonth": "This month",
+  "leaderboardAllTime": "All time",
+  "leaderboardPeriod": "Period: {month}",
+  "@leaderboardPeriod": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardTiesNote": "Ties share the same rank",
+  "leaderboardYourRank": "Your rank: {rank}",
+  "@leaderboardYourRank": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardNotRanked": "You are not ranked yet",
+  "leaderboardPoints": "{count, plural, =1{1 pt} other{{points} pts}}",
+  "@leaderboardPoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardPrivacy": "Privacy settings",
+  "leaderboardHiddenTitle": "You are hidden from the leaderboard",
+  "leaderboardHiddenMessage": "Other members cannot see your name or points. You still earn points and badges.",
+  "leaderboardEmptyTitle": "No rankings yet",
+  "leaderboardEmptyMessage": "Members appear here once they earn points.",
+  "apiErrorChallengeNotActive": "This challenge is not active.",
+  "apiErrorShopOutOfStock": "This item is out of stock.",
+  "apiErrorCommentReplyTooDeep": "You can't reply to a reply. Reply to the main comment.",
+  "apiErrorPartnerRequestPending": "There is already a pending request with this member.",
+  "apiErrorReportAlreadyReported": "You already reported this.",
   "notificationsTabAll": "All",
   "notificationsTabUnread": "Unread",
   "notificationsTabUnreadCount": "Unread ({count})",
@@ -723,11 +740,5 @@
   "notificationsEmptyMessage": "You're all caught up.",
   "notificationsUnreadDot": "Unread",
   "notificationsActionError": "Couldn't update your notifications. Try again.",
-  "notificationsLoadMore": "Load more",
-
-  "apiErrorChallengeNotActive": "This challenge is not active.",
-  "apiErrorShopOutOfStock": "This item is out of stock.",
-  "apiErrorCommentReplyTooDeep": "You can't reply to a reply. Reply to the main comment.",
-  "apiErrorPartnerRequestPending": "There is already a pending request with this member.",
-  "apiErrorReportAlreadyReported": "You already reported this."
+  "notificationsLoadMore": "Load more"
 }
