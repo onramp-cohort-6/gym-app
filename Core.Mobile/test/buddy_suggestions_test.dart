@@ -76,6 +76,38 @@ void main() {
     expect(find.text('Train together'), findsOneWidget);
   });
 
+  testWidgets('says what the matches are based on and opens preferences', (
+    tester,
+  ) async {
+    await _open(tester, (_) => _list([_suggestion('s1', 'Marcus Vance')]));
+
+    expect(find.textContaining('Suggestions are based on'), findsOneWidget);
+    await tester.tap(find.byTooltip('Preferences'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('EDIT PROFILE'), findsOneWidget);
+  });
+
+  testWidgets('Find partners has a card that leads here', (tester) async {
+    final adapter = await _open(
+      tester,
+      (request) => request.path.endsWith('/buddy-suggestions')
+          ? _list([])
+          : jsonBody(200, ok({'items': <Object?>[], 'nextCursor': null})),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold).last),
+    );
+    container.read(routerProvider).go(AppRoutes.partners);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('AI Buddy Suggestions'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No suggestions right now'), findsOneWidget);
+    expect(adapter.requests, isNotEmpty);
+  });
+
   testWidgets('dismissing removes the suggestion', (tester) async {
     final adapter = await _open(
       tester,

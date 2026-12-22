@@ -67,7 +67,7 @@
   "screenAiCoach": "AI coach",
   "screenAiCoachPlan": "Coach plan",
   "screenAiBookingRequests": "Booking requests",
-  "screenAiBuddySuggestions": "Training buddy suggestions",
+  "screenAiBuddySuggestions": "AI buddy suggestions",
   "screenCheckInSuccess": "Checked in",
   "screenCheckInRefused": "Check-in refused",
   "screenGeneralChannel": "General channel",
@@ -852,5 +852,9 @@
   "partnersOpen": "Open",
   "buddyDismiss": "Dismiss",
   "buddyEmptyTitle": "No suggestions right now",
-  "buddyEmptyMessage": "Check back later. Filling in your training profile helps us find a match."
+  "buddyEmptyMessage": "No matching training partners found right now. Update your goals or preferred times to broaden suggestions.",
+  "partnersBuddyTitle": "AI Buddy Suggestions",
+  "partnersBuddySubtitle": "Get tailored partner picks from your club",
+  "buddyPreferences": "Preferences",
+  "buddyIntro": "Suggestions are based on your fitness goals, experience level and preferred training times at your gym."
 }

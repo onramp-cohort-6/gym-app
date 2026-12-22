@@ -21,7 +21,17 @@ class BuddySuggestionsPage extends ConsumerWidget {
         .watch(featureSwitchesProvider)
         .isEnabled(FeatureKeys.buddyMatching);
     return Scaffold(
-      appBar: AppTopBar(title: l10n.screenAiBuddySuggestions),
+      appBar: AppTopBar(
+        title: l10n.screenAiBuddySuggestions,
+        actions: [
+          if (isOn)
+            AppIconButton(
+              icon: Symbols.tune,
+              label: l10n.buddyPreferences,
+              onPressed: () => context.push(AppRoutes.editProfile),
+            ),
+        ],
+      ),
       body: SafeArea(
         top: false,
         child: isOn ? const _Suggestions() : const AppStateView.comingSoon(),
@@ -64,6 +74,12 @@ class _Suggestions extends ConsumerWidget {
         return ListView(
           padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
           children: [
+            Text(
+              l10n.buddyIntro,
+              style: Theme.of(context).textTheme.bodySmall!
+                  .copyWith(color: AppColors.onSurfaceVariant),
+            ),
+            const SizedBox(height: AppSpacing.lg),
             for (final s in value)
               Padding(
                 key: ValueKey(s.id),

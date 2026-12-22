@@ -77,6 +77,21 @@ class _Search extends ConsumerWidget {
           onTime: notifier.toggleTime,
         ),
         const SizedBox(height: AppSpacing.lg),
+        if (ref
+            .watch(featureSwitchesProvider)
+            .isEnabled(FeatureKeys.buddyMatching)) ...[
+          AppCard(
+            padding: EdgeInsetsDirectional.zero,
+            child: AppListTile(
+              leading: const Icon(Symbols.auto_awesome),
+              title: l10n.partnersBuddyTitle,
+              subtitle: l10n.partnersBuddySubtitle,
+              trailing: const Icon(Symbols.arrow_forward),
+              onTap: () => context.push(AppRoutes.buddies),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         ...switch (results) {
           AsyncData(:final value) => _members(context, l10n, value, loadMore),
           AsyncError(:final error)
