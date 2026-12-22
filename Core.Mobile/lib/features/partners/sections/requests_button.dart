@@ -15,7 +15,7 @@ class RequestsButton extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final waiting = ref.watch(waitingRequestsProvider).value ?? 0;
     return TextButton(
-      onPressed: () => context.go(AppRoutes.partnerRequests),
+      onPressed: () => context.push(AppRoutes.partnerRequests),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.xs,

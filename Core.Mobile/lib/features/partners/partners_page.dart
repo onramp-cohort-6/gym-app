@@ -122,7 +122,7 @@ class _Search extends ConsumerWidget {
             onViewProfile: () => context.push(AppRoutes.member(member.userId)),
             onTrainTogether: () =>
                 context.push(AppRoutes.trainTogether(member.userId)),
-            onAnswer: () => context.go(AppRoutes.partnerRequests),
+            onAnswer: () => context.push(AppRoutes.partnerRequests),
           ),
         ),
       if (results.nextCursor != null)

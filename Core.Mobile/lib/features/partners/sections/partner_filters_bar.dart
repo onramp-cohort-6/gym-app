@@ -5,6 +5,7 @@ import 'package:gymhive/features/partners/partners_format.dart';
 import 'package:gymhive/infrastructure/api/partners_api.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The search field and the level and time chips.
@@ -49,6 +50,11 @@ class _PartnerFiltersBarState extends State<PartnerFiltersBar> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final clock = DateFormat.jm(Localizations.localeOf(context).languageCode);
+    // The search matches one exact time, so each chip says which.
+    String at(TrainingTime choice) => clock.format(
+      DateTime.utc(2026, 1, 5, choice.time.hour, choice.time.minute),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
@@ -88,7 +94,7 @@ class _PartnerFiltersBarState extends State<PartnerFiltersBar> {
               (TrainingTime.evening, l10n.partnersEvening),
             ])
               AppFilterChip(
-                label: label,
+                label: '$label · ${at(time)}',
                 isSelected: widget.filters.time == time,
                 onSelected: (_) => widget.onTime(time),
               ),

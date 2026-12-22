@@ -6,6 +6,7 @@ import 'package:gymhive/app/feature_switches.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_http.dart';
@@ -113,6 +114,32 @@ void main() {
     );
   });
 
+  testWidgets('each time chip says which time it searches for', (tester) async {
+    await _open(tester, (_) => _page([]));
+
+    final parts = {'Morning': 8, 'Afternoon': 14, 'Evening': 18};
+    for (final MapEntry(key: part, value: hour) in parts.entries) {
+      final time = DateFormat.jm('en').format(DateTime.utc(2026, 1, 5, hour));
+      expect(find.text('$part · $time'), findsOneWidget);
+    }
+  });
+
+  testWidgets('Back from the requests returns to the list', (tester) async {
+    await _open(
+      tester,
+      (_) => _page([_row('u1', 'Sara Mansour', state: 'Received')]),
+    );
+
+    for (final button in ['Requests', 'Answer request']) {
+      await tester.tap(find.text(button));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sara Mansour'), findsOneWidget, reason: button);
+    }
+  });
+
   testWidgets('no number when nothing waits or the count cannot be read', (
     tester,
   ) async {
@@ -168,7 +195,7 @@ void main() {
 
     await tester.tap(find.text('Intermediate'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Evening'));
+    await tester.tap(find.textContaining('Evening'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), ' Nadia ');
     await tester.pump(const Duration(milliseconds: 500));
