@@ -354,6 +354,9 @@ app.UseAuthentication();
 app.UseMiddleware<UserContextEnrichmentMiddleware>();
 
 app.UseAuthorization();
+
+// Idempotency-Key for [Idempotent] POSTs (S0.11); after authorization so only authenticated callers reach the store
+app.UseMiddleware<IdempotencyMiddleware>();
 app.MapControllers();
 app.MapHub<NotificationHub>(NotificationHub.Path);
 app.MapHub<JobsHub>(JobsHub.Path);

@@ -28,6 +28,7 @@ public sealed class GetMyWorkspacesQueryHandler(
                 m.RoleLevel,
                 m.WorkspaceId == caller.WorkspaceId,
                 m.IsWorkspaceUsable,
+                m.Kind,
                 m.DisplayName,
                 m.LogoUrl,
                 m.TimeZone,

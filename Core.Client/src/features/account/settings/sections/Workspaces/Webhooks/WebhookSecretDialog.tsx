@@ -53,7 +53,7 @@ const WebhookSecretDialog = ({ secret, onClose }: WebhookSecretDialogProps) => {
             <p className="text-xs text-gray-500 mt-3">
                 {t('policy.webhooks.secretHelp')}
             </p>
-            <div className="text-right mt-4">
+            <div className="text-end mt-4">
                 <Button variant="default" onClick={close}>
                     {t('policy.webhooks.done')}
                 </Button>
