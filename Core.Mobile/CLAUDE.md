@@ -83,6 +83,7 @@ features/<name>/
 - **API**: features use only the `lib/infrastructure/api/<domain>_api.dart` providers, never Dio, `core/` or
   `generated/` (`test/architecture_test.dart` checks it). Never edit `generated/` or `openapi/v1.json` by hand: run
   `tool/generate_api.sh`. An API file re-exports only the generated types it uses.
+- **API errors**: show `apiErrorMessage(l10n, error)` (`lib/app/api_error_messages.dart`), never the API's `message`.
 - **Unbuilt features**: show a coming-soon state and make no request.
 - **Gyms**: never hardcode a gym's name, logo or colors. Gym data belongs to the active gym and is dropped on a switch.
 - **Packages**: agree on a new dependency with the team first.
