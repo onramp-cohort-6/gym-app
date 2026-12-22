@@ -3,13 +3,17 @@ using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces;
 using Core.Domain.Activity;
 using Core.Domain.Audit;
+using Core.Domain.Bookings;
 using Core.Domain.Changelog;
+using Core.Domain.Chat;
 using Core.Domain.Events;
 using Core.Domain.Features;
 using Core.Domain.Gyms;
+using Core.Domain.Idempotency;
 using Core.Domain.Identity;
 using Core.Domain.Jobs;
 using Core.Domain.Media;
+using Core.Domain.Moderation;
 using Core.Domain.Notifications;
 using Core.Domain.Tickets;
 using Core.Domain.Webhooks;
@@ -62,6 +66,7 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<PhoneVerificationCode> PhoneVerificationCodes => Set<PhoneVerificationCode>();
     public DbSet<MfaOneTimeCode> MfaOneTimeCodes => Set<MfaOneTimeCode>();
     public DbSet<ConsumedMfaChallenge> ConsumedMfaChallenges => Set<ConsumedMfaChallenge>();
+    public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
     public DbSet<AppIntegration> AppIntegrations => Set<AppIntegration>();
     public DbSet<UserActivityGroup> UserActivityGroups => Set<UserActivityGroup>();
@@ -87,6 +92,20 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<GymSettings> GymSettings => Set<GymSettings>();
     public DbSet<GymPolicies> GymPolicies => Set<GymPolicies>();
     public DbSet<MemberProfile> MemberProfiles => Set<MemberProfile>();
+    public DbSet<Space> Spaces => Set<Space>();
+    public DbSet<SpaceHours> SpaceHours => Set<SpaceHours>();
+    public DbSet<Service> Services => Set<Service>();
+    public DbSet<CoachAvailability> CoachAvailability => Set<CoachAvailability>();
+    public DbSet<CoachTimeOff> CoachTimeOff => Set<CoachTimeOff>();
+    public DbSet<SessionSeries> SessionSeries => Set<SessionSeries>();
+    public DbSet<Session> Sessions => Set<Session>();
+    public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+    public DbSet<ConversationParticipant> ConversationParticipants => Set<ConversationParticipant>();
+    public DbSet<Message> Messages => Set<Message>();
+    public DbSet<ReportCase> ReportCases => Set<ReportCase>();
+    public DbSet<Report> Reports => Set<Report>();
+    public DbSet<ModerationAction> ModerationActions => Set<ModerationAction>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -218,6 +237,7 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
             MfaSmsEnabled = true,
             MfaWhatsAppEnabled = true,
             MfaPushEnabled = true,
+            SetupCompleted = true,   // a fresh database skips the setup wizard (S0.15A)
             CreatedAt = seedCreatedAt,
             CreatedBy = "System"
         });

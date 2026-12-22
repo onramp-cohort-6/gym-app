@@ -6,6 +6,8 @@ export interface UsePagedListOptions<T> {
     enabled: boolean
     /** Identity of the list (for example a workspace id): a change goes back to page 1 and clears the search. */
     resetKey?: string
+    /** Identity of the active filters: a change goes back to page 1 and keeps the search. */
+    filterKey?: string
     /** Bump to refetch the current page (for example after an invite was sent). */
     refreshKey?: number
     pageSize?: number
@@ -23,6 +25,8 @@ export interface PagedListState<T> {
     /** What the search box shows right now (applied to the list after a short pause). */
     searchInput: string
     isLoading: boolean
+    /** What the last request threw, or null. Cleared when a new request starts. An empty list with an error is a failed load, not an empty list. */
+    error: unknown
     setPage: (page: number) => void
     setSearchInput: (value: string) => void
     /** Refetches the current page; goes to the last page when this one no longer exists. */
@@ -36,6 +40,7 @@ export interface PagedListState<T> {
 export default function usePagedList<T>({
     enabled,
     resetKey = '',
+    filterKey = '',
     refreshKey = 0,
     pageSize = 20,
     searchDelayMs = 400,
@@ -48,6 +53,7 @@ export default function usePagedList<T>({
     const [searchInput, setSearchInput] = useState('')
     const [appliedSearch, setAppliedSearch] = useState('')
     const [isLoading, setIsLoading] = useState(false)
+    const [error, setError] = useState<unknown>(null)
     const [reloadToken, setReloadToken] = useState(0)
 
     const fetchRef = useRef(fetchPage)
@@ -60,6 +66,14 @@ export default function usePagedList<T>({
         setSearchInput('')
         setAppliedSearch('')
     }, [resetKey])
+
+    // A different filter set starts from the top; the search text stays. Adjusted while rendering (not in an
+    // effect), so the fetch below never runs once with the new filters and the old page.
+    const [seenFilterKey, setSeenFilterKey] = useState(filterKey)
+    if (seenFilterKey !== filterKey) {
+        setSeenFilterKey(filterKey)
+        setPage(1)
+    }
 
     // The search box applies after a pause, and always restarts at page 1.
     useEffect(() => {
@@ -75,6 +89,7 @@ export default function usePagedList<T>({
         if (!enabled) return
         const id = ++requestId.current
         setIsLoading(true)
+        setError(null)
         fetchRef
             .current({ page, pageSize, search: appliedSearch || undefined })
             .then((result) => {
@@ -92,8 +107,9 @@ export default function usePagedList<T>({
                 setTotalCount(result.totalCount)
                 setTotalPages(result.totalPages)
             })
-            .catch(() => {
+            .catch((caught: unknown) => {
                 if (id !== requestId.current) return
+                setError(caught ?? new Error('Load failed'))
                 setItems([])
                 setTotalCount(0)
                 setTotalPages(0)
@@ -109,6 +125,7 @@ export default function usePagedList<T>({
         refreshKey,
         reloadToken,
         resetKey,
+        filterKey,
     ])
 
     const reload = useCallback(() => setReloadToken((value) => value + 1), [])
@@ -121,6 +138,7 @@ export default function usePagedList<T>({
         totalPages,
         searchInput,
         isLoading,
+        error,
         setPage,
         setSearchInput,
         reload,

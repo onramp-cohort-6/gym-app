@@ -1,0 +1,161 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/infrastructure/api/core/api_client.dart';
+import 'package:gymhive/infrastructure/api/core/api_dates.dart';
+import 'package:gymhive/infrastructure/api/core/api_result.dart';
+import 'package:gymhive/infrastructure/api/generated/gym/gym_api.dart';
+import 'package:gymhive/infrastructure/api/generated/platform/platform_api.dart'
+    as platform;
+
+export 'package:gymhive/infrastructure/api/core/api_dates.dart'
+    show GymDate, GymTime;
+export 'package:gymhive/infrastructure/api/core/api_result.dart'
+    show ApiException, ApiFailureKind;
+export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
+    show
+        DayOfWeek,
+        DayOfWeekKnown,
+        DayOfWeekUnknown,
+        DayOfWeekValue,
+        ExperienceLevel,
+        ExperienceLevelKnown,
+        ExperienceLevelUnknown,
+        ExperienceLevelValue,
+        Gender,
+        JoinCodeKind,
+        JoinCodeKindKnown,
+        JoinCodeKindUnknown,
+        JoinCodeKindValue,
+        JoinPreviewDto,
+        LeaveGymDto,
+        MyProfileDto,
+        PreferencesDto,
+        PreferredTimeSlot;
+export 'package:gymhive/infrastructure/api/generated/platform/exports.dart'
+    show WorkspaceMembershipResponse;
+
+/// The member's gyms and gym profile (M1). Every method throws [ApiException] on failure.
+///
+/// Serves:
+/// - `JoinGymRepository` (#71): `preview` is [preview], `join` is [join]. `requestStatus` waits for #267: the
+///   join answer carries no `status` yet, so a pending join cannot be told apart from an active one.
+/// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). The answer has no
+///   `membershipStatus` yet (doc-only until #267), so pending gyms (#268) cannot be shown. `switchTo` waits for
+///   the sign-in item (native refresh tokens).
+/// - `LeaveGymRepository.leave` (#82) through [leave]. It always leaves the SESSION gym; the next gym comes from
+///   [myGyms] afterwards. `currentGym` is a row of [myGyms].
+/// - `InviteRepository.myCode` (#83) through [inviteCode].
+/// - `ProfileRepository` (#73): [profile], [updateProfile], [updatePreferences].
+///
+/// Staff routes of M1 (members, join requests, settings, dashboard) are the dashboard's and are not offered.
+class GymsApi {
+  GymsApi(this._gym, this._platform);
+
+  final M1IdentityAndGymsClient _gym;
+  final platform.PlatformClient _platform;
+
+  /// The gym behind a gym code or a member invite code, before joining. 404 `Gym.InvalidJoinCode`,
+  /// 409 `Gym.AlreadyMember`.
+  Future<JoinPreviewDto> preview(String code) => guard(
+    () async => requirePayload(
+      (await _gym.gymJoinPreviewPreview(body: JoinPreviewRequest(code: code)))
+          .payload,
+    ),
+  );
+
+  /// Joins with a gym code or a member invite code. Answers the gym (workspace) id. 404
+  /// `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed`.
+  Future<String> join(String code) => guard(
+    () async => requirePayload(
+      (await _gym.gymsJoin(body: JoinGymByCodeCommand(code: code))).payload,
+    ),
+  );
+
+  /// Every gym the member belongs to, the session gym marked `isCurrent`.
+  Future<List<platform.WorkspaceMembershipResponse>> myGyms() => guard(
+    () async => requirePayload((await _platform.authGetMyWorkspaces()).payload),
+  );
+
+  /// Leaves the session gym. [hideMyContent] hides the member's posts, comments and chat messages. 409
+  /// `Workspace.SoleAdmin` for the gym's only admin.
+  Future<LeaveGymDto> leave({required bool hideMyContent}) => guard(
+    () async => requirePayload(
+      (await _gym.gymMembershipLeave(
+        body: LeaveGymRequest(hideMyContent: hideMyContent),
+      )).payload,
+    ),
+  );
+
+  /// The member's personal invite code in the session gym, made on first use.
+  Future<String> inviteCode() => guard(
+    () async =>
+        requirePayload((await _gym.myProfileGetInviteCode()).payload)
+            .inviteCode,
+  );
+
+  /// The member's profile in the session gym.
+  Future<MyProfileDto> profile() => guard(
+    () async => requirePayload((await _gym.myProfileGetProfile()).payload),
+  );
+
+  /// Replaces the profile. A null optional field clears it. Answers the updated profile.
+  Future<MyProfileDto> updateProfile({
+    required String firstName,
+    required String lastName,
+    String? bio,
+    String? goals,
+    ExperienceLevel? experienceLevel,
+    List<PreferredTimeSlot>? preferredTimes,
+    GymDate? dateOfBirth,
+    Gender? gender,
+  }) => guard(
+    () async => requirePayload(
+      (await _gym.myProfileUpdateProfile(
+        body: UpdateMyProfileRequest(
+          firstName: firstName,
+          lastName: lastName,
+          bio: bio,
+          goals: goals,
+          experienceLevel: experienceLevel,
+          preferredTimes: preferredTimes,
+          dateOfBirth: dateOfBirth?.toWire(),
+          gender: gender,
+        ),
+      )).payload,
+    ),
+  );
+
+  /// Changes the switches given; an omitted (null) one stays unchanged. Answers all four values.
+  Future<PreferencesDto> updatePreferences({
+    bool? lookingForPartner,
+    bool? showOnLeaderboard,
+    bool? pushEnabled,
+    bool? inAppEnabled,
+  }) => guard(
+    () async => requirePayload(
+      (await _gym.myProfileUpdatePreferences(
+        body: UpdatePreferencesRequest(
+          lookingForPartner: lookingForPartner,
+          showOnLeaderboard: showOnLeaderboard,
+          pushEnabled: pushEnabled,
+          inAppEnabled: inAppEnabled,
+        ),
+      )).payload,
+    ),
+  );
+}
+
+final gymsApiProvider = Provider<GymsApi>(
+  (ref) => GymsApi(
+    ref.watch(gymApiProvider).m1IdentityAndGyms,
+    ref.watch(platformApiProvider).platform,
+  ),
+);
+
+extension LeaveGymDtoDates on LeaveGymDto {
+  DateTime get leftAtUtc => parseApiTimestamp(leftAt);
+}
+
+extension MyProfileDtoFields on MyProfileDto {
+  GymDate? get dateOfBirthDate =>
+      dateOfBirth == null ? null : GymDate.parse(dateOfBirth!);
+}

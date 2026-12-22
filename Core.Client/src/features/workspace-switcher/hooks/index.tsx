@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react'
-import { tokenProvider } from '@/core'
+import { switchWorkspaceSession } from '@/auth/switchWorkspaceSession'
 import { onWorkspaceSessionEvent } from '@/infrastructure/http/client/ApiClient'
 import toast from '@/kit/ui/toast'
 import Notification from '@/kit/ui/Notification'
 import { useSessionUser } from '@/store/authStore'
 import { useMePolicy } from '@/hooks/useMePolicy'
 import { FEATURE_KEYS } from '@/configs/featureKeys'
-import {
-    apiGetMyWorkspaces,
-    apiSwitchWorkspace,
-} from '@/infrastructure/api/workspaceApi'
+import { apiGetMyWorkspaces } from '@/infrastructure/api/workspaceApi'
 import type { WorkspaceMembership } from '@/infrastructure/api/workspaceApi'
 import type { WorkspaceSwitcherState } from '../interfaces'
 
@@ -95,9 +92,7 @@ export default function useWorkspaceSwitcher(): WorkspaceSwitcherState {
             return
         setSwitching(true)
         try {
-            const res = await apiSwitchWorkspace(workspaceId)
-            if (res.data?.accessToken) {
-                tokenProvider.setToken(res.data.accessToken)
+            if (await switchWorkspaceSession(workspaceId)) {
                 window.location.href = '/'
             }
         } catch {

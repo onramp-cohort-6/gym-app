@@ -4,6 +4,7 @@ import 'package:gymhive/app/push/push_registration.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/kit/theme/app_theme.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GymhiveApp extends ConsumerWidget {
@@ -13,6 +14,10 @@ class GymhiveApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Keeps push registration following the session: register after sign-in.
     ref.watch(pushRegistrationProvider);
+    // The app shows 0-9 in both languages, but `intl` writes Arabic dates with
+    // Arabic-Indic digits unless told otherwise. Set once here, so no screen
+    // or picker has to remember it.
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
     return MaterialApp.router(
       // The ribbon covers the top bar buttons.
       debugShowCheckedModeBanner: false,

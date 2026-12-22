@@ -5,6 +5,7 @@ import 'package:gymhive/app/app_screen.dart';
 import 'package:gymhive/app/app_shell.dart';
 import 'package:gymhive/app/placeholder_page.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/notifications/notifications_page.dart';
 import 'package:gymhive/features/auth/forgot_password_page.dart';
 import 'package:gymhive/features/auth/sign_in_page.dart';
 import 'package:gymhive/features/auth/sign_up_page.dart';
@@ -14,13 +15,16 @@ import 'package:gymhive/features/assistant/escalation_page.dart';
 import 'package:gymhive/features/assistant/sources_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/chats/general_channel_page.dart';
+import 'package:gymhive/features/check_in/check_in_models.dart';
 import 'package:gymhive/features/check_in/check_in_page.dart';
+import 'package:gymhive/features/check_in/check_in_result_page.dart';
 import 'package:gymhive/features/explore/explore_page.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_page.dart';
 import 'package:gymhive/features/home/home_page.dart';
 import 'package:gymhive/features/invite/invite_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_pending_page.dart';
+import 'package:gymhive/features/leaderboard/leaderboard_page.dart';
 import 'package:gymhive/features/services/book_session_page.dart';
 import 'package:gymhive/features/services/service_detail_page.dart';
 import 'package:gymhive/features/services/my_bookings_page.dart';
@@ -29,8 +33,11 @@ import 'package:gymhive/features/leave_gym/leave_gym_page.dart';
 import 'package:gymhive/features/report/report_page.dart';
 import 'package:gymhive/features/settings/account_security_page.dart';
 import 'package:gymhive/features/settings/settings_page.dart';
+import 'package:gymhive/features/partners/partners_page.dart';
+import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
+import 'package:gymhive/features/points/points_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -237,9 +244,9 @@ String? sessionRedirect(SessionState session, String path) {
   }
 }
 
-/// Sends a page that needs a result in `extra` back to [AppRoutes.checkIn].
-String? _requireCheckInResult(BuildContext context, GoRouterState state) =>
-    state.extra == null ? AppRoutes.checkIn : null;
+/// Sends a page that needs a [T] in `extra` back to [AppRoutes.checkIn].
+String? _requireCheckInResult<T>(BuildContext context, GoRouterState state) =>
+    state.extra is T ? null : AppRoutes.checkIn;
 
 /// A route for a screen whose page is not built yet.
 /// [idParam] is a path parameter shown on the page, to prove it arrived.
@@ -248,14 +255,12 @@ GoRoute _placeholder(
   String fullPath,
   AppScreen screen, {
   String? idParam,
-  GoRouterRedirect? redirect,
   List<RouteBase> routes = const [],
 }) {
   assert(fullPath.startsWith('$parent/'));
   return GoRoute(
     path: parent.isEmpty ? fullPath : fullPath.substring(parent.length + 1),
     routes: routes,
-    redirect: redirect,
     builder: (context, state) => PlaceholderPage(
       title: screen.title(AppLocalizations.of(context)),
       detail: idParam == null
@@ -320,10 +325,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppScreen.postDetail,
                     idParam: 'postId',
                   ),
-                  _placeholder(
-                    AppRoutes.home,
-                    AppRoutes.notifications,
-                    AppScreen.notifications,
+                  GoRoute(
+                    path: AppRoutes.notifications.substring(
+                      AppRoutes.home.length + 1,
+                    ),
+                    builder: (context, state) => const NotificationsPage(),
                   ),
                 ],
               ),
@@ -346,10 +352,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppScreen.challengeDetail,
                     idParam: 'challengeId',
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.leaderboard,
-                    AppScreen.leaderboard,
+                  GoRoute(
+                    path: AppRoutes.leaderboard.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => const LeaderboardPage(),
                   ),
                   GoRoute(
                     path: AppRoutes.services.substring(
@@ -453,17 +460,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.checkIn,
                 builder: (context, state) => const CheckInPage(),
                 routes: [
-                  _placeholder(
-                    AppRoutes.checkIn,
-                    AppRoutes.checkInSuccess,
-                    AppScreen.checkInSuccess,
-                    redirect: _requireCheckInResult,
+                  GoRoute(
+                    path: 'success',
+                    redirect: _requireCheckInResult<CheckInAccepted>,
+                    builder: (context, state) => CheckInResultPage(
+                      outcome: state.extra! as CheckInAccepted,
+                    ),
                   ),
-                  _placeholder(
-                    AppRoutes.checkIn,
-                    AppRoutes.checkInRefused,
-                    AppScreen.checkInRefused,
-                    redirect: _requireCheckInResult,
+                  GoRoute(
+                    path: 'refused',
+                    redirect: _requireCheckInResult<CheckInRefused>,
+                    builder: (context, state) => CheckInResultPage(
+                      outcome: state.extra! as CheckInRefused,
+                    ),
                   ),
                 ],
               ),
@@ -487,10 +496,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppScreen.directChat,
                     idParam: 'conversationId',
                   ),
-                  _placeholder(
-                    AppRoutes.chats,
-                    AppRoutes.partners,
-                    AppScreen.findPartners,
+                  GoRoute(
+                    path: AppRoutes.partners.substring(
+                      AppRoutes.chats.length + 1,
+                    ),
+                    builder: (context, state) => const PartnersPage(),
                   ),
                   _placeholder(
                     AppRoutes.chats,
@@ -513,10 +523,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.profile,
                 builder: (context, state) => const ProfilePage(),
                 routes: [
-                  _placeholder(
-                    AppRoutes.profile,
-                    AppRoutes.points,
-                    AppScreen.pointsLevel,
+                  GoRoute(
+                    path: 'points',
+                    builder: (context, state) => const PointsPage(),
                     routes: [
                       _placeholder(
                         AppRoutes.points,
@@ -595,10 +604,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                     builder: (context, state) => const InvitePage(),
                   ),
-                  _placeholder(
-                    AppRoutes.profile,
-                    AppRoutes.staff,
-                    AppScreen.staffShortcuts,
+                  GoRoute(
+                    path: AppRoutes.staff.substring(
+                      AppRoutes.profile.length + 1,
+                    ),
+                    builder: (context, state) => const StaffShortcutsPage(),
                   ),
                 ],
               ),

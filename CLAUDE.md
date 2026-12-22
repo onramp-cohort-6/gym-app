@@ -94,7 +94,7 @@ change before ending a session: asking first wins.
   rules set by a repository admin, so follow these rules even when GitHub allows otherwise.
 
 ### What CI runs
-- PR into `development`: size check, backend build and client lint (only for the parts changed). No tests.
+- PR into `development`: size check, backend build, and client lint, type check and generated-API-types check (only for the parts changed). No tests.
 - PR into `stage` and push to `stage`: full CI. The push publishes the images, tagged `tree-<git tree hash>`.
 - Push to `main`: retags the images of the same tree. The full CI runs there only if they are missing.
 - Nothing runs on push to `development`.
@@ -129,6 +129,8 @@ change before ending a session: asking first wins.
 - Lifecycle: open as Draft -> automated checks (lint, type check, unit tests) -> size check -> code
   owners assigned -> review -> approval and merge.
 - Fill in every section of the PR template.
+- Put `Closes #N` in the PR body: while `main` is the default branch GitHub does not close the issue at a merge into
+  `development`, so `.github/workflows/close-linked-issues.yml` closes it (once that file is on `development`).
 - UI or behaviour change: attach visual proof (screenshots, a recording or logs).
 - Review comments start with `blocking:`, `suggestion:`, `nitpick:` or `question:`.
 

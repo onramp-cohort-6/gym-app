@@ -6,6 +6,7 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/check_in/check_in_models.dart';
 import 'package:material_ui/material_ui.dart';
 
 class Harness {
@@ -36,8 +37,24 @@ Finder title(String label) => find.descendant(
 int selectedTab(WidgetTester tester) =>
     tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
 
-// A scan result for the check-in result pages, which need one in `extra`.
-const scanResult = Object();
+// The scan results that the check-in result pages need in `extra`.
+final scanResults = <String, CheckInOutcome>{
+  AppRoutes.checkInSuccess: CheckInAccepted(
+    CheckInResult(
+      id: 'c1',
+      checkedInAt: DateTime.utc(2026, 12, 20, 8),
+      localDate: DateTime(2026, 12, 20),
+      pointsEarned: 50,
+      breakdown: const [],
+      balance: 50,
+      weekVisits: 1,
+      weekTarget: 3,
+      streakWeeks: 0,
+      newBadges: const [],
+    ),
+  ),
+  AppRoutes.checkInRefused: const CheckInRefused(CheckInRefusal.tooFar),
+};
 
 Future<void> go(
   WidgetTester tester,
@@ -117,7 +134,7 @@ void main() {
     for (final (path, name, id) in cases) {
       testWidgets('$path builds $name', (tester) async {
         final h = await pumpApp(tester);
-        await go(tester, h, path, extra: scanResult);
+        await go(tester, h, path, extra: scanResults[path]);
         expect(title(name), findsOneWidget);
         if (id != null) expect(find.textContaining(id), findsWidgets);
       });
@@ -151,7 +168,7 @@ void main() {
   });
 
   group('check-in results', () {
-    for (final path in [AppRoutes.checkInSuccess, AppRoutes.checkInRefused]) {
+    for (final path in scanResults.keys) {
       testWidgets('$path without a result redirects to /check-in', (
         tester,
       ) async {
@@ -164,10 +181,21 @@ void main() {
 
       testWidgets('$path with a result stays', (tester) async {
         final h = await pumpApp(tester);
-        await go(tester, h, path, extra: scanResult);
+        await go(tester, h, path, extra: scanResults[path]);
         expect(h.router.state.uri.path, path);
       });
     }
+
+    testWidgets('a refusal never opens the success page', (tester) async {
+      final h = await pumpApp(tester);
+      await go(
+        tester,
+        h,
+        AppRoutes.checkInSuccess,
+        extra: scanResults[AppRoutes.checkInRefused],
+      );
+      expect(h.router.state.uri.path, AppRoutes.checkIn);
+    });
   });
 
   group('tab pages open on their own tab', () {
@@ -181,7 +209,7 @@ void main() {
     for (final (path, tabIndex) in cases) {
       testWidgets('$path is on tab $tabIndex', (tester) async {
         final h = await pumpApp(tester);
-        await go(tester, h, path, extra: scanResult);
+        await go(tester, h, path, extra: scanResults[path]);
         expect(selectedTab(tester), tabIndex);
       });
     }
