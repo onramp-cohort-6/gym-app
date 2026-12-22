@@ -24,6 +24,8 @@ The two starters (`dotnet-backend-starter`, `react-admin-starter`) stay separate
 | `npm run prettier` | Prettier format check (CI runs it; `npm run prettier:fix` writes)                                         |
 | `npm run lint`   | ESLint                                                                                                      |
 | `npm run format` | Prettier fix + ESLint fix                                                                                   |
+| `npm run typecheck` | `tsc --noEmit` (`vite build` does not type-check; CI runs it)                                           |
+| `npm run generate:api` | Regenerate the gym API types from `openapi/v1.json` (`-- --from <url\|file>` refreshes the snapshot first) |
 
 No test suite exists.
 
@@ -48,7 +50,7 @@ src/
                      routes.config, navigation.config + navigation-icon.config (the
                      app-owned nav tree and icon map — the kit files only re-export them)
   core/            — ApiClient/ApiResponse/TokenProvider interfaces + re-exports (do not modify)
-  infrastructure/  — HTTP client (ApiClient, ApiProvider, BaseService, HandleResponse), AuthService, API functions
+  infrastructure/  — HTTP client (ApiClient, ApiProvider, BaseService, HandleResponse), AuthService, API functions, gym API client (api/gym/ over the generated types in api/generated/)
   domain/          — business interfaces (IUser, IRole, etc.), base entities, constants
   features/        — all app pages
   hooks/           — shared hooks (useNotificationHub, useJobRunStream, useMePolicy, useAppSettings, useNavigationTree, useIsPhone, scopeGuards)
@@ -96,7 +98,7 @@ return handleResponse<ApiResponse<IFoo[]>>(raw)
 
 API functions live in `src/infrastructure/api/` only. One file per domain (e.g. `userApi.ts`, `roleApi.ts`). Export DTOs and async functions named `api[Verb][Resource]`.
 
-Endpoints are defined in `src/configs/endpoint.config.ts`.
+Endpoints are defined in `src/configs/endpoint.config.ts`. Gym routes (OpenAPI tags M1 to M11) are the exception: their paths come from the generated `paths` type and go through `call()` (see "Generated gym API client (S0.4)").
 
 ## Data Layer
 
@@ -187,6 +189,17 @@ Browser registration (built, never run against a real Firebase project): `src/in
 ## Paged lists and bulk delete
 
 The workspaces, roles, workspace members, open invites, assignable roles and API keys endpoints are paged on the server (`page`, `pageSize` up to 100, `search` on workspaces, roles and members) and answer `{ items, page, pageSize, totalCount, totalPages }`. `src/infrastructure/api/utils/paging.ts` holds the envelope type and `fetchAllPages` (reads every page through bounded requests; used by pickers and by `apiGetWorkspaces`/`apiGetRoles`, which still return whole lists). Lists a person scrolls (members drawers, pending invites, API keys, the workspaces console) use `src/hooks/usePagedList.ts` with `PagedFooter` and `PagedSearch` from `src/components/PagedFooter/`; the footer renders nothing while everything fits one page. In the workspaces console a column sort reorders the current page only. The users list deletes the selection with `apiBulkDeleteUsers` (`POST /users/bulk-delete`, chunks of 100, per-id results: refused users stay selected and the toast says how many failed) instead of one request per user.
+
+## Generated gym API client (S0.4)
+
+The gym modules (OpenAPI tags M1 to M11) are typed from the backend's OpenAPI document. `openapi/v1.json` is the committed snapshot; `npm run generate:api` (`scripts/generate-api.mjs`, `openapi-typescript`) keeps only the gym operations and their schemas, and rewrites `src/infrastructure/api/generated/gym.ts` (types only, committed, formatted with Prettier). `--from <url|file>` refreshes the snapshot first; use the API's http port (`http://localhost:5121/openapi/v1.json`). CI regenerates and fails on a diff. The starter routes (tag Platform) keep their hand-written API files and `endpoint.config.ts`; gym paths are NOT listed in `endpoint.config.ts`, the generated `paths` type is their single source.
+
+- `src/infrastructure/api/gym/call.ts`: `call(method, path, options)` with the path as the spec spells it (`'/api/v1/challenges/{id}'`). `params`, `query`, `headers` and `body` are typed from the operation; it goes through `apiClient` and `handleResponse` and returns the typed `payload` (`void` for a bare `BaseResponse`). A 501 (`Stub.Disabled`) throws `NotImplementedError`; everything else is the usual typed error. `GymSchema<'Name'>` names a schema.
+- `src/infrastructure/api/gym/dates.ts`: `parseTimestamp`/`formatTimestamp` (`ddMMyyyy HH:mm:ss`, UTC `Date`), `parseGymDate`/`formatGymDate` (`ddMMyyyy`, `{ year, month, day }`), `parseGymTime`/`formatGymTime` (`HH:mm`, `{ hour, minute }`). Gym-local dates and times never become a `Date`.
+- Pages: `CursorPage<T>`/`CursorParams` and the offset page `PagedResult<T>` live in `utils/paging.ts`.
+- Thin API files, one per domain: `src/infrastructure/api/gym/<domain>Api.ts`, functions `api<Verb><Resource>` that call `call()`, exporting the DTO types features need (`export type ChallengeDto = GymSchema<'ChallengeDto'>`) and query types (`GymQuery<'get', '/api/v1/payments'>`). Paged routes return `PagedResult<T>`, list routes (`{ items }`) return `T[]`. Today: `gymAdminApi.ts` (M1 staff side), `membershipApi.ts` (M2 plans and subscriptions), `accountingApi.ts` (M2 dues and payments; `apiRecordPayment` takes the `Idempotency-Key`), `challengeApi.ts` (M5 staff side), `feedModerationApi.ts` (M7 moderation), `mediaApi.ts` (M7 media uploads, also for challenge covers and knowledge PDFs), `reportApi.ts` (M9 report cases), `knowledgeApi.ts` (M11 knowledge base), `assistantEscalationApi.ts` (M11 escalations). Cursor routes return `CursorPage<T>` and take `CursorParams`.
+
+Rules: nobody edits `generated/` (regenerate instead). Features import the thin API files and their exported types only; ESLint (`no-restricted-imports`) refuses `generated/` outside `src/infrastructure/api/`, and `no-explicit-any` is pinned to error in `src/infrastructure/api/**`.
 
 ## Adding a New Page
 

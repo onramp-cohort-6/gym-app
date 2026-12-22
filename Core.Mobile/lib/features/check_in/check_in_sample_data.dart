@@ -3,6 +3,26 @@ import 'dart:math';
 import 'package:gymhive/features/check_in/check_in_models.dart';
 import 'package:gymhive/features/check_in/check_in_repository.dart';
 
+/// The sample scans that can be sent with sample data, one per outcome.
+enum SampleScan {
+  atGym(SampleCheckInRepository.qrToken, SampleCheckInRepository.gymLatitude),
+
+  /// About 1 km north of the sample gym.
+  farAway(
+    SampleCheckInRepository.qrToken,
+    SampleCheckInRepository.gymLatitude + 0.01,
+  ),
+  wrongQr('not-the-gym-qr', SampleCheckInRepository.gymLatitude),
+  noLocation(SampleCheckInRepository.qrToken, null);
+
+  const SampleScan(this.qrToken, this.latitude);
+
+  final String qrToken;
+  final double? latitude;
+  double? get longitude =>
+      latitude == null ? null : SampleCheckInRepository.gymLongitude;
+}
+
 /// Sample check-in data shaped like the API, for debug builds only, until the
 /// generated API client (#65) lands. It behaves like the server's rules so
 /// every result screen can be reached:
