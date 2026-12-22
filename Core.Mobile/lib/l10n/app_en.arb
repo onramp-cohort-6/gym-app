@@ -55,43 +55,6 @@
   "screenPostDetail": "Post",
   "screenChallengeList": "Challenges",
   "screenChallengeDetail": "Challenge",
-  "leaderboardTitle": "Leaderboard",
-  "leaderboardMonth": "This month",
-  "leaderboardAllTime": "All time",
-  "leaderboardPeriod": "Period: {month}",
-  "@leaderboardPeriod": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "leaderboardTiesNote": "Ties share the same rank",
-  "leaderboardYourRank": "Your rank: {rank}",
-  "@leaderboardYourRank": {
-    "placeholders": {
-      "rank": {
-        "type": "String"
-      }
-    }
-  },
-  "leaderboardNotRanked": "You are not ranked yet",
-  "leaderboardPoints": "{count, plural, =1{1 pt} other{{points} pts}}",
-  "@leaderboardPoints": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "points": {
-        "type": "String"
-      }
-    }
-  },
-  "leaderboardPrivacy": "Privacy settings",
-  "leaderboardHiddenTitle": "You are hidden from the leaderboard",
-  "leaderboardHiddenMessage": "Other members cannot see your name or points. You still earn points and badges.",
-  "leaderboardEmptyTitle": "No rankings yet",
-  "leaderboardEmptyMessage": "Members appear here once they earn points.",
   "screenServices": "Services",
   "screenServiceDetail": "Service",
   "screenBookSession": "Book a session",
@@ -126,6 +89,10 @@
   "screenLeaveGym": "Leave gym",
   "screenMembership": "Membership",
   "screenStaffShortcuts": "Staff shortcuts",
+  "staffPendingBookings": "Bookings waiting for approval",
+  "staffOpenReservations": "Reservations to hand out",
+  "staffTodaysCheckIns": "Check-ins today",
+  "staffJoinRequests": "Join requests",
   "screenWelcome": "Welcome",
   "screenSignIn": "Sign in",
   "screenCreateAccount": "Create account",
@@ -699,9 +666,188 @@
   "checkInRefusedNoPoints": "Refused · no points added",
   "checkInNoNewPoints": "No new points today",
   "checkInSampleTitle": "Try a sample scan",
-  "checkInSampleHint": "The camera scanner comes in a later update. Each button sends a sample scan.",
+  "checkInSampleHint": "Sends a sample scan without the camera.",
   "checkInSampleAtGym": "At the gym",
   "checkInSampleFarAway": "Far from the gym",
   "checkInSampleWrongQr": "Wrong QR code",
-  "checkInSampleNoLocation": "No location"
+  "checkInSampleNoLocation": "No location",
+  "checkInScanTitle": "Scan your gym's printed QR code",
+  "checkInScanHint": "We also check that you are at the gym. One check-in a day earns points.",
+  "checkInCameraLabel": "Camera, point it at the QR code",
+  "checkInTorchOn": "Turn the light on",
+  "checkInTorchOff": "Turn the light off",
+  "checkInCameraDeniedTitle": "Camera access is off",
+  "checkInCameraDeniedMessage": "Allow the camera to scan the QR code.",
+  "checkInOpenSettings": "Open settings",
+  "checkInCameraErrorTitle": "The camera doesn't work",
+  "checkInCameraErrorMessage": "Close other apps that use the camera, or ask the front desk to check you in.",
+  "checkInLocationNotFound": "We couldn't find your location. Scan again.",
+  "checkInSendFailed": "Your check-in wasn't sent. Scan again.",
+  "leaderboardTitle": "Leaderboard",
+  "leaderboardMonth": "This month",
+  "leaderboardAllTime": "All time",
+  "leaderboardPeriod": "Period: {month}",
+  "@leaderboardPeriod": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardTiesNote": "Ties share the same rank",
+  "leaderboardYourRank": "Your rank: {rank}",
+  "@leaderboardYourRank": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardNotRanked": "You are not ranked yet",
+  "leaderboardPoints": "{count, plural, =1{1 pt} other{{points} pts}}",
+  "@leaderboardPoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardPrivacy": "Privacy settings",
+  "leaderboardHiddenTitle": "You are hidden from the leaderboard",
+  "leaderboardHiddenMessage": "Other members cannot see your name or points. You still earn points and badges.",
+  "leaderboardEmptyTitle": "No rankings yet",
+  "leaderboardEmptyMessage": "Members appear here once they earn points.",
+  "apiErrorChallengeNotActive": "This challenge is not active.",
+  "apiErrorShopOutOfStock": "This item is out of stock.",
+  "apiErrorCommentReplyTooDeep": "You can't reply to a reply. Reply to the main comment.",
+  "apiErrorPartnerRequestPending": "There is already a pending request with this member.",
+  "apiErrorReportAlreadyReported": "You already reported this.",
+  "notificationsTabAll": "All",
+  "notificationsTabUnread": "Unread",
+  "notificationsTabUnreadCount": "Unread ({count})",
+  "@notificationsTabUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsMarkAllRead": "Mark all read",
+  "notificationsToday": "Today",
+  "notificationsYesterday": "Yesterday",
+  "notificationsEarlier": "Earlier",
+  "notificationsEmptyTitle": "No notifications",
+  "notificationsUnreadEmptyTitle": "No unread notifications",
+  "notificationsEmptyMessage": "You're all caught up.",
+  "notificationsUnreadDot": "Unread",
+  "notificationsActionError": "Couldn't update your notifications. Try again.",
+  "notificationsLoadMore": "Load more",
+  "checkInViewPoints": "View points and level",
+  "pointsAvailable": "Available",
+  "pointsAvailableHint": "To spend in the gym shop",
+  "pointsLifetime": "Lifetime earned",
+  "pointsLifetimeHint": "Your level follows this",
+  "pointsLevelTitle": "Your level",
+  "pointsLevel": "Level {number} · {name}",
+  "@pointsLevel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsLevelProgress": "{lifetime} / {next} lifetime pts",
+  "@pointsLevelProgress": {
+    "placeholders": {
+      "lifetime": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsToNextLevel": "{points} pts to level {number}",
+  "@pointsToNextLevel": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsTopLevel": "You reached the top level.",
+  "pointsDoubleWindow": "{name}: {multiplier}x points until {endsAt}.",
+  "@pointsDoubleWindow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "multiplier": {
+        "type": "int"
+      },
+      "endsAt": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsDayVisited": "{day}, visited",
+  "@pointsDayVisited": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsDayNotVisited": "{day}, no visit",
+  "@pointsDayNotVisited": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsWeekBonus": "Bonus at {visits} visits",
+  "@pointsWeekBonus": {
+    "placeholders": {
+      "visits": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsCurrentStreak": "Current streak",
+  "pointsBestStreak": "Best streak",
+  "partnersIntro": "Find members of your gym who share your goals and schedule.",
+  "partnersSearchLabel": "Search",
+  "partnersSearchHint": "Search members by name or goal",
+  "partnersBeginner": "Beginner",
+  "partnersIntermediate": "Intermediate",
+  "partnersAdvanced": "Advanced",
+  "partnersMorning": "Morning",
+  "partnersAfternoon": "Afternoon",
+  "partnersEvening": "Evening",
+  "partnersTimeRange": "{from} – {to}",
+  "@partnersTimeRange": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "partnersListSeparator": ", ",
+  "partnersViewProfile": "View profile",
+  "partnersTrainTogether": "Train together",
+  "partnersRequestSent": "Request sent",
+  "partnersAnswerRequest": "Answer request",
+  "partnersAskAgainFrom": "Ask again from {date}",
+  "@partnersAskAgainFrom": {"placeholders": {"date": {"type": "String"}}},
+  "partnersCannotAskYet": "Cannot ask yet",
+  "partnersLoadMore": "Load more",
+  "partnersLoadMoreFailed": "Could not load more members.",
+  "partnersEmptyTitle": "No members match",
+  "partnersEmptyMessage": "Try other filters or search words.",
+  "partnersRequests": "Requests",
+  "partnersOpen": "Open"
 }

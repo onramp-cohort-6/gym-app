@@ -34,7 +34,7 @@ public sealed class GetUserWorkspacesQueryHandler(
         IReadOnlyList<WorkspaceMembershipResponse> response = memberships
             .Select(m => new WorkspaceMembershipResponse(
                 m.WorkspaceId, m.Workspace.Name, m.RoleId, m.Role.Name, m.Role.Level,
-                m.WorkspaceId == targetUser.LastWorkspaceId, m.Workspace.IsUsable))
+                m.WorkspaceId == targetUser.LastWorkspaceId, m.Workspace.IsUsable, m.Workspace.Kind))
             .ToList();
 
         return Result<IReadOnlyList<WorkspaceMembershipResponse>>.Success(response);

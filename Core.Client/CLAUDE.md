@@ -106,6 +106,10 @@ There is no mock layer — `enableMock` in `src/configs/app.config.ts` is `false
 
 Two views still show static demo data instead of calling the backend — both carry a visible "Demo data" badge: the dashboard (`src/features/dashboard/analytic/hooks/index.ts` returns a hardcoded inline object — no endpoint, no API file) and the changelog page (`src/features/changelog/index.tsx` renders a hardcoded array — `GET /api/v1/changelog` exists on the backend but isn't wired here yet). `GET /account/billing` is the inverse: it answers, but with fixed stub values, so the Billing settings tab renders a coming-soon notice instead. The full list lives in `features.config.ts` (below) and the README's coming-soon table.
 
+## Languages and direction
+
+English and Arabic. `src/configs/languages.config.ts` lists them with their direction; `src/store/localeStore.ts` applies the choice (i18next, dayjs, `<html lang>`, and the theme direction) on change and after a reload. Arabic dates use `dayjs/locale/ar-sa` registered as `ar`, so digits stay Western as in the mobile app. The choice is offered in account settings and by `components/LanguageSwitch` on the sign-in and no-access screens. Outside `src/kit`, use logical classes (`ms-`, `me-`, `ps-`, `pe-`, `text-start`, `text-end`), not left and right ones. Many screens still have hard-coded English. `es.json` and `zh.json` exist but are not registered.
+
 ## Feature Flags — "Coming soon"
 
 `src/configs/features.config.ts` is the single switchboard for features that exist in the UI but aren't usable yet — backend endpoint missing, provider logging-only by default, or the view renders demo/stub data. It's a typed map `featureKey → { status: 'available' | 'comingSoon', phase?, message, devNote }`; `isFeatureAvailable(key)` and `featureFlag(key)` are the helpers. No env vars — an inheriting app flips entries to `'available'` in this file as its backend phases land.

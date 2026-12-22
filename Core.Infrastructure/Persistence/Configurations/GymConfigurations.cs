@@ -28,6 +28,7 @@ public sealed class GymSettingsConfiguration : IEntityTypeConfiguration<GymSetti
         builder.Property(x => x.Address).HasMaxLength(500);
         builder.Property(x => x.Phone).HasMaxLength(50);
         builder.Property(x => x.Description).HasMaxLength(2000);
+        builder.Property(x => x.JoinRequiresApproval).IsRequired().HasDefaultValue(true);
         builder.Property(x => x.DeclineWaitDays).IsRequired().HasDefaultValue(GymSettings.DefaultDeclineWaitDays);
         builder.Property(x => x.PartnerRequestExpiryDays).IsRequired().HasDefaultValue(GymSettings.DefaultPartnerRequestExpiryDays);
     }
@@ -73,7 +74,9 @@ public sealed class MemberProfileConfiguration : IEntityTypeConfiguration<Member
         builder.Property(x => x.ExperienceLevel).HasConversion<string>().HasMaxLength(20);
         builder.Property(x => x.PreferredTimes).HasColumnType("jsonb");
         builder.Property(x => x.LookingForPartner).IsRequired().HasDefaultValue(false);
-        builder.Property(x => x.DmsEnabled).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.ShowOnLeaderboard).IsRequired().HasDefaultValue(true);
+
+        builder.Property(x => x.InviteCode).HasMaxLength(MemberProfile.InviteCodeLength);
+        builder.HasIndex(x => x.InviteCode).IsUnique().HasFilter("\"InviteCode\" IS NOT NULL");
     }
 }
