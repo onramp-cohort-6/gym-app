@@ -142,6 +142,15 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.shopFulfil],
     },
     {
+        key: 'pointRules',
+        path: '/gym/points/rules',
+        component: lazyFeature(
+            FEATURE_KEYS.gymCheckIn,
+            () => import('@/features/gym/point-rules'),
+        ),
+        authority: [PERMISSION.pointsRulesManage],
+    },
+    {
         key: 'workspaces',
         path: '/workspaces',
         component: lazy(() => import('@/features/workspaces')),

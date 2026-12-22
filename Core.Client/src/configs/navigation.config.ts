@@ -40,6 +40,7 @@ const navigationConfig: NavigationTree[] = [
             PERMISSION.checkInManage,
             PERMISSION.shopManage,
             PERMISSION.shopFulfil,
+            PERMISSION.pointsRulesManage,
         ],
         subMenu: [
             {
@@ -80,6 +81,16 @@ const navigationConfig: NavigationTree[] = [
                 icon: 'shopCategories',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [PERMISSION.shopManage],
+                subMenu: [],
+            },
+            {
+                key: 'gym.pointRules',
+                path: '/gym/points/rules',
+                title: 'Point rules',
+                translateKey: 'nav.pointRules',
+                icon: 'pointRules',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.pointsRulesManage],
                 subMenu: [],
             },
         ],
