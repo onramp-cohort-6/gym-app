@@ -35,6 +35,7 @@ import 'package:gymhive/features/settings/account_security_page.dart';
 import 'package:gymhive/features/settings/settings_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
+import 'package:gymhive/features/points/points_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -519,10 +520,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.profile,
                 builder: (context, state) => const ProfilePage(),
                 routes: [
-                  _placeholder(
-                    AppRoutes.profile,
-                    AppRoutes.points,
-                    AppScreen.pointsLevel,
+                  GoRoute(
+                    path: 'points',
+                    builder: (context, state) => const PointsPage(),
                     routes: [
                       _placeholder(
                         AppRoutes.points,

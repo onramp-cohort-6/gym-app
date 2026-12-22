@@ -740,5 +740,85 @@
   "notificationsEmptyMessage": "You're all caught up.",
   "notificationsUnreadDot": "Unread",
   "notificationsActionError": "Couldn't update your notifications. Try again.",
-  "notificationsLoadMore": "Load more"
+  "notificationsLoadMore": "Load more",
+  "checkInViewPoints": "View points and level",
+  "pointsAvailable": "Available",
+  "pointsAvailableHint": "To spend in the gym shop",
+  "pointsLifetime": "Lifetime earned",
+  "pointsLifetimeHint": "Your level follows this",
+  "pointsLevelTitle": "Your level",
+  "pointsLevel": "Level {number} · {name}",
+  "@pointsLevel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsLevelProgress": "{lifetime} / {next} lifetime pts",
+  "@pointsLevelProgress": {
+    "placeholders": {
+      "lifetime": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsToNextLevel": "{points} pts to level {number}",
+  "@pointsToNextLevel": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsTopLevel": "You reached the top level.",
+  "pointsDoubleWindow": "{name}: {multiplier}x points until {endsAt}.",
+  "@pointsDoubleWindow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "multiplier": {
+        "type": "int"
+      },
+      "endsAt": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsDayVisited": "{day}, visited",
+  "@pointsDayVisited": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsDayNotVisited": "{day}, no visit",
+  "@pointsDayNotVisited": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsWeekBonus": "Bonus at {visits} visits",
+  "@pointsWeekBonus": {
+    "placeholders": {
+      "visits": {
+        "type": "String"
+      }
+    }
+  },
+  "pointsCurrentStreak": "Current streak",
+  "pointsBestStreak": "Best streak"
 }
