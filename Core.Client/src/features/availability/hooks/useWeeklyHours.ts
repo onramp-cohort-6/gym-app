@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+    createElement,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import Notification from '@/kit/ui/Notification'
 import toast from '@/kit/ui/toast'
-import { createElement } from 'react'
 import {
     apiGetCoachAvailability,
     apiSetCoachAvailability,
