@@ -12,7 +12,9 @@
     "prettier:fix": "npm run prettier -- --write",
     "lint": "npx eslint",
     "lint:fix": "npm run lint -- --fix",
-    "format": "npm run prettier:fix && npm run lint:fix"
+    "format": "npm run prettier:fix && npm run lint:fix",
+    "generate:api": "node scripts/generate-api.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.20",
@@ -89,6 +91,7 @@
     "eslint-plugin-react-hooks": "^5.0.0",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "14.0.0",
+    "openapi-typescript": "^7.13.0",
     "postcss": "^8.5.34",
     "postcss-nesting": "^14.0.3",
     "prettier": "^3.10.2",

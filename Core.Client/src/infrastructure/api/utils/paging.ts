@@ -10,6 +10,21 @@ export interface PagedResult<T> {
     totalPages: number
 }
 
+/**
+ * Cursor page of the gym streams (feed, comments, standings, story viewers; the backend `CursorPage<T>`).
+ * `nextCursor` is opaque and null on the last page. The offset page of the gym staff tables is `PagedResult<T>`.
+ */
+export interface CursorPage<T> {
+    items: T[]
+    nextCursor: string | null
+}
+
+/** Query parameters of a cursor page: `take` defaults to 20 on the server, at most 50. */
+export interface CursorParams {
+    cursor?: string
+    take?: number
+}
+
 /** Query parameters every paged list accepts; `search` only where the endpoint supports it. */
 export interface PageParams {
     page?: number

@@ -125,6 +125,49 @@ export default tseslint.config(
         },
     },
     {
+        // Node build scripts (scripts/generate-api.mjs) are outside any tsconfig: lint them untyped.
+        files: ['scripts/**/*.mjs'],
+        languageOptions: {
+            globals: globals.node,
+            parserOptions: {
+                projectService: false,
+            },
+        },
+    },
+    {
+        // S0.4: the API layer, generated types included, never uses `any`. Pinned here so a later
+        // project-wide relaxation cannot open it up.
+        files: ['src/infrastructure/api/**/*.ts'],
+        rules: {
+            '@typescript-eslint/no-explicit-any': 'error',
+        },
+    },
+    {
+        // S0.4: only the API layer reads the generated gym types. Features import the thin API files
+        // in src/infrastructure/api/gym/ and the types they export.
+        files: ['src/**/*.ts', 'src/**/*.tsx'],
+        ignores: ['src/infrastructure/api/**'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    patterns: [
+                        {
+                            group: [
+                                '@/infrastructure/api/generated',
+                                '@/infrastructure/api/generated/*',
+                                '**/infrastructure/api/generated',
+                                '**/infrastructure/api/generated/*',
+                            ],
+                            message:
+                                'Import the thin API files in @/infrastructure/api/gym/ instead of the generated types.',
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+    {
         // kit-owned type namespace; owner-approved single-file exception (2026-11-06).
         files: ['src/kit/types/common.ts'],
         rules: {
