@@ -27,7 +27,7 @@ class _LeaderboardPageState extends ConsumerState<LeaderboardPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final provider = leaderboardProvider(_periods[_selected]);
-    void openPrivacy() => context.go(AppRoutes.privacy);
+    void openPrivacy() => context.push(AppRoutes.privacy);
 
     return Scaffold(
       appBar: AppTopBar(

@@ -512,5 +512,21 @@
   "notificationsEmptyMessage": "اطّلعت على كل شيء.",
   "notificationsUnreadDot": "غير مقروء",
   "notificationsActionError": "تعذّر تحديث إشعاراتك. حاول مرة أخرى.",
-  "notificationsLoadMore": "عرض المزيد"
+  "notificationsLoadMore": "عرض المزيد",
+  "checkInViewPoints": "عرض النقاط والمستوى",
+  "pointsAvailable": "المتاح",
+  "pointsAvailableHint": "للإنفاق في متجر النادي",
+  "pointsLifetime": "المكتسب منذ البداية",
+  "pointsLifetimeHint": "مستواك يتبع هذا الرقم",
+  "pointsLevelTitle": "مستواك",
+  "pointsLevel": "المستوى {number} · {name}",
+  "pointsLevelProgress": "{lifetime} / {next} نقطة منذ البداية",
+  "pointsToNextLevel": "{points} نقطة للوصول إلى المستوى {number}",
+  "pointsTopLevel": "وصلت إلى أعلى مستوى.",
+  "pointsDoubleWindow": "{name}: نقاط ×{multiplier} حتى {endsAt}.",
+  "pointsDayVisited": "{day}، تمت الزيارة",
+  "pointsDayNotVisited": "{day}، لا زيارة",
+  "pointsWeekBonus": "مكافأة عند {visits} زيارات",
+  "pointsCurrentStreak": "السلسلة الحالية",
+  "pointsBestStreak": "أفضل سلسلة"
 }

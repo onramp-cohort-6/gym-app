@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
+import 'package:gymhive/app/preferences_revision_provider.dart';
 import 'package:gymhive/features/profile/profile_models.dart';
 import 'package:gymhive/features/profile/profile_repository.dart';
 
@@ -60,6 +61,7 @@ class SavePreferencesNotifier extends Notifier<SaveStatus> {
     try {
       await ref.read(profileRepositoryProvider).updatePreferences(preferences);
       ref.invalidate(myProfileProvider);
+      ref.read(preferencesRevisionProvider.notifier).bump();
       state = SaveStatus.saved;
     } on Object {
       state = SaveStatus.failure;
