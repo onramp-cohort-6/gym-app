@@ -1,4 +1,5 @@
 using Core.Api.Common.Responses;
+using Core.Api.Idempotency;
 using Core.Api.OpenApi;
 using Core.Api.Stubs;
 using Core.Api.Stubs.Samples;
@@ -21,6 +22,7 @@ public sealed class PaymentsStubsController : ControllerBase
     /// <summary>Record a payment (amount, method, kind, due ids); closes the dues it pays and returns the receipt number. Idempotency-Key header.</summary>
     [HttpPost]
     [Stub]
+    [Idempotent]
     [Authorize(Policy = PermissionCatalog.Policies.PaymentsRecord)]
     [ProducesResponseType<BaseResponse<PaymentDto>>(StatusCodes.Status200OK)]
     public ActionResult<BaseResponse<PaymentDto>> Record(

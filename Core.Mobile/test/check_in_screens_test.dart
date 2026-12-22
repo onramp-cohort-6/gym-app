@@ -4,7 +4,6 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/features/check_in/check_in_providers.dart';
 import 'package:gymhive/features/check_in/check_in_sample_data.dart';
-import 'package:gymhive/kit/kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The check-in tab and its result screens (19, 20), with sample data.
@@ -36,13 +35,16 @@ Future<void> openCheckIn(
   await tester.pumpAndSettle();
 }
 
+/// The page itself, not a scrolling state inside the scan area.
+final pageScroll = find
+    .descendant(of: find.byType(ListView), matching: find.byType(Scrollable))
+    .first;
+
 Future<void> tapText(WidgetTester tester, String text) async {
   // A ListView builds its rows lazily: scroll until the text exists.
-  await tester.scrollUntilVisible(
-    find.text(text),
-    200,
-    scrollable: find.byType(Scrollable).last,
-  );
+  await tester.scrollUntilVisible(find.text(text), 200, scrollable: pageScroll);
+  await tester.ensureVisible(find.text(text));
+  await tester.pumpAndSettle();
   await tester.tap(find.text(text));
   await tester.pumpAndSettle();
 }
@@ -83,8 +85,7 @@ void main() {
     tester,
   ) async {
     await openCheckIn(tester, language: 'ar');
-    await tester.tap(find.byType(AppButton).first);
-    await tester.pumpAndSettle();
+    await tapText(tester, 'في النادي');
     await tester.tap(find.byTooltip('إغلاق'));
     await tester.pumpAndSettle();
     final message = find.textContaining('لقد سجّلت حضورك اليوم عند');
@@ -108,6 +109,7 @@ void main() {
       expect(find.text('Back to home'), findsOneWidget);
       if (action == null) {
         expect(find.text('Scan again'), findsNothing);
+        expect(find.text('Open location settings'), findsOneWidget);
       } else {
         await tapText(tester, action);
         expect(find.text('Try a sample scan'), findsOneWidget);
@@ -120,11 +122,8 @@ void main() {
       tester,
     ) async {
       await openCheckIn(tester, language: language, textScale: 2);
-      final buttons = find.byType(AppButton);
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(buttons.first);
-      await tester.tap(buttons.first);
-      await tester.pumpAndSettle();
+      await tapText(tester, language == 'en' ? 'At the gym' : 'في النادي');
       expect(tester.takeException(), isNull);
     });
   }

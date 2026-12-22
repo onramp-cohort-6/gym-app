@@ -29,6 +29,7 @@ public static class GymRoles
             PermissionCatalog.Ids.ChallengesManage, PermissionCatalog.Ids.ShopManage, PermissionCatalog.Ids.ShopFulfil,
             PermissionCatalog.Ids.ServicesManage, PermissionCatalog.Ids.BookingsManage, PermissionCatalog.Ids.AvailabilityManage,
             PermissionCatalog.Ids.ModerationManage, PermissionCatalog.Ids.MembershipsManage, PermissionCatalog.Ids.PaymentsRecord, PermissionCatalog.Ids.DashboardAccess,
+            PermissionCatalog.Ids.KnowledgeManage,
         ]),
         new(CoachId, "Coach", "Trains members and manages own availability", 3,
         [

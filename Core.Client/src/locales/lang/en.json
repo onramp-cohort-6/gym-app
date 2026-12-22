@@ -242,6 +242,10 @@
             "next": "Next"
         }
     },
+    "authSide": {
+        "title": "Run your gym from one place",
+        "body": "Members, classes and check-ins, in the same colors as the member app."
+    },
     "signIn": {
         "identifier": "Email or username",
         "identifierWithPhone": "Email, username or phone number",
@@ -593,6 +597,18 @@
             "dismissed": "No permission was given, so nothing was turned on",
             "failed": "Could not turn on push notifications for this browser"
         }
+    },
+    "noAccess": {
+        "title": "No access",
+        "body": "This dashboard is for gym staff. Please use the mobile app.",
+        "signInAgain": "Sign in with a different account",
+        "checking": "Checking your other gyms…",
+        "opening": "Opening {{gym}}…",
+        "chooseTitle": "Choose a gym to open",
+        "chooseBody": "You have no dashboard access in the gym you signed in to. Pick another gym to continue.",
+        "open": "Open",
+        "denied": "You don't have dashboard access in {{gym}}.",
+        "failed": "Couldn't open {{gym}}. Try again."
     },
     "workspaceBranding": {
         "title": "Branding and settings",

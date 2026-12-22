@@ -69,6 +69,8 @@ export interface WorkspaceMembership {
     roleLevel: number
     isCurrent: boolean
     isWorkspaceActive: boolean
+    /** `WORKSPACE_KIND`: Personal (made by signing up) or Managed (made by the platform admin). */
+    kind: number
     /** Branding (Phase 11): null until a workspace admin sets it. */
     displayName?: string | null
     logoUrl?: string | null

@@ -6,6 +6,10 @@ export interface NotificationsComposeState {
     isSubmitting: boolean
     workspaces: IWorkspace[]
     users: IUser[]
+    /** True for gym staff: targeting is limited to the session gym. */
+    isGymScoped: boolean
+    /** The session gym (workspace) id; the target of "everyone in my gym". */
+    gymWorkspaceId: string | null
     /** Delivery channels (beyond in-app) whose service is active, per `GET /me/policy`. */
     deliveryChannels: ComposeDeliveryChannels
 
@@ -22,6 +26,8 @@ export interface ComposeFormProps {
     isSubmitting: boolean
     workspaces: IWorkspace[]
     users: IUser[]
+    isGymScoped: boolean
+    gymWorkspaceId: string | null
     deliveryChannels: ComposeDeliveryChannels
     onSubmit: (data: SendNotificationInput) => void
 }
