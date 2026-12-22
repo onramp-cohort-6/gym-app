@@ -22,7 +22,9 @@
             }
         },
         "platform": "Platform",
-        "jobs": "Jobs"
+        "jobs": "Jobs",
+        "gym": "Gym",
+        "aiUsage": "AI usage"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -610,5 +612,30 @@
         "logoSaved": "Logo updated",
         "logoRemoved": "Logo removed",
         "logoFailed": "Unable to change the logo"
+    },
+    "gym": {
+        "unavailable": "Not available yet.",
+        "aiUsage": {
+            "title": "AI usage",
+            "from": "From",
+            "to": "To",
+            "day": "Day",
+            "feature": "Feature",
+            "requests": "Requests",
+            "promptTokens": "Prompt tokens",
+            "completionTokens": "Completion tokens",
+            "cost": "Cost",
+            "totalRequests": "Requests",
+            "totalTokens": "Tokens",
+            "totalCost": "Cost",
+            "loadFailed": "Could not load the AI usage.",
+            "retry": "Try again",
+            "features": {
+                "Assistant": "Assistant",
+                "Buddy": "Buddy matching",
+                "Coach": "Coach",
+                "Embedding": "Knowledge search"
+            }
+        }
     }
 }

@@ -231,6 +231,12 @@ The `authority` field on a route is `[]` for any authenticated user, or a string
 - Commit explicit paths only (rule 37). Never commit secrets, `.env`, `bin/`, `obj/` or `node_modules/`.
 - Do not run the full test suite while implementing; run it once, right before merging to `stage`. Build (or type-check) is allowed at any time.
 
+## Gym staff pages
+
+Gym pages live under `src/features/gym/<page>/` with the usual anatomy and sit in the "Gym" menu group. Strings are under `gym.*` in `en.json` (other locales fall back to English).
+
+- **AI usage** (`/gym/ai-usage`, `dashboard.access`; the API itself is gym-admin only): tokens, requests and cost per day and feature for a date range, with totals summed from the rows. `GET /ai-usage` is in the contract but not in the OpenAPI snapshot, so `api/gym/aiUsageApi.ts` is hand-typed. The `aiUsage` entry in `features.config.ts` is `comingSoon`: the page shows sample rows with a "Demo data" badge and makes no request until it is flipped to `available`.
+
 ## Before opening a PR to development
 
 CI runs only lint on a PR into `development`, and the client has no test suite, so run the checks yourself.

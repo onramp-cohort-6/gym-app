@@ -2,6 +2,7 @@ import {
     NAV_ITEM_TYPE_ITEM,
     NAV_ITEM_TYPE_COLLAPSE,
 } from '@/domain/constants/navigation.constant'
+import { PERMISSION } from '@/domain/constants/permissions.constant'
 import type { NavigationTree } from '@/kit/types/navigation'
 
 /**
@@ -27,6 +28,27 @@ const navigationConfig: NavigationTree[] = [
         type: NAV_ITEM_TYPE_ITEM,
         authority: [],
         subMenu: [],
+    },
+    {
+        key: 'gym',
+        path: '',
+        title: 'Gym',
+        translateKey: 'nav.gym',
+        icon: 'gym',
+        type: NAV_ITEM_TYPE_COLLAPSE,
+        authority: [PERMISSION.dashboardAccess],
+        subMenu: [
+            {
+                key: 'gym.aiUsage',
+                path: '/gym/ai-usage',
+                title: 'AI usage',
+                translateKey: 'nav.aiUsage',
+                icon: 'aiUsage',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.dashboardAccess],
+                subMenu: [],
+            },
+        ],
     },
     {
         key: 'userManagement',
