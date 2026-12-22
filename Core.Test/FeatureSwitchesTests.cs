@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Core.Application.Common.Features;
 using Core.Application.Features.Auth.Commands.Register;
 using Core.Application.Features.FeatureSwitches.Commands.SetMembershipFeature;
@@ -21,7 +23,8 @@ namespace Core.Test;
 /// <summary>
 /// Feature registry phases 3 to 7 against a real database: the three switch levels, who may set them,
 /// the effective keys in /me/policy, enforcement by [RequiresFeature], the signUp switch and the setup flag.
-/// The shared database keeps switch rows between tests, so every test starts and ends with none.
+/// The shared database keeps switch rows between tests, so every test starts and ends with none, and with the setup
+/// flag back at its seeded value (completed).
 /// </summary>
 [Collection("Integration")]
 public sealed class FeatureSwitchesTests(PgContainerFixture pg) : IntegrationTestBase(pg), IAsyncLifetime
@@ -34,8 +37,14 @@ public sealed class FeatureSwitchesTests(PgContainerFixture pg) : IntegrationTes
     {
         await using var db = SeedDb();
         await db.Database.ExecuteSqlRawAsync("DELETE FROM \"FeatureSwitches\"");
+        await SetSetupCompletedAsync(true);
+    }
+
+    private async Task SetSetupCompletedAsync(bool completed)
+    {
+        await using var db = SeedDb();
         var settings = await db.AppSettings.SingleAsync(a => a.Id == AppSettings.SingletonId);
-        settings.SetupCompleted = false;
+        settings.SetupCompleted = completed;
         await db.SaveChangesAsync();
     }
 
@@ -217,6 +226,7 @@ public sealed class FeatureSwitchesTests(PgContainerFixture pg) : IntegrationTes
     [Fact]
     public async Task Setup_status_completes_once_and_drives_setup_required()
     {
+        await SetSetupCompletedAsync(false);
         var admin = await SeedUserAsync(platformAdmin: true);
         await using var ctx = As(admin.Id, admin.Email);
 
@@ -234,6 +244,7 @@ public sealed class FeatureSwitchesTests(PgContainerFixture pg) : IntegrationTes
     [Fact]
     public async Task Setup_is_for_the_platform_admin_only_and_never_required_of_a_member()
     {
+        await SetSetupCompletedAsync(false);
         var org = await SeedWorkspaceAsync();
         var member = await SeedUserAsync(org);
 
@@ -241,6 +252,36 @@ public sealed class FeatureSwitchesTests(PgContainerFixture pg) : IntegrationTes
         Assert.Equal("Auth.Forbidden", (await ctx.Sender.Send(new CompleteSetupCommand())).Error.Code);
         Assert.Equal("Auth.Forbidden", (await ctx.Sender.Send(new GetSetupStatusQuery())).Error.Code);
         Assert.False((await ctx.Sender.Send(new GetMyPolicyQuery())).Value!.SetupRequired);
+    }
+
+    /// <summary>
+    /// The seed marks the setup as completed, so a fresh database never opens the wizard. Read from the EF model's seed
+    /// data, not from the shared row, so test order cannot change the result.
+    /// </summary>
+    [Fact]
+    public void Seed_marks_the_setup_as_completed()
+    {
+        using var db = SeedDb();
+        var row = Assert.Single(db.GetService<IDesignTimeModel>().Model.FindEntityType(typeof(AppSettings))!.GetSeedData());
+
+        Assert.Equal(true, row[nameof(AppSettings.SetupCompleted)]);
+    }
+
+    /// <summary>With no switch rows at all, a member has all 13 gym features: a missing row means "on".</summary>
+    [Fact]
+    public async Task All_gym_features_are_on_without_switch_rows()
+    {
+        var org = await SeedWorkspaceAsync();
+        var member = await SeedUserAsync(org);
+        await using (var db = SeedDb())
+            Assert.False(await db.FeatureSwitches.AnyAsync());
+
+        await using var ctx = As(member.Id, member.Email, workspaceId: org.Id);
+        var features = (await ctx.Sender.Send(new GetMyPolicyQuery())).Value!.Features!;
+
+        var gymKeys = FeatureRegistry.All.Select(f => f.Key).Where(k => k.StartsWith("gym.", StringComparison.Ordinal)).ToList();
+        Assert.Equal(13, gymKeys.Count);
+        Assert.All(gymKeys, k => Assert.Contains(k, features));
     }
 
     // ── helpers ───────────────────────────────────────────────────────────────

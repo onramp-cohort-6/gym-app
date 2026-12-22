@@ -1,0 +1,43 @@
+# Error codes (S0.10)
+
+## Format
+
+- `Module.Reason`, both parts PascalCase, exactly one dot. Example: `CheckIn.TooFar`.
+- The first part is the resource (`Booking`, `Session`, `Shop`), not the module number (M3). One module can use several.
+- The reason says what is wrong, not what to do: `OutOfStock`, not `PickAnotherItem`.
+- A released code is never renamed or reused with another meaning, because the apps match on it.
+- Starter codes (`Auth.*`, `Users.*`, `Workspace.*` and others) keep their names.
+
+## HTTP status
+
+The status list is in the "Error codes" bullet of the [API contract](api-contract.md#conventions). Tenancy rule: an id from another gym is always 404, never 403.
+
+## Who shows what
+
+- `code` is for the apps. `message` is English, for logs and developers.
+- The member app picks its Arabic or English text from `code`. An unknown or missing code shows the app's general error, never the API's `message`.
+- The shared mobile helper for this is `apiErrorMessage` (`Core.Mobile/lib/app/api_error_messages.dart`). The dashboard still shows the API's `message` today.
+
+## Adding a code
+
+- The PR that adds a code also adds its row here and lists the code on its route in [`api-contract.md`](api-contract.md).
+- A code a member can see also needs its text in both `.arb` files (`app_en.arb`, `app_ar.arb`), in the PR that builds the screen.
+- Reuse an existing code when the meaning is the same.
+
+## Catalog
+
+One example per module to start. Each owner adds their codes in their own tickets.
+
+| Code | Status | Module | Seen by | English | Arabic |
+|---|---|---|---|---|---|
+| `Gym.InvalidJoinCode` | 404 | M1 | Member | Invalid or inactive join code. Ask your gym's front desk for an updated join code. | رمز الانضمام غير صالح أو غير مفعّل. اطلب من مكتب الاستقبال في ناديك رمزًا محدّثًا. |
+| `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |
+| `Booking.SessionFull` | 409 | M3 | Member, staff | This session is full. Pick another slot. | هذه الجلسة مكتملة. اختر وقتًا آخر. |
+| `CheckIn.TooFar` | 422 | M4 | Member | You seem to be outside the gym's check-in area. Move closer to the entrance and scan again. | يبدو أنك خارج منطقة تسجيل الحضور في النادي. اقترب من المدخل ثم امسح الرمز مرة أخرى. |
+| `Challenge.NotActive` | 409 | M5 | Member | This challenge is not active. | هذا التحدي غير نشط. |
+| `Shop.OutOfStock` | 409 | M6 | Member | This item is out of stock. | نفدت كمية هذا المنتج. |
+| `Comment.ReplyTooDeep` | 422 | M7 | Member | You can't reply to a reply. Reply to the main comment. | لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي. |
+| `Partner.RequestPending` | 409 | M8 | Member | There is already a pending request with this member. | يوجد طلب معلّق مع هذا العضو. |
+| `Report.AlreadyReported` | 409 | M9 | Member | You already reported this. | لقد أبلغت عن هذا من قبل. |
+| `Comeback.CaseNotPending` | 409 | M10 | Staff | This case was already handled. | تمت معالجة هذه الحالة من قبل. |
+| `Assistant.RateLimited` | 429 | M11 | Member | Try again in a minute. | حاول مرة أخرى بعد دقيقة. |

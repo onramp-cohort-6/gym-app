@@ -1,3 +1,5 @@
+using Core.Domain.Identity;
+
 namespace Core.Application.Common.Models;
 
 /// <summary>One active session as the sessions list needs it (no token hash, no tracked entity).</summary>
@@ -11,6 +13,7 @@ public sealed record MyWorkspaceRow(
     string RoleName,
     int RoleLevel,
     bool IsWorkspaceUsable,
+    WorkspaceKind Kind,
     string? DisplayName,
     string? LogoUrl,
     string? TimeZone,
