@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Core.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261222100059_SeedPlatformSetupAndKnowledgePermission : Migration
+public partial class _20261222192930_SeedPlatformSetupAndKnowledgePermission : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

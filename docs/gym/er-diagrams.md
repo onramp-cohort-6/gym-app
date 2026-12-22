@@ -31,6 +31,7 @@ Date: 2026-12-19. Version 4.2 (P.5: invite codes, notification switches, comebac
 | 1 | FeatureSwitches | Polymorphic (ScopeId = platform, gym or membership) |
 | 1 | GymPolicies | Gym scoped (has WorkspaceId) |
 | 1 | GymSettings | Gym scoped (has WorkspaceId) |
+| 1 | IdempotencyRecords | Gym explicit: UserId + WorkspaceId from the token, not auto-filtered |
 | 1 | MemberProfiles | Gym scoped (has WorkspaceId) |
 | 1 | Permissions | Global (platform owned) |
 | 1 | RefreshTokens | User scoped |

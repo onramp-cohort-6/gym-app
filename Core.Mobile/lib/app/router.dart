@@ -5,6 +5,7 @@ import 'package:gymhive/app/app_screen.dart';
 import 'package:gymhive/app/app_shell.dart';
 import 'package:gymhive/app/placeholder_page.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/notifications/notifications_page.dart';
 import 'package:gymhive/features/auth/forgot_password_page.dart';
 import 'package:gymhive/features/auth/sign_in_page.dart';
 import 'package:gymhive/features/auth/sign_up_page.dart';
@@ -23,6 +24,7 @@ import 'package:gymhive/features/home/home_page.dart';
 import 'package:gymhive/features/invite/invite_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_page.dart';
 import 'package:gymhive/features/join_gym/join_gym_pending_page.dart';
+import 'package:gymhive/features/leaderboard/leaderboard_page.dart';
 import 'package:gymhive/features/services/book_session_page.dart';
 import 'package:gymhive/features/services/service_detail_page.dart';
 import 'package:gymhive/features/services/my_bookings_page.dart';
@@ -320,10 +322,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppScreen.postDetail,
                     idParam: 'postId',
                   ),
-                  _placeholder(
-                    AppRoutes.home,
-                    AppRoutes.notifications,
-                    AppScreen.notifications,
+                  GoRoute(
+                    path: AppRoutes.notifications.substring(
+                      AppRoutes.home.length + 1,
+                    ),
+                    builder: (context, state) => const NotificationsPage(),
                   ),
                 ],
               ),
@@ -346,10 +349,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppScreen.challengeDetail,
                     idParam: 'challengeId',
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.leaderboard,
-                    AppScreen.leaderboard,
+                  GoRoute(
+                    path: AppRoutes.leaderboard.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => const LeaderboardPage(),
                   ),
                   GoRoute(
                     path: AppRoutes.services.substring(

@@ -17,7 +17,10 @@ public interface IWorkspaceMembershipRepository
     /// </summary>
     Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, CancellationToken cancellationToken = default);
 
-    /// <summary>The specific membership a switch-workspace call is verifying against.</summary>
+    /// <summary>
+    /// The specific membership a switch-workspace call is verifying against. When the user also has old Rejected or
+    /// Left rows in that workspace, the Active row wins, then the Pending one, then the newest.
+    /// </summary>
     Task<WorkspaceMembership?> GetAsync(Guid userId, Guid workspaceId, CancellationToken cancellationToken = default);
 
     /// <summary>Tracked, with User and Role loaded — every workspace-scoped member mutation
