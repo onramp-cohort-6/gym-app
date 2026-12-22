@@ -49,6 +49,7 @@ class CoachPlan {
     required this.summary,
     required this.disclaimer,
     required this.items,
+    required this.currency,
   });
 
   final String id;
@@ -60,6 +61,9 @@ class CoachPlan {
   final String disclaimer;
   final List<CoachPlanItem> items;
 
+  /// The gym's currency code (`Workspace.Currency`), for the item prices.
+  final String currency;
+
   CoachPlan withStatus(CoachPlanStatus status) => CoachPlan(
     id: id,
     status: status,
@@ -67,6 +71,7 @@ class CoachPlan {
     summary: summary,
     disclaimer: disclaimer,
     items: items,
+    currency: currency,
   );
 }
 

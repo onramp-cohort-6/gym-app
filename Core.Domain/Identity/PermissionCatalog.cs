@@ -41,6 +41,7 @@ public static class PermissionCatalog
         public const string MembershipsManage = "memberships.manage";
         public const string PaymentsRecord = "payments.record";
         public const string DashboardAccess = "dashboard.access";
+        public const string KnowledgeManage = "knowledge.manage";
     }
 
     public static class Policies
@@ -79,6 +80,7 @@ public static class PermissionCatalog
         public const string MembershipsManage = "Permission:" + Names.MembershipsManage;
         public const string PaymentsRecord = "Permission:" + Names.PaymentsRecord;
         public const string DashboardAccess = "Permission:" + Names.DashboardAccess;
+        public const string KnowledgeManage = "Permission:" + Names.KnowledgeManage;
     }
 
     public static class Ids
@@ -120,6 +122,7 @@ public static class PermissionCatalog
         public static readonly Guid MembershipsManage = Guid.Parse("00000000-0000-0000-0000-000000001211");
         public static readonly Guid PaymentsRecord = Guid.Parse("00000000-0000-0000-0000-000000001212");
         public static readonly Guid DashboardAccess = Guid.Parse("00000000-0000-0000-0000-000000001213");
+        public static readonly Guid KnowledgeManage = Guid.Parse("00000000-0000-0000-0000-000000001214");
     }
 
     public static IReadOnlyList<PermissionDefinition> All { get; } =
@@ -158,5 +161,6 @@ public static class PermissionCatalog
         new(Ids.MembershipsManage, Names.MembershipsManage, "Manage membership plans, subscriptions and dues"),
         new(Ids.PaymentsRecord, Names.PaymentsRecord, "Record member payments"),
         new(Ids.DashboardAccess, Names.DashboardAccess, "Open the staff web dashboard (members use the mobile app)"),
+        new(Ids.KnowledgeManage, Names.KnowledgeManage, "Manage the knowledge base and answer assistant escalations"),
     ];
 }

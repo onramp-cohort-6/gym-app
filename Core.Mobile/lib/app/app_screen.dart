@@ -3,7 +3,6 @@ import 'package:gymhive/l10n/generated/app_localizations.dart';
 /// The screens that have a route but no page yet, and the name each shows.
 /// Delete a value when its feature page replaces the placeholder.
 enum AppScreen {
-  notifications,
   postDetail,
   challengeList,
   challengeDetail,
@@ -17,7 +16,6 @@ enum AppScreen {
   trainTogether,
   partnerRequests,
   myPartnership,
-  pointsLevel,
   pointsHistory,
   badges,
   myReservations,
@@ -31,7 +29,6 @@ enum AppScreen {
 
   /// The screen's name in the language of [l10n].
   String title(AppLocalizations l10n) => switch (this) {
-    AppScreen.notifications => l10n.notifications,
     AppScreen.postDetail => l10n.screenPostDetail,
     AppScreen.challengeList => l10n.screenChallengeList,
     AppScreen.challengeDetail => l10n.screenChallengeDetail,
@@ -45,7 +42,6 @@ enum AppScreen {
     AppScreen.trainTogether => l10n.screenTrainTogether,
     AppScreen.partnerRequests => l10n.screenPartnerRequests,
     AppScreen.myPartnership => l10n.screenMyPartnership,
-    AppScreen.pointsLevel => l10n.screenPointsLevel,
     AppScreen.pointsHistory => l10n.screenPointsHistory,
     AppScreen.badges => l10n.screenBadges,
     AppScreen.myReservations => l10n.screenMyReservations,

@@ -33,6 +33,9 @@ public sealed class GymSettings : IGymScoped
     public string? Phone { get; set; }
     public string? Description { get; set; }
 
+    /// <summary>True: a join with a gym or member code creates a Pending membership that staff approve.</summary>
+    public bool JoinRequiresApproval { get; set; } = true;
+
     /// <summary>Days a declined train-together request blocks a new one.</summary>
     public int DeclineWaitDays { get; set; } = DefaultDeclineWaitDays;
 

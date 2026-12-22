@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 class BookingItemCard extends StatelessWidget {
   const BookingItemCard({
     required this.item,
+    required this.currency,
     required this.result,
     required this.isSelected,
     required this.onSelected,
@@ -15,6 +16,7 @@ class BookingItemCard extends StatelessWidget {
   });
 
   final CoachPlanItem item;
+  final String currency;
   final CoachBookingResult? result;
   final bool isSelected;
 
@@ -39,10 +41,9 @@ class BookingItemCard extends StatelessWidget {
         if (startsAt != null)
           Text(sessionTimeText(context, startsAt), style: textTheme.bodySmall),
         Text(
-          item.requiresApproval
-              ? l10n.coachNeedsApproval
-              : l10n.coachInstantConfirmation,
-          style: textTheme.bodySmall,
+          '${coachPriceText(context, item.price, currency)} · '
+          '${item.requiresApproval ? l10n.coachNeedsApproval : l10n.coachInstantConfirmation}',
+          style: textTheme.labelLarge,
         ),
         if (answer != null)
           if (answer.errorCode case final code?)

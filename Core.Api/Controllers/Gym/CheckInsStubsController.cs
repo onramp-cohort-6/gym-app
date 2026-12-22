@@ -1,4 +1,5 @@
 using Core.Api.Common.Responses;
+using Core.Api.Idempotency;
 using Core.Api.OpenApi;
 using Core.Api.Stubs;
 using Core.Api.Stubs.Samples;
@@ -28,6 +29,7 @@ public sealed class CheckInsStubsController : ControllerBase
     /// <summary>Check in with the gym QR and my location; returns points, the week and new badges. Idempotency-Key header. Any member.</summary>
     [HttpPost]
     [Stub]
+    [Idempotent]
     [StubErrors("CheckIn.LocationDenied", "CheckIn.TooFar", "CheckIn.QrInvalid", "CheckIn.AlreadyToday")]
     [ProducesResponseType<BaseResponse<CheckInResultDto>>(StatusCodes.Status200OK)]
     public ActionResult<BaseResponse<CheckInResultDto>> CheckIn(

@@ -7,6 +7,7 @@ using Core.Application.Features.Auth.Commands.SwitchWorkspace;
 using Core.Application.Features.Auth.Queries.GetMyWorkspaces;
 using Core.Domain.Identity;
 using Core.Test.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace Core.Test;
@@ -89,6 +90,29 @@ public sealed class WorkspaceSwitchingTests(PgContainerFixture pg) : Integration
         var current = result.Value.Single(w => w.IsCurrent);
         Assert.Equal(workspaceA, current.WorkspaceId); // the user's own WorkspaceId — see seeding below
         Assert.Contains(result.Value, w => w.WorkspaceId == workspaceB && !w.IsCurrent);
+    }
+
+    /// <summary>
+    /// Each listed workspace says whether it is Personal or Managed: the dashboard's no-access screen
+    /// skips Personal ones, because a self-registered member is Admin of their own.
+    /// </summary>
+    [Fact]
+    public async Task GetMyWorkspaces_returns_the_kind_of_each_workspace()
+    {
+        var (userId, workspaceA, workspaceB, _) = await SeedUserWithTwoMembershipsAsync();
+        await using (var db = SeedDb())
+        {
+            // Kind is init-only (fixed at creation), so set it straight in the database.
+            await db.Workspaces.Where(w => w.Id == workspaceB)
+                .ExecuteUpdateAsync(set => set.SetProperty(w => w.Kind, WorkspaceKind.Managed));
+        }
+
+        await using var ctx = As(userId);
+        var result = await ctx.Sender.Send(new GetMyWorkspacesQuery());
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(WorkspaceKind.Personal, result.Value!.Single(w => w.WorkspaceId == workspaceA).Kind);
+        Assert.Equal(WorkspaceKind.Managed, result.Value!.Single(w => w.WorkspaceId == workspaceB).Kind);
     }
 
     /// <summary>

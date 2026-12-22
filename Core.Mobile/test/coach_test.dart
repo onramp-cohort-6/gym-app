@@ -99,6 +99,37 @@ void main() {
     expect(find.textContaining('not medical advice'), findsOneWidget);
   });
 
+  testWidgets('each session shows its price and whether it needs approval', (
+    tester,
+  ) async {
+    await openCoach(tester);
+    await tapText(tester, 'Generate my plan');
+    for (final line in [
+      r'$55 · Needs staff approval',
+      r'$18 · Needs staff approval',
+      'Included · Confirmed at once',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(line),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text(line), findsOneWidget);
+    }
+  });
+
+  testWidgets('a plan link is coming soon when the coach is off', (
+    tester,
+  ) async {
+    await openCoach(
+      tester,
+      off: {FeatureKeys.aiCoach},
+      route: AppRoutes.coachPlan('cp1'),
+    );
+    expect(find.text('This plan was not found.'), findsNothing);
+    expect(find.text('Coming soon'), findsWidgets);
+  });
+
   testWidgets('accepting keeps the plan and removes the two choices', (
     tester,
   ) async {

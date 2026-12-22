@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymhive/app/feature_switches.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/coach/coach_format.dart';
 import 'package:gymhive/features/coach/coach_models.dart';
@@ -51,7 +52,10 @@ class _CoachBookingsPageState extends ConsumerState<CoachBookingsPage> {
     final l10n = AppLocalizations.of(context);
     final appBar = AppTopBar(title: l10n.screenAiBookingRequests);
     final repository = ref.watch(coachRepositoryProvider);
-    if (repository == null) {
+    final isOn = ref
+        .watch(featureSwitchesProvider)
+        .isEnabled(FeatureKeys.aiCoach);
+    if (repository == null || !isOn) {
       return Scaffold(appBar: appBar, body: const AppStateView.comingSoon());
     }
     final provider = coachPlanProvider(widget.coachPlanId);
@@ -111,6 +115,7 @@ class _CoachBookingsPageState extends ConsumerState<CoachBookingsPage> {
           for (final item in items) ...[
             BookingItemCard(
               item: item,
+              currency: plan.currency,
               result: bookings.results[item.id],
               isSelected: selected.contains(item.id),
               onSelected: bookings.isSending
