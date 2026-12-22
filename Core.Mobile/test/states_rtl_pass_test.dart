@@ -4,12 +4,15 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:gymhive/app/staff_shortcuts_provider.dart';
 import 'package:gymhive/features/assistant/assistant_providers.dart';
 import 'package:gymhive/features/assistant/assistant_repository.dart';
 import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_providers.dart';
 import 'package:gymhive/infrastructure/api/staff_api.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_http.dart';
 
 const _signedOut = SessionState(
   signedIn: false,
@@ -27,6 +30,25 @@ const _active = SessionState(
   signedIn: true,
   membershipStatus: MembershipStatus.active,
 );
+
+const _partners = {
+  'items': [
+    {
+      'userId': 'u1',
+      'displayName': 'Abdelrahman Al-Mansoor Haddad',
+      'avatarUrl': null,
+      'goals': 'Get back into running, 5K first, then strength.',
+      'experienceLevel': 'Intermediate',
+      'preferredTimes': [
+        {'day': 'Monday', 'from': '18:00', 'to': '19:30'},
+        {'day': 'Saturday', 'from': '09:00', 'to': '10:30'},
+      ],
+      'requestState': 'Waiting',
+      'canRequestFrom': '26122026 10:00:00',
+    },
+  ],
+  'nextCursor': 'more',
+};
 
 /// Every screen of this app that is built (not a placeholder), with the
 /// session it needs.
@@ -51,6 +73,7 @@ final _screens = <(String, SessionState)>[
   (AppRoutes.leaveGym, _active),
   (AppRoutes.chats, _active),
   (AppRoutes.generalChannel, _active),
+  (AppRoutes.partners, _active),
   (AppRoutes.assistant, _active),
   (AppRoutes.reportContent(type: 'post', targetId: 'p1'), _active),
 ];
@@ -69,6 +92,15 @@ void main() {
 
         final container = ProviderContainer(
           overrides: [
+            // The partner screens read the API: one member with long text.
+            dioProvider.overrideWithValue(
+              createApiDio(
+                baseUrl: 'http://api.test',
+                tokens: InMemoryTokenProvider(),
+                language: () => language,
+                adapter: FakeHttpAdapter((_) => jsonBody(200, ok(_partners))),
+              ),
+            ),
             assistantRepositoryProvider.overrideWithValue(
               FakeAssistantRepository(latency: Duration.zero),
             ),
