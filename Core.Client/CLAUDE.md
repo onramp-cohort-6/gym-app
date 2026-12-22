@@ -243,3 +243,9 @@ Always, in this order, and paste a short result of each in the PR body:
 5. The `docs-sync` skill when a feature, endpoint, config key or package changed.
 
 Fix a blocker before opening the PR. List non-blocking findings under "Known issues" in the PR body.
+
+## Gym pages (staff dashboard)
+
+Gym pages live under `src/features/gym/<page>/` with the usual anatomy, and sit in the "Gym" menu group. Their routes and menu entries are gated by the permission string (`PERMISSION` in `domain/constants/permissions.constant.ts`). They call the typed gym client (`infrastructure/api/gym/`); a route that is still a server stub throws `NotImplementedError` outside development, and the page shows "not available yet" for it. Strings are under `gym.*` in `en.json` (other locales fall back to English).
+
+- **Check-in QR** (`/gym/check-in-qr`, `checkin.manage`): the printable QR (the print sheet is portalled beside the app root and is the only thing printed; it carries no join code), replacing the QR, and the join code with "New code" (the server allows gym admins only).
