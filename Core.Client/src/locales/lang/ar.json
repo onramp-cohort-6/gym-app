@@ -1,5 +1,6 @@
 {
     "nav": {
+        "availability": "أوقات التوفر",
         "dashboard": {
             "dashboard": "لوحة التحكم",
             "ecommerce": "التجارة الإلكترونية",
@@ -773,6 +774,52 @@
             "test": "تجربة",
             "prev": "السابق",
             "next": "التالي"
+        }
+    },
+    "availability": {
+        "title": "أوقات التوفر",
+        "coach": "المدرب",
+        "noCoaches": "لا يوجد مدربون في هذا النادي بعد.",
+        "coachesLoadFailed": "تعذّر تحميل المدربين.",
+        "weeklyHours": "ساعات العمل الأسبوعية",
+        "weeklyHint": "الأوقات بالتوقيت المحلي للنادي. احفظ التغييرات أو تجاهلها قبل تبديل المدرب.",
+        "dayOff": "لا يعمل",
+        "addBlock": "إضافة ساعات",
+        "removeBlock": "حذف هذه الساعات",
+        "saveHours": "حفظ الساعات",
+        "discard": "تجاهل التغييرات",
+        "hoursSaved": "تم حفظ الساعات الأسبوعية",
+        "hoursSaveFailed": "تعذّر حفظ الساعات الأسبوعية.",
+        "hoursLoadFailed": "تعذّر تحميل الساعات الأسبوعية.",
+        "timeOff": "الإجازات",
+        "addTimeOff": "إضافة إجازة",
+        "from": "من",
+        "to": "إلى",
+        "reason": "السبب",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "remove": "حذف",
+        "removeTitle": "حذف الإجازة",
+        "removeMessage": "حذف الإجازة التي تبدأ {{name}}؟",
+        "timeOffAdded": "تمت إضافة الإجازة",
+        "timeOffRemoved": "تم حذف الإجازة",
+        "timeOffSaveFailed": "تعذّر إضافة الإجازة.",
+        "timeOffRemoveFailed": "تعذّر حذف الإجازة.",
+        "timeOffLoadFailed": "تعذّر تحميل الإجازات.",
+        "retry": "حاول مرة أخرى",
+        "days": {
+            "Monday": "الاثنين",
+            "Tuesday": "الثلاثاء",
+            "Wednesday": "الأربعاء",
+            "Thursday": "الخميس",
+            "Friday": "الجمعة",
+            "Saturday": "السبت",
+            "Sunday": "الأحد"
+        },
+        "errors": {
+            "missing": "هذا الحقل مطلوب.",
+            "order": "يجب أن تكون النهاية بعد البداية.",
+            "overlap": "تتداخل هذه الساعات مع فترة أخرى في اليوم نفسه."
         }
     }
 }

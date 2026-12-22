@@ -6,6 +6,7 @@ import {
     PiChartBarDuotone,
     PiShieldStarDuotone,
     PiGearDuotone,
+    PiClockDuotone,
 } from 'react-icons/pi'
 import { TbActivity, TbShield, TbBell } from 'react-icons/tb'
 import type { JSX } from 'react'
@@ -31,6 +32,7 @@ const navigationIcon: NavigationIcons = {
     activityLog: <TbActivity />,
     accountRolesPermissions: <PiShieldStarDuotone />,
     jobs: <PiGearDuotone />,
+    availability: <PiClockDuotone />,
 }
 
 export default navigationIcon

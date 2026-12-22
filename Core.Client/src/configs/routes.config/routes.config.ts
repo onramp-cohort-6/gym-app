@@ -122,6 +122,16 @@ export const protectedRoutes: Routes = [
         ),
         authority: [],
     },
+    // Gym
+    {
+        key: 'availability',
+        path: '/availability',
+        component: lazyFeature(
+            FEATURE_KEYS.gymServices,
+            () => import('@/features/availability'),
+        ),
+        authority: ['availability.manage', 'super_admin'],
+    },
     // Account
     {
         key: 'accountSettings',
