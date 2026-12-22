@@ -5,6 +5,7 @@ import 'package:gymhive/app/app_screen.dart';
 import 'package:gymhive/app/app_shell.dart';
 import 'package:gymhive/app/placeholder_page.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/notifications/notifications_page.dart';
 import 'package:gymhive/features/auth/forgot_password_page.dart';
 import 'package:gymhive/features/auth/sign_in_page.dart';
 import 'package:gymhive/features/auth/sign_up_page.dart';
@@ -322,10 +323,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppScreen.postDetail,
                     idParam: 'postId',
                   ),
-                  _placeholder(
-                    AppRoutes.home,
-                    AppRoutes.notifications,
-                    AppScreen.notifications,
+                  GoRoute(
+                    path: AppRoutes.notifications.substring(
+                      AppRoutes.home.length + 1,
+                    ),
+                    builder: (context, state) => const NotificationsPage(),
                   ),
                 ],
               ),
