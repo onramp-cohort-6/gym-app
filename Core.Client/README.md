@@ -166,6 +166,7 @@ Open a pull request into `development`. Projects receive the fix after it reache
 - Zustand (state), React Hook Form + Zod (forms)
 - @microsoft/signalr ^10.0.0 (real-time notifications)
 - ApexCharts, react-csv
+- openapi-typescript ^7.13.0 (dev only: generated gym API types)
 
 ## Setup
 
@@ -176,6 +177,8 @@ npm run build     # production build (vite build, output: build/)
 npm run prettier  # format check (CI runs it)
 npm run lint      # ESLint
 npm run format    # Prettier fix + ESLint fix
+npm run typecheck # tsc --noEmit (vite build does not type-check; CI runs it)
+npm run generate:api  # regenerate the gym API types (see "Generated gym API client")
 ```
 
 No test suite exists.
@@ -192,6 +195,45 @@ Browser push registration is built but stays behind the `pushDevices` flag in `s
 
 The Firebase SDK is its own lazy chunk (`firebase/app` and `firebase/messaging`, loaded by `src/infrastructure/push/webPush.ts`). The service worker `public/firebase-messaging-sw.js` is served from the site root and needs no configuration: it does not load the SDK, it only shows the payload FCM delivers and opens the app on click, so there is no config to pass through a query string. The backend must also have a real `firebase-push` integration and `Push:Provider=Firebase`. None of this has been run against a real Firebase project.
 
+### Generated gym API client
+
+The gym modules (OpenAPI tags M1 to M11) are typed from the backend's OpenAPI document; the starter routes (tag
+Platform) keep their hand-written API files.
+
+| What | Where |
+| --- | --- |
+| OpenAPI snapshot (committed) | `openapi/v1.json` |
+| Generator script | `scripts/generate-api.mjs` (`npm run generate:api`, uses `openapi-typescript`, dev only) |
+| Generated types (committed, never edited by hand) | `src/infrastructure/api/generated/gym.ts` |
+| Typed request helper, date helpers | `src/infrastructure/api/gym/call.ts`, `src/infrastructure/api/gym/dates.ts` |
+| Thin API files, one per domain | `src/infrastructure/api/gym/<domain>Api.ts` (`api<Verb><Resource>`) |
+
+```
+npm run generate:api                                                  # from the committed snapshot
+npm run generate:api -- --from http://localhost:5121/openapi/v1.json  # refresh the snapshot from a local API first
+npm run generate:api -- --from ../Core.Mobile/openapi/v1.json         # or from a file
+```
+
+The script keeps only the gym operations and the schemas they use, deletes `src/infrastructure/api/generated/`, writes
+it again and formats it with Prettier; a second run gives no diff. CI regenerates and fails when the committed output
+differs from the snapshot. To refresh from a local API, run it in Development (`dotnet run --project Core.Api`;
+`/openapi/v1.json` is on in Development and Staging, stubs are on in Development) and use the http port 5121: Node's
+`fetch` refuses the self-signed dev certificate on 7125.
+
+The Flutter app keeps its own copy, `Core.Mobile/openapi/v1.json`, so a client-only change never starts the mobile
+workflow. Both come from the same `/openapi/v1.json`: when the contract changes, refresh both (`--from` here,
+`tool/generate_api.sh --from` there) and regenerate both clients.
+
+`call(method, path, options)` takes a path as the spec spells it (`'/api/v1/challenges/{id}'`); `params`, `query`,
+`headers` and `body` are typed from that operation, the request goes through `apiClient`, and the envelope `payload`
+comes back typed. Errors are the usual typed errors from `@/core`; a 501 (`Stub.Disabled`, a contract stub with
+`Stubs:Enabled` off) is a `NotImplementedError`. Timestamps (`ddMMyyyy HH:mm:ss`, UTC), gym dates (`ddMMyyyy`) and gym
+times (`HH:mm`) stay strings in the types; `dates.ts` converts them at the edge, and gym-local dates and times never
+become a `Date`.
+
+Features import the thin API files and the types they export, never `generated/` (ESLint refuses it outside
+`src/infrastructure/api/`); `any` is an error everywhere in `src/infrastructure/api/`.
+
 ## Architecture
 
 ```
@@ -201,7 +243,7 @@ src/
   components/     — app-level shared components (ComingSoon, FeatureGuard, FeatureSwitches, GoogleSignIn, InfoTip, PeriodSelect, PushForeground, SupportSessionBanner, ledger)
   configs/        — app.config, endpoint.config, features.config, firebase.config, routes.config
   core/           — ApiClient/ApiResponse/TokenProvider interfaces + re-exports (do not modify)
-  infrastructure/ — HTTP client (ApiClient, ApiProvider, HandleResponse), AuthService, API functions, push/ (lazy Firebase web push)
+  infrastructure/ — HTTP client (ApiClient, ApiProvider, HandleResponse), AuthService, API functions, gym API client (api/gym/ over the generated types in api/generated/), push/ (lazy Firebase web push)
   domain/         — business interfaces, base entities, constants
   features/       — one folder per page/feature (see anatomy below)
   hooks/          — shared hooks (useNotificationHub, useJobRunStream, useMePolicy, useAppSettings, useNavigationTree, useIsPhone, scopeGuards)
@@ -223,7 +265,7 @@ src/features/[Name]/
   sections/[Name]/       — UI blocks that receive props only, no direct API calls
 ```
 
-All HTTP goes through `apiClient` from `@/core` (wrapped in `handleResponse<ApiResponse<T>>`); API functions live in `src/infrastructure/api/`; endpoint paths live in `src/configs/endpoint.config.ts`.
+All HTTP goes through `apiClient` from `@/core` (wrapped in `handleResponse<ApiResponse<T>>`); API functions live in `src/infrastructure/api/`; endpoint paths live in `src/configs/endpoint.config.ts`, except the gym paths, which come from the generated `paths` type (see "Generated gym API client").
 
 ## Adding a Feature
 

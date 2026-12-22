@@ -1,0 +1,71 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'workspace_membership_response.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+WorkspaceMembershipResponse _$WorkspaceMembershipResponseFromJson(
+  Map<String, dynamic> json,
+) {
+  $checkKeys(
+    json,
+    requiredKeys: const [
+      'workspaceId',
+      'workspaceName',
+      'roleId',
+      'roleName',
+      'roleLevel',
+      'isCurrent',
+      'isWorkspaceActive',
+    ],
+    disallowNullValues: const [
+      'workspaceId',
+      'workspaceName',
+      'roleId',
+      'roleName',
+      'roleLevel',
+      'isCurrent',
+      'isWorkspaceActive',
+    ],
+  );
+  return WorkspaceMembershipResponse(
+    workspaceId: json['workspaceId'] as String,
+    workspaceName: json['workspaceName'] as String,
+    roleId: json['roleId'] as String,
+    roleName: json['roleName'] as String,
+    roleLevel: WorkspaceMembershipResponse._read_roleLevel(json['roleLevel']),
+    isCurrent: json['isCurrent'] as bool,
+    isWorkspaceActive: json['isWorkspaceActive'] as bool,
+    displayName: json['displayName'] as String?,
+    logoUrl: json['logoUrl'] as String?,
+    timeZone: json['timeZone'] as String?,
+    currency: json['currency'] as String?,
+    additionalProperties:
+        WorkspaceMembershipResponse._extras(json, 'additionalProperties') ==
+            null
+        ? const {}
+        : WorkspaceMembershipResponse._readExtras(
+            WorkspaceMembershipResponse._extras(json, 'additionalProperties'),
+          ),
+  );
+}
+
+Map<String, dynamic> _$WorkspaceMembershipResponseToJson(
+  WorkspaceMembershipResponse instance,
+) => <String, dynamic>{
+  'workspaceId': instance.workspaceId,
+  'workspaceName': instance.workspaceName,
+  'roleId': instance.roleId,
+  'roleName': instance.roleName,
+  'roleLevel': ?WorkspaceMembershipResponse._write_roleLevel(
+    instance.roleLevel,
+  ),
+  'isCurrent': instance.isCurrent,
+  'isWorkspaceActive': instance.isWorkspaceActive,
+  'displayName': ?instance.displayName,
+  'logoUrl': ?instance.logoUrl,
+  'timeZone': ?instance.timeZone,
+  'currency': ?instance.currency,
+};

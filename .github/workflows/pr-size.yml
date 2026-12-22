@@ -5,6 +5,9 @@
 # run had been recorded when this file was added.
 #
 # Counts added plus deleted lines, ignoring generated files and docs/gym/*.md.
+# Generated: EF migration designers and snapshot, lock files, the generated Dart
+# API client and the OpenAPI snapshot it is generated from (Core.Mobile), and the
+# generated TypeScript gym types and their snapshot (Core.Client).
 # Over 400: warning. Over 1000: failure, unless the pull request has the label
 # "size-exception". Promotion pull requests (development -> stage, stage -> main)
 # are skipped. It is not a required check.
@@ -52,6 +55,11 @@ jobs:
             ':(exclude,glob)Core.Infrastructure/Persistence/Migrations/*.Designer.cs' \
             ':(exclude)Core.Infrastructure/Persistence/Migrations/CoreDbContextModelSnapshot.cs' \
             ':(exclude,glob)**/package-lock.json' \
+            ':(exclude)Core.Mobile/pubspec.lock' \
+            ':(exclude,glob)Core.Mobile/lib/infrastructure/api/generated/**' \
+            ':(exclude)Core.Mobile/openapi/v1.json' \
+            ':(exclude,glob)Core.Client/src/infrastructure/api/generated/**' \
+            ':(exclude)Core.Client/openapi/v1.json' \
             ':(exclude,glob)docs/gym/*.md' \
             | awk '$1 != "-" { total += $1 + $2 } END { print total + 0 }')
 
