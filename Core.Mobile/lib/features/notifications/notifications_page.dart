@@ -9,7 +9,8 @@ import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The member's notifications in the active gym, with read and read-all.
+/// The member's notifications, with read and read-all. The server does not
+/// filter them by gym yet: every gym's are listed and marked read.
 class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({super.key});
 

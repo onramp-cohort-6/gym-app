@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/notifications/notifications_models.dart';
+import 'package:gymhive/features/notifications/notifications_providers.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
+import 'package:gymhive/infrastructure/api/notifications_api.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_http.dart';
@@ -74,6 +79,29 @@ ResponseBody Function(RequestOptions) _server(
 ) =>
     (request) =>
         jsonBody(200, ok(request.method == 'GET' ? _page(rows) : null));
+
+/// Answers page 1 at once and holds page 2 until the test completes it.
+class _SlowSecondPage implements NotificationsApi {
+  final second = Completer<NotificationPageResponse>();
+
+  @override
+  Future<NotificationPageResponse> inbox({
+    InboxFilter filter = InboxFilter.all,
+    NotificationType? type,
+    int? page,
+    int? pageSize,
+  }) async => page == 1
+      // A full first page, so that the next one asked for is the second.
+      ? NotificationPageResponse.fromJson(
+          _page([
+            for (var i = 0; i < 20; i++) _row('${filter.name}$i'),
+          ], totalPages: 2),
+        )
+      : second.future;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 String _location(ProviderContainer container) =>
     container.read(routerProvider).routerDelegate.currentConfiguration.uri.path;
@@ -236,4 +264,43 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('تعليم الكل كمقروء'), findsOneWidget);
   });
+
+  final changes = <String, void Function(ProviderContainer)>{
+    'tab': (c) =>
+        c.read(inboxFilterProvider.notifier).select(InboxFilter.unread),
+    'gym': (c) => c.read(activeGymIdProvider.notifier).set('g2'),
+  };
+  for (final MapEntry(key: what, value: change) in changes.entries) {
+    for (final fails in [false, true]) {
+      final how = fails ? 'failing' : 'arriving';
+      test('a page $how after a $what change is dropped', () async {
+        final api = _SlowSecondPage();
+        final container = ProviderContainer(
+          overrides: [notificationsApiProvider.overrideWithValue(api)],
+        );
+        addTearDown(container.dispose);
+        container.listen(inboxProvider, (_, _) {});
+        await container.read(inboxProvider.future);
+        final more = container.read(inboxProvider.notifier).loadMore();
+
+        change(container);
+        final fresh = await container.read(inboxProvider.future);
+        fails
+            ? api.second.completeError(
+                const ApiException(kind: ApiFailureKind.network),
+              )
+            : api.second.complete(
+                NotificationPageResponse.fromJson(
+                  _page([_row('old')], page: 2, totalPages: 2),
+                ),
+              );
+
+        // True: there is nothing to tell the member.
+        expect(await more, isTrue);
+        final inbox = container.read(inboxProvider).requireValue;
+        expect(inbox.items, fresh.items);
+        expect(inbox.isLoadingMore, isFalse);
+      });
+    }
+  }
 }

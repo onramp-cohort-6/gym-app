@@ -17,8 +17,9 @@ class InboxFilterNotifier extends Notifier<InboxFilter> {
   void select(InboxFilter filter) => state = filter;
 }
 
-/// The inbox of the active gym under the chosen filter. No automatic retry:
-/// the page shows the failure with its own retry.
+/// The member's inbox under the chosen filter, read again on a gym switch. The
+/// server does not filter by gym yet. No automatic retry: the page shows the
+/// failure with its own retry.
 final inboxProvider =
     AsyncNotifierProvider.autoDispose<InboxNotifier, InboxState>(
       InboxNotifier.new,
@@ -26,8 +27,13 @@ final inboxProvider =
     );
 
 class InboxNotifier extends AsyncNotifier<InboxState> {
+  /// Counts the lists read. This object outlives a change of tab or gym and a
+  /// refresh, so an answer that arrives later checks it still has its list.
+  int _list = 0;
+
   @override
   Future<InboxState> build() async {
+    _list++;
     ref.watch(activeGymIdProvider);
     final filter = ref.watch(inboxFilterProvider);
     final page = await ref
@@ -47,6 +53,7 @@ class InboxNotifier extends AsyncNotifier<InboxState> {
       return true;
     }
     state = AsyncData(current.copyWith(isLoadingMore: true));
+    final list = _list;
     final filter = ref.read(inboxFilterProvider);
     // Under the Unread filter a row read here has left the server's list, so
     // it does not count towards the pages already loaded.
@@ -61,7 +68,7 @@ class InboxNotifier extends AsyncNotifier<InboxState> {
             page: onServer ~/ _pageSize + 1,
             pageSize: _pageSize,
           );
-      if (!ref.mounted) return true;
+      if (!ref.mounted || list != _list) return true;
       final latest = state.value ?? current;
       final known = {for (final row in latest.items) row.id};
       final added = [
@@ -78,6 +85,8 @@ class InboxNotifier extends AsyncNotifier<InboxState> {
       );
       return true;
     } on ApiException {
+      // A list that was replaced has nothing to report.
+      if (list != _list) return true;
       if (ref.mounted) {
         state = AsyncData(
           (state.value ?? current).copyWith(isLoadingMore: false),
@@ -99,11 +108,12 @@ class InboxNotifier extends AsyncNotifier<InboxState> {
         unreadCount: current.unreadCount > 0 ? current.unreadCount - 1 : 0,
       ),
     );
+    final list = _list;
     try {
       await ref.read(notificationsApiProvider).markRead(id);
       return true;
     } on ApiException {
-      final latest = ref.mounted ? state.value : null;
+      final latest = ref.mounted && list == _list ? state.value : null;
       if (latest != null) {
         state = AsyncData(
           latest.copyWith(
