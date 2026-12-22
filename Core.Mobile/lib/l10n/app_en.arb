@@ -688,6 +688,8 @@
   "coachBookable": "Bookable session",
   "coachNoBookingNeeded": "No booking needed",
   "coachViewService": "View service",
+  "coachNeedsApproval": "Needs staff approval",
+  "coachInstantConfirmation": "Confirmed at once",
   "coachAcceptHint": "Accepting saves this plan for reference. It books nothing.",
   "coachAccept": "Accept plan",
   "coachDecline": "Decline plan",

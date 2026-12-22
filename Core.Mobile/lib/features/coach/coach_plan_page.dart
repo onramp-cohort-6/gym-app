@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymhive/app/feature_switches.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/coach/coach_format.dart';
 import 'package:gymhive/features/coach/coach_models.dart';
@@ -61,7 +62,10 @@ class _CoachPlanPageState extends ConsumerState<CoachPlanPage> {
     final l10n = AppLocalizations.of(context);
     final appBar = AppTopBar(title: l10n.screenAiCoachPlan);
     final repository = ref.watch(coachRepositoryProvider);
-    if (repository == null) {
+    final isOn = ref
+        .watch(featureSwitchesProvider)
+        .isEnabled(FeatureKeys.aiCoach);
+    if (repository == null || !isOn) {
       return Scaffold(appBar: appBar, body: const AppStateView.comingSoon());
     }
     final provider = coachPlanProvider(widget.coachPlanId);
@@ -118,6 +122,7 @@ class _CoachPlanPageState extends ConsumerState<CoachPlanPage> {
           for (final item in plan.items) ...[
             PlanItemCard(
               item: item,
+              currency: plan.currency,
               onViewService: item.serviceId == null
                   ? null
                   : () => context.push(AppRoutes.service(item.serviceId!)),

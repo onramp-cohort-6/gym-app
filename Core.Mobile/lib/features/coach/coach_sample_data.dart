@@ -38,6 +38,7 @@ class SampleCoachRepository implements CoachRepository {
     final plan = CoachPlan(
       id: 'cp${_plans.length + 1}',
       status: CoachPlanStatus.draft,
+      currency: 'USD',
       goal: request.goal.value,
       summary:
           'One coaching session, one conditioning class, one recovery class '

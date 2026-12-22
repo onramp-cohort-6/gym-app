@@ -459,6 +459,8 @@
   "coachBookable": "حصة قابلة للحجز",
   "coachNoBookingNeeded": "لا تحتاج إلى حجز",
   "coachViewService": "عرض الخدمة",
+  "coachNeedsApproval": "تحتاج إلى موافقة الموظفين",
+  "coachInstantConfirmation": "تُؤكَّد فورًا",
   "coachAcceptHint": "قبول الخطة يحفظها للرجوع إليها. لا يتم أي حجز.",
   "coachAccept": "قبول الخطة",
   "coachDecline": "رفض الخطة",

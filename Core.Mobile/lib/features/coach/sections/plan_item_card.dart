@@ -7,11 +7,13 @@ import 'package:material_ui/material_ui.dart';
 class PlanItemCard extends StatelessWidget {
   const PlanItemCard({
     required this.item,
+    required this.currency,
     required this.onViewService,
     super.key,
   });
 
   final CoachPlanItem item;
+  final String currency;
   final VoidCallback? onViewService;
 
   @override
@@ -37,6 +39,12 @@ class PlanItemCard extends StatelessWidget {
             Text(
               sessionTimeText(context, startsAt),
               style: textTheme.bodySmall,
+            ),
+          if (item.isBookable)
+            Text(
+              '${coachPriceText(context, item.price, currency)} · '
+              '${item.requiresApproval ? l10n.coachNeedsApproval : l10n.coachInstantConfirmation}',
+              style: textTheme.labelLarge,
             ),
           Text(item.note, style: textTheme.bodyMedium),
           if (onViewService != null)

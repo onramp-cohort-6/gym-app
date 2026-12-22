@@ -31,6 +31,16 @@ String sessionTimeText(BuildContext context, DateTime startsAt) {
   return '${day.format(local)} · ${time.format(local)}';
 }
 
+/// The informational price in the gym's currency, or "Included".
+String coachPriceText(BuildContext context, double? price, String currency) {
+  if (price == null) return AppLocalizations.of(context).priceIncluded;
+  return NumberFormat.simpleCurrency(
+    locale: _language(context),
+    name: currency,
+    decimalDigits: price == price.roundToDouble() ? 0 : 2,
+  ).format(price);
+}
+
 String goalText(AppLocalizations l10n, CoachGoal goal) => switch (goal) {
   CoachGoal.buildStrength => l10n.coachGoalStrength,
   CoachGoal.improveFitness => l10n.coachGoalFitness,
