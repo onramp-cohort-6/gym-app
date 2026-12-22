@@ -42,6 +42,18 @@ public sealed class GymRoleSeedTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.DoesNotContain(Guid.Parse("00000000-0000-0000-0000-000000000002"), holders);
     }
 
+    /// <summary>
+    /// knowledge.manage (what the assistant knows and says) is held by Admin and Manager only: not Coach, Front desk,
+    /// Member or the starter's User role.
+    /// </summary>
+    [Fact]
+    public async Task Only_manager_and_admin_can_manage_knowledge()
+    {
+        var holders = await RoleIdsWith(PermissionCatalog.Ids.KnowledgeManage);
+
+        Assert.Equal([AdminRoleId, GymRoles.ManagerId], holders.OrderBy(g => g).ToList());
+    }
+
     /// <summary>The seeded Admin never gets users.force-add, and every new gym permission is in the database.</summary>
     [Fact]
     public async Task Admin_has_no_force_add_and_all_gym_permissions_are_seeded()

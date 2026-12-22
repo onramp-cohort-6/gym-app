@@ -218,6 +218,7 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
             MfaSmsEnabled = true,
             MfaWhatsAppEnabled = true,
             MfaPushEnabled = true,
+            SetupCompleted = true,   // a fresh database skips the setup wizard (S0.15A)
             CreatedAt = seedCreatedAt,
             CreatedBy = "System"
         });

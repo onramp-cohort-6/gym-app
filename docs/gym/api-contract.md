@@ -135,7 +135,7 @@ Story replies go through the DM route (P.6L) with a `replyToStoryId` field, part
 
 ### M11 Knowledge base (F27)
 
-New permission `knowledge.manage`, added to `PermissionCatalog` with the M11 schema item (#153).
+Permission `knowledge.manage` (in `PermissionCatalog`): held by Admin and Manager. It also covers the escalation routes.
 
 | Method | Route | Who | Notes |
 |---|---|---|---|
