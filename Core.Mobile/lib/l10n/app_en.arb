@@ -705,5 +705,7 @@
   "partnersLoadMore": "Load more",
   "partnersLoadMoreFailed": "Could not load more members.",
   "partnersEmptyTitle": "No members match",
-  "partnersEmptyMessage": "Try other filters or search words."
+  "partnersEmptyMessage": "Try other filters or search words.",
+  "partnersRequests": "Requests",
+  "partnersOpen": "Open"
 }

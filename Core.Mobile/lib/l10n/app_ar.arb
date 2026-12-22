@@ -459,5 +459,7 @@
   "partnersLoadMore": "عرض المزيد",
   "partnersLoadMoreFailed": "تعذّر تحميل المزيد من الأعضاء.",
   "partnersEmptyTitle": "لا يوجد أعضاء مطابقون",
-  "partnersEmptyMessage": "جرّب مرشحات أو كلمات بحث أخرى."
+  "partnersEmptyMessage": "جرّب مرشحات أو كلمات بحث أخرى.",
+  "partnersRequests": "الطلبات",
+  "partnersOpen": "متاح"
 }

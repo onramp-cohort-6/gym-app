@@ -64,6 +64,11 @@ class PartnerCard extends StatelessWidget {
                   ],
                 ),
               ),
+              // Search only lists members who are looking.
+              AppStatusBadge(
+                label: l10n.partnersOpen,
+                status: AppStatus.success,
+              ),
             ],
           ),
           Wrap(

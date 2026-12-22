@@ -7,6 +7,7 @@ import 'package:gymhive/features/partners/partners_models.dart';
 import 'package:gymhive/features/partners/partners_providers.dart';
 import 'package:gymhive/features/partners/sections/partner_card.dart';
 import 'package:gymhive/features/partners/sections/partner_filters_bar.dart';
+import 'package:gymhive/features/partners/sections/requests_button.dart';
 import 'package:gymhive/infrastructure/api/partners_api.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -26,14 +27,7 @@ class PartnersPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppTopBar(
         title: l10n.screenFindPartners,
-        actions: [
-          if (isOn)
-            AppIconButton(
-              icon: Symbols.group,
-              label: l10n.chatsPartnerRequests,
-              onPressed: () => context.go(AppRoutes.partnerRequests),
-            ),
-        ],
+        actions: [if (isOn) const RequestsButton()],
       ),
       body: SafeArea(
         top: false,

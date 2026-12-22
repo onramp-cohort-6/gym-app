@@ -69,7 +69,71 @@ Future<(ProviderContainer, FakeHttpAdapter)> _open(
 Iterable<RequestOptions> _searches(FakeHttpAdapter adapter) =>
     adapter.requests.where((r) => r.path == '/api/v1/partners/search');
 
+Map<String, Object?> _incoming(String id, String status) => {
+  'id': id,
+  'userId': 'u-$id',
+  'displayName': 'Asker $id',
+  'avatarUrl': null,
+  'message': null,
+  'suggestedTime': null,
+  'status': status,
+  'createdAt': '20122026 10:00:00',
+  'expiresAt': '27122026 10:00:00',
+  'canRequestFrom': null,
+};
+
 void main() {
+  testWidgets('each member is marked open to a partner', (tester) async {
+    await _open(tester, (_) => _page([_row('u1', 'Marcus Vance')]));
+
+    expect(find.text('Open'), findsOneWidget);
+  });
+
+  testWidgets('the Requests button counts the ones waiting for an answer', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      (request) => request.path == '/api/v1/partner-requests'
+          ? _page([
+              _incoming('1', 'Pending'),
+              _incoming('2', 'Pending'),
+              _incoming('3', 'Declined'),
+            ])
+          : _page([]),
+    );
+
+    final button = find.ancestor(
+      of: find.text('Requests'),
+      matching: find.byType(TextButton),
+    );
+    expect(
+      find.descendant(of: button, matching: find.text('2')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('no number when nothing waits or the count cannot be read', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      (request) => request.path == '/api/v1/partner-requests'
+          ? emptyBody(500)
+          : _page([]),
+    );
+
+    final button = find.ancestor(
+      of: find.text('Requests'),
+      matching: find.byType(TextButton),
+    );
+    expect(button, findsOneWidget);
+    expect(
+      find.descendant(of: button, matching: find.byType(Badge)),
+      findsNothing,
+    );
+  });
+
   testWidgets('shows each member with goals, level, times and the action', (
     tester,
   ) async {

@@ -104,3 +104,20 @@ class PartnerSearchNotifier extends AsyncNotifier<PartnerResults> {
     }
   }
 }
+
+/// How many received requests wait for an answer, from the newest page (they
+/// expire after a week, so they are all there). Zero when it cannot be read:
+/// the button then shows no number.
+final waitingRequestsProvider = FutureProvider.autoDispose<int>((ref) async {
+  ref.watch(activeGymIdProvider);
+  try {
+    final page = await ref
+        .read(partnersApiProvider)
+        .requests(PartnerRequestDirection.incoming);
+    return page.items
+        .where((r) => r.status == PartnerRequestStatus.pending)
+        .length;
+  } on ApiException {
+    return 0;
+  }
+}, retry: (_, _) => null);
