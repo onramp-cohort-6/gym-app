@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/check_in_revision_provider.dart';
 import 'package:gymhive/features/check_in/check_in_models.dart';
 import 'package:gymhive/features/check_in/check_in_repository.dart';
 import 'package:gymhive/features/check_in/check_in_sample_data.dart';
@@ -55,6 +56,7 @@ class CheckInController extends Notifier<bool> {
     } finally {
       state = false;
       ref.invalidate(checkInStatusProvider);
+      ref.read(checkInRevisionProvider.notifier).bump();
     }
   }
 }

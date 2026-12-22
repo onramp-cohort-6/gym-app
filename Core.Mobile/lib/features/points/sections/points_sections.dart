@@ -233,13 +233,12 @@ class StreakCard extends StatelessWidget {
               value: l10n.streakWeeks(points.streakWeeks),
             ),
           ),
-          if (points.bestStreakWeeks case final best?)
-            Expanded(
-              child: _Figure(
-                label: l10n.pointsBestStreak,
-                value: l10n.streakWeeks(best),
-              ),
+          Expanded(
+            child: _Figure(
+              label: l10n.pointsBestStreak,
+              value: l10n.streakWeeks(points.bestStreakWeeks),
             ),
+          ),
         ],
       ),
     );

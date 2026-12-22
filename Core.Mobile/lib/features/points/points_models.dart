@@ -72,9 +72,8 @@ class MyPoints {
   /// Qualifying weeks in a row.
   final int streakWeeks;
 
-  /// The longest streak so far. Agreed on the #263 review; not yet in the
-  /// contract, so the real data may come without it: null hides it.
-  final int? bestStreakWeeks;
+  /// The longest streak so far.
+  final int bestStreakWeeks;
   final int weekVisits;
 
   /// Visits that make a qualifying week (3 in the original rules).

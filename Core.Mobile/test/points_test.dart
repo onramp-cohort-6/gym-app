@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
+import 'package:gymhive/features/check_in/check_in_providers.dart';
+import 'package:gymhive/features/check_in/check_in_sample_data.dart';
 import 'package:gymhive/features/points/points_models.dart';
 import 'package:gymhive/features/points/points_providers.dart';
 import 'package:gymhive/features/points/points_repository.dart';
@@ -22,6 +25,19 @@ class _FixedPoints implements PointsRepository {
   Future<MyPoints> getMyPoints() async => points;
 }
 
+/// Counts how often the points are loaded.
+class _CountingPoints extends _FixedPoints {
+  _CountingPoints(super.points);
+
+  var calls = 0;
+
+  @override
+  Future<MyPoints> getMyPoints() {
+    calls++;
+    return super.getMyPoints();
+  }
+}
+
 const _level3 = Level(number: 3, name: 'L3', minLifetimePoints: 2000);
 const _level4 = Level(number: 4, name: 'L4', minLifetimePoints: 3500);
 
@@ -29,7 +45,7 @@ MyPoints _points({
   int lifetime = 2600,
   Level? next = _level4,
   DoublePointsWindow? window,
-  int? best = 6,
+  int best = 6,
 }) => MyPoints(
   balance: 1250,
   lifetimePoints: lifetime,
@@ -102,12 +118,43 @@ void main() {
     expect(week.first.date.weekday, DateTime.monday);
   });
 
-  testWidgets('without a best streak only the current one shows', (
-    tester,
-  ) async {
-    await openPoints(tester, repository: _FixedPoints(_points(best: null)));
-    await scrollTo(tester, 'Current streak');
-    expect(find.text('Best streak'), findsNothing);
+  group('points load again', () {
+    late _CountingPoints repository;
+    late ProviderContainer container;
+
+    setUp(() {
+      repository = _CountingPoints(_points());
+      container = ProviderContainer(
+        overrides: [
+          pointsRepositoryProvider.overrideWithValue(repository),
+          checkInRepositoryProvider.overrideWithValue(
+            SampleCheckInRepository(latency: Duration.zero),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(myPointsProvider, (_, _) {});
+    });
+
+    test('after a gym switch', () async {
+      await container.read(myPointsProvider.future);
+      container.read(activeGymIdProvider.notifier).set('g2');
+      await container.read(myPointsProvider.future);
+      expect(repository.calls, 2);
+    });
+
+    test('after a check-in', () async {
+      await container.read(myPointsProvider.future);
+      await container
+          .read(checkInControllerProvider.notifier)
+          .submit(
+            qrToken: SampleCheckInRepository.qrToken,
+            latitude: SampleCheckInRepository.gymLatitude,
+            longitude: SampleCheckInRepository.gymLongitude,
+          );
+      await container.read(myPointsProvider.future);
+      expect(repository.calls, 2);
+    });
   });
 
   testWidgets('shows balance, level, week, bonuses and both streaks', (
