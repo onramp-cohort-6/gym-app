@@ -10,6 +10,27 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_http.dart';
 
+const _me = <String, Object?>{
+  'userId': 'me',
+  'firstName': 'Layla',
+  'lastName': 'Test',
+  'displayName': 'Layla Test',
+  'avatarUrl': null,
+  'username': 'layla',
+  'memberNumber': 'M1',
+  'bio': null,
+  'goals': null,
+  'experienceLevel': null,
+  'preferredTimes': <Object?>[],
+  'dateOfBirth': null,
+  'gender': null,
+  'levelName': 'Regular',
+  'lookingForPartner': true,
+  'showOnLeaderboard': true,
+  'pushEnabled': true,
+  'inAppEnabled': true,
+};
+
 Map<String, Object?> _partnership({String status = 'Active'}) => {
   'id': 'p1',
   'partner': {'userId': 'u1', 'displayName': 'Marcus Vance', 'avatarUrl': null},
@@ -69,6 +90,27 @@ void main() {
     expect(find.text('Open partner chat'), findsOneWidget);
   });
 
+  testWidgets('names both partners when my own name is known', (tester) async {
+    await _open(
+      tester,
+      (request) => request.path.endsWith('/me/profile')
+          ? jsonBody(200, ok(_me))
+          : _list([_partnership()]),
+    );
+
+    expect(find.text('Layla Test & Marcus Vance'), findsOneWidget);
+  });
+
+  testWidgets('the confirm sheet offers to keep it active', (tester) async {
+    await _open(tester, (_) => _list([_partnership()]));
+
+    await tester.tap(find.text('End partnership'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('End training partnership?'), findsOneWidget);
+    expect(find.text('Keep active'), findsOneWidget);
+  });
+
   testWidgets('ending asks first, then shows the ended state', (tester) async {
     final adapter = await _open(
       tester,
@@ -88,7 +130,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(adapter.requests.where((r) => r.method == 'POST'), isEmpty);
 
-    await tester.tap(find.text('End it'));
+    await tester.tap(find.text('End partnership').last);
     await tester.pumpAndSettle();
 
     expect(
@@ -97,6 +139,10 @@ void main() {
     );
     expect(find.text('Ended'), findsOneWidget);
     expect(find.textContaining('read-only'), findsOneWidget);
+    expect(
+      find.textContaining('discover new training partners'),
+      findsOneWidget,
+    );
     expect(find.text('End partnership'), findsNothing);
   });
 
@@ -123,7 +169,7 @@ void main() {
 
     await tester.tap(find.text('End partnership'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('End it'));
+    await tester.tap(find.text('End partnership').last);
     await tester.pumpAndSettle();
 
     expect(find.text('That did not work. Try again.'), findsOneWidget);

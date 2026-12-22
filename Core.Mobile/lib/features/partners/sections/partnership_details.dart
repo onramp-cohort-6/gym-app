@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 class PartnershipDetails extends StatelessWidget {
   const PartnershipDetails({
     required this.partnership,
+    required this.myName,
     required this.isEnding,
     required this.onOpenChat,
     required this.onEnd,
@@ -17,6 +18,9 @@ class PartnershipDetails extends StatelessWidget {
   });
 
   final PartnershipDto partnership;
+
+  /// Null until it is read.
+  final String? myName;
   final bool isEnding;
   final VoidCallback onOpenChat;
   final VoidCallback onEnd;
@@ -49,7 +53,10 @@ class PartnershipDetails extends StatelessWidget {
                 size: 72,
               ),
               Text(
-                partner.displayName,
+                switch (myName) {
+                  final me? => l10n.partnershipPair(me, partner.displayName),
+                  null => partner.displayName,
+                },
                 style: textTheme.titleLarge,
                 textAlign: TextAlign.center,
               ),

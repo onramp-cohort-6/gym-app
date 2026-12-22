@@ -1,7 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/partners/partners_models.dart';
+import 'package:gymhive/infrastructure/api/gyms_api.dart' show gymsApiProvider;
 import 'package:gymhive/infrastructure/api/partners_api.dart';
+
+/// The member's own name, for the "A & B" heading. Null when it cannot be read;
+/// the page then names only the partner.
+final myNameProvider = FutureProvider.autoDispose<String?>((ref) async {
+  ref.watch(activeGymIdProvider);
+  try {
+    return (await ref.read(gymsApiProvider).profile()).displayName;
+  } on ApiException {
+    return null;
+  }
+}, retry: (_, _) => null);
 
 /// The member's partnerships. There is no route for a single one, so a page
 /// finds its own in this list.

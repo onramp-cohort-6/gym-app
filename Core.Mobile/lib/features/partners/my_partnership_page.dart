@@ -52,6 +52,7 @@ class _Partnership extends ConsumerWidget {
         title: l10n.partnershipEndTitle,
         message: l10n.partnershipEndMessage(partnership.partner.displayName),
         confirmLabel: l10n.partnershipEndConfirm,
+        cancelLabel: l10n.partnershipKeepActive,
         isDestructive: true,
       );
       if (!confirmed || !context.mounted) return;
@@ -82,6 +83,7 @@ class _Partnership extends ConsumerWidget {
         }
         return PartnershipDetails(
           partnership: partnership,
+          myName: ref.watch(myNameProvider).value,
           isEnding: value.endingId == partnership.id,
           onOpenChat: () =>
               context.push(AppRoutes.directChat(partnership.conversationId)),
