@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 using Npgsql;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Options;
-using Core.Domain.Identity;
+using Core.Domain.Idempotency;
 using Core.Infrastructure.Persistence;
 
 namespace Core.Infrastructure.Services;
@@ -19,7 +19,7 @@ public sealed class IdempotencyStore(CoreDbContext db, IOptions<IdempotencyOptio
     {
         var settings = options.Value;
 
-        // Two attempts: the first can meet an expired row, which is deleted before the second insert.
+        // Up to three attempts: an expired or just-released row is cleared, then the insert is tried again.
         for (var attempt = 0; attempt < 3; attempt++)
         {
             var now = DateTimeOffset.UtcNow;

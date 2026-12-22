@@ -1,6 +1,6 @@
 using Core.Domain.Common;
 
-namespace Core.Domain.Identity;
+namespace Core.Domain.Idempotency;
 
 /// <summary>Where one idempotent request is in its life.</summary>
 public enum IdempotencyState

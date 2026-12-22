@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Core.Domain.Identity;
+using Core.Domain.Idempotency;
 
 namespace Core.Infrastructure.Persistence.Configurations;
 

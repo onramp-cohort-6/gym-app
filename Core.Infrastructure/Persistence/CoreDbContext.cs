@@ -9,6 +9,7 @@ using Core.Domain.Chat;
 using Core.Domain.Events;
 using Core.Domain.Features;
 using Core.Domain.Gyms;
+using Core.Domain.Idempotency;
 using Core.Domain.Identity;
 using Core.Domain.Jobs;
 using Core.Domain.Media;
