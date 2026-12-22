@@ -3,6 +3,7 @@ import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/kit/theme/app_theme.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GymhiveApp extends ConsumerWidget {
@@ -10,6 +11,10 @@ class GymhiveApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The app shows 0-9 in both languages, but `intl` writes Arabic dates with
+    // Arabic-Indic digits unless told otherwise. Set once here, so no screen
+    // or picker has to remember it.
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
     return MaterialApp.router(
       // The ribbon covers the top bar buttons.
       debugShowCheckedModeBanner: false,

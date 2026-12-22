@@ -11,12 +11,20 @@ import 'package:material_ui/material_ui.dart';
 /// Stands in for a tab whose feature is not built yet.
 /// Delete it when the last tab has a real page.
 class PlaceholderPage extends ConsumerWidget {
-  const PlaceholderPage({required this.title, this.detail, super.key});
+  const PlaceholderPage({
+    required this.title,
+    this.detail,
+    this.actions = const [],
+    super.key,
+  });
 
   final String title;
 
   /// An id from the route, shown under the message while the page is a stand-in.
   final String? detail;
+
+  /// Top bar buttons that already work on this screen.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,6 +34,7 @@ class PlaceholderPage extends ConsumerWidget {
       appBar: AppTopBar(
         title: title,
         actions: [
+          ...actions,
           if (kDebugMode)
             AppIconButton(
               icon: Symbols.widgets,

@@ -36,7 +36,7 @@ function decodeJwt(token: string): Record<string, unknown> {
     }
 }
 
-function extractUserFromJwt(accessToken: string): ExtractedClaims {
+export function extractUserFromJwt(accessToken: string): ExtractedClaims {
     const claims = decodeJwt(accessToken)
     const permissions = Array.isArray(claims['permission'])
         ? (claims['permission'] as string[])

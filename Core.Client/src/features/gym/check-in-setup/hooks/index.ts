@@ -8,6 +8,9 @@ import {
     apiRegenerateJoinCode,
     apiRotateCheckInQr,
 } from '@/infrastructure/api/gym/checkInApi'
+import { apiGetMyWorkspaces } from '@/infrastructure/api/workspaceApi'
+import { PLATFORM_ADMIN_AUTHORITY } from '@/domain/constants/permissions.constant'
+import { useSessionUser } from '@/store/authStore'
 import { showApiErrorToast } from '@/utils/apiErrorToast'
 import type {
     CheckInQrDto,
@@ -37,6 +40,27 @@ export default function useCheckInSetup(): CheckInSetupState {
     const [isSaving, setIsSaving] = useState(false)
     const [version, setVersion] = useState(0)
     const inFlight = useRef(false)
+    const isPlatformAdmin = useSessionUser((state) =>
+        state.user.authority?.includes(PLATFORM_ADMIN_AUTHORITY),
+    )
+    // The server lets only a gym admin (role level 1) replace the join code.
+    const [isGymAdmin, setIsGymAdmin] = useState(false)
+
+    useEffect(() => {
+        let cancelled = false
+        apiGetMyWorkspaces()
+            .then((res) => {
+                const current = res.data?.find((w) => w.isCurrent)
+                if (!cancelled) {
+                    setIsGymAdmin(!!current && current.roleLevel <= 1)
+                }
+            })
+            // Unknown role: the button stays hidden.
+            .catch(() => undefined)
+        return () => {
+            cancelled = true
+        }
+    }, [])
 
     useEffect(() => {
         let cancelled = false
@@ -102,6 +126,7 @@ export default function useCheckInSetup(): CheckInSetupState {
     return {
         qr,
         joinCode,
+        canRegenerateJoinCode: !!isPlatformAdmin || isGymAdmin,
         pending,
         isSaving,
         reload,
