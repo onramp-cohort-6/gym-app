@@ -131,6 +131,15 @@ export const protectedRoutes: Routes = [
         ),
         authority: ['services.manage'],
     },
+    {
+        key: 'sessions',
+        path: '/sessions',
+        component: lazyFeature(
+            FEATURE_KEYS.gymServices,
+            () => import('@/features/sessions'),
+        ),
+        authority: ['services.manage'],
+    },
     // Account
     {
         key: 'accountSettings',

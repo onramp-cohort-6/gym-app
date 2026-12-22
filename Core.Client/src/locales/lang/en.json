@@ -23,7 +23,8 @@
         },
         "platform": "Platform",
         "jobs": "Jobs",
-        "services": "Services"
+        "services": "Services",
+        "sessions": "Sessions"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -656,6 +657,53 @@
             "duration": "Enter whole minutes, 1 to 1440",
             "capacity": "Enter a whole number, 1 or more",
             "price": "Enter a price such as 35 or 35.50"
+        }
+    },
+    "gymSessions": {
+        "title": "Sessions",
+        "add": "Add session",
+        "createTitle": "New session",
+        "editTitle": "Move session",
+        "service": "Service",
+        "coach": "Coach",
+        "noCoach": "No coach",
+        "space": "Space",
+        "noSpace": "No space",
+        "date": "Date",
+        "time": "Start time",
+        "capacity": "Capacity",
+        "capacityHint": "Leave empty for the service's capacity",
+        "repeatUntil": "Repeat weekly until (optional)",
+        "notify": "Notify booked members",
+        "booked": "{{booked}}/{{capacity}} booked",
+        "save": "Save",
+        "close": "Close",
+        "cancelSession": "Cancel session",
+        "cancelTitle": "Cancel this session?",
+        "cancelMessage": "Its bookings are cancelled too.",
+        "scopeOne": "Only this session",
+        "scopeSeries": "All future sessions of this series",
+        "reason": "Reason (optional)",
+        "keep": "Keep it",
+        "cancelled": "Cancelled",
+        "done": "Done",
+        "created": "Sessions created: {{count}}",
+        "moved": "Session saved",
+        "sessionCancelled": "Session cancelled. Bookings cancelled: {{count}}",
+        "seriesCancelled": "Series cancelled. Sessions cancelled: {{count}}",
+        "saveFailed": "Could not save the session.",
+        "cancelFailed": "Could not cancel.",
+        "loadFailed": "Could not load the calendar.",
+        "retry": "Try again",
+        "week": "Week",
+        "day": "Day",
+        "today": "Today",
+        "errors": {
+            "service": "Choose a service",
+            "date": "Choose a date",
+            "time": "Choose a time",
+            "capacity": "Enter a whole number, 1 or more",
+            "repeatUntil": "Must be after the first date"
         }
     }
 }
