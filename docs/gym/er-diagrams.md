@@ -6,7 +6,7 @@ Date: 2026-12-19. Version 4.2 (P.5: invite codes, notification switches, comebac
 - Tenancy: `IGymScoped` (`Core.Domain/Common`) and one global query filter on `WorkspaceId` (`Core.Infrastructure/Persistence/TenantQueryFilter.cs`, session workspace from `ITenantScope`; no workspace means no rows).
 - Architecture test: `TenancyArchitectureTests` fails the build when a table is neither `IGymScoped` nor classified (gym explicit, user, global, other).
 - Gym tables (module 1): `GymSettings`, `GymPolicies`, `MemberProfiles` (all `IGymScoped`), with the join code endpoints.
-- Gym permissions (12) and the gym roles Manager, Coach, Front desk, Member, seeded by migration `AddGymPermissionsAndRoles`.
+- Gym permissions (14) and the gym roles Manager, Coach, Front desk, Member, seeded by migration `AddGymPermissionsAndRoles`; `dashboard.access` and `knowledge.manage` (Admin and Manager) came with later migrations.
 - `OutboxEvents` (domain outbox, nullable `WorkspaceId`, no FK) and the push delivery handler base class built on it.
 - `MediaAssets` (`IGymScoped`): presigned upload to Cloudflare R2 only; processing to `Ready` is not built.
 - `PushDevices` (starter table) and a nullable `WorkspaceId` on the notification tables.
@@ -31,6 +31,7 @@ Date: 2026-12-19. Version 4.2 (P.5: invite codes, notification switches, comebac
 | 1 | FeatureSwitches | Polymorphic (ScopeId = platform, gym or membership) |
 | 1 | GymPolicies | Gym scoped (has WorkspaceId) |
 | 1 | GymSettings | Gym scoped (has WorkspaceId) |
+| 1 | IdempotencyRecords | Gym explicit: UserId + WorkspaceId from the token, not auto-filtered |
 | 1 | MemberProfiles | Gym scoped (has WorkspaceId) |
 | 1 | Permissions | Global (platform owned) |
 | 1 | RefreshTokens | User scoped |

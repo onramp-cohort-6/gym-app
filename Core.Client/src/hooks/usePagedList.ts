@@ -25,6 +25,8 @@ export interface PagedListState<T> {
     /** What the search box shows right now (applied to the list after a short pause). */
     searchInput: string
     isLoading: boolean
+    /** What the last request threw, or null. Cleared when a new request starts. An empty list with an error is a failed load, not an empty list. */
+    error: unknown
     setPage: (page: number) => void
     setSearchInput: (value: string) => void
     /** Refetches the current page; goes to the last page when this one no longer exists. */
@@ -51,6 +53,7 @@ export default function usePagedList<T>({
     const [searchInput, setSearchInput] = useState('')
     const [appliedSearch, setAppliedSearch] = useState('')
     const [isLoading, setIsLoading] = useState(false)
+    const [error, setError] = useState<unknown>(null)
     const [reloadToken, setReloadToken] = useState(0)
 
     const fetchRef = useRef(fetchPage)
@@ -86,6 +89,7 @@ export default function usePagedList<T>({
         if (!enabled) return
         const id = ++requestId.current
         setIsLoading(true)
+        setError(null)
         fetchRef
             .current({ page, pageSize, search: appliedSearch || undefined })
             .then((result) => {
@@ -103,8 +107,9 @@ export default function usePagedList<T>({
                 setTotalCount(result.totalCount)
                 setTotalPages(result.totalPages)
             })
-            .catch(() => {
+            .catch((caught: unknown) => {
                 if (id !== requestId.current) return
+                setError(caught ?? new Error('Load failed'))
                 setItems([])
                 setTotalCount(0)
                 setTotalPages(0)
@@ -133,6 +138,7 @@ export default function usePagedList<T>({
         totalPages,
         searchInput,
         isLoading,
+        error,
         setPage,
         setSearchInput,
         reload,

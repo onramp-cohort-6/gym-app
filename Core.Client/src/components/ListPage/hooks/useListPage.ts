@@ -26,6 +26,8 @@ const DEFAULT_LABELS: ListPageLabels = {
     removed: 'Deleted',
     saveFailed: 'Could not save. Try again.',
     removeFailed: 'Could not delete. Try again.',
+    loadFailed: 'Could not load the list.',
+    retry: 'Try again',
 }
 
 const pushSuccess = (title: string) =>
@@ -145,7 +147,8 @@ export default function useListPage<
         setIsRemoving(true)
         try {
             await remove(removing)
-            setRemoving(null)
+            // Only close the dialog if it still belongs to this row.
+            setRemoving((current) => (current === removing ? null : current))
             pushSuccess(labels.removed)
             reload()
         } catch (error) {

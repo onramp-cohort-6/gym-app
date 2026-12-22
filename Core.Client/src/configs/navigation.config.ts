@@ -36,8 +36,18 @@ const navigationConfig: NavigationTree[] = [
         translateKey: 'nav.gym',
         icon: 'gym',
         type: NAV_ITEM_TYPE_COLLAPSE,
-        authority: [PERMISSION.dashboardAccess],
+        authority: [PERMISSION.checkInManage],
         subMenu: [
+            {
+                key: 'gym.checkInSetup',
+                path: '/gym/check-in-qr',
+                title: 'Check-in QR',
+                translateKey: 'nav.checkInSetup',
+                icon: 'checkInSetup',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.checkInManage],
+                subMenu: [],
+            },
             {
                 key: 'gym.aiUsage',
                 path: '/gym/ai-usage',

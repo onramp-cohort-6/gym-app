@@ -3,6 +3,7 @@ import { PiPencilDuotone, PiPlusDuotone, PiTrashDuotone } from 'react-icons/pi'
 import AdaptiveCard from '@/kit/shared/AdaptiveCard'
 import Container from '@/kit/shared/Container'
 import DataTable from '@/kit/shared/DataTable'
+import Alert from '@/kit/ui/Alert'
 import Button from '@/kit/ui/Button'
 import Drawer from '@/kit/ui/Drawer'
 import Tooltip from '@/kit/ui/Tooltip'
@@ -24,6 +25,7 @@ function ListPage<T, TValues, TFilters extends object = Record<string, never>>({
     filtersSlot,
     rowActions,
     drawerWidth = 480,
+    searchable = true,
     pageSizes = [10, 20, 50, 100],
 }: ListPageProps<T, TValues, TFilters>) {
     const { list, drawer, removal, labels, canCreate, canEdit, canRemove } =
@@ -106,28 +108,38 @@ function ListPage<T, TValues, TFilters extends object = Record<string, never>>({
             </div>
             <AdaptiveCard>
                 <div className="mb-4 flex flex-wrap items-center gap-2">
-                    <PagedSearch
-                        className="max-w-xs"
-                        value={list.searchInput}
-                        placeholder={labels.searchPlaceholder}
-                        onChange={list.setSearchInput}
-                    />
+                    {searchable && (
+                        <PagedSearch
+                            className="max-w-xs"
+                            value={list.searchInput}
+                            placeholder={labels.searchPlaceholder}
+                            onChange={list.setSearchInput}
+                        />
+                    )}
                     {filtersSlot}
                 </div>
-                <DataTable
-                    columns={allColumns}
-                    data={list.items}
-                    loading={list.isLoading}
-                    noData={!list.isLoading && list.items.length === 0}
-                    pageSizes={pageSizes}
-                    pagingData={{
-                        total: list.totalCount,
-                        pageIndex: list.page,
-                        pageSize: list.pageSize,
-                    }}
-                    onPaginationChange={list.setPage}
-                    onSelectChange={state.setPageSize}
-                />
+                {list.error !== null && !list.isLoading ? (
+                    <Alert showIcon type="danger" title={labels.loadFailed}>
+                        <Button size="sm" onClick={list.reload}>
+                            {labels.retry}
+                        </Button>
+                    </Alert>
+                ) : (
+                    <DataTable
+                        columns={allColumns}
+                        data={list.items}
+                        loading={list.isLoading}
+                        noData={!list.isLoading && list.items.length === 0}
+                        pageSizes={pageSizes}
+                        pagingData={{
+                            total: list.totalCount,
+                            pageIndex: list.page,
+                            pageSize: list.pageSize,
+                        }}
+                        onPaginationChange={list.setPage}
+                        onSelectChange={state.setPageSize}
+                    />
+                )}
             </AdaptiveCard>
 
             <Drawer

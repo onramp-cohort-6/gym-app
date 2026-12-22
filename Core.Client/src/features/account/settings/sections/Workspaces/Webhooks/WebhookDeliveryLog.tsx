@@ -142,7 +142,7 @@ const WebhookDeliveryLog = (props: WebhookDeliveryLogProps) => {
                                         <p className="font-mono truncate">
                                             {delivery.eventType}
                                             {delivery.isTest && (
-                                                <Tag className="ml-2 text-xs">
+                                                <Tag className="ms-2 text-xs">
                                                     {t('policy.webhooks.test')}
                                                 </Tag>
                                             )}

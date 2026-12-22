@@ -48,6 +48,10 @@ const comingSoon = (
 })
 
 export const FEATURE_FLAGS = {
+    gymMemberPicker: comingSoon(
+        'Sending to hand-picked members is coming soon. For now you can send to everyone in your gym.',
+        'GET /gyms/mine/members is still a [Stub] (GymAdminStubsController) and returns sample people; the real list is #173. Until then the compose page offers only "Everyone in my gym" and makes no members request. Flip to available once #173 lands and re-add the member picker.',
+    ),
     // ─── Auth pages ────────────────────────────────────────────────────────────
     otpVerification: comingSoon(
         'This verification page is coming soon. Two-factor codes are verified when you sign in.',

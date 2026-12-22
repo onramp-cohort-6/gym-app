@@ -59,10 +59,7 @@ RefusalMessage refusalMessage(
   };
 }
 
-/// A check-in time in the app's language, in local time, with Western digits
-/// (intl uses Arabic-Indic digits for `ar` dates by default).
-String formatCheckInTime(BuildContext context, DateTime at) {
-  final format = DateFormat.jm(Localizations.localeOf(context).languageCode)
-    ..useNativeDigits = false;
-  return format.format(at.toLocal());
-}
+/// A check-in time in the app's language, in local time.
+String formatCheckInTime(BuildContext context, DateTime at) =>
+    DateFormat.jm(Localizations.localeOf(context).languageCode)
+        .format(at.toLocal());

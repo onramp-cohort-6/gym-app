@@ -106,6 +106,10 @@ There is no mock layer — `enableMock` in `src/configs/app.config.ts` is `false
 
 Two views still show static demo data instead of calling the backend — both carry a visible "Demo data" badge: the dashboard (`src/features/dashboard/analytic/hooks/index.ts` returns a hardcoded inline object — no endpoint, no API file) and the changelog page (`src/features/changelog/index.tsx` renders a hardcoded array — `GET /api/v1/changelog` exists on the backend but isn't wired here yet). `GET /account/billing` is the inverse: it answers, but with fixed stub values, so the Billing settings tab renders a coming-soon notice instead. The full list lives in `features.config.ts` (below) and the README's coming-soon table.
 
+## Languages and direction
+
+English and Arabic. `src/configs/languages.config.ts` lists them with their direction; `src/store/localeStore.ts` applies the choice (i18next, dayjs, `<html lang>`, and the theme direction) on change and after a reload. Arabic dates use `dayjs/locale/ar-sa` registered as `ar`, so digits stay Western as in the mobile app. The choice is offered in account settings and by `components/LanguageSwitch` on the sign-in and no-access screens. Outside `src/kit`, use logical classes (`ms-`, `me-`, `ps-`, `pe-`, `text-start`, `text-end`), not left and right ones. Many screens still have hard-coded English. `es.json` and `zh.json` exist but are not registered.
+
 ## Feature Flags — "Coming soon"
 
 `src/configs/features.config.ts` is the single switchboard for features that exist in the UI but aren't usable yet — backend endpoint missing, provider logging-only by default, or the view renders demo/stub data. It's a typed map `featureKey → { status: 'available' | 'comingSoon', phase?, message, devNote }`; `isFeatureAvailable(key)` and `featureFlag(key)` are the helpers. No env vars — an inheriting app flips entries to `'available'` in this file as its backend phases land.
@@ -231,12 +235,6 @@ The `authority` field on a route is `[]` for any authenticated user, or a string
 - Commit explicit paths only (rule 37). Never commit secrets, `.env`, `bin/`, `obj/` or `node_modules/`.
 - Do not run the full test suite while implementing; run it once, right before merging to `stage`. Build (or type-check) is allowed at any time.
 
-## Gym staff pages
-
-Gym pages live under `src/features/gym/<page>/` with the usual anatomy and sit in the "Gym" menu group. Strings are under `gym.*` in `en.json` (other locales fall back to English).
-
-- **AI usage** (`/gym/ai-usage`, `dashboard.access`; the API itself is gym-admin only): tokens, requests and cost per day and feature for a date range, with totals summed from the rows. `GET /ai-usage` is in the contract but not in the OpenAPI snapshot, so `api/gym/aiUsageApi.ts` is hand-typed. The `aiUsage` entry in `features.config.ts` is `comingSoon`: the page shows sample rows with a "Demo data" badge and makes no request until it is flipped to `available`.
-
 ## Before opening a PR to development
 
 CI runs only lint on a PR into `development`, and the client has no test suite, so run the checks yourself.
@@ -249,3 +247,10 @@ Always, in this order, and paste a short result of each in the PR body:
 5. The `docs-sync` skill when a feature, endpoint, config key or package changed.
 
 Fix a blocker before opening the PR. List non-blocking findings under "Known issues" in the PR body.
+
+## Gym pages (staff dashboard)
+
+Gym pages live under `src/features/gym/<page>/` with the usual anatomy, and sit in the "Gym" menu group. Their routes and menu entries are gated by the permission string (`PERMISSION` in `domain/constants/permissions.constant.ts`). They call the typed gym client (`infrastructure/api/gym/`); a route that is still a server stub throws `NotImplementedError` outside development, and the page shows "not available yet" for it. Strings are under `gym.*` in `en.json` (other locales fall back to English).
+
+- **Check-in QR** (`/gym/check-in-qr`, `checkin.manage`): the printable QR (the print sheet is portalled beside the app root and is the only thing printed; it carries no join code), replacing the QR, and the join code with "New code" (the server allows gym admins only).
+- **AI usage** (`/gym/ai-usage`, `dashboard.access`; the API itself is gym-admin only): tokens, requests and cost per day and feature for a date range, with totals summed from the rows. `GET /ai-usage` is in the contract but not in the OpenAPI snapshot, so `api/gym/aiUsageApi.ts` is hand-typed. The `aiUsage` entry in `features.config.ts` is `comingSoon`: the page shows sample rows with a "Demo data" badge and makes no request until it is flipped to `available`.

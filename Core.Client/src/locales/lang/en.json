@@ -24,7 +24,12 @@
         "platform": "Platform",
         "jobs": "Jobs",
         "gym": "Gym",
-        "aiUsage": "AI usage"
+        "checkInSetup": "Check-in QR",
+        "aiUsage": "AI usage",
+        "dashboard": "Dashboard",
+        "userManagement": "User Management",
+        "accountRolesPermissions": "Roles & Permissions",
+        "notifications": "Notifications"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -242,6 +247,10 @@
             "prev": "Previous",
             "next": "Next"
         }
+    },
+    "authSide": {
+        "title": "Run your gym from one place",
+        "body": "Members, classes and check-ins, in the same colors as the member app."
     },
     "signIn": {
         "identifier": "Email or username",
@@ -595,6 +604,18 @@
             "failed": "Could not turn on push notifications for this browser"
         }
     },
+    "noAccess": {
+        "title": "No access",
+        "body": "This dashboard is for gym staff. Please use the mobile app.",
+        "signInAgain": "Sign in with a different account",
+        "checking": "Checking your other gyms…",
+        "opening": "Opening {{gym}}…",
+        "chooseTitle": "Choose a gym to open",
+        "chooseBody": "You have no dashboard access in the gym you signed in to. Pick another gym to continue.",
+        "open": "Open",
+        "denied": "You don't have dashboard access in {{gym}}.",
+        "failed": "Couldn't open {{gym}}. Try again."
+    },
     "workspaceBranding": {
         "title": "Branding and settings",
         "switchFirst": "Switch to this workspace to edit its branding, time zone and currency.",
@@ -614,7 +635,30 @@
         "logoFailed": "Unable to change the logo"
     },
     "gym": {
-        "unavailable": "Not available yet.",
+        "checkIn": {
+            "title": "Check-in QR and join code",
+            "qrTitle": "Check-in QR",
+            "qrHint": "Print it and put it at the door. Members scan it with the app to check in.",
+            "print": "Print",
+            "rotate": "Replace QR",
+            "rotateTitle": "Replace the check-in QR?",
+            "rotateMessage": "The printed QR stops working at once. You will need to print the new one.",
+            "qrRotated": "New check-in QR ready. Print it again.",
+            "rotateFailed": "Could not replace the QR.",
+            "joinCodeTitle": "Join code",
+            "joinCodeHint": "Give this code to people who want to join the gym.",
+            "joinCodeOff": "Switched off",
+            "newJoinCode": "New code",
+            "newJoinCodeTitle": "Make a new join code?",
+            "newJoinCodeMessage": "The old code stops working at once.",
+            "joinCodeChanged": "New join code ready.",
+            "joinCodeFailed": "Could not change the join code.",
+            "posterHint": "Scan with the app to check in",
+            "unavailable": "Not available yet.",
+            "loadFailed": "Could not load this.",
+            "retry": "Try again",
+            "cancel": "Cancel"
+        },
         "aiUsage": {
             "title": "AI usage",
             "from": "From",
@@ -637,5 +681,13 @@
                 "Embedding": "Knowledge search"
             }
         }
+    },
+    "language": {
+        "title": "Language",
+        "description": "Choose the language the app is displayed in.",
+        "comingSoon": "Coming soon",
+        "french": "French",
+        "spanish": "Spanish",
+        "german": "German"
     }
 }
