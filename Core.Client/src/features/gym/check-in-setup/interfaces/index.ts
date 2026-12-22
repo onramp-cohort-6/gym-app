@@ -17,6 +17,7 @@ export type PendingAction = 'rotateQr' | 'newJoinCode'
 export interface CheckInSetupState {
     qr: Loaded<CheckInQrDto>
     joinCode: Loaded<JoinCodeDto>
+    canRegenerateJoinCode: boolean
     pending: PendingAction | null
     isConfirmOpen: boolean
     isSaving: boolean
@@ -36,6 +37,7 @@ export interface QrCardProps {
 
 export interface JoinCodeCardProps {
     joinCode: Loaded<JoinCodeDto>
+    canRegenerate: boolean
     onRegenerate: () => void
     onRetry: () => void
 }

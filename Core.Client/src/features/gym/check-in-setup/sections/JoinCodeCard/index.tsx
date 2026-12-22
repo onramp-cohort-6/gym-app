@@ -8,6 +8,7 @@ import type { JoinCodeCardProps } from '../../interfaces'
 /** The code members type to join the gym. */
 const JoinCodeCard = ({
     joinCode,
+    canRegenerate,
     onRegenerate,
     onRetry,
 }: JoinCodeCardProps) => {
@@ -32,9 +33,11 @@ const JoinCodeCard = ({
                             <Tag>{t('gym.checkIn.joinCodeOff')}</Tag>
                         )}
                     </div>
-                    <Button className="mt-4" onClick={onRegenerate}>
-                        {t('gym.checkIn.newJoinCode')}
-                    </Button>
+                    {canRegenerate && (
+                        <Button className="mt-4" onClick={onRegenerate}>
+                            {t('gym.checkIn.newJoinCode')}
+                        </Button>
+                    )}
                 </>
             ) : (
                 <LoadMessage status={joinCode.status} onRetry={onRetry} />
