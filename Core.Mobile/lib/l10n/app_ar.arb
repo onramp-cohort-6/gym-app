@@ -438,5 +438,11 @@
   "checkInSampleAtGym": "في النادي",
   "checkInSampleFarAway": "بعيدًا عن النادي",
   "checkInSampleWrongQr": "رمز QR خاطئ",
-  "checkInSampleNoLocation": "بدون موقع"
+  "checkInSampleNoLocation": "بدون موقع",
+
+  "apiErrorChallengeNotActive": "هذا التحدي غير نشط.",
+  "apiErrorShopOutOfStock": "نفدت كمية هذا المنتج.",
+  "apiErrorCommentReplyTooDeep": "لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي.",
+  "apiErrorPartnerRequestPending": "يوجد طلب معلّق مع هذا العضو.",
+  "apiErrorReportAlreadyReported": "لقد أبلغت عن هذا من قبل."
 }
