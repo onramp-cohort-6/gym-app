@@ -1,4 +1,3 @@
-import type { DateRange, SessionEvent } from './calendar'
 import type { ServiceListItemDto } from '@/infrastructure/api/gym/servicesApi'
 import type {
     MemberRef,
@@ -6,7 +5,20 @@ import type {
     StaffSessionDto,
 } from '@/infrastructure/api/gym/sessionsApi'
 
-export type { DateRange, SessionEvent } from './calendar'
+/** The days on screen, as `ddMMyyyy` gym-local query values. */
+export interface DateRange {
+    from: string
+    to: string
+}
+
+/** A calendar entry. `start` and `end` are gym wall-clock times with no zone. */
+export interface SessionEvent {
+    id: string
+    title: string
+    start: string
+    end: string
+    extendedProps: { eventColor: string }
+}
 
 /** What the form holds: native date (`yyyy-mm-dd`) and time (`HH:mm`) input values, all gym-local. */
 export interface SessionFormValues {
