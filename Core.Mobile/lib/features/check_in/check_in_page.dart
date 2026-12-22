@@ -4,14 +4,14 @@ import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/check_in/check_in_messages.dart';
 import 'package:gymhive/features/check_in/check_in_models.dart';
 import 'package:gymhive/features/check_in/check_in_providers.dart';
-import 'package:gymhive/features/check_in/check_in_sample_data.dart';
+import 'package:gymhive/features/check_in/sections/qr_scanner.dart';
 import 'package:gymhive/features/check_in/sections/sample_scan_panel.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The check-in tab (screen 03). Until the camera scanner lands (#86) it
-/// shows today's status and, with sample data, sample scans.
+/// The check-in tab (screen 03): scan the gym's printed QR code. Once today's
+/// check-in is done the camera stays off.
 class CheckInPage extends ConsumerWidget {
   const CheckInPage({super.key});
 
@@ -27,19 +27,34 @@ class CheckInPage extends ConsumerWidget {
     final isSending = ref.watch(checkInControllerProvider);
     final status = ref.watch(checkInStatusProvider);
 
-    Future<void> send(SampleScan scan) async {
-      final outcome = await ref
-          .read(checkInControllerProvider.notifier)
-          .submitSample(scan);
-      if (outcome != null && context.mounted) {
+    Future<void> open(Future<CheckInOutcome?> attempt) async {
+      try {
+        final outcome = await attempt;
+        if (outcome == null || !context.mounted) return;
         context.go(
           outcome is CheckInAccepted
               ? AppRoutes.checkInSuccess
               : AppRoutes.checkInRefused,
           extra: outcome,
         );
+      } on LocationNotFoundException {
+        if (!context.mounted) return;
+        showAppSnackBar(
+          context,
+          l10n.checkInLocationNotFound,
+          status: AppStatus.warning,
+        );
+      } on Exception {
+        if (!context.mounted) return;
+        showAppSnackBar(
+          context,
+          l10n.checkInSendFailed,
+          status: AppStatus.error,
+        );
       }
     }
+
+    final controller = ref.read(checkInControllerProvider.notifier);
 
     return Scaffold(
       appBar: appBar,
@@ -54,9 +69,22 @@ class CheckInPage extends ConsumerWidget {
             if (value.checkedInToday) ...[
               _AlreadyToday(checkedInAt: value.checkedInAt),
               const SizedBox(height: AppSpacing.md),
+            ] else ...[
+              QrScanner(
+                cameraBuilder: ref.watch(qrCameraProvider),
+                isSending: isSending,
+                onScan: (code) => open(controller.submitScan(code)),
+                onOpenSettings: ref
+                    .read(locationSourceProvider)
+                    .openAppSettings,
+              ),
+              const SizedBox(height: AppSpacing.xl),
             ],
             if (repository.usesSampleData)
-              SampleScanPanel(onScan: send, isSending: isSending),
+              SampleScanPanel(
+                onScan: (scan) => open(controller.submitSample(scan)),
+                isSending: isSending,
+              ),
           ],
         ),
         AsyncError() => AppStateView.error(

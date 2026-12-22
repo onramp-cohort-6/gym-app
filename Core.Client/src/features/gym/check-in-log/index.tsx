@@ -10,11 +10,11 @@ const CheckInLog = () => {
     const { t } = useTranslation()
     const { state, columns, unavailable, today } = useCheckInLog()
 
-    if (unavailable) return <Unavailable title={t('gym.checkIn.title')} />
+    if (unavailable) return <Unavailable title={t('gym.checkInLog.title')} />
 
     return (
         <ListPage
-            title={t('gym.checkIn.title')}
+            title={t('gym.checkInLog.title')}
             state={state}
             columns={columns}
             searchable={false}

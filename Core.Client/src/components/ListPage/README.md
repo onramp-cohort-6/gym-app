@@ -22,41 +22,46 @@ section. The reference is `src/features/list-page-demo` (route `/list-page-demo`
 
 1. **Hook**: call `useListPage` (`@/components/ListPage/hooks/useListPage`) with the API functions.
 
-```ts
-const state = useListPage<IFoo, FooValues, FooFilters>({
-    getId: (foo) => foo.id,
-    getName: (foo) => foo.name,
-    initialFilters: { status: '' },
-    fetchPage: ({ page, pageSize, search, filters }) =>
-        apiGetFoos({ page, pageSize, search, status: filters.status }),
-    create: (values) => apiCreateFoo(values),
-    update: (foo, values) => apiUpdateFoo(foo.id, values),
-    remove: (foo) => apiDeleteFoo(foo.id),
-    labels: { add: t('foos.add') /* ... */ },
-})
-```
+    ```ts
+    const state = useListPage<IFoo, FooValues, FooFilters>({
+        getId: (foo) => foo.id,
+        getName: (foo) => foo.name,
+        initialFilters: { status: '' },
+        fetchPage: ({ page, pageSize, search, filters }) =>
+            apiGetFoos({ page, pageSize, search, status: filters.status }),
+        create: (values) => apiCreateFoo(values),
+        update: (foo, values) => apiUpdateFoo(foo.id, values),
+        remove: (foo) => apiDeleteFoo(foo.id),
+        labels: FOO_LABELS, // a constant outside the component
+    })
+    ```
 
-`fetchPage` must return the server envelope `{ items, page, pageSize, totalCount, totalPages }`
-(`PagedResult`, see `src/infrastructure/api/utils/paging.ts`). Leave out `create`, `update` or `remove` and its
-button disappears (use that while a backend route is flagged `comingSoon`; pass `enabled: false` to make no
-request at all). 2. **Columns**: a `ColumnDef<T>[]`. The Edit and Delete buttons are added as a last column. 3. **Form**: a section that gets `{ item, isSubmitting, onSubmit, onCancel }`. `item` is null when creating.
-`onSubmit(values)` resolves `true` when saved (the drawer closes and the list reloads) or `false` when the
-server refused: the drawer stays open with the typed values and the error is shown as a toast. 4. **Page shell**:
+    `fetchPage` must return the server envelope `{ items, page, pageSize, totalCount, totalPages }` (`PagedResult`, see
+    `src/infrastructure/api/utils/paging.ts`). Leave out `create`, `update` or `remove` and its button disappears (use
+    that while a backend route is flagged `comingSoon`; pass `enabled: false` to make no request at all).
 
-```tsx
-<ListPage
-    title="Foos"
-    state={state}
-    columns={columns}
-    filtersSlot={
-        <StatusFilter
-            value={state.filters.status}
-            onChange={(status) => state.setFilters({ status })}
-        />
-    }
-    renderForm={(context) => <FooForm {...context} />}
-/>
-```
+2. **Columns**: a `ColumnDef<T>[]`. The Edit and Delete buttons are added as a last column.
+
+3. **Form**: a section that gets `{ item, isSubmitting, onSubmit, onCancel }`. `item` is null when creating.
+   `onSubmit(values)` resolves `true` when saved (the drawer closes and the list reloads) or `false` when the server
+   refused: the drawer stays open with the typed values and the error is shown as a toast.
+
+4. **Page shell**:
+
+    ```tsx
+    <ListPage
+        title="Foos"
+        state={state}
+        columns={columns}
+        filtersSlot={
+            <StatusFilter
+                value={state.filters.status}
+                onChange={(status) => state.setFilters({ status })}
+            />
+        }
+        renderForm={(context) => <FooForm {...context} />}
+    />
+    ```
 
 ## Behaviour to know
 
@@ -65,7 +70,6 @@ server refused: the drawer stays open with the typed values and the error is sho
 - Success toasts and the server's error message come from `labels` and `showApiErrorToast`. Pass translated
   labels; any key left out is English.
 - Column sorting is not part of it: the list endpoints sort on the server and take no sort parameter yet.
-- `searchable={false}` hides the search box, for an endpoint that takes no search term.
 - `rowActions(item)` adds extra buttons before Edit and Delete. `drawerWidth` and `pageSizes` are optional.
 - Nothing here calls the API itself, so the generated client (#66) plugs in by changing the functions you pass.
 - Define `labels` outside the component (a constant) or memoize them. An object literal written inside the hook
@@ -75,3 +79,9 @@ server refused: the drawer stays open with the typed values and the error is sho
   and a `cell`, as in the demo, have no arrows.
 - A second submit while a save is in flight (a fast double Enter) is ignored, and the drawer ignores close
   requests (overlay, Esc, close button) until the save has answered.
+- A failed load shows an error message with a "Try again" button (`labels.loadFailed`, `labels.retry`) instead of an
+  empty table. `usePagedList` returns the error as `error`; the other lists that use it are unchanged.
+- The delete dialog cannot be closed (X, Esc, overlay) while the delete is running.
+- Cursor-paged endpoints (for example `GET /services`) take no `page` or `search` and answer a cursor, not
+  `PagedResult`. Pass `searchable={false}` to hide the search box. The table still needs a `PagedResult`, so for
+  now read the cursor pages in `fetchPage` into one page, or wait for a cursor variant of the hook.

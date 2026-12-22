@@ -20,7 +20,8 @@ const ConfirmRemoveDialog = ({
         cancelText={cancelText}
         confirmButtonProps={{ loading: isRemoving, disabled: isRemoving }}
         cancelButtonProps={{ disabled: isRemoving }}
-        onClose={onCancel}
+        closable={!isRemoving}
+        onClose={isRemoving ? undefined : onCancel}
         onCancel={onCancel}
         onConfirm={onConfirm}
     >

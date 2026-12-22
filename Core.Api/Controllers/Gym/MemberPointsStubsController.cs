@@ -1,4 +1,5 @@
 using Core.Api.Common.Responses;
+using Core.Api.Idempotency;
 using Core.Api.OpenApi;
 using Core.Api.Stubs;
 using Core.Api.Stubs.Samples;
@@ -31,6 +32,7 @@ public sealed class MemberPointsStubsController : ControllerBase
     /// <summary>Add or remove points with a reason (saved as the transaction note). Idempotency-Key header.</summary>
     [HttpPost("adjustments")]
     [Stub]
+    [Idempotent]
     [StubErrors("Member.NotFound", "Points.InsufficientBalance")]
     [ProducesResponseType<BaseResponse<PointsAdjustmentDto>>(StatusCodes.Status200OK)]
     public ActionResult<BaseResponse<PointsAdjustmentDto>> Adjust(

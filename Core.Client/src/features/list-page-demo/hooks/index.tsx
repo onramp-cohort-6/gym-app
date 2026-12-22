@@ -15,12 +15,12 @@ import type {
     RoleDemoValues,
 } from '../interfaces'
 
-const LEVELS: Record<number, string> = {
-    0: 'SuperAdmin',
-    1: 'Admin',
-}
+// Level 1 is Admin; every level from 2 up (User, Coach, Front desk, Member...) reads as "User" here. Level 0
+// (SuperAdmin) is retired and the backend refuses it, so it is not offered.
+const levelLabel = (level: number) => (level <= 1 ? 'Admin' : 'User')
 
-const levelLabel = (level: number) => LEVELS[level] ?? 'User'
+const matchesLevel = (level: number, filter: string) =>
+    filter === 'user' ? level >= 2 : String(level) === filter
 
 const LABELS = {
     add: 'Add role',
@@ -57,8 +57,8 @@ export default function useListPageDemo(): ListPageDemoState {
                 pageSize: 100,
                 search,
             })
-            const matching = all.data.items.filter(
-                (role) => String(role.level) === filters.level,
+            const matching = all.data.items.filter((role) =>
+                matchesLevel(role.level, filters.level),
             )
             const start = (page - 1) * pageSize
             return {
@@ -125,9 +125,8 @@ export default function useListPageDemo(): ListPageDemoState {
     const levelOptions = useMemo(
         () => [
             { value: '', label: 'All levels' },
-            { value: '0', label: 'SuperAdmin' },
             { value: '1', label: 'Admin' },
-            { value: '2', label: 'User' },
+            { value: 'user', label: 'User (level 2 and up)' },
         ],
         [],
     )

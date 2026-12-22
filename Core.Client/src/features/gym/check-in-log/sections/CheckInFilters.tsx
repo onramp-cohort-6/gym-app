@@ -7,23 +7,23 @@ const CheckInFilters = ({ filters, onChange }: CheckInLogFiltersProps) => {
     const { t } = useTranslation()
 
     const methods = [
-        { value: '', label: t('gym.checkIn.allMethods') },
-        { value: 'Qr', label: t('gym.checkIn.methods.Qr') },
+        { value: '', label: t('gym.checkInLog.allMethods') },
+        { value: 'Qr', label: t('gym.checkInLog.methods.Qr') },
         {
             value: 'StaffCorrection',
-            label: t('gym.checkIn.methods.StaffCorrection'),
+            label: t('gym.checkInLog.methods.StaffCorrection'),
         },
     ] as const
     const statuses = [
-        { value: '', label: t('gym.checkIn.allStatuses') },
-        { value: 'Accepted', label: t('gym.checkIn.statuses.Accepted') },
-        { value: 'Refused', label: t('gym.checkIn.statuses.Refused') },
+        { value: '', label: t('gym.checkInLog.allStatuses') },
+        { value: 'Accepted', label: t('gym.checkInLog.statuses.Accepted') },
+        { value: 'Refused', label: t('gym.checkInLog.statuses.Refused') },
     ] as const
 
     return (
         <>
             <label className="flex items-center gap-2 text-sm">
-                {t('gym.checkIn.from')}
+                {t('gym.checkInLog.from')}
                 <Input
                     size="sm"
                     type="date"
@@ -33,7 +33,7 @@ const CheckInFilters = ({ filters, onChange }: CheckInLogFiltersProps) => {
                 />
             </label>
             <label className="flex items-center gap-2 text-sm">
-                {t('gym.checkIn.to')}
+                {t('gym.checkInLog.to')}
                 <Input
                     size="sm"
                     type="date"

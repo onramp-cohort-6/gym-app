@@ -41,16 +41,19 @@ const CorrectionForm = ({
     const { t } = useTranslation()
 
     const schema = z.object({
-        userId: z.string().min(1, t('gym.checkIn.memberRequired')),
+        userId: z.string().min(1, t('gym.checkInLog.memberRequired')),
         date: z
             .string()
-            .min(1, t('gym.checkIn.dateRequired'))
-            .refine((value) => value <= today, t('gym.checkIn.dateInFuture')),
+            .min(1, t('gym.checkInLog.dateRequired'))
+            .refine(
+                (value) => value <= today,
+                t('gym.checkInLog.dateInFuture'),
+            ),
         reason: z
             .string()
             .trim()
-            .min(1, t('gym.checkIn.reasonRequired'))
-            .max(200, t('gym.checkIn.reasonTooLong')),
+            .min(1, t('gym.checkInLog.reasonRequired'))
+            .max(200, t('gym.checkInLog.reasonTooLong')),
     })
 
     const {
@@ -65,10 +68,10 @@ const CorrectionForm = ({
     return (
         <Form onSubmit={handleSubmit((values) => void onSubmit(values))}>
             <p className="mb-4 text-sm text-gray-500">
-                {t('gym.checkIn.correctionHint')}
+                {t('gym.checkInLog.correctionHint')}
             </p>
             <FormItem
-                label={t('gym.checkIn.member')}
+                label={t('gym.checkInLog.member')}
                 invalid={Boolean(errors.userId)}
                 errorMessage={errors.userId?.message}
             >
@@ -80,9 +83,9 @@ const CorrectionForm = ({
                             cacheOptions
                             componentAs={AsyncSelect}
                             loadOptions={loadMembers}
-                            placeholder={t('gym.checkIn.searchMember')}
+                            placeholder={t('gym.checkInLog.searchMember')}
                             noOptionsMessage={() =>
-                                t('gym.checkIn.typeToSearch')
+                                t('gym.checkInLog.typeToSearch')
                             }
                             onChange={(option) =>
                                 field.onChange(option?.value ?? '')
@@ -92,7 +95,7 @@ const CorrectionForm = ({
                 />
             </FormItem>
             <FormItem
-                label={t('gym.checkIn.day')}
+                label={t('gym.checkInLog.day')}
                 invalid={Boolean(errors.date)}
                 errorMessage={errors.date?.message}
             >
@@ -105,7 +108,7 @@ const CorrectionForm = ({
                 />
             </FormItem>
             <FormItem
-                label={t('gym.checkIn.reason')}
+                label={t('gym.checkInLog.reason')}
                 invalid={Boolean(errors.reason)}
                 errorMessage={errors.reason?.message}
             >
@@ -117,7 +120,7 @@ const CorrectionForm = ({
                             textArea
                             rows={3}
                             maxLength={200}
-                            placeholder={t('gym.checkIn.reasonPlaceholder')}
+                            placeholder={t('gym.checkInLog.reasonPlaceholder')}
                             {...field}
                         />
                     )}
@@ -130,10 +133,10 @@ const CorrectionForm = ({
                     disabled={isSubmitting}
                     onClick={onCancel}
                 >
-                    {t('gym.checkIn.cancel')}
+                    {t('gym.checkInLog.cancel')}
                 </Button>
                 <Button type="submit" variant="solid" loading={isSubmitting}>
-                    {t('gym.checkIn.save')}
+                    {t('gym.checkInLog.save')}
                 </Button>
             </div>
         </Form>

@@ -36,12 +36,12 @@ export default function useCheckInLog(): CheckInLogState {
 
     const labels = useMemo(
         () => ({
-            add: t('gym.checkIn.addCorrection'),
-            createTitle: t('gym.checkIn.addCorrection'),
-            created: t('gym.checkIn.corrected'),
-            saveFailed: t('gym.checkIn.saveFailed'),
-            save: t('gym.checkIn.save'),
-            cancel: t('gym.checkIn.cancel'),
+            add: t('gym.checkInLog.addCorrection'),
+            createTitle: t('gym.checkInLog.addCorrection'),
+            created: t('gym.checkInLog.corrected'),
+            saveFailed: t('gym.checkInLog.saveFailed'),
+            save: t('gym.checkInLog.save'),
+            cancel: t('gym.checkInLog.cancel'),
         }),
         [t],
     )
@@ -88,13 +88,13 @@ export default function useCheckInLog(): CheckInLogState {
         () => [
             {
                 id: 'checkedInAt',
-                header: t('gym.checkIn.time'),
+                header: t('gym.checkInLog.time'),
                 cell: ({ row }) =>
                     parseTimestamp(row.original.checkedInAt).toLocaleString(),
             },
             {
                 id: 'member',
-                header: t('gym.checkIn.member'),
+                header: t('gym.checkInLog.member'),
                 cell: ({ row }) => (
                     <span className="font-medium">
                         {row.original.memberName}
@@ -103,28 +103,32 @@ export default function useCheckInLog(): CheckInLogState {
             },
             {
                 id: 'localDate',
-                header: t('gym.checkIn.day'),
+                header: t('gym.checkInLog.day'),
                 cell: ({ row }) => showGymDate(row.original.localDate),
             },
             {
                 id: 'method',
-                header: t('gym.checkIn.method'),
+                header: t('gym.checkInLog.method'),
                 cell: ({ row }) => (
-                    <Tag>{t(`gym.checkIn.methods.${row.original.method}`)}</Tag>
+                    <Tag>
+                        {t(`gym.checkInLog.methods.${row.original.method}`)}
+                    </Tag>
                 ),
             },
             {
                 id: 'status',
-                header: t('gym.checkIn.status'),
+                header: t('gym.checkInLog.status'),
                 cell: ({ row }) => (
                     <div className="flex flex-col gap-1">
                         <Tag>
-                            {t(`gym.checkIn.statuses.${row.original.status}`)}
+                            {t(
+                                `gym.checkInLog.statuses.${row.original.status}`,
+                            )}
                         </Tag>
                         {row.original.refusalReason && (
                             <span className="text-xs text-gray-500">
                                 {t(
-                                    `gym.checkIn.refusals.${row.original.refusalReason}`,
+                                    `gym.checkInLog.refusals.${row.original.refusalReason}`,
                                 )}
                             </span>
                         )}
@@ -133,17 +137,17 @@ export default function useCheckInLog(): CheckInLogState {
             },
             {
                 id: 'distance',
-                header: t('gym.checkIn.distance'),
+                header: t('gym.checkInLog.distance'),
                 cell: ({ row }) =>
                     row.original.distanceMeters === null
                         ? '—'
-                        : t('gym.checkIn.meters', {
+                        : t('gym.checkInLog.meters', {
                               count: row.original.distanceMeters,
                           }),
             },
             {
                 id: 'correction',
-                header: t('gym.checkIn.correction'),
+                header: t('gym.checkInLog.correction'),
                 cell: ({ row }) =>
                     row.original.correctedByName ? (
                         <div className="flex flex-col">

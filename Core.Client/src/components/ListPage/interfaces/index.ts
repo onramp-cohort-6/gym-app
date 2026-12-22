@@ -20,6 +20,8 @@ export interface ListPageLabels {
     removed: string
     saveFailed: string
     removeFailed: string
+    loadFailed: string
+    retry: string
 }
 
 /** What one page request carries: the paging and search of the shared list, plus the active filters. */
@@ -116,9 +118,9 @@ export interface ListPageProps<
     filtersSlot?: ReactNode
     /** Extra buttons in each row's actions cell, before Edit and Delete. */
     rowActions?: (item: T) => ReactNode
-    /** Hide the search box for a list whose endpoint takes no search term. */
-    searchable?: boolean
     drawerWidth?: number
+    /** Show the search box (default true). Turn it off for endpoints that take no search, such as cursor-paged lists. */
+    searchable?: boolean
     pageSizes?: number[]
 }
 
