@@ -9,6 +9,7 @@
 		--primary-deep: #c40037;
 		--primary-mild: #ff527b;
 		--primary-subtle: #ea01421a;
+		--primary-text: #ea0142;
 		--error: #ba1a1a;
 		--error-subtle: #ba1a1a1a;
 		--success: #15803d;
@@ -37,6 +38,8 @@
 		--primary-deep: #c40037;
 		--primary-mild: #ff527b;
 		--primary-subtle: #ea01422e;
+		/* accent-foreground: #ea0142 is only 3.6:1 as text on the navy surface. */
+		--primary-text: #ff527b;
 		--error: #ff897d;
 		--error-subtle: #ff897d1f;
 		--success: #4ade80;
@@ -57,6 +60,19 @@
 		--gray-900: #1d242e;
 		--gray-950: #191f28;
 	}
+}
+
+/* `text-primary` reads its own colour, so the brand fill (white text on it) stays #ea0142 in both modes. */
+@theme inline {
+	--text-color-primary: var(--primary-text);
+}
+
+/*
+ * White text on a red fill (the count badge): dark mode's --error (#ff897d) is a text colour, too light under
+ * white, so the fill takes the design tokens' `error`.
+ */
+.dark .bg-error.text-white {
+	background-color: #ba1a1a;
 }
 
 @layer base {
