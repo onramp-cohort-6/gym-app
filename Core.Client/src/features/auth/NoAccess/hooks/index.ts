@@ -41,7 +41,8 @@ function pickCandidates(workspaces: WorkspaceMembership[]) {
  * The no-access screen. A session that reaches it has no dashboard.access in its current gym. It reads the person's
  * gyms once (GET /auth/my-workspaces): with no candidate the session is ended; with one the switch happens by itself;
  * with several the person chooses. After a switch the new token's permissions are read: with dashboard access the
- * app reloads into that gym, without it the screen says so and offers the rest. It never switches by itself twice.
+ * app reloads into that gym, without it the screen says so and offers the rest, or ends the session when none is left.
+ * It never switches by itself twice.
  * The session stays live while there is something to choose, and ends when the person asks to sign in again.
  */
 export function useNoAccess(): NoAccessState {
@@ -55,7 +56,15 @@ export function useNoAccess(): NoAccessState {
     const [target, setTarget] = useState<WorkspaceMembership | null>(null)
     const [notice, setNotice] = useState<NoAccessNotice | null>(null)
 
-    const open = async (workspace: WorkspaceMembership) => {
+    const endSession = () => {
+        setPhase('none')
+        void signOutInPlace()
+    }
+
+    const open = async (
+        workspace: WorkspaceMembership,
+        offered: WorkspaceMembership[],
+    ) => {
         setTarget(workspace)
         setNotice(null)
         setPhase('switching')
@@ -72,9 +81,14 @@ export function useNoAccess(): NoAccessState {
                 return
             }
             setNotice({ kind: 'denied', gymName: gymName(workspace) })
-            setCandidates((list) =>
-                list.filter((w) => w.workspaceId !== workspace.workspaceId),
+            const remaining = offered.filter(
+                (w) => w.workspaceId !== workspace.workspaceId,
             )
+            setCandidates(remaining)
+            if (remaining.length === 0) {
+                endSession()
+                return
+            }
         } catch {
             setNotice({ kind: 'failed', gymName: gymName(workspace) })
         }
@@ -85,11 +99,6 @@ export function useNoAccess(): NoAccessState {
         if (!authenticated || started.current) return
         started.current = true
 
-        const endSession = () => {
-            setPhase('none')
-            void signOutInPlace()
-        }
-
         apiGetMyWorkspaces()
             .then((res) => {
                 const list = pickCandidates(res.data ?? [])
@@ -99,18 +108,19 @@ export function useNoAccess(): NoAccessState {
                 }
                 setCandidates(list)
                 if (list.length === 1) {
-                    void open(list[0])
+                    void open(list[0], list)
                     return
                 }
                 setPhase('choose')
             })
             .catch(endSession)
+        // Runs once per signed-in visit (`started`); `open` and `endSession` are new on every render.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [authenticated])
 
     const openWorkspace = (workspaceId: string) => {
         const workspace = candidates.find((w) => w.workspaceId === workspaceId)
-        if (workspace && phase !== 'switching') void open(workspace)
+        if (workspace && phase !== 'switching') void open(workspace, candidates)
     }
 
     const signInAgain = () => {
