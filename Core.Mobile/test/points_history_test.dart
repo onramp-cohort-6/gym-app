@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
@@ -42,6 +43,35 @@ void main() {
       expect(spent.items.every((row) => row.points < 0), isTrue);
       expect(spent.items, isNotEmpty);
     });
+  });
+
+  test('a gym switch starts again from the first page', () async {
+    final container = ProviderContainer(
+      overrides: [pointsRepositoryProvider.overrideWithValue(sample())],
+    );
+    addTearDown(container.dispose);
+    container.listen(pointsHistoryProvider, (_, _) {});
+    await container.read(pointsHistoryProvider.future);
+    await container.read(pointsHistoryProvider.notifier).loadMore();
+    expect(container.read(pointsHistoryProvider).value!.items.length, 20);
+
+    container.read(activeGymIdProvider.notifier).set('g2');
+    final reloaded = await container.read(pointsHistoryProvider.future);
+    expect(reloaded.items.length, 10);
+  });
+
+  test('a page that arrives after a gym switch is dropped', () async {
+    final container = ProviderContainer(
+      overrides: [pointsRepositoryProvider.overrideWithValue(sample())],
+    );
+    addTearDown(container.dispose);
+    container.listen(pointsHistoryProvider, (_, _) {});
+    await container.read(pointsHistoryProvider.future);
+    final more = container.read(pointsHistoryProvider.notifier).loadMore();
+    container.read(activeGymIdProvider.notifier).set('g2');
+    await more;
+    final reloaded = await container.read(pointsHistoryProvider.future);
+    expect(reloaded.items.length, 10);
   });
 
   test('loadMore appends the next page and stops at the end', () async {
