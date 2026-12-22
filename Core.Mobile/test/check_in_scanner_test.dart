@@ -211,6 +211,25 @@ void main() {
     expect(repository.requests.map((request) => request.key).toSet().length, 1);
   });
 
+  testWidgets('a retry from a new spot sends a new key', (tester) async {
+    await open(tester);
+    repository.loseAnswers = 1;
+    await tap(tester, 'fake camera');
+    expect(find.textContaining("wasn't sent"), findsOneWidget);
+
+    // The member moved a few metres, still inside the gym.
+    location.location = const LocationFound(33.8939, 35.5018);
+    final retry = container
+        .read(checkInControllerProvider.notifier)
+        .submitScan(SampleCheckInRepository.qrToken);
+    await tester.pumpAndSettle();
+    expect(await retry, isA<CheckInRefused>());
+    expect(repository.requests, hasLength(2));
+    expect(repository.requests.first.latitude, isNot(33.8939));
+    expect(repository.requests.last.latitude, 33.8939);
+    expect(repository.requests.first.key, isNot(repository.requests.last.key));
+  });
+
   testWidgets('the camera is off while another tab is open', (tester) async {
     await open(tester);
     expect(find.text('fake camera'), findsOneWidget);

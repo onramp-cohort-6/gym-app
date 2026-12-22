@@ -44,9 +44,12 @@ final checkInControllerProvider = NotifierProvider<CheckInController, bool>(
 );
 
 class CheckInController extends Notifier<bool> {
-  /// The `Idempotency-Key` of a scan that has no answer yet. A retry after a
-  /// lost connection reuses it, so it can never count twice.
-  String? _pendingKey;
+  /// The last request that got no answer, with its `Idempotency-Key`. The
+  /// server takes one key for one request only, so a retry reuses the key
+  /// when it sends exactly the same code and location, and gets a new key
+  /// when either changed. A check-in that did count then comes back as
+  /// already checked in today, never as a second visit.
+  _PendingCheckIn? _pending;
 
   @override
   bool build() => false;
@@ -81,17 +84,36 @@ class CheckInController extends Notifier<bool> {
     state = true;
     try {
       final (qrToken, latitude, longitude) = await read();
+      final previous = _pending;
+      final request =
+          previous != null &&
+              previous.qrToken == qrToken &&
+              previous.latitude == latitude &&
+              previous.longitude == longitude
+          ? previous
+          : _PendingCheckIn(qrToken, latitude, longitude, newIdempotencyKey());
+      _pending = request;
       final outcome = await repository.checkIn(
-        qrToken: qrToken,
-        latitude: latitude,
-        longitude: longitude,
-        idempotencyKey: _pendingKey ??= newIdempotencyKey(),
+        qrToken: request.qrToken,
+        latitude: request.latitude,
+        longitude: request.longitude,
+        idempotencyKey: request.key,
       );
-      _pendingKey = null;
+      _pending = null;
       return outcome;
     } finally {
       state = false;
       ref.invalidate(checkInStatusProvider);
     }
   }
+}
+
+/// One check-in request and the key it was sent with.
+class _PendingCheckIn {
+  const _PendingCheckIn(this.qrToken, this.latitude, this.longitude, this.key);
+
+  final String qrToken;
+  final double? latitude;
+  final double? longitude;
+  final String key;
 }
