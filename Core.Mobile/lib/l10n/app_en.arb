@@ -704,6 +704,26 @@
   "checkInSampleFarAway": "Far from the gym",
   "checkInSampleWrongQr": "Wrong QR code",
   "checkInSampleNoLocation": "No location",
+  "notificationsTabAll": "All",
+  "notificationsTabUnread": "Unread",
+  "notificationsTabUnreadCount": "Unread ({count})",
+  "@notificationsTabUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsMarkAllRead": "Mark all read",
+  "notificationsToday": "Today",
+  "notificationsYesterday": "Yesterday",
+  "notificationsEarlier": "Earlier",
+  "notificationsEmptyTitle": "No notifications",
+  "notificationsUnreadEmptyTitle": "No unread notifications",
+  "notificationsEmptyMessage": "You're all caught up.",
+  "notificationsUnreadDot": "Unread",
+  "notificationsActionError": "Couldn't update your notifications. Try again.",
+  "notificationsLoadMore": "Load more",
 
   "apiErrorChallengeNotActive": "This challenge is not active.",
   "apiErrorShopOutOfStock": "This item is out of stock.",
