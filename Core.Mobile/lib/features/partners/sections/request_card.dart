@@ -1,4 +1,3 @@
-import 'package:gymhive/features/partners/partners_format.dart';
 import 'package:gymhive/infrastructure/api/partners_api.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -33,7 +32,7 @@ class RequestCard extends StatelessWidget {
     final muted = textTheme.bodySmall!.copyWith(
       color: AppColors.onSurfaceVariant,
     );
-    final day = westernDigits(DateFormat.MMMd(language));
+    final day = DateFormat.MMMd(language);
     final isPending = request.status == PartnerRequestStatus.pending;
     final suggested = request.suggestedTimeUtc?.toLocal();
     final message = request.message?.trim();
@@ -116,9 +115,8 @@ class RequestCard extends StatelessWidget {
               suggested == null
                   ? l10n.partnerRequestOwnTimes
                   : l10n.partnerRequestSuggested(
-                      westernDigits(DateFormat.MMMEd(language))
-                          .format(suggested),
-                      westernDigits(DateFormat.jm(language)).format(suggested),
+                      DateFormat.MMMEd(language).format(suggested),
+                      DateFormat.jm(language).format(suggested),
                     ),
               style: muted.tabular,
             ),
