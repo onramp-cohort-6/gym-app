@@ -1,4 +1,5 @@
 using Core.Api.Common.Responses;
+using Core.Api.Idempotency;
 using Core.Api.OpenApi;
 using Core.Api.Stubs;
 using Core.Api.Stubs.Samples;
@@ -21,6 +22,7 @@ public sealed class BookingsStubsController : ControllerBase
     /// <summary>Book a session: Requested, or Approved at once when the service needs no approval. Idempotency-Key header. Any member.</summary>
     [HttpPost]
     [Stub]
+    [Idempotent]
     [StubErrors("Session.NotFound", "Booking.SessionFull", "Booking.AlreadyBooked", "Session.NotBookable")]
     [ProducesResponseType<BaseResponse<BookingCreatedDto>>(StatusCodes.Status200OK)]
     public ActionResult<BaseResponse<BookingCreatedDto>> Create(
