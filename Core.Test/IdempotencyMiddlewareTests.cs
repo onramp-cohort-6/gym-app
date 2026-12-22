@@ -36,7 +36,7 @@ public sealed class IdempotencyMiddlewareTests(PgContainerFixture pg) : Integrat
         var ctx = new DefaultHttpContext();
         ctx.Request.Method = HttpMethods.Post;
         ctx.Request.Path = path;
-        ctx.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
+        ctx.Request.Body = new NetworkLikeStream(Encoding.UTF8.GetBytes(body));
         ctx.Response.Body = new MemoryStream();
         if (key is not null) ctx.Request.Headers["Idempotency-Key"] = key;
         ctx.User = new ClaimsPrincipal(new ClaimsIdentity(
@@ -191,6 +191,25 @@ public sealed class IdempotencyMiddlewareTests(PgContainerFixture pg) : Integrat
 
         Assert.Equal(4, runs[0]);
         Assert.Null(again.Replayed);
+    }
+
+    /// <summary>A request body over the limit is 413 and the action does not run.</summary>
+    [Fact]
+    public async Task Oversized_request_body_is_413()
+    {
+        var runs = new int[1];
+
+        var reply = await SendAsync(Guid.NewGuid(), Guid.NewGuid().ToString(), new string('y', 5000), Counting(runs), maxBody: 1024);
+
+        Assert.Equal(413, reply.Status);
+        Assert.Contains("Idempotency.BodyTooLarge", reply.Body);
+        Assert.Equal(0, runs[0]);
+    }
+
+    /// <summary>A request body that cannot seek, like the one Kestrel gives: only then does request buffering wrap it.</summary>
+    private sealed class NetworkLikeStream(byte[] content) : MemoryStream(content)
+    {
+        public override bool CanSeek => false;
     }
 
     /// <summary>A key that is not a UUID is 422 Idempotency.KeyInvalid and the action does not run.</summary>

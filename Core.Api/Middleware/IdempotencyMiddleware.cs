@@ -123,7 +123,8 @@ public sealed class IdempotencyMiddleware(RequestDelegate next)
     /// <summary>SHA-256 over method, path, query and body, so another target or payload under the same key is a reuse. Null when the body exceeds the limit.</summary>
     private static async Task<string?> HashRequestAsync(HttpRequest request, int maxBytes, CancellationToken ct)
     {
-        request.EnableBuffering(bufferThreshold: maxBytes, bufferLimit: maxBytes);
+        // No bufferLimit: it would throw (500) before the check below could answer 413.
+        request.EnableBuffering(bufferThreshold: maxBytes);
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         sha.AppendData(Encoding.UTF8.GetBytes($"{request.Method}\n{request.Path}{request.QueryString}\n"));
 
