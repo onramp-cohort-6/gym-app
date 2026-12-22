@@ -82,7 +82,7 @@ const UsersTableSection = ({
                         .filter(Boolean)
                         .join(' ')
                     return (
-                        <div className="flex items-center gap-3 -ml-3">
+                        <div className="flex items-center gap-3 -ms-3">
                             <Avatar
                                 src={row.original.avatarUrl || undefined}
                                 size={36}

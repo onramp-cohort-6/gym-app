@@ -16,7 +16,7 @@ The status list is in the "Error codes" bullet of the [API contract](api-contrac
 
 - `code` is for the apps. `message` is English, for logs and developers.
 - The member app picks its Arabic or English text from `code`. An unknown or missing code shows the app's general error, never the API's `message`.
-- The shared mobile helper for this comes with card 2 of S0.10 and is not built yet. The dashboard still shows the API's `message` today.
+- The shared mobile helper for this is `apiErrorMessage` (`Core.Mobile/lib/app/api_error_messages.dart`). The dashboard still shows the API's `message` today.
 
 ## Adding a code
 

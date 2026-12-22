@@ -30,8 +30,8 @@ const TopPerformingPages = ({ data }: TopPerformingPagesProps) => {
                     <THead>
                         <Tr>
                             <Th className="px-0!">Page url</Th>
-                            <Th className="text-right! max-w-[100px]">Views</Th>
-                            <Th className="px-0! text-right! max-w-[100px]">
+                            <Th className="text-end! max-w-[100px]">Views</Th>
+                            <Th className="px-0! text-end! max-w-[100px]">
                                 Unique visitors
                             </Th>
                         </Tr>

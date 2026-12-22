@@ -210,7 +210,7 @@ export const protectedRoutes: Routes = [
             FEATURE_KEYS.notificationsCompose,
             () => import('@/features/notifications/compose'),
         ),
-        authority: ['admin', 'super_admin'],
+        authority: ['notifications.manage', 'super_admin'],
     },
     {
         key: 'notificationsSent',
@@ -219,7 +219,7 @@ export const protectedRoutes: Routes = [
             FEATURE_KEYS.notificationsSent,
             () => import('@/features/notifications/sent'),
         ),
-        authority: ['admin', 'super_admin'],
+        authority: ['notifications.manage', 'super_admin'],
     },
     {
         key: 'activityLog',

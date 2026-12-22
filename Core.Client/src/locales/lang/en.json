@@ -25,8 +25,12 @@
         "jobs": "Jobs",
         "gym": "Gym",
         "checkInSetup": "Check-in QR",
-        "shopProducts": "Products",
+        "dashboard": "Dashboard",
+        "userManagement": "User Management",
+        "accountRolesPermissions": "Roles & Permissions",
+        "notifications": "Notifications",
         "shopCategories": "Categories",
+        "shopProducts": "Products",
         "shopReservations": "Reservations",
         "pointRules": "Point rules",
         "adjustPoints": "Adjust points"
@@ -247,6 +251,10 @@
             "prev": "Previous",
             "next": "Next"
         }
+    },
+    "authSide": {
+        "title": "Run your gym from one place",
+        "body": "Members, classes and check-ins, in the same colors as the member app."
     },
     "signIn": {
         "identifier": "Email or username",
@@ -600,6 +608,18 @@
             "failed": "Could not turn on push notifications for this browser"
         }
     },
+    "noAccess": {
+        "title": "No access",
+        "body": "This dashboard is for gym staff. Please use the mobile app.",
+        "signInAgain": "Sign in with a different account",
+        "checking": "Checking your other gyms…",
+        "opening": "Opening {{gym}}…",
+        "chooseTitle": "Choose a gym to open",
+        "chooseBody": "You have no dashboard access in the gym you signed in to. Pick another gym to continue.",
+        "open": "Open",
+        "denied": "You don't have dashboard access in {{gym}}.",
+        "failed": "Couldn't open {{gym}}. Try again."
+    },
     "workspaceBranding": {
         "title": "Branding and settings",
         "switchFirst": "Switch to this workspace to edit its branding, time zone and currency.",
@@ -646,18 +666,12 @@
         "unavailable": "Not available yet.",
         "shop": {
             "categories": "Categories",
-            "products": "Products",
             "addCategory": "Add category",
             "editCategory": "Edit category",
-            "addProduct": "Add product",
-            "editProduct": "Edit product",
             "searchCategories": "Search categories...",
             "categoryCreated": "Category added",
             "categoryUpdated": "Category saved",
-            "productCreated": "Product added",
-            "productUpdated": "Product saved",
             "saveFailed": "Could not save. Try again.",
-            "loadFailed": "Could not load this product.",
             "edit": "Edit",
             "save": "Save",
             "cancel": "Cancel",
@@ -667,6 +681,16 @@
             "on": "Active",
             "off": "Off",
             "active": "Active",
+            "required": "Required",
+            "wholeNumber": "Enter a whole number",
+            "listLoadFailed": "Could not load the list.",
+            "retry": "Retry",
+            "products": "Products",
+            "addProduct": "Add product",
+            "editProduct": "Edit product",
+            "productCreated": "Product added",
+            "productUpdated": "Product saved",
+            "loadFailed": "Could not load this product.",
             "category": "Category",
             "allCategories": "All categories",
             "price": "Price",
@@ -685,11 +709,7 @@
             "choosePhoto": "Choose photo",
             "hasPhoto": "Photo added",
             "photoFailed": "Could not upload the photo.",
-            "required": "Required",
-            "amount": "Enter an amount of 0 or more",
-            "wholeNumber": "Enter a whole number",
-            "listLoadFailed": "Could not load the list.",
-            "retry": "Retry"
+            "amount": "Enter an amount of 0 or more"
         },
         "reservations": {
             "title": "Reservations",
@@ -775,5 +795,13 @@
             "loadMore": "Load more",
             "retry": "Retry"
         }
+    },
+    "language": {
+        "title": "Language",
+        "description": "Choose the language the app is displayed in.",
+        "comingSoon": "Coming soon",
+        "french": "French",
+        "spanish": "Spanish",
+        "german": "German"
     }
 }

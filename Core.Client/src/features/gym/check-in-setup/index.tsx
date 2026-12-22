@@ -24,6 +24,7 @@ const CheckInSetup = () => {
                 />
                 <JoinCodeCard
                     joinCode={state.joinCode}
+                    canRegenerate={state.canRegenerateJoinCode}
                     onRegenerate={() => state.ask('newJoinCode')}
                     onRetry={state.reload}
                 />

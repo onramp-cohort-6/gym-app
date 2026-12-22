@@ -37,6 +37,7 @@ public sealed class TenancyArchitectureTests
         ["Ticket"] = (Kind.GymExplicit, "WorkspaceId"),
         ["WebhookDelivery"] = (Kind.GymExplicit, "WorkspaceId; the dispatch job reads across workspaces"),
         ["WebhookSubscription"] = (Kind.GymExplicit, "WorkspaceId"),
+        ["IdempotencyRecord"] = (Kind.GymExplicit, "UserId + WorkspaceId from the token claims; the middleware runs before the session gym is set"),
         ["WorkspaceInvite"] = (Kind.GymExplicit, "WorkspaceId; the public accept link has no session"),
         ["WorkspaceMembership"] = (Kind.GymExplicit, "WorkspaceId; read at sign-in before a session workspace exists"),
 

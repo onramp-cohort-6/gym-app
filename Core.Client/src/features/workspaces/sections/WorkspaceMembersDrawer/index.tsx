@@ -150,7 +150,7 @@ const WorkspaceMembersDrawer = ({
                                 >
                                     <button
                                         type="button"
-                                        className="min-w-0 flex-1 py-3 flex items-center justify-between gap-2 text-left hover:bg-gray-50 dark:hover:bg-gray-700 -mx-1 px-1 rounded"
+                                        className="min-w-0 flex-1 py-3 flex items-center justify-between gap-2 text-start hover:bg-gray-50 dark:hover:bg-gray-700 -mx-1 px-1 rounded"
                                         onClick={() =>
                                             openUserWorkspaces(member)
                                         }
