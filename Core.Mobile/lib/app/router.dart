@@ -684,14 +684,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.memberPattern,
         builder: (context, state) =>
             MemberProfilePage(userId: state.pathParameters['userId']!),
-        routes: [
-          _placeholder(
-            AppRoutes.memberPattern,
-            AppRoutes.trainTogetherPattern,
-            AppScreen.trainTogether,
-            idParam: 'userId',
-          ),
-        ],
+      ),
+      // Not nested under the member page, so it opens over whichever page
+      // pushed it.
+      top(
+        AppRoutes.trainTogetherPattern,
+        AppScreen.trainTogether,
+        idParam: 'userId',
       ),
     ],
   );
