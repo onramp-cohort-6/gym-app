@@ -30,7 +30,7 @@ const SettingsMenu = ({ currentView, onChangeView }: SettingsMenuProps) => {
                     // the main app sidebar itself uses (see `_menu-item.css`), and stays readable
                     // for every preset/mode combination since the text always reads in the primary
                     // hue rather than assuming it contrasts against a solid fill.
-                    className={`text-left px-4 py-2 rounded-lg font-medium transition-colors ${
+                    className={`text-start px-4 py-2 rounded-lg font-medium transition-colors ${
                         currentView === item.key
                             ? 'bg-primary-subtle text-primary'
                             : 'hover:bg-gray-100 dark:hover:bg-gray-700'

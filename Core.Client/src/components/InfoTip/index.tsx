@@ -16,7 +16,7 @@ const InfoTip = ({
         placement={placement}
         className="max-w-xs whitespace-normal"
         title={
-            <span className="block text-left">
+            <span className="block text-start">
                 <span className="block">{description}</span>
                 {example && (
                     <span className="mt-1 block opacity-80">

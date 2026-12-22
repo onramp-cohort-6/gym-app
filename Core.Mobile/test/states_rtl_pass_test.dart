@@ -5,8 +5,11 @@ import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
+import 'package:gymhive/app/staff_shortcuts_provider.dart';
 import 'package:gymhive/features/assistant/assistant_providers.dart';
 import 'package:gymhive/features/assistant/assistant_repository.dart';
+import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_providers.dart';
+import 'package:gymhive/infrastructure/api/staff_api.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_http.dart';
@@ -66,6 +69,7 @@ final _screens = <(String, SessionState)>[
   (AppRoutes.settings, _active),
   (AppRoutes.security, _active),
   (AppRoutes.privacy, _active),
+  (AppRoutes.staff, _active),
   (AppRoutes.leaveGym, _active),
   (AppRoutes.chats, _active),
   (AppRoutes.generalChannel, _active),
@@ -99,6 +103,14 @@ void main() {
             ),
             assistantRepositoryProvider.overrideWithValue(
               FakeAssistantRepository(latency: Duration.zero),
+            ),
+            joinRequestCountProvider.overrideWith((ref, gymId) => 5),
+            staffShortcutsProvider.overrideWith(
+              (ref, gymId) => const StaffShortcutsDto(
+                pendingBookings: 1234,
+                openReservations: 2,
+                todaysCheckIns: 41,
+              ),
             ),
           ],
         );

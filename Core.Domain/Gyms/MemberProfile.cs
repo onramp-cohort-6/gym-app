@@ -16,6 +16,9 @@ public enum ExperienceLevel
 /// </summary>
 public sealed class MemberProfile : IGymScoped
 {
+    /// <summary>Length of a member's personal invite code.</summary>
+    public const int InviteCodeLength = 10;
+
     public Guid WorkspaceMembershipId { get; set; }
     public WorkspaceMembership WorkspaceMembership { get; set; } = null!;
 
@@ -33,6 +36,11 @@ public sealed class MemberProfile : IGymScoped
     public string? PreferredTimes { get; set; }
 
     public bool LookingForPartner { get; set; }
-    public bool DmsEnabled { get; set; }
     public bool ShowOnLeaderboard { get; set; } = true;
+
+    /// <summary>
+    /// The member's personal invite code (10 characters, made on first use). Unique across all gyms, so
+    /// <c>POST /gyms/join</c> can resolve it without a gym. Gym join codes are 8 characters, so the two never clash.
+    /// </summary>
+    public string? InviteCode { get; set; }
 }
