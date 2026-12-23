@@ -167,6 +167,16 @@ const navigationConfig: NavigationTree[] = [
                 authority: [PERMISSION.knowledgeManage],
                 subMenu: [],
             },
+            {
+                key: 'gym.escalations',
+                path: '/gym/escalations',
+                title: 'Escalations',
+                translateKey: 'nav.gymEscalations',
+                icon: 'gymEscalations',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.knowledgeManage],
+                subMenu: [],
+            },
         ],
     },
     {
