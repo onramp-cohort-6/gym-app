@@ -101,7 +101,7 @@ void main() {
       (AppRoutes.checkInSuccess, 'Checked in', null),
       (AppRoutes.checkInRefused, 'Check-in refused', null),
       (AppRoutes.generalChannel, '# General', null),
-      (AppRoutes.directChat('d1'), 'Chat', 'd1'),
+      (AppRoutes.directChat('d1'), 'Chat', null),
       (AppRoutes.partners, 'Find training partners', null),
       (AppRoutes.partnerRequests, 'Partner requests', null),
       (AppRoutes.partnership('pt1'), 'My partnership', null),
