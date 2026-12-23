@@ -42,8 +42,8 @@ public sealed class PointsLedger(CoreDbContext dbContext) : IPointsLedger
             .Where(s => s.WorkspaceId == request.WorkspaceId).Select(s => (int?)s.DailyPointCap).FirstOrDefaultAsync(cancellationToken)
             ?? GymSettings.DefaultDailyPointCap;
 
-        // The best double-points window running at that moment (windows of one gym may not overlap, but be safe).
-        var window = await dbContext.DoublePointsWindows.IgnoreQueryFilters().AsNoTracking()
+        // The best double-points window running at that moment, for the check-in rule only (windows of one gym may not overlap, but be safe).
+        var window = !request.AppliesDoubleWindow ? null : await dbContext.DoublePointsWindows.IgnoreQueryFilters().AsNoTracking()
             .Where(w => w.WorkspaceId == request.WorkspaceId && w.StartsAt <= request.OccurredAt && w.EndsAt > request.OccurredAt)
             .OrderByDescending(w => w.Multiplier).Select(w => (int?)w.Multiplier).FirstOrDefaultAsync(cancellationToken);
         var multiplier = window is > 1 ? window : null;
@@ -113,6 +113,52 @@ public sealed class PointsLedger(CoreDbContext dbContext) : IPointsLedger
 
             await tx.CommitAsync(cancellationToken);
             return Result<PointsResult>.Success(new PointsResult(transactionId, given, original, multiplier, balance, lifetime, level, WasReplay: false));
+        });
+    }
+
+    public async Task<Result<PointsResult>> RefundAsync(PointsRefundRequest request, CancellationToken cancellationToken = default)
+    {
+        if (request.Points <= 0)
+            return Result<PointsResult>.Failure(Error.Validation("Points.InvalidAmount", "Points to refund must be more than 0."));
+
+        var strategy = dbContext.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+            var connection = (NpgsqlConnection)dbContext.Database.GetDbConnection();
+            var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
+
+            await EnsureRowAsync(connection, transaction, request.WorkspaceId, request.UserId, cancellationToken);
+
+            // Only the spendable balance moves: lifetime points, the level and the daily cap counter stay as they are.
+            await using var update = new NpgsqlCommand("""
+                UPDATE "MemberPoints" SET "Balance" = "Balance" + @p
+                WHERE "WorkspaceId" = @w AND "UserId" = @u
+                RETURNING "Balance", "LifetimePoints", "LevelNumber"
+                """, connection, transaction);
+            update.Parameters.AddWithValue("w", request.WorkspaceId);
+            update.Parameters.AddWithValue("u", request.UserId);
+            update.Parameters.AddWithValue("p", request.Points);
+
+            int balance, lifetime, level;
+            await using (var reader = await update.ExecuteReaderAsync(cancellationToken))
+            {
+                await reader.ReadAsync(cancellationToken);
+                (balance, lifetime, level) = (reader.GetInt32(0), reader.GetInt32(1), reader.GetInt32(2));
+            }
+
+            var transactionId = Guid.NewGuid();
+            var inserted = await InsertLedgerRowAsync(connection, transaction, transactionId, request.WorkspaceId, request.UserId, request.Points,
+                null, null, PointReason.ShopRefund, request.Note, null, request.SourceType, request.SourceId, null,
+                request.IdempotencyKey, request.OccurredAt, cancellationToken);
+            if (!inserted)
+            {
+                await tx.RollbackAsync(cancellationToken);
+                return await ReplayAsync(request.WorkspaceId, request.UserId, request.IdempotencyKey, cancellationToken);
+            }
+
+            await tx.CommitAsync(cancellationToken);
+            return Result<PointsResult>.Success(new PointsResult(transactionId, request.Points, null, null, balance, lifetime, level, WasReplay: false));
         });
     }
 

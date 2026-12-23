@@ -34,8 +34,8 @@ public sealed class PointsLedgerTests(PgContainerFixture pg) : IntegrationTestBa
     }
 
     private PointsEarnRequest Earn(Workspace gym, User member, int points, string? key = null, bool capped = true, DateOnly? day = null,
-        PointReason reason = PointReason.Rule, DateTimeOffset? at = null)
-        => new(gym.Id, member.Id, points, reason, key ?? Guid.NewGuid().ToString(), at ?? DateTimeOffset.UtcNow, day ?? Today, CountsTowardCap: capped);
+        PointReason reason = PointReason.Rule, DateTimeOffset? at = null, bool doubled = false)
+        => new(gym.Id, member.Id, points, reason, key ?? Guid.NewGuid().ToString(), at ?? DateTimeOffset.UtcNow, day ?? Today, CountsTowardCap: capped, AppliesDoubleWindow: doubled);
 
     private async Task<(int Balance, int Lifetime, int Level, int Sum)> StateAsync(Workspace gym, User member)
     {
@@ -115,7 +115,7 @@ public sealed class PointsLedgerTests(PgContainerFixture pg) : IntegrationTestBa
         Assert.Equal((300, 300, 1, 300), await StateAsync(gym, member));
     }
 
-    /// <summary>A double-points window multiplies the award (and is stored on the row); the cap then applies to the doubled amount.</summary>
+    /// <summary>A double-points window multiplies an award that asks for it (the check-in rule) and stores the multiplier; the cap then applies to the doubled amount; other awards are never doubled.</summary>
     [Fact]
     public async Task Double_window_multiplies_and_the_cap_still_applies()
     {
@@ -132,13 +132,15 @@ public sealed class PointsLedgerTests(PgContainerFixture pg) : IntegrationTestBa
 
         await using var ctx = As(member.Id, member.Email!);
         var ledger = ctx.Get<IPointsLedger>();
-        var doubled = await ledger.EarnAsync(Earn(gym, member, 100));
-        var cut = await ledger.EarnAsync(Earn(gym, member, 150));
-        var outside = await ledger.EarnAsync(Earn(gym, member, 10, day: Today.AddDays(1), at: DateTimeOffset.UtcNow.AddDays(1)));
+        var doubled = await ledger.EarnAsync(Earn(gym, member, 100, doubled: true));
+        var cut = await ledger.EarnAsync(Earn(gym, member, 150, doubled: true));
+        var outside = await ledger.EarnAsync(Earn(gym, member, 10, day: Today.AddDays(1), at: DateTimeOffset.UtcNow.AddDays(1), doubled: true));
+        var notCheckIn = await ledger.EarnAsync(Earn(gym, member, 5, day: Today.AddDays(2)));
 
         Assert.Equal((200, 2m, (int?)null), (doubled.Value!.Points, doubled.Value.Multiplier, doubled.Value.OriginalPoints));
         Assert.Equal((100, (int?)300), (cut.Value!.Points, cut.Value.OriginalPoints));
         Assert.Equal((10, (decimal?)null), (outside.Value!.Points, outside.Value.Multiplier));
+        Assert.Equal((5, (decimal?)null), (notCheckIn.Value!.Points, notCheckIn.Value.Multiplier));
     }
 
     /// <summary>The same idempotency key pays once: the second call changes nothing and returns the first row.</summary>
@@ -235,5 +237,35 @@ public sealed class PointsLedgerTests(PgContainerFixture pg) : IntegrationTestBa
         Assert.Null(await ledger.GetRulePointsAsync(gym.Id, PointRuleCodes.Visit6));
         Assert.Null(await ledger.GetRulePointsAsync(gym.Id, PointRuleCodes.Streak3));
         Assert.Null(await ledger.GetRulePointsAsync(gym.Id, PointRuleCodes.BuddyDay));
+    }
+
+    /// <summary>A refund raises only the balance: no double window, no cap, no change to lifetime points or level; the same key refunds once.</summary>
+    [Fact]
+    public async Task Refund_gives_back_balance_only()
+    {
+        var (gym, member) = await SeedAsync();
+        await using (var db = SeedDb())
+        {
+            db.DoublePointsWindows.Add(new DoublePointsWindow
+            {
+                Id = Guid.NewGuid(), WorkspaceId = gym.Id, Name = "Now", StartsAt = DateTimeOffset.UtcNow.AddHours(-1),
+                EndsAt = DateTimeOffset.UtcNow.AddHours(1), Multiplier = 2, CreatedAt = DateTimeOffset.UtcNow,
+            });
+            await db.SaveChangesAsync();
+        }
+
+        await using var ctx = As(member.Id, member.Email!);
+        var ledger = ctx.Get<IPointsLedger>();
+        await ledger.EarnAsync(Earn(gym, member, 300));
+        await ledger.SpendAsync(new PointsSpendRequest(gym.Id, member.Id, 200, PointReason.ShopSpend, Guid.NewGuid().ToString(), DateTimeOffset.UtcNow));
+        var key = $"refund:{Guid.NewGuid()}";
+
+        var refund = await ledger.RefundAsync(new PointsRefundRequest(gym.Id, member.Id, 200, key, DateTimeOffset.UtcNow));
+        var again = await ledger.RefundAsync(new PointsRefundRequest(gym.Id, member.Id, 200, key, DateTimeOffset.UtcNow));
+
+        Assert.Equal((200, (int?)null, (decimal?)null, 300), (refund.Value!.Points, refund.Value.OriginalPoints, refund.Value.Multiplier, refund.Value.Balance));
+        Assert.True(again.Value!.WasReplay);
+        Assert.Equal((300, 300, 1, 300), await StateAsync(gym, member));
+        Assert.Equal("Points.InvalidAmount", (await ledger.RefundAsync(new PointsRefundRequest(gym.Id, member.Id, 0, "x", DateTimeOffset.UtcNow))).Error.Code);
     }
 }

@@ -49,6 +49,9 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `CheckIn.LocationDenied` | 422 | M4 | Member | We need your location to confirm you are at the gym. No points were added. | نحتاج إلى موقعك لنتأكد من وجودك في النادي. لم تتم إضافة أي نقاط. |
 | `CheckIn.AlreadyToday` | 409 | M4 | Member | You already checked in today. One check-in a day earns points. | لقد سجّلت حضورك اليوم. تسجيل حضور واحد في اليوم يمنحك النقاط. |
 | `CheckIn.NotAllowed` | 403 | M4 | Member | Only a member can check in. | يمكن للأعضاء فقط تسجيل الحضور. |
+| `Points.InsufficientBalance` | 409 | M4 | Member, staff | You don't have enough points for this. | ليس لديك نقاط كافية لهذا الإجراء. |
+| `Points.InvalidAmount` | 422 | M4 | Staff | The number of points must be more than 0. | يجب أن يكون عدد النقاط أكبر من صفر. |
+| `Points.IdempotencyKeyReused` | 409 | M4 | Staff | This request key was already used for something else. | تم استخدام مفتاح الطلب هذا لطلب آخر. |
 | `Challenge.NotActive` | 409 | M5 | Member | This challenge is not active. | هذا التحدي غير نشط. |
 | `Shop.OutOfStock` | 409 | M6 | Member | This item is out of stock. | نفدت كمية هذا المنتج. |
 | `Comment.ReplyTooDeep` | 422 | M7 | Member | You can't reply to a reply. Reply to the main comment. | لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي. |

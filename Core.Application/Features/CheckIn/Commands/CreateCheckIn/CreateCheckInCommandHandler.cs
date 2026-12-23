@@ -102,7 +102,9 @@ public sealed class CreateCheckInCommandHandler(
         var weekVisits = await checkInRepository.CountAcceptedAsync(caller.UserId, weekStart, weekEnd, cancellationToken);
 
         // Points: the check-in rule, then the weekly visit bonus this visit reaches. The check-in is already saved and a
-        // failure here never undoes it; each award has its own idempotency key, so a later retry cannot pay twice.
+        // failure here never undoes it; each award has its own idempotency key, so paying twice is impossible. A failed award
+        // is only logged: a second scan is refused (AlreadyToday) and does not pay it later, so a repair job is needed
+        // (accepted check-ins without their "checkin:{id}" ledger row; planned with the points jobs, M4.10-B).
         var breakdown = new List<PointsLineDto>();
         await TryAwardAsync(caller, checkIn, PointRuleCodes.CheckIn, "Check-in", $"checkin:{checkIn.Id}", isFirst: true, breakdown, cancellationToken);
         if (VisitBonusRules.TryGetValue(weekVisits, out var bonusCode))
@@ -137,7 +139,7 @@ public sealed class CreateCheckInCommandHandler(
             var paid = await pointsLedger.EarnAsync(new PointsEarnRequest(
                 caller.WorkspaceId, caller.UserId, points.Value, PointReason.Rule, key, checkIn.CheckedInAt, checkIn.LocalDate,
                 RuleCode: ruleCode, SourceType: "CheckIn", SourceId: checkIn.Id,
-                LastCheckInDate: isFirst ? checkIn.LocalDate : null), cancellationToken);
+                AppliesDoubleWindow: isFirst, LastCheckInDate: isFirst ? checkIn.LocalDate : null), cancellationToken);
             if (paid.IsSuccess)
                 breakdown.Add(new PointsLineDto(label, paid.Value!.Points));
             else
