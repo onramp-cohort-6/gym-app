@@ -14,6 +14,7 @@ export const PERMISSION = {
     shopFulfil: 'shop.fulfil',
     pointsRulesManage: 'points.rules.manage',
     pointsAdjust: 'points.adjust',
+    challengesManage: 'challenges.manage',
     usersManage: 'users.manage',
     usersRead: 'users.read',
     knowledgeManage: 'knowledge.manage',
