@@ -18,6 +18,17 @@ abstract interface class ShopRepository {
   /// `GET /shop/items/{id}`. Throws a [ShopException] for an unknown product.
   Future<ShopItemDetails> getItem(String id);
 
+  /// `POST /shop/reservations`. Throws a [ShopException] when refused.
+  ///
+  /// [idempotencyKey] is the `Idempotency-Key` header. Reuse it when retrying
+  /// the same reservation, so a repeat never reserves twice.
+  Future<CreatedReservation> reserve({
+    required String itemId,
+    required int quantity,
+    required PayWith payWith,
+    required String idempotencyKey,
+  });
+
   /// The points balance and the gym's currency, from their own routes.
   Future<ShopWallet> getWallet();
 }
