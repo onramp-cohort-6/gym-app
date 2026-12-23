@@ -41,3 +41,22 @@ class PartnerResults {
     isLoadingMore: isLoadingMore ?? this.isLoadingMore,
   );
 }
+
+/// Why a request was not sent.
+enum SendFailure {
+  alreadyPending,
+  mustWait,
+  alreadyPartners,
+  notLooking,
+  memberGone,
+  offline,
+  other,
+}
+
+/// The state of one request being sent.
+class SendState {
+  const SendState({this.isSending = false, this.failure});
+
+  final bool isSending;
+  final SendFailure? failure;
+}

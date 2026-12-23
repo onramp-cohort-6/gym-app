@@ -8,6 +8,7 @@ export const PERMISSION = {
     checkInManage: 'checkin.manage',
     /** See report cases and act on them (hide, remove, warn, dismiss). */
     moderationManage: 'moderation.manage',
+    shopManage: 'shop.manage',
 } as const
 
 /** The flag `user.authority` carries for a platform admin (who holds every permission). */
