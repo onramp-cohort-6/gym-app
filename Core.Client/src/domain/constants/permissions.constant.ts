@@ -8,6 +8,8 @@ export const PERMISSION = {
     /** Manage the gym's services, spaces and any coach's hours. */
     servicesManage: 'services.manage',
     checkInManage: 'checkin.manage',
+    /** See report cases and act on them (hide, remove, warn, dismiss). */
+    moderationManage: 'moderation.manage',
     shopManage: 'shop.manage',
     shopFulfil: 'shop.fulfil',
     pointsRulesManage: 'points.rules.manage',

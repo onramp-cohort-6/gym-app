@@ -136,6 +136,15 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.checkInManage],
     },
     {
+        key: 'reportCases',
+        path: '/report-cases',
+        component: lazyFeature(
+            FEATURE_KEYS.gymReports,
+            () => import('@/features/report-cases'),
+        ),
+        authority: [PERMISSION.moderationManage],
+    },
+    {
         key: 'shopProducts',
         path: '/gym/shop/products',
         component: lazyFeature(

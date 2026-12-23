@@ -170,6 +170,16 @@ const navigationConfig: NavigationTree[] = [
         ],
     },
     {
+        key: 'reportCases',
+        path: '/report-cases',
+        title: 'Report cases',
+        translateKey: 'nav.reportCases',
+        icon: 'reportCases',
+        type: NAV_ITEM_TYPE_ITEM,
+        authority: [PERMISSION.moderationManage],
+        subMenu: [],
+    },
+    {
         key: 'userManagement',
         path: '',
         title: 'User Management',
