@@ -11,6 +11,9 @@ export type CreateSessionRequest = GymSchema<'CreateSessionRequest'>
 export type UpdateSessionRequest = GymSchema<'UpdateSessionRequest'>
 export type CancelSessionRequest = GymSchema<'CancelSessionRequest'>
 export type SpaceDto = GymSchema<'SpaceDto'>
+export type SaveSpaceRequest = GymSchema<'SaveSpaceRequest'>
+export type SpaceHoursDto = GymSchema<'SpaceHoursDto'>
+export type DayOfWeek = GymSchema<'DayOfWeek'>
 export type MemberRef = GymSchema<'MemberRef'>
 export type SessionsQuery = GymQuery<'get', '/api/v1/sessions'>
 
@@ -49,6 +52,15 @@ export function apiCancelSessionSeries(id: string, body: CancelSessionRequest) {
 export async function apiGetSpaces(): Promise<SpaceDto[]> {
     const result = await call('get', '/api/v1/spaces')
     return result.items
+}
+
+export function apiCreateSpace(body: SaveSpaceRequest) {
+    return call('post', '/api/v1/spaces', { body })
+}
+
+/** `hours` replaces the whole set. */
+export function apiUpdateSpace(id: string, body: SaveSpaceRequest) {
+    return call('put', '/api/v1/spaces/{id}', { params: { id }, body })
 }
 
 export async function apiGetCoaches(): Promise<MemberRef[]> {

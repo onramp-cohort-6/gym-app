@@ -60,4 +60,5 @@ export const NAVIGATION_FEATURES: Record<string, FeatureKey> = {
     availability: FEATURE_KEYS.gymServices,
     services: FEATURE_KEYS.gymServices,
     sessions: FEATURE_KEYS.gymServices,
+    spaces: FEATURE_KEYS.gymServices,
 }
