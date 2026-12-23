@@ -109,6 +109,18 @@ export const protectedRoutes: Routes = [
         authority: ['super_admin'],
     },
     {
+        key: 'gymMembers',
+        path: '/gym/members',
+        component: lazy(() => import('@/features/gym/members')),
+        authority: [PERMISSION.usersRead],
+    },
+    {
+        key: 'gymMemberDetails',
+        path: '/gym/members/:userId',
+        component: lazy(() => import('@/features/gym/members/details')),
+        authority: [PERMISSION.usersRead],
+    },
+    {
         key: 'gymKnowledge',
         path: '/gym/knowledge',
         component: lazyFeature(

@@ -11,6 +11,7 @@ export const PERMISSION = {
     pointsRulesManage: 'points.rules.manage',
     pointsAdjust: 'points.adjust',
     usersManage: 'users.manage',
+    usersRead: 'users.read',
     knowledgeManage: 'knowledge.manage',
 } as const
 
