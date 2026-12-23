@@ -25,10 +25,13 @@
         "jobs": "Jobs",
         "gym": "Gym",
         "checkInSetup": "Check-in QR",
+        "aiUsage": "AI usage",
+        "checkInLog": "Check-in log",
         "dashboard": "Dashboard",
         "userManagement": "User Management",
         "accountRolesPermissions": "Roles & Permissions",
-        "notifications": "Notifications"
+        "notifications": "Notifications",
+        "shopCategories": "Categories"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -657,6 +660,95 @@
             "loadFailed": "Could not load this.",
             "retry": "Try again",
             "cancel": "Cancel"
+        },
+        "aiUsage": {
+            "title": "AI usage",
+            "from": "From",
+            "to": "To",
+            "day": "Day",
+            "feature": "Feature",
+            "requests": "Requests",
+            "promptTokens": "Prompt tokens",
+            "completionTokens": "Completion tokens",
+            "cost": "Cost",
+            "totalRequests": "Requests",
+            "totalTokens": "Tokens",
+            "totalCost": "Cost",
+            "loadFailed": "Could not load the AI usage.",
+            "retry": "Try again",
+            "features": {
+                "Assistant": "Assistant",
+                "Buddy": "Buddy matching",
+                "Coach": "Coach",
+                "Embedding": "Knowledge search"
+            }
+        },
+        "checkInLog": {
+            "title": "Check-in log",
+            "addCorrection": "Log a correction",
+            "corrected": "Correction logged",
+            "saveFailed": "Could not save the correction. Try again.",
+            "save": "Save",
+            "cancel": "Cancel",
+            "from": "From",
+            "to": "To",
+            "allMethods": "All methods",
+            "allStatuses": "All statuses",
+            "time": "Checked in",
+            "member": "Member",
+            "day": "Day",
+            "method": "Method",
+            "status": "Status",
+            "distance": "Distance",
+            "meters": "{{count}} m",
+            "correction": "Correction",
+            "methods": {
+                "Qr": "QR scan",
+                "StaffCorrection": "Staff correction"
+            },
+            "statuses": {
+                "Accepted": "Accepted",
+                "Refused": "Refused"
+            },
+            "refusals": {
+                "LocationDenied": "Location denied",
+                "TooFar": "Too far from the gym",
+                "QrInvalid": "QR code not valid",
+                "AlreadyToday": "Already checked in today"
+            },
+            "correctionHint": "Use this when a member was at the gym but could not check in. The entry is logged as a staff correction with your name and the reason.",
+            "searchMember": "Search by name (2 letters or more)",
+            "typeToSearch": "Type at least 2 letters",
+            "memberRequired": "Choose a member",
+            "dateRequired": "Choose a day",
+            "dateInFuture": "The day cannot be in the future",
+            "reason": "Reason",
+            "reasonPlaceholder": "Why is this check-in being added?",
+            "reasonRequired": "A reason is required",
+            "reasonTooLong": "At most 200 characters"
+        },
+        "unavailable": "Not available yet.",
+        "shop": {
+            "categories": "Categories",
+            "addCategory": "Add category",
+            "editCategory": "Edit category",
+            "searchCategories": "Search categories...",
+            "categoryCreated": "Category added",
+            "categoryUpdated": "Category saved",
+            "saveFailed": "Could not save. Try again.",
+            "edit": "Edit",
+            "save": "Save",
+            "cancel": "Cancel",
+            "name": "Name",
+            "sortOrder": "Order",
+            "status": "Status",
+            "on": "Active",
+            "off": "Off",
+            "active": "Active",
+            "required": "Required",
+            "wholeNumber": "Enter a whole number",
+            "listLoadFailed": "Could not load the list.",
+            "retry": "Retry"
         }
     },
     "language": {
