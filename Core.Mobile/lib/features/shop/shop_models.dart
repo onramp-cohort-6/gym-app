@@ -89,6 +89,10 @@ class ShopItemDetails extends ShopItem {
 /// Why the server refused, from the error code of the contract.
 enum ShopError {
   itemNotFound('Shop.ItemNotFound'),
+  outOfStock('Shop.OutOfStock'),
+  quantityAboveMax('Shop.QuantityAboveMax'),
+  insufficientPoints('Shop.InsufficientPoints'),
+  pointsNotAccepted('Shop.PointsNotAccepted'),
 
   /// A code this app does not know yet.
   other('');
@@ -109,6 +113,35 @@ class ShopException implements Exception {
 
   @override
   String toString() => 'ShopException(${error.code})';
+}
+
+/// How a reservation is paid.
+enum PayWith { counter, points }
+
+/// The body of `POST /shop/reservations`: the new reservation.
+class CreatedReservation {
+  const CreatedReservation({
+    required this.number,
+    required this.expiresAt,
+    required this.pointsSpent,
+    required this.amountDue,
+    required this.balance,
+  });
+
+  /// Shown to the front desk, such as "R-0042".
+  final String number;
+
+  /// UTC. Collect it before this.
+  final DateTime expiresAt;
+
+  /// 0 when paid at the counter.
+  final int pointsSpent;
+
+  /// 0 when paid with points.
+  final double amountDue;
+
+  /// The member's points after it.
+  final int balance;
 }
 
 /// One offset page of `GET /shop/items`.

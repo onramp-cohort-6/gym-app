@@ -1122,5 +1122,93 @@
   "@chatRepliedToStory": {"placeholders": {"name": {"type": "String"}}},
   "chatRepliedToYourStory": "Replied to your story",
   "chatToday": "Today",
-  "chatYesterday": "Yesterday"
+  "chatYesterday": "Yesterday",
+  "shopQuantityValue": "Quantity: {quantity}",
+  "@shopQuantityValue": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPayTitle": "How do you want to pay?",
+  "shopPayCounter": "Pay at the counter",
+  "shopPayCounterHint": "{price} when you collect it",
+  "@shopPayCounterHint": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPayPoints": "Use points",
+  "shopPayPointsHint": "{points}, taken when you reserve",
+  "@shopPayPointsHint": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "shopYourBalance": "Your balance: {points}",
+  "@shopYourBalance": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "shopBalanceAfter": "Balance after: {points}",
+  "@shopBalanceAfter": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPointsNotAccepted": "This product can't be paid with points.",
+  "shopTooMany": "You can reserve up to {max} of this product at a time.",
+  "@shopTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCollectHint": "Show your reservation number at the front desk. If you cancel or it expires, points you paid come back.",
+  "shopConfirm": "Confirm reservation",
+  "shopReserveFailed": "We couldn't confirm your reservation. Try again: it won't be reserved twice.",
+  "shopReservedTitle": "Reserved",
+  "shopReservedNumber": "Reservation {number}",
+  "@shopReservedNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCollectBefore": "Collect it at the front desk before {time}.",
+  "@shopCollectBefore": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shopDueAtCounter": "{price} to pay at the counter",
+  "@shopDueAtCounter": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPaidPoints": "Paid with {points}",
+  "@shopPaidPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  }
 }

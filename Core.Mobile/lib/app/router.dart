@@ -52,6 +52,7 @@ import 'package:gymhive/features/points/points_history_page.dart';
 import 'package:gymhive/features/points/points_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
 import 'package:gymhive/features/shop/product_page.dart';
+import 'package:gymhive/features/shop/reserve_page.dart';
 import 'package:gymhive/features/shop/shop_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -414,11 +415,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                           itemId: state.pathParameters['shopItemId']!,
                         ),
                         routes: [
-                          _placeholder(
-                            AppRoutes.shopItemPattern,
-                            AppRoutes.reserveShopItemPattern,
-                            AppScreen.reserveProduct,
-                            idParam: 'shopItemId',
+                          GoRoute(
+                            path: 'reserve',
+                            builder: (context, state) => ReservePage(
+                              itemId: state.pathParameters['shopItemId']!,
+                              quantity:
+                                  int.tryParse(
+                                    state.uri.queryParameters['quantity'] ?? '',
+                                  ) ??
+                                  1,
+                            ),
                           ),
                         ],
                       ),
