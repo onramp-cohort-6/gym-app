@@ -63,6 +63,18 @@ class PointsPage extends ConsumerWidget {
                   LevelCard(points: value),
                   WeekCard(points: value, today: DateTime.now()),
                   StreakCard(points: value),
+                  AppCard(
+                    padding: EdgeInsetsDirectional.zero,
+                    child: AppListTile(
+                      leading: const Icon(
+                        Symbols.military_tech,
+                        color: AppColors.accent,
+                      ),
+                      title: l10n.screenBadges,
+                      trailing: const Icon(Symbols.chevron_forward),
+                      onTap: () => context.go(AppRoutes.badges),
+                    ),
+                  ),
                 ],
               ),
             ],

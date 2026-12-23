@@ -536,6 +536,7 @@
         "displayNameHint": "向成员显示，替代工作区名称",
         "timeZone": "时区",
         "currency": "货币",
+        "timeZoneRequired": "请选择时区。签到和预约需要时区。",
         "save": "保存设置",
         "saved": "工作区设置已保存",
         "saveFailed": "无法保存工作区设置",

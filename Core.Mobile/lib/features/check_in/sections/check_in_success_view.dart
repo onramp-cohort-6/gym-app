@@ -11,12 +11,14 @@ class CheckInSuccessView extends StatelessWidget {
     required this.result,
     required this.onDone,
     required this.onViewPoints,
+    required this.onViewBadges,
     super.key,
   });
 
   final CheckInResult result;
   final VoidCallback onDone;
   final VoidCallback onViewPoints;
+  final VoidCallback onViewBadges;
 
   @override
   Widget build(BuildContext context) {
@@ -158,6 +160,7 @@ class CheckInSuccessView extends StatelessWidget {
         for (final badge in result.newBadges) ...[
           const SizedBox(height: AppSpacing.md),
           AppCard(
+            onTap: onViewBadges,
             child: Row(
               spacing: AppSpacing.md,
               children: [
@@ -176,6 +179,7 @@ class CheckInSuccessView extends StatelessWidget {
                     ],
                   ),
                 ),
+                const Icon(Symbols.chevron_forward),
               ],
             ),
           ),

@@ -43,6 +43,9 @@ export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS]
 export const NAVIGATION_FEATURES: Record<string, FeatureKey> = {
     dashboard: FEATURE_KEYS.dashboard,
     'moderation.generalChat': FEATURE_KEYS.gymChat,
+    'gym.pointRules': FEATURE_KEYS.gymCheckIn,
+    'gym.adjustPoints': FEATURE_KEYS.gymCheckIn,
+    'gym.shopReservations': FEATURE_KEYS.gymShop,
     'gym.shopProducts': FEATURE_KEYS.gymShop,
     'gym.checkInLog': FEATURE_KEYS.gymCheckIn,
     'gym.shopCategories': FEATURE_KEYS.gymShop,

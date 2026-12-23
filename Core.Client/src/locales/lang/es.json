@@ -537,6 +537,7 @@
         "displayNameHint": "Se muestra a los miembros en lugar del nombre del espacio",
         "timeZone": "Zona horaria",
         "currency": "Moneda",
+        "timeZoneRequired": "Elige la zona horaria. Los registros de entrada y las reservas la necesitan.",
         "save": "Guardar ajustes",
         "saved": "Ajustes del espacio de trabajo guardados",
         "saveFailed": "No se pudieron guardar los ajustes",

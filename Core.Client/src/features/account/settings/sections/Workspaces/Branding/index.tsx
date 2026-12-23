@@ -101,9 +101,13 @@ const Branding = (props: BrandingProps) => {
                 />
             </FormItem>
 
-            <FormItem label={t('workspaceBranding.timeZone')}>
+            <FormItem
+                label={t('workspaceBranding.timeZone')}
+                invalid={state.isTimeZoneMissing}
+                errorMessage={t('workspaceBranding.timeZoneRequired')}
+            >
                 <Select
-                    isClearable
+                    isClearable={!props.requireTimeZone}
                     options={state.timeZoneOptions}
                     value={pick(state.timeZoneOptions, state.timeZone)}
                     onChange={(opt) =>
@@ -131,7 +135,7 @@ const Branding = (props: BrandingProps) => {
                 <Button
                     variant="solid"
                     loading={state.isSaving}
-                    disabled={!state.isDirty}
+                    disabled={!state.isDirty || state.isTimeZoneMissing}
                     onClick={() => void state.onSave()}
                 >
                     {t('workspaceBranding.save')}
