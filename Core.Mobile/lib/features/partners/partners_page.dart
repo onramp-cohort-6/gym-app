@@ -135,8 +135,10 @@ class _Search extends ConsumerWidget {
           child: PartnerCard(
             member: member,
             onViewProfile: () => context.push(AppRoutes.member(member.userId)),
-            onTrainTogether: () =>
-                context.push(AppRoutes.trainTogether(member.userId)),
+            onTrainTogether: () => context.push(
+              AppRoutes.trainTogether(member.userId),
+              extra: member.displayName,
+            ),
             onAnswer: () => context.push(AppRoutes.partnerRequests),
           ),
         ),
