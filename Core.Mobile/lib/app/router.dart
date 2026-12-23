@@ -6,6 +6,7 @@ import 'package:gymhive/app/app_shell.dart';
 import 'package:gymhive/app/placeholder_page.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/notifications/notifications_page.dart';
+import 'package:gymhive/app/sheet_page.dart';
 import 'package:gymhive/features/auth/forgot_password_page.dart';
 import 'package:gymhive/features/auth/sign_in_page.dart';
 import 'package:gymhive/features/auth/sign_up_page.dart';
@@ -13,6 +14,8 @@ import 'package:gymhive/features/auth/welcome_page.dart';
 import 'package:gymhive/features/assistant/assistant_page.dart';
 import 'package:gymhive/features/assistant/escalation_page.dart';
 import 'package:gymhive/features/assistant/sources_page.dart';
+import 'package:gymhive/features/coach/coach_page.dart';
+import 'package:gymhive/features/coach/coach_plan_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/chats/general_channel_page.dart';
 import 'package:gymhive/features/check_in/check_in_models.dart';
@@ -33,8 +36,12 @@ import 'package:gymhive/features/leave_gym/leave_gym_page.dart';
 import 'package:gymhive/features/report/report_page.dart';
 import 'package:gymhive/features/settings/account_security_page.dart';
 import 'package:gymhive/features/settings/settings_page.dart';
+import 'package:gymhive/features/partners/buddy_suggestions_page.dart';
+import 'package:gymhive/features/partners/member_profile_page.dart';
+import 'package:gymhive/features/partners/partner_requests_page.dart';
 import 'package:gymhive/features/partners/partners_page.dart';
 import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
+import 'package:gymhive/features/partners/train_together_sheet.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/points/points_history_page.dart';
@@ -430,26 +437,30 @@ final routerProvider = Provider<GoRouter>((ref) {
                       messageId: state.uri.queryParameters['messageId'] ?? '',
                     ),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.coach,
-                    AppScreen.aiCoach,
+                  GoRoute(
+                    path: AppRoutes.coach.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => const CoachPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.coachPlanPattern,
-                    AppScreen.aiCoachPlan,
-                    idParam: 'coachPlanId',
+                  GoRoute(
+                    path: AppRoutes.coachPlanPattern.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => CoachPlanPage(
+                      coachPlanId: state.pathParameters['coachPlanId']!,
+                    ),
                   ),
                   _placeholder(
                     AppRoutes.explore,
                     AppRoutes.coachBookings,
                     AppScreen.aiBookingRequests,
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.buddies,
-                    AppScreen.aiBuddySuggestions,
+                  GoRoute(
+                    path: AppRoutes.buddies.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => const BuddySuggestionsPage(),
                   ),
                 ],
               ),
@@ -503,10 +514,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                     builder: (context, state) => const PartnersPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.chats,
-                    AppRoutes.partnerRequests,
-                    AppScreen.partnerRequests,
+                  GoRoute(
+                    path: AppRoutes.partnerRequests.substring(
+                      AppRoutes.chats.length + 1,
+                    ),
+                    builder: (context, state) => const PartnerRequestsPage(),
                   ),
                   _placeholder(
                     AppRoutes.chats,
@@ -679,18 +691,22 @@ final routerProvider = Provider<GoRouter>((ref) {
           targetId: state.uri.queryParameters['targetId'] ?? '',
         ),
       ),
-      top(
-        AppRoutes.memberPattern,
-        AppScreen.memberProfile,
-        idParam: 'userId',
-        routes: [
-          _placeholder(
-            AppRoutes.memberPattern,
-            AppRoutes.trainTogetherPattern,
-            AppScreen.trainTogether,
-            idParam: 'userId',
+      GoRoute(
+        path: AppRoutes.memberPattern,
+        builder: (context, state) =>
+            MemberProfilePage(userId: state.pathParameters['userId']!),
+      ),
+      // Not nested under the member page: the sheet opens over whichever page
+      // pushed it. `extra` is the member's name, when the caller knows it.
+      GoRoute(
+        path: AppRoutes.trainTogetherPattern,
+        pageBuilder: (context, state) => SheetPage(
+          key: state.pageKey,
+          child: TrainTogetherSheet(
+            userId: state.pathParameters['userId']!,
+            memberName: state.extra as String?,
           ),
-        ],
+        ),
       ),
     ],
   );
