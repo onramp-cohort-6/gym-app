@@ -172,7 +172,8 @@
         "jobs": "المهام",
         "userManagement": "إدارة المستخدمين",
         "accountRolesPermissions": "الأدوار والصلاحيات",
-        "notifications": "الإشعارات"
+        "notifications": "الإشعارات",
+        "reportCases": "بلاغات المحتوى"
     },
     "authSide": {
         "title": "أدر ناديك من مكان واحد",
@@ -799,5 +800,80 @@
         "french": "الفرنسية",
         "spanish": "الإسبانية",
         "german": "الألمانية"
+    },
+    "reportCases": {
+        "title": "بلاغات المحتوى",
+        "detailTitle": "تفاصيل البلاغ",
+        "view": "عرض البلاغ",
+        "member": "العضو المُبلَّغ عنه",
+        "type": "النوع",
+        "preview": "المحتوى",
+        "reportCount": "عدد البلاغات",
+        "firstReported": "تاريخ أول بلاغ",
+        "status": "الحالة",
+        "allStatuses": "كل الحالات",
+        "allTypes": "كل الأنواع",
+        "statuses": {
+            "Open": "مفتوح",
+            "InReview": "قيد المراجعة",
+            "Resolved": "تمت المعالجة",
+            "Dismissed": "مرفوض"
+        },
+        "types": {
+            "Post": "منشور",
+            "Comment": "تعليق",
+            "Message": "رسالة"
+        },
+        "reasons": {
+            "Spam": "محتوى مزعج",
+            "Harassment": "مضايقة",
+            "Inappropriate": "محتوى غير لائق",
+            "Other": "سبب آخر"
+        },
+        "content": "المحتوى الحالي",
+        "contentStatuses": {
+            "Visible": "ظاهر",
+            "Hidden": "مخفي",
+            "Deleted": "محذوف"
+        },
+        "noText": "لا يوجد نص",
+        "mediaAlt": "الوسائط المُبلَّغ عنها",
+        "openMedia": "فتح الوسائط",
+        "reports": "البلاغات",
+        "textAtReport": "النص وقت الإبلاغ:",
+        "log": "سجل الإجراءات",
+        "noActions": "لا توجد إجراءات بعد.",
+        "note": "ملاحظة",
+        "noteHint": "مطلوبة لإضافة ملاحظة، واختيارية لبقية الإجراءات.",
+        "actions": {
+            "HideContent": "إخفاء المحتوى",
+            "RestoreContent": "استعادة المحتوى",
+            "RemoveContent": "إزالة المحتوى",
+            "WarnMember": "تحذير العضو",
+            "Dismiss": "رفض البلاغ",
+            "Note": "إضافة ملاحظة"
+        },
+        "confirm": "تأكيد",
+        "cancel": "إلغاء",
+        "confirmText": {
+            "RemoveContent": "هل تريد إزالة هذا المحتوى الخاص بـ {{name}}؟ لا يمكن استعادته من هذه الصفحة.",
+            "WarnMember": "هل تريد إرسال تحذير إلى {{name}}؟ سيصله إشعار."
+        },
+        "done": {
+            "HideContent": "تم إخفاء المحتوى",
+            "RestoreContent": "تمت استعادة المحتوى",
+            "RemoveContent": "تمت إزالة المحتوى",
+            "WarnMember": "تم تحذير العضو",
+            "Dismiss": "تم رفض البلاغ",
+            "Note": "تمت إضافة الملاحظة"
+        },
+        "errors": {
+            "notFound": "لم يعد هذا البلاغ موجودًا.",
+            "notApplicable": "لم يعد هذا الإجراء ممكنًا لهذا البلاغ. تمت إعادة تحميله.",
+            "action": "تعذّر حفظ الإجراء. حاول مرة أخرى."
+        },
+        "loadFailed": "تعذّر تحميل البلاغات.",
+        "caseFailed": "تعذّر تحميل هذا البلاغ.",
+        "retry": "إعادة المحاولة"
     }
 }
