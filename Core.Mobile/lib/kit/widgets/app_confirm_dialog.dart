@@ -10,6 +10,7 @@ Future<bool> showAppConfirmDialog(
   required String title,
   required String message,
   required String confirmLabel,
+  String? cancelLabel,
   bool isDestructive = false,
 }) async {
   final confirmed = await showDialog<bool>(
@@ -32,7 +33,7 @@ Future<bool> showAppConfirmDialog(
             onPressed: () => Navigator.pop(context, true),
           ),
           AppButton(
-            label: AppLocalizations.of(context).cancel,
+            label: cancelLabel ?? AppLocalizations.of(context).cancel,
             variant: AppButtonVariant.secondary,
             onPressed: () => Navigator.pop(context, false),
           ),

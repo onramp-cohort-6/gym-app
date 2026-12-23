@@ -109,6 +109,27 @@ export const protectedRoutes: Routes = [
         authority: ['super_admin'],
     },
     {
+        key: 'gymMembers',
+        path: '/gym/members',
+        component: lazy(() => import('@/features/gym/members')),
+        authority: [PERMISSION.usersRead],
+    },
+    {
+        key: 'gymMemberDetails',
+        path: '/gym/members/:userId',
+        component: lazy(() => import('@/features/gym/members/details')),
+        authority: [PERMISSION.usersRead],
+    },
+    {
+        key: 'gymKnowledge',
+        path: '/gym/knowledge',
+        component: lazyFeature(
+            FEATURE_KEYS.gymAiAssistant,
+            () => import('@/features/gym/knowledge'),
+        ),
+        authority: [PERMISSION.knowledgeManage],
+    },
+    {
         key: 'feedModeration',
         path: '/gym/feed-moderation',
         component: lazyFeature(
@@ -124,6 +145,90 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.checkInManage],
     },
     {
+        key: 'reportCases',
+        path: '/report-cases',
+        component: lazyFeature(
+            FEATURE_KEYS.gymReports,
+            () => import('@/features/report-cases'),
+        ),
+        authority: [PERMISSION.moderationManage],
+    },
+    {
+        key: 'comeback',
+        path: '/comeback',
+        component: lazyFeature(
+            FEATURE_KEYS.gymComeback,
+            () => import('@/features/comeback'),
+        ),
+        authority: [PERMISSION.notificationsManage],
+    },
+    {
+        key: 'shopProducts',
+        path: '/gym/shop/products',
+        component: lazyFeature(
+            FEATURE_KEYS.gymShop,
+            () => import('@/features/gym/shop-products'),
+        ),
+        authority: [PERMISSION.shopManage],
+    },
+    {
+        key: 'aiUsage',
+        path: '/gym/ai-usage',
+        component: lazy(() => import('@/features/gym/ai-usage')),
+        authority: [PERMISSION.dashboardAccess],
+    },
+    {
+        key: 'checkInLog',
+        path: '/gym/check-ins',
+        component: lazyFeature(
+            FEATURE_KEYS.gymCheckIn,
+            () => import('@/features/gym/check-in-log'),
+        ),
+        authority: [PERMISSION.checkInManage],
+    },
+    {
+        key: 'shopCategories',
+        path: '/gym/shop/categories',
+        component: lazyFeature(
+            FEATURE_KEYS.gymShop,
+            () => import('@/features/gym/shop-categories'),
+        ),
+        authority: [PERMISSION.shopManage],
+    },
+    {
+        key: 'shopReservations',
+        path: '/gym/shop/reservations',
+        component: lazyFeature(
+            FEATURE_KEYS.gymShop,
+            () => import('@/features/gym/shop-reservations'),
+        ),
+        authority: [PERMISSION.shopFulfil],
+    },
+    {
+        key: 'pointRules',
+        path: '/gym/points/rules',
+        component: lazyFeature(
+            FEATURE_KEYS.gymCheckIn,
+            () => import('@/features/gym/point-rules'),
+        ),
+        authority: [PERMISSION.pointsRulesManage],
+    },
+    {
+        key: 'adjustPoints',
+        path: '/gym/points/adjust',
+        component: lazyFeature(
+            FEATURE_KEYS.gymCheckIn,
+            () => import('@/features/gym/adjust-points'),
+        ),
+        authority: [PERMISSION.pointsAdjust],
+    },
+    {
+        key: 'gymSettings',
+        path: '/gym/settings',
+        component: lazy(() => import('@/features/gym/settings')),
+        authority: [PERMISSION.usersManage],
+    },
+    {
         key: 'workspaces',
         path: '/workspaces',
         component: lazy(() => import('@/features/workspaces')),
@@ -137,6 +242,43 @@ export const protectedRoutes: Routes = [
             () => import('@/features/workspaces/create'),
         ),
         authority: [],
+    },
+    // Gym
+    {
+        key: 'availability',
+        path: '/availability',
+        component: lazyFeature(
+            FEATURE_KEYS.gymServices,
+            () => import('@/features/availability'),
+        ),
+        authority: ['availability.manage', 'super_admin'],
+    },
+    {
+        key: 'services',
+        path: '/services',
+        component: lazyFeature(
+            FEATURE_KEYS.gymServices,
+            () => import('@/features/services'),
+        ),
+        authority: ['services.manage'],
+    },
+    {
+        key: 'sessions',
+        path: '/sessions',
+        component: lazyFeature(
+            FEATURE_KEYS.gymServices,
+            () => import('@/features/sessions'),
+        ),
+        authority: ['services.manage'],
+    },
+    {
+        key: 'spaces',
+        path: '/spaces',
+        component: lazyFeature(
+            FEATURE_KEYS.gymServices,
+            () => import('@/features/spaces'),
+        ),
+        authority: ['services.manage'],
     },
     // Account
     {

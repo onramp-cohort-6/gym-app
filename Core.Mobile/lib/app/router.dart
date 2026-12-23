@@ -6,6 +6,7 @@ import 'package:gymhive/app/app_shell.dart';
 import 'package:gymhive/app/placeholder_page.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/notifications/notifications_page.dart';
+import 'package:gymhive/app/sheet_page.dart';
 import 'package:gymhive/features/auth/forgot_password_page.dart';
 import 'package:gymhive/features/auth/sign_in_page.dart';
 import 'package:gymhive/features/auth/sign_up_page.dart';
@@ -13,6 +14,10 @@ import 'package:gymhive/features/auth/welcome_page.dart';
 import 'package:gymhive/features/assistant/assistant_page.dart';
 import 'package:gymhive/features/assistant/escalation_page.dart';
 import 'package:gymhive/features/assistant/sources_page.dart';
+import 'package:gymhive/features/coach/coach_bookings_page.dart';
+import 'package:gymhive/features/badges/badges_page.dart';
+import 'package:gymhive/features/coach/coach_page.dart';
+import 'package:gymhive/features/coach/coach_plan_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
 import 'package:gymhive/features/chats/general_channel_page.dart';
 import 'package:gymhive/features/check_in/check_in_models.dart';
@@ -33,12 +38,20 @@ import 'package:gymhive/features/leave_gym/leave_gym_page.dart';
 import 'package:gymhive/features/report/report_page.dart';
 import 'package:gymhive/features/settings/account_security_page.dart';
 import 'package:gymhive/features/settings/settings_page.dart';
+import 'package:gymhive/features/partners/buddy_suggestions_page.dart';
+import 'package:gymhive/features/partners/member_profile_page.dart';
+import 'package:gymhive/features/partners/my_partnership_page.dart';
+import 'package:gymhive/features/partners/partner_requests_page.dart';
 import 'package:gymhive/features/partners/partners_page.dart';
 import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
+import 'package:gymhive/features/partners/train_together_sheet.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
+import 'package:gymhive/features/points/points_history_page.dart';
 import 'package:gymhive/features/points/points_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
+import 'package:gymhive/features/shop/product_page.dart';
+import 'package:gymhive/features/shop/shop_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,8 +95,12 @@ abstract final class AppRoutes {
   static String shopItem(String shopItemId) =>
       _fill(shopItemPattern, {'shopItemId': shopItemId});
   static const reserveShopItemPattern = '/explore/shop/:shopItemId/reserve';
-  static String reserveShopItem(String shopItemId) =>
-      _fill(reserveShopItemPattern, {'shopItemId': shopItemId});
+
+  /// [quantity] is a query parameter.
+  static String reserveShopItem(String shopItemId, {int? quantity}) => Uri(
+    path: _fill(reserveShopItemPattern, {'shopItemId': shopItemId}),
+    queryParameters: quantity == null ? null : {'quantity': '$quantity'},
+  ).toString();
 
   /// The list of assistant chats, and the way to start a new one.
   static const assistant = '/explore/assistant';
@@ -119,6 +136,10 @@ abstract final class AppRoutes {
   static String coachPlan(String coachPlanId) =>
       _fill(coachPlanPattern, {'coachPlanId': coachPlanId});
   static const coachBookings = '/explore/coach/bookings';
+  static String coachBookingsFor(String coachPlanId) => Uri(
+    path: coachBookings,
+    queryParameters: {'coachPlanId': coachPlanId},
+  ).toString();
   static const buddies = '/explore/buddies';
 
   // Check-in tab.
@@ -380,22 +401,27 @@ final routerProvider = Provider<GoRouter>((ref) {
                       serviceId: state.pathParameters['serviceId']!,
                     ),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.shop,
-                    AppScreen.gymShop,
-                  ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.shopItemPattern,
-                    AppScreen.productDetail,
-                    idParam: 'shopItemId',
-                  ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.reserveShopItemPattern,
-                    AppScreen.reserveProduct,
-                    idParam: 'shopItemId',
+                  // Nested, so back goes from reserving to the product and then
+                  // to the shop.
+                  GoRoute(
+                    path: 'shop',
+                    builder: (context, state) => const ShopPage(),
+                    routes: [
+                      GoRoute(
+                        path: ':shopItemId',
+                        builder: (context, state) => ProductPage(
+                          itemId: state.pathParameters['shopItemId']!,
+                        ),
+                        routes: [
+                          _placeholder(
+                            AppRoutes.shopItemPattern,
+                            AppRoutes.reserveShopItemPattern,
+                            AppScreen.reserveProduct,
+                            idParam: 'shopItemId',
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: AppRoutes.assistant.substring(
@@ -429,26 +455,34 @@ final routerProvider = Provider<GoRouter>((ref) {
                       messageId: state.uri.queryParameters['messageId'] ?? '',
                     ),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.coach,
-                    AppScreen.aiCoach,
+                  GoRoute(
+                    path: AppRoutes.coach.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => const CoachPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.coachPlanPattern,
-                    AppScreen.aiCoachPlan,
-                    idParam: 'coachPlanId',
+                  GoRoute(
+                    path: AppRoutes.coachPlanPattern.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => CoachPlanPage(
+                      coachPlanId: state.pathParameters['coachPlanId']!,
+                    ),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.coachBookings,
-                    AppScreen.aiBookingRequests,
+                  GoRoute(
+                    path: AppRoutes.coachBookings.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => CoachBookingsPage(
+                      coachPlanId:
+                          state.uri.queryParameters['coachPlanId'] ?? '',
+                    ),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.buddies,
-                    AppScreen.aiBuddySuggestions,
+                  GoRoute(
+                    path: AppRoutes.buddies.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => const BuddySuggestionsPage(),
                   ),
                 ],
               ),
@@ -502,16 +536,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                     builder: (context, state) => const PartnersPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.chats,
-                    AppRoutes.partnerRequests,
-                    AppScreen.partnerRequests,
+                  GoRoute(
+                    path: AppRoutes.partnerRequests.substring(
+                      AppRoutes.chats.length + 1,
+                    ),
+                    builder: (context, state) => const PartnerRequestsPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.chats,
-                    AppRoutes.partnershipPattern,
-                    AppScreen.myPartnership,
-                    idParam: 'partnershipId',
+                  GoRoute(
+                    path: AppRoutes.partnershipPattern.substring(
+                      AppRoutes.chats.length + 1,
+                    ),
+                    builder: (context, state) => MyPartnershipPage(
+                      partnershipId: state.pathParameters['partnershipId']!,
+                    ),
                   ),
                 ],
               ),
@@ -527,17 +564,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'points',
                     builder: (context, state) => const PointsPage(),
                     routes: [
-                      _placeholder(
-                        AppRoutes.points,
-                        AppRoutes.pointsHistory,
-                        AppScreen.pointsHistory,
+                      GoRoute(
+                        path: 'history',
+                        builder: (context, state) => const PointsHistoryPage(),
                       ),
                     ],
                   ),
-                  _placeholder(
-                    AppRoutes.profile,
-                    AppRoutes.badges,
-                    AppScreen.badges,
+                  GoRoute(
+                    path: 'badges',
+                    builder: (context, state) => const BadgesPage(),
                   ),
                   GoRoute(
                     path: AppRoutes.bookings.substring(
@@ -679,18 +714,22 @@ final routerProvider = Provider<GoRouter>((ref) {
           targetId: state.uri.queryParameters['targetId'] ?? '',
         ),
       ),
-      top(
-        AppRoutes.memberPattern,
-        AppScreen.memberProfile,
-        idParam: 'userId',
-        routes: [
-          _placeholder(
-            AppRoutes.memberPattern,
-            AppRoutes.trainTogetherPattern,
-            AppScreen.trainTogether,
-            idParam: 'userId',
+      GoRoute(
+        path: AppRoutes.memberPattern,
+        builder: (context, state) =>
+            MemberProfilePage(userId: state.pathParameters['userId']!),
+      ),
+      // Not nested under the member page: the sheet opens over whichever page
+      // pushed it. `extra` is the member's name, when the caller knows it.
+      GoRoute(
+        path: AppRoutes.trainTogetherPattern,
+        pageBuilder: (context, state) => SheetPage(
+          key: state.pageKey,
+          child: TrainTogetherSheet(
+            userId: state.pathParameters['userId']!,
+            memberName: state.extra as String?,
           ),
-        ],
+        ),
       ),
     ],
   );
