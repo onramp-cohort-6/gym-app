@@ -4360,6 +4360,7 @@ export interface components {
             partnerRequestExpiryDays: number
             /** Format: int32 */
             declineWaitDays: number
+            joinRequiresApproval: boolean
         }
         HideContentRequest: {
             reason: string
@@ -5764,6 +5765,7 @@ export interface components {
             partnerRequestExpiryDays: number
             /** Format: int32 */
             declineWaitDays: number
+            joinRequiresApproval: boolean
         }
         UpdateKnowledgeDocumentRequest: {
             title: string
