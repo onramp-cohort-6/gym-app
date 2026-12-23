@@ -81,6 +81,9 @@ const endpointConfig = {
     userAvatar: (id: string) => `/users/${id}/avatar`,
     myEmail: '/users/me/email',
 
+    // Gym AI usage (M11.10)
+    aiUsage: '/ai-usage',
+
     // Roles
     roles: '/roles',
     roleById: (id: string) => `/roles/${id}`,
