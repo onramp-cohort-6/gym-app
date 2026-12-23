@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/shop/shop_models.dart';
 import 'package:gymhive/features/shop/shop_repository.dart';
 import 'package:gymhive/features/shop/shop_sample_data.dart';
@@ -12,9 +13,13 @@ final shopRepositoryProvider = Provider<ShopRepository?>(
 );
 
 /// Throws when there is no data source; the pages check
-/// [shopRepositoryProvider] first.
-ShopRepository _repository(Ref ref) =>
-    ref.watch(shopRepositoryProvider) ?? (throw StateError('No shop data.'));
+/// [shopRepositoryProvider] first. Watching the active gym makes every shop
+/// provider reload when the member switches gym.
+ShopRepository _repository(Ref ref) {
+  ref.watch(activeGymIdProvider);
+  return ref.watch(shopRepositoryProvider) ??
+      (throw StateError('No shop data.'));
+}
 
 /// `GET /shop/categories`, without the switched-off ones staff also receive.
 final shopCategoriesProvider = FutureProvider<List<ShopCategory>>((ref) async {
@@ -31,7 +36,11 @@ final shopCategoryFilterProvider =
 
 class ShopCategoryFilter extends Notifier<String?> {
   @override
-  String? build() => null;
+  String? build() {
+    // A category id belongs to one gym, so a gym switch clears the filter.
+    ref.watch(activeGymIdProvider);
+    return null;
+  }
 
   void select(String? categoryId) => state = categoryId;
 }

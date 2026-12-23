@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
@@ -33,6 +34,19 @@ void main() {
   }
 
   SampleShopRepository sample() => SampleShopRepository(latency: Duration.zero);
+
+  test('a gym switch reloads the shop and clears the filter', () async {
+    final container = containerWith(sample());
+    container.read(activeGymIdProvider.notifier).set('gym-a');
+    final before = await container.read(shopItemsProvider.future);
+    container.read(shopCategoryFilterProvider.notifier).select('category-a');
+
+    container.read(activeGymIdProvider.notifier).set('gym-b');
+
+    expect(container.read(shopCategoryFilterProvider), isNull);
+    final after = await container.read(shopItemsProvider.future);
+    expect(identical(after, before), isFalse);
+  });
 
   test('switched-off categories and products are left out', () async {
     final container = containerWith(sample());
