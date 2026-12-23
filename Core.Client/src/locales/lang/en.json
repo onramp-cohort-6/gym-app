@@ -25,6 +25,7 @@
         "jobs": "Jobs",
         "gym": "Gym",
         "checkInSetup": "Check-in QR",
+        "gymMembers": "Members",
         "dashboard": "Dashboard",
         "userManagement": "User Management",
         "accountRolesPermissions": "Roles & Permissions",
@@ -657,6 +658,61 @@
             "loadFailed": "Could not load this.",
             "retry": "Try again",
             "cancel": "Cancel"
+        },
+        "members": {
+            "title": "Members",
+            "search": "Search by name",
+            "statusFilter": "Membership",
+            "roleFilter": "Role",
+            "allRoles": "All roles",
+            "member": "Member",
+            "role": "Role",
+            "points": "Points",
+            "lastVisit": "Last visit",
+            "never": "Never",
+            "subscription": "Subscription",
+            "noSubscription": "None",
+            "loadFailed": "Could not load the members.",
+            "unavailable": "Not available yet.",
+            "retry": "Try again",
+            "status": {
+                "Active": "Active",
+                "Left": "Left the gym",
+                "Pending": "Waiting for approval",
+                "Rejected": "Rejected"
+            },
+            "subscriptionStatus": {
+                "Active": "Active",
+                "Frozen": "Frozen",
+                "Expired": "Expired",
+                "Cancelled": "Cancelled"
+            },
+            "roles": {
+                "Admin": "Admin",
+                "Manager": "Manager",
+                "Coach": "Coach",
+                "Front desk": "Front desk",
+                "Member": "Member"
+            }
+        },
+        "memberDetails": {
+            "back": "Back to members",
+            "notFound": "This member was not found in your gym.",
+            "loadFailed": "Could not load this member.",
+            "memberNumber": "Member number",
+            "joined": "Joined",
+            "level": "Level",
+            "points": "Points to spend",
+            "lifetimePoints": "Points earned in total",
+            "plan": "Plan",
+            "period": "Period",
+            "price": "Price",
+            "frozenDays": "Frozen days",
+            "noSubscription": "No current subscription.",
+            "duesTitle": "Open dues",
+            "noDues": "Nothing to pay.",
+            "dueOn": "Due {{date}}",
+            "overdue": "Overdue"
         }
     },
     "language": {

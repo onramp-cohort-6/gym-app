@@ -36,8 +36,18 @@ const navigationConfig: NavigationTree[] = [
         translateKey: 'nav.gym',
         icon: 'gym',
         type: NAV_ITEM_TYPE_COLLAPSE,
-        authority: [PERMISSION.checkInManage],
+        authority: [PERMISSION.checkInManage, PERMISSION.usersRead],
         subMenu: [
+            {
+                key: 'gym.members',
+                path: '/gym/members',
+                title: 'Members',
+                translateKey: 'nav.gymMembers',
+                icon: 'gymMembers',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.usersRead],
+                subMenu: [],
+            },
             {
                 key: 'gym.checkInSetup',
                 path: '/gym/check-in-qr',
