@@ -95,6 +95,6 @@ All 57 exported references. IDs 01–05 were assigned for the original five unnu
 | [52 — Privacy & Preferences](screens/52_privacy_preferences/code.html) | Gym privacy and supported notification preferences | 1, 10 | 51 |
 | [53 — Account & Security](screens/53_account_security/code.html) | Password, sessions and sign out | 1 | 51, 07 |
 | [54 — Leave Gym](screens/54_leave_gym/code.html) | Confirm, request content hiding, post-departure | 1 | 10, 11 |
-| [55 — Membership Overview](screens/55_membership_overview/code.html) | Provisional read-only plans, dues, receipts | 2 | 05, 51 |
+| [55 — Membership Overview](screens/55_membership_overview/code.html) | Read-only plans, dues, receipts | 2 | 05, 51 |
 | [56 — Arabic RTL Reference](screens/56_arabic_rtl_reference/code.html) | Localized Home variant, not a separate feature | 1, 7 | Same as 01 |
 | [57 — Shared UI States](screens/57_shared_ui_states/code.html) | Gallery of conditional reusable widgets | All | Not a production destination |

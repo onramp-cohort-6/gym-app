@@ -13,6 +13,9 @@ abstract final class FeatureKeys {
 
   /// Check-in and the points and leaderboard that come from it.
   static const checkIn = 'gym.checkIn';
+
+  /// The member's plan, dues and receipts.
+  static const accounting = 'gym.accounting';
 }
 
 /// Which features are on for this member in the active gym. The real list

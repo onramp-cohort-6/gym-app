@@ -685,5 +685,21 @@
   "partnershipNotFoundTitle": "لم يتم العثور على الشراكة",
   "partnershipNotFoundMessage": "قد تكون تابعة لنادٍ آخر.",
   "partnershipKeepActive": "إبقاؤها نشطة",
-  "partnershipPair": "{me} و{partner}"
+  "partnershipPair": "{me} و{partner}",
+  "membershipPlan": "الخطة الحالية",
+  "membershipStartDate": "تاريخ البداية",
+  "membershipEndDate": "تاريخ الانتهاء",
+  "membershipActive": "نشطة",
+  "membershipFrozen": "مجمّدة",
+  "membershipExpired": "منتهية",
+  "membershipCancelled": "ملغاة",
+  "membershipNoPlan": "ليست لديك خطة حالية في هذا النادي.",
+  "membershipDuesTotal": "المبلغ المستحق",
+  "membershipNoDues": "لا يوجد ما تدفعه حاليًا.",
+  "membershipDueOn": "يستحق في {date}",
+  "membershipOverdue": "متأخر",
+  "membershipFrontDesk": "يتم الدفع والتجديد في مكتب الاستقبال، ويسجّلهما الموظفون هنا.",
+  "membershipReceipts": "آخر الإيصالات",
+  "membershipNoReceipts": "لا توجد إيصالات بعد.",
+  "membershipReceipt": "إيصال {number}"
 }

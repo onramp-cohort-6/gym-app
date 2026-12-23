@@ -37,11 +37,10 @@ fix this file. The V1 scope is decided by the team, not by this list.
 | 48 | Match on goals, experience and preferred times; mock adds attendance frequency, not in agreed matching factors. Marcus appears as coach and training partner; use real eligibility and visibility policy, not sample roles. No fabricated compatibility scores. |
 | 49–53 | Use API-supported fields/preferences only. Mock notification category toggles require confirmation of supported settings. Active sessions and password actions follow starter/auth contract. Never expose tokens. |
 | 54 | Member or gym can request hiding existing content; mock text mentions posts/comments only, plan also covers chats/content. Clarify actual policy and avoid promising deletion. Preserve history per backend rules. Leaving is not deleting global account. |
-| 55 | Membership accounting is provisional; keep feature gated until confirmed. Read-only dues/receipts, pay/renew at front desk, no online checkout. |
+| 55 | Behind the `gym.accounting` switch. Read-only dues/receipts, pay/renew at front desk, no online checkout. |
 | 56–57 | RTL reference and shared states are implementation examples, not independent features. Don't expose the component board as a member destination. |
 
 ## Open questions for the team
 
 - Coach and member visibility, level thresholds, badge rules and notification settings need confirmation.
-- Membership accounting (55) is provisional. Keep it behind coming soon until it is confirmed.
 - The platform name, the navigation grouping and the routes in `SCREEN_MAP.md` are design proposals.
