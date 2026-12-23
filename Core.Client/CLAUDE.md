@@ -254,3 +254,4 @@ Gym pages live under `src/features/gym/<page>/` with the usual anatomy, and sit 
 
 - **Check-in QR** (`/gym/check-in-qr`, `checkin.manage`): the printable QR (the print sheet is portalled beside the app root and is the only thing printed; it carries no join code), replacing the QR, and the join code with "New code" (the server allows gym admins only).
 - **Check-in log** (`/gym/check-ins`, `checkin.manage`, `gym.checkIn` feature): list-page pattern with no search box (`searchable={false}`), filtered by a required date range, method and status. "Log a correction" is the create action: member lookup, day and a required reason (max 200); the row shows method "Staff correction" with who and why. Dates stay `ddMMyyyy` strings end to end (`check-in-log/dates.ts`); the default range counts from the browser's calendar.
+- **Shop** (`gym.shop` feature): Categories (`shop.manage`) on the list-page pattern; they arrive all at once and are searched in the browser.

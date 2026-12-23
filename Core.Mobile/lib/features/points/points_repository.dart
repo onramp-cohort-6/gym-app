@@ -11,4 +11,11 @@ abstract interface class PointsRepository {
 
   /// `GET /me/points`.
   Future<MyPoints> getMyPoints();
+
+  /// `GET /me/points/transactions`, newest first. Pass the last page's
+  /// `nextCursor` to get the next one.
+  Future<PointsTransactionsPage> getTransactions({
+    String? cursor,
+    PointsDirection? direction,
+  });
 }
