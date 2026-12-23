@@ -2,6 +2,8 @@
 /// The server decides prices, stock and limits: the app only shows them.
 library;
 
+import 'dart:math';
+
 /// One row of `GET /shop/categories`.
 class ShopCategory {
   const ShopCategory({
@@ -46,6 +48,67 @@ class ShopItem {
 
   /// False only for staff, who also receive switched-off products.
   final bool isActive;
+}
+
+/// `GET /shop/items/{id}`: the row plus stock and the reservation settings.
+class ShopItemDetails extends ShopItem {
+  const ShopItemDetails({
+    required super.id,
+    required super.categoryId,
+    required super.name,
+    required super.photoUrl,
+    required super.price,
+    required super.pointsPrice,
+    required super.isInStock,
+    super.isActive,
+    required this.description,
+    required this.availableQuantity,
+    required this.maxPerReservation,
+    required this.reservationValidHours,
+    required this.memberMayCancel,
+  });
+
+  final String? description;
+
+  /// Null when the gym does not track the stock of this product.
+  final int? availableQuantity;
+  final int maxPerReservation;
+
+  /// How long a reservation is held at the front desk.
+  final int reservationValidHours;
+  final bool memberMayCancel;
+
+  bool get canReserve => isActive && isInStock && maxQuantity > 0;
+
+  /// The most a member can reserve at once: the product's own limit, or what
+  /// is left when that is less.
+  int get maxQuantity =>
+      min(maxPerReservation, availableQuantity ?? maxPerReservation);
+}
+
+/// Why the server refused, from the error code of the contract.
+enum ShopError {
+  itemNotFound('Shop.ItemNotFound'),
+
+  /// A code this app does not know yet.
+  other('');
+
+  const ShopError(this.code);
+
+  final String code;
+
+  static ShopError fromCode(String code) =>
+      values.firstWhere((error) => error.code == code, orElse: () => other);
+}
+
+/// A refusal by the server. Anything else that fails is a connection problem.
+class ShopException implements Exception {
+  const ShopException(this.error);
+
+  final ShopError error;
+
+  @override
+  String toString() => 'ShopException(${error.code})';
 }
 
 /// One offset page of `GET /shop/items`.
