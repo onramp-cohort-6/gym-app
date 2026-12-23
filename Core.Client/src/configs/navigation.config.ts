@@ -79,6 +79,16 @@ const navigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
+                key: 'gym.subscriptions',
+                path: '/gym/subscriptions',
+                title: 'Subscriptions',
+                translateKey: 'nav.subscriptions',
+                icon: 'subscriptions',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.membershipsManage],
+                subMenu: [],
+            },
+            {
                 key: 'gym.checkInSetup',
                 path: '/gym/check-in-qr',
                 title: 'Check-in QR',
