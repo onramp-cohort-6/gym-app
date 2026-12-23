@@ -903,6 +903,38 @@
   "pointsFilterAll": "All",
   "pointsFilterEarned": "Earned",
   "pointsFilterSpent": "Spent",
+  "badgesEarned": "{earned} of {total} earned",
+  "@badgesEarned": {
+    "placeholders": {
+      "earned": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "badgesHint": "Tap a badge to see what it is for.",
+  "badgeEarned": "Earned",
+  "badgeEarnedOn": "Earned {date}",
+  "@badgeEarnedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeLocked": "Locked · {current} / {target}",
+  "@badgeLocked": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "buddyDismiss": "Dismiss",
   "buddyEmptyTitle": "No suggestions right now",
   "buddyEmptyMessage": "No matching training partners found right now. Update your goals or preferred times to broaden suggestions.",
