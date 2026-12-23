@@ -178,6 +178,15 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.checkInManage],
     },
     {
+        key: 'membershipPlans',
+        path: '/gym/membership-plans',
+        component: lazyFeature(
+            FEATURE_KEYS.gymAccounting,
+            () => import('@/features/gym/membership-plans'),
+        ),
+        authority: [PERMISSION.membershipsManage],
+    },
+    {
         key: 'shopCategories',
         path: '/gym/shop/categories',
         component: lazyFeature(

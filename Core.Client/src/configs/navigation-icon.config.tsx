@@ -17,6 +17,7 @@ import {
     PiClipboardTextDuotone,
     PiTagDuotone,
     PiTicketDuotone,
+    PiCardsDuotone,
     PiStarDuotone,
     PiPlusMinusDuotone,
     PiSlidersHorizontalDuotone,
@@ -64,6 +65,7 @@ const navigationIcon: NavigationIcons = {
     adjustPoints: <PiPlusMinusDuotone />,
     gymSettings: <PiSlidersHorizontalDuotone />,
     gymMembers: <PiIdentificationCardDuotone />,
+    membershipPlans: <PiCardsDuotone />,
     gymKnowledge: <PiBooksDuotone />,
     comeback: <PiArrowUUpLeftDuotone />,
 }
