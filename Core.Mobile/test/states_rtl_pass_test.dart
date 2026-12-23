@@ -74,7 +74,10 @@ final _screens = <(String, SessionState)>[
   (AppRoutes.chats, _active),
   (AppRoutes.generalChannel, _active),
   (AppRoutes.partners, _active),
+  (AppRoutes.partnerRequests, _active),
   (AppRoutes.assistant, _active),
+  (AppRoutes.coach, _active),
+  (AppRoutes.coachPlan('cp1'), _active),
   (AppRoutes.reportContent(type: 'post', targetId: 'p1'), _active),
 ];
 
