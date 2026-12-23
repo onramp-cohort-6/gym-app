@@ -33,6 +33,8 @@ import 'package:gymhive/features/leave_gym/leave_gym_page.dart';
 import 'package:gymhive/features/report/report_page.dart';
 import 'package:gymhive/features/settings/account_security_page.dart';
 import 'package:gymhive/features/settings/settings_page.dart';
+import 'package:gymhive/features/partners/partners_page.dart';
+import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/points/points_page.dart';
@@ -494,10 +496,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppScreen.directChat,
                     idParam: 'conversationId',
                   ),
-                  _placeholder(
-                    AppRoutes.chats,
-                    AppRoutes.partners,
-                    AppScreen.findPartners,
+                  GoRoute(
+                    path: AppRoutes.partners.substring(
+                      AppRoutes.chats.length + 1,
+                    ),
+                    builder: (context, state) => const PartnersPage(),
                   ),
                   _placeholder(
                     AppRoutes.chats,
@@ -601,10 +604,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                     builder: (context, state) => const InvitePage(),
                   ),
-                  _placeholder(
-                    AppRoutes.profile,
-                    AppRoutes.staff,
-                    AppScreen.staffShortcuts,
+                  GoRoute(
+                    path: AppRoutes.staff.substring(
+                      AppRoutes.profile.length + 1,
+                    ),
+                    builder: (context, state) => const StaffShortcutsPage(),
                   ),
                 ],
               ),
