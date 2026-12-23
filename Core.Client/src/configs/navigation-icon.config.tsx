@@ -13,6 +13,7 @@ import {
     PiClipboardTextDuotone,
     PiTagDuotone,
     PiTicketDuotone,
+    PiStarDuotone,
 } from 'react-icons/pi'
 import { TbActivity, TbShield, TbBell } from 'react-icons/tb'
 import type { JSX } from 'react'
@@ -46,6 +47,7 @@ const navigationIcon: NavigationIcons = {
     checkInLog: <PiClipboardTextDuotone />,
     shopCategories: <PiTagDuotone />,
     shopReservations: <PiTicketDuotone />,
+    pointRules: <PiStarDuotone />,
 }
 
 export default navigationIcon
