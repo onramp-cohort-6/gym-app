@@ -109,6 +109,18 @@ export const protectedRoutes: Routes = [
         authority: ['super_admin'],
     },
     {
+        key: 'gymMembers',
+        path: '/gym/members',
+        component: lazy(() => import('@/features/gym/members')),
+        authority: [PERMISSION.usersRead],
+    },
+    {
+        key: 'gymMemberDetails',
+        path: '/gym/members/:userId',
+        component: lazy(() => import('@/features/gym/members/details')),
+        authority: [PERMISSION.usersRead],
+    },
+    {
         key: 'checkInSetup',
         path: '/gym/check-in-qr',
         component: lazy(() => import('@/features/gym/check-in-setup')),
@@ -184,6 +196,12 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.pointsAdjust],
     },
     {
+        key: 'gymSettings',
+        path: '/gym/settings',
+        component: lazy(() => import('@/features/gym/settings')),
+        authority: [PERMISSION.usersManage],
+    },
+    {
         key: 'workspaces',
         path: '/workspaces',
         component: lazy(() => import('@/features/workspaces')),
@@ -197,6 +215,16 @@ export const protectedRoutes: Routes = [
             () => import('@/features/workspaces/create'),
         ),
         authority: [],
+    },
+    // Gym
+    {
+        key: 'availability',
+        path: '/availability',
+        component: lazyFeature(
+            FEATURE_KEYS.gymServices,
+            () => import('@/features/availability'),
+        ),
+        authority: ['availability.manage', 'super_admin'],
     },
     {
         key: 'services',

@@ -20,9 +20,13 @@ public enum ModerationContentType { Post, Reel, Story, Comment }
 [JsonConverter(typeof(JsonStringEnumConverter<ModerationContentStatus>))]
 public enum ModerationContentStatus { Published, Hidden, Deleted }
 
+/// <summary>
+/// A post, reel or story. <c>MediaWidth</c> and <c>MediaHeight</c> are the pixels of the file behind <c>MediaUrl</c>, null when it is null.
+/// </summary>
 public sealed record PostDto(
-    Guid Id, PostType Type, MemberRef Author, string? Caption, Guid? MediaAssetId, string? MediaUrl, string? ThumbnailUrl, PostStatus Status,
-    DateTimeOffset CreatedAt, DateTimeOffset? ExpiresAt, int LikeCount, int CommentCount, int ViewCount, bool LikedByMe);
+    Guid Id, PostType Type, MemberRef Author, string? Caption, Guid? MediaAssetId, string? MediaUrl, string? ThumbnailUrl,
+    int? MediaWidth, int? MediaHeight, PostStatus Status, DateTimeOffset CreatedAt, DateTimeOffset? ExpiresAt, int LikeCount, int CommentCount,
+    int ViewCount, bool LikedByMe);
 
 public sealed record CreatePostRequest(PostType Type, string? Caption, Guid? MediaAssetId);
 

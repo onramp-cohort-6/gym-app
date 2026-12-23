@@ -903,6 +903,62 @@
   "pointsFilterAll": "All",
   "pointsFilterEarned": "Earned",
   "pointsFilterSpent": "Spent",
+  "badgesEarned": "{earned} of {total} earned",
+  "@badgesEarned": {
+    "placeholders": {
+      "earned": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "badgesHint": "Tap a badge to see what it is for.",
+  "badgeEarned": "Earned",
+  "badgeEarnedOn": "Earned {date}",
+  "@badgeEarnedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "shopBalance": "Points to spend",
+  "shopHint": "Reserve in the app, collect at the front desk.",
+  "shopFilterAll": "All",
+  "shopEmpty": "No products here right now",
+  "shopInStock": "In stock",
+  "shopOutOfStock": "Out of stock",
+  "shopAvailable": "{count} available",
+  "@shopAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCounterOnly": "Pay at the counter only",
+  "shopOrPoints": "or {points}",
+  "@shopOrPoints": {
+    "description": "Follows the counter price. points is a pointsValue text.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeLocked": "Locked · {current} / {target}",
+  "@badgeLocked": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "buddyDismiss": "Dismiss",
   "buddyEmptyTitle": "No suggestions right now",
   "buddyEmptyMessage": "No matching training partners found right now. Update your goals or preferred times to broaden suggestions.",
