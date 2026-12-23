@@ -94,6 +94,67 @@ void main() {
     expect(find.textContaining('Period:'), findsNothing);
   });
 
+  testWidgets('saving on Privacy returns here and reloads the board', (
+    tester,
+  ) async {
+    var hidden = false;
+    final adapter = await _open(
+      tester,
+      (_) => jsonBody(200, ok(_board(isHidden: hidden))),
+    );
+
+    await tester.tap(find.byTooltip('Privacy settings'));
+    await tester.pumpAndSettle();
+    hidden = true;
+    await tester.ensureVisible(find.text('Save preferences'));
+    await tester.tap(find.text('Save preferences'));
+    await tester.pumpAndSettle();
+    // Lets the fake profile repository's delayed reply finish.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(adapter.requests, hasLength(2));
+    expect(find.text('You are hidden from the leaderboard'), findsOneWidget);
+    expect(find.textContaining('Your rank'), findsNothing);
+  });
+
+  testWidgets('Back from Privacy returns to the leaderboard', (tester) async {
+    await _open(tester, (_) => jsonBody(200, ok(_board())));
+
+    await tester.tap(find.byTooltip('Privacy settings'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('This month'), findsOneWidget);
+    expect(find.text('Save preferences'), findsNothing);
+  });
+
+  testWidgets('a save from Settings reloads the board behind Explore', (
+    tester,
+  ) async {
+    var hidden = false;
+    await _open(tester, (_) => jsonBody(200, ok(_board(isHidden: hidden))));
+    final router = ProviderScope.containerOf(
+      tester.element(find.byType(GymhiveApp)),
+    ).read(routerProvider);
+
+    router.go(AppRoutes.privacy);
+    await tester.pumpAndSettle();
+    hidden = true;
+    await tester.ensureVisible(find.text('Save preferences'));
+    await tester.tap(find.text('Save preferences'));
+    await tester.pumpAndSettle();
+    // Lets the fake profile repository's delayed reply finish.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.leaderboard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('You are hidden from the leaderboard'), findsOneWidget);
+    expect(find.textContaining('Your rank'), findsNothing);
+  });
+
   testWidgets('a hidden member is shown no rank and no points', (tester) async {
     await _open(tester, (_) => jsonBody(200, ok(_board(isHidden: true))));
 

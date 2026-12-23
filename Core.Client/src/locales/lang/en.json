@@ -24,7 +24,13 @@
         "platform": "Platform",
         "jobs": "Jobs",
         "services": "Services",
-        "sessions": "Sessions"
+        "sessions": "Sessions",
+        "gym": "Gym",
+        "checkInSetup": "Check-in QR",
+        "dashboard": "Dashboard",
+        "userManagement": "User Management",
+        "accountRolesPermissions": "Roles & Permissions",
+        "notifications": "Notifications"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -721,5 +727,39 @@
             "capacity": "Enter a whole number, 1 or more",
             "repeatUntil": "Must be after the first date"
         }
+    },
+    "gym": {
+        "checkIn": {
+            "title": "Check-in QR and join code",
+            "qrTitle": "Check-in QR",
+            "qrHint": "Print it and put it at the door. Members scan it with the app to check in.",
+            "print": "Print",
+            "rotate": "Replace QR",
+            "rotateTitle": "Replace the check-in QR?",
+            "rotateMessage": "The printed QR stops working at once. You will need to print the new one.",
+            "qrRotated": "New check-in QR ready. Print it again.",
+            "rotateFailed": "Could not replace the QR.",
+            "joinCodeTitle": "Join code",
+            "joinCodeHint": "Give this code to people who want to join the gym.",
+            "joinCodeOff": "Switched off",
+            "newJoinCode": "New code",
+            "newJoinCodeTitle": "Make a new join code?",
+            "newJoinCodeMessage": "The old code stops working at once.",
+            "joinCodeChanged": "New join code ready.",
+            "joinCodeFailed": "Could not change the join code.",
+            "posterHint": "Scan with the app to check in",
+            "unavailable": "Not available yet.",
+            "loadFailed": "Could not load this.",
+            "retry": "Try again",
+            "cancel": "Cancel"
+        }
+    },
+    "language": {
+        "title": "Language",
+        "description": "Choose the language the app is displayed in.",
+        "comingSoon": "Coming soon",
+        "french": "French",
+        "spanish": "Spanish",
+        "german": "German"
     }
 }
