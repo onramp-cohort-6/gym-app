@@ -2,6 +2,7 @@ import {
     NAV_ITEM_TYPE_ITEM,
     NAV_ITEM_TYPE_COLLAPSE,
 } from '@/domain/constants/navigation.constant'
+import { PERMISSION } from '@/domain/constants/permissions.constant'
 import type { NavigationTree } from '@/kit/types/navigation'
 
 /**
@@ -27,6 +28,27 @@ const navigationConfig: NavigationTree[] = [
         type: NAV_ITEM_TYPE_ITEM,
         authority: [],
         subMenu: [],
+    },
+    {
+        key: 'gym',
+        path: '',
+        title: 'Gym',
+        translateKey: 'nav.gym',
+        icon: 'gym',
+        type: NAV_ITEM_TYPE_COLLAPSE,
+        authority: [PERMISSION.checkInManage],
+        subMenu: [
+            {
+                key: 'gym.checkInSetup',
+                path: '/gym/check-in-qr',
+                title: 'Check-in QR',
+                translateKey: 'nav.checkInSetup',
+                icon: 'checkInSetup',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.checkInManage],
+                subMenu: [],
+            },
+        ],
     },
     {
         key: 'userManagement',
