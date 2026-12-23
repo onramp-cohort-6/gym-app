@@ -6,6 +6,12 @@ export const PERMISSION = {
     /** Open the staff web dashboard. Members use the mobile app. */
     dashboardAccess: 'dashboard.access',
     checkInManage: 'checkin.manage',
+    shopManage: 'shop.manage',
+    shopFulfil: 'shop.fulfil',
+    pointsRulesManage: 'points.rules.manage',
+    pointsAdjust: 'points.adjust',
+    usersManage: 'users.manage',
+    usersRead: 'users.read',
 } as const
 
 /** The flag `user.authority` carries for a platform admin (who holds every permission). */
