@@ -6,6 +6,7 @@ abstract final class FeatureKeys {
   static const shop = 'gym.shop';
   static const services = 'gym.services';
   static const trainTogether = 'gym.trainTogether';
+  static const chat = 'gym.chat';
   static const aiAssistant = 'gym.ai.assistant';
   static const aiCoach = 'gym.ai.coach';
 
