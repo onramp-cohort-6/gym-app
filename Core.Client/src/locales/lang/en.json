@@ -1,5 +1,6 @@
 {
     "nav": {
+        "availability": "Availability",
         "home": "Home",
         "users": "Users",
         "roles": "Roles",
@@ -31,6 +32,7 @@
         "gymSettings": "Gym settings",
         "aiUsage": "AI usage",
         "checkInLog": "Check-in log",
+        "gymMembers": "Members",
         "dashboard": "Dashboard",
         "userManagement": "User Management",
         "accountRolesPermissions": "Roles & Permissions",
@@ -645,6 +647,52 @@
         "logoRemoved": "Logo removed",
         "logoFailed": "Unable to change the logo"
     },
+    "availability": {
+        "title": "Availability",
+        "coach": "Coach",
+        "noCoaches": "There are no coaches in this gym yet.",
+        "coachesLoadFailed": "Could not load the coaches.",
+        "weeklyHours": "Weekly hours",
+        "weeklyHint": "Times are the gym's local time. Save or discard your changes before switching coach.",
+        "dayOff": "Not working",
+        "addBlock": "Add hours",
+        "removeBlock": "Remove these hours",
+        "saveHours": "Save hours",
+        "discard": "Discard changes",
+        "hoursSaved": "Weekly hours saved",
+        "hoursSaveFailed": "Could not save the weekly hours.",
+        "hoursLoadFailed": "Could not load the weekly hours.",
+        "timeOff": "Time off",
+        "addTimeOff": "Add time off",
+        "from": "From",
+        "to": "To",
+        "reason": "Reason",
+        "save": "Save",
+        "cancel": "Cancel",
+        "remove": "Delete",
+        "removeTitle": "Delete time off",
+        "removeMessage": "Delete the time off starting {{name}}?",
+        "timeOffAdded": "Time off added",
+        "timeOffRemoved": "Time off deleted",
+        "timeOffSaveFailed": "Could not add the time off.",
+        "timeOffRemoveFailed": "Could not delete the time off.",
+        "timeOffLoadFailed": "Could not load the time off.",
+        "retry": "Try again",
+        "days": {
+            "Monday": "Monday",
+            "Tuesday": "Tuesday",
+            "Wednesday": "Wednesday",
+            "Thursday": "Thursday",
+            "Friday": "Friday",
+            "Saturday": "Saturday",
+            "Sunday": "Sunday"
+        },
+        "errors": {
+            "missing": "This field is required.",
+            "order": "The end must be after the start.",
+            "overlap": "These hours overlap another block on the same day."
+        }
+    },
     "gymServices": {
         "title": "Services",
         "add": "Add service",
@@ -965,6 +1013,61 @@
                 "coordinate": "Enter a number from {{min}} to {{max}}.",
                 "bothCoordinates": "Enter both latitude and longitude, or leave both empty."
             }
+        },
+        "members": {
+            "title": "Members",
+            "search": "Search by name",
+            "statusFilter": "Membership",
+            "roleFilter": "Role",
+            "allRoles": "All roles",
+            "member": "Member",
+            "role": "Role",
+            "points": "Points",
+            "lastVisit": "Last visit",
+            "never": "Never",
+            "subscription": "Subscription",
+            "noSubscription": "None",
+            "loadFailed": "Could not load the members.",
+            "unavailable": "Not available yet.",
+            "retry": "Try again",
+            "status": {
+                "Active": "Active",
+                "Left": "Left the gym",
+                "Pending": "Waiting for approval",
+                "Rejected": "Rejected"
+            },
+            "subscriptionStatus": {
+                "Active": "Active",
+                "Frozen": "Frozen",
+                "Expired": "Expired",
+                "Cancelled": "Cancelled"
+            },
+            "roles": {
+                "Admin": "Admin",
+                "Manager": "Manager",
+                "Coach": "Coach",
+                "Front desk": "Front desk",
+                "Member": "Member"
+            }
+        },
+        "memberDetails": {
+            "back": "Back to members",
+            "notFound": "This member was not found in your gym.",
+            "loadFailed": "Could not load this member.",
+            "memberNumber": "Member number",
+            "joined": "Joined",
+            "level": "Level",
+            "points": "Points to spend",
+            "lifetimePoints": "Points earned in total",
+            "plan": "Plan",
+            "period": "Period",
+            "price": "Price",
+            "frozenDays": "Frozen days",
+            "noSubscription": "No current subscription.",
+            "duesTitle": "Open dues",
+            "noDues": "Nothing to pay.",
+            "dueOn": "Due {{date}}",
+            "overdue": "Overdue"
         }
     },
     "language": {

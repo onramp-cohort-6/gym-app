@@ -28705,6 +28705,8 @@
           "mediaAssetId",
           "mediaUrl",
           "thumbnailUrl",
+          "mediaWidth",
+          "mediaHeight",
           "status",
           "createdAt",
           "expiresAt",
@@ -28749,6 +28751,20 @@
               "null",
               "string"
             ]
+          },
+          "mediaWidth": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "mediaHeight": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           },
           "status": {
             "$ref": "#/components/schemas/PostStatus"

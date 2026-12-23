@@ -22,6 +22,8 @@ class PostDto {
     required this.mediaAssetId,
     required this.mediaUrl,
     required this.thumbnailUrl,
+    required this.mediaWidth,
+    required this.mediaHeight,
     required this.status,
 
     /// UTC timestamp, ddMMyyyy HH:mm:ss
@@ -64,6 +66,20 @@ class PostDto {
 
   @JsonKey(required: true)
   final String? thumbnailUrl;
+
+  @JsonKey(
+    required: true,
+    fromJson: PostDto._read_mediaWidth,
+    toJson: PostDto._write_mediaWidth,
+  )
+  final int? mediaWidth;
+
+  @JsonKey(
+    required: true,
+    fromJson: PostDto._read_mediaHeight,
+    toJson: PostDto._write_mediaHeight,
+  )
+  final int? mediaHeight;
 
   @JsonKey(
     required: true,
@@ -116,6 +132,8 @@ class PostDto {
     "mediaAssetId",
     "mediaUrl",
     "thumbnailUrl",
+    "mediaWidth",
+    "mediaHeight",
     "status",
     "createdAt",
     "expiresAt",
@@ -135,6 +153,14 @@ class PostDto {
   static PostType _read_type(Object? value) => PostType.fromJson(value);
 
   static Object? _write_type(PostType value) => value.toJson();
+
+  static int? _read_mediaWidth(Object? value) => value as int?;
+
+  static Object? _write_mediaWidth(int? value) => value;
+
+  static int? _read_mediaHeight(Object? value) => value as int?;
+
+  static Object? _write_mediaHeight(int? value) => value;
 
   static PostStatus _read_status(Object? value) => PostStatus.fromJson(value);
 

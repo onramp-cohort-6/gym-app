@@ -30,6 +30,16 @@ const navigationConfig: NavigationTree[] = [
         subMenu: [],
     },
     {
+        key: 'availability',
+        path: '/availability',
+        title: 'Availability',
+        translateKey: 'nav.availability',
+        icon: 'availability',
+        type: NAV_ITEM_TYPE_ITEM,
+        authority: ['availability.manage', 'super_admin'],
+        subMenu: [],
+    },
+    {
         key: 'gym',
         path: '',
         title: 'Gym',
@@ -43,8 +53,19 @@ const navigationConfig: NavigationTree[] = [
             PERMISSION.pointsRulesManage,
             PERMISSION.pointsAdjust,
             PERMISSION.usersManage,
+            PERMISSION.usersRead,
         ],
         subMenu: [
+            {
+                key: 'gym.members',
+                path: '/gym/members',
+                title: 'Members',
+                translateKey: 'nav.gymMembers',
+                icon: 'gymMembers',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.usersRead],
+                subMenu: [],
+            },
             {
                 key: 'gym.checkInSetup',
                 path: '/gym/check-in-qr',
