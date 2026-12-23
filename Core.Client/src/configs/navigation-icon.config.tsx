@@ -9,6 +9,8 @@ import {
     PiBarbellDuotone,
     PiQrCodeDuotone,
     PiPackageDuotone,
+    PiSparkleDuotone,
+    PiClipboardTextDuotone,
     PiTagDuotone,
 } from 'react-icons/pi'
 import { TbActivity, TbShield, TbBell } from 'react-icons/tb'
@@ -38,6 +40,8 @@ const navigationIcon: NavigationIcons = {
     gym: <PiBarbellDuotone />,
     checkInSetup: <PiQrCodeDuotone />,
     shopProducts: <PiPackageDuotone />,
+    aiUsage: <PiSparkleDuotone />,
+    checkInLog: <PiClipboardTextDuotone />,
     shopCategories: <PiTagDuotone />,
 }
 
