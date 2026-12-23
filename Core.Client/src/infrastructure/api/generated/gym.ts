@@ -4360,6 +4360,7 @@ export interface components {
             partnerRequestExpiryDays: number
             /** Format: int32 */
             declineWaitDays: number
+            joinRequiresApproval: boolean
         }
         HideContentRequest: {
             reason: string
@@ -5129,6 +5130,10 @@ export interface components {
             mediaAssetId: null | string
             mediaUrl: null | string
             thumbnailUrl: null | string
+            /** Format: int32 */
+            mediaWidth: null | number
+            /** Format: int32 */
+            mediaHeight: null | number
             status: components['schemas']['PostStatus']
             /** @description UTC timestamp, ddMMyyyy HH:mm:ss */
             createdAt: string
@@ -5764,6 +5769,7 @@ export interface components {
             partnerRequestExpiryDays: number
             /** Format: int32 */
             declineWaitDays: number
+            joinRequiresApproval: boolean
         }
         UpdateKnowledgeDocumentRequest: {
             title: string

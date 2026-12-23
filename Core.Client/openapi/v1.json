@@ -25749,7 +25749,8 @@
           "checkInRadiusMeters",
           "bookingCancelWindowHours",
           "partnerRequestExpiryDays",
-          "declineWaitDays"
+          "declineWaitDays",
+          "joinRequiresApproval"
         ],
         "type": "object",
         "properties": {
@@ -25800,6 +25801,9 @@
           "declineWaitDays": {
             "type": "integer",
             "format": "int32"
+          },
+          "joinRequiresApproval": {
+            "type": "boolean"
           }
         }
       },
@@ -28705,6 +28709,8 @@
           "mediaAssetId",
           "mediaUrl",
           "thumbnailUrl",
+          "mediaWidth",
+          "mediaHeight",
           "status",
           "createdAt",
           "expiresAt",
@@ -28749,6 +28755,20 @@
               "null",
               "string"
             ]
+          },
+          "mediaWidth": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "mediaHeight": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           },
           "status": {
             "$ref": "#/components/schemas/PostStatus"
@@ -31717,7 +31737,8 @@
           "checkInRadiusMeters",
           "bookingCancelWindowHours",
           "partnerRequestExpiryDays",
-          "declineWaitDays"
+          "declineWaitDays",
+          "joinRequiresApproval"
         ],
         "type": "object",
         "properties": {
@@ -31768,6 +31789,9 @@
           "declineWaitDays": {
             "type": "integer",
             "format": "int32"
+          },
+          "joinRequiresApproval": {
+            "type": "boolean"
           }
         }
       },
@@ -32566,6 +32590,9 @@
           }
         }
       },
+      "WorkspaceKind": {
+        "type": "integer"
+      },
       "WorkspaceMembershipResponse": {
         "required": [
           "workspaceId",
@@ -32574,7 +32601,8 @@
           "roleName",
           "roleLevel",
           "isCurrent",
-          "isWorkspaceActive"
+          "isWorkspaceActive",
+          "kind"
         ],
         "type": "object",
         "properties": {
@@ -32601,6 +32629,9 @@
           },
           "isWorkspaceActive": {
             "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/WorkspaceKind"
           },
           "displayName": {
             "type": [

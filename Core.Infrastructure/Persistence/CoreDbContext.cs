@@ -15,6 +15,7 @@ using Core.Domain.Jobs;
 using Core.Domain.Media;
 using Core.Domain.Moderation;
 using Core.Domain.Notifications;
+using Core.Domain.Points;
 using Core.Domain.Tickets;
 using Core.Domain.Webhooks;
 
@@ -106,6 +107,8 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<ReportCase> ReportCases => Set<ReportCase>();
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<ModerationAction> ModerationActions => Set<ModerationAction>();
+    public DbSet<Level> Levels => Set<Level>();
+    public DbSet<Badge> Badges => Set<Badge>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -172,6 +175,10 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
         }));
         modelBuilder.Entity<RolePermission>().HasData(
             GymRoles.All.SelectMany(r => r.PermissionIds.Select(p => new RolePermission { RoleId = r.Id, PermissionId = p })));
+
+        // Levels and badges: global, the same in every gym.
+        modelBuilder.Entity<Level>().HasData(PointsCatalog.Levels);
+        modelBuilder.Entity<Badge>().HasData(PointsCatalog.Badges);
 
         // ── Seed system user (for activity group seeding) ─────────────────────────
         var seedUserId = Guid.Parse("00000000-0000-0000-0000-000000000099");

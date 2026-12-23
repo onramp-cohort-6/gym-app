@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222192930_SeedPlatformSetupAndKnowledgePermission";
+    public override string LastMigrationId => "20261222194556_AddLevelsAndBadges";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4420,6 +4420,162 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("UserId", "IsRead");
 
                 b.ToTable("UserNotifications");
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.Badge", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("IconKey")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Code")
+                    .IsUnique();
+
+                b.ToTable("Badges");
+
+                b.HasData(
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001301"),
+                        Code = "FirstStep",
+                        Description = "Complete your first check-in at the gym.",
+                        IconKey = "badge-firststep",
+                        Name = "First Step"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001302"),
+                        Code = "Regular",
+                        Description = "Train at least 3 times a week, 4 weeks in a row.",
+                        IconKey = "badge-regular",
+                        Name = "Regular"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001303"),
+                        Code = "IronHabit",
+                        Description = "Train at least 3 times a week, 12 weeks in a row.",
+                        IconKey = "badge-ironhabit",
+                        Name = "Iron Habit"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001304"),
+                        Code = "Comeback",
+                        Description = "Return to regular training after a break of 14 days or more.",
+                        IconKey = "badge-comeback",
+                        Name = "Comeback"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001305"),
+                        Code = "TrainingBuddy",
+                        Description = "Train together with a matched partner.",
+                        IconKey = "badge-trainingbuddy",
+                        Name = "Training Buddy"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001306"),
+                        Code = "Recruiter",
+                        Description = "Bring a new member to the gym with your invite code.",
+                        IconKey = "badge-recruiter",
+                        Name = "Recruiter"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001307"),
+                        Code = "Challenger",
+                        Description = "Complete a gym challenge.",
+                        IconKey = "badge-challenger",
+                        Name = "Challenger"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001308"),
+                        Code = "Podium",
+                        Description = "Finish in the top 3 of a gym challenge.",
+                        IconKey = "badge-podium",
+                        Name = "Podium"
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.Level", b =>
+            {
+                b.Property<int>("LevelNumber")
+                    .HasColumnType("integer");
+
+                b.Property<int>("MinLifetimePoints")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.HasKey("LevelNumber");
+
+                b.ToTable("Levels");
+
+                b.HasData(
+                    new
+                    {
+                        LevelNumber = 1,
+                        MinLifetimePoints = 0,
+                        Name = "Rookie"
+                    },
+                    new
+                    {
+                        LevelNumber = 2,
+                        MinLifetimePoints = 500,
+                        Name = "Starter"
+                    },
+                    new
+                    {
+                        LevelNumber = 3,
+                        MinLifetimePoints = 2000,
+                        Name = "Committed"
+                    },
+                    new
+                    {
+                        LevelNumber = 4,
+                        MinLifetimePoints = 4500,
+                        Name = "Iron Regular"
+                    },
+                    new
+                    {
+                        LevelNumber = 5,
+                        MinLifetimePoints = 7500,
+                        Name = "Gym Veteran"
+                    },
+                    new
+                    {
+                        LevelNumber = 6,
+                        MinLifetimePoints = 12000,
+                        Name = "Club Captain"
+                    });
             });
 
         modelBuilder.Entity("Core.Domain.Tickets.Ticket", b =>

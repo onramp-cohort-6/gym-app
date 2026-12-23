@@ -16,6 +16,7 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
         DayOfWeekKnown,
         DayOfWeekUnknown,
         DayOfWeekValue,
+        EarnedBadgeDto,
         ExperienceLevel,
         ExperienceLevelKnown,
         ExperienceLevelUnknown,
@@ -27,6 +28,8 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
         JoinCodeKindValue,
         JoinPreviewDto,
         LeaveGymDto,
+        LevelDto,
+        MemberProfileDto,
         MyProfileDto,
         PreferencesDto,
         PreferredTimeSlot;
@@ -83,6 +86,12 @@ class GymsApi {
         body: LeaveGymRequest(hideMyContent: hideMyContent),
       )).payload,
     ),
+  );
+
+  /// What another member of the session gym shows. 404 `Member.NotFound`.
+  Future<MemberProfileDto> memberProfile(String userId) => guard(
+    () async =>
+        requirePayload((await _gym.memberProfileGet(userId: userId)).payload),
   );
 
   /// The member's personal invite code in the session gym, made on first use.

@@ -26,3 +26,16 @@ export function apiMarkMediaUploaded(id: string): Promise<MediaStatusDto> {
 export function apiGetMediaStatus(id: string): Promise<MediaStatusDto> {
     return call('get', '/api/v1/Media/{id}', { params: { id } })
 }
+
+/** Sends the file to the presigned URL `apiCreateMediaUpload` returned (the storage, not our API). */
+export async function apiPutMediaFile(
+    upload: MediaUploadDto,
+    file: Blob,
+): Promise<void> {
+    const response = await fetch(upload.uploadUrl, {
+        method: 'PUT',
+        headers: upload.headers,
+        body: file,
+    })
+    if (!response.ok) throw new Error(`Upload failed (${response.status}).`)
+}
