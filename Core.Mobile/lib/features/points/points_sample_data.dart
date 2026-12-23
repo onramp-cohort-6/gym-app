@@ -16,6 +16,72 @@ class SamplePointsRepository implements PointsRepository {
   @override
   bool get usesSampleData => true;
 
+  /// Rows per page, like a small `take`.
+  static const pageSize = 10;
+
+  @override
+  Future<PointsTransactionsPage> getTransactions({
+    String? cursor,
+    PointsDirection? direction,
+  }) async {
+    await Future<void>.delayed(latency);
+    final rows = _transactions().where(
+      (row) => switch (direction) {
+        PointsDirection.earned => row.points > 0,
+        PointsDirection.spent => row.points < 0,
+        null => true,
+      },
+    );
+    final start = int.tryParse(cursor ?? '') ?? 0;
+    final page = rows.skip(start).take(pageSize).toList();
+    final end = start + page.length;
+    return PointsTransactionsPage(
+      items: page,
+      nextCursor: end < rows.length ? '$end' : null,
+    );
+  }
+
+  /// One sample week: days ago, hour (UTC), points, reason, title, detail.
+  /// Titles and details stand in for the server's texts.
+  static const _week = [
+    (
+      0,
+      8,
+      100,
+      PointsReason.rule,
+      'Gym check-in',
+      'Includes 2x Sample weekend',
+    ),
+    (1, 18, 35, PointsReason.rule, 'Training buddy bonus', null),
+    (2, 7, 50, PointsReason.rule, 'Gym check-in', null),
+    (2, 8, 40, PointsReason.rule, 'Weekly bonus', '4th visit this week'),
+    (3, 17, -350, PointsReason.shopSpend, 'Shop reservation', 'Sample straps'),
+    (4, 9, 180, PointsReason.shopRefund, 'Shop refund', 'Expired pickup'),
+    (5, 12, 20, PointsReason.rule, 'Gym check-in', 'Daily limit: 20 of 50'),
+    (6, 10, 150, PointsReason.challengeBonus, 'Challenge reward', '3rd place'),
+    (6, 11, 75, PointsReason.staffAward, 'Staff award', null),
+  ];
+
+  /// Four sample weeks, newest first.
+  List<PointsTransaction> _transactions() {
+    final now = _clock().toUtc();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    return [
+      for (var week = 0; week < 4; week++)
+        for (final (days, hour, points, reason, title, detail) in _week)
+          PointsTransaction(
+            id: 'sample-$week-$days-$hour',
+            occurredAt: today.add(
+              Duration(hours: hour - (week * 7 + days) * 24),
+            ),
+            points: points,
+            reason: reason,
+            title: title,
+            detail: detail,
+          ),
+    ]..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+  }
+
   @override
   Future<MyPoints> getMyPoints() async {
     await Future<void>.delayed(latency);

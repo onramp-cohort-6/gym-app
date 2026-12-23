@@ -109,3 +109,62 @@ class MyPoints {
     return ((lifetimePoints - level.minLifetimePoints) / span).clamp(0, 1);
   }
 }
+
+/// Why points moved, from `PointTransactions.Reason`.
+enum PointsReason {
+  rule('Rule'),
+  shopSpend('ShopSpend'),
+  shopRefund('ShopRefund'),
+  staffAward('StaffAward'),
+  challengeBonus('ChallengeBonus'),
+
+  /// A reason this app does not know yet. It is still listed.
+  other('');
+
+  const PointsReason(this.code);
+
+  final String code;
+
+  static PointsReason fromCode(String code) =>
+      values.firstWhere((reason) => reason.code == code, orElse: () => other);
+}
+
+/// The `direction` filter of `GET /me/points/transactions`. Null is all.
+enum PointsDirection { earned, spent }
+
+/// One row of `GET /me/points/transactions`. The ledger is read-only.
+class PointsTransaction {
+  const PointsTransaction({
+    required this.id,
+    required this.occurredAt,
+    required this.points,
+    required this.reason,
+    required this.title,
+    required this.detail,
+  });
+
+  final String id;
+
+  /// UTC.
+  final DateTime occurredAt;
+
+  /// Plus earns, minus spends.
+  final int points;
+  final PointsReason reason;
+
+  /// Written by the server, such as "Gym check-in".
+  final String title;
+
+  /// Written by the server, such as a double-points window or a daily cap cut.
+  final String? detail;
+}
+
+/// One cursor page of transactions, newest first.
+class PointsTransactionsPage {
+  const PointsTransactionsPage({required this.items, required this.nextCursor});
+
+  final List<PointsTransaction> items;
+
+  /// Null on the last page.
+  final String? nextCursor;
+}
