@@ -122,7 +122,7 @@ public sealed class CheckInQrTests(PgContainerFixture pg) : IntegrationTestBase(
     [Fact]
     public void Routes_need_the_checkin_manage_permission()
     {
-        var policy = typeof(GymCheckInQrController).GetCustomAttribute<AuthorizeAttribute>();
+        var policy = typeof(GymCheckInSetupController).GetCustomAttribute<AuthorizeAttribute>();
         Assert.Equal(PermissionCatalog.Policies.CheckInManage, policy?.Policy);
     }
 }

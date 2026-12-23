@@ -19,7 +19,7 @@ namespace Core.Api.Controllers;
 [Route("api/v1/gyms/mine")]
 [Authorize(Policy = PermissionCatalog.Policies.CheckInManage)]
 [GymModule(GymModuleTag.M4)]
-public sealed class GymCheckInQrController(IMediator mediator) : ControllerBase
+public sealed class GymCheckInSetupController(IMediator mediator) : ControllerBase
 {
     /// <summary>The current check-in QR token, for the screen at the door.</summary>
     [HttpGet("check-in-qr")]

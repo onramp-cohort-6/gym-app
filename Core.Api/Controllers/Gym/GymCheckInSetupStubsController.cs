@@ -11,7 +11,7 @@ namespace Core.Api.Controllers.Gym;
 
 /// <summary>
 /// M4 the gym's check-in QR and join code for the front desk (contract "M4 Check-in"; these have no feature key). Stubs;
-/// checkin.manage. The check-in QR routes are real (<c>GymCheckInQrController</c>); regenerating the join code is the existing <c>POST /gyms/mine/join-code/regenerate</c>.
+/// checkin.manage. The check-in QR routes are real (<c>GymCheckInSetupController</c>); regenerating the join code is the existing <c>POST /gyms/mine/join-code/regenerate</c>.
 /// </summary>
 [ApiController]
 [Route("api/v1/gyms/mine")]
