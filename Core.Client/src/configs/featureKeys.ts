@@ -56,6 +56,7 @@ export const NAVIGATION_FEATURES: Record<string, FeatureKey> = {
     notifications: FEATURE_KEYS.notificationsInbox,
     activityLog: FEATURE_KEYS.activityLog,
     reportCases: FEATURE_KEYS.gymReports,
+    comeback: FEATURE_KEYS.gymComeback,
     availability: FEATURE_KEYS.gymServices,
     services: FEATURE_KEYS.gymServices,
     sessions: FEATURE_KEYS.gymServices,

@@ -17,6 +17,8 @@ export const PERMISSION = {
     usersManage: 'users.manage',
     usersRead: 'users.read',
     knowledgeManage: 'knowledge.manage',
+    /** Send notifications and run the Comeback campaigns. */
+    notificationsManage: 'notifications.manage',
 } as const
 
 /** The flag `user.authority` carries for a platform admin (who holds every permission). */
