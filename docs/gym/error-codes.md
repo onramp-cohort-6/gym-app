@@ -56,6 +56,8 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Points.InsufficientBalance` | 409 | M4 | Member, staff | You don't have enough points for this. | ليس لديك نقاط كافية لهذا الإجراء. |
 | `Points.InvalidAmount` | 422 | M4 | Staff | The number of points must be more than 0. | يجب أن يكون عدد النقاط أكبر من صفر. |
 | `Points.IdempotencyKeyReused` | 409 | M4 | Staff | This request key was already used for something else. | تم استخدام مفتاح الطلب هذا لطلب آخر. |
+| `Cursor.Invalid` | 422 | M4 | Developer | The cursor is not valid. Start again from the first page. | المؤشر غير صالح. ابدأ من الصفحة الأولى. |
+| `Points.LevelsMissing` | 500 | M4 | Developer | The levels are not set up. | لم يتم إعداد المستويات. |
 | `Challenge.NotActive` | 409 | M5 | Member | This challenge is not active. | هذا التحدي غير نشط. |
 | `Shop.CategoryNameTaken` | 409 | M6 | Staff | A category with this name already exists. | يوجد قسم بهذا الاسم بالفعل. |
 | `Shop.CategoryNotFound` | 404 | M6 | Staff | This category was not found. | لم يتم العثور على هذا القسم. |

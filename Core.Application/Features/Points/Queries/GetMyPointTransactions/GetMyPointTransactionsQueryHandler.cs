@@ -1,6 +1,3 @@
-using System.Buffers.Text;
-using System.Globalization;
-using System.Text;
 using MediatR;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
@@ -27,9 +24,9 @@ public sealed class GetMyPointTransactionsQueryHandler(
         (DateTimeOffset OccurredAt, Guid Id)? after = null;
         if (!string.IsNullOrEmpty(request.Cursor))
         {
-            after = DecodeCursor(request.Cursor);
-            if (after is null)
+            if (!CursorToken.TryDecode(request.Cursor, out var cursorAt, out var cursorId))
                 return Result<CursorPage<PointTransactionDto>>.Failure(Error.Validation("Cursor.Invalid", "The cursor is not valid."));
+            after = (cursorAt, cursorId);
         }
 
         var take = CursorPage<PointTransactionDto>.ClampTake(request.Take);
@@ -38,7 +35,7 @@ public sealed class GetMyPointTransactionsQueryHandler(
         // One extra row tells whether there is a next page.
         var rows = await points.GetTransactionsAsync(caller.UserId, earned, after, take + 1, cancellationToken);
         var page = rows.Take(take).ToList();
-        var nextCursor = rows.Count > take ? Encode(page[^1].Transaction.OccurredAt, page[^1].Transaction.Id) : null;
+        var nextCursor = rows.Count > take ? CursorToken.Encode(page[^1].Transaction.OccurredAt, page[^1].Transaction.Id) : null;
 
         return Result<CursorPage<PointTransactionDto>>.Success(new CursorPage<PointTransactionDto>(page.Select(r => ToDto(r.Transaction, r.RuleCode)).ToList(), nextCursor));
     }
@@ -82,27 +79,4 @@ public sealed class GetMyPointTransactionsQueryHandler(
         DomainReason.ChallengeBonus => ContractReason.ChallengeBonus,
         _ => ContractReason.Rule,
     };
-
-    private static string Encode(DateTimeOffset at, Guid id) =>
-        Base64Url.EncodeToString(Encoding.UTF8.GetBytes(string.Create(CultureInfo.InvariantCulture, $"{at.UtcTicks}.{id:N}")));
-
-    private static (DateTimeOffset, Guid)? DecodeCursor(string cursor)
-    {
-        try
-        {
-            var text = Encoding.UTF8.GetString(Base64Url.DecodeFromChars(cursor));
-            var parts = text.Split('.');
-            if (parts.Length == 2 && long.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var ticks)
-                && Guid.TryParseExact(parts[1], "N", out var id))
-                return (new DateTimeOffset(ticks, TimeSpan.Zero), id);
-        }
-        catch (FormatException)
-        {
-        }
-        catch (ArgumentOutOfRangeException)
-        {
-        }
-
-        return null;
-    }
 }
