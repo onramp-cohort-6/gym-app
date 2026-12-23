@@ -104,7 +104,7 @@ void main() {
       (AppRoutes.directChat('d1'), 'Chat', 'd1'),
       (AppRoutes.partners, 'Find training partners', null),
       (AppRoutes.partnerRequests, 'Partner requests', null),
-      (AppRoutes.partnership('pt1'), 'My partnership', 'pt1'),
+      (AppRoutes.partnership('pt1'), 'My partnership', null),
       (AppRoutes.points, 'Points and level', null),
       (AppRoutes.pointsHistory, 'Points history', null),
       (AppRoutes.badges, 'Badges', null),

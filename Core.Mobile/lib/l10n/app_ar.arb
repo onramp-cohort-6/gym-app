@@ -670,5 +670,20 @@
   "partnersErrorNotLooking": "لم يعد هذا العضو يبحث عن شريك.",
   "partnersErrorGone": "لم يعد هذا العضو في النادي.",
   "partnersErrorOffline": "لا يوجد اتصال. تحقق من الإنترنت وحاول مجددًا.",
-  "partnersErrorOther": "تعذّر إرسال الطلب. حاول مجددًا."
+  "partnersErrorOther": "تعذّر إرسال الطلب. حاول مجددًا.",
+  "partnershipStartedOn": "بدأت في {date}",
+  "partnershipActive": "نشطة",
+  "partnershipEnded": "منتهية",
+  "partnershipOpenChat": "فتح محادثة الشريك",
+  "partnershipBonusTitle": "مكافأة الرفيق في اليوم نفسه",
+  "partnershipBonusMessage": "عندما تسجل أنت و{name} الحضور في اليوم نفسه تحصلان معًا على مكافأة، حتى لو تمرنتما في ساعات مختلفة.",
+  "partnershipEnd": "إنهاء الشراكة",
+  "partnershipEndTitle": "إنهاء شراكة التمرين؟",
+  "partnershipEndMessage": "يمكن لأي من الشريكين إنهاء الشراكة في أي وقت. يبقى سجل محادثتك المباشرة مع {name} محفوظًا للقراءة فقط.",
+  "partnershipEndConfirm": "إنهاء الشراكة",
+  "partnershipEndedMessage": "يبقى سجل محادثتك مع {name} محفوظًا للقراءة فقط. يمكنك البحث عن شركاء تمرين جدد في أي وقت.",
+  "partnershipNotFoundTitle": "لم يتم العثور على الشراكة",
+  "partnershipNotFoundMessage": "قد تكون تابعة لنادٍ آخر.",
+  "partnershipKeepActive": "إبقاؤها نشطة",
+  "partnershipPair": "{me} و{partner}"
 }
