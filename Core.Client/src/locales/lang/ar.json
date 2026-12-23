@@ -170,6 +170,7 @@
             }
         },
         "jobs": "المهام",
+        "services": "الخدمات",
         "userManagement": "إدارة المستخدمين",
         "accountRolesPermissions": "الأدوار والصلاحيات",
         "notifications": "الإشعارات"
@@ -791,6 +792,52 @@
         "open": "فتح",
         "denied": "ليست لديك صلاحية دخول لوحة التحكم في {{gym}}.",
         "failed": "تعذر فتح {{gym}}. حاول مرة أخرى."
+    },
+    "gymServices": {
+        "title": "الخدمات",
+        "add": "إضافة خدمة",
+        "edit": "تعديل",
+        "cancel": "إلغاء",
+        "save": "حفظ",
+        "createTitle": "خدمة جديدة",
+        "editTitle": "تعديل الخدمة",
+        "created": "تم إنشاء الخدمة",
+        "updated": "تم حفظ الخدمة",
+        "saveFailed": "تعذر حفظ الخدمة.",
+        "loadFailed": "تعذر تحميل الخدمات.",
+        "detailFailed": "تعذر تحميل هذه الخدمة.",
+        "retry": "حاول مرة أخرى",
+        "name": "الاسم",
+        "kind": "النوع",
+        "kinds": {
+            "Class": "حصة جماعية",
+            "Personal": "تدريب شخصي"
+        },
+        "allKinds": "كل الأنواع",
+        "description": "الوصف",
+        "duration": "المدة",
+        "durationMinutes": "المدة (بالدقائق)",
+        "minutes": "{{count}} دقيقة",
+        "capacity": "السعة",
+        "price": "السعر",
+        "priceHint": "اتركه فارغًا إذا كانت مشمولة",
+        "included": "مشمولة",
+        "approval": "تحتاج موافقة",
+        "requiresApproval": "تتطلب الموافقة",
+        "requiresCoach": "تتطلب مدربًا",
+        "status": "الحالة",
+        "active": "مفعّلة",
+        "inactive": "غير مفعّلة",
+        "yes": "نعم",
+        "no": "لا",
+        "errors": {
+            "name": "أدخل الاسم",
+            "nameLong": "الحد الأقصى 100 حرف",
+            "descriptionLong": "الحد الأقصى 1000 حرف",
+            "duration": "أدخل دقائق صحيحة من 1 إلى 1440",
+            "capacity": "أدخل عددًا صحيحًا 1 أو أكثر",
+            "price": "أدخل سعرًا مثل 35 أو 35.50"
+        }
     },
     "language": {
         "title": "اللغة",

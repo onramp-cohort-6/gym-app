@@ -46,6 +46,7 @@ export const NAVIGATION_FEATURES: Record<string, FeatureKey> = {
     'gym.adjustPoints': FEATURE_KEYS.gymCheckIn,
     'gym.shopReservations': FEATURE_KEYS.gymShop,
     'gym.shopProducts': FEATURE_KEYS.gymShop,
+    'gym.checkInLog': FEATURE_KEYS.gymCheckIn,
     'gym.shopCategories': FEATURE_KEYS.gymShop,
     'userManagement.users': FEATURE_KEYS.users,
     'userManagement.platform': FEATURE_KEYS.platformPage,
@@ -53,4 +54,5 @@ export const NAVIGATION_FEATURES: Record<string, FeatureKey> = {
     'userManagement.roles': FEATURE_KEYS.roles,
     notifications: FEATURE_KEYS.notificationsInbox,
     activityLog: FEATURE_KEYS.activityLog,
+    services: FEATURE_KEYS.gymServices,
 }
