@@ -30,7 +30,8 @@
         "dashboard": "Dashboard",
         "userManagement": "User Management",
         "accountRolesPermissions": "Roles & Permissions",
-        "notifications": "Notifications"
+        "notifications": "Notifications",
+        "shopCategories": "Categories"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -680,6 +681,29 @@
             "loadFailed": "Could not load this.",
             "retry": "Try again",
             "cancel": "Cancel"
+        },
+        "unavailable": "Not available yet.",
+        "shop": {
+            "categories": "Categories",
+            "addCategory": "Add category",
+            "editCategory": "Edit category",
+            "searchCategories": "Search categories...",
+            "categoryCreated": "Category added",
+            "categoryUpdated": "Category saved",
+            "saveFailed": "Could not save. Try again.",
+            "edit": "Edit",
+            "save": "Save",
+            "cancel": "Cancel",
+            "name": "Name",
+            "sortOrder": "Order",
+            "status": "Status",
+            "on": "Active",
+            "off": "Off",
+            "active": "Active",
+            "required": "Required",
+            "wholeNumber": "Enter a whole number",
+            "listLoadFailed": "Could not load the list.",
+            "retry": "Retry"
         }
     },
     "language": {

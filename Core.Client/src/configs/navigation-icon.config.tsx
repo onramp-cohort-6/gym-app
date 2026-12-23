@@ -10,6 +10,7 @@ import {
     PiQrCodeDuotone,
     PiShieldCheckDuotone,
     PiChatsCircleDuotone,
+    PiTagDuotone,
 } from 'react-icons/pi'
 import { TbActivity, TbShield, TbBell } from 'react-icons/tb'
 import type { JSX } from 'react'
@@ -39,6 +40,7 @@ const navigationIcon: NavigationIcons = {
     checkInSetup: <PiQrCodeDuotone />,
     moderation: <PiShieldCheckDuotone />,
     generalChat: <PiChatsCircleDuotone />,
+    shopCategories: <PiTagDuotone />,
 }
 
 export default navigationIcon
