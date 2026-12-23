@@ -338,7 +338,7 @@ Feature key: `gym.checkIn`, except the QR and join code routes, which have no ke
 | Method | Route | Who | Request | Response | Errors |
 |---|---|---|---|---|---|
 | GET | `/check-ins/status` | member | | checkedInToday, checkedInAt, gymLatitude, gymLongitude, radiusMeters | |
-| POST | `/check-ins` | member | Key. qrToken, latitude?, longitude? (both empty when location is denied) | id, checkedInAt, localDate, pointsEarned, breakdown[] (label, points), balance, weekVisits, weekTarget, streakWeeks, newBadges[] | 422 `CheckIn.LocationDenied`, 422 `CheckIn.TooFar`, 422 `CheckIn.QrInvalid`, 409 `CheckIn.AlreadyToday` |
+| POST | `/check-ins` | member | Key. qrToken, latitude?, longitude? (both empty when location is denied) | id, checkedInAt, localDate, pointsEarned, breakdown[] (label, points), balance, weekVisits, weekTarget, streakWeeks, newBadges[] | 422 `CheckIn.LocationDenied`, 422 `CheckIn.TooFar`, 422 `CheckIn.QrInvalid`, 409 `CheckIn.AlreadyToday`, 403 `CheckIn.NotAllowed` |
 | GET | `/me/check-ins` | member | Cursor page | id, checkedInAt, pointsEarned | |
 | GET | `/check-ins` | `checkin.manage` | Offset page; from, to, userId?, status?, method? | id, userId, memberName, checkedInAt, localDate, status, refusalReason, method, distanceMeters, correctedByName, correctionReason | |
 | POST | `/check-ins/corrections` | `checkin.manage` | userId (from `/gyms/mine/members/lookup`), localDate, reason (max 200) | id, localDate, method (StaffCorrection), pointsEarned | 404 `Member.NotFound`, 409 `CheckIn.AlreadyToday`, 422 `CheckIn.DateInFuture` |
