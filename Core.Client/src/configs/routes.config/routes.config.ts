@@ -127,6 +127,30 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.checkInManage],
     },
     {
+        key: 'shopProducts',
+        path: '/gym/shop/products',
+        component: lazyFeature(
+            FEATURE_KEYS.gymShop,
+            () => import('@/features/gym/shop-products'),
+        ),
+        authority: [PERMISSION.shopManage],
+    },
+    {
+        key: 'aiUsage',
+        path: '/gym/ai-usage',
+        component: lazy(() => import('@/features/gym/ai-usage')),
+        authority: [PERMISSION.dashboardAccess],
+    },
+    {
+        key: 'checkInLog',
+        path: '/gym/check-ins',
+        component: lazyFeature(
+            FEATURE_KEYS.gymCheckIn,
+            () => import('@/features/gym/check-in-log'),
+        ),
+        authority: [PERMISSION.checkInManage],
+    },
+    {
         key: 'shopCategories',
         path: '/gym/shop/categories',
         component: lazyFeature(
@@ -134,6 +158,39 @@ export const protectedRoutes: Routes = [
             () => import('@/features/gym/shop-categories'),
         ),
         authority: [PERMISSION.shopManage],
+    },
+    {
+        key: 'shopReservations',
+        path: '/gym/shop/reservations',
+        component: lazyFeature(
+            FEATURE_KEYS.gymShop,
+            () => import('@/features/gym/shop-reservations'),
+        ),
+        authority: [PERMISSION.shopFulfil],
+    },
+    {
+        key: 'pointRules',
+        path: '/gym/points/rules',
+        component: lazyFeature(
+            FEATURE_KEYS.gymCheckIn,
+            () => import('@/features/gym/point-rules'),
+        ),
+        authority: [PERMISSION.pointsRulesManage],
+    },
+    {
+        key: 'adjustPoints',
+        path: '/gym/points/adjust',
+        component: lazyFeature(
+            FEATURE_KEYS.gymCheckIn,
+            () => import('@/features/gym/adjust-points'),
+        ),
+        authority: [PERMISSION.pointsAdjust],
+    },
+    {
+        key: 'gymSettings',
+        path: '/gym/settings',
+        component: lazy(() => import('@/features/gym/settings')),
+        authority: [PERMISSION.usersManage],
     },
     {
         key: 'workspaces',
@@ -149,6 +206,15 @@ export const protectedRoutes: Routes = [
             () => import('@/features/workspaces/create'),
         ),
         authority: [],
+    },
+    {
+        key: 'services',
+        path: '/services',
+        component: lazyFeature(
+            FEATURE_KEYS.gymServices,
+            () => import('@/features/services'),
+        ),
+        authority: ['services.manage'],
     },
     // Account
     {

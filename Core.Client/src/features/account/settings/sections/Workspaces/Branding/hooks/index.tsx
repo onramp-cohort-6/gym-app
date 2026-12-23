@@ -34,6 +34,7 @@ function toOptions(values: string[], current: string | null): BrandingOption[] {
 export default function useBranding({
     open,
     isCurrent,
+    requireTimeZone = false,
     onChanged,
 }: BrandingProps): BrandingState {
     const { t } = useTranslation()
@@ -141,6 +142,7 @@ export default function useBranding({
         timeZoneOptions,
         currencyOptions,
         isDirty,
+        isTimeZoneMissing: requireTimeZone && saved !== null && !timeZone,
         onDisplayNameChange: setDisplayName,
         onTimeZoneChange: setTimeZone,
         onCurrencyChange: setCurrency,
