@@ -15,6 +15,9 @@ abstract interface class ShopRepository {
   /// `GET /shop/items`. [page] starts at 1. A null [categoryId] is all.
   Future<ShopItemsPage> getItems({required int page, String? categoryId});
 
+  /// `GET /shop/items/{id}`. Throws a [ShopException] for an unknown product.
+  Future<ShopItemDetails> getItem(String id);
+
   /// The points balance and the gym's currency, from their own routes.
   Future<ShopWallet> getWallet();
 }

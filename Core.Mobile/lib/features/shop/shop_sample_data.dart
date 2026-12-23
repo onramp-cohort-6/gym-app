@@ -28,35 +28,117 @@ class SampleShopRepository implements ShopRepository {
     ShopCategory(id: _categoryId(5), name: 'Seasonal', isActive: false),
   ];
 
-  static ShopItem _item(
+  /// A null [stock] is a product whose stock the gym does not track.
+  static ShopItemDetails _item(
     int n,
     int category,
     String name,
+    String description,
     double price,
-    int? pointsPrice, {
-    bool isInStock = true,
+    int? pointsPrice,
+    int? stock, {
+    int max = 3,
+    int validHours = 24,
+    bool mayCancel = true,
     bool isActive = true,
-  }) => ShopItem(
+  }) => ShopItemDetails(
     id: itemId(n),
     categoryId: _categoryId(category),
     name: name,
     photoUrl: null,
     price: price,
     pointsPrice: pointsPrice,
-    isInStock: isInStock,
+    isInStock: stock == null || stock > 0,
     isActive: isActive,
+    description: description,
+    availableQuantity: stock,
+    maxPerReservation: max,
+    reservationValidHours: validHours,
+    memberMayCancel: mayCancel,
   );
 
   static final _items = [
-    _item(1, 1, 'Chocolate protein shake', 4, 75),
-    _item(2, 1, 'Banana oat shake', 3.5, 60),
-    _item(3, 2, 'Protein bar', 2.5, 45),
-    _item(4, 2, 'Rice cakes', 1.5, null),
-    _item(5, 3, 'Creatine monohydrate 300 g', 28, null),
-    _item(6, 3, 'Whey protein 1 kg', 45, null, isInStock: false),
-    _item(7, 4, 'Iron Cedar T-shirt', 15, 300),
-    _item(8, 4, 'Shaker bottle', 6, 120),
-    _item(9, 5, 'Ramadan dates box', 5, 90, isInStock: false, isActive: false),
+    _item(
+      1,
+      1,
+      'Chocolate protein shake',
+      '30 g whey, milk or water, blended at the bar.',
+      4,
+      75,
+      null,
+    ),
+    _item(
+      2,
+      1,
+      'Banana oat shake',
+      'Banana, oats, honey and whey.',
+      3.5,
+      60,
+      null,
+    ),
+    _item(
+      3,
+      2,
+      'Protein bar',
+      'Peanut and caramel, 20 g protein.',
+      2.5,
+      45,
+      34,
+    ),
+    _item(4, 2, 'Rice cakes', 'Pack of four, lightly salted.', 1.5, null, 12),
+    _item(
+      5,
+      3,
+      'Creatine monohydrate 300 g',
+      'Unflavoured, 60 servings.',
+      28,
+      null,
+      6,
+      max: 1,
+      validHours: 48,
+    ),
+    _item(
+      6,
+      3,
+      'Whey protein 1 kg',
+      'Chocolate flavour.',
+      45,
+      null,
+      0,
+      max: 1,
+      validHours: 48,
+    ),
+    _item(
+      7,
+      4,
+      'Iron Cedar T-shirt',
+      'Black cotton tee with the gym logo. Sizes S to XL.',
+      15,
+      300,
+      18,
+      max: 2,
+      validHours: 72,
+    ),
+    _item(
+      8,
+      4,
+      'Shaker bottle',
+      '700 ml, leak-proof lid.',
+      6,
+      120,
+      25,
+      mayCancel: false,
+    ),
+    _item(
+      9,
+      5,
+      'Ramadan dates box',
+      'Seasonal, back next year.',
+      5,
+      90,
+      0,
+      isActive: false,
+    ),
   ];
 
   @override
@@ -78,6 +160,15 @@ class SampleShopRepository implements ShopRepository {
       ],
       page: page,
       totalPages: 1,
+    );
+  }
+
+  @override
+  Future<ShopItemDetails> getItem(String id) async {
+    await Future<void>.delayed(latency);
+    return _items.firstWhere(
+      (item) => item.id == id,
+      orElse: () => throw const ShopException(ShopError.itemNotFound),
     );
   }
 
