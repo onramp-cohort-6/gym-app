@@ -6,6 +6,7 @@ export const PERMISSION = {
     /** Open the staff web dashboard. Members use the mobile app. */
     dashboardAccess: 'dashboard.access',
     checkInManage: 'checkin.manage',
+    shopManage: 'shop.manage',
     usersManage: 'users.manage',
 } as const
 
