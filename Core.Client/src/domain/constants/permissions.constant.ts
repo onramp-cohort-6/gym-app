@@ -9,12 +9,15 @@ export const PERMISSION = {
     servicesManage: 'services.manage',
     checkInManage: 'checkin.manage',
     bookingsManage: 'bookings.manage',
+    /** See report cases and act on them (hide, remove, warn, dismiss). */
+    moderationManage: 'moderation.manage',
     shopManage: 'shop.manage',
     shopFulfil: 'shop.fulfil',
     pointsRulesManage: 'points.rules.manage',
     pointsAdjust: 'points.adjust',
     usersManage: 'users.manage',
     usersRead: 'users.read',
+    knowledgeManage: 'knowledge.manage',
 } as const
 
 /** The flag `user.authority` carries for a platform admin (who holds every permission). */

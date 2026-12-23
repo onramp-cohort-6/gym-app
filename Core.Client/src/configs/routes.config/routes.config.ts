@@ -121,6 +121,15 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.usersRead],
     },
     {
+        key: 'gymKnowledge',
+        path: '/gym/knowledge',
+        component: lazyFeature(
+            FEATURE_KEYS.gymAiAssistant,
+            () => import('@/features/gym/knowledge'),
+        ),
+        authority: [PERMISSION.knowledgeManage],
+    },
+    {
         key: 'checkInSetup',
         path: '/gym/check-in-qr',
         component: lazy(() => import('@/features/gym/check-in-setup')),
@@ -134,6 +143,15 @@ export const protectedRoutes: Routes = [
             () => import('@/features/gym/booking-requests'),
         ),
         authority: [PERMISSION.bookingsManage],
+    },
+    {
+        key: 'reportCases',
+        path: '/report-cases',
+        component: lazyFeature(
+            FEATURE_KEYS.gymReports,
+            () => import('@/features/report-cases'),
+        ),
+        authority: [PERMISSION.moderationManage],
     },
     {
         key: 'shopProducts',
@@ -232,6 +250,15 @@ export const protectedRoutes: Routes = [
         component: lazyFeature(
             FEATURE_KEYS.gymServices,
             () => import('@/features/services'),
+        ),
+        authority: ['services.manage'],
+    },
+    {
+        key: 'sessions',
+        path: '/sessions',
+        component: lazyFeature(
+            FEATURE_KEYS.gymServices,
+            () => import('@/features/sessions'),
         ),
         authority: ['services.manage'],
     },

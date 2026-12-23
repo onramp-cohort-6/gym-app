@@ -172,10 +172,12 @@
         },
         "jobs": "المهام",
         "services": "الخدمات",
+        "sessions": "الجلسات",
         "userManagement": "إدارة المستخدمين",
         "accountRolesPermissions": "الأدوار والصلاحيات",
         "notifications": "الإشعارات",
-        "bookingRequests": "طلبات الحجز"
+        "bookingRequests": "طلبات الحجز",
+        "reportCases": "بلاغات المحتوى"
     },
     "authSide": {
         "title": "أدر ناديك من مكان واحد",
@@ -888,6 +890,53 @@
             "price": "أدخل سعرًا مثل 35 أو 35.50"
         }
     },
+    "gymSessions": {
+        "title": "الجلسات",
+        "add": "إضافة جلسة",
+        "createTitle": "جلسة جديدة",
+        "editTitle": "نقل الجلسة",
+        "service": "الخدمة",
+        "coach": "المدرب",
+        "noCoach": "بدون مدرب",
+        "space": "المكان",
+        "noSpace": "بدون مكان",
+        "date": "التاريخ",
+        "time": "وقت البدء",
+        "capacity": "السعة",
+        "capacityHint": "اتركه فارغًا لاستخدام سعة الخدمة",
+        "repeatUntil": "تكرار أسبوعي حتى (اختياري)",
+        "notify": "إشعار الأعضاء الحاجزين",
+        "booked": "محجوز {{booked}} من {{capacity}}",
+        "save": "حفظ",
+        "close": "إغلاق",
+        "cancelSession": "إلغاء الجلسة",
+        "cancelTitle": "إلغاء هذه الجلسة؟",
+        "cancelMessage": "سيتم إلغاء حجوزاتها أيضًا.",
+        "scopeOne": "هذه الجلسة فقط",
+        "scopeSeries": "كل الجلسات القادمة في هذه السلسلة",
+        "reason": "السبب (اختياري)",
+        "keep": "الإبقاء عليها",
+        "cancelled": "ملغاة",
+        "done": "منتهية",
+        "created": "الجلسات المنشأة: {{count}}",
+        "moved": "تم حفظ الجلسة",
+        "sessionCancelled": "تم إلغاء الجلسة. الحجوزات الملغاة: {{count}}",
+        "seriesCancelled": "تم إلغاء السلسلة. الجلسات الملغاة: {{count}}",
+        "saveFailed": "تعذر حفظ الجلسة.",
+        "cancelFailed": "تعذر الإلغاء.",
+        "loadFailed": "تعذر تحميل التقويم.",
+        "retry": "حاول مرة أخرى",
+        "week": "أسبوع",
+        "day": "يوم",
+        "today": "اليوم",
+        "errors": {
+            "service": "اختر خدمة",
+            "date": "اختر التاريخ",
+            "time": "اختر الوقت",
+            "capacity": "أدخل عددًا صحيحًا 1 أو أكثر",
+            "repeatUntil": "يجب أن يكون بعد التاريخ الأول"
+        }
+    },
     "language": {
         "title": "اللغة",
         "description": "اختر لغة عرض التطبيق.",
@@ -955,5 +1004,80 @@
                 }
             }
         }
+    },
+    "reportCases": {
+        "title": "بلاغات المحتوى",
+        "detailTitle": "تفاصيل البلاغ",
+        "view": "عرض البلاغ",
+        "member": "العضو المُبلَّغ عنه",
+        "type": "النوع",
+        "preview": "المحتوى",
+        "reportCount": "عدد البلاغات",
+        "firstReported": "تاريخ أول بلاغ",
+        "status": "الحالة",
+        "allStatuses": "كل الحالات",
+        "allTypes": "كل الأنواع",
+        "statuses": {
+            "Open": "مفتوح",
+            "InReview": "قيد المراجعة",
+            "Resolved": "تمت المعالجة",
+            "Dismissed": "مرفوض"
+        },
+        "types": {
+            "Post": "منشور",
+            "Comment": "تعليق",
+            "Message": "رسالة"
+        },
+        "reasons": {
+            "Spam": "محتوى مزعج",
+            "Harassment": "مضايقة",
+            "Inappropriate": "محتوى غير لائق",
+            "Other": "سبب آخر"
+        },
+        "content": "المحتوى الحالي",
+        "contentStatuses": {
+            "Visible": "ظاهر",
+            "Hidden": "مخفي",
+            "Deleted": "محذوف"
+        },
+        "noText": "لا يوجد نص",
+        "mediaAlt": "الوسائط المُبلَّغ عنها",
+        "openMedia": "فتح الوسائط",
+        "reports": "البلاغات",
+        "textAtReport": "النص وقت الإبلاغ:",
+        "log": "سجل الإجراءات",
+        "noActions": "لا توجد إجراءات بعد.",
+        "note": "ملاحظة",
+        "noteHint": "مطلوبة لإضافة ملاحظة، واختيارية لبقية الإجراءات.",
+        "actions": {
+            "HideContent": "إخفاء المحتوى",
+            "RestoreContent": "استعادة المحتوى",
+            "RemoveContent": "إزالة المحتوى",
+            "WarnMember": "تحذير العضو",
+            "Dismiss": "رفض البلاغ",
+            "Note": "إضافة ملاحظة"
+        },
+        "confirm": "تأكيد",
+        "cancel": "إلغاء",
+        "confirmText": {
+            "RemoveContent": "هل تريد إزالة هذا المحتوى الخاص بـ {{name}}؟ لا يمكن استعادته من هذه الصفحة.",
+            "WarnMember": "هل تريد إرسال تحذير إلى {{name}}؟ سيصله إشعار."
+        },
+        "done": {
+            "HideContent": "تم إخفاء المحتوى",
+            "RestoreContent": "تمت استعادة المحتوى",
+            "RemoveContent": "تمت إزالة المحتوى",
+            "WarnMember": "تم تحذير العضو",
+            "Dismiss": "تم رفض البلاغ",
+            "Note": "تمت إضافة الملاحظة"
+        },
+        "errors": {
+            "notFound": "لم يعد هذا البلاغ موجودًا.",
+            "notApplicable": "لم يعد هذا الإجراء ممكنًا لهذا البلاغ. تمت إعادة تحميله.",
+            "action": "تعذّر حفظ الإجراء. حاول مرة أخرى."
+        },
+        "loadFailed": "تعذّر تحميل البلاغات.",
+        "caseFailed": "تعذّر تحميل هذا البلاغ.",
+        "retry": "إعادة المحاولة"
     }
 }
