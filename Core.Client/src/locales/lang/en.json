@@ -39,6 +39,7 @@
         "userManagement": "User Management",
         "accountRolesPermissions": "Roles & Permissions",
         "notifications": "Notifications",
+        "reportCases": "Report cases",
         "shopCategories": "Categories",
         "shopProducts": "Products",
         "shopReservations": "Reservations",
@@ -1184,5 +1185,80 @@
         "french": "French",
         "spanish": "Spanish",
         "german": "German"
+    },
+    "reportCases": {
+        "title": "Report cases",
+        "detailTitle": "Report case",
+        "view": "View case",
+        "member": "Reported member",
+        "type": "Type",
+        "preview": "Content",
+        "reportCount": "Reports",
+        "firstReported": "First reported",
+        "status": "Status",
+        "allStatuses": "All statuses",
+        "allTypes": "All types",
+        "statuses": {
+            "Open": "Open",
+            "InReview": "In review",
+            "Resolved": "Resolved",
+            "Dismissed": "Dismissed"
+        },
+        "types": {
+            "Post": "Post",
+            "Comment": "Comment",
+            "Message": "Message"
+        },
+        "reasons": {
+            "Spam": "Spam",
+            "Harassment": "Harassment",
+            "Inappropriate": "Inappropriate",
+            "Other": "Other"
+        },
+        "content": "Content now",
+        "contentStatuses": {
+            "Visible": "Visible",
+            "Hidden": "Hidden",
+            "Deleted": "Deleted"
+        },
+        "noText": "No text",
+        "mediaAlt": "Reported media",
+        "openMedia": "Open media",
+        "reports": "Reports",
+        "textAtReport": "Text when reported:",
+        "log": "Action log",
+        "noActions": "No actions yet.",
+        "note": "Note",
+        "noteHint": "Required to add a note, optional for the other actions.",
+        "actions": {
+            "HideContent": "Hide content",
+            "RestoreContent": "Restore content",
+            "RemoveContent": "Remove content",
+            "WarnMember": "Warn member",
+            "Dismiss": "Dismiss",
+            "Note": "Add note"
+        },
+        "confirm": "Confirm",
+        "cancel": "Cancel",
+        "confirmText": {
+            "RemoveContent": "Remove this content by {{name}}? It cannot be restored from this page.",
+            "WarnMember": "Send a warning to {{name}}? They will get a notification."
+        },
+        "done": {
+            "HideContent": "Content hidden",
+            "RestoreContent": "Content restored",
+            "RemoveContent": "Content removed",
+            "WarnMember": "Member warned",
+            "Dismiss": "Case dismissed",
+            "Note": "Note added"
+        },
+        "errors": {
+            "notFound": "This case no longer exists.",
+            "notApplicable": "That action no longer applies to this case. The case was reloaded.",
+            "action": "Could not save the action. Try again."
+        },
+        "loadFailed": "Could not load the report cases.",
+        "caseFailed": "Could not load this case.",
+        "retry": "Try again"
     }
 }
