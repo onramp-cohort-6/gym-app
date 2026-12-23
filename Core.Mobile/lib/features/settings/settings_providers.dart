@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/push/push_registration.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/settings/settings_models.dart';
 import 'package:gymhive/features/settings/settings_repository.dart';
@@ -57,7 +58,10 @@ class ChangePasswordNotifier extends Notifier<PasswordStatus> {
 }
 
 /// Signs the member out on this device. The router then shows the welcome page.
-void signOut(WidgetRef ref) {
+/// This phone leaves the push devices first, while the API still accepts the
+/// member.
+Future<void> signOut(WidgetRef ref) async {
+  await ref.read(pushRegistrationProvider).unregister();
   ref
       .read(sessionProvider.notifier)
       .set(
