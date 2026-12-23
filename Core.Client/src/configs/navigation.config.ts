@@ -251,6 +251,16 @@ const navigationConfig: NavigationTree[] = [
         subMenu: [],
     },
     {
+        key: 'sessions',
+        path: '/sessions',
+        title: 'Sessions',
+        translateKey: 'nav.sessions',
+        icon: 'sessions',
+        type: NAV_ITEM_TYPE_ITEM,
+        authority: ['services.manage'],
+        subMenu: [],
+    },
+    {
         key: 'notifications',
         path: '/notifications',
         title: 'Notifications',
