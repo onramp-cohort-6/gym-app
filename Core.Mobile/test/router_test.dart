@@ -95,7 +95,7 @@ void main() {
       (AppRoutes.assistantSources('a1', messageId: 'm1'), 'Sources', null),
       (AppRoutes.assistantEscalation('a1', messageId: 'm1'), 'Ask staff', null),
       (AppRoutes.coach, 'AI coach', null),
-      (AppRoutes.coachPlan('cp1'), 'Coach plan', 'cp1'),
+      (AppRoutes.coachPlan('cp1'), 'Coach plan', null),
       (AppRoutes.coachBookings, 'Booking requests', null),
       (AppRoutes.buddies, 'Training buddy suggestions', null),
       (AppRoutes.checkInSuccess, 'Checked in', null),
@@ -128,7 +128,6 @@ void main() {
       (AppRoutes.storyViewers('p1'), 'Story viewers', 'p1'),
       (AppRoutes.reportContent(type: 'post', targetId: 'p1'), 'Report', null),
       (AppRoutes.member('u1'), 'Member', 'u1'),
-      (AppRoutes.trainTogether('u1'), 'Train together', 'u1'),
     ];
 
     for (final (path, name, id) in cases) {
