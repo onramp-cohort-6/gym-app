@@ -14,7 +14,7 @@ const MethodChoiceSection = ({
         <button
             type="button"
             disabled={!canInviteByEmail}
-            className="text-left disabled:cursor-not-allowed disabled:opacity-60"
+            className="text-start disabled:cursor-not-allowed disabled:opacity-60"
             onClick={() => onChoose('invite')}
         >
             <AdaptiveCard className="h-full transition-shadow hover:shadow-md">
@@ -36,7 +36,7 @@ const MethodChoiceSection = ({
         </button>
         <button
             type="button"
-            className="text-left"
+            className="text-start"
             onClick={() => onChoose('force')}
         >
             <AdaptiveCard className="h-full transition-shadow hover:shadow-md">

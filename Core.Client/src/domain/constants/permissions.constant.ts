@@ -7,6 +7,10 @@ export const PERMISSION = {
     dashboardAccess: 'dashboard.access',
     /** Manage the gym's services, spaces and any coach's hours. */
     servicesManage: 'services.manage',
+    checkInManage: 'checkin.manage',
+    shopManage: 'shop.manage',
+    shopFulfil: 'shop.fulfil',
+    pointsRulesManage: 'points.rules.manage',
 } as const
 
 /** The flag `user.authority` carries for a platform admin (who holds every permission). */
