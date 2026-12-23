@@ -120,7 +120,7 @@ class _Fact extends StatelessWidget {
               ),
             ),
           ),
-          Flexible(
+          Expanded(
             child: Text(
               value,
               textAlign: TextAlign.end,

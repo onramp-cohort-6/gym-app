@@ -110,7 +110,7 @@ class _Row extends StatelessWidget {
             Expanded(
               child: Text(row.member.displayName, style: textTheme.titleMedium),
             ),
-            Flexible(
+            Expanded(
               child: Text(
                 l10n.challengeCheckIns(
                   row.checkIns,

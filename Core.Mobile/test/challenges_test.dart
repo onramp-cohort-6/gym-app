@@ -225,6 +225,11 @@ void main() {
   ) async {
     await _open(tester, AppRoutes.challenge('c1'), _Server().respond);
     expect(find.text('16 check-ins'), findsNWidgets(2));
+    // The values end where their rows end.
+    expect(
+      tester.getTopRight(find.text('37')).dx,
+      tester.getTopRight(find.text('150 points')).dx,
+    );
     // The server's rank: two members share the first place.
     expect(find.text('1'), findsNWidgets(2));
 
