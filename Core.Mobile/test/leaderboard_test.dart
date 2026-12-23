@@ -113,7 +113,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
 
-    expect(adapter.requests, hasLength(2));
+    expect(adapter.requestsAfterHome, hasLength(2));
     expect(find.text('You are hidden from the leaderboard'), findsOneWidget);
     expect(find.textContaining('Your rank'), findsNothing);
   });

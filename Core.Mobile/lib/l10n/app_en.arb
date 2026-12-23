@@ -1106,5 +1106,13 @@
   "partnershipNotFoundMessage": "It may belong to another gym.",
   "partnershipKeepActive": "Keep active",
   "partnershipPair": "{me} & {partner}",
-  "@partnershipPair": {"placeholders": {"me": {"type": "String"}, "partner": {"type": "String"}}}
+  "@partnershipPair": {"placeholders": {"me": {"type": "String"}, "partner": {"type": "String"}}},
+  "homeReel": "Reel",
+  "homeLikes": "{count, plural, =1{1 like} other{{count} likes}}",
+  "@homeLikes": {"placeholders": {"count": {"type": "int"}}},
+  "homeComments": "{count, plural, =1{1 comment} other{{count} comments}}",
+  "@homeComments": {"placeholders": {"count": {"type": "int"}}},
+  "homeEmptyTitle": "No posts yet",
+  "homeEmptyMessage": "Posts and reels from your gym will show here.",
+  "homeLoadMoreFailed": "Could not load more posts."
 }

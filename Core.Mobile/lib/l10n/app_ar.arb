@@ -685,5 +685,11 @@
   "partnershipNotFoundTitle": "لم يتم العثور على الشراكة",
   "partnershipNotFoundMessage": "قد تكون تابعة لنادٍ آخر.",
   "partnershipKeepActive": "إبقاؤها نشطة",
-  "partnershipPair": "{me} و{partner}"
+  "partnershipPair": "{me} و{partner}",
+  "homeReel": "ريل",
+  "homeLikes": "{count, plural, =0{0 إعجاب} =1{إعجاب واحد} =2{إعجابان} few{{count} إعجابات} many{{count} إعجابًا} other{{count} إعجاب}}",
+  "homeComments": "{count, plural, =0{0 تعليق} =1{تعليق واحد} =2{تعليقان} few{{count} تعليقات} many{{count} تعليقًا} other{{count} تعليق}}",
+  "homeEmptyTitle": "لا منشورات بعد",
+  "homeEmptyMessage": "ستظهر هنا منشورات ناديك ومقاطع الريلز.",
+  "homeLoadMoreFailed": "تعذّر تحميل المزيد من المنشورات."
 }

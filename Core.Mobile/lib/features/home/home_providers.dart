@@ -1,0 +1,67 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
+import 'package:gymhive/features/home/home_models.dart';
+import 'package:gymhive/infrastructure/api/social_api.dart';
+
+/// The posts and reels of the active gym, newest first.
+final feedProvider = AsyncNotifierProvider.autoDispose<FeedNotifier, FeedState>(
+  FeedNotifier.new,
+  // The page has its own "Try again".
+  retry: (_, _) => null,
+);
+
+class FeedNotifier extends AsyncNotifier<FeedState> {
+  /// Goes up on every new first page, so a late "load more" of the old list
+  /// is dropped.
+  var _generation = 0;
+
+  @override
+  Future<FeedState> build() async {
+    _generation++;
+    ref.watch(activeGymIdProvider);
+    final page = await ref.read(socialApiProvider).feed();
+    return FeedState(posts: page.items, nextCursor: page.nextCursor);
+  }
+
+  /// Adds the next page, without posts that are already in the list. After a
+  /// failure only a call with [retry] asks again.
+  Future<void> loadMore({bool retry = false}) async {
+    final current = state.value;
+    if (state.isLoading ||
+        current == null ||
+        current.nextCursor == null ||
+        current.isLoadingMore ||
+        (current.loadMoreFailed && !retry)) {
+      return;
+    }
+    final generation = _generation;
+    FeedState withCurrent({bool isLoading = false, bool failed = false}) =>
+        FeedState(
+          posts: current.posts,
+          nextCursor: current.nextCursor,
+          isLoadingMore: isLoading,
+          loadMoreFailed: failed,
+        );
+    state = AsyncData(withCurrent(isLoading: true));
+    try {
+      final page = await ref
+          .read(socialApiProvider)
+          .feed(cursor: current.nextCursor);
+      if (!ref.mounted || generation != _generation) return;
+      final known = {for (final post in current.posts) post.id};
+      state = AsyncData(
+        FeedState(
+          posts: [
+            ...current.posts,
+            for (final post in page.items)
+              if (known.add(post.id)) post,
+          ],
+          nextCursor: page.nextCursor,
+        ),
+      );
+    } on ApiException {
+      if (!ref.mounted || generation != _generation) return;
+      state = AsyncData(withCurrent(failed: true));
+    }
+  }
+}
