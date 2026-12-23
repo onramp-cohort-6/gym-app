@@ -48,4 +48,34 @@ void main() {
     expect((post.mediaWidth, post.mediaHeight), (1080, 1920));
     expect(post.createdAtUtc, DateTime.utc(2026, 12, 21, 8));
   });
+
+  test('stories returns the authors in the order sent', () async {
+    Map<String, Object?> group(String id, {required bool unseen}) => {
+      'author': {'userId': id, 'displayName': id, 'avatarUrl': null},
+      'hasUnseen': unseen,
+      'stories': [
+        {
+          'id': 's-$id',
+          'mediaUrl': null,
+          'caption': null,
+          'createdAt': '21122026 08:00:00',
+          'expiresAt': '22122026 08:00:00',
+          'seen': !unseen,
+        },
+      ],
+    };
+    final (container, adapter) = fakeApiContainer(
+      (_) => {
+        'items': [group('b', unseen: true), group('a', unseen: false)],
+      },
+    );
+
+    final groups = await container.read(socialApiProvider).stories();
+
+    expect(adapter.requests.single.path, '/api/v1/stories');
+    expect(groups.map((g) => (g.author.userId, g.hasUnseen)), [
+      ('b', true),
+      ('a', false),
+    ]);
+  });
 }

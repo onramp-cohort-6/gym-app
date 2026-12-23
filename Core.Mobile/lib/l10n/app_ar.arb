@@ -691,5 +691,9 @@
   "homeComments": "{count, plural, =0{0 تعليق} =1{تعليق واحد} =2{تعليقان} few{{count} تعليقات} many{{count} تعليقًا} other{{count} تعليق}}",
   "homeEmptyTitle": "لا منشورات بعد",
   "homeEmptyMessage": "ستظهر هنا منشورات ناديك ومقاطع الريلز.",
-  "homeLoadMoreFailed": "تعذّر تحميل المزيد من المنشورات."
+  "homeLoadMoreFailed": "تعذّر تحميل المزيد من المنشورات.",
+  "homeYourStory": "قصتك",
+  "homeYourStoryAdd": "أضف إلى قصتك",
+  "homeStoryNew": "{name}، قصة جديدة",
+  "homeStorySeen": "{name}، قصة تمت مشاهدتها"
 }

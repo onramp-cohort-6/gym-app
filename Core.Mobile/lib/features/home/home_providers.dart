@@ -65,3 +65,10 @@ class FeedNotifier extends AsyncNotifier<FeedState> {
     }
   }
 }
+
+/// The active stories of the gym, apart from the feed: when they cannot be
+/// read, the feed still works.
+final storiesProvider = FutureProvider.autoDispose<List<StoryGroupDto>>((ref) {
+  ref.watch(activeGymIdProvider);
+  return ref.read(socialApiProvider).stories();
+}, retry: (_, _) => null);
