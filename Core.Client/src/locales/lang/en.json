@@ -1095,7 +1095,24 @@
             "duesTitle": "Open dues",
             "noDues": "Nothing to pay.",
             "dueOn": "Due {{date}}",
-            "overdue": "Overdue"
+            "overdue": "Overdue",
+            "leaveChoice": {
+                "title": "Content of a former member",
+                "description": "Choose whether the gym hides or keeps what this member posted here: posts, comments and chat messages. The current choice is not shown.",
+                "hide": "Hide content",
+                "keep": "Keep content",
+                "cancel": "Cancel",
+                "hideTitle": "Hide this member's content?",
+                "hideMessage": "Posts, comments and chat messages of {{member}} will be hidden in this gym.",
+                "keepTitle": "Keep this member's content?",
+                "keepMessage": "Posts, comments and chat messages of {{member}} will stay visible in this gym. Anything hidden by this setting is shown again.",
+                "nowHidden": "Saved: this member's content is hidden.",
+                "nowKept": "Saved: this member's content is kept.",
+                "saved": "Choice saved",
+                "notLeft": "This member has not left the gym, so nothing was changed.",
+                "unavailable": "The server cannot save this choice yet.",
+                "failed": "Could not save the choice."
+            }
         },
         "knowledge": {
             "title": "Knowledge base",
