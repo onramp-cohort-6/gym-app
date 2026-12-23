@@ -74,3 +74,22 @@ class PartnerRequests {
 /// How accept, decline or cancel ended. [gone] means someone else already
 /// answered it or it expired; [ignored] that one was already running.
 enum RequestActionResult { done, gone, failed, ignored }
+
+/// Why a request was not sent.
+enum SendFailure {
+  alreadyPending,
+  mustWait,
+  alreadyPartners,
+  notLooking,
+  memberGone,
+  offline,
+  other,
+}
+
+/// The state of one request being sent.
+class SendState {
+  const SendState({this.isSending = false, this.failure});
+
+  final bool isSending;
+  final SendFailure? failure;
+}
