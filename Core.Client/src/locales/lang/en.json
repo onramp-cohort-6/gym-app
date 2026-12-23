@@ -33,7 +33,8 @@
         "accountRolesPermissions": "Roles & Permissions",
         "notifications": "Notifications",
         "shopCategories": "Categories",
-        "shopProducts": "Products"
+        "shopProducts": "Products",
+        "shopReservations": "Reservations"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -822,6 +823,34 @@
             "hasPhoto": "Photo added",
             "photoFailed": "Could not upload the photo.",
             "amount": "Enter an amount of 0 or more"
+        },
+        "reservations": {
+            "title": "Reservations",
+            "number": "Number",
+            "member": "Member",
+            "item": "Item",
+            "payment": "Payment",
+            "expires": "Expires",
+            "points": "{{count}} points",
+            "dueAtCounter": "{{amount}} at the counter",
+            "all": "All",
+            "status": {
+                "Reserved": "Reserved",
+                "Collected": "Collected",
+                "Cancelled": "Cancelled",
+                "Expired": "Expired"
+            },
+            "fulfil": "Fulfil",
+            "fulfilTitle": "Hand over this item?",
+            "fulfilMessage": "{{number}} for {{member}} will be marked collected.",
+            "fulfilled": "Marked collected.",
+            "cancelReservation": "Cancel reservation",
+            "cancelTitle": "Cancel this reservation?",
+            "cancelMessage": "{{number}} for {{member}} will be cancelled. Points paid go back to the member.",
+            "cancelled": "Reservation cancelled.",
+            "back": "Back",
+            "failed": "Could not update the reservation.",
+            "cancelShort": "Cancel"
         }
     },
     "language": {
