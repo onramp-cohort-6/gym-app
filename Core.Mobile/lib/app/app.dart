@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/locale_provider.dart';
+import 'package:gymhive/app/push/push_registration.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/kit/theme/app_theme.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -11,6 +12,8 @@ class GymhiveApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Keeps push registration following the session: register after sign-in.
+    ref.watch(pushRegistrationProvider);
     // The app shows 0-9 in both languages, but `intl` writes Arabic dates with
     // Arabic-Indic digits unless told otherwise. Set once here, so no screen
     // or picker has to remember it.
