@@ -123,6 +123,8 @@ Staff invites, roles and per-gym feature switches use the existing workspace mem
 | POST | `/moderation/posts/{id}/hide`, `/moderation/posts/{id}/restore` | `moderation.manage` | Reason; hidden content leaves the app at once |
 | POST | `/moderation/comments/{id}/hide`, `/moderation/comments/{id}/restore` | `moderation.manage` | Same |
 
+A post (feed, reels, `GET /posts/{id}`, `POST /posts`) carries `mediaWidth` and `mediaHeight`: the pixels of the file behind `mediaUrl` (`MediaAssets.Width` and `Height`), integers, null when `mediaUrl` is null. The app reserves the space before the image loads. Display rule: photos are cropped at upload to 1:1 or 3:4 and shown uncropped, full width, in the feed.
+
 Story replies go through the DM route (P.6L) with a `replyToStoryId` field, partners only.
 
 ### Media (F20)
