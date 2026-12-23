@@ -8,6 +8,9 @@ export const PERMISSION = {
     checkInManage: 'checkin.manage',
     bookingsManage: 'bookings.manage',
     shopManage: 'shop.manage',
+    shopFulfil: 'shop.fulfil',
+    pointsRulesManage: 'points.rules.manage',
+    pointsAdjust: 'points.adjust',
 } as const
 
 /** The flag `user.authority` carries for a platform admin (who holds every permission). */

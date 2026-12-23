@@ -157,6 +157,33 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.shopManage],
     },
     {
+        key: 'shopReservations',
+        path: '/gym/shop/reservations',
+        component: lazyFeature(
+            FEATURE_KEYS.gymShop,
+            () => import('@/features/gym/shop-reservations'),
+        ),
+        authority: [PERMISSION.shopFulfil],
+    },
+    {
+        key: 'pointRules',
+        path: '/gym/points/rules',
+        component: lazyFeature(
+            FEATURE_KEYS.gymCheckIn,
+            () => import('@/features/gym/point-rules'),
+        ),
+        authority: [PERMISSION.pointsRulesManage],
+    },
+    {
+        key: 'adjustPoints',
+        path: '/gym/points/adjust',
+        component: lazyFeature(
+            FEATURE_KEYS.gymCheckIn,
+            () => import('@/features/gym/adjust-points'),
+        ),
+        authority: [PERMISSION.pointsAdjust],
+    },
+    {
         key: 'workspaces',
         path: '/workspaces',
         component: lazy(() => import('@/features/workspaces')),
