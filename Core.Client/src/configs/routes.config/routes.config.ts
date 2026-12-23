@@ -111,7 +111,10 @@ export const protectedRoutes: Routes = [
     {
         key: 'gymKnowledge',
         path: '/gym/knowledge',
-        component: lazy(() => import('@/features/gym/knowledge')),
+        component: lazyFeature(
+            FEATURE_KEYS.gymAiAssistant,
+            () => import('@/features/gym/knowledge'),
+        ),
         authority: [PERMISSION.knowledgeManage],
     },
     {
