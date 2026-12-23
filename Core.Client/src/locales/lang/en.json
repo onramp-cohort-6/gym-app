@@ -28,7 +28,8 @@
         "dashboard": "Dashboard",
         "userManagement": "User Management",
         "accountRolesPermissions": "Roles & Permissions",
-        "notifications": "Notifications"
+        "notifications": "Notifications",
+        "bookingRequests": "Booking requests"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -657,6 +658,64 @@
             "loadFailed": "Could not load this.",
             "retry": "Try again",
             "cancel": "Cancel"
+        },
+        "unavailable": "Not available yet.",
+        "bookings": {
+            "title": "Booking requests",
+            "search": "Search by member name",
+            "loadFailed": "Could not load the bookings.",
+            "retry": "Try again",
+            "member": "Member",
+            "service": "Service",
+            "when": "Date and time",
+            "statusHeader": "Status",
+            "decided": "Decided by",
+            "allStatuses": "All statuses",
+            "allServices": "All services",
+            "from": "From date",
+            "to": "To date",
+            "oneSession": "One session only",
+            "oneMember": "One member only",
+            "status": {
+                "Requested": "Requested",
+                "Approved": "Approved",
+                "Rejected": "Rejected",
+                "Withdrawn": "Withdrawn",
+                "CancelRequested": "Cancel requested",
+                "Cancelled": "Cancelled",
+                "Attended": "Attended",
+                "NoShow": "No-show"
+            },
+            "moves": {
+                "approve": "Approve",
+                "reject": "Reject",
+                "cancel": "Cancel booking",
+                "acceptCancel": "Accept cancellation",
+                "keep": "Keep booking",
+                "attended": "Mark attended",
+                "noShow": "Mark no-show"
+            },
+            "confirmTitle": {
+                "approve": "Approve this booking?",
+                "reject": "Reject this booking?",
+                "cancel": "Cancel this booking?",
+                "acceptCancel": "Accept the cancellation?",
+                "keep": "Keep this booking?",
+                "attended": "Mark as attended?",
+                "noShow": "Mark as no-show?"
+            },
+            "confirmMessage": "{{member}}, {{service}}",
+            "staffNote": "Note (optional)",
+            "back": "Back",
+            "saved": "Booking updated.",
+            "failed": "Could not update the booking.",
+            "errors": {
+                "Booking": {
+                    "NotFound": "This booking no longer exists.",
+                    "InvalidStatusMove": "This move isn't allowed.",
+                    "SessionFull": "The session is full."
+                }
+            }
         }
     },
     "language": {

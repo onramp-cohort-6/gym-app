@@ -205,6 +205,10 @@ The gym modules (OpenAPI tags M1 to M11) are typed from the backend's OpenAPI do
 
 Rules: nobody edits `generated/` (regenerate instead). Features import the thin API files and their exported types only; ESLint (`no-restricted-imports`) refuses `generated/` outside `src/infrastructure/api/`, and `no-explicit-any` is pinned to error in `src/infrastructure/api/**`.
 
+## Booking requests (M3.7)
+
+`/gym/bookings` (permission `bookings.manage`, feature `gym.services`) lists the gym's bookings (`src/features/gym/booking-requests/`, API `infrastructure/api/gym/bookingApi.ts`), opening on `Requested`. `?sessionId=` and `?userId=` narrow the list. The contract does not list the allowed status moves, so `hooks/moves.ts` is the client's table: Requested: approve, reject. Approved: cancel, plus attended and no-show once the session has started. CancelRequested: accept (`Cancelled`) or keep (`Approved`). Attended and NoShow: switch to the other. Others: none. Align it when the backend rules land (M3.7-B). A refused move shows its error code (`hooks/errorToast.tsx`).
+
 ## Adding a New Page
 
 1. Create `src/features/[Name]/index.tsx` (page shell — composes sections, no logic)

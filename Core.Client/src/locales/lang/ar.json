@@ -172,7 +172,8 @@
         "jobs": "المهام",
         "userManagement": "إدارة المستخدمين",
         "accountRolesPermissions": "الأدوار والصلاحيات",
-        "notifications": "الإشعارات"
+        "notifications": "الإشعارات",
+        "bookingRequests": "طلبات الحجز"
     },
     "authSide": {
         "title": "أدر ناديك من مكان واحد",
@@ -799,5 +800,65 @@
         "french": "الفرنسية",
         "spanish": "الإسبانية",
         "german": "الألمانية"
+    },
+    "gym": {
+        "unavailable": "غير متاح بعد.",
+        "bookings": {
+            "title": "طلبات الحجز",
+            "search": "ابحث باسم العضو",
+            "loadFailed": "تعذّر تحميل الحجوزات.",
+            "retry": "حاول مرة أخرى",
+            "member": "العضو",
+            "service": "الخدمة",
+            "when": "التاريخ والوقت",
+            "statusHeader": "الحالة",
+            "decided": "صاحب القرار",
+            "allStatuses": "كل الحالات",
+            "allServices": "كل الخدمات",
+            "from": "من تاريخ",
+            "to": "إلى تاريخ",
+            "oneSession": "جلسة واحدة فقط",
+            "oneMember": "عضو واحد فقط",
+            "status": {
+                "Requested": "مطلوب",
+                "Approved": "مقبول",
+                "Rejected": "مرفوض",
+                "Withdrawn": "مسحوب",
+                "CancelRequested": "طلب إلغاء",
+                "Cancelled": "ملغى",
+                "Attended": "حضر",
+                "NoShow": "لم يحضر"
+            },
+            "moves": {
+                "approve": "قبول",
+                "reject": "رفض",
+                "cancel": "إلغاء الحجز",
+                "acceptCancel": "قبول الإلغاء",
+                "keep": "الإبقاء على الحجز",
+                "attended": "تسجيل الحضور",
+                "noShow": "تسجيل عدم الحضور"
+            },
+            "confirmTitle": {
+                "approve": "قبول هذا الحجز؟",
+                "reject": "رفض هذا الحجز؟",
+                "cancel": "إلغاء هذا الحجز؟",
+                "acceptCancel": "قبول الإلغاء؟",
+                "keep": "الإبقاء على هذا الحجز؟",
+                "attended": "تسجيل الحضور؟",
+                "noShow": "تسجيل عدم الحضور؟"
+            },
+            "confirmMessage": "{{member}}، {{service}}",
+            "staffNote": "ملاحظة (اختياري)",
+            "back": "رجوع",
+            "saved": "تم تحديث الحجز.",
+            "failed": "تعذّر تحديث الحجز.",
+            "errors": {
+                "Booking": {
+                    "NotFound": "هذا الحجز لم يعد موجودًا.",
+                    "InvalidStatusMove": "هذا التغيير غير مسموح.",
+                    "SessionFull": "الجلسة ممتلئة."
+                }
+            }
+        }
     }
 }
