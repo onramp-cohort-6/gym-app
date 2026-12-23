@@ -124,6 +124,21 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.bookingsManage],
     },
     {
+        key: 'aiUsage',
+        path: '/gym/ai-usage',
+        component: lazy(() => import('@/features/gym/ai-usage')),
+        authority: [PERMISSION.dashboardAccess],
+    },
+    {
+        key: 'checkInLog',
+        path: '/gym/check-ins',
+        component: lazyFeature(
+            FEATURE_KEYS.gymCheckIn,
+            () => import('@/features/gym/check-in-log'),
+        ),
+        authority: [PERMISSION.checkInManage],
+    },
+    {
         key: 'shopCategories',
         path: '/gym/shop/categories',
         component: lazyFeature(

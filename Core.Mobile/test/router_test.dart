@@ -97,7 +97,7 @@ void main() {
       (AppRoutes.coach, 'AI coach', null),
       (AppRoutes.coachPlan('cp1'), 'Coach plan', null),
       (AppRoutes.coachBookings, 'Booking requests', null),
-      (AppRoutes.buddies, 'Training buddy suggestions', null),
+      (AppRoutes.buddies, 'AI buddy suggestions', null),
       (AppRoutes.checkInSuccess, 'Checked in', null),
       (AppRoutes.checkInRefused, 'Check-in refused', null),
       (AppRoutes.generalChannel, '# General', null),
