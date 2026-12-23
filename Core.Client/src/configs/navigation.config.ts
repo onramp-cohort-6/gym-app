@@ -43,8 +43,19 @@ const navigationConfig: NavigationTree[] = [
             PERMISSION.pointsRulesManage,
             PERMISSION.pointsAdjust,
             PERMISSION.usersManage,
+            PERMISSION.usersRead,
         ],
         subMenu: [
+            {
+                key: 'gym.members',
+                path: '/gym/members',
+                title: 'Members',
+                translateKey: 'nav.gymMembers',
+                icon: 'gymMembers',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.usersRead],
+                subMenu: [],
+            },
             {
                 key: 'gym.checkInSetup',
                 path: '/gym/check-in-qr',

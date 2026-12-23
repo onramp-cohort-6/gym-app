@@ -11,6 +11,7 @@ export const PERMISSION = {
     pointsRulesManage: 'points.rules.manage',
     pointsAdjust: 'points.adjust',
     usersManage: 'users.manage',
+    usersRead: 'users.read',
 } as const
 
 /** The flag `user.authority` carries for a platform admin (who holds every permission). */
