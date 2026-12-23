@@ -1,5 +1,6 @@
 {
     "nav": {
+        "comeback": "Comeback",
         "availability": "Availability",
         "home": "Home",
         "users": "Users",
@@ -1260,5 +1261,40 @@
         "loadFailed": "Could not load the report cases.",
         "caseFailed": "Could not load this case.",
         "retry": "Try again"
+    },
+    "comeback": {
+        "title": "Comeback",
+        "status": "Status",
+        "retry": "Try again",
+        "cancel": "Cancel",
+        "save": "Save",
+        "yes": "Yes",
+        "no": "No",
+        "rules": {
+            "title": "Rules",
+            "add": "Add rule",
+            "edit": "Edit rule",
+            "name": "Name",
+            "inactiveDays": "Days without a visit",
+            "minStreakWeeks": "Minimum streak weeks before",
+            "lookbackDays": "Days to look back",
+            "cooldownDays": "Days before asking again",
+            "holdoutPercent": "Held out (%)",
+            "messageTemplate": "Message",
+            "enabled": "Rule is on",
+            "on": "On",
+            "off": "Off",
+            "required": "This field is required",
+            "wholeNumber": "Enter a whole number, {{min}} or more",
+            "percent": "Enter a whole number from 0 to 100",
+            "created": "Rule added",
+            "updated": "Rule saved",
+            "saveFailed": "Could not save the rule.",
+            "loadFailed": "Could not load the rules."
+        },
+        "errors": {
+            "invalidRule": "The rule is not valid. Check the values.",
+            "ruleNotFound": "This rule no longer exists."
+        }
     }
 }

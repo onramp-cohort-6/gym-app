@@ -105,8 +105,36 @@ class CoachPlanItem {
   bool get isBookable => sessionId != null;
 }
 
+/// The answer for one item of `POST /coach/plans/{id}/bookings`: either a
+/// booking with its status, or the code of why it was not made.
+class CoachBookingResult {
+  const CoachBookingResult({
+    required this.itemId,
+    this.bookingId,
+    this.status,
+    this.errorCode,
+  });
+
+  final String itemId;
+  final String? bookingId;
+  final CoachBookingStatus? status;
+  final String? errorCode;
+
+  bool get isBooked => errorCode == null;
+}
+
+/// A new booking is Requested, or Approved at once when the service needs no
+/// approval.
+enum CoachBookingStatus { requested, approved }
+
 /// Why a coach call failed: the contract's error codes, or no answer.
-enum CoachFailure { noMatchingSessions, planNotFound, planNotDraft, offline }
+enum CoachFailure {
+  noMatchingSessions,
+  planNotFound,
+  planNotDraft,
+  planNotAccepted,
+  offline,
+}
 
 class CoachException implements Exception {
   const CoachException(this.failure);

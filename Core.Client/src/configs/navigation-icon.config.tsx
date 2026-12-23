@@ -23,6 +23,7 @@ import {
     PiSlidersHorizontalDuotone,
     PiIdentificationCardDuotone,
     PiBooksDuotone,
+    PiArrowUUpLeftDuotone,
 } from 'react-icons/pi'
 import { TbActivity, TbShield, TbBell } from 'react-icons/tb'
 import type { JSX } from 'react'
@@ -66,6 +67,7 @@ const navigationIcon: NavigationIcons = {
     gymSettings: <PiSlidersHorizontalDuotone />,
     gymMembers: <PiIdentificationCardDuotone />,
     gymKnowledge: <PiBooksDuotone />,
+    comeback: <PiArrowUUpLeftDuotone />,
 }
 
 export default navigationIcon

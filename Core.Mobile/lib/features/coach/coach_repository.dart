@@ -19,4 +19,12 @@ abstract interface class CoachRepository {
 
   /// `POST /coach/plans/{id}/decline`.
   Future<CoachPlan> decline(String id);
+
+  /// `POST /coach/plans/{id}/bookings`: one booking request per item. Reuse
+  /// [idempotencyKey] when retrying, so a retry never books twice.
+  Future<List<CoachBookingResult>> requestBookings(
+    String planId,
+    List<String> itemIds, {
+    required String idempotencyKey,
+  });
 }
