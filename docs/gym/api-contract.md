@@ -51,7 +51,7 @@ Status: P.6A skeleton (2026-12-17). Ali owns this file (F19) and its follow-up i
 | GET | `/workspaces/mine/settings` | gym admin | Existing: name, display name, logo, time zone, currency |
 | PUT | `/workspaces/mine/settings` | gym admin | Existing |
 | POST, DELETE | `/workspaces/mine/logo` | gym admin | Existing |
-| GET | `/gyms/mine/settings` | gym admin | `GymSettings`: address, phone, description, latitude, longitude, check-in radius, booking cancel window, partner request expiry, decline wait |
+| GET | `/gyms/mine/settings` | gym admin | `GymSettings`: address, phone, description, latitude, longitude, check-in radius, booking cancel window, partner request expiry, decline wait, joinRequiresApproval (ER v4.2) |
 | PUT | `/gyms/mine/settings` | gym admin | Same fields; radius 25 to 1000 m (422 `GymSettings.RadiusOutOfRange`) |
 | POST | `/gyms/mine/join-code/regenerate` | gym admin | Existing |
 | GET | `/gyms/mine/members` | `users.read` | Offset page; `search`, `status` (Pending, Active, Rejected, Left; ER v4.2 `WorkspaceMemberships.Status`), `role`. Row: name, avatar, role, points, last visit, subscription status |

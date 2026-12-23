@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/points/points_models.dart';
 import 'package:gymhive/features/points/points_providers.dart';
 import 'package:gymhive/features/points/sections/points_sections.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Screen 21: points, level, this week and the streak.
@@ -15,7 +18,16 @@ class PointsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final repository = ref.watch(pointsRepositoryProvider);
-    final appBar = AppTopBar(title: l10n.screenPointsLevel);
+    final appBar = AppTopBar(
+      title: l10n.screenPointsLevel,
+      actions: [
+        AppIconButton(
+          icon: Symbols.receipt_long,
+          label: l10n.screenPointsHistory,
+          onPressed: () => context.go(AppRoutes.pointsHistory),
+        ),
+      ],
+    );
     if (repository == null) {
       return Scaffold(appBar: appBar, body: const AppStateView.comingSoon());
     }
@@ -51,6 +63,18 @@ class PointsPage extends ConsumerWidget {
                   LevelCard(points: value),
                   WeekCard(points: value, today: DateTime.now()),
                   StreakCard(points: value),
+                  AppCard(
+                    padding: EdgeInsetsDirectional.zero,
+                    child: AppListTile(
+                      leading: const Icon(
+                        Symbols.military_tech,
+                        color: AppColors.accent,
+                      ),
+                      title: l10n.screenBadges,
+                      trailing: const Icon(Symbols.chevron_forward),
+                      onTap: () => context.go(AppRoutes.badges),
+                    ),
+                  ),
                 ],
               ),
             ],

@@ -7,6 +7,10 @@ export const PERMISSION = {
     dashboardAccess: 'dashboard.access',
     checkInManage: 'checkin.manage',
     shopManage: 'shop.manage',
+    shopFulfil: 'shop.fulfil',
+    pointsRulesManage: 'points.rules.manage',
+    pointsAdjust: 'points.adjust',
+    usersManage: 'users.manage',
     knowledgeManage: 'knowledge.manage',
 } as const
 
