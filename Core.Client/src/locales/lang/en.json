@@ -25,6 +25,7 @@
         "jobs": "Jobs",
         "gym": "Gym",
         "checkInSetup": "Check-in QR",
+        "aiUsage": "AI usage",
         "checkInLog": "Check-in log",
         "dashboard": "Dashboard",
         "userManagement": "User Management",
@@ -659,6 +660,28 @@
             "loadFailed": "Could not load this.",
             "retry": "Try again",
             "cancel": "Cancel"
+        },
+        "aiUsage": {
+            "title": "AI usage",
+            "from": "From",
+            "to": "To",
+            "day": "Day",
+            "feature": "Feature",
+            "requests": "Requests",
+            "promptTokens": "Prompt tokens",
+            "completionTokens": "Completion tokens",
+            "cost": "Cost",
+            "totalRequests": "Requests",
+            "totalTokens": "Tokens",
+            "totalCost": "Cost",
+            "loadFailed": "Could not load the AI usage.",
+            "retry": "Try again",
+            "features": {
+                "Assistant": "Assistant",
+                "Buddy": "Buddy matching",
+                "Coach": "Coach",
+                "Embedding": "Knowledge search"
+            }
         },
         "checkInLog": {
             "title": "Check-in log",

@@ -8,6 +8,7 @@ import {
     PiGearDuotone,
     PiBarbellDuotone,
     PiQrCodeDuotone,
+    PiSparkleDuotone,
     PiClipboardTextDuotone,
     PiTagDuotone,
 } from 'react-icons/pi'
@@ -37,6 +38,7 @@ const navigationIcon: NavigationIcons = {
     jobs: <PiGearDuotone />,
     gym: <PiBarbellDuotone />,
     checkInSetup: <PiQrCodeDuotone />,
+    aiUsage: <PiSparkleDuotone />,
     checkInLog: <PiClipboardTextDuotone />,
     shopCategories: <PiTagDuotone />,
 }

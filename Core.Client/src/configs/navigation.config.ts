@@ -49,6 +49,16 @@ const navigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
+                key: 'gym.aiUsage',
+                path: '/gym/ai-usage',
+                title: 'AI usage',
+                translateKey: 'nav.aiUsage',
+                icon: 'aiUsage',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.dashboardAccess],
+                subMenu: [],
+            },
+            {
                 key: 'gym.checkInLog',
                 path: '/gym/check-ins',
                 title: 'Check-in log',
