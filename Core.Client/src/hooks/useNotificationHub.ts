@@ -1,12 +1,20 @@
 import { useEffect, useRef } from 'react'
 import * as signalR from '@microsoft/signalr'
-import { tokenProvider } from '@/infrastructure/http/client/ApiProvider'
 import { useNotificationStore } from '@/store/notificationStore'
 import { useSessionUser } from '@/store/authStore'
 import { useScopeEpoch } from '@/auth/sessionLifecycle'
 import { isLiveScopedConnection } from '@/hooks/scopeGuards'
+import {
+    hubAccessToken,
+    hubRetryPolicy,
+    startWithRetry,
+} from '@/hooks/hubReconnect'
+import { emitRealtimeEvent, GYM_HUB_EVENT_NAMES } from '@/hooks/realtimeEvents'
 import endpointConfig from '@/configs/endpoint.config'
-import { toAppNotification } from '@/infrastructure/api/notificationApi'
+import {
+    apiGetUnreadCount,
+    toAppNotification,
+} from '@/infrastructure/api/notificationApi'
 import type { NotificationWire } from '@/infrastructure/api/notificationApi'
 import type { INotification } from '@/domain/interfaces/INotification'
 
@@ -45,10 +53,10 @@ export function useNotificationHub(callbacks?: HubCallbacks) {
 
         const connection = new signalR.HubConnectionBuilder()
             .withUrl(hubUrl, {
-                accessTokenFactory: () => tokenProvider.getToken() ?? '',
+                accessTokenFactory: hubAccessToken,
                 skipNegotiation: false,
             })
-            .withAutomaticReconnect()
+            .withAutomaticReconnect(hubRetryPolicy)
             .configureLogging(signalR.LogLevel.Warning)
             .build()
 
@@ -65,26 +73,49 @@ export function useNotificationHub(callbacks?: HubCallbacks) {
         connection.on('notification.new', (wire: NotificationWire) => {
             if (!live()) return
             increment()
-            callbacksRef.current?.onNewNotification?.(toAppNotification(wire))
+            const notification = toAppNotification(wire)
+            callbacksRef.current?.onNewNotification?.(notification)
+            emitRealtimeEvent('notification.new', notification)
         })
 
         connection.on('notification.deleted', (id: string) => {
             if (!live()) return
             callbacksRef.current?.onDeleted?.(id)
+            emitRealtimeEvent('notification.deleted', id)
         })
 
-        connection.on('notification.unread-count', (count: number) => {
+        connection.on(
+            'notification.unread-count',
+            ({ count }: { count: number }) => {
+                if (!live()) return
+                setUnreadCount(count)
+            },
+        )
+
+        GYM_HUB_EVENT_NAMES.forEach((name) => {
+            connection.on(name, (payload) => {
+                if (!live()) return
+                emitRealtimeEvent(name, payload)
+            })
+        })
+
+        connection.onreconnected(() => {
             if (!live()) return
-            setUnreadCount(count)
-        })
-
-        connection.start().catch(() => {
-            // Hub not available yet — silent fail, polling will cover it
+            emitRealtimeEvent('reconnected', undefined)
+            apiGetUnreadCount()
+                .then((res) => {
+                    if (live() && res.data) setUnreadCount(res.data.count)
+                })
+                .catch(() => {
+                    // The header's own polling corrects the badge.
+                })
         })
 
         liveRef.current = { connection, epoch: connectEpoch }
+        const cancelStart = startWithRetry(connection)
 
         return () => {
+            cancelStart()
             if (liveRef.current?.connection === connection) {
                 liveRef.current = null
             }
