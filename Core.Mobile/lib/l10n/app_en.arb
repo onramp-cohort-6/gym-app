@@ -928,7 +928,6 @@
   "partnerRequestAcceptedMessage": "You and {name} are now training partners.",
   "@partnerRequestAcceptedMessage": {"placeholders": {"name": {"type": "String"}}},
   "partnerRequestGone": "This request is no longer pending.",
-  "partnerRequestFailed": "That did not work. Try again.",
   "partnerRequestsLoadMoreFailed": "Could not load more requests.",
   "partnerRequestsNoIncomingTitle": "No incoming requests",
   "partnerRequestsNoIncoming": "Requests from other members show here.",
