@@ -36,7 +36,7 @@ const navigationConfig: NavigationTree[] = [
         translateKey: 'nav.gym',
         icon: 'gym',
         type: NAV_ITEM_TYPE_COLLAPSE,
-        authority: [PERMISSION.checkInManage],
+        authority: [PERMISSION.checkInManage, PERMISSION.knowledgeManage],
         subMenu: [
             {
                 key: 'gym.checkInSetup',
@@ -46,6 +46,16 @@ const navigationConfig: NavigationTree[] = [
                 icon: 'checkInSetup',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [PERMISSION.checkInManage],
+                subMenu: [],
+            },
+            {
+                key: 'gym.knowledge',
+                path: '/gym/knowledge',
+                title: 'Knowledge base',
+                translateKey: 'nav.gymKnowledge',
+                icon: 'gymKnowledge',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.knowledgeManage],
                 subMenu: [],
             },
         ],

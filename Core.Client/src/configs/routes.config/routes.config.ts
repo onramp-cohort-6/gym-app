@@ -109,6 +109,12 @@ export const protectedRoutes: Routes = [
         authority: ['super_admin'],
     },
     {
+        key: 'gymKnowledge',
+        path: '/gym/knowledge',
+        component: lazy(() => import('@/features/gym/knowledge')),
+        authority: [PERMISSION.knowledgeManage],
+    },
+    {
         key: 'checkInSetup',
         path: '/gym/check-in-qr',
         component: lazy(() => import('@/features/gym/check-in-setup')),
