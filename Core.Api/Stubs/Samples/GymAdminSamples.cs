@@ -7,7 +7,7 @@ namespace Core.Api.Stubs.Samples;
 /// <summary>M1 gym administration samples: settings, member rows and details, dashboard tiles.</summary>
 public static class GymAdminSamples
 {
-    public static readonly GymSettingsDto Settings = new(Address, Phone, Description, Latitude, Longitude, 150, 12, 7, 14);
+    public static readonly GymSettingsDto Settings = new(Address, Phone, Description, Latitude, Longitude, 150, 12, 7, 14, JoinRequiresApproval: true);
 
     private static readonly (SampleMember Member, int Points, int Lifetime, string Level, DateTimeOffset? LastVisit, SubscriptionDto? Subscription)[] Rows =
     [

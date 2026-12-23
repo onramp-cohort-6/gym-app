@@ -25749,7 +25749,8 @@
           "checkInRadiusMeters",
           "bookingCancelWindowHours",
           "partnerRequestExpiryDays",
-          "declineWaitDays"
+          "declineWaitDays",
+          "joinRequiresApproval"
         ],
         "type": "object",
         "properties": {
@@ -25800,6 +25801,9 @@
           "declineWaitDays": {
             "type": "integer",
             "format": "int32"
+          },
+          "joinRequiresApproval": {
+            "type": "boolean"
           }
         }
       },
@@ -31717,7 +31721,8 @@
           "checkInRadiusMeters",
           "bookingCancelWindowHours",
           "partnerRequestExpiryDays",
-          "declineWaitDays"
+          "declineWaitDays",
+          "joinRequiresApproval"
         ],
         "type": "object",
         "properties": {
@@ -31768,6 +31773,9 @@
           "declineWaitDays": {
             "type": "integer",
             "format": "int32"
+          },
+          "joinRequiresApproval": {
+            "type": "boolean"
           }
         }
       },
@@ -32566,6 +32574,9 @@
           }
         }
       },
+      "WorkspaceKind": {
+        "type": "integer"
+      },
       "WorkspaceMembershipResponse": {
         "required": [
           "workspaceId",
@@ -32574,7 +32585,8 @@
           "roleName",
           "roleLevel",
           "isCurrent",
-          "isWorkspaceActive"
+          "isWorkspaceActive",
+          "kind"
         ],
         "type": "object",
         "properties": {
@@ -32601,6 +32613,9 @@
           },
           "isWorkspaceActive": {
             "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/WorkspaceKind"
           },
           "displayName": {
             "type": [
