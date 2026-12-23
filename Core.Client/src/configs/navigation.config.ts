@@ -49,6 +49,16 @@ const navigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
+                key: 'gym.checkInLog',
+                path: '/gym/check-ins',
+                title: 'Check-in log',
+                translateKey: 'nav.checkInLog',
+                icon: 'checkInLog',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.checkInManage],
+                subMenu: [],
+            },
+            {
                 key: 'gym.shopCategories',
                 path: '/gym/shop/categories',
                 title: 'Categories',
