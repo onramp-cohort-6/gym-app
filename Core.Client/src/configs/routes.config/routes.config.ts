@@ -262,6 +262,15 @@ export const protectedRoutes: Routes = [
         ),
         authority: ['services.manage'],
     },
+    {
+        key: 'spaces',
+        path: '/spaces',
+        component: lazyFeature(
+            FEATURE_KEYS.gymServices,
+            () => import('@/features/spaces'),
+        ),
+        authority: ['services.manage'],
+    },
     // Account
     {
         key: 'accountSettings',
