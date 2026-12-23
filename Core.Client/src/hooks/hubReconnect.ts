@@ -21,20 +21,30 @@ export const hubRetryPolicy: IRetryPolicy = {
 
 /**
  * `withAutomaticReconnect` covers a drop, not a failed first connect, so the
- * first connect is retried here. Returns a cancel function.
+ * first connect is retried here. `onLateConnect` runs when it succeeds only
+ * after a retry: events sent in the meantime were missed. Returns a cancel
+ * function.
  */
-export function startWithRetry(connection: HubConnection): () => void {
+export function startWithRetry(
+    connection: HubConnection,
+    onLateConnect: () => void,
+): () => void {
     let cancelled = false
     let timer: number | undefined
 
     const attempt = (count: number) => {
-        connection.start().catch(() => {
-            if (cancelled) return
-            timer = window.setTimeout(
-                () => attempt(count + 1),
-                hubRetryDelay(count),
-            )
-        })
+        connection.start().then(
+            () => {
+                if (count > 0) onLateConnect()
+            },
+            () => {
+                if (cancelled) return
+                timer = window.setTimeout(
+                    () => attempt(count + 1),
+                    hubRetryDelay(count),
+                )
+            },
+        )
     }
     attempt(0)
 

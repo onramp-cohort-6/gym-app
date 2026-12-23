@@ -99,7 +99,8 @@ export function useNotificationHub(callbacks?: HubCallbacks) {
             })
         })
 
-        connection.onreconnected(() => {
+        // Events sent while the hub was away are lost, so pages read again.
+        const catchUp = () => {
             if (!live()) return
             emitRealtimeEvent('reconnected', undefined)
             apiGetUnreadCount()
@@ -109,10 +110,11 @@ export function useNotificationHub(callbacks?: HubCallbacks) {
                 .catch(() => {
                     // The header's own polling corrects the badge.
                 })
-        })
+        }
+        connection.onreconnected(catchUp)
 
         liveRef.current = { connection, epoch: connectEpoch }
-        const cancelStart = startWithRetry(connection)
+        const cancelStart = startWithRetry(connection, catchUp)
 
         return () => {
             cancelStart()

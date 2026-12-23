@@ -38,8 +38,9 @@ export interface GymHubEvents {
 export interface RealtimeEvents extends GymHubEvents {
     'notification.new': INotification
     'notification.deleted': string
-    /** The connection is back after a drop. Events sent meanwhile are lost,
-     *  so a page that shows live data must re-read it. */
+    /** The connection is back after a drop or a failed first connect. Events
+     *  sent meanwhile are lost, so a page that shows live data must re-read
+     *  it. */
     reconnected: undefined
 }
 
