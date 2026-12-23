@@ -64,6 +64,7 @@ const navigationIcon: NavigationIcons = {
     gymMembers: <PiIdentificationCardDuotone />,
     gymKnowledge: <PiBooksDuotone />,
     comeback: <PiArrowUUpLeftDuotone />,
+    comebackResults: <PiChartBarDuotone />,
 }
 
 export default navigationIcon

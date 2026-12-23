@@ -154,6 +154,15 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.notificationsManage],
     },
     {
+        key: 'comebackResults',
+        path: '/comeback/results',
+        component: lazyFeature(
+            FEATURE_KEYS.gymComeback,
+            () => import('@/features/comeback/results'),
+        ),
+        authority: [PERMISSION.notificationsManage],
+    },
+    {
         key: 'shopProducts',
         path: '/gym/shop/products',
         component: lazyFeature(
