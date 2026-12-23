@@ -115,6 +115,15 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.checkInManage],
     },
     {
+        key: 'generalChat',
+        path: '/gym/general-chat',
+        component: lazyFeature(
+            FEATURE_KEYS.gymChat,
+            () => import('@/features/gym/general-chat'),
+        ),
+        authority: [PERMISSION.moderationManage],
+    },
+    {
         key: 'workspaces',
         path: '/workspaces',
         component: lazy(() => import('@/features/workspaces')),

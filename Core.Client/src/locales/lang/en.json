@@ -25,6 +25,8 @@
         "jobs": "Jobs",
         "gym": "Gym",
         "checkInSetup": "Check-in QR",
+        "moderation": "Moderation",
+        "generalChat": "General channel",
         "dashboard": "Dashboard",
         "userManagement": "User Management",
         "accountRolesPermissions": "Roles & Permissions",
@@ -634,6 +636,27 @@
         "logoFailed": "Unable to change the logo"
     },
     "gym": {
+        "generalChat": {
+            "title": "General channel",
+            "refresh": "Refresh",
+            "remove": "Remove",
+            "restore": "Restore",
+            "removeTitle": "Remove this message?",
+            "removeMessage": "Members will see that staff removed it. You can restore it later.",
+            "reason": "Reason",
+            "cancel": "Cancel",
+            "removedByStaff": "removed by staff",
+            "deletedBySender": "Deleted by the sender",
+            "hidden": "Message removed.",
+            "restored": "Message restored.",
+            "hideFailed": "Could not remove the message.",
+            "restoreFailed": "Could not restore the message.",
+            "loadFailed": "Could not load the channel.",
+            "loadOlder": "Load older messages",
+            "empty": "No messages yet.",
+            "noChannel": "This gym has no General channel.",
+            "unavailable": "Not available yet."
+        },
         "checkIn": {
             "title": "Check-in QR and join code",
             "qrTitle": "Check-in QR",
