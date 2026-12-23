@@ -12,6 +12,27 @@ export interface MemberDetailsState {
     reload: () => void
 }
 
+export type LeaveChoice = 'hide' | 'keep'
+
+export interface LeaveChoiceState {
+    /** The member left and the viewer holds `users.manage`. */
+    canChoose: boolean
+    /** What the last save answered, or null: no route reads the current value. */
+    contentHidden: boolean | null
+    /** The choice the confirm dialog asks about. */
+    pending: LeaveChoice
+    isConfirmOpen: boolean
+    isSaving: boolean
+    ask: (choice: LeaveChoice) => void
+    cancel: () => void
+    confirm: () => Promise<void>
+}
+
+export interface LeaveChoiceCardProps {
+    memberName: string
+    choice: LeaveChoiceState
+}
+
 export interface ProfileCardProps {
     member: GymMemberDetailDto
 }
