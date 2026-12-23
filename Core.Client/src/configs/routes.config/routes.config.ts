@@ -175,6 +175,12 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.pointsAdjust],
     },
     {
+        key: 'gymSettings',
+        path: '/gym/settings',
+        component: lazy(() => import('@/features/gym/settings')),
+        authority: [PERMISSION.usersManage],
+    },
+    {
         key: 'workspaces',
         path: '/workspaces',
         component: lazy(() => import('@/features/workspaces')),

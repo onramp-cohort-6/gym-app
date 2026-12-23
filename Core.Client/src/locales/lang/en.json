@@ -26,6 +26,7 @@
         "services": "Services",
         "gym": "Gym",
         "checkInSetup": "Check-in QR",
+        "gymSettings": "Gym settings",
         "aiUsage": "AI usage",
         "checkInLog": "Check-in log",
         "dashboard": "Dashboard",
@@ -634,6 +635,7 @@
         "displayNameHint": "Shown to members instead of the workspace name",
         "timeZone": "Time zone",
         "currency": "Currency",
+        "timeZoneRequired": "Choose the time zone. Check-ins and bookings need it.",
         "save": "Save settings",
         "saved": "Workspace settings saved",
         "saveFailed": "Unable to save workspace settings",
@@ -909,6 +911,37 @@
             "noHistory": "No points yet.",
             "loadMore": "Load more",
             "retry": "Retry"
+        },
+        "settings": {
+            "title": "Gym settings",
+            "adminOnly": "Only a gym admin can see and change these settings.",
+            "unavailable": "Not available yet.",
+            "loadFailed": "Could not load the gym settings.",
+            "retry": "Try again",
+            "contactTitle": "Contact and description",
+            "address": "Address",
+            "phone": "Phone",
+            "description": "Description",
+            "checkInTitle": "Check-in location",
+            "checkInHint": "Members can check in only inside this distance from the gym.",
+            "latitude": "Latitude",
+            "longitude": "Longitude",
+            "locationHint": "Copy both numbers from the gym's pin in a maps app.",
+            "radius": "Check-in radius (metres)",
+            "rulesTitle": "Joining and booking",
+            "joinRequiresApproval": "Join requires approval",
+            "joinRequiresApprovalHint": "New members wait until staff approve them. When this is off, anyone with a join code gets in at once.",
+            "cancelWindow": "Free cancellation until (hours before the session)",
+            "partnerExpiry": "Partner request expires after (days)",
+            "declineWait": "Wait after a declined partner request (days)",
+            "save": "Save changes",
+            "saved": "Gym settings saved",
+            "saveFailed": "Could not save the gym settings.",
+            "error": {
+                "wholeNumber": "Enter a whole number from {{min}} to {{max}}.",
+                "coordinate": "Enter a number from {{min}} to {{max}}.",
+                "bothCoordinates": "Enter both latitude and longitude, or leave both empty."
+            }
         }
     },
     "language": {

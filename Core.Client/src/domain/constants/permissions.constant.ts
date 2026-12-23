@@ -10,6 +10,7 @@ export const PERMISSION = {
     shopFulfil: 'shop.fulfil',
     pointsRulesManage: 'points.rules.manage',
     pointsAdjust: 'points.adjust',
+    usersManage: 'users.manage',
 } as const
 
 /** The flag `user.authority` carries for a platform admin (who holds every permission). */

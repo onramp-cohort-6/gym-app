@@ -42,6 +42,7 @@ const navigationConfig: NavigationTree[] = [
             PERMISSION.shopFulfil,
             PERMISSION.pointsRulesManage,
             PERMISSION.pointsAdjust,
+            PERMISSION.usersManage,
         ],
         subMenu: [
             {
@@ -122,6 +123,16 @@ const navigationConfig: NavigationTree[] = [
                 icon: 'adjustPoints',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [PERMISSION.pointsAdjust],
+                subMenu: [],
+            },
+            {
+                key: 'gym.settings',
+                path: '/gym/settings',
+                title: 'Gym settings',
+                translateKey: 'nav.gymSettings',
+                icon: 'gymSettings',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.usersManage],
                 subMenu: [],
             },
         ],
