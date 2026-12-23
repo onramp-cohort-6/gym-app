@@ -32,7 +32,8 @@
         "userManagement": "User Management",
         "accountRolesPermissions": "Roles & Permissions",
         "notifications": "Notifications",
-        "shopCategories": "Categories"
+        "shopCategories": "Categories",
+        "shopProducts": "Products"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -795,7 +796,32 @@
             "required": "Required",
             "wholeNumber": "Enter a whole number",
             "listLoadFailed": "Could not load the list.",
-            "retry": "Retry"
+            "retry": "Retry",
+            "products": "Products",
+            "addProduct": "Add product",
+            "editProduct": "Edit product",
+            "productCreated": "Product added",
+            "productUpdated": "Product saved",
+            "loadFailed": "Could not load this product.",
+            "category": "Category",
+            "allCategories": "All categories",
+            "price": "Price",
+            "pointsPrice": "Points price",
+            "pointsPriceOptional": "Points price (leave empty for no points)",
+            "stock": "Stock",
+            "inStock": "In stock",
+            "outOfStock": "Out of stock",
+            "trackStock": "Track stock",
+            "stockQuantity": "Stock quantity",
+            "maxPerReservation": "Most per reservation",
+            "validHours": "Reservation valid for (hours)",
+            "memberMayCancel": "Member may cancel",
+            "description": "Description",
+            "photo": "Photo",
+            "choosePhoto": "Choose photo",
+            "hasPhoto": "Photo added",
+            "photoFailed": "Could not upload the photo.",
+            "amount": "Enter an amount of 0 or more"
         }
     },
     "language": {
