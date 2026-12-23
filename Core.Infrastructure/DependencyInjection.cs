@@ -57,6 +57,7 @@ public static class DependencyInjection
         services.AddScoped<IPointsLedger, PointsLedger>();
         services.AddScoped<IShopRepository, ShopRepository>();
         services.AddScoped<IMediaUrlResolver, MediaUrlResolver>();
+        services.AddScoped<IPointsQueryRepository, PointsQueryRepository>();
         services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();
         services.AddScoped<IGymTimeZoneProvider, GymTimeZoneProvider>();
