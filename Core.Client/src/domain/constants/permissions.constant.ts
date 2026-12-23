@@ -9,6 +9,7 @@ export const PERMISSION = {
     shopManage: 'shop.manage',
     shopFulfil: 'shop.fulfil',
     pointsRulesManage: 'points.rules.manage',
+    pointsAdjust: 'points.adjust',
     usersManage: 'users.manage',
 } as const
 
