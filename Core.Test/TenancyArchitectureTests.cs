@@ -72,6 +72,8 @@ public sealed class TenancyArchitectureTests
         ["JobRun"] = (Kind.Global, "platform job engine"),
         ["JobRunLog"] = (Kind.Global, "platform job engine"),
         ["DataProtectionKey"] = (Kind.Global, "key ring of the framework"),
+        ["Level"] = (Kind.Global, "platform owned levels, the same in every gym"),
+        ["Badge"] = (Kind.Global, "platform owned badges, the same in every gym"),
 
         // Other.
         ["Workspace"] = (Kind.Other, "tenant root"),

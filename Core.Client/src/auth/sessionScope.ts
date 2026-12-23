@@ -25,7 +25,7 @@ type ExtractedClaims = {
     supportSessionEndsAt: number | null
 }
 
-function decodeJwt(token: string): Record<string, unknown> {
+export function decodeJwt(token: string): Record<string, unknown> {
     try {
         const payload = token.split('.')[1]
         return JSON.parse(
