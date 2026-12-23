@@ -25,6 +25,8 @@
         "jobs": "Jobs",
         "gym": "Gym",
         "checkInSetup": "Check-in QR",
+        "moderation": "Moderation",
+        "feedModeration": "Feed",
         "dashboard": "Dashboard",
         "userManagement": "User Management",
         "accountRolesPermissions": "Roles & Permissions",
@@ -657,6 +659,45 @@
             "loadFailed": "Could not load this.",
             "retry": "Try again",
             "cancel": "Cancel"
+        },
+        "feedModeration": {
+            "title": "Feed moderation",
+            "content": "Content",
+            "noText": "No text",
+            "type": "Type",
+            "author": "Posted by",
+            "status": "Status",
+            "posted": "Posted",
+            "allTypes": "All types",
+            "allStatuses": "All statuses",
+            "hide": "Hide",
+            "restore": "Restore",
+            "hideTitle": "Hide this from the feed?",
+            "hideMessage": "Members stop seeing it at once. You can restore it later.",
+            "reason": "Reason",
+            "cancel": "Cancel",
+            "hidden": "Hidden from members.",
+            "restored": "Members can see it again.",
+            "hideFailed": "Could not hide it.",
+            "restoreFailed": "Could not restore it.",
+            "loadFailed": "Could not load the feed.",
+            "unavailable": "Not available yet.",
+            "retry": "Try again",
+            "types": {
+                "Post": "Post",
+                "Reel": "Reel",
+                "Story": "Story",
+                "Comment": "Comment"
+            },
+            "statuses": {
+                "Published": "Visible",
+                "Hidden": "Hidden",
+                "Deleted": "Deleted by the author"
+            },
+            "hiddenReasons": {
+                "Moderation": "Hidden by staff",
+                "MemberLeft": "The member left the gym"
+            }
         }
     },
     "language": {

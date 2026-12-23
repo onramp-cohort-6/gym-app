@@ -51,6 +51,27 @@ const navigationConfig: NavigationTree[] = [
         ],
     },
     {
+        key: 'moderation',
+        path: '',
+        title: 'Moderation',
+        translateKey: 'nav.moderation',
+        icon: 'moderation',
+        type: NAV_ITEM_TYPE_COLLAPSE,
+        authority: [PERMISSION.moderationManage],
+        subMenu: [
+            {
+                key: 'moderation.feed',
+                path: '/gym/feed-moderation',
+                title: 'Feed',
+                translateKey: 'nav.feedModeration',
+                icon: 'feedModeration',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.moderationManage],
+                subMenu: [],
+            },
+        ],
+    },
+    {
         key: 'userManagement',
         path: '',
         title: 'User Management',
