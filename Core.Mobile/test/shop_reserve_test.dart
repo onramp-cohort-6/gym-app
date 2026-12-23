@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/app/app.dart';
-import 'package:gymhive/app/idempotency_key.dart';
+import 'package:gymhive/infrastructure/api/shop_api.dart'
+    show newIdempotencyKey;
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/shop/shop_models.dart';

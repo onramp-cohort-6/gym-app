@@ -19,6 +19,7 @@ import 'package:gymhive/features/badges/badges_page.dart';
 import 'package:gymhive/features/coach/coach_page.dart';
 import 'package:gymhive/features/coach/coach_plan_page.dart';
 import 'package:gymhive/features/chats/chats_page.dart';
+import 'package:gymhive/features/chats/direct_chat_page.dart';
 import 'package:gymhive/features/chats/general_channel_page.dart';
 import 'package:gymhive/features/check_in/check_in_models.dart';
 import 'package:gymhive/features/check_in/check_in_page.dart';
@@ -531,11 +532,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                     builder: (context, state) => const GeneralChannelPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.chats,
-                    AppRoutes.directChatPattern,
-                    AppScreen.directChat,
-                    idParam: 'conversationId',
+                  GoRoute(
+                    path: AppRoutes.directChatPattern.substring(
+                      AppRoutes.chats.length + 1,
+                    ),
+                    builder: (context, state) => DirectChatPage(
+                      conversationId: state.pathParameters['conversationId']!,
+                    ),
                   ),
                   GoRoute(
                     path: AppRoutes.partners.substring(

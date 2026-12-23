@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gymhive/app/idempotency_key.dart';
 import 'package:gymhive/features/shop/reservations_providers.dart';
+import 'package:gymhive/infrastructure/api/shop_api.dart'
+    show newIdempotencyKey;
 import 'package:gymhive/features/shop/shop_models.dart';
 import 'package:gymhive/features/shop/shop_providers.dart';
 
