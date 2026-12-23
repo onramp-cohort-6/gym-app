@@ -42,10 +42,19 @@ export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS]
 /** Navigation entry key to the feature that must be on for the entry to show. Entries not listed always show. */
 export const NAVIGATION_FEATURES: Record<string, FeatureKey> = {
     dashboard: FEATURE_KEYS.dashboard,
+    'gym.pointRules': FEATURE_KEYS.gymCheckIn,
+    'gym.adjustPoints': FEATURE_KEYS.gymCheckIn,
+    'gym.shopReservations': FEATURE_KEYS.gymShop,
+    'gym.shopProducts': FEATURE_KEYS.gymShop,
+    'gym.checkInLog': FEATURE_KEYS.gymCheckIn,
+    'gym.shopCategories': FEATURE_KEYS.gymShop,
+    'gym.knowledge': FEATURE_KEYS.gymAiAssistant,
     'userManagement.users': FEATURE_KEYS.users,
     'userManagement.platform': FEATURE_KEYS.platformPage,
     'userManagement.permissions': FEATURE_KEYS.permissions,
     'userManagement.roles': FEATURE_KEYS.roles,
     notifications: FEATURE_KEYS.notificationsInbox,
     activityLog: FEATURE_KEYS.activityLog,
+    availability: FEATURE_KEYS.gymServices,
+    services: FEATURE_KEYS.gymServices,
 }

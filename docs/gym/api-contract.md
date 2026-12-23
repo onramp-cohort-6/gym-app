@@ -51,7 +51,7 @@ Status: P.6A skeleton (2026-12-17). Ali owns this file (F19) and its follow-up i
 | GET | `/workspaces/mine/settings` | gym admin | Existing: name, display name, logo, time zone, currency |
 | PUT | `/workspaces/mine/settings` | gym admin | Existing |
 | POST, DELETE | `/workspaces/mine/logo` | gym admin | Existing |
-| GET | `/gyms/mine/settings` | gym admin | `GymSettings`: address, phone, description, latitude, longitude, check-in radius, booking cancel window, partner request expiry, decline wait |
+| GET | `/gyms/mine/settings` | gym admin | `GymSettings`: address, phone, description, latitude, longitude, check-in radius, booking cancel window, partner request expiry, decline wait, joinRequiresApproval (ER v4.2) |
 | PUT | `/gyms/mine/settings` | gym admin | Same fields; radius 25 to 1000 m (422 `GymSettings.RadiusOutOfRange`) |
 | POST | `/gyms/mine/join-code/regenerate` | gym admin | Existing |
 | GET | `/gyms/mine/members` | `users.read` | Offset page; `search`, `status` (Pending, Active, Rejected, Left; ER v4.2 `WorkspaceMemberships.Status`), `role`. Row: name, avatar, role, points, last visit, subscription status |
@@ -122,6 +122,8 @@ Staff invites, roles and per-gym feature switches use the existing workspace mem
 | GET | `/moderation/content` | `moderation.manage` | Offset page; `type` (`Post`, `Reel`, `Story`, `Comment`), `status` |
 | POST | `/moderation/posts/{id}/hide`, `/moderation/posts/{id}/restore` | `moderation.manage` | Reason; hidden content leaves the app at once |
 | POST | `/moderation/comments/{id}/hide`, `/moderation/comments/{id}/restore` | `moderation.manage` | Same |
+
+A post (feed, reels, `GET /posts/{id}`, `POST /posts`) carries `mediaWidth` and `mediaHeight`: the pixels of the file behind `mediaUrl` (`MediaAssets.Width` and `Height`), integers, null when `mediaUrl` is null. The app reserves the space before the image loads. Display rule: photos are cropped at upload to 1:1 or 3:4 and shown uncropped, full width, in the feed.
 
 Story replies go through the DM route (P.6L) with a `replyToStoryId` field, partners only.
 

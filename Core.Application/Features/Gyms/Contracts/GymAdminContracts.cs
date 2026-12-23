@@ -8,9 +8,9 @@ namespace Core.Application.Features.Gyms.Contracts;
 /// <remarks>ER v4.2 <c>WorkspaceMemberships.Status</c>: Pending and Rejected come from join approval.</remarks>
 public enum GymMemberStatus { Pending, Active, Rejected, Left }
 
-public sealed record GymSettingsDto(string? Address, string? Phone, string? Description, decimal? Latitude, decimal? Longitude, int CheckInRadiusMeters, int BookingCancelWindowHours, int PartnerRequestExpiryDays, int DeclineWaitDays);
+public sealed record GymSettingsDto(string? Address, string? Phone, string? Description, decimal? Latitude, decimal? Longitude, int CheckInRadiusMeters, int BookingCancelWindowHours, int PartnerRequestExpiryDays, int DeclineWaitDays, bool JoinRequiresApproval);
 
-public sealed record UpdateGymSettingsRequest(string? Address, string? Phone, string? Description, decimal? Latitude, decimal? Longitude, int CheckInRadiusMeters, int BookingCancelWindowHours, int PartnerRequestExpiryDays, int DeclineWaitDays);
+public sealed record UpdateGymSettingsRequest(string? Address, string? Phone, string? Description, decimal? Latitude, decimal? Longitude, int CheckInRadiusMeters, int BookingCancelWindowHours, int PartnerRequestExpiryDays, int DeclineWaitDays, bool JoinRequiresApproval);
 
 public sealed record GymMemberRowDto(Guid UserId, string DisplayName, string? AvatarUrl, string RoleName, int Points, DateTimeOffset? LastVisitAt, SubscriptionStatus? SubscriptionStatus);
 

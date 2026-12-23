@@ -1,5 +1,6 @@
 {
     "nav": {
+        "availability": "أوقات التوفر",
         "dashboard": "لوحة التحكم",
         "concepts": "المفاهيم",
         "conceptsAi": {
@@ -170,6 +171,7 @@
             }
         },
         "jobs": "المهام",
+        "services": "الخدمات",
         "userManagement": "إدارة المستخدمين",
         "accountRolesPermissions": "الأدوار والصلاحيات",
         "notifications": "الإشعارات"
@@ -545,6 +547,7 @@
         "displayNameHint": "يظهر للأعضاء بدلا من اسم مساحة العمل",
         "timeZone": "المنطقة الزمنية",
         "currency": "العملة",
+        "timeZoneRequired": "اختر المنطقة الزمنية. تسجيل الحضور والحجوزات يحتاجان إليها.",
         "save": "حفظ الإعدادات",
         "saved": "تم حفظ إعدادات مساحة العمل",
         "saveFailed": "تعذر حفظ إعدادات مساحة العمل",
@@ -780,6 +783,52 @@
             "next": "التالي"
         }
     },
+    "availability": {
+        "title": "أوقات التوفر",
+        "coach": "المدرب",
+        "noCoaches": "لا يوجد مدربون في هذا النادي بعد.",
+        "coachesLoadFailed": "تعذّر تحميل المدربين.",
+        "weeklyHours": "ساعات العمل الأسبوعية",
+        "weeklyHint": "الأوقات بالتوقيت المحلي للنادي. احفظ التغييرات أو تجاهلها قبل تبديل المدرب.",
+        "dayOff": "لا يعمل",
+        "addBlock": "إضافة ساعات",
+        "removeBlock": "حذف هذه الساعات",
+        "saveHours": "حفظ الساعات",
+        "discard": "تجاهل التغييرات",
+        "hoursSaved": "تم حفظ الساعات الأسبوعية",
+        "hoursSaveFailed": "تعذّر حفظ الساعات الأسبوعية.",
+        "hoursLoadFailed": "تعذّر تحميل الساعات الأسبوعية.",
+        "timeOff": "الإجازات",
+        "addTimeOff": "إضافة إجازة",
+        "from": "من",
+        "to": "إلى",
+        "reason": "السبب",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "remove": "حذف",
+        "removeTitle": "حذف الإجازة",
+        "removeMessage": "حذف الإجازة التي تبدأ {{name}}؟",
+        "timeOffAdded": "تمت إضافة الإجازة",
+        "timeOffRemoved": "تم حذف الإجازة",
+        "timeOffSaveFailed": "تعذّر إضافة الإجازة.",
+        "timeOffRemoveFailed": "تعذّر حذف الإجازة.",
+        "timeOffLoadFailed": "تعذّر تحميل الإجازات.",
+        "retry": "حاول مرة أخرى",
+        "days": {
+            "Monday": "الاثنين",
+            "Tuesday": "الثلاثاء",
+            "Wednesday": "الأربعاء",
+            "Thursday": "الخميس",
+            "Friday": "الجمعة",
+            "Saturday": "السبت",
+            "Sunday": "الأحد"
+        },
+        "errors": {
+            "missing": "هذا الحقل مطلوب.",
+            "order": "يجب أن تكون النهاية بعد البداية.",
+            "overlap": "تتداخل هذه الساعات مع فترة أخرى في اليوم نفسه."
+        }
+    },
     "noAccess": {
         "title": "لا يمكن الوصول",
         "body": "لوحة التحكم هذه مخصصة لموظفي النادي. يرجى استخدام تطبيق الهاتف.",
@@ -791,6 +840,52 @@
         "open": "فتح",
         "denied": "ليست لديك صلاحية دخول لوحة التحكم في {{gym}}.",
         "failed": "تعذر فتح {{gym}}. حاول مرة أخرى."
+    },
+    "gymServices": {
+        "title": "الخدمات",
+        "add": "إضافة خدمة",
+        "edit": "تعديل",
+        "cancel": "إلغاء",
+        "save": "حفظ",
+        "createTitle": "خدمة جديدة",
+        "editTitle": "تعديل الخدمة",
+        "created": "تم إنشاء الخدمة",
+        "updated": "تم حفظ الخدمة",
+        "saveFailed": "تعذر حفظ الخدمة.",
+        "loadFailed": "تعذر تحميل الخدمات.",
+        "detailFailed": "تعذر تحميل هذه الخدمة.",
+        "retry": "حاول مرة أخرى",
+        "name": "الاسم",
+        "kind": "النوع",
+        "kinds": {
+            "Class": "حصة جماعية",
+            "Personal": "تدريب شخصي"
+        },
+        "allKinds": "كل الأنواع",
+        "description": "الوصف",
+        "duration": "المدة",
+        "durationMinutes": "المدة (بالدقائق)",
+        "minutes": "{{count}} دقيقة",
+        "capacity": "السعة",
+        "price": "السعر",
+        "priceHint": "اتركه فارغًا إذا كانت مشمولة",
+        "included": "مشمولة",
+        "approval": "تحتاج موافقة",
+        "requiresApproval": "تتطلب الموافقة",
+        "requiresCoach": "تتطلب مدربًا",
+        "status": "الحالة",
+        "active": "مفعّلة",
+        "inactive": "غير مفعّلة",
+        "yes": "نعم",
+        "no": "لا",
+        "errors": {
+            "name": "أدخل الاسم",
+            "nameLong": "الحد الأقصى 100 حرف",
+            "descriptionLong": "الحد الأقصى 1000 حرف",
+            "duration": "أدخل دقائق صحيحة من 1 إلى 1440",
+            "capacity": "أدخل عددًا صحيحًا 1 أو أكثر",
+            "price": "أدخل سعرًا مثل 35 أو 35.50"
+        }
     },
     "language": {
         "title": "اللغة",

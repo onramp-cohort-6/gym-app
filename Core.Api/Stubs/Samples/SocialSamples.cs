@@ -13,8 +13,10 @@ public static class SocialSamples
         var id = Guid.Parse($"6a1d0007-0001-4000-8000-{n:D12}");
         var media = Guid.Parse($"6a1d0007-0009-4000-8000-{n:D12}");
         var created = Now.AddHours(-hoursAgo);
+        // Photos are 3:4 (post 1) or 1:1; reels and stories are 9:16.
+        var height = type != PostType.Post ? 1920 : n == 1 ? 1440 : 1080;
         return new(id, type, author.Ref, caption, media, $"{Cdn}{media:N}.webp", type == PostType.Post ? null : $"{Cdn}{media:N}-thumb.webp",
-            PostStatus.Published, created, type == PostType.Story ? created.AddHours(24) : null, likes, comments, views, liked);
+            1080, height, PostStatus.Published, created, type == PostType.Story ? created.AddHours(24) : null, likes, comments, views, liked);
     }
 
     public static readonly IReadOnlyList<PostDto> Posts =

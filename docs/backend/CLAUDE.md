@@ -380,6 +380,9 @@ JobDefinition → Key (unique), Name, Description, CronExpression, TimeZoneId (I
   └── JobRun → Status (Scheduled/Running/Succeeded/Failed), ScheduledAt, StartedAt?, CompletedAt?, TriggeredBy?, Error?, Progress*, LogCount
         └── JobRunLog → Sequence (unique per run), Timestamp, ElapsedMs, Level, Message, Source?, Data? (jsonb), Exception?
 
+Level → LevelNumber (PK, 1-6), Name, MinLifetimePoints — global, seeded from `PointsCatalog` (`Core.Domain/Points/`)
+Badge → Code (unique), Name, Description, IconKey — global, 8 badges seeded with stable ids from `PointsCatalog`
+
 AppIntegration → Code (stable, seeded via migration HasData only), Name, Description, Img?, Category
   ├── SecretEncrypted?  — via IAppIntegrationSecretProtector, never plaintext
   └── IsEnabled: bool
