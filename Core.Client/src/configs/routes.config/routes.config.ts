@@ -124,6 +124,30 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.moderationManage],
     },
     {
+        key: 'shopProducts',
+        path: '/gym/shop/products',
+        component: lazyFeature(
+            FEATURE_KEYS.gymShop,
+            () => import('@/features/gym/shop-products'),
+        ),
+        authority: [PERMISSION.shopManage],
+    },
+    {
+        key: 'aiUsage',
+        path: '/gym/ai-usage',
+        component: lazy(() => import('@/features/gym/ai-usage')),
+        authority: [PERMISSION.dashboardAccess],
+    },
+    {
+        key: 'checkInLog',
+        path: '/gym/check-ins',
+        component: lazyFeature(
+            FEATURE_KEYS.gymCheckIn,
+            () => import('@/features/gym/check-in-log'),
+        ),
+        authority: [PERMISSION.checkInManage],
+    },
+    {
         key: 'shopCategories',
         path: '/gym/shop/categories',
         component: lazyFeature(
@@ -146,6 +170,15 @@ export const protectedRoutes: Routes = [
             () => import('@/features/workspaces/create'),
         ),
         authority: [],
+    },
+    {
+        key: 'services',
+        path: '/services',
+        component: lazyFeature(
+            FEATURE_KEYS.gymServices,
+            () => import('@/features/services'),
+        ),
+        authority: ['services.manage'],
     },
     // Account
     {

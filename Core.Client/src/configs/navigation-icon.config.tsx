@@ -10,6 +10,9 @@ import {
     PiQrCodeDuotone,
     PiShieldCheckDuotone,
     PiChatsCircleDuotone,
+    PiPackageDuotone,
+    PiSparkleDuotone,
+    PiClipboardTextDuotone,
     PiTagDuotone,
 } from 'react-icons/pi'
 import { TbActivity, TbShield, TbBell } from 'react-icons/tb'
@@ -36,10 +39,14 @@ const navigationIcon: NavigationIcons = {
     activityLog: <TbActivity />,
     accountRolesPermissions: <PiShieldStarDuotone />,
     jobs: <PiGearDuotone />,
+    services: <PiBarbellDuotone />,
     gym: <PiBarbellDuotone />,
     checkInSetup: <PiQrCodeDuotone />,
     moderation: <PiShieldCheckDuotone />,
     generalChat: <PiChatsCircleDuotone />,
+    shopProducts: <PiPackageDuotone />,
+    aiUsage: <PiSparkleDuotone />,
+    checkInLog: <PiClipboardTextDuotone />,
     shopCategories: <PiTagDuotone />,
 }
 
