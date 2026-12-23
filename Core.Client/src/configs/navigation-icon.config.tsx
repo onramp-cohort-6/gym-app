@@ -36,6 +36,7 @@ const navigationIcon: NavigationIcons = {
     activityLog: <TbActivity />,
     accountRolesPermissions: <PiShieldStarDuotone />,
     jobs: <PiGearDuotone />,
+    services: <PiBarbellDuotone />,
     gym: <PiBarbellDuotone />,
     checkInSetup: <PiQrCodeDuotone />,
     aiUsage: <PiSparkleDuotone />,
