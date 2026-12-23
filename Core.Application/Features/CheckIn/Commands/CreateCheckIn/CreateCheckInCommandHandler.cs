@@ -1,11 +1,13 @@
 using System.Security.Cryptography;
 using System.Text;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.GymTime;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Features.CheckIn.Contracts;
+using Core.Domain.Points;
 using DomainCheckIn = Core.Domain.CheckIns.CheckIn;
 using DomainRefusal = Core.Domain.CheckIns.CheckInRefusalReason;
 using DomainStatus = Core.Domain.CheckIns.CheckInStatus;
@@ -18,7 +20,9 @@ public sealed class CreateCheckInCommandHandler(
     IGymRepository gymRepository,
     ICheckInRepository checkInRepository,
     IGymTimeZoneProvider gymTimeZoneProvider,
-    IActivityLogService activityLogService) : IRequestHandler<CreateCheckInCommand, Result<CheckInResultDto>>
+    IPointsLedger pointsLedger,
+    IActivityLogService activityLogService,
+    ILogger<CreateCheckInCommandHandler> logger) : IRequestHandler<CreateCheckInCommand, Result<CheckInResultDto>>
 {
     /// <summary>Visits in a gym-local week that make the week count toward a streak (ER v4.2).</summary>
     public const int WeekTarget = 3;
@@ -97,10 +101,52 @@ public sealed class CreateCheckInCommandHandler(
         var (weekStart, weekEnd) = GymTime.WeekRange(localDate);
         var weekVisits = await checkInRepository.CountAcceptedAsync(caller.UserId, weekStart, weekEnd, cancellationToken);
 
-        // Points, streak and badges are paid by the points ledger (M4.5-B); until it exists a check-in earns none.
+        // Points: the check-in rule, then the weekly visit bonus this visit reaches. The check-in is already saved and a
+        // failure here never undoes it; each award has its own idempotency key, so a later retry cannot pay twice.
+        var breakdown = new List<PointsLineDto>();
+        await TryAwardAsync(caller, checkIn, PointRuleCodes.CheckIn, "Check-in", $"checkin:{checkIn.Id}", isFirst: true, breakdown, cancellationToken);
+        if (VisitBonusRules.TryGetValue(weekVisits, out var bonusCode))
+            await TryAwardAsync(caller, checkIn, bonusCode, $"{weekVisits} visits this week", $"visit:{caller.UserId}:{weekStart:yyyyMMdd}:{weekVisits}", isFirst: false, breakdown, cancellationToken);
+        var earned = breakdown.Sum(l => l.Points);
+
+        var summary = await pointsLedger.GetSummaryAsync(caller.WorkspaceId, caller.UserId, cancellationToken);
+
+        // Badges are checked by the badge job (M4.7-B); a check-in reports none yet.
         return Result<CheckInResultDto>.Success(new CheckInResultDto(
-            checkIn.Id, checkIn.CheckedInAt, checkIn.LocalDate, PointsEarned: 0, Breakdown: [], Balance: 0,
-            weekVisits, WeekTarget, StreakWeeks: 0, NewBadges: []));
+            checkIn.Id, checkIn.CheckedInAt, checkIn.LocalDate, earned, breakdown, summary.Balance,
+            weekVisits, WeekTarget, summary.StreakWeeks, NewBadges: []));
+    }
+
+    /// <summary>The weekly visit bonuses by number of visits in the gym-local week (ER v4.2; the 3rd is the streak rule, 6 and 7 are seeded switched off).</summary>
+    private static readonly IReadOnlyDictionary<int, string> VisitBonusRules = new Dictionary<int, string>
+    {
+        [3] = PointRuleCodes.Streak3, [4] = PointRuleCodes.Streak4, [5] = PointRuleCodes.Streak5,
+        [6] = PointRuleCodes.Visit6, [7] = PointRuleCodes.Visit7,
+    };
+
+    private async Task TryAwardAsync(
+        CallerContext caller, DomainCheckIn checkIn, string ruleCode, string label, string key, bool isFirst,
+        List<PointsLineDto> breakdown, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var points = await pointsLedger.GetRulePointsAsync(caller.WorkspaceId, ruleCode, cancellationToken);
+            if (points is null)
+                return;
+
+            var paid = await pointsLedger.EarnAsync(new PointsEarnRequest(
+                caller.WorkspaceId, caller.UserId, points.Value, PointReason.Rule, key, checkIn.CheckedInAt, checkIn.LocalDate,
+                RuleCode: ruleCode, SourceType: "CheckIn", SourceId: checkIn.Id,
+                LastCheckInDate: isFirst ? checkIn.LocalDate : null), cancellationToken);
+            if (paid.IsSuccess)
+                breakdown.Add(new PointsLineDto(label, paid.Value!.Points));
+            else
+                logger.LogWarning("Points for check-in {CheckInId} rule {Rule} refused: {Code}", checkIn.Id, ruleCode, paid.Error.Code);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Points for check-in {CheckInId} rule {Rule} failed", checkIn.Id, ruleCode);
+        }
     }
 
     private async Task<Result<CheckInResultDto>> RefuseAsync(
