@@ -63,6 +63,16 @@ const navigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
+                key: 'gym.shopProducts',
+                path: '/gym/shop/products',
+                title: 'Products',
+                translateKey: 'nav.shopProducts',
+                icon: 'shopProducts',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.shopManage],
+                subMenu: [],
+            },
+            {
                 key: 'gym.aiUsage',
                 path: '/gym/ai-usage',
                 title: 'AI usage',
@@ -164,6 +174,16 @@ const navigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
         ],
+    },
+    {
+        key: 'services',
+        path: '/services',
+        title: 'Services',
+        translateKey: 'nav.services',
+        icon: 'services',
+        type: NAV_ITEM_TYPE_ITEM,
+        authority: ['services.manage'],
+        subMenu: [],
     },
     {
         key: 'notifications',
