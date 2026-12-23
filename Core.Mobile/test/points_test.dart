@@ -23,6 +23,12 @@ class _FixedPoints implements PointsRepository {
 
   @override
   Future<MyPoints> getMyPoints() async => points;
+
+  @override
+  Future<PointsTransactionsPage> getTransactions({
+    String? cursor,
+    PointsDirection? direction,
+  }) async => const PointsTransactionsPage(items: [], nextCursor: null);
 }
 
 /// Counts how often the points are loaded.

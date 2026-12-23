@@ -67,7 +67,7 @@
   "screenAiCoach": "AI coach",
   "screenAiCoachPlan": "Coach plan",
   "screenAiBookingRequests": "Booking requests",
-  "screenAiBuddySuggestions": "Training buddy suggestions",
+  "screenAiBuddySuggestions": "AI buddy suggestions",
   "screenCheckInSuccess": "Checked in",
   "screenCheckInRefused": "Check-in refused",
   "screenGeneralChannel": "General channel",
@@ -867,14 +867,29 @@
   "partnersAfternoon": "Afternoon",
   "partnersEvening": "Evening",
   "partnersTimeRange": "{from} – {to}",
-  "@partnersTimeRange": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@partnersTimeRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "partnersListSeparator": ", ",
   "partnersViewProfile": "View profile",
   "partnersTrainTogether": "Train together",
   "partnersRequestSent": "Request sent",
   "partnersAnswerRequest": "Answer request",
   "partnersAskAgainFrom": "Ask again from {date}",
-  "@partnersAskAgainFrom": {"placeholders": {"date": {"type": "String"}}},
+  "@partnersAskAgainFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "partnersCannotAskYet": "Cannot ask yet",
   "partnersLoadMore": "Load more",
   "partnersLoadMoreFailed": "Could not load more members.",
@@ -882,6 +897,32 @@
   "partnersEmptyMessage": "Try other filters or search words.",
   "partnersRequests": "Requests",
   "partnersOpen": "Open",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "pointsHistoryEmpty": "No points here yet",
+  "pointsFilterAll": "All",
+  "pointsFilterEarned": "Earned",
+  "pointsFilterSpent": "Spent",
+  "buddyDismiss": "Dismiss",
+  "buddyEmptyTitle": "No suggestions right now",
+  "buddyEmptyMessage": "No matching training partners found right now. Update your goals or preferred times to broaden suggestions.",
+  "partnersBuddyTitle": "AI Buddy Suggestions",
+  "partnersBuddySubtitle": "Get tailored partner picks from your club",
+  "buddyPreferences": "Preferences",
+  "buddyIntro": "Suggestions are based on your fitness goals, experience level and preferred training times at your gym.",
+  "partnerRequestFailed": "That did not work. Try again.",
+  "memberLooking": "Looking for a training partner",
+  "memberMessage": "Message",
+  "memberTrainingProfile": "Training profile",
+  "memberGoals": "Goals",
+  "memberExperience": "Experience",
+  "memberSchedule": "Usual times",
+  "memberAchievements": "Achievements",
+  "memberLevel": "Level {number} · {name}",
+  "@memberLevel": {"placeholders": {"number": {"type": "int"}, "name": {"type": "String"}}},
+  "memberNoBadges": "No badges yet",
+  "memberNotFoundTitle": "Member not found",
+  "memberNotFoundMessage": "They may have left this gym.",
   "partnerRequestsIncoming": "Incoming",
   "partnerRequestsOutgoing": "Outgoing",
   "partnerRequestPending": "Pending",
@@ -908,7 +949,6 @@
   "partnerRequestAcceptedMessage": "You and {name} are now training partners.",
   "@partnerRequestAcceptedMessage": {"placeholders": {"name": {"type": "String"}}},
   "partnerRequestGone": "This request is no longer pending.",
-  "partnerRequestFailed": "That did not work. Try again.",
   "partnerRequestsLoadMoreFailed": "Could not load more requests.",
   "partnerRequestsNoIncomingTitle": "No incoming requests",
   "partnerRequestsNoIncoming": "Requests from other members show here.",

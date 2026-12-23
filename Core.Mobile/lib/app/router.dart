@@ -36,12 +36,15 @@ import 'package:gymhive/features/leave_gym/leave_gym_page.dart';
 import 'package:gymhive/features/report/report_page.dart';
 import 'package:gymhive/features/settings/account_security_page.dart';
 import 'package:gymhive/features/settings/settings_page.dart';
+import 'package:gymhive/features/partners/buddy_suggestions_page.dart';
+import 'package:gymhive/features/partners/member_profile_page.dart';
 import 'package:gymhive/features/partners/partner_requests_page.dart';
 import 'package:gymhive/features/partners/partners_page.dart';
 import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
 import 'package:gymhive/features/partners/train_together_sheet.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
+import 'package:gymhive/features/points/points_history_page.dart';
 import 'package:gymhive/features/points/points_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
@@ -453,10 +456,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     AppRoutes.coachBookings,
                     AppScreen.aiBookingRequests,
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.buddies,
-                    AppScreen.aiBuddySuggestions,
+                  GoRoute(
+                    path: AppRoutes.buddies.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => const BuddySuggestionsPage(),
                   ),
                 ],
               ),
@@ -536,10 +540,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'points',
                     builder: (context, state) => const PointsPage(),
                     routes: [
-                      _placeholder(
-                        AppRoutes.points,
-                        AppRoutes.pointsHistory,
-                        AppScreen.pointsHistory,
+                      GoRoute(
+                        path: 'history',
+                        builder: (context, state) => const PointsHistoryPage(),
                       ),
                     ],
                   ),
@@ -688,7 +691,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           targetId: state.uri.queryParameters['targetId'] ?? '',
         ),
       ),
-      top(AppRoutes.memberPattern, AppScreen.memberProfile, idParam: 'userId'),
+      GoRoute(
+        path: AppRoutes.memberPattern,
+        builder: (context, state) =>
+            MemberProfilePage(userId: state.pathParameters['userId']!),
+      ),
       // Not nested under the member page: the sheet opens over whichever page
       // pushed it. `extra` is the member's name, when the caller knows it.
       GoRoute(
