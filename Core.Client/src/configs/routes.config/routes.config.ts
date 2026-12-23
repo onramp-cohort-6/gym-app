@@ -112,7 +112,8 @@ export const protectedRoutes: Routes = [
         key: 'gymMembers',
         path: '/gym/members',
         component: lazy(() => import('@/features/gym/members')),
-        authority: [PERMISSION.usersRead],
+        // Front desk opens it for the join requests only.
+        authority: [PERMISSION.usersRead, PERMISSION.checkInManage],
     },
     {
         key: 'gymMemberDetails',
