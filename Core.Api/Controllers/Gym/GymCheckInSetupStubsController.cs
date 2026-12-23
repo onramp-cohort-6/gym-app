@@ -11,7 +11,7 @@ namespace Core.Api.Controllers.Gym;
 
 /// <summary>
 /// M4 the gym's check-in QR and join code for the front desk (contract "M4 Check-in"; these have no feature key). Stubs;
-/// checkin.manage. Regenerating the join code is the existing <c>POST /gyms/mine/join-code/regenerate</c>.
+/// checkin.manage. The check-in QR routes are real (<c>GymCheckInQrController</c>); regenerating the join code is the existing <c>POST /gyms/mine/join-code/regenerate</c>.
 /// </summary>
 [ApiController]
 [Route("api/v1/gyms/mine")]
@@ -19,18 +19,6 @@ namespace Core.Api.Controllers.Gym;
 [GymModule(GymModuleTag.M4)]
 public sealed class GymCheckInSetupStubsController : ControllerBase
 {
-    /// <summary>The current check-in QR token, for the screen at the door.</summary>
-    [HttpGet("check-in-qr")]
-    [Stub]
-    [ProducesResponseType<BaseResponse<CheckInQrDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<CheckInQrDto>> GetQr() => this.StubOk(new CheckInQrDto(CheckInSamples.QrToken, GymSamples.GymName));
-
-    /// <summary>Replace the QR token; the old one stops working at once.</summary>
-    [HttpPost("check-in-qr/rotate")]
-    [Stub]
-    [ProducesResponseType<BaseResponse<CheckInQrDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<CheckInQrDto>> RotateQr() => this.StubOk(new CheckInQrDto(CheckInSamples.RotatedQrToken, GymSamples.GymName));
-
     /// <summary>The gym's join code and whether it is active.</summary>
     [HttpGet("join-code")]
     [Stub]
