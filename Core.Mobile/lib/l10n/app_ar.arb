@@ -685,5 +685,15 @@
   "partnershipNotFoundTitle": "لم يتم العثور على الشراكة",
   "partnershipNotFoundMessage": "قد تكون تابعة لنادٍ آخر.",
   "partnershipKeepActive": "إبقاؤها نشطة",
-  "partnershipPair": "{me} و{partner}"
+  "partnershipPair": "{me} و{partner}",
+  "challengesActive": "نشطة",
+  "challengesJoined": "انضممت",
+  "challengesEnded": "انتهت",
+  "challengesParticipants": "{count, plural, =1{عضو واحد} =2{عضوان} few{{n} أعضاء} many{{n} عضوًا} other{{n} عضو}}",
+  "challengesEndsOn": "تنتهي {day}",
+  "challengesEndedOn": "انتهت {day}",
+  "challengesEmptyActive": "لا توجد تحديات نشطة الآن",
+  "challengesEmptyJoined": "لم تنضم إلى أي تحدٍّ بعد",
+  "challengesEmptyEnded": "لا توجد تحديات منتهية بعد",
+  "challengeNotFound": "هذا التحدي غير متاح"
 }

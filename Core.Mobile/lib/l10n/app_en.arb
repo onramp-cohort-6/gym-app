@@ -1106,5 +1106,18 @@
   "partnershipNotFoundMessage": "It may belong to another gym.",
   "partnershipKeepActive": "Keep active",
   "partnershipPair": "{me} & {partner}",
-  "@partnershipPair": {"placeholders": {"me": {"type": "String"}, "partner": {"type": "String"}}}
+  "@partnershipPair": {"placeholders": {"me": {"type": "String"}, "partner": {"type": "String"}}},
+  "challengesActive": "Active",
+  "challengesJoined": "Joined",
+  "challengesEnded": "Ended",
+  "challengesParticipants": "{count, plural, =1{1 member} other{{n} members}}",
+  "@challengesParticipants": {"placeholders": {"count": {"type": "int"}, "n": {"type": "String"}}},
+  "challengesEndsOn": "Ends {day}",
+  "@challengesEndsOn": {"placeholders": {"day": {"type": "String"}}},
+  "challengesEndedOn": "Ended {day}",
+  "@challengesEndedOn": {"placeholders": {"day": {"type": "String"}}},
+  "challengesEmptyActive": "No active challenges right now",
+  "challengesEmptyJoined": "You have not joined a challenge yet",
+  "challengesEmptyEnded": "No ended challenges yet",
+  "challengeNotFound": "This challenge is not available"
 }
