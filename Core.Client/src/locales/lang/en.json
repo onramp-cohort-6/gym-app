@@ -35,7 +35,8 @@
         "shopCategories": "Categories",
         "shopProducts": "Products",
         "shopReservations": "Reservations",
-        "pointRules": "Point rules"
+        "pointRules": "Point rules",
+        "adjustPoints": "Adjust points"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -891,6 +892,22 @@
             "allRequired": "Fill in the name, start and end.",
             "endAfterStart": "The end must be after the start.",
             "multiplierRule": "The multiplier is a whole number, 2 or more.",
+            "adjustTitle": "Adjust points",
+            "searchMember": "Search a member (2 letters or more)",
+            "notAllowed": "Your role cannot look this up.",
+            "summary": "{{balance}} points, level {{level}}",
+            "amount": "Points to add (use a minus sign to remove)",
+            "reason": "Reason",
+            "adjust": "Adjust points",
+            "amountRule": "Enter a whole number that is not 0.",
+            "reasonRequired": "A reason is required.",
+            "confirmTitle": "Adjust points?",
+            "confirmMessage": "{{amount}} points for {{member}}.",
+            "adjusted": "Points adjusted.",
+            "adjustFailed": "Could not adjust the points.",
+            "history": "History",
+            "noHistory": "No points yet.",
+            "loadMore": "Load more",
             "retry": "Retry"
         }
     },
