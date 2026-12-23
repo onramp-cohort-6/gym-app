@@ -93,3 +93,11 @@ class SendState {
   final bool isSending;
   final SendFailure? failure;
 }
+
+/// The member's partnerships, and the one being ended.
+class Partnerships {
+  const Partnerships({required this.items, this.endingId});
+
+  final List<PartnershipDto> items;
+  final String? endingId;
+}

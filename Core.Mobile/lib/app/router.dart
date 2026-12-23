@@ -14,6 +14,7 @@ import 'package:gymhive/features/auth/welcome_page.dart';
 import 'package:gymhive/features/assistant/assistant_page.dart';
 import 'package:gymhive/features/assistant/escalation_page.dart';
 import 'package:gymhive/features/assistant/sources_page.dart';
+import 'package:gymhive/features/coach/coach_bookings_page.dart';
 import 'package:gymhive/features/badges/badges_page.dart';
 import 'package:gymhive/features/coach/coach_page.dart';
 import 'package:gymhive/features/coach/coach_plan_page.dart';
@@ -39,6 +40,7 @@ import 'package:gymhive/features/settings/account_security_page.dart';
 import 'package:gymhive/features/settings/settings_page.dart';
 import 'package:gymhive/features/partners/buddy_suggestions_page.dart';
 import 'package:gymhive/features/partners/member_profile_page.dart';
+import 'package:gymhive/features/partners/my_partnership_page.dart';
 import 'package:gymhive/features/partners/partner_requests_page.dart';
 import 'package:gymhive/features/partners/partners_page.dart';
 import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
@@ -48,6 +50,7 @@ import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/points/points_history_page.dart';
 import 'package:gymhive/features/points/points_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
+import 'package:gymhive/features/shop/product_page.dart';
 import 'package:gymhive/features/shop/shop_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -92,8 +95,12 @@ abstract final class AppRoutes {
   static String shopItem(String shopItemId) =>
       _fill(shopItemPattern, {'shopItemId': shopItemId});
   static const reserveShopItemPattern = '/explore/shop/:shopItemId/reserve';
-  static String reserveShopItem(String shopItemId) =>
-      _fill(reserveShopItemPattern, {'shopItemId': shopItemId});
+
+  /// [quantity] is a query parameter.
+  static String reserveShopItem(String shopItemId, {int? quantity}) => Uri(
+    path: _fill(reserveShopItemPattern, {'shopItemId': shopItemId}),
+    queryParameters: quantity == null ? null : {'quantity': '$quantity'},
+  ).toString();
 
   /// The list of assistant chats, and the way to start a new one.
   static const assistant = '/explore/assistant';
@@ -129,6 +136,10 @@ abstract final class AppRoutes {
   static String coachPlan(String coachPlanId) =>
       _fill(coachPlanPattern, {'coachPlanId': coachPlanId});
   static const coachBookings = '/explore/coach/bookings';
+  static String coachBookingsFor(String coachPlanId) => Uri(
+    path: coachBookings,
+    queryParameters: {'coachPlanId': coachPlanId},
+  ).toString();
   static const buddies = '/explore/buddies';
 
   // Check-in tab.
@@ -396,11 +407,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'shop',
                     builder: (context, state) => const ShopPage(),
                     routes: [
-                      _placeholder(
-                        AppRoutes.shop,
-                        AppRoutes.shopItemPattern,
-                        AppScreen.productDetail,
-                        idParam: 'shopItemId',
+                      GoRoute(
+                        path: ':shopItemId',
+                        builder: (context, state) => ProductPage(
+                          itemId: state.pathParameters['shopItemId']!,
+                        ),
                         routes: [
                           _placeholder(
                             AppRoutes.shopItemPattern,
@@ -458,10 +469,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                       coachPlanId: state.pathParameters['coachPlanId']!,
                     ),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.coachBookings,
-                    AppScreen.aiBookingRequests,
+                  GoRoute(
+                    path: AppRoutes.coachBookings.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => CoachBookingsPage(
+                      coachPlanId:
+                          state.uri.queryParameters['coachPlanId'] ?? '',
+                    ),
                   ),
                   GoRoute(
                     path: AppRoutes.buddies.substring(
@@ -527,11 +542,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                     builder: (context, state) => const PartnerRequestsPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.chats,
-                    AppRoutes.partnershipPattern,
-                    AppScreen.myPartnership,
-                    idParam: 'partnershipId',
+                  GoRoute(
+                    path: AppRoutes.partnershipPattern.substring(
+                      AppRoutes.chats.length + 1,
+                    ),
+                    builder: (context, state) => MyPartnershipPage(
+                      partnershipId: state.pathParameters['partnershipId']!,
+                    ),
                   ),
                 ],
               ),
