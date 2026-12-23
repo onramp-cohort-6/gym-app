@@ -180,6 +180,16 @@ const navigationConfig: NavigationTree[] = [
         subMenu: [],
     },
     {
+        key: 'comeback',
+        path: '/comeback',
+        title: 'Comeback',
+        translateKey: 'nav.comeback',
+        icon: 'comeback',
+        type: NAV_ITEM_TYPE_ITEM,
+        authority: [PERMISSION.notificationsManage],
+        subMenu: [],
+    },
+    {
         key: 'userManagement',
         path: '',
         title: 'User Management',
