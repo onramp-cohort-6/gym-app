@@ -196,7 +196,7 @@ const navigationConfig: NavigationTree[] = [
         translateKey: 'nav.userManagement',
         icon: 'userManagement',
         type: NAV_ITEM_TYPE_COLLAPSE,
-        authority: [],
+        authority: [PERMISSION.usersRead, PERMISSION.rolesManage],
         subMenu: [
             {
                 key: 'userManagement.users',
@@ -205,7 +205,7 @@ const navigationConfig: NavigationTree[] = [
                 translateKey: 'nav.users',
                 icon: 'users',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [],
+                authority: [PERMISSION.usersRead],
                 subMenu: [],
             },
             {
@@ -255,7 +255,7 @@ const navigationConfig: NavigationTree[] = [
                 translateKey: 'nav.accountRolesPermissions',
                 icon: 'accountRolesPermissions',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [],
+                authority: [PERMISSION.rolesManage],
                 subMenu: [],
             },
         ],

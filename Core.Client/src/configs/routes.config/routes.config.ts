@@ -16,7 +16,7 @@ export const protectedRoutes: Routes = [
             FEATURE_KEYS.users,
             () => import('@/features/users'),
         ),
-        authority: [],
+        authority: [PERMISSION.usersRead],
     },
     {
         key: 'userDetails',
@@ -25,7 +25,7 @@ export const protectedRoutes: Routes = [
             FEATURE_KEYS.users,
             () => import('@/features/users/details'),
         ),
-        authority: [],
+        authority: [PERMISSION.usersRead],
         meta: { pageBackgroundType: 'plain', pageContainerType: 'contained' },
     },
     {
@@ -289,7 +289,7 @@ export const protectedRoutes: Routes = [
         key: 'accountRolesPermissions',
         path: '/account/roles-permissions',
         component: lazy(() => import('@/features/account/roles-permissions')),
-        authority: [],
+        authority: [PERMISSION.rolesManage],
     },
     {
         key: 'notifications',
