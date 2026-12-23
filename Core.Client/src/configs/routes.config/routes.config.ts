@@ -121,6 +121,15 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.usersRead],
     },
     {
+        key: 'gymKnowledge',
+        path: '/gym/knowledge',
+        component: lazyFeature(
+            FEATURE_KEYS.gymAiAssistant,
+            () => import('@/features/gym/knowledge'),
+        ),
+        authority: [PERMISSION.knowledgeManage],
+    },
+    {
         key: 'checkInSetup',
         path: '/gym/check-in-qr',
         component: lazy(() => import('@/features/gym/check-in-setup')),

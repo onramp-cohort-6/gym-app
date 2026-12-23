@@ -52,6 +52,10 @@ export const FEATURE_FLAGS = {
         'Sending to hand-picked members is coming soon. For now you can send to everyone in your gym.',
         'GET /gyms/mine/members is still a [Stub] (GymAdminStubsController) and returns sample people; the real list is #173. Until then the compose page offers only "Everyone in my gym" and makes no members request. Flip to available once #173 lands and re-add the member picker.',
     ),
+    knowledgePdfUpload: comingSoon(
+        'Uploading a PDF is coming soon. For now you can paste its text.',
+        'POST /media/uploads accepts images only: MediaKind has no PDF value and Media:AllowedImageTypes lists JPEG, PNG and WebP, so a PDF can never become the mediaAssetId that POST /knowledge/documents needs. Flip to available once the server takes PDFs, and add the file picker to the knowledge base form (features/gym/knowledge).',
+    ),
     // ─── Auth pages ────────────────────────────────────────────────────────────
     otpVerification: comingSoon(
         'This verification page is coming soon. Two-factor codes are verified when you sign in.',

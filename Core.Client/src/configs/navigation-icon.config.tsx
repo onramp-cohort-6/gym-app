@@ -18,6 +18,7 @@ import {
     PiPlusMinusDuotone,
     PiSlidersHorizontalDuotone,
     PiIdentificationCardDuotone,
+    PiBooksDuotone,
 } from 'react-icons/pi'
 import { TbActivity, TbShield, TbBell } from 'react-icons/tb'
 import type { JSX } from 'react'
@@ -56,6 +57,7 @@ const navigationIcon: NavigationIcons = {
     adjustPoints: <PiPlusMinusDuotone />,
     gymSettings: <PiSlidersHorizontalDuotone />,
     gymMembers: <PiIdentificationCardDuotone />,
+    gymKnowledge: <PiBooksDuotone />,
 }
 
 export default navigationIcon
