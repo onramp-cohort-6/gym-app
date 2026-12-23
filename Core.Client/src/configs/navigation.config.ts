@@ -36,7 +36,11 @@ const navigationConfig: NavigationTree[] = [
         translateKey: 'nav.gym',
         icon: 'gym',
         type: NAV_ITEM_TYPE_COLLAPSE,
-        authority: [PERMISSION.checkInManage, PERMISSION.bookingsManage],
+        authority: [
+            PERMISSION.checkInManage,
+            PERMISSION.bookingsManage,
+            PERMISSION.shopManage,
+        ],
         subMenu: [
             {
                 key: 'gym.checkInSetup',
@@ -56,6 +60,16 @@ const navigationConfig: NavigationTree[] = [
                 icon: 'bookingRequests',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [PERMISSION.bookingsManage],
+                subMenu: [],
+            },
+            {
+                key: 'gym.shopCategories',
+                path: '/gym/shop/categories',
+                title: 'Categories',
+                translateKey: 'nav.shopCategories',
+                icon: 'shopCategories',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.shopManage],
                 subMenu: [],
             },
         ],

@@ -7,6 +7,7 @@ export const PERMISSION = {
     dashboardAccess: 'dashboard.access',
     checkInManage: 'checkin.manage',
     bookingsManage: 'bookings.manage',
+    shopManage: 'shop.manage',
 } as const
 
 /** The flag `user.authority` carries for a platform admin (who holds every permission). */
