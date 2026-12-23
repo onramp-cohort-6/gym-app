@@ -58,7 +58,7 @@ class AccountSecurityPage extends ConsumerWidget {
         confirmLabel: l10n.signOut,
         isDestructive: true,
       );
-      if (ok) signOut(ref);
+      if (ok) await signOut(ref);
     }
 
     return Scaffold(
