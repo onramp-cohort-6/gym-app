@@ -54,6 +54,7 @@ const navigationConfig: NavigationTree[] = [
             PERMISSION.pointsAdjust,
             PERMISSION.usersManage,
             PERMISSION.usersRead,
+            PERMISSION.knowledgeManage,
         ],
         subMenu: [
             {
@@ -156,6 +157,16 @@ const navigationConfig: NavigationTree[] = [
                 authority: [PERMISSION.usersManage],
                 subMenu: [],
             },
+            {
+                key: 'gym.knowledge',
+                path: '/gym/knowledge',
+                title: 'Knowledge base',
+                translateKey: 'nav.gymKnowledge',
+                icon: 'gymKnowledge',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.knowledgeManage],
+                subMenu: [],
+            },
         ],
     },
     {
@@ -256,6 +267,16 @@ const navigationConfig: NavigationTree[] = [
         title: 'Services',
         translateKey: 'nav.services',
         icon: 'services',
+        type: NAV_ITEM_TYPE_ITEM,
+        authority: ['services.manage'],
+        subMenu: [],
+    },
+    {
+        key: 'sessions',
+        path: '/sessions',
+        title: 'Sessions',
+        translateKey: 'nav.sessions',
+        icon: 'sessions',
         type: NAV_ITEM_TYPE_ITEM,
         authority: ['services.manage'],
         subMenu: [],
