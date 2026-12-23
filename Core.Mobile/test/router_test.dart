@@ -82,7 +82,7 @@ void main() {
       (AppRoutes.post('p1'), 'Post', 'p1'),
       (AppRoutes.notifications, 'Notifications', null),
       (AppRoutes.challenges, 'Challenges', null),
-      (AppRoutes.challenge('c1'), 'Challenge', 'c1'),
+      (AppRoutes.challenge('c1'), 'Challenge', null),
       (AppRoutes.leaderboard, 'Leaderboard', null),
       (AppRoutes.services, 'Services', null),
       (AppRoutes.service('s1'), 'Service', null),

@@ -5,6 +5,7 @@ import 'package:gymhive/app/app_screen.dart';
 import 'package:gymhive/app/app_shell.dart';
 import 'package:gymhive/app/placeholder_page.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/challenges/challenge_page.dart';
 import 'package:gymhive/features/challenges/challenges_page.dart';
 import 'package:gymhive/features/notifications/notifications_page.dart';
 import 'package:gymhive/app/sheet_page.dart';
@@ -369,11 +370,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                     builder: (context, state) => const ChallengesPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.challengePattern,
-                    AppScreen.challengeDetail,
-                    idParam: 'challengeId',
+                  GoRoute(
+                    path: AppRoutes.challengePattern.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => ChallengePage(
+                      challengeId: state.pathParameters['challengeId']!,
+                    ),
                   ),
                   GoRoute(
                     path: AppRoutes.leaderboard.substring(
