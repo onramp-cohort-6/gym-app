@@ -23,6 +23,8 @@ public sealed class UpdateMyPreferencesCommandHandler(
 
         profile.LookingForPartner = request.LookingForPartner ?? profile.LookingForPartner;
         profile.ShowOnLeaderboard = request.ShowOnLeaderboard ?? profile.ShowOnLeaderboard;
+        profile.PushEnabled = request.PushEnabled ?? profile.PushEnabled;
+        profile.InAppEnabled = request.InAppEnabled ?? profile.InAppEnabled;
 
         await userRepository.SaveChangesAsync(cancellationToken);
 
