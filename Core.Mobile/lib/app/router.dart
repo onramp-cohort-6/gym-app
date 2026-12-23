@@ -14,6 +14,7 @@ import 'package:gymhive/features/auth/welcome_page.dart';
 import 'package:gymhive/features/assistant/assistant_page.dart';
 import 'package:gymhive/features/assistant/escalation_page.dart';
 import 'package:gymhive/features/assistant/sources_page.dart';
+import 'package:gymhive/features/coach/coach_bookings_page.dart';
 import 'package:gymhive/features/badges/badges_page.dart';
 import 'package:gymhive/features/coach/coach_page.dart';
 import 'package:gymhive/features/coach/coach_plan_page.dart';
@@ -134,6 +135,10 @@ abstract final class AppRoutes {
   static String coachPlan(String coachPlanId) =>
       _fill(coachPlanPattern, {'coachPlanId': coachPlanId});
   static const coachBookings = '/explore/coach/bookings';
+  static String coachBookingsFor(String coachPlanId) => Uri(
+    path: coachBookings,
+    queryParameters: {'coachPlanId': coachPlanId},
+  ).toString();
   static const buddies = '/explore/buddies';
 
   // Check-in tab.
@@ -463,10 +468,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                       coachPlanId: state.pathParameters['coachPlanId']!,
                     ),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.coachBookings,
-                    AppScreen.aiBookingRequests,
+                  GoRoute(
+                    path: AppRoutes.coachBookings.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => CoachBookingsPage(
+                      coachPlanId:
+                          state.uri.queryParameters['coachPlanId'] ?? '',
+                    ),
                   ),
                   GoRoute(
                     path: AppRoutes.buddies.substring(

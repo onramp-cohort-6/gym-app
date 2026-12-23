@@ -16,6 +16,7 @@ class SampleCoachRepository implements CoachRepository {
   final CoachFailure? failWith;
   final DateTime _now;
   final _plans = <String, CoachPlan>{};
+  final _byKey = <String, List<CoachBookingResult>>{};
 
   @override
   bool get usesSampleData => true;
@@ -32,7 +33,7 @@ class SampleCoachRepository implements CoachRepository {
 
   @override
   Future<CoachPlan> createPlan(CoachPlanRequest request) async {
-    await Future<void>.delayed(latency);
+    await _wait();
     final failure = failWith;
     if (failure != null) throw CoachException(failure);
     final plan = CoachPlan(
@@ -99,12 +100,41 @@ class SampleCoachRepository implements CoachRepository {
   @override
   Future<CoachPlan> decline(String id) => _decide(id, CoachPlanStatus.declined);
 
+  @override
+  Future<List<CoachBookingResult>> requestBookings(
+    String planId,
+    List<String> itemIds, {
+    required String idempotencyKey,
+  }) async {
+    await _wait();
+    final current = await plan(planId);
+    if (current.status != CoachPlanStatus.accepted) {
+      throw const CoachException(CoachFailure.planNotAccepted);
+    }
+    return _byKey[idempotencyKey] ??= [
+      for (final item in current.items)
+        if (item.isBookable && itemIds.contains(item.id))
+          CoachBookingResult(
+            itemId: item.id,
+            bookingId: 'b-${item.sessionId}',
+            status: item.requiresApproval
+                ? CoachBookingStatus.requested
+                : CoachBookingStatus.approved,
+          ),
+    ];
+  }
+
   Future<CoachPlan> _decide(String id, CoachPlanStatus status) async {
     final current = await plan(id);
     if (current.status != CoachPlanStatus.draft) {
       throw const CoachException(CoachFailure.planNotDraft);
     }
     return _plans[id] = current.withStatus(status);
+  }
+
+  /// No timer without a latency: tests call the repository directly.
+  Future<void> _wait() async {
+    if (latency > Duration.zero) await Future<void>.delayed(latency);
   }
 
   /// The next [weekday] after today, at [hour].
