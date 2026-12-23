@@ -924,6 +924,30 @@
       }
     }
   },
+  "shopBalance": "Points to spend",
+  "shopHint": "Reserve in the app, collect at the front desk.",
+  "shopFilterAll": "All",
+  "shopEmpty": "No products here right now",
+  "shopInStock": "In stock",
+  "shopOutOfStock": "Out of stock",
+  "shopAvailable": "{count} available",
+  "@shopAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCounterOnly": "Pay at the counter only",
+  "shopOrPoints": "or {points}",
+  "@shopOrPoints": {
+    "description": "Follows the counter price. points is a pointsValue text.",
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
   "badgeLocked": "Locked · {current} / {target}",
   "@badgeLocked": {
     "placeholders": {

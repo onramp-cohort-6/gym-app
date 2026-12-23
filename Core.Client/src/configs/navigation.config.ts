@@ -30,6 +30,16 @@ const navigationConfig: NavigationTree[] = [
         subMenu: [],
     },
     {
+        key: 'availability',
+        path: '/availability',
+        title: 'Availability',
+        translateKey: 'nav.availability',
+        icon: 'availability',
+        type: NAV_ITEM_TYPE_ITEM,
+        authority: ['availability.manage', 'super_admin'],
+        subMenu: [],
+    },
+    {
         key: 'gym',
         path: '',
         title: 'Gym',

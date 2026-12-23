@@ -48,6 +48,7 @@ import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/points/points_history_page.dart';
 import 'package:gymhive/features/points/points_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
+import 'package:gymhive/features/shop/shop_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -389,22 +390,27 @@ final routerProvider = Provider<GoRouter>((ref) {
                       serviceId: state.pathParameters['serviceId']!,
                     ),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.shop,
-                    AppScreen.gymShop,
-                  ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.shopItemPattern,
-                    AppScreen.productDetail,
-                    idParam: 'shopItemId',
-                  ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.reserveShopItemPattern,
-                    AppScreen.reserveProduct,
-                    idParam: 'shopItemId',
+                  // Nested, so back goes from reserving to the product and then
+                  // to the shop.
+                  GoRoute(
+                    path: 'shop',
+                    builder: (context, state) => const ShopPage(),
+                    routes: [
+                      _placeholder(
+                        AppRoutes.shop,
+                        AppRoutes.shopItemPattern,
+                        AppScreen.productDetail,
+                        idParam: 'shopItemId',
+                        routes: [
+                          _placeholder(
+                            AppRoutes.shopItemPattern,
+                            AppRoutes.reserveShopItemPattern,
+                            AppScreen.reserveProduct,
+                            idParam: 'shopItemId',
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: AppRoutes.assistant.substring(

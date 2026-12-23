@@ -1,5 +1,6 @@
 {
     "nav": {
+        "availability": "Availability",
         "home": "Home",
         "users": "Users",
         "roles": "Roles",
@@ -684,6 +685,52 @@
             "time": "Enter both times",
             "order": "Closing time must be after opening time",
             "overlap": "These hours overlap"
+        }
+    },
+    "availability": {
+        "title": "Availability",
+        "coach": "Coach",
+        "noCoaches": "There are no coaches in this gym yet.",
+        "coachesLoadFailed": "Could not load the coaches.",
+        "weeklyHours": "Weekly hours",
+        "weeklyHint": "Times are the gym's local time. Save or discard your changes before switching coach.",
+        "dayOff": "Not working",
+        "addBlock": "Add hours",
+        "removeBlock": "Remove these hours",
+        "saveHours": "Save hours",
+        "discard": "Discard changes",
+        "hoursSaved": "Weekly hours saved",
+        "hoursSaveFailed": "Could not save the weekly hours.",
+        "hoursLoadFailed": "Could not load the weekly hours.",
+        "timeOff": "Time off",
+        "addTimeOff": "Add time off",
+        "from": "From",
+        "to": "To",
+        "reason": "Reason",
+        "save": "Save",
+        "cancel": "Cancel",
+        "remove": "Delete",
+        "removeTitle": "Delete time off",
+        "removeMessage": "Delete the time off starting {{name}}?",
+        "timeOffAdded": "Time off added",
+        "timeOffRemoved": "Time off deleted",
+        "timeOffSaveFailed": "Could not add the time off.",
+        "timeOffRemoveFailed": "Could not delete the time off.",
+        "timeOffLoadFailed": "Could not load the time off.",
+        "retry": "Try again",
+        "days": {
+            "Monday": "Monday",
+            "Tuesday": "Tuesday",
+            "Wednesday": "Wednesday",
+            "Thursday": "Thursday",
+            "Friday": "Friday",
+            "Saturday": "Saturday",
+            "Sunday": "Sunday"
+        },
+        "errors": {
+            "missing": "This field is required.",
+            "order": "The end must be after the start.",
+            "overlap": "These hours overlap another block on the same day."
         }
     },
     "gymServices": {

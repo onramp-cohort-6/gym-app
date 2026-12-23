@@ -7,7 +7,8 @@ namespace Core.Test;
 /// <summary>
 /// The ER v4.2 contract fields and the join approval stubs appear in <c>/openapi/v1.json</c>, so the generated clients
 /// pick them up: best streak on <c>/me/points</c>, original points and multiplier on point transactions,
-/// <c>requiresApproval</c> on the join preview, the four membership states, and the join-request routes (M1).
+/// <c>requiresApproval</c> on the join preview, the four membership states, the join-request routes (M1), and the media
+/// size on posts (M7).
 /// </summary>
 [Collection("Integration")]
 public sealed class GymStubDocumentTests(PgContainerFixture fixture) : IntegrationTestBase(fixture)
@@ -40,6 +41,21 @@ public sealed class GymStubDocumentTests(PgContainerFixture fixture) : Integrati
         var multiplier = TypeNames(properties.GetProperty("multiplier"));
         Assert.Contains("number", multiplier);
         Assert.Contains("null", multiplier);
+    }
+
+    /// <summary>A post carries <c>mediaWidth</c> and <c>mediaHeight</c>, nullable integers (null while there is no <c>mediaUrl</c>).</summary>
+    [Fact]
+    public async Task Post_has_nullable_media_width_and_height()
+    {
+        using var doc = await GetDocumentAsync();
+        var properties = Schemas(doc).GetProperty("PostDto").GetProperty("properties");
+
+        foreach (var name in new[] { "mediaWidth", "mediaHeight" })
+        {
+            var types = TypeNames(properties.GetProperty(name));
+            Assert.Contains("integer", types);
+            Assert.Contains("null", types);
+        }
     }
 
     /// <summary>The join preview carries <c>requiresApproval</c>, and a membership has the four ER v4.2 states as names.</summary>
