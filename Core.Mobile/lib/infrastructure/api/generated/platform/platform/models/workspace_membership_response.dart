@@ -2,6 +2,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'workspace_kind.dart';
+
 part 'workspace_membership_response.g.dart';
 
 @JsonSerializable(
@@ -18,6 +20,7 @@ class WorkspaceMembershipResponse {
     required this.roleLevel,
     required this.isCurrent,
     required this.isWorkspaceActive,
+    required this.kind,
     this.displayName,
     this.logoUrl,
     this.timeZone,
@@ -54,6 +57,13 @@ class WorkspaceMembershipResponse {
   @JsonKey(required: true, disallowNullValue: true)
   final bool isWorkspaceActive;
 
+  @JsonKey(
+    required: true,
+    fromJson: WorkspaceMembershipResponse._read_kind,
+    toJson: WorkspaceMembershipResponse._write_kind,
+  )
+  final WorkspaceKind kind;
+
   @JsonKey(includeIfNull: false)
   final String? displayName;
 
@@ -74,6 +84,7 @@ class WorkspaceMembershipResponse {
     "roleLevel",
     "isCurrent",
     "isWorkspaceActive",
+    "kind",
     "displayName",
     "logoUrl",
     "timeZone",
@@ -90,6 +101,11 @@ class WorkspaceMembershipResponse {
   static int _read_roleLevel(Object? value) => value as int;
 
   static Object? _write_roleLevel(int value) => value;
+
+  static WorkspaceKind _read_kind(Object? value) =>
+      WorkspaceKind.fromJson(value);
+
+  static Object? _write_kind(WorkspaceKind value) => value.toJson();
 
   static Object? _extras(Map<Object?, Object?> map, String _) => {
     for (final entry in map.entries)
