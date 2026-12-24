@@ -7,7 +7,8 @@
 
 ### Ticket
 
-<!-- An issue link or the Plan.md phase. Write "none" if there is none. -->
+<!-- Closes #N. Every PR needs a ticket. Only promotion PRs and pure CI
+     fixes may write "none needed". -->
 
 ### How to Test
 
@@ -30,3 +31,4 @@
 - [ ] `dotnet build BackendStarter.slnx` passes (backend changes)
 - [ ] `npm run lint` and `npm run build` pass in `Core.Client` (client changes)
 - [ ] Nothing changed in `Core.Client/src/kit` or `src/core`; starter code changes are small (see `STARTERS.md`)
+- [ ] Assigned to the person who opened it, and linked to a ticket
