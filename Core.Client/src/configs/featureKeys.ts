@@ -64,6 +64,7 @@ export const NAVIGATION_FEATURES: Record<string, FeatureKey> = {
     'gym.bookingRequests': FEATURE_KEYS.gymServices,
     reportCases: FEATURE_KEYS.gymReports,
     comeback: FEATURE_KEYS.gymComeback,
+    comebackResults: FEATURE_KEYS.gymComeback,
     availability: FEATURE_KEYS.gymServices,
     services: FEATURE_KEYS.gymServices,
     sessions: FEATURE_KEYS.gymServices,

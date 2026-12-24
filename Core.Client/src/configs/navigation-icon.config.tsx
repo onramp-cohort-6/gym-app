@@ -80,6 +80,7 @@ const navigationIcon: NavigationIcons = {
     gymKnowledge: <PiBooksDuotone />,
     gymEscalations: <PiChatsCircleDuotone />,
     comeback: <PiArrowUUpLeftDuotone />,
+    comebackResults: <PiChartBarDuotone />,
     feedModeration: <PiImagesSquareDuotone />,
 }
 
