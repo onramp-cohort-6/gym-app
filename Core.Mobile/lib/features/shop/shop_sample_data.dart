@@ -4,13 +4,21 @@ import 'package:gymhive/features/shop/shop_repository.dart';
 /// Sample shop data for debug builds only, until the generated API client
 /// (#65) lands. Products and prices are those of the API's sample endpoints
 /// (`Core.Api/Stubs/Samples/ShopSamples.cs`); the balance is the one of its
-/// points samples. The screens mark them with a "Sample data" banner.
+/// points samples. Reserving works in memory. The screens mark them with a "Sample data" banner.
 class SampleShopRepository implements ShopRepository {
-  SampleShopRepository({this.latency = const Duration(milliseconds: 400)});
+  SampleShopRepository({
+    DateTime Function()? clock,
+    this.latency = const Duration(milliseconds: 400),
+  }) : _clock = clock ?? DateTime.now;
 
+  final DateTime Function() _clock;
   final Duration latency;
 
-  static const _balance = 1940;
+  // What a reservation changes. Kept in memory until the app restarts.
+  int _balance = 1940;
+  int _lastNumber = 43;
+  final _reserved = <String, int>{};
+  final _answers = <String, CreatedReservation>{};
 
   @override
   bool get usesSampleData => true;
@@ -156,7 +164,8 @@ class SampleShopRepository implements ShopRepository {
     return ShopItemsPage(
       items: [
         for (final item in _items)
-          if (categoryId == null || item.categoryId == categoryId) item,
+          if (categoryId == null || item.categoryId == categoryId)
+            _current(item),
       ],
       page: page,
       totalPages: 1,
@@ -166,15 +175,81 @@ class SampleShopRepository implements ShopRepository {
   @override
   Future<ShopItemDetails> getItem(String id) async {
     await Future<void>.delayed(latency);
-    return _items.firstWhere(
+    return _find(id);
+  }
+
+  ShopItemDetails _find(String id) => _current(
+    _items.firstWhere(
       (item) => item.id == id,
       orElse: () => throw const ShopException(ShopError.itemNotFound),
+    ),
+  );
+
+  /// [item] with what was reserved taken from its stock.
+  ShopItemDetails _current(ShopItemDetails item) {
+    final stock = item.availableQuantity;
+    final reserved = _reserved[item.id] ?? 0;
+    if (stock == null || reserved == 0) return item;
+    return ShopItemDetails(
+      id: item.id,
+      categoryId: item.categoryId,
+      name: item.name,
+      photoUrl: item.photoUrl,
+      price: item.price,
+      pointsPrice: item.pointsPrice,
+      isInStock: stock > reserved,
+      isActive: item.isActive,
+      description: item.description,
+      availableQuantity: stock - reserved,
+      maxPerReservation: item.maxPerReservation,
+      reservationValidHours: item.reservationValidHours,
+      memberMayCancel: item.memberMayCancel,
+    );
+  }
+
+  @override
+  Future<CreatedReservation> reserve({
+    required String itemId,
+    required int quantity,
+    required PayWith payWith,
+    required String idempotencyKey,
+  }) async {
+    await Future<void>.delayed(latency);
+    if (_answers[idempotencyKey] case final first?) return first;
+
+    final item = _find(itemId);
+    final pointsPrice = item.pointsPrice;
+    final usesPoints = payWith == PayWith.points;
+    final refusal = switch (item) {
+      _
+          when !item.isInStock ||
+              quantity > (item.availableQuantity ?? quantity) =>
+        ShopError.outOfStock,
+      _ when quantity > item.maxPerReservation => ShopError.quantityAboveMax,
+      _ when usesPoints && pointsPrice == null => ShopError.pointsNotAccepted,
+      _ when usesPoints && pointsPrice! * quantity > _balance =>
+        ShopError.insufficientPoints,
+      _ => null,
+    };
+    if (refusal != null) throw ShopException(refusal);
+
+    final pointsSpent = usesPoints ? pointsPrice! * quantity : 0;
+    _balance -= pointsSpent;
+    _reserved[itemId] = (_reserved[itemId] ?? 0) + quantity;
+    return _answers[idempotencyKey] = CreatedReservation(
+      number: 'R-${'${++_lastNumber}'.padLeft(4, '0')}',
+      expiresAt: _clock().toUtc().add(
+        Duration(hours: item.reservationValidHours),
+      ),
+      pointsSpent: pointsSpent,
+      amountDue: usesPoints ? 0 : item.price * quantity,
+      balance: _balance,
     );
   }
 
   @override
   Future<ShopWallet> getWallet() async {
     await Future<void>.delayed(latency);
-    return const ShopWallet(balance: _balance, currency: 'USD');
+    return ShopWallet(balance: _balance, currency: 'USD');
   }
 }
