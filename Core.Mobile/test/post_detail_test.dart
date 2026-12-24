@@ -1,9 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
+
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/app/app.dart';
+import 'package:gymhive/app/feed_revision_provider.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
@@ -93,8 +97,13 @@ class _Server {
   final replies = <Map<String, Object?>>[
     _comment('r1', 'Thanks!', parent: 'c1'),
   ];
-  String? nextComments;
+
+  /// Top-level comments per page; null sends them all at once.
+  int? pageSize;
   bool postMissing = false;
+
+  /// Holds back the answer to a DELETE until it completes.
+  Completer<void>? holdDelete;
 
   ResponseBody respond(RequestOptions r) {
     final path = r.path;
@@ -118,14 +127,49 @@ class _Server {
         (parent == null ? comments : replies).add(added);
         return jsonBody(200, ok(added));
       }
-      return _page(comments, next: nextComments);
+      final size = pageSize;
+      if (size == null) return _page(comments);
+      final start = int.tryParse('${r.queryParameters['cursor'] ?? 0}')!;
+      final end = start + size;
+      return _page(
+        comments.sublist(start, end > comments.length ? comments.length : end),
+        next: end < comments.length ? '$end' : null,
+      );
     }
-    if (path == '/api/v1/comments/c1/replies') return _page(replies);
+    final repliesOf = RegExp(r'^/api/v1/comments/(\w+)/replies$')
+        .firstMatch(path);
+    if (repliesOf != null) {
+      return _page([
+        for (final c in replies)
+          if (c['parentCommentId'] == repliesOf.group(1)) c,
+      ]);
+    }
+    if (path == '/api/v1/posts/p1' && r.method == 'DELETE') {
+      return jsonBody(200, ok(null));
+    }
     if (path.startsWith('/api/v1/comments/') && r.method == 'DELETE') {
       comments.removeWhere((c) => path.endsWith(c['id'] as String));
       return jsonBody(200, ok(null));
     }
     return jsonBody(404, {'status': false, 'code': 'Unknown'});
+  }
+}
+
+/// Lets a test hold back the answer to a DELETE.
+class _HoldingAdapter extends FakeHttpAdapter {
+  _HoldingAdapter(this.server) : super(server.respond);
+
+  final _Server server;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final answer = await super.fetch(options, requestStream, cancelFuture);
+    if (options.method == 'DELETE') await server.holdDelete?.future;
+    return answer;
   }
 }
 
@@ -137,7 +181,7 @@ Future<(ProviderContainer, FakeHttpAdapter)> _open(
   tester.view.physicalSize = const Size(400, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final adapter = FakeHttpAdapter(server.respond);
+  final adapter = _HoldingAdapter(server);
   final container = ProviderContainer(
     overrides: [
       dioProvider.overrideWithValue(
@@ -161,6 +205,59 @@ Future<(ProviderContainer, FakeHttpAdapter)> _open(
 }
 
 void main() {
+  testWidgets('a reply to a comment on page 2 shows under it, page 2 stays', (
+    tester,
+  ) async {
+    final server = _Server()
+      ..pageSize = 2
+      ..comments = [
+        _comment('c1', 'First'),
+        _comment('c2', 'Second'),
+        _comment('c3', 'Third on page two', replies: 1),
+      ]
+      ..replies.add(_comment('r3', 'Old reply', parent: 'c3'));
+    await _open(tester, server);
+    expect(find.text('Third on page two'), findsOneWidget);
+
+    await tester.tap(find.text('Reply').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Brand new reply');
+    await tester.pump();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Third on page two'), findsOneWidget);
+    expect(find.text('Old reply'), findsOneWidget);
+    expect(find.text('Brand new reply'), findsOneWidget);
+    expect(find.text('Replying to Author c3'), findsNothing);
+  });
+
+  testWidgets('going back while a post delete runs still clears the feed', (
+    tester,
+  ) async {
+    final server = _Server()..post = _post();
+    final (container, adapter) = await _open(tester, server);
+    server.holdDelete = Completer();
+    final before = container.read(feedRevisionProvider);
+
+    await tester.tap(find.byTooltip('Post options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete post'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete post').last);
+    await tester.pump();
+
+    // Leave the page before the server answers.
+    container.read(routerProvider).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    server.holdDelete!.complete();
+    await tester.pumpAndSettle();
+
+    expect(adapter.requests.where((r) => r.method == 'DELETE'), hasLength(1));
+    expect(tester.takeException(), isNull);
+    expect(container.read(feedRevisionProvider), before + 1);
+  });
+
   testWidgets('shows the post, its comments and the reply count', (
     tester,
   ) async {

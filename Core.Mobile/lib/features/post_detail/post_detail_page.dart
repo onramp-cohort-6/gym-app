@@ -28,6 +28,7 @@ class PostDetailPage extends ConsumerStatefulWidget {
 
 class _PostDetailPageState extends ConsumerState<PostDetailPage> {
   final _text = TextEditingController();
+  final _scroll = ScrollController();
 
   /// The main comment the box is answering, or null for a new comment.
   CommentDto? _replyTo;
@@ -37,7 +38,14 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
   static const _nearEnd = 1.5;
 
   @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_loadMoreNearEnd);
+  }
+
+  @override
   void dispose() {
+    _scroll.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -101,12 +109,15 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
     context.canPop() ? context.pop() : context.go(AppRoutes.home);
   }
 
-  bool _onMetrics(ScrollMetrics metrics, int depth) {
-    if (depth == 0 &&
-        metrics.extentAfter < metrics.viewportDimension * _nearEnd) {
+  /// Asks for the next page of comments near the end of the list. Also run
+  /// after every build, so a first page that does not fill the screen loads
+  /// the next one too.
+  void _loadMoreNearEnd() {
+    if (!mounted || !_scroll.hasClients) return;
+    final position = _scroll.position;
+    if (position.extentAfter < position.viewportDimension * _nearEnd) {
       _comments.loadMore();
     }
-    return false;
   }
 
   @override
@@ -258,33 +269,29 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
       _ => const [AppSkeletonCard()],
     };
 
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadMoreNearEnd());
     return RefreshIndicator(
       onRefresh: () => _comments.refresh(),
-      child: NotificationListener<ScrollMetricsNotification>(
-        onNotification: (n) => _onMetrics(n.metrics, n.depth),
-        child: NotificationListener<ScrollUpdateNotification>(
-          onNotification: (n) => _onMetrics(n.metrics, n.depth),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsetsDirectional.all(AppSpacing.page),
-            children: [
-              PostBody(post: post),
-              const SizedBox(height: AppSpacing.section),
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.commentsTitle.toUpperCase(),
-                  semanticsLabel: l10n.commentsTitle,
-                  style: textTheme.headlineSmall,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              ...commentWidgets.expand(
-                (w) => [w, const SizedBox(height: AppSpacing.sm)],
-              ),
-            ],
+      child: ListView(
+        controller: _scroll,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsetsDirectional.all(AppSpacing.page),
+        children: [
+          PostBody(post: post),
+          const SizedBox(height: AppSpacing.section),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.commentsTitle.toUpperCase(),
+              semanticsLabel: l10n.commentsTitle,
+              style: textTheme.headlineSmall,
+            ),
           ),
-        ),
+          const SizedBox(height: AppSpacing.md),
+          ...commentWidgets.expand(
+            (w) => [w, const SizedBox(height: AppSpacing.sm)],
+          ),
+        ],
       ),
     );
   }

@@ -1288,7 +1288,7 @@
   "commentReport": "Report comment",
   "commentDelete": "Delete comment",
   "commentDeleteTitle": "Delete this comment?",
-  "commentDeleteMessage": "Its replies stay.",
+  "commentDeleteMessage": "You can't undo this.",
   "commentRemoved": "This comment was removed.",
   "commentHideReplies": "Hide replies",
   "commentMoreReplies": "More replies",

@@ -116,9 +116,15 @@ class CommentsNotifier extends AsyncNotifier<CommentsState> {
 
   Future<void> _loadReplies(String commentId, {required bool first}) async {
     final generation = _generation;
-    void put(RepliesState Function(RepliesState) change) {
+    // [mustExist]: after an await, do nothing when the member closed the
+    // replies meanwhile, so they do not open again by themselves.
+    void put(
+      RepliesState Function(RepliesState) change, {
+      bool mustExist = false,
+    }) {
       final current = state.value;
       if (current == null) return;
+      if (mustExist && !current.replies.containsKey(commentId)) return;
       final before = current.replies[commentId] ?? const RepliesState();
       state = AsyncData(
         current.copyWith(
@@ -146,57 +152,107 @@ class CommentsNotifier extends AsyncNotifier<CommentsState> {
           ],
           nextCursor: page.nextCursor,
         );
-      });
+      }, mustExist: true);
     } on ApiException {
       if (!ref.mounted || generation != _generation) return;
-      put((r) => r.copyWith(isLoading: false, failed: true, keepCursor: true));
+      put(
+        (r) => r.copyWith(isLoading: false, failed: true, keepCursor: true),
+        mustExist: true,
+      );
     }
   }
 
   /// Sends a comment, or a reply to [parentId]. Answers the failure, or null.
   Future<ApiException?> send(String body, {String? parentId}) async {
+    // Everything the rest of the method needs is read before the first await:
+    // the member may leave the page while the request runs.
+    final api = ref.read(socialApiProvider);
     try {
-      await ref
-          .read(socialApiProvider)
-          .addComment(postId, body: body, parentCommentId: parentId);
+      await api.addComment(postId, body: body, parentCommentId: parentId);
     } on ApiException catch (error) {
       return error;
     }
-    await _refreshAfterChange(openParent: parentId);
+    if (!ref.mounted) return null;
+    await _refreshAfterChange(
+      api,
+      openParent: parentId,
+      topLevelDelta: parentId == null ? 1 : 0,
+    );
     return null;
   }
 
   /// Deletes the member's own comment. Answers the failure, or null.
   Future<ApiException?> delete(String commentId) async {
+    final api = ref.read(socialApiProvider);
+    final isTopLevel =
+        state.value?.comments.any((c) => c.id == commentId) ?? false;
     try {
-      await ref.read(socialApiProvider).deleteComment(commentId);
+      await api.deleteComment(commentId);
     } on ApiException catch (error) {
       return error;
     }
-    await _refreshAfterChange();
+    if (!ref.mounted) return null;
+    await _refreshAfterChange(api, topLevelDelta: isTopLevel ? -1 : 0);
     return null;
   }
 
-  /// Reads the first page again, and the replies that were open, so the lists
-  /// and the counts match the server. A failure here keeps what is shown.
-  Future<void> _refreshAfterChange({String? openParent}) async {
+  /// Reads pages with [read] until at least [wanted] items are loaded or there
+  /// are no more, so a list the member had scrolled keeps its length.
+  Future<CursorPage<CommentDto>> _readUpTo(
+    Future<CursorPage<CommentDto>> Function(String? cursor) read,
+    int wanted,
+  ) async {
+    var page = await read(null);
+    final items = [...page.items];
+    var next = page.nextCursor;
+    while (next != null && items.length < wanted) {
+      page = await read(next);
+      final known = {for (final c in items) c.id};
+      items.addAll(page.items.where((c) => known.add(c.id)));
+      next = page.nextCursor;
+    }
+    return CursorPage(items: items, nextCursor: next);
+  }
+
+  /// Reads the loaded comments again, as many pages as the member had, and the
+  /// replies that were open, so the lists and the counts match the server.
+  /// [openParent] is the comment a reply was just sent to: its replies open.
+  /// A failure here keeps what is shown, and so does leaving the page.
+  Future<void> _refreshAfterChange(
+    SocialApi api, {
+    String? openParent,
+    int topLevelDelta = 0,
+  }) async {
     final current = state.value;
     if (current == null) return;
     final open = {...current.replies.keys, ?openParent};
-    final generation = ++_generation;
+    final generation = _generation;
     try {
-      final api = ref.read(socialApiProvider);
-      final page = await api.comments(postId);
+      final page = await _readUpTo(
+        (cursor) => api.comments(postId, cursor: cursor),
+        current.comments.length + topLevelDelta,
+      );
       final replies = <String, RepliesState>{};
       for (final id in open) {
-        if (!page.items.any((c) => c.id == id)) continue;
-        final result = await api.replies(id);
+        final parent = page.items.where((c) => c.id == id).firstOrNull;
+        if (parent == null) continue;
+        final before = current.replies[id]?.replies.length ?? 0;
+        final wanted =
+            (before > parent.replyCount ? before : parent.replyCount) +
+            (id == openParent ? 1 : 0);
+        final result = await _readUpTo(
+          (cursor) => api.replies(id, cursor: cursor),
+          wanted,
+        );
         replies[id] = RepliesState(
           replies: result.items,
           nextCursor: result.nextCursor,
         );
       }
+      // Only a finished reload replaces the lists and drops older reads; a
+      // failed one leaves a "load more" that is running to finish normally.
       if (!ref.mounted || generation != _generation) return;
+      _generation++;
       state = AsyncData(
         CommentsState(
           comments: page.items,
@@ -223,12 +279,16 @@ class CommentsNotifier extends AsyncNotifier<CommentsState> {
 
   /// Deletes the post and tells the feed. Answers the failure, or null.
   Future<ApiException?> deletePost() async {
+    // Read before the await: the member may go back while the request runs,
+    // and the feed must lose the post either way.
+    final api = ref.read(socialApiProvider);
+    final feed = ref.read(feedRevisionProvider.notifier);
     try {
-      await ref.read(socialApiProvider).deletePost(postId);
+      await api.deletePost(postId);
     } on ApiException catch (error) {
       return error;
     }
-    ref.read(feedRevisionProvider.notifier).bump();
+    feed.bump();
     return null;
   }
 }

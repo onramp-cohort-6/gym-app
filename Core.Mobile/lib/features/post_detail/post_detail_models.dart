@@ -1,8 +1,5 @@
 import 'package:gymhive/infrastructure/api/social_api.dart';
 
-/// The longest comment the API accepts (docs/gym/api-contract.md, M7).
-const commentMaxLength = 500;
-
 /// The replies of one comment that are shown.
 class RepliesState {
   const RepliesState({

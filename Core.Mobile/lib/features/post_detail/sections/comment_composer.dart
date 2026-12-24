@@ -1,5 +1,3 @@
-import 'package:flutter/services.dart';
-import 'package:gymhive/features/post_detail/post_detail_models.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -81,9 +79,6 @@ class CommentComposer extends StatelessWidget {
                           maxLines: 4,
                           textInputAction: TextInputAction.newline,
                           keyboardType: TextInputType.multiline,
-                          inputFormatters: [
-                            LengthLimitingTextInputFormatter(commentMaxLength),
-                          ],
                           decoration: InputDecoration(
                             hintText: l10n.commentHint,
                           ),

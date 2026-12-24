@@ -782,7 +782,7 @@
   "commentReport": "الإبلاغ عن التعليق",
   "commentDelete": "حذف التعليق",
   "commentDeleteTitle": "حذف هذا التعليق؟",
-  "commentDeleteMessage": "تبقى الردود عليه.",
+  "commentDeleteMessage": "لا يمكن التراجع عن هذا الإجراء.",
   "commentRemoved": "تمت إزالة هذا التعليق.",
   "commentHideReplies": "إخفاء الردود",
   "commentMoreReplies": "المزيد من الردود",
