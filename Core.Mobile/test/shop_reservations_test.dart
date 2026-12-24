@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
@@ -22,6 +23,21 @@ class _TwoPages extends SampleShopRepository {
     return cursor == null
         ? ShopReservationsPage(items: [all.first], nextCursor: 'next')
         : ShopReservationsPage(items: all.sublist(1), nextCursor: null);
+  }
+}
+
+class _CountingShop extends SampleShopRepository {
+  _CountingShop(this.reads) : super(latency: Duration.zero);
+
+  final List<int> reads;
+
+  @override
+  Future<ShopReservationsPage> getReservations(
+    ReservationView view, {
+    String? cursor,
+  }) {
+    reads.add(reads.length);
+    return super.getReservations(view, cursor: cursor);
   }
 }
 
@@ -72,6 +88,7 @@ void main() {
     );
     addTearDown(container.dispose);
     final provider = shopReservationsProvider(ReservationView.history);
+    container.listen(provider, (_, _) {});
     expect((await container.read(provider.future)).items, hasLength(1));
     await container.read(provider.notifier).loadMore();
     final all = container.read(provider).value!;
@@ -107,6 +124,43 @@ void main() {
     container.read(routerProvider).go(AppRoutes.reservations);
     await tester.pumpAndSettle();
   }
+
+  /// A shop that counts how many times the reservations were read.
+  Future<(ProviderContainer, List<int>)> countingShop() async {
+    final reads = <int>[];
+    final shop = _CountingShop(reads);
+    final container = ProviderContainer(
+      overrides: [shopRepositoryProvider.overrideWithValue(shop)],
+    );
+    addTearDown(container.dispose);
+    return (container, reads);
+  }
+
+  test('a gym switch loads the reservations of the new gym', () async {
+    final (container, reads) = await countingShop();
+    final provider = shopReservationsProvider(ReservationView.active);
+    container.read(activeGymIdProvider.notifier).set('gym-a');
+    container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+    expect(reads, hasLength(1));
+
+    container.read(activeGymIdProvider.notifier).set('gym-b');
+    await container.read(provider.future);
+    expect(reads, hasLength(2));
+  });
+
+  test('closing the page drops the list, so it is read again', () async {
+    final (container, reads) = await countingShop();
+    final provider = shopReservationsProvider(ReservationView.active);
+    final subscription = container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+    subscription.close();
+    await Future<void>.delayed(Duration.zero);
+
+    container.listen(provider, (_, _) {});
+    await container.read(provider.future);
+    expect(reads, hasLength(2));
+  });
 
   testWidgets('shows what to collect, and the past ones in History', (
     tester,
