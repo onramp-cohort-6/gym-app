@@ -1644,6 +1644,9 @@ update path. There is no installation mode; what a deployment offers is decided 
 admin always may and creates Managed organisations). Switching a feature off never moves, hides or
 deletes any data.
 
+In V1 only the platform admin creates gyms: startup switches `workspaceCreation` off when it has no row, and a
+Personal organisation grants no gym permission (no `dashboard.access`) and has no join code.
+
 Branding and settings (Phase 11): `Workspace` carries `DisplayName`, `LogoUrl`, `TimeZone` (IANA id) and `Currency`
 (ISO 4217), all null until set (migration `AddWorkspaceBranding`). `GET`/`PUT /workspaces/mine/settings` and
 `POST`/`DELETE /workspaces/mine/logo` act on the caller's session workspace and need a workspace admin (platform

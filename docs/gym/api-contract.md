@@ -44,6 +44,9 @@ Status: P.6A skeleton (2026-12-17). Ali owns this file (F19) and its follow-up i
 
 "Existing" routes are already in the API. "Member" means any active member of the session gym.
 
+A gym is a Managed workspace (V1: only the platform admin creates one). In a Personal workspace a role grants no gym
+permission (the platform admin keeps theirs), and "gym admin" actions answer 403 `Gym.NotAGym`.
+
 ### M1 Gym administration (F04)
 
 | Method | Route | Who | Notes |
@@ -324,7 +327,7 @@ Feature key: `gym.checkIn`, except the QR and join code routes, which have no ke
 | GET | `/gyms/mine/check-in-qr` | `checkin.manage` | | qrToken, gymName | |
 | POST | `/gyms/mine/check-in-qr/rotate` | `checkin.manage` | | qrToken; the old one stops working at once | |
 | GET | `/gyms/mine/join-code` | `checkin.manage` | | joinCode, joinCodeActive | |
-| POST | `/gyms/mine/join-code/regenerate` | gym admin | | Existing: joinCode, joinCodeActive | 403 `Workspace.NotAdmin`, 422 `Gym.TimeZoneRequired` |
+| POST | `/gyms/mine/join-code/regenerate` | gym admin | | Existing: joinCode, joinCodeActive | 403 `Workspace.NotAdmin`, 403 `Gym.NotAGym`, 422 `Gym.TimeZoneRequired` |
 
 An error carries no payload, so the "already checked in" screen reads the time from `GET /check-ins/status`.
 

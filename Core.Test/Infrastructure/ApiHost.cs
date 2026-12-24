@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using Microsoft.Extensions.Hosting;
+using Npgsql;
 
 namespace Core.Test.Infrastructure;
 
@@ -57,6 +58,7 @@ internal sealed class ApiHost : IAsyncDisposable
         using var subscription = DiagnosticListener.AllListeners.Subscribe(capture);
         try
         {
+            var seededBefore = await ExecuteAsync(connectionString, $"SELECT COUNT(*) FROM {WorkspaceCreationRow}") > 0;
             foreach (var (name, value) in env) Environment.SetEnvironmentVariable(name, value);
 
             var port = FreePort();
@@ -79,6 +81,11 @@ internal sealed class ApiHost : IAsyncDisposable
                 await Task.Delay(100);
             }
 
+            // Startup seeds workspaceCreation = off. The database is shared and the other tests rely on
+            // "no row = on", so take away a row this start created.
+            if (!seededBefore)
+                await ExecuteAsync(connectionString, $"DELETE FROM {WorkspaceCreationRow}");
+
             var host = capture.Host ?? throw new InvalidOperationException("The built host was not captured.");
             return new ApiHost(host, run, client);
         }
@@ -100,6 +107,24 @@ internal sealed class ApiHost : IAsyncDisposable
         }
         catch (OperationCanceledException)
         {
+        }
+    }
+
+    private const string WorkspaceCreationRow = "\"FeatureSwitches\" WHERE \"Key\" = 'workspaceCreation' AND \"Level\" = 0";
+
+    // A database that is not migrated yet has no table; there is then nothing to count or delete.
+    private static async Task<long> ExecuteAsync(string connectionString, string sql)
+    {
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(sql, connection);
+        try
+        {
+            return await command.ExecuteScalarAsync() is long count ? count : 0;
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UndefinedTable)
+        {
+            return 0;
         }
     }
 
