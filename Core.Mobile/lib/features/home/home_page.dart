@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/home/home_providers.dart';
 import 'package:gymhive/features/home/sections/feed_list.dart';
+import 'package:gymhive/features/home/sections/story_row.dart';
 import 'package:gymhive/infrastructure/api/social_api.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -18,7 +19,18 @@ class HomePage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     void retry() => ref.invalidate(feedProvider);
 
+    final stories = StoryRow(
+      // Only the "add" tile while the stories load or when they fail.
+      groups: switch (ref.watch(storiesProvider)) {
+        AsyncData(:final value) => value,
+        _ => const [],
+      },
+      onAdd: () => context.push(AppRoutes.createContent),
+      onOpen: (story) => context.push(AppRoutes.story(story.id)),
+    );
+
     Future<void> refresh() async {
+      ref.invalidate(storiesProvider);
       ref.invalidate(feedProvider);
       try {
         await ref.read(feedProvider.future);
@@ -41,6 +53,7 @@ class HomePage extends ConsumerWidget {
       // A gym switch gives AsyncLoading, never the posts of the gym left.
       body: switch (ref.watch(feedProvider)) {
         AsyncData(:final value) => FeedList(
+          header: stories,
           feed: value,
           onOpen: (post) => post.type == PostType.reel
               ? context.push(AppRoutes.reel(post.id))
@@ -61,10 +74,12 @@ class HomePage extends ConsumerWidget {
         _ => ListView(
           physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.all(AppSpacing.page),
-          children: const [
-            AppSkeletonCard(),
-            SizedBox(height: AppSpacing.lg),
-            AppSkeletonCard(),
+          children: [
+            stories,
+            const SizedBox(height: AppSpacing.lg),
+            const AppSkeletonCard(),
+            const SizedBox(height: AppSpacing.lg),
+            const AppSkeletonCard(),
           ],
         ),
       },

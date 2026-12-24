@@ -25,3 +25,9 @@ double postAspectRatio(int? width, int? height) {
   if (width == null || height == null || width <= 0 || height <= 0) return 1;
   return (width / height).clamp(3 / 4, 1.91);
 }
+
+/// The story a tap on the author opens: the first unseen one, or the first
+/// when all are seen. Null when the author has none.
+StoryDto? storyToOpen(StoryGroupDto group) =>
+    group.stories.where((story) => !story.seen).firstOrNull ??
+    group.stories.firstOrNull;

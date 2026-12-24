@@ -15,11 +15,13 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
         PostType,
         PostTypeKnown,
         PostTypeUnknown,
-        PostTypeValue;
+        PostTypeValue,
+        StoryDto,
+        StoryGroupDto;
 
 /// Social feed (M7). Every method throws [ApiException] on failure.
 ///
-/// Serves #99 (home feed).
+/// Serves #99 (home feed and story row).
 class SocialApi {
   SocialApi(this._client);
 
@@ -33,6 +35,12 @@ class SocialApi {
         );
         return CursorPage(items: result.items, nextCursor: result.nextCursor);
       });
+
+  /// Active stories grouped by author, unseen first.
+  Future<List<StoryGroupDto>> stories() => guard(
+    () async =>
+        requirePayload((await _client.storiesGetStories()).payload).items,
+  );
 }
 
 final socialApiProvider = Provider<SocialApi>(

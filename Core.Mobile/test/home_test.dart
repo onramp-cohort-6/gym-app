@@ -9,6 +9,7 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/home/home_models.dart';
+import 'package:gymhive/features/home/sections/feed_list.dart';
 import 'package:gymhive/features/home/sections/post_image.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:gymhive/kit/kit.dart';
@@ -56,6 +57,9 @@ class _HeldAdapter extends FakeHttpAdapter {
 
   Completer<void>? hold;
 
+  List<RequestOptions> get feedRequests =>
+      requests.where((r) => r.path == '/api/v1/feed').toList();
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -71,13 +75,18 @@ class _HeldAdapter extends FakeHttpAdapter {
 Future<(ProviderContainer, _HeldAdapter)> _open(
   WidgetTester tester,
   ResponseBody Function(RequestOptions request) respond, {
+  ResponseBody Function()? stories,
   String language = 'en',
   Size size = const Size(400, 800),
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final adapter = _HeldAdapter(respond);
+  final adapter = _HeldAdapter(
+    (request) => request.path == '/api/v1/stories'
+        ? stories?.call() ?? _storyGroups([])
+        : respond(request),
+  );
   final container = ProviderContainer(
     overrides: [
       dioProvider.overrideWithValue(
@@ -102,7 +111,29 @@ Future<(ProviderContainer, _HeldAdapter)> _open(
 String? _cursor(RequestOptions request) =>
     request.queryParameters['cursor'] as String?;
 
-final _list = find.byType(Scrollable).last;
+ResponseBody _storyGroups(List<Object?> groups) =>
+    jsonBody(200, ok({'items': groups}));
+
+/// One author with stories; true in [seen] marks a story as seen.
+Map<String, Object?> _author(String name, List<bool> seen) => {
+  'author': {'userId': name, 'displayName': '$name Khalil', 'avatarUrl': null},
+  'hasUnseen': seen.contains(false),
+  'stories': [
+    for (final (i, isSeen) in seen.indexed)
+      {
+        'id': '$name-$i',
+        'mediaUrl': null,
+        'caption': null,
+        'createdAt': '21122026 08:00:00',
+        'expiresAt': '22122026 08:00:00',
+        'seen': isSeen,
+      },
+  ],
+};
+
+final _list = find
+    .descendant(of: find.byType(FeedList), matching: find.byType(Scrollable))
+    .first;
 
 Future<void> _scrollTo(WidgetTester tester, String text) =>
     tester.scrollUntilVisible(find.text(text), 300, scrollable: _list);
@@ -122,13 +153,13 @@ void main() {
           // Post 12 comes again: a new post moved the pages by one.
           : _page(_posts(12, 15)),
     );
-    expect(adapter.requests, hasLength(1));
+    expect(adapter.feedRequests, hasLength(1));
 
     await _scrollTo(tester, 'Post 15');
     await tester.drag(_list, const Offset(0, -2000));
     await tester.pumpAndSettle();
 
-    expect(adapter.requests.map(_cursor), [null, 'c2']);
+    expect(adapter.feedRequests.map(_cursor), [null, 'c2']);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     // From the end back to post 12: it is there once.
     await tester.scrollUntilVisible(
@@ -150,7 +181,7 @@ void main() {
     );
 
     expect(find.text('Post 2'), findsOneWidget);
-    expect(adapter.requests, hasLength(2));
+    expect(adapter.feedRequests, hasLength(2));
   });
 
   testWidgets('no second page request while one runs', (tester) async {
@@ -166,13 +197,13 @@ void main() {
       await tester.drag(_list, const Offset(0, -600));
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(adapter.requests, hasLength(2));
+    expect(adapter.feedRequests, hasLength(2));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     adapter.hold!.complete();
     await tester.pumpAndSettle();
     await _scrollTo(tester, 'Post 14');
-    expect(adapter.requests, hasLength(2));
+    expect(adapter.feedRequests, hasLength(2));
   });
 
   testWidgets('a failed page keeps the posts until "Try again"', (
@@ -188,12 +219,16 @@ void main() {
           : _page([_post('7')]),
     );
     await _scrollTo(tester, 'Could not load more posts.');
-    final asked = adapter.requests.length;
+    final asked = adapter.feedRequests.length;
 
     await tester.drag(_list, const Offset(0, 300));
     await tester.drag(_list, const Offset(0, -600));
     await tester.pumpAndSettle();
-    expect(adapter.requests, hasLength(asked), reason: 'no retry by itself');
+    expect(
+      adapter.feedRequests,
+      hasLength(asked),
+      reason: 'no retry by itself',
+    );
     expect(find.text('Post 6'), findsOneWidget);
 
     fails = false;
@@ -216,7 +251,7 @@ void main() {
     final hold = adapter.hold = Completer();
     await tester.drag(_list, const Offset(0, -3000));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(_cursor(adapter.requests.last), 'c2');
+    expect(_cursor(adapter.feedRequests.last), 'c2');
 
     gym = 'new';
     container.read(activeGymIdProvider.notifier).set('g2');
@@ -311,6 +346,96 @@ void main() {
     expect(find.text('Post 1'), findsOneWidget);
   });
 
+  testWidgets('stories keep the API order and say which are new', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      (_) => _page([_post('1')]),
+      stories: () => _storyGroups([
+        _author('Sara', [false]),
+        _author('Adam', [true]),
+      ]),
+    );
+
+    final sara = find.bySemanticsLabel('Sara Khalil, new story');
+    final adam = find.bySemanticsLabel('Adam Khalil, story already seen');
+    final own = find.bySemanticsLabel('Add to your story');
+    expect(tester.getCenter(own).dx, lessThan(tester.getCenter(sara).dx));
+    expect(tester.getCenter(sara).dx, lessThan(tester.getCenter(adam).dx));
+    expect(
+      tester.getCenter(sara).dy,
+      lessThan(tester.getCenter(find.text('Post 1')).dy),
+    );
+  });
+
+  testWidgets('a story opens at the first unseen one, else at the first', (
+    tester,
+  ) async {
+    final (container, _) = await _open(
+      tester,
+      (_) => _page([]),
+      stories: () => _storyGroups([
+        _author('Sara', [true, false, false]),
+        _author('Adam', [true, true]),
+      ]),
+    );
+    final router = container.read(routerProvider);
+
+    for (final (name, path) in [
+      ('Sara', AppRoutes.story('Sara-1')),
+      ('Adam', AppRoutes.story('Adam-0')),
+      ('Your story', AppRoutes.createContent),
+    ]) {
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, path);
+      router.pop();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('failed stories leave the feed; a pull reads both again', (
+    tester,
+  ) async {
+    var fails = true;
+    final (_, adapter) = await _open(
+      tester,
+      (_) => _page([_post('1')]),
+      stories: () => fails
+          ? jsonBody(500, null)
+          : _storyGroups([
+              _author('Sara', [false]),
+            ]),
+    );
+    expect(find.text('Post 1'), findsOneWidget);
+    expect(find.text('Your story'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+
+    fails = false;
+    await tester.drag(find.text('Post 1'), const Offset(0, 400));
+    await tester.pumpAndSettle();
+    expect(find.text('Sara'), findsOneWidget);
+    expect(adapter.feedRequests, hasLength(2));
+  });
+
+  testWidgets('scrolling the stories does not ask for more posts', (
+    tester,
+  ) async {
+    final (_, adapter) = await _open(
+      tester,
+      (_) => _page(_posts(1, 30), next: 'c2'),
+      stories: () => _storyGroups([
+        for (var i = 0; i < 12; i++) _author('Member$i', [false]),
+      ]),
+    );
+
+    await tester.drag(find.text('Member2'), const Offset(-900, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Member11').hitTestable(), findsOneWidget);
+    expect(adapter.feedRequests, hasLength(1));
+  });
+
   for (final language in ['en', 'ar']) {
     testWidgets('fits a small phone with large text ($language)', (
       tester,
@@ -324,6 +449,9 @@ void main() {
                 _post('1', hasImage: true, width: 1080, height: 1080),
               ], next: 'c2')
             : _offline(request),
+        stories: () => _storyGroups([
+          _author('Abdelrahman', [false]),
+        ]),
         language: language,
         size: const Size(320, 640),
       );
