@@ -42,6 +42,7 @@ export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS]
 /** Navigation entry key to the feature that must be on for the entry to show. Entries not listed always show. */
 export const NAVIGATION_FEATURES: Record<string, FeatureKey> = {
     dashboard: FEATURE_KEYS.dashboard,
+    'moderation.generalChat': FEATURE_KEYS.gymChat,
     'gym.pointRules': FEATURE_KEYS.gymCheckIn,
     'gym.adjustPoints': FEATURE_KEYS.gymCheckIn,
     'gym.challenges': FEATURE_KEYS.gymChallenges,

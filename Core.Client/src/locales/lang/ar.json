@@ -1,5 +1,7 @@
 {
     "nav": {
+        "moderation": "الإشراف",
+        "generalChat": "القناة العامة",
         "comeback": "استعادة الأعضاء",
         "availability": "أوقات التوفر",
         "dashboard": "لوحة التحكم",
@@ -988,6 +990,27 @@
         "german": "الألمانية"
     },
     "gym": {
+        "generalChat": {
+            "title": "القناة العامة",
+            "refresh": "تحديث",
+            "remove": "إزالة",
+            "restore": "استعادة",
+            "removeTitle": "إزالة هذه الرسالة؟",
+            "removeMessage": "سيرى الأعضاء أن فريق العمل أزالها. يمكنك استعادتها لاحقًا.",
+            "reason": "السبب",
+            "cancel": "إلغاء",
+            "removedByStaff": "أزالها فريق العمل",
+            "deletedBySender": "حذفها المرسل",
+            "hidden": "تمت إزالة الرسالة.",
+            "restored": "تمت استعادة الرسالة.",
+            "hideFailed": "تعذرت إزالة الرسالة.",
+            "restoreFailed": "تعذرت استعادة الرسالة.",
+            "loadFailed": "تعذر تحميل القناة.",
+            "loadOlder": "تحميل رسائل أقدم",
+            "empty": "لا توجد رسائل بعد.",
+            "noChannel": "لا توجد قناة عامة في هذا النادي.",
+            "unavailable": "غير متاح بعد."
+        },
         "unavailable": "غير متاح بعد.",
         "bookings": {
             "title": "طلبات الحجز",
