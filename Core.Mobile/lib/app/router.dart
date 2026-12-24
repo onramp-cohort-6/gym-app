@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gymhive/app/app_screen.dart';
 import 'package:gymhive/app/app_shell.dart';
+import 'package:gymhive/app/feature_switches.dart';
 import 'package:gymhive/app/placeholder_page.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/notifications/notifications_page.dart';
@@ -404,9 +405,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                   ),
                   // Nested, so back goes from reserving to the product and then
-                  // to the shop.
+                  // to the shop. The redirect covers the nested pages too.
                   GoRoute(
                     path: 'shop',
+                    redirect: (context, state) =>
+                        ref
+                            .read(featureSwitchesProvider)
+                            .isEnabled(FeatureKeys.shop)
+                        ? null
+                        : AppRoutes.explore,
                     builder: (context, state) => const ShopPage(),
                     routes: [
                       GoRoute(

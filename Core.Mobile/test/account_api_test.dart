@@ -6,6 +6,15 @@ import 'package:gymhive/infrastructure/api/account_api.dart';
 import 'support/api_container.dart';
 import 'support/fake_http.dart';
 
+Map<String, Object?> _policy(List<String> features) => {
+  'capabilities': <String, bool>{},
+  'mfaChannels': <String>[],
+  'mfaChannelRetiring': null,
+  'mustVerifyEmail': false,
+  'features': features,
+  'setupRequired': false,
+};
+
 void main() {
   test('the account profile comes from the starter route', () async {
     final adapter = okAdapter(
@@ -31,6 +40,17 @@ void main() {
     expect(adapter.requests.single.path, '/api/v1/account/profile');
     expect(profile.email, 'layla@example.com');
     expect(profile.gender, isNull);
+  });
+
+  test('the features that are on come from the policy', () async {
+    final adapter = okAdapter((_, _) => _policy(['gym.shop', 'gym.chat']));
+
+    final features = await apiContainer(adapter)
+        .read(accountApiProvider)
+        .enabledFeatures();
+
+    expect(adapter.requests.single.path, '/api/v1/me/policy');
+    expect(features, {'gym.shop', 'gym.chat'});
   });
 
   test('change password posts both passwords', () async {
