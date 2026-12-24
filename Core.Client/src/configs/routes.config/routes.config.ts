@@ -370,7 +370,7 @@ export const protectedRoutes: Routes = [
         path: '/dashboard',
         component: lazyFeature(
             FEATURE_KEYS.dashboard,
-            () => import('@/features/dashboard/analytic'),
+            () => import('@/features/dashboard/home'),
         ),
         authority: [],
     },

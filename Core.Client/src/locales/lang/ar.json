@@ -1012,6 +1012,17 @@
             "unavailable": "غير متاح بعد."
         },
         "unavailable": "غير متاح بعد.",
+        "dashboard": {
+            "membersToday": "الأعضاء اليوم",
+            "checkInsToday": "تسجيلات الحضور اليوم",
+            "bookingsToday": "حجوزات اليوم",
+            "overdueDues": "مستحقات متأخرة",
+            "openReports": "بلاغات مفتوحة",
+            "comeback": "أعضاء عادوا",
+            "comebackNote": "قيد المتابعة: {{tracked}}",
+            "loadFailed": "تعذّر تحميل لوحة التحكم.",
+            "retry": "حاول مرة أخرى"
+        },
         "bookings": {
             "title": "طلبات الحجز",
             "search": "ابحث باسم العضو",
