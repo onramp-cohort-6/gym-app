@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/infrastructure/api/social_api.dart';
 
 /// What a like belongs to.
@@ -67,7 +68,23 @@ final likesProvider = NotifierProvider<LikesNotifier, Map<String, LikeEntry>>(
 
 class LikesNotifier extends Notifier<Map<String, LikeEntry>> {
   @override
-  Map<String, LikeEntry> build() => const {};
+  Map<String, LikeEntry> build() {
+    // Likes belong to the active gym: a switch drops them.
+    ref.watch(activeGymIdProvider);
+    return const {};
+  }
+
+  /// Drops the saved likes of posts or comments that were just read again
+  /// from the server, so the fresh values are what the member sees. A like
+  /// whose call is still on its way is kept.
+  void discardSettled(LikeKind kind, Iterable<String> ids) {
+    final keys = {for (final id in ids) _key(kind, id)};
+    final kept = {
+      for (final MapEntry(:key, :value) in state.entries)
+        if (!keys.contains(key) || value.isSending) key: value,
+    };
+    if (kept.length != state.length) state = kept;
+  }
 
   static String _key(LikeKind kind, String id) => '${kind.name}:$id';
 
@@ -106,6 +123,9 @@ class LikesNotifier extends Notifier<Map<String, LikeEntry>> {
         count: count,
         confirmedLiked: liked,
         confirmedCount: count,
+        // A call for this like may still be on its way after a fresh read:
+        // it stays the only one.
+        isSending: entry?.isSending ?? false,
       );
     }
     final next = !entry.liked;
@@ -132,7 +152,8 @@ class LikesNotifier extends Notifier<Map<String, LikeEntry>> {
   Future<ApiException?> _send(LikeKind kind, String id, String key) async {
     final api = ref.read(socialApiProvider);
     while (true) {
-      final wanted = state[key]!.liked;
+      final wanted = state[key]?.liked;
+      if (wanted == null) return null; // dropped by a gym switch
       final LikeStateDto result;
       try {
         result = switch (kind) {
@@ -140,8 +161,8 @@ class LikesNotifier extends Notifier<Map<String, LikeEntry>> {
           LikeKind.comment => await api.setCommentLike(id, liked: wanted),
         };
       } on ApiException catch (error) {
-        if (ref.mounted) {
-          final current = state[key]!;
+        final current = ref.mounted ? state[key] : null;
+        if (current != null) {
           _put(
             key,
             current.copyWith(
@@ -154,7 +175,8 @@ class LikesNotifier extends Notifier<Map<String, LikeEntry>> {
         return error;
       }
       if (!ref.mounted) return null;
-      final current = state[key]!;
+      final current = state[key];
+      if (current == null) return null;
       if (current.liked == result.liked) {
         _put(
           key,

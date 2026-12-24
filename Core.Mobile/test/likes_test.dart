@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/like_button.dart';
 import 'package:gymhive/app/likes_provider.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
@@ -184,6 +185,86 @@ void main() {
       count: 8,
     );
     expect((view.liked, view.count), (false, 8));
+  });
+
+  LikeView view(
+    ProviderContainer c, {
+    required bool liked,
+    required int count,
+  }) => LikesNotifier.view(
+    c.read(likesProvider),
+    LikeKind.post,
+    'p1',
+    liked: liked,
+    count: count,
+  );
+
+  test(
+    'a post read again shows the server state, not the saved like',
+    () async {
+      final server = _LikeServer();
+      final container = _container(server);
+      final likes = container.read(likesProvider.notifier);
+      await likes.toggle(LikeKind.post, 'p1', liked: false, count: 5);
+      expect((view(container, liked: false, count: 5).liked), isTrue);
+
+      // Unliked on another device; the refresh brings the old values again.
+      likes.discardSettled(LikeKind.post, ['p1']);
+
+      final shown = view(container, liked: false, count: 5);
+      expect((shown.liked, shown.count), (false, 5));
+    },
+  );
+
+  test('a read keeps a like that is still being sent', () async {
+    final hold = Completer<void>();
+    final server = _LikeServer()..holds.add(hold);
+    final container = _container(server);
+    final likes = container.read(likesProvider.notifier);
+    final sending = likes.toggle(LikeKind.post, 'p1', liked: false, count: 5);
+
+    likes.discardSettled(LikeKind.post, ['p1']);
+    expect(view(container, liked: false, count: 5).liked, isTrue);
+
+    hold.complete();
+    await sending;
+  });
+
+  test('a tap after a refresh in mid-call waits for the call', () async {
+    final hold = Completer<void>();
+    final server = _LikeServer()..holds.add(hold);
+    final container = _container(server);
+    final likes = container.read(likesProvider.notifier);
+    final first = likes.toggle(LikeKind.post, 'p1', liked: false, count: 5);
+    await pumpEventQueue();
+
+    // A refresh brought other values while the call is on its way.
+    final second = likes.toggle(LikeKind.post, 'p1', liked: false, count: 7);
+    expect(await second, isNull);
+    await pumpEventQueue();
+    expect(_calls(server), ['PUT /api/v1/posts/p1/like']);
+
+    hold.complete();
+    await first;
+    expect(_calls(server).length, lessThanOrEqualTo(2));
+    expect(_calls(server).first, 'PUT /api/v1/posts/p1/like');
+  });
+
+  test('a gym switch drops the saved likes, also in mid-call', () async {
+    final hold = Completer<void>();
+    final server = _LikeServer()..holds.add(hold);
+    final container = _container(server);
+    final sending = container
+        .read(likesProvider.notifier)
+        .toggle(LikeKind.post, 'p1', liked: false, count: 5);
+    await pumpEventQueue();
+
+    container.read(activeGymIdProvider.notifier).set('g2');
+    expect(container.read(likesProvider), isEmpty);
+
+    hold.complete();
+    expect(await sending, isNull);
+    expect(container.read(likesProvider), isEmpty);
   });
 
   for (final language in ['en', 'ar']) {

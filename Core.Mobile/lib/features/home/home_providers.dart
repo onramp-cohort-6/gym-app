@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
+import 'package:gymhive/app/likes_provider.dart';
 import 'package:gymhive/features/home/home_models.dart';
 import 'package:gymhive/infrastructure/api/social_api.dart';
 
@@ -20,8 +21,15 @@ class FeedNotifier extends AsyncNotifier<FeedState> {
     _generation++;
     ref.watch(activeGymIdProvider);
     final page = await ref.read(socialApiProvider).feed();
+    _discardLikes(page.items);
     return FeedState(posts: page.items, nextCursor: page.nextCursor);
   }
+
+  /// A post read again brings the server's like state, which wins over the
+  /// like the member saved earlier in this session.
+  void _discardLikes(List<PostDto> posts) => ref
+      .read(likesProvider.notifier)
+      .discardSettled(LikeKind.post, [for (final post in posts) post.id]);
 
   /// Adds the next page, without posts that are already in the list. After a
   /// failure only a call with [retry] asks again.
@@ -48,6 +56,7 @@ class FeedNotifier extends AsyncNotifier<FeedState> {
           .read(socialApiProvider)
           .feed(cursor: current.nextCursor);
       if (!ref.mounted || generation != _generation) return;
+      _discardLikes(page.items);
       final known = {for (final post in current.posts) post.id};
       state = AsyncData(
         FeedState(

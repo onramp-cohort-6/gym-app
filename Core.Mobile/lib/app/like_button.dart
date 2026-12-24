@@ -62,7 +62,7 @@ class LikeButton extends ConsumerWidget {
       button: true,
       toggled: shown.liked,
       label: l10n.homeLikes(shown.count),
-      hint: shown.liked ? l10n.likeRemoveHint : l10n.likeAddHint,
+      onTapHint: shown.liked ? l10n.likeRemoveHint : l10n.likeAddHint,
       excludeSemantics: true,
       onTap: toggle,
       child: InkWell(
