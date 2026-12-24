@@ -9,6 +9,8 @@ export interface MemberDetailsState {
     member: GymMemberDetailDto | null
     /** The gym's currency code, or null when it has none. */
     currency: string | null
+    /** Whether `gym.accounting` is on: the subscription and dues cards. */
+    showAccounting: boolean
     reload: () => void
 }
 
