@@ -232,6 +232,15 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.pointsAdjust],
     },
     {
+        key: 'challenges',
+        path: '/gym/challenges',
+        component: lazyFeature(
+            FEATURE_KEYS.gymChallenges,
+            () => import('@/features/gym/challenges'),
+        ),
+        authority: [PERMISSION.challengesManage],
+    },
+    {
         key: 'gymSettings',
         path: '/gym/settings',
         component: lazy(() => import('@/features/gym/settings')),

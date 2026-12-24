@@ -44,6 +44,7 @@ export const NAVIGATION_FEATURES: Record<string, FeatureKey> = {
     dashboard: FEATURE_KEYS.dashboard,
     'gym.pointRules': FEATURE_KEYS.gymCheckIn,
     'gym.adjustPoints': FEATURE_KEYS.gymCheckIn,
+    'gym.challenges': FEATURE_KEYS.gymChallenges,
     'gym.shopReservations': FEATURE_KEYS.gymShop,
     'gym.shopProducts': FEATURE_KEYS.gymShop,
     'gym.checkInLog': FEATURE_KEYS.gymCheckIn,
