@@ -4,6 +4,8 @@ import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/coach/coach_models.dart';
 import 'package:gymhive/features/coach/coach_repository.dart';
 import 'package:gymhive/features/coach/coach_sample_data.dart';
+import 'package:gymhive/infrastructure/api/bookings_api.dart'
+    show newIdempotencyKey;
 
 /// Sample data in debug builds; null in release builds until the coach routes
 /// exist, so the pages show a coming-soon state there and make no request.
@@ -69,6 +71,67 @@ class CoachPlanNotifier extends AsyncNotifier<CoachPlan> {
       // Decided somewhere else: read it again.
       if (error.failure == CoachFailure.planNotDraft) ref.invalidateSelf();
       return error.failure;
+    }
+  }
+}
+
+/// The booking requests of one plan. Kept while the app runs, so coming back
+/// shows the results instead of offering to send them again.
+final coachBookingsProvider =
+    NotifierProvider.family<CoachBookingsNotifier, CoachBookingsState, String>(
+      CoachBookingsNotifier.new,
+    );
+
+class CoachBookingsState {
+  const CoachBookingsState({this.results = const {}, this.isSending = false});
+
+  /// By item id.
+  final Map<String, CoachBookingResult> results;
+  final bool isSending;
+}
+
+class CoachBookingsNotifier extends Notifier<CoachBookingsState> {
+  CoachBookingsNotifier(this.planId);
+
+  final String planId;
+
+  /// The key of a send that got no answer, and the items it was for: the same
+  /// items are retried with the same key.
+  ({String key, Set<String> items})? _unanswered;
+
+  @override
+  CoachBookingsState build() {
+    ref.watch(coachRepositoryProvider);
+    _unanswered = null;
+    return const CoachBookingsState();
+  }
+
+  /// Sends one request per item. Call it only after the member confirmed.
+  /// Returns why nothing was sent, or null.
+  Future<CoachFailure?> send(Set<String> itemIds) async {
+    final repository = ref.read(coachRepositoryProvider);
+    if (repository == null || state.isSending || itemIds.isEmpty) return null;
+    final last = _unanswered;
+    final key = last != null && setEquals(last.items, itemIds)
+        ? last.key
+        : newIdempotencyKey();
+    _unanswered = (key: key, items: {...itemIds});
+    final before = state.results;
+    state = CoachBookingsState(results: before, isSending: true);
+    try {
+      final results = await repository.requestBookings(
+        planId,
+        itemIds.toList(),
+        idempotencyKey: key,
+      );
+      _unanswered = null;
+      state = CoachBookingsState(
+        results: {...before, for (final r in results) r.itemId: r},
+      );
+      return null;
+    } on Object catch (error) {
+      state = CoachBookingsState(results: before);
+      return error is CoachException ? error.failure : CoachFailure.offline;
     }
   }
 }
