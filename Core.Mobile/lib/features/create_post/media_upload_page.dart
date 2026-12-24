@@ -39,6 +39,8 @@ class MediaUploadPage extends ConsumerWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (isSaved) return context.go(AppRoutes.home);
+        // The post may already be saved, so wait for the answer.
+        if (ref.read(createPostProvider).isPosting) return;
         notifier.cancel();
         context.pop();
       },
@@ -168,6 +170,8 @@ class _StatusCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             LinearProgressIndicator(
               value: progress,
+              semanticsLabel: AppLocalizations.of(context)
+                  .createPostProgressLabel,
               color: AppColors.primary,
               backgroundColor: AppColors.surfaceElevated,
             ),

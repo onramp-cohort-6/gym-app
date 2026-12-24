@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymhive/app/feature_switches.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/create_post/create_post_photo.dart';
 import 'package:gymhive/features/create_post/create_post_providers.dart';
@@ -33,6 +34,12 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
     final state = ref.watch(createPostProvider);
     final notifier = ref.read(createPostProvider.notifier);
     final photo = state.photo;
+
+    // The route refuses a feature already known to be off. This closes a page
+    // that was open before the server said so.
+    ref.listen(featureSwitchesProvider, (_, next) {
+      if (!next.isEnabled(FeatureKeys.social)) context.go(AppRoutes.home);
+    });
 
     return Scaffold(
       appBar: AppTopBar(title: l10n.screenCreateContent),
@@ -90,7 +97,8 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
             const SizedBox(height: AppSpacing.lg),
             AppButton(
               label: l10n.createPostPublish,
-              onPressed: photo == null
+              // While a replacement is being read, the old photo is still here.
+              onPressed: photo == null || state.isPicking
                   ? null
                   : () {
                       notifier.publish(_caption.text);

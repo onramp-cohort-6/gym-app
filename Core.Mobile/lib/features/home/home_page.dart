@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymhive/app/feature_switches.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/home/home_providers.dart';
 import 'package:gymhive/features/home/sections/feed_list.dart';
@@ -19,13 +20,18 @@ class HomePage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     void retry() => ref.invalidate(feedProvider);
 
+    // Watched here, so the switches are already read when the create page opens.
+    final canPost = ref
+        .watch(featureSwitchesProvider)
+        .isEnabled(FeatureKeys.social);
+
     final stories = StoryRow(
       // Only the "add" tile while the stories load or when they fail.
       groups: switch (ref.watch(storiesProvider)) {
         AsyncData(:final value) => value,
         _ => const [],
       },
-      onAdd: () => context.push(AppRoutes.createContent),
+      onAdd: canPost ? () => context.push(AppRoutes.createContent) : null,
       onOpen: (story) => context.push(AppRoutes.story(story.id)),
     );
 

@@ -415,6 +415,7 @@
   "createPostPublish": "نشر",
   "createPostUploading": "جارٍ رفع صورتك",
   "createPostUploadingMessage": "أبقِ هذه الصفحة مفتوحة حتى ينتهي الرفع.",
+  "createPostProgressLabel": "تقدّم الرفع",
   "createPostProcessing": "جارٍ تجهيز صورتك",
   "createPostProcessingMessage": "يبقى منشورك مخفيًا حتى تصبح الصورة جاهزة. يمكنك مغادرة هذه الصفحة.",
   "createPostPublished": "تم النشر",

@@ -588,6 +588,7 @@
   "createPostPublish": "Publish",
   "createPostUploading": "Uploading your photo",
   "createPostUploadingMessage": "Keep this page open until the upload is done.",
+  "createPostProgressLabel": "Upload progress",
   "createPostProcessing": "Preparing your photo",
   "createPostProcessingMessage": "Your post stays hidden until the photo is ready. You can leave this page.",
   "createPostPublished": "Published",
