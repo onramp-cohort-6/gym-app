@@ -27,7 +27,7 @@ The two starters (`dotnet-backend-starter`, `react-admin-starter`) stay separate
 | `npm run typecheck` | `tsc --noEmit` (`vite build` does not type-check; CI runs it)                                           |
 | `npm run generate:api` | Regenerate the gym API types from `openapi/v1.json` (`-- --from <url\|file>` refreshes the snapshot first) |
 
-No test suite exists.
+There is no general test suite. `npm run test:feature-guard` (needs a local Chrome) checks the feature-off redirect.
 
 ## Path Alias
 
