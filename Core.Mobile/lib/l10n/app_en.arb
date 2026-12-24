@@ -266,6 +266,19 @@
   "exploreEmptyTitle": "Nothing to explore yet",
   "exploreEmptyMessage": "Your gym has not turned on any of these features.",
   "filterAll": "All",
+  "challengesActive": "Active",
+  "challengesJoined": "Joined",
+  "challengesEnded": "Ended",
+  "challengesParticipants": "{count, plural, =1{1 member} other{{n} members}}",
+  "@challengesParticipants": {"placeholders": {"count": {"type": "int"}, "n": {"type": "String"}}},
+  "challengesEndsOn": "Ends {day}",
+  "@challengesEndsOn": {"placeholders": {"day": {"type": "String"}}},
+  "challengesEndedOn": "Ended {day}",
+  "@challengesEndedOn": {"placeholders": {"day": {"type": "String"}}},
+  "challengesEmptyActive": "No active challenges right now",
+  "challengesEmptyJoined": "You have not joined a challenge yet",
+  "challengesEmptyEnded": "No ended challenges yet",
+  "challengeNotFound": "This challenge is not available",
   "serviceKindClass": "Group classes",
   "serviceKindPersonal": "1-on-1 training",
   "serviceSpotsLeft": "{n, plural, =1{1 spot left} other{{n} spots left}}",
@@ -1107,17 +1120,108 @@
   "partnershipKeepActive": "Keep active",
   "partnershipPair": "{me} & {partner}",
   "@partnershipPair": {"placeholders": {"me": {"type": "String"}, "partner": {"type": "String"}}},
-  "challengesActive": "Active",
-  "challengesJoined": "Joined",
-  "challengesEnded": "Ended",
-  "challengesParticipants": "{count, plural, =1{1 member} other{{n} members}}",
-  "@challengesParticipants": {"placeholders": {"count": {"type": "int"}, "n": {"type": "String"}}},
-  "challengesEndsOn": "Ends {day}",
-  "@challengesEndsOn": {"placeholders": {"day": {"type": "String"}}},
-  "challengesEndedOn": "Ended {day}",
-  "@challengesEndedOn": {"placeholders": {"day": {"type": "String"}}},
-  "challengesEmptyActive": "No active challenges right now",
-  "challengesEmptyJoined": "You have not joined a challenge yet",
-  "challengesEmptyEnded": "No ended challenges yet",
-  "challengeNotFound": "This challenge is not available"
+  "chatSeen": "Seen",
+  "chatReadOnly": "This training partnership has ended. The chat is kept as read-only.",
+  "chatLoadOlder": "Load earlier messages",
+  "chatLoadOlderError": "Could not load earlier messages.",
+  "chatNotFoundTitle": "Chat not found",
+  "chatNotFoundMessage": "It may belong to another gym.",
+  "chatDirectEmptyMessage": "Say hello to {name}.",
+  "@chatDirectEmptyMessage": {"placeholders": {"name": {"type": "String"}}},
+  "chatDirectMute": "Mute chat",
+  "chatDirectUnmute": "Unmute chat",
+  "chatPartnerProfile": "Training Partner · View Profile",
+  "chatRepliedToStory": "Replied to {name}'s story",
+  "@chatRepliedToStory": {"placeholders": {"name": {"type": "String"}}},
+  "chatRepliedToYourStory": "Replied to your story",
+  "chatToday": "Today",
+  "chatYesterday": "Yesterday",
+  "shopQuantityValue": "Quantity: {quantity}",
+  "@shopQuantityValue": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPayTitle": "How do you want to pay?",
+  "shopPayCounter": "Pay at the counter",
+  "shopPayCounterHint": "{price} when you collect it",
+  "@shopPayCounterHint": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPayPoints": "Use points",
+  "shopPayPointsHint": "{points}, taken when you reserve",
+  "@shopPayPointsHint": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "shopYourBalance": "Your balance: {points}",
+  "@shopYourBalance": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "shopBalanceAfter": "Balance after: {points}",
+  "@shopBalanceAfter": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPointsNotAccepted": "This product can't be paid with points.",
+  "shopTooMany": "You can reserve up to {max} of this product at a time.",
+  "@shopTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCollectHint": "Show your reservation number at the front desk. If you cancel or it expires, points you paid come back.",
+  "shopConfirm": "Confirm reservation",
+  "shopReserveFailed": "We couldn't confirm your reservation. Try again: it won't be reserved twice.",
+  "shopReservedTitle": "Reserved",
+  "shopReservedNumber": "Reservation {number}",
+  "@shopReservedNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCollectBefore": "Collect it at the front desk before {time}.",
+  "@shopCollectBefore": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shopDueAtCounter": "{price} to pay at the counter",
+  "@shopDueAtCounter": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPaidPoints": "Paid with {points}",
+  "@shopPaidPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  }
 }

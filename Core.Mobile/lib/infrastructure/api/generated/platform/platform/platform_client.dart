@@ -14,6 +14,9 @@ import 'models/base_response_of_i_read_only_list_of_session_response.dart'
 import 'models/base_response_of_i_read_only_list_of_workspace_membership_response.dart'
     as models
     show BaseResponseOfIReadOnlyListOfWorkspaceMembershipResponse;
+import 'models/base_response_of_my_policy_response.dart'
+    as models
+    show BaseResponseOfMyPolicyResponse;
 import 'models/change_password_command.dart'
     as models
     show ChangePasswordCommand;
@@ -202,6 +205,40 @@ class PlatformClient {
     );
     return models
         .BaseResponseOfIReadOnlyListOfWorkspaceMembershipResponse.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfMyPolicyResponse> mePolicyGet({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/me/policy",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfMyPolicyResponse.fromJson(
       response.data as Map<String, Object?>,
     );
   }
