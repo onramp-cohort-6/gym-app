@@ -20,6 +20,7 @@ class GymSettingsDto {
     required this.bookingCancelWindowHours,
     required this.partnerRequestExpiryDays,
     required this.declineWaitDays,
+    required this.joinRequiresApproval,
     this.additionalProperties = const {},
   });
 
@@ -73,6 +74,9 @@ class GymSettingsDto {
   )
   final int declineWaitDays;
 
+  @JsonKey(required: true, disallowNullValue: true)
+  final bool joinRequiresApproval;
+
   static const _knownKeys = <String>{
     "address",
     "phone",
@@ -83,6 +87,7 @@ class GymSettingsDto {
     "bookingCancelWindowHours",
     "partnerRequestExpiryDays",
     "declineWaitDays",
+    "joinRequiresApproval",
   };
 
   @JsonKey(

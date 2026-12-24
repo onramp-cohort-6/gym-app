@@ -416,6 +416,24 @@
     }
   },
   "screenInviteCode": "Invite a friend",
+  "membershipPlan": "Current plan",
+  "membershipStartDate": "Start date",
+  "membershipEndDate": "End date",
+  "membershipActive": "Active",
+  "membershipFrozen": "Frozen",
+  "membershipExpired": "Expired",
+  "membershipCancelled": "Cancelled",
+  "membershipNoPlan": "You have no current plan in this gym.",
+  "membershipDuesTotal": "Amount due",
+  "membershipNoDues": "Nothing to pay right now.",
+  "membershipDueOn": "Due {date}",
+  "@membershipDueOn": {"placeholders": {"date": {"type": "String"}}},
+  "membershipOverdue": "Overdue",
+  "membershipFrontDesk": "Payments and renewals are made at the front desk. Staff record them here.",
+  "membershipReceipts": "Recent receipts",
+  "membershipNoReceipts": "No receipts yet.",
+  "membershipReceipt": "Receipt {number}",
+  "@membershipReceipt": {"placeholders": {"number": {"type": "String"}}},
   "inviteTitle": "Invite a friend to {gym}",
   "inviteIntro": "Share your personal code. Your friend enters it on the Join a gym screen.",
   "inviteYourCode": "Your invite code",
@@ -1107,22 +1125,108 @@
   "partnershipKeepActive": "Keep active",
   "partnershipPair": "{me} & {partner}",
   "@partnershipPair": {"placeholders": {"me": {"type": "String"}, "partner": {"type": "String"}}},
-  "membershipPlan": "Current plan",
-  "membershipStartDate": "Start date",
-  "membershipEndDate": "End date",
-  "membershipActive": "Active",
-  "membershipFrozen": "Frozen",
-  "membershipExpired": "Expired",
-  "membershipCancelled": "Cancelled",
-  "membershipNoPlan": "You have no current plan in this gym.",
-  "membershipDuesTotal": "Amount due",
-  "membershipNoDues": "Nothing to pay right now.",
-  "membershipDueOn": "Due {date}",
-  "@membershipDueOn": {"placeholders": {"date": {"type": "String"}}},
-  "membershipOverdue": "Overdue",
-  "membershipFrontDesk": "Payments and renewals are made at the front desk. Staff record them here.",
-  "membershipReceipts": "Recent receipts",
-  "membershipNoReceipts": "No receipts yet.",
-  "membershipReceipt": "Receipt {number}",
-  "@membershipReceipt": {"placeholders": {"number": {"type": "String"}}}
+  "chatSeen": "Seen",
+  "chatReadOnly": "This training partnership has ended. The chat is kept as read-only.",
+  "chatLoadOlder": "Load earlier messages",
+  "chatLoadOlderError": "Could not load earlier messages.",
+  "chatNotFoundTitle": "Chat not found",
+  "chatNotFoundMessage": "It may belong to another gym.",
+  "chatDirectEmptyMessage": "Say hello to {name}.",
+  "@chatDirectEmptyMessage": {"placeholders": {"name": {"type": "String"}}},
+  "chatDirectMute": "Mute chat",
+  "chatDirectUnmute": "Unmute chat",
+  "chatPartnerProfile": "Training Partner · View Profile",
+  "chatRepliedToStory": "Replied to {name}'s story",
+  "@chatRepliedToStory": {"placeholders": {"name": {"type": "String"}}},
+  "chatRepliedToYourStory": "Replied to your story",
+  "chatToday": "Today",
+  "chatYesterday": "Yesterday",
+  "shopQuantityValue": "Quantity: {quantity}",
+  "@shopQuantityValue": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPayTitle": "How do you want to pay?",
+  "shopPayCounter": "Pay at the counter",
+  "shopPayCounterHint": "{price} when you collect it",
+  "@shopPayCounterHint": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPayPoints": "Use points",
+  "shopPayPointsHint": "{points}, taken when you reserve",
+  "@shopPayPointsHint": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "shopYourBalance": "Your balance: {points}",
+  "@shopYourBalance": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "shopBalanceAfter": "Balance after: {points}",
+  "@shopBalanceAfter": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPointsNotAccepted": "This product can't be paid with points.",
+  "shopTooMany": "You can reserve up to {max} of this product at a time.",
+  "@shopTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCollectHint": "Show your reservation number at the front desk. If you cancel or it expires, points you paid come back.",
+  "shopConfirm": "Confirm reservation",
+  "shopReserveFailed": "We couldn't confirm your reservation. Try again: it won't be reserved twice.",
+  "shopReservedTitle": "Reserved",
+  "shopReservedNumber": "Reservation {number}",
+  "@shopReservedNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCollectBefore": "Collect it at the front desk before {time}.",
+  "@shopCollectBefore": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shopDueAtCounter": "{price} to pay at the counter",
+  "@shopDueAtCounter": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPaidPoints": "Paid with {points}",
+  "@shopPaidPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  }
 }

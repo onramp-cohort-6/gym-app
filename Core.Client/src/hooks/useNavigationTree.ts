@@ -6,7 +6,7 @@ import { useMePolicy } from '@/hooks/useMePolicy'
 import type { NavigationTree } from '@/kit/types/navigation'
 
 /** Entries whose page the server opens to gym admins only; no permission says so. */
-const GYM_ADMIN_ENTRIES = ['gym.settings']
+const GYM_ADMIN_ENTRIES = ['gym.settings', 'gym.aiUsage']
 
 /**
  * The navigation tree without the entries whose feature is off for the signed-in user in the session

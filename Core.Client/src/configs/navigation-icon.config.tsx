@@ -12,6 +12,7 @@ import {
     PiCalendarDuotone,
     PiMapPinDuotone,
     PiQrCodeDuotone,
+    PiCalendarCheckDuotone,
     PiPackageDuotone,
     PiSparkleDuotone,
     PiClipboardTextDuotone,
@@ -19,9 +20,11 @@ import {
     PiTicketDuotone,
     PiStarDuotone,
     PiPlusMinusDuotone,
+    PiTrophyDuotone,
     PiSlidersHorizontalDuotone,
     PiIdentificationCardDuotone,
     PiBooksDuotone,
+    PiChatsCircleDuotone,
     PiArrowUUpLeftDuotone,
 } from 'react-icons/pi'
 import { TbActivity, TbShield, TbBell } from 'react-icons/tb'
@@ -54,6 +57,7 @@ const navigationIcon: NavigationIcons = {
     spaces: <PiMapPinDuotone />,
     gym: <PiBarbellDuotone />,
     checkInSetup: <PiQrCodeDuotone />,
+    bookingRequests: <PiCalendarCheckDuotone />,
     reportCases: <PiFlagDuotone />,
     shopProducts: <PiPackageDuotone />,
     aiUsage: <PiSparkleDuotone />,
@@ -62,9 +66,11 @@ const navigationIcon: NavigationIcons = {
     shopReservations: <PiTicketDuotone />,
     pointRules: <PiStarDuotone />,
     adjustPoints: <PiPlusMinusDuotone />,
+    challenges: <PiTrophyDuotone />,
     gymSettings: <PiSlidersHorizontalDuotone />,
     gymMembers: <PiIdentificationCardDuotone />,
     gymKnowledge: <PiBooksDuotone />,
+    gymEscalations: <PiChatsCircleDuotone />,
     comeback: <PiArrowUUpLeftDuotone />,
 }
 
