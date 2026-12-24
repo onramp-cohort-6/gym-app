@@ -10,6 +10,7 @@ export 'package:gymhive/infrastructure/api/core/api_result.dart'
 export 'package:gymhive/infrastructure/api/core/paging.dart' show CursorPage;
 export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
     show
+        LikeStateDto,
         MemberRef,
         PostDto,
         PostType,
@@ -21,7 +22,7 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
 
 /// Social feed (M7). Every method throws [ApiException] on failure.
 ///
-/// Serves #99 (home feed and story row).
+/// Serves #99 (home feed and story row) and #102 (likes).
 class SocialApi {
   SocialApi(this._client);
 
@@ -41,6 +42,26 @@ class SocialApi {
     () async =>
         requirePayload((await _client.storiesGetStories()).payload).items,
   );
+
+  /// Sets or clears the member's like on a post. Both calls can be repeated:
+  /// the answer is the like state after the call. A story answers 409
+  /// `Post.StoryNotLikeable`.
+  Future<LikeStateDto> setPostLike(String id, {required bool liked}) =>
+      guard(() async {
+        final response = liked
+            ? await _client.postsLike(id: id)
+            : await _client.postsUnlike(id: id);
+        return requirePayload(response.payload);
+      });
+
+  /// Sets or clears the member's like on a comment, like [setPostLike].
+  Future<LikeStateDto> setCommentLike(String id, {required bool liked}) =>
+      guard(() async {
+        final response = liked
+            ? await _client.commentsLike(id: id)
+            : await _client.commentsUnlike(id: id);
+        return requirePayload(response.payload);
+      });
 }
 
 final socialApiProvider = Provider<SocialApi>(
