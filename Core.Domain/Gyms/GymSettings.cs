@@ -48,4 +48,10 @@ public sealed class GymSettings : IGymScoped
     /// no route changes it. Points returned from a cancelled shop reservation do not count toward it.
     /// </summary>
     public int DailyPointCap { get; set; } = DefaultDailyPointCap;
+
+    /// <summary>
+    /// The next shop reservation number of this gym (ER v4.2, default 1). Taken with one atomic UPDATE per
+    /// reservation, so two members reserving at the same moment never get the same number.
+    /// </summary>
+    public int NextReservationNumber { get; set; } = 1;
 }
