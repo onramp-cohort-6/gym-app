@@ -67,7 +67,7 @@ void main() {
       (_) => _list([_suggestion('s1', 'Marcus Vance')]),
     );
 
-    expect(adapter.requests.single.path, '/api/v1/buddy-suggestions');
+    expect(adapter.requestsAfterHome.single.path, '/api/v1/buddy-suggestions');
     expect(find.text('Marcus Vance'), findsOneWidget);
     expect(find.text('You both train on Monday evenings.'), findsOneWidget);
     expect(find.text('Same evenings'), findsOneWidget);
@@ -105,7 +105,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No suggestions right now'), findsOneWidget);
-    expect(adapter.requests, isNotEmpty);
+    expect(adapter.requestsAfterHome, isNotEmpty);
   });
 
   testWidgets('dismissing removes the suggestion', (tester) async {
@@ -149,7 +149,7 @@ void main() {
       switches: const FeatureSwitches(off: {FeatureKeys.buddyMatching}),
     );
 
-    expect(adapter.requests, isEmpty);
+    expect(adapter.requestsAfterHome, isEmpty);
     expect(find.text('Coming soon'), findsOneWidget);
   });
 

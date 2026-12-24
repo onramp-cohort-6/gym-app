@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
+import 'package:gymhive/app/router.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> pumpApp(WidgetTester tester, {required String language}) async {
@@ -53,12 +54,17 @@ void main() {
 
   testWidgets('the language button switches both ways', (tester) async {
     await pumpApp(tester, language: 'en');
+    // The button is on screens that are not built yet.
+    ProviderScope.containerOf(tester.element(find.byType(GymhiveApp)))
+        .read(routerProvider)
+        .go(AppRoutes.createContent);
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Switch to Arabic'));
     await tester.pumpAndSettle();
-    expect(title('الرئيسية'), findsOneWidget);
+    expect(title('إنشاء محتوى'), findsOneWidget);
 
     await tester.tap(find.byTooltip('التبديل إلى الإنجليزية'));
     await tester.pumpAndSettle();
-    expect(title('Home'), findsOneWidget);
+    expect(title('Create'), findsOneWidget);
   });
 }
