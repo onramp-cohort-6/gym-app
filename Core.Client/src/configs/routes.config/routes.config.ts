@@ -140,6 +140,15 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.knowledgeManage],
     },
     {
+        key: 'feedModeration',
+        path: '/gym/feed-moderation',
+        component: lazyFeature(
+            FEATURE_KEYS.gymSocial,
+            () => import('@/features/gym/feed-moderation'),
+        ),
+        authority: [PERMISSION.moderationManage],
+    },
+    {
         key: 'checkInSetup',
         path: '/gym/check-in-qr',
         component: lazy(() => import('@/features/gym/check-in-setup')),

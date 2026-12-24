@@ -241,6 +241,16 @@ const navigationConfig: NavigationTree[] = [
                 authority: [PERMISSION.moderationManage],
                 subMenu: [],
             },
+            {
+                key: 'moderation.feed',
+                path: '/gym/feed-moderation',
+                title: 'Feed moderation',
+                translateKey: 'nav.feedModeration',
+                icon: 'feedModeration',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.moderationManage],
+                subMenu: [],
+            },
         ],
     },
     {

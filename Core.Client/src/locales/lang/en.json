@@ -52,7 +52,8 @@
         "adjustPoints": "Adjust points",
         "challenges": "Challenges",
         "membershipPlans": "Membership plans",
-        "subscriptions": "Subscriptions"
+        "subscriptions": "Subscriptions",
+        "feedModeration": "Feed moderation"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -1523,6 +1524,45 @@
                 "message": "{{member}} gets a new {{plan}} subscription that starts the day after this one ends, at the plan's current price and without a discount. A new due is created.",
                 "confirm": "Renew",
                 "done": "Subscription renewed"
+            }
+        },
+        "feedModeration": {
+            "title": "Feed moderation",
+            "content": "Content",
+            "noText": "No text",
+            "type": "Type",
+            "author": "Posted by",
+            "status": "Status",
+            "posted": "Posted",
+            "allTypes": "All types",
+            "allStatuses": "All statuses",
+            "hide": "Hide",
+            "restore": "Restore",
+            "hideTitle": "Hide this from the feed?",
+            "hideMessage": "Members stop seeing it at once. You can restore it later.",
+            "reason": "Reason",
+            "cancel": "Cancel",
+            "hidden": "Hidden from members.",
+            "restored": "Members can see it again.",
+            "hideFailed": "Could not hide it.",
+            "restoreFailed": "Could not restore it.",
+            "loadFailed": "Could not load the feed.",
+            "unavailable": "Not available yet.",
+            "retry": "Try again",
+            "types": {
+                "Post": "Post",
+                "Reel": "Reel",
+                "Story": "Story",
+                "Comment": "Comment"
+            },
+            "statuses": {
+                "Published": "Visible",
+                "Hidden": "Hidden",
+                "Deleted": "Deleted by the author"
+            },
+            "hiddenReasons": {
+                "Moderation": "Hidden by staff",
+                "MemberLeft": "The member left the gym"
             }
         }
     },
