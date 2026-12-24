@@ -25,6 +25,7 @@ const ComebackResults = () => {
             <ResultsFilters
                 filters={state.filters}
                 ruleOptions={state.ruleOptions}
+                badRange={state.badRange}
                 onChange={state.setFilters}
             />
             {state.badRange ? (

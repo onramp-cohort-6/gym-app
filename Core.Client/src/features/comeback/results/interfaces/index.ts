@@ -28,6 +28,7 @@ export interface ResultsState {
 export interface ResultsFiltersProps {
     filters: ResultsFilters
     ruleOptions: SelectOption[]
+    badRange: boolean
     onChange: (patch: Partial<ResultsFilters>) => void
 }
 

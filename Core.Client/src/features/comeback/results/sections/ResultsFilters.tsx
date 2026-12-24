@@ -8,6 +8,7 @@ const DATES = ['from', 'to'] as const
 const ResultsFilters = ({
     filters,
     ruleOptions,
+    badRange,
     onChange,
 }: ResultsFiltersProps) => {
     const { t } = useTranslation()
@@ -29,6 +30,7 @@ const ResultsFilters = ({
                     {t(`comeback.results.${key}`)}
                     <Input
                         type="date"
+                        invalid={badRange}
                         value={filters[key]}
                         onChange={(e) => onChange({ [key]: e.target.value })}
                     />
