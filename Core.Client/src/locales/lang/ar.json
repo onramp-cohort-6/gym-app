@@ -1,5 +1,7 @@
 {
     "nav": {
+        "moderation": "الإشراف",
+        "generalChat": "القناة العامة",
         "comeback": "استعادة الأعضاء",
         "availability": "أوقات التوفر",
         "dashboard": "لوحة التحكم",
@@ -178,6 +180,7 @@
         "userManagement": "إدارة المستخدمين",
         "accountRolesPermissions": "الأدوار والصلاحيات",
         "notifications": "الإشعارات",
+        "bookingRequests": "طلبات الحجز",
         "reportCases": "بلاغات المحتوى"
     },
     "authSide": {
@@ -986,6 +989,87 @@
         "spanish": "الإسبانية",
         "german": "الألمانية"
     },
+    "gym": {
+        "generalChat": {
+            "title": "القناة العامة",
+            "refresh": "تحديث",
+            "remove": "إزالة",
+            "restore": "استعادة",
+            "removeTitle": "إزالة هذه الرسالة؟",
+            "removeMessage": "سيرى الأعضاء أن فريق العمل أزالها. يمكنك استعادتها لاحقًا.",
+            "reason": "السبب",
+            "cancel": "إلغاء",
+            "removedByStaff": "أزالها فريق العمل",
+            "deletedBySender": "حذفها المرسل",
+            "hidden": "تمت إزالة الرسالة.",
+            "restored": "تمت استعادة الرسالة.",
+            "hideFailed": "تعذرت إزالة الرسالة.",
+            "restoreFailed": "تعذرت استعادة الرسالة.",
+            "loadFailed": "تعذر تحميل القناة.",
+            "loadOlder": "تحميل رسائل أقدم",
+            "empty": "لا توجد رسائل بعد.",
+            "noChannel": "لا توجد قناة عامة في هذا النادي.",
+            "unavailable": "غير متاح بعد."
+        },
+        "unavailable": "غير متاح بعد.",
+        "bookings": {
+            "title": "طلبات الحجز",
+            "search": "ابحث باسم العضو",
+            "loadFailed": "تعذّر تحميل الحجوزات.",
+            "retry": "حاول مرة أخرى",
+            "member": "العضو",
+            "service": "الخدمة",
+            "when": "التاريخ والوقت",
+            "statusHeader": "الحالة",
+            "decided": "صاحب القرار",
+            "allStatuses": "كل الحالات",
+            "allServices": "كل الخدمات",
+            "from": "من تاريخ",
+            "to": "إلى تاريخ",
+            "oneSession": "جلسة واحدة فقط",
+            "oneMember": "عضو واحد فقط",
+            "status": {
+                "Requested": "مطلوب",
+                "Approved": "مقبول",
+                "Rejected": "مرفوض",
+                "Withdrawn": "مسحوب",
+                "CancelRequested": "طلب إلغاء",
+                "Cancelled": "ملغى",
+                "Attended": "حضر",
+                "NoShow": "لم يحضر"
+            },
+            "moves": {
+                "approve": "قبول",
+                "reject": "رفض",
+                "cancel": "إلغاء الحجز",
+                "acceptCancel": "قبول الإلغاء",
+                "keep": "الإبقاء على الحجز",
+                "attended": "تسجيل الحضور",
+                "noShow": "تسجيل عدم الحضور"
+            },
+            "confirmTitle": {
+                "approve": "قبول هذا الحجز؟",
+                "reject": "رفض هذا الحجز؟",
+                "cancel": "إلغاء هذا الحجز؟",
+                "acceptCancel": "قبول الإلغاء؟",
+                "keep": "الإبقاء على هذا الحجز؟",
+                "attended": "تسجيل الحضور؟",
+                "noShow": "تسجيل عدم الحضور؟"
+            },
+            "confirmMessage": "{{member}}، {{service}}",
+            "staffNote": "ملاحظة (اختياري)",
+            "back": "رجوع",
+            "saved": "تم تحديث الحجز.",
+            "failed": "تعذّر تحديث الحجز.",
+            "errors": {
+                "Booking": {
+                    "NotFound": "هذا الحجز لم يعد موجودًا.",
+                    "InvalidStatusMove": "هذا التغيير غير مسموح.",
+                    "SessionFull": "الجلسة ممتلئة."
+                }
+            }
+        }
+    },
     "reportCases": {
         "title": "بلاغات المحتوى",
         "detailTitle": "تفاصيل البلاغ",
@@ -1069,6 +1153,47 @@
         "save": "حفظ",
         "yes": "نعم",
         "no": "لا",
+        "statuses": {
+            "PendingApproval": "بانتظار الموافقة",
+            "Approved": "تمت الموافقة",
+            "Rejected": "مرفوضة",
+            "Sent": "أُرسلت الرسالة",
+            "Tracking": "قيد المتابعة",
+            "Returned": "عاد",
+            "NotReturned": "لم يعد"
+        },
+        "groups": {
+            "Treatment": "يتلقى الرسالة",
+            "Holdout": "مجموعة المقارنة (بلا رسالة)"
+        },
+        "cases": {
+            "title": "المرشحون",
+            "member": "العضو",
+            "rule": "القاعدة",
+            "lastCheckIn": "آخر تسجيل حضور",
+            "daysInactive": "أيام الغياب",
+            "detected": "تاريخ الرصد",
+            "group": "المجموعة",
+            "approvedBy": "وافق عليها",
+            "trackingEnds": "تنتهي المتابعة",
+            "returned": "عاد",
+            "allStatuses": "كل الحالات",
+            "allRules": "كل القواعد",
+            "selected": "المحدد: {{selected}}",
+            "clear": "مسح",
+            "approve": "موافقة",
+            "reject": "رفض",
+            "approveTitle": "الموافقة على الحملة؟",
+            "rejectTitle": "رفض الحالات؟",
+            "approveQuestion": "الحالات المحددة: {{selected}}. نحو {{percent}}% منها تُستبعد عشوائيًا ولا تتلقى أي رسالة.",
+            "rejectQuestion": "الحالات المحددة: {{selected}}. لن تُرسل أي رسالة إلى هؤلاء الأعضاء.",
+            "message": "الرسالة (اختيارية، تحل محل نص القاعدة لهذه الموافقة)",
+            "approved": "تمت الموافقة على: {{approved}}. يتلقون الرسالة: {{treatment}}. في مجموعة المقارنة: {{holdout}}.",
+            "rejected": "المرفوضة: {{rejected}}",
+            "limit": "يمكنك تحديد {{max}} حالة كحد أقصى في المرة الواحدة.",
+            "loadFailed": "تعذر تحميل المرشحين.",
+            "saveFailed": "تعذر الحفظ. حاول مرة أخرى."
+        },
         "rules": {
             "title": "القواعد",
             "add": "إضافة قاعدة",
@@ -1093,7 +1218,9 @@
         },
         "errors": {
             "invalidRule": "القاعدة غير صالحة. تحقق من القيم.",
-            "ruleNotFound": "لم تعد هذه القاعدة موجودة."
+            "ruleNotFound": "لم تعد هذه القاعدة موجودة.",
+            "caseNotFound": "بعض الحالات المحددة لم تعد موجودة. تم تحديث القائمة.",
+            "caseNotPending": "بعض الحالات المحددة لم تعد بانتظار الموافقة. تم تحديث القائمة."
         }
     }
 }

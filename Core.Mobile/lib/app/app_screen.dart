@@ -4,8 +4,6 @@ import 'package:gymhive/l10n/generated/app_localizations.dart';
 /// Delete a value when its feature page replaces the placeholder.
 enum AppScreen {
   postDetail,
-  challengeList,
-  challengeDetail,
   reserveProduct,
   directChat,
   trainTogether,
@@ -22,8 +20,6 @@ enum AppScreen {
   /// The screen's name in the language of [l10n].
   String title(AppLocalizations l10n) => switch (this) {
     AppScreen.postDetail => l10n.screenPostDetail,
-    AppScreen.challengeList => l10n.screenChallengeList,
-    AppScreen.challengeDetail => l10n.screenChallengeDetail,
     AppScreen.reserveProduct => l10n.screenReserveProduct,
     AppScreen.directChat => l10n.screenDirectChat,
     AppScreen.trainTogether => l10n.screenTrainTogether,
