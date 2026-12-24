@@ -51,6 +51,7 @@ export const NAVIGATION_FEATURES: Record<string, FeatureKey> = {
     'gym.checkInLog': FEATURE_KEYS.gymCheckIn,
     'gym.shopCategories': FEATURE_KEYS.gymShop,
     'gym.plans': FEATURE_KEYS.gymAccounting,
+    'gym.subscriptions': FEATURE_KEYS.gymAccounting,
     'gym.knowledge': FEATURE_KEYS.gymAiAssistant,
     'gym.escalations': FEATURE_KEYS.gymAiAssistant,
     'userManagement.users': FEATURE_KEYS.users,

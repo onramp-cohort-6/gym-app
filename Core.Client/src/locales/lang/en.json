@@ -50,7 +50,8 @@
         "pointRules": "Point rules",
         "adjustPoints": "Adjust points",
         "challenges": "Challenges",
-        "membershipPlans": "Membership plans"
+        "membershipPlans": "Membership plans",
+        "subscriptions": "Subscriptions"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -1460,6 +1461,68 @@
             "archiveMessage": "{{name}} can no longer be given to members. Subscriptions that are already running continue.",
             "archived": "Plan archived",
             "archiveFailed": "Could not archive the plan. Try again."
+        },
+        "subscriptions": {
+            "title": "Subscriptions",
+            "all": "All statuses",
+            "status": "Status",
+            "member": "Member",
+            "plan": "Plan",
+            "startsOn": "Start date",
+            "dates": "Dates",
+            "until": "to {{date}}",
+            "price": "Price",
+            "discount": "Discount",
+            "discounted": "Discount: {{amount}}",
+            "loadFailed": "Could not load the subscriptions.",
+            "retry": "Retry",
+            "back": "Back",
+            "assign": "Assign plan",
+            "assigned": "Plan assigned",
+            "assignFailed": "Could not assign the plan. Try again.",
+            "searchMember": "Search a member (2 letters or more)",
+            "typeToSearch": "Type at least 2 letters of a member's name",
+            "noMembers": "No member found",
+            "choosePlan": "Choose a plan",
+            "noPlans": "There is no plan to assign",
+            "memberError": "Choose a member",
+            "planError": "Choose a plan",
+            "startsOnError": "Choose a start date",
+            "discountError": "Enter an amount of 0 or more, with at most two decimals",
+            "discountTooHigh": "The discount cannot be more than the plan's price",
+            "dueNote": "This also creates a due for the plan's price minus the discount.",
+            "lookupNotAllowed": "Your role cannot look up members. Ask a gym admin.",
+            "lookupFailed": "Could not search the members. Try again.",
+            "changed": "This subscription was changed meanwhile. The list was reloaded.",
+            "actionFailed": "Could not save. Try again.",
+            "freeze": {
+                "action": "Freeze",
+                "title": "Freeze this subscription?",
+                "message": "{{member}}'s {{plan}} subscription is paused until you unfreeze it.",
+                "confirm": "Freeze",
+                "done": "Subscription frozen"
+            },
+            "unfreeze": {
+                "action": "Unfreeze",
+                "title": "Unfreeze this subscription?",
+                "message": "{{member}}'s {{plan}} subscription runs again. The end date moves by the days it was frozen.",
+                "confirm": "Unfreeze",
+                "done": "Subscription running again"
+            },
+            "cancel": {
+                "action": "Cancel",
+                "title": "Cancel this subscription?",
+                "message": "{{member}}'s {{plan}} subscription is cancelled. You cannot undo this.",
+                "confirm": "Cancel subscription",
+                "done": "Subscription cancelled"
+            },
+            "renew": {
+                "action": "Renew",
+                "title": "Renew this subscription?",
+                "message": "{{member}} gets a new {{plan}} subscription that starts the day after this one ends, at the plan's current price and without a discount. A new due is created.",
+                "confirm": "Renew",
+                "done": "Subscription renewed"
+            }
         }
     },
     "language": {
