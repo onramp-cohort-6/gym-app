@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/shop/shop_models.dart';
 import 'package:gymhive/features/shop/shop_providers.dart';
 
@@ -16,13 +17,13 @@ class ReservationViewNotifier extends Notifier<ReservationView> {
 }
 
 /// `GET /me/shop-reservations` for one tab: the rows loaded so far and the
-/// cursor of the next page.
-final shopReservationsProvider =
-    AsyncNotifierProvider.family<
-      ShopReservationsNotifier,
-      ShopReservationsPage,
-      ReservationView
-    >(ShopReservationsNotifier.new);
+/// cursor of the next page. Loads again after a gym switch, and is dropped
+/// when the page closes so a reservation collected at the counter never stays
+/// "Reserved".
+final shopReservationsProvider = AsyncNotifierProvider.autoDispose
+    .family<ShopReservationsNotifier, ShopReservationsPage, ReservationView>(
+      ShopReservationsNotifier.new,
+    );
 
 class ShopReservationsNotifier extends AsyncNotifier<ShopReservationsPage> {
   ShopReservationsNotifier(this.view);
@@ -32,6 +33,7 @@ class ShopReservationsNotifier extends AsyncNotifier<ShopReservationsPage> {
 
   @override
   Future<ShopReservationsPage> build() async {
+    ref.watch(activeGymIdProvider);
     final repository = ref.watch(shopRepositoryProvider);
     if (repository == null) throw StateError('No shop data.');
     return repository.getReservations(view);
@@ -47,8 +49,9 @@ class ShopReservationsNotifier extends AsyncNotifier<ShopReservationsPage> {
     _isLoadingMore = true;
     try {
       final page = await repository.getReservations(view, cursor: cursor);
-      // The list was reloaded meanwhile: this page no longer follows it.
-      if (!identical(state.value, current)) return;
+      // The page closed or the list was reloaded meanwhile (a gym switch):
+      // this page no longer follows it.
+      if (!ref.mounted || !identical(state.value, current)) return;
       state = AsyncData(
         ShopReservationsPage(
           items: [...current.items, ...page.items],
