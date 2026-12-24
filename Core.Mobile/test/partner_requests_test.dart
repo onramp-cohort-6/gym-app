@@ -207,7 +207,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('no longer pending'), findsOneWidget);
-    expect(adapter.requests.where((r) => r.method == 'GET'), hasLength(2));
+    expect(
+      adapter.requestsAfterHome.where((r) => r.method == 'GET'),
+      hasLength(2),
+    );
   });
 
   testWidgets('each tab has its own empty state', (tester) async {
@@ -240,7 +243,7 @@ void main() {
       switches: const FeatureSwitches(off: {FeatureKeys.trainTogether}),
     );
 
-    expect(adapter.requests, isEmpty);
+    expect(adapter.requestsAfterHome, isEmpty);
     expect(find.text('Coming soon'), findsOneWidget);
   });
 

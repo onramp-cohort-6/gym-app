@@ -140,6 +140,15 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.knowledgeManage],
     },
     {
+        key: 'feedModeration',
+        path: '/gym/feed-moderation',
+        component: lazyFeature(
+            FEATURE_KEYS.gymSocial,
+            () => import('@/features/gym/feed-moderation'),
+        ),
+        authority: [PERMISSION.moderationManage],
+    },
+    {
         key: 'checkInSetup',
         path: '/gym/check-in-qr',
         component: lazy(() => import('@/features/gym/check-in-setup')),
@@ -204,6 +213,24 @@ export const protectedRoutes: Routes = [
             () => import('@/features/gym/check-in-log'),
         ),
         authority: [PERMISSION.checkInManage],
+    },
+    {
+        key: 'membershipPlans',
+        path: '/gym/membership-plans',
+        component: lazyFeature(
+            FEATURE_KEYS.gymAccounting,
+            () => import('@/features/gym/membership-plans'),
+        ),
+        authority: [PERMISSION.membershipsManage],
+    },
+    {
+        key: 'subscriptions',
+        path: '/gym/subscriptions',
+        component: lazyFeature(
+            FEATURE_KEYS.gymAccounting,
+            () => import('@/features/gym/subscriptions'),
+        ),
+        authority: [PERMISSION.membershipsManage],
     },
     {
         key: 'shopCategories',
