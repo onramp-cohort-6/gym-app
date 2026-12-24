@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Core.Domain.Chat;
 using Core.Domain.Identity;
 using Core.Domain.Moderation;
+using Core.Domain.Social;
 
 namespace Core.Infrastructure.Persistence.Configurations;
 
@@ -59,6 +60,8 @@ public sealed class MessageConfiguration : IEntityTypeConfiguration<Message>
         builder.HasOne<Conversation>().WithMany().HasForeignKey(x => x.ConversationId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<User>().WithMany().HasForeignKey(x => x.SenderUserId).OnDelete(DeleteBehavior.NoAction);
 
+        builder.HasOne<Post>().WithMany().HasForeignKey(x => x.ReplyToStoryId).OnDelete(DeleteBehavior.NoAction);
+
         builder.Property(x => x.Body).IsRequired().HasMaxLength(Message.BodyMaxLength);
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired().HasDefaultValue(MessageStatus.Sent);
 
@@ -84,6 +87,8 @@ public sealed class ReportCaseConfiguration : IEntityTypeConfiguration<ReportCas
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.HasOne<Workspace>().WithMany().HasForeignKey(x => x.WorkspaceId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<Post>().WithMany().HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<Comment>().WithMany().HasForeignKey(x => x.CommentId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<Message>().WithMany().HasForeignKey(x => x.MessageId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<User>().WithMany().HasForeignKey(x => x.ReportedUserId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<User>().WithMany().HasForeignKey(x => x.ResolvedByUserId).OnDelete(DeleteBehavior.NoAction);
