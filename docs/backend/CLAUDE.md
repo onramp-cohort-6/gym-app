@@ -312,6 +312,11 @@ Every gym has a `GymSettings` row (key = workspace id) with a unique `JoinCode` 
 
 ---
 
+### Gym services (M3.1-B)
+`Features/Booking/` over `IGymServiceRepository`. All four requests carry `[RequiresFeature(gym.services)]`; `Service` is `IGymScoped`, so another gym's id is 404. No table links a service to a coach or space: `ServiceMapping` derives `coaches[]`, `spaceName`, `nextSession` and `spotsLeft` from the upcoming `Scheduled` sessions (`Approved` and `CancelRequested` bookings take a place). The list is keyset paged, newest first, with `CursorCodec` (`createdAt` + id), the codec for other cursor pages too. Contract: `docs/gym/api-contract.md` (M3).
+
+---
+
 ## Domain Model
 
 ```
@@ -486,6 +491,10 @@ Populated automatically by `AuditableEntityInterceptor` — never set manually.
 | Media | POST | `/api/v1/media/uploads` | authenticated; body `{ kind, mimeType, sizeBytes, width, height }`; returns `{ id, uploadUrl, headers, expiresAt }`; 409 `Media.StorageNotConfigured` unless storage is R2 |
 | Media | POST | `/api/v1/media/{id}/uploaded` | authenticated (owner only); verifies the stored object, returns `{ id, kind, status, failureReason, readyAt }` |
 | Media | GET | `/api/v1/media/{id}` | authenticated (owner only); same status body; another member's or gym's id is 404 `Media.NotFound` |
+| Services | GET | `/api/v1/services` | authenticated member (`gym.services`); cursor page; `kind?`, `date?`; `services.manage` also sees inactive ones |
+| Services | GET | `/api/v1/services/{id}` | authenticated member (`gym.services`); 404 `Service.NotFound` |
+| Services | POST | `/api/v1/services` | `services.manage` (`gym.services`) |
+| Services | PUT | `/api/v1/services/{id}` | `services.manage` (`gym.services`); `isActive: false` switches it off, there is no delete |
 | Activity | GET | `/api/v1/activity` | `activity.read` |
 | Activity | GET | `/api/v1/activity/users/{userId}` | `activity.read` |
 | Activity | GET | `/api/v1/activity/entities/{type}/{id}` | `activity.read` |
