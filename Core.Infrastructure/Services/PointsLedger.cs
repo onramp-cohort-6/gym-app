@@ -49,6 +49,10 @@ public sealed class PointsLedger(CoreDbContext dbContext) : IPointsLedger
         var multiplier = window is > 1 ? window : null;
         var wanted = request.Points * (multiplier ?? 1);
 
+        // Only points earned by a rule are cut by the daily cap. Challenge prizes (full prize, not added to EarnedToday), staff awards
+        // and refunds never are, whatever the caller passes.
+        var capped = request.CountsTowardCap && request.Reason == PointReason.Rule;
+
         Guid? ruleId = null;
         if (request.RuleCode is not null)
             ruleId = await dbContext.PointRules.IgnoreQueryFilters().AsNoTracking()
@@ -86,7 +90,7 @@ public sealed class PointsLedger(CoreDbContext dbContext) : IPointsLedger
             update.Parameters.AddWithValue("w", request.WorkspaceId);
             update.Parameters.AddWithValue("u", request.UserId);
             update.Parameters.AddWithValue("day", request.LocalDate);
-            update.Parameters.AddWithValue("capped", request.CountsTowardCap);
+            update.Parameters.AddWithValue("capped", capped);
             update.Parameters.AddWithValue("wanted", wanted);
             update.Parameters.AddWithValue("cap", cap);
             update.Parameters.Add(new NpgsqlParameter("lastCheckIn", NpgsqlTypes.NpgsqlDbType.Date) { Value = (object?)request.LastCheckInDate ?? DBNull.Value });

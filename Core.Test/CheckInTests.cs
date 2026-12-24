@@ -240,15 +240,15 @@ public sealed class CheckInTests(PgContainerFixture pg) : IntegrationTestBase(pg
         Assert.NotNull((await db.MemberPoints.SingleAsync()).LastCheckInDate);
     }
 
-    /// <summary>The visit that reaches 3 in the gym-local week also pays the weekly bonus rule.</summary>
+    /// <summary>The visit that reaches 4 in the gym-local week also pays the weekly bonus rule; the 3rd visit pays nothing extra.</summary>
     [Fact]
-    public async Task Third_visit_of_the_week_pays_the_weekly_bonus()
+    public async Task Fourth_visit_of_the_week_pays_the_weekly_bonus()
     {
         var (gym, token, member) = await SeedGymWithMemberAsync();
-        await SeedRulesAsync(gym, (Core.Domain.Points.PointRuleCodes.CheckIn, 50), (Core.Domain.Points.PointRuleCodes.Streak3, 25));
+        await SeedRulesAsync(gym, (Core.Domain.Points.PointRuleCodes.CheckIn, 50), (Core.Domain.Points.PointRuleCodes.Streak3, 25), (Core.Domain.Points.PointRuleCodes.Streak4, 40));
         var today = Core.Application.Common.GymTime.GymTime.Today(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Asia/Beirut"));
         var (weekStart, _) = Core.Application.Common.GymTime.GymTime.WeekRange(today);
-        var others = Enumerable.Range(0, 7).Select(weekStart.AddDays).Where(d => d != today).Take(2).ToList();
+        var others = Enumerable.Range(0, 7).Select(weekStart.AddDays).Where(d => d != today).Take(3).ToList();
         await using (var db = TenantDb(gym.Id))
         {
             foreach (var day in others)
@@ -262,9 +262,9 @@ public sealed class CheckInTests(PgContainerFixture pg) : IntegrationTestBase(pg
         var result = await CheckInAsync(gym, member, token, GymLat, GymLon);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(3, result.Value!.WeekVisits);
-        Assert.Equal(75, result.Value.PointsEarned);
-        Assert.Equal(["Check-in", "3 visits this week"], result.Value.Breakdown.Select(l => l.Label));
+        Assert.Equal(4, result.Value!.WeekVisits);
+        Assert.Equal(90, result.Value.PointsEarned);
+        Assert.Equal(["Check-in", "4 visits this week"], result.Value.Breakdown.Select(l => l.Label));
     }
 
     private async Task SeedRulesAsync(Workspace gym, params (string Code, int Points)[] rules)

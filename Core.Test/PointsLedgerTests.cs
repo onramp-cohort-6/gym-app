@@ -92,10 +92,15 @@ public sealed class PointsLedgerTests(PgContainerFixture pg) : IntegrationTestBa
         await ledger.EarnAsync(Earn(gym, member, 300));
         var nextDay = await ledger.EarnAsync(Earn(gym, member, 120, day: Today.AddDays(1)));
         var bonus = await ledger.EarnAsync(Earn(gym, member, 250, capped: false, day: Today.AddDays(1), reason: PointReason.ChallengeBonus));
+        // A challenge prize is never cut by the cap even if the caller forgets to say so, and does not use up the day's 300.
+        var prize = await ledger.EarnAsync(Earn(gym, member, 250, capped: true, day: Today.AddDays(1), reason: PointReason.ChallengeBonus));
+        var afterPrize = await ledger.EarnAsync(Earn(gym, member, 100, day: Today.AddDays(1)));
 
         Assert.Equal(120, nextDay.Value!.Points);
         Assert.Equal((250, (int?)null), (bonus.Value!.Points, bonus.Value.OriginalPoints));
-        Assert.Equal((670, 670, 2, 670), await StateAsync(gym, member));
+        Assert.Equal((250, (int?)null), (prize.Value!.Points, prize.Value.OriginalPoints));
+        Assert.Equal(100, afterPrize.Value!.Points);
+        Assert.Equal((1020, 1020, 2, 1020), await StateAsync(gym, member));
     }
 
     /// <summary>Five awards at the same moment still add up to the cap and no more.</summary>
