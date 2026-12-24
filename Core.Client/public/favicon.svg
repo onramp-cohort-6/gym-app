@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#2a85ff"/>
-  <!-- Main panel — top-left -->
-  <rect x="9" y="8" width="21" height="30" rx="4" fill="white"/>
-  <!-- Header panel — top-right -->
-  <rect x="34" y="8" width="21" height="13" rx="4" fill="white" fill-opacity="0.78"/>
-  <!-- Content panel — bottom-right -->
-  <rect x="34" y="25" width="21" height="31" rx="4" fill="white" fill-opacity="0.48"/>
-  <!-- Footer panel — bottom-left -->
-  <rect x="9" y="42" width="21" height="14" rx="4" fill="white" fill-opacity="0.28"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- GymHive: a hive cell holding a dumbbell. -->
+  <path d="M32 2 58 17v30L32 62 6 47V17Z" fill="#ea0142"/>
+  <g fill="#ffffff">
+    <rect x="20" y="29" width="24" height="6"/>
+    <rect x="15" y="21" width="7" height="22" rx="2"/>
+    <rect x="42" y="21" width="7" height="22" rx="2"/>
+    <rect x="11" y="26" width="4" height="12" rx="1.5"/>
+    <rect x="49" y="26" width="4" height="12" rx="1.5"/>
+  </g>
 </svg>
