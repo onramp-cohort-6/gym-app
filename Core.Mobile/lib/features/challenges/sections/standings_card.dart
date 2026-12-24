@@ -107,17 +107,22 @@ class _Row extends StatelessWidget {
                 image: avatar == null ? null : NetworkImage(avatar),
               ),
             ),
+            // The count moves below a name that leaves it no room.
             Expanded(
-              child: Text(row.member.displayName, style: textTheme.titleMedium),
-            ),
-            Expanded(
-              child: Text(
-                l10n.challengeCheckIns(
-                  row.checkIns,
-                  challengeNumber(context, row.checkIns),
-                ),
-                textAlign: TextAlign.end,
-                style: textTheme.labelLarge!.tabular,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.md,
+                children: [
+                  Text(row.member.displayName, style: textTheme.titleMedium),
+                  Text(
+                    l10n.challengeCheckIns(
+                      row.checkIns,
+                      challengeNumber(context, row.checkIns),
+                    ),
+                    style: textTheme.labelLarge!.tabular,
+                  ),
+                ],
               ),
             ),
           ],
