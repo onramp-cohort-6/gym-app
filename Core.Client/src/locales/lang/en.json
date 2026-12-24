@@ -1195,8 +1195,39 @@
                 "bothCoordinates": "Enter both latitude and longitude, or leave both empty."
             }
         },
+        "joinRequests": {
+            "title": "Join requests",
+            "statusFilter": "Request status",
+            "person": "Name",
+            "requestedAt": "Asked to join",
+            "invitedBy": "Invited by",
+            "gymCode": "Gym code",
+            "decidedAt": "Rejected on",
+            "decidedBy": "Rejected by",
+            "approve": {
+                "action": "Approve",
+                "title": "Approve this request?",
+                "message": "{{name}} becomes a member of the gym.",
+                "done": "{{name}} is now a member."
+            },
+            "reject": {
+                "action": "Reject",
+                "title": "Reject this request?",
+                "message": "{{name}} will not join the gym. They can ask again later.",
+                "done": "The request from {{name}} was rejected."
+            },
+            "reason": "Reason (optional). It is sent to the person.",
+            "back": "Back",
+            "notPending": "This request was already handled.",
+            "failed": "Could not save the decision. Try again.",
+            "loadFailed": "Could not load the join requests."
+        },
         "members": {
             "title": "Members",
+            "tabs": {
+                "members": "Members",
+                "pending": "Pending"
+            },
             "search": "Search by name",
             "statusFilter": "Membership",
             "roleFilter": "Role",

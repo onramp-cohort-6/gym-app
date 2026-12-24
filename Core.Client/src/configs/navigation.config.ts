@@ -66,7 +66,7 @@ const navigationConfig: NavigationTree[] = [
                 translateKey: 'nav.gymMembers',
                 icon: 'gymMembers',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [PERMISSION.usersRead],
+                authority: [PERMISSION.usersRead, PERMISSION.checkInManage],
                 subMenu: [],
             },
             {
