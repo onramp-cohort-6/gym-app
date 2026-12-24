@@ -14683,8 +14683,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "post": {
         "tags": [
@@ -14737,8 +14736,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/services/{id}": {
@@ -14784,10 +14782,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Service.NotFound"
         ]
       },
       "put": {
@@ -14852,10 +14846,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Service.NotFound"
         ]
       }
     },
