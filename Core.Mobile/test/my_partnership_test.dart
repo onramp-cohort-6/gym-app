@@ -183,7 +183,7 @@ void main() {
       switches: const FeatureSwitches(off: {FeatureKeys.trainTogether}),
     );
 
-    expect(adapter.requests, isEmpty);
+    expect(adapter.requestsAfterHome, isEmpty);
     expect(find.text('Coming soon'), findsOneWidget);
   });
 

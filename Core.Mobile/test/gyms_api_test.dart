@@ -69,6 +69,7 @@ void main() {
           'roleLevel': 3,
           'isCurrent': true,
           'isWorkspaceActive': true,
+          'kind': 1,
           'displayName': 'Harbor',
           'logoUrl': null,
           'timeZone': 'Asia/Beirut',

@@ -73,6 +73,7 @@ final _screens = <(String, SessionState)>[
   (AppRoutes.leaveGym, _active),
   (AppRoutes.chats, _active),
   (AppRoutes.generalChannel, _active),
+  (AppRoutes.directChat('c1'), _active),
   (AppRoutes.partners, _active),
   (AppRoutes.buddies, _active),
   (AppRoutes.member('u1'), _active),

@@ -42,6 +42,13 @@ class AccountApi {
     );
   }
 
+  /// The keys of the features that are on for the member in the session gym: platform, gym and member switches
+  /// combined by the server. Null when the server sends no list. `GET /me/policy`.
+  Future<Set<String>?> enabledFeatures() => guard(
+    () async =>
+        requirePayload((await _client.mePolicyGet()).payload).features?.toSet(),
+  );
+
   /// The member's signed-in devices, the current one marked.
   Future<List<SessionResponse>> sessions() => guard(
     () async =>
