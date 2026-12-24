@@ -22,3 +22,10 @@ String shopPoints(BuildContext context, int points) =>
 
 String shopNumber(BuildContext context, int number) =>
     NumberFormat.decimalPattern(_language(context)).format(number);
+
+/// A UTC [time] in the phone's time zone, such as "Wed, Dec 23, 6:30 PM".
+String shopDateTime(BuildContext context, DateTime time) {
+  final format = DateFormat.MMMEd(_language(context)).add_jm()
+    ..useNativeDigits = false;
+  return format.format(time.toLocal());
+}

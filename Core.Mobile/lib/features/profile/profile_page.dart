@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
+import 'package:gymhive/app/feature_switches.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/app/staff_shortcuts_provider.dart';
 import 'package:gymhive/features/profile/profile_providers.dart';
@@ -26,6 +27,9 @@ class ProfilePage extends ConsumerWidget {
             .watch(staffShortcutsProvider(ref.watch(activeGymIdProvider)))
             .value !=
         null;
+    final hasShop = ref
+        .watch(featureSwitchesProvider)
+        .isEnabled(FeatureKeys.shop);
     return Scaffold(
       appBar: AppTopBar(title: l10n.navProfile),
       body: SafeArea(
@@ -57,11 +61,12 @@ class ProfilePage extends ConsumerWidget {
                 title: l10n.screenMyBookings,
                 route: AppRoutes.bookings,
               ),
-              _Shortcut(
-                icon: Symbols.shopping_bag,
-                title: l10n.screenMyReservations,
-                route: AppRoutes.reservations,
-              ),
+              if (hasShop)
+                _Shortcut(
+                  icon: Symbols.shopping_bag,
+                  title: l10n.screenMyReservations,
+                  route: AppRoutes.reservations,
+                ),
               _Shortcut(
                 icon: Symbols.lock,
                 title: l10n.screenPrivacy,

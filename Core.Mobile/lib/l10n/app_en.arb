@@ -248,6 +248,20 @@
   },
   "validationDate": "Enter a real date as DDMMYYYY.",
   "fieldDateOfBirthFormat": "DDMMYYYY",
+  "homeReel": "Reel",
+  "homeLikes": "{count, plural, =1{1 like} other{{count} likes}}",
+  "@homeLikes": {"placeholders": {"count": {"type": "int"}}},
+  "homeComments": "{count, plural, =1{1 comment} other{{count} comments}}",
+  "@homeComments": {"placeholders": {"count": {"type": "int"}}},
+  "homeEmptyTitle": "No posts yet",
+  "homeEmptyMessage": "Posts and reels from your gym will show here.",
+  "homeLoadMoreFailed": "Could not load more posts.",
+  "homeYourStory": "Your story",
+  "homeYourStoryAdd": "Add to your story",
+  "homeStoryNew": "{name}, new story",
+  "@homeStoryNew": {"placeholders": {"name": {"type": "String"}}},
+  "homeStorySeen": "{name}, story already seen",
+  "@homeStorySeen": {"placeholders": {"name": {"type": "String"}}},
   "exploreSubtitle": "Challenges, leaderboard, coaching, gear and AI tools.",
   "exploreChallenges": "Challenges",
   "exploreChallengesSubtitle": "Join a challenge and earn points",
@@ -1107,18 +1121,108 @@
   "partnershipKeepActive": "Keep active",
   "partnershipPair": "{me} & {partner}",
   "@partnershipPair": {"placeholders": {"me": {"type": "String"}, "partner": {"type": "String"}}},
-  "homeReel": "Reel",
-  "homeLikes": "{count, plural, =1{1 like} other{{count} likes}}",
-  "@homeLikes": {"placeholders": {"count": {"type": "int"}}},
-  "homeComments": "{count, plural, =1{1 comment} other{{count} comments}}",
-  "@homeComments": {"placeholders": {"count": {"type": "int"}}},
-  "homeEmptyTitle": "No posts yet",
-  "homeEmptyMessage": "Posts and reels from your gym will show here.",
-  "homeLoadMoreFailed": "Could not load more posts.",
-  "homeYourStory": "Your story",
-  "homeYourStoryAdd": "Add to your story",
-  "homeStoryNew": "{name}, new story",
-  "@homeStoryNew": {"placeholders": {"name": {"type": "String"}}},
-  "homeStorySeen": "{name}, story already seen",
-  "@homeStorySeen": {"placeholders": {"name": {"type": "String"}}}
+  "chatSeen": "Seen",
+  "chatReadOnly": "This training partnership has ended. The chat is kept as read-only.",
+  "chatLoadOlder": "Load earlier messages",
+  "chatLoadOlderError": "Could not load earlier messages.",
+  "chatNotFoundTitle": "Chat not found",
+  "chatNotFoundMessage": "It may belong to another gym.",
+  "chatDirectEmptyMessage": "Say hello to {name}.",
+  "@chatDirectEmptyMessage": {"placeholders": {"name": {"type": "String"}}},
+  "chatDirectMute": "Mute chat",
+  "chatDirectUnmute": "Unmute chat",
+  "chatPartnerProfile": "Training Partner · View Profile",
+  "chatRepliedToStory": "Replied to {name}'s story",
+  "@chatRepliedToStory": {"placeholders": {"name": {"type": "String"}}},
+  "chatRepliedToYourStory": "Replied to your story",
+  "chatToday": "Today",
+  "chatYesterday": "Yesterday",
+  "shopQuantityValue": "Quantity: {quantity}",
+  "@shopQuantityValue": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPayTitle": "How do you want to pay?",
+  "shopPayCounter": "Pay at the counter",
+  "shopPayCounterHint": "{price} when you collect it",
+  "@shopPayCounterHint": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPayPoints": "Use points",
+  "shopPayPointsHint": "{points}, taken when you reserve",
+  "@shopPayPointsHint": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "shopYourBalance": "Your balance: {points}",
+  "@shopYourBalance": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "shopBalanceAfter": "Balance after: {points}",
+  "@shopBalanceAfter": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPointsNotAccepted": "This product can't be paid with points.",
+  "shopTooMany": "You can reserve up to {max} of this product at a time.",
+  "@shopTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCollectHint": "Show your reservation number at the front desk. If you cancel or it expires, points you paid come back.",
+  "shopConfirm": "Confirm reservation",
+  "shopReserveFailed": "We couldn't confirm your reservation. Try again: it won't be reserved twice.",
+  "shopReservedTitle": "Reserved",
+  "shopReservedNumber": "Reservation {number}",
+  "@shopReservedNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "shopCollectBefore": "Collect it at the front desk before {time}.",
+  "@shopCollectBefore": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shopDueAtCounter": "{price} to pay at the counter",
+  "@shopDueAtCounter": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPaidPoints": "Paid with {points}",
+  "@shopPaidPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  }
 }
