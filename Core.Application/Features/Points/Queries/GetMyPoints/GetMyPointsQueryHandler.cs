@@ -13,10 +13,10 @@ public sealed class GetMyPointsQueryHandler(
     IPointsQueryRepository points,
     IGymTimeZoneProvider gymTimeZoneProvider) : IRequestHandler<GetMyPointsQuery, Result<PointsSummaryDto>>
 {
-    /// <summary>The weekly visit bonuses by visits in the gym-local week (ER v4.2: the 3rd is the streak rule, 6 and 7 are seeded switched off).</summary>
+    /// <summary>The weekly visit bonuses by visits in the gym-local week (card #162: 4th and 5th, plus 6th and 7th that are seeded switched off; the 3rd pays nothing).</summary>
     public static readonly IReadOnlyDictionary<int, string> VisitBonusRules = new Dictionary<int, string>
     {
-        [3] = PointRuleCodes.Streak3, [4] = PointRuleCodes.Streak4, [5] = PointRuleCodes.Streak5,
+        [4] = PointRuleCodes.Streak4, [5] = PointRuleCodes.Streak5,
         [6] = PointRuleCodes.Visit6, [7] = PointRuleCodes.Visit7,
     };
 
