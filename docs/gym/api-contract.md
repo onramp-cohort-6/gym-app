@@ -206,11 +206,11 @@ Feature key: `gym.services`.
 | GET | `/spaces` | `services.manage` | | items[]: id, name, concurrentSessions, slotMinutes, isActive, hours[] (dayOfWeek, opensAt, closesAt) | |
 | POST | `/spaces` | `services.manage` | name, concurrentSessions, slotMinutes?, isActive, hours[] | The new space | 422 `Space.InvalidHours` |
 | PUT | `/spaces/{id}` | `services.manage` | Same as create. hours replaces the whole set | The updated space | 404 `Space.NotFound`, 422 `Space.InvalidHours` |
-| GET | `/coaches` | `services.manage` or `availability.manage` | | items[]: userId, displayName, avatarUrl | |
+| GET | `/coaches` | `services.manage` or `availability.manage` | | items[]: userId, displayName, avatarUrl. A coach is an active member with the Coach role; ordered by name | 403 `Availability.NotAllowed` |
 | GET | `/coaches/{userId}/availability` | `availability.manage` (own hours), else `services.manage` | | weekly[] (dayOfWeek, startTime, endTime), timeOff[] (id, startsAt, endsAt, reason) | 404 `Member.NotFound`, 403 `Availability.NotAllowed` |
-| PUT | `/coaches/{userId}/availability` | same | weekly[]. Replaces the set | weekly[] | 422 `Availability.InvalidRange`, 422 `Availability.Overlap` |
-| POST | `/coaches/{userId}/time-off` | same | startsAt, endsAt, reason? | id, startsAt, endsAt, reason | 422 `TimeOff.InvalidRange` |
-| DELETE | `/coaches/{userId}/time-off/{id}` | same | | | 404 `TimeOff.NotFound` |
+| PUT | `/coaches/{userId}/availability` | same | weekly[]. Replaces the set | weekly[] | 404 `Member.NotFound`, 403 `Availability.NotAllowed`, 422 `Availability.InvalidRange`, 422 `Availability.Overlap` |
+| POST | `/coaches/{userId}/time-off` | same | startsAt, endsAt, reason? | id, startsAt, endsAt, reason | 404 `Member.NotFound`, 403 `Availability.NotAllowed`, 422 `TimeOff.InvalidRange` |
+| DELETE | `/coaches/{userId}/time-off/{id}` | same | | | 404 `Member.NotFound`, 403 `Availability.NotAllowed`, 404 `TimeOff.NotFound` |
 | GET | `/sessions` | `services.manage` | from, to (gym-local dates, max 31 days, not paged); serviceId?, coachUserId?, spaceId?, status? | The `/services/{id}/sessions` fields plus serviceId, seriesId, bookedCount | 422 `Session.RangeTooLong` |
 | POST | `/sessions` | `services.manage` | serviceId, coachUserId?, spaceId?, localDate, startTime, capacity?, repeatUntil? (makes a weekly series; 4 weeks of sessions are created now, a job adds the rest) | sessionId?, seriesId?, sessions[] created | 404 `Service.NotFound`, 422 `Session.OutsideCoachHours`, 409 `Session.CoachTimeOff`, 409 `Session.CoachBusy`, 409 `Session.SpaceBusy`, 422 `Session.InPast` |
 | PUT | `/sessions/{id}` | `services.manage` | Move one session: localDate, startTime, coachUserId?, spaceId?, capacity?, notifyMembers. Its bookings stay | The updated session | 404 `Session.NotFound`, plus the 409 and 422 codes of create |

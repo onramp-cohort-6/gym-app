@@ -486,6 +486,10 @@ Populated automatically by `AuditableEntityInterceptor` — never set manually.
 | Media | POST | `/api/v1/media/uploads` | authenticated; body `{ kind, mimeType, sizeBytes, width, height }`; returns `{ id, uploadUrl, headers, expiresAt }`; 409 `Media.StorageNotConfigured` unless storage is R2 |
 | Media | POST | `/api/v1/media/{id}/uploaded` | authenticated (owner only); verifies the stored object, returns `{ id, kind, status, failureReason, readyAt }` |
 | Media | GET | `/api/v1/media/{id}` | authenticated (owner only); same status body; another member's or gym's id is 404 `Media.NotFound` |
+| Coaches | GET | `/api/v1/coaches` | `services.manage` or `availability.manage` (handler-gated, `gym.services` feature) |
+| Coaches | GET, PUT | `/api/v1/coaches/{userId}/availability` | own hours with `availability.manage`, else `services.manage`; PUT replaces the weekly set |
+| Coaches | POST | `/api/v1/coaches/{userId}/time-off` | same as availability |
+| Coaches | DELETE | `/api/v1/coaches/{userId}/time-off/{id}` | same as availability |
 | Activity | GET | `/api/v1/activity` | `activity.read` |
 | Activity | GET | `/api/v1/activity/users/{userId}` | `activity.read` |
 | Activity | GET | `/api/v1/activity/entities/{type}/{id}` | `activity.read` |
