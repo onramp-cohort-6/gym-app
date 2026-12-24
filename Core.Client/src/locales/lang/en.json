@@ -30,21 +30,26 @@
         "spaces": "Spaces",
         "gym": "Gym",
         "checkInSetup": "Check-in QR",
+        "moderation": "Moderation",
+        "generalChat": "General channel",
         "gymSettings": "Gym settings",
         "aiUsage": "AI usage",
         "checkInLog": "Check-in log",
         "gymMembers": "Members",
         "gymKnowledge": "Knowledge base",
+        "gymEscalations": "Escalations",
         "dashboard": "Dashboard",
         "userManagement": "User Management",
         "accountRolesPermissions": "Roles & Permissions",
         "notifications": "Notifications",
+        "bookingRequests": "Booking requests",
         "reportCases": "Report cases",
         "shopCategories": "Categories",
         "shopProducts": "Products",
         "shopReservations": "Reservations",
         "pointRules": "Point rules",
         "adjustPoints": "Adjust points",
+        "challenges": "Challenges",
         "membershipPlans": "Membership plans",
         "subscriptions": "Subscriptions"
     },
@@ -832,6 +837,27 @@
         }
     },
     "gym": {
+        "generalChat": {
+            "title": "General channel",
+            "refresh": "Refresh",
+            "remove": "Remove",
+            "restore": "Restore",
+            "removeTitle": "Remove this message?",
+            "removeMessage": "Members will see that staff removed it. You can restore it later.",
+            "reason": "Reason",
+            "cancel": "Cancel",
+            "removedByStaff": "removed by staff",
+            "deletedBySender": "Deleted by the sender",
+            "hidden": "Message removed.",
+            "restored": "Message restored.",
+            "hideFailed": "Could not remove the message.",
+            "restoreFailed": "Could not restore the message.",
+            "loadFailed": "Could not load the channel.",
+            "loadOlder": "Load older messages",
+            "empty": "No messages yet.",
+            "noChannel": "This gym has no General channel.",
+            "unavailable": "Not available yet."
+        },
         "checkIn": {
             "title": "Check-in QR and join code",
             "qrTitle": "Check-in QR",
@@ -923,6 +949,63 @@
             "reasonTooLong": "At most 200 characters"
         },
         "unavailable": "Not available yet.",
+        "bookings": {
+            "title": "Booking requests",
+            "search": "Search by member name",
+            "loadFailed": "Could not load the bookings.",
+            "retry": "Try again",
+            "member": "Member",
+            "service": "Service",
+            "when": "Date and time",
+            "statusHeader": "Status",
+            "decided": "Decided by",
+            "allStatuses": "All statuses",
+            "allServices": "All services",
+            "from": "From date",
+            "to": "To date",
+            "oneSession": "One session only",
+            "oneMember": "One member only",
+            "status": {
+                "Requested": "Requested",
+                "Approved": "Approved",
+                "Rejected": "Rejected",
+                "Withdrawn": "Withdrawn",
+                "CancelRequested": "Cancel requested",
+                "Cancelled": "Cancelled",
+                "Attended": "Attended",
+                "NoShow": "No-show"
+            },
+            "moves": {
+                "approve": "Approve",
+                "reject": "Reject",
+                "cancel": "Cancel booking",
+                "acceptCancel": "Accept cancellation",
+                "keep": "Keep booking",
+                "attended": "Mark attended",
+                "noShow": "Mark no-show"
+            },
+            "confirmTitle": {
+                "approve": "Approve this booking?",
+                "reject": "Reject this booking?",
+                "cancel": "Cancel this booking?",
+                "acceptCancel": "Accept the cancellation?",
+                "keep": "Keep this booking?",
+                "attended": "Mark as attended?",
+                "noShow": "Mark as no-show?"
+            },
+            "confirmMessage": "{{member}}, {{service}}",
+            "staffNote": "Note (optional)",
+            "back": "Back",
+            "saved": "Booking updated.",
+            "failed": "Could not update the booking.",
+            "errors": {
+                "Booking": {
+                    "NotFound": "This booking no longer exists.",
+                    "InvalidStatusMove": "This move isn't allowed.",
+                    "SessionFull": "The session is full."
+                }
+            }
+        },
         "shop": {
             "categories": "Categories",
             "addCategory": "Add category",
@@ -1054,6 +1137,58 @@
             "loadMore": "Load more",
             "retry": "Retry"
         },
+        "challenges": {
+            "title": "Challenges",
+            "add": "Add challenge",
+            "edit": "Edit challenge",
+            "delete": "Delete",
+            "cancel": "Cancel",
+            "save": "Save",
+            "search": "Search challenges...",
+            "created": "Challenge saved as a draft",
+            "updated": "Challenge saved",
+            "removed": "Challenge deleted",
+            "deleteTitle": "Delete this challenge?",
+            "deleteMessage": "{{name}} will be removed.",
+            "saveFailed": "Could not save. Try again.",
+            "deleteFailed": "Could not delete. Try again.",
+            "loadFailed": "Could not load this.",
+            "retry": "Try again",
+            "name": "Title",
+            "description": "Description",
+            "starts": "Starts",
+            "ends": "Ends",
+            "participants": "Participants",
+            "status": "Status",
+            "allStatuses": "All statuses",
+            "statuses": {
+                "Draft": "Draft",
+                "Active": "Active",
+                "Ended": "Ended"
+            },
+            "goalNote": "Members are ranked by their number of check-ins.",
+            "lockedNote": "The dates and rewards cannot change after publishing.",
+            "cover": "Cover image",
+            "chooseCover": "Choose image",
+            "hasCover": "Has a cover image",
+            "coverFailed": "Could not upload the image.",
+            "reward": "Bonus points for place {{rank}}",
+            "required": "This field is required.",
+            "endAfterStart": "The end must be after the start.",
+            "rewardRule": "Enter a whole number over 30.",
+            "publish": "Publish",
+            "publishTitle": "Publish this challenge?",
+            "publishMessage": "Members will see {{name}}. Its dates and rewards cannot change afterwards.",
+            "published": "Challenge published",
+            "publishFailed": "Could not publish. Try again.",
+            "standings": "Standings",
+            "standingsNote": "Members who hide themselves from leaderboards are not listed.",
+            "noStandings": "No one has joined yet.",
+            "rank": "Place",
+            "member": "Member",
+            "checkIns": "Check-ins",
+            "loadMore": "Load more"
+        },
         "settings": {
             "title": "Gym settings",
             "adminOnly": "Only a gym admin can see and change these settings.",
@@ -1085,8 +1220,39 @@
                 "bothCoordinates": "Enter both latitude and longitude, or leave both empty."
             }
         },
+        "joinRequests": {
+            "title": "Join requests",
+            "statusFilter": "Request status",
+            "person": "Name",
+            "requestedAt": "Asked to join",
+            "invitedBy": "Invited by",
+            "gymCode": "Gym code",
+            "decidedAt": "Rejected on",
+            "decidedBy": "Rejected by",
+            "approve": {
+                "action": "Approve",
+                "title": "Approve this request?",
+                "message": "{{name}} becomes a member of the gym.",
+                "done": "{{name}} is now a member."
+            },
+            "reject": {
+                "action": "Reject",
+                "title": "Reject this request?",
+                "message": "{{name}} will not join the gym. They can ask again later.",
+                "done": "The request from {{name}} was rejected."
+            },
+            "reason": "Reason (optional). It is sent to the person.",
+            "back": "Back",
+            "notPending": "This request was already handled.",
+            "failed": "Could not save the decision. Try again.",
+            "loadFailed": "Could not load the join requests."
+        },
         "members": {
             "title": "Members",
+            "tabs": {
+                "members": "Members",
+                "pending": "Pending"
+            },
             "search": "Search by name",
             "statusFilter": "Membership",
             "roleFilter": "Role",
@@ -1156,6 +1322,54 @@
                 "unavailable": "The server cannot save this choice yet.",
                 "failed": "Could not save the choice."
             }
+        },
+        "escalations": {
+            "title": "Escalations",
+            "drawerTitle": "Escalation",
+            "open": "Open escalation",
+            "member": "Member",
+            "question": "Question",
+            "reason": "Why it came to you",
+            "status": "Status",
+            "createdAt": "Asked",
+            "allStatuses": "All statuses",
+            "statuses": {
+                "Open": "Open",
+                "Answered": "Answered",
+                "Closed": "Closed"
+            },
+            "reasons": {
+                "LowConfidence": "The assistant was not sure",
+                "UserAsked": "The member asked for staff"
+            },
+            "roles": {
+                "User": "Member",
+                "Assistant": "Assistant",
+                "Staff": "Staff"
+            },
+            "conversation": "Recent messages",
+            "noMessages": "No messages to show.",
+            "assignedTo": "Assigned to {{name}}",
+            "answeredOn": "Answered {{date}}",
+            "reply": "Your reply",
+            "draftHint": "The assistant drafted this. Check and edit it before you send it.",
+            "answer": "Answer",
+            "answered": "Answer sent to the member.",
+            "answerFailed": "Could not send the answer.",
+            "closeWithoutAnswer": "Close without answering",
+            "closeReason": "Reason (optional)",
+            "closeWarning": "A closed escalation cannot be reopened or answered.",
+            "keepOpen": "Keep open",
+            "confirmClose": "Close escalation",
+            "closed": "Escalation closed.",
+            "closeFailed": "Could not close the escalation.",
+            "readOnly": "This escalation is finished and cannot be changed.",
+            "notOpen": "This escalation is no longer open. It was reloaded.",
+            "notFound": "This escalation no longer exists.",
+            "loadFailed": "Could not load the escalations.",
+            "openFailed": "Could not open this escalation.",
+            "unavailable": "Not available yet.",
+            "retry": "Try again"
         },
         "knowledge": {
             "title": "Knowledge base",
@@ -1402,6 +1616,47 @@
         "save": "Save",
         "yes": "Yes",
         "no": "No",
+        "statuses": {
+            "PendingApproval": "Waiting for approval",
+            "Approved": "Approved",
+            "Rejected": "Rejected",
+            "Sent": "Message sent",
+            "Tracking": "Tracking",
+            "Returned": "Returned",
+            "NotReturned": "Did not return"
+        },
+        "groups": {
+            "Treatment": "Gets the message",
+            "Holdout": "Holdout (no message)"
+        },
+        "cases": {
+            "title": "Candidates",
+            "member": "Member",
+            "rule": "Rule",
+            "lastCheckIn": "Last check-in",
+            "daysInactive": "Days away",
+            "detected": "Detected",
+            "group": "Group",
+            "approvedBy": "Approved by",
+            "trackingEnds": "Tracking ends",
+            "returned": "Returned",
+            "allStatuses": "All statuses",
+            "allRules": "All rules",
+            "selected": "Selected: {{selected}}",
+            "clear": "Clear",
+            "approve": "Approve",
+            "reject": "Reject",
+            "approveTitle": "Approve campaign?",
+            "rejectTitle": "Reject cases?",
+            "approveQuestion": "Selected cases: {{selected}}. About {{percent}}% of them are held out at random and get no message.",
+            "rejectQuestion": "Selected cases: {{selected}}. No message will be sent to these members.",
+            "message": "Message (optional, replaces the rule text for this approval)",
+            "approved": "Approved: {{approved}}. Get the message: {{treatment}}. Held out: {{holdout}}.",
+            "rejected": "Rejected: {{rejected}}",
+            "limit": "You can select up to {{max}} cases at once.",
+            "loadFailed": "Could not load the candidates.",
+            "saveFailed": "Could not save. Try again."
+        },
         "rules": {
             "title": "Rules",
             "add": "Add rule",
@@ -1426,7 +1681,9 @@
         },
         "errors": {
             "invalidRule": "The rule is not valid. Check the values.",
-            "ruleNotFound": "This rule no longer exists."
+            "ruleNotFound": "This rule no longer exists.",
+            "caseNotFound": "Some selected cases no longer exist. The list was refreshed.",
+            "caseNotPending": "Some selected cases are no longer waiting for approval. The list was refreshed."
         }
     }
 }

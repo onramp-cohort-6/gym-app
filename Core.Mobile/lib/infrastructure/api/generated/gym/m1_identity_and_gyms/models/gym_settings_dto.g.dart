@@ -19,12 +19,14 @@ GymSettingsDto _$GymSettingsDtoFromJson(Map<String, dynamic> json) {
       'bookingCancelWindowHours',
       'partnerRequestExpiryDays',
       'declineWaitDays',
+      'joinRequiresApproval',
     ],
     disallowNullValues: const [
       'checkInRadiusMeters',
       'bookingCancelWindowHours',
       'partnerRequestExpiryDays',
       'declineWaitDays',
+      'joinRequiresApproval',
     ],
   );
   return GymSettingsDto(
@@ -45,6 +47,7 @@ GymSettingsDto _$GymSettingsDtoFromJson(Map<String, dynamic> json) {
     declineWaitDays: GymSettingsDto._read_declineWaitDays(
       json['declineWaitDays'],
     ),
+    joinRequiresApproval: json['joinRequiresApproval'] as bool,
     additionalProperties:
         GymSettingsDto._extras(json, 'additionalProperties') == null
         ? const {}
@@ -74,4 +77,5 @@ Map<String, dynamic> _$GymSettingsDtoToJson(
   'declineWaitDays': ?GymSettingsDto._write_declineWaitDays(
     instance.declineWaitDays,
   ),
+  'joinRequiresApproval': instance.joinRequiresApproval,
 };
