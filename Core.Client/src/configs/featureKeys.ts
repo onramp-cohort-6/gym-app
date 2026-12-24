@@ -55,6 +55,7 @@ export const NAVIGATION_FEATURES: Record<string, FeatureKey> = {
     'userManagement.roles': FEATURE_KEYS.roles,
     notifications: FEATURE_KEYS.notificationsInbox,
     activityLog: FEATURE_KEYS.activityLog,
+    'gym.bookingRequests': FEATURE_KEYS.gymServices,
     reportCases: FEATURE_KEYS.gymReports,
     comeback: FEATURE_KEYS.gymComeback,
     availability: FEATURE_KEYS.gymServices,

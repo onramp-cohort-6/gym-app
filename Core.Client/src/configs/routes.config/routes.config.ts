@@ -136,6 +136,15 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.checkInManage],
     },
     {
+        key: 'bookingRequests',
+        path: '/gym/bookings',
+        component: lazyFeature(
+            FEATURE_KEYS.gymServices,
+            () => import('@/features/gym/booking-requests'),
+        ),
+        authority: [PERMISSION.bookingsManage],
+    },
+    {
         key: 'reportCases',
         path: '/report-cases',
         component: lazyFeature(

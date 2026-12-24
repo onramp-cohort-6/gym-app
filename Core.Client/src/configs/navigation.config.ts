@@ -48,6 +48,7 @@ const navigationConfig: NavigationTree[] = [
         type: NAV_ITEM_TYPE_COLLAPSE,
         authority: [
             PERMISSION.checkInManage,
+            PERMISSION.bookingsManage,
             PERMISSION.shopManage,
             PERMISSION.shopFulfil,
             PERMISSION.pointsRulesManage,
@@ -75,6 +76,16 @@ const navigationConfig: NavigationTree[] = [
                 icon: 'checkInSetup',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [PERMISSION.checkInManage],
+                subMenu: [],
+            },
+            {
+                key: 'gym.bookingRequests',
+                path: '/gym/bookings',
+                title: 'Booking requests',
+                translateKey: 'nav.bookingRequests',
+                icon: 'bookingRequests',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.bookingsManage],
                 subMenu: [],
             },
             {
