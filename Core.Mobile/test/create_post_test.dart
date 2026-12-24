@@ -5,6 +5,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
+import 'package:gymhive/app/app.dart';
+import 'package:gymhive/app/feature_switches.dart';
+import 'package:gymhive/app/locale_provider.dart';
+import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/create_post/create_post_photo.dart';
 import 'package:gymhive/features/create_post/create_post_providers.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
@@ -106,7 +110,11 @@ class FakeServer {
   };
 }
 
-ProviderContainer containerFor(FakeServer server, {Uint8List? photo}) {
+ProviderContainer containerFor(
+  FakeServer server, {
+  Uint8List? photo,
+  FeatureSwitches switches = const FeatureSwitches(),
+}) {
   final storage = Dio()..httpClientAdapter = server.storage;
   final container = ProviderContainer(
     overrides: [
@@ -124,6 +132,7 @@ ProviderContainer containerFor(FakeServer server, {Uint8List? photo}) {
         every: const Duration(milliseconds: 1),
         times: 5,
       )),
+      featureSwitchesProvider.overrideWithValue(switches),
     ],
   );
   addTearDown(container.dispose);
@@ -284,6 +293,143 @@ void main() {
       await done;
       expect(container.read(createPostProvider).photo, isNull);
       expect(server.sent('/api/v1/posts'), isEmpty);
+    });
+  });
+
+  group('the pages', () {
+    Future<ProviderContainer> open(
+      WidgetTester tester,
+      FakeServer server, {
+      Uint8List? photo,
+      String language = 'en',
+      FeatureSwitches switches = const FeatureSwitches(),
+    }) async {
+      tester.view.physicalSize = const Size(400, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final container = containerFor(server, photo: photo, switches: switches);
+      container.read(localeProvider.notifier).select(Locale(language));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const GymhiveApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      container.read(routerProvider).push(AppRoutes.createContent);
+      await tester.pumpAndSettle();
+      return container;
+    }
+
+    /// Images are decoded and drawn outside the test's fake clock.
+    Future<void> settleImages(WidgetTester tester, bool Function() done) async {
+      for (var i = 0; i < 200 && !done(); i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(done(), isTrue);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose(WidgetTester tester, ProviderContainer c) async {
+      await tester.tap(find.text('Choose a photo'));
+      await settleImages(
+        tester,
+        () => c.read(createPostProvider).photo != null,
+      );
+    }
+
+    testWidgets('Publish stays off until a photo is chosen', (tester) async {
+      final c = await open(tester, FakeServer(), photo: photoOf(80, 40));
+      bool isOn() =>
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, 'Publish'),
+              )
+              .onPressed !=
+          null;
+      expect(isOn(), isFalse);
+      await choose(tester, c);
+      expect(isOn(), isTrue);
+      await tester.tap(find.byTooltip('Remove photo'));
+      await tester.pumpAndSettle();
+      expect(isOn(), isFalse);
+    });
+
+    testWidgets('a photo is published and Done goes Home', (tester) async {
+      final server = FakeServer();
+      final c = await open(tester, server, photo: photoOf(80, 40));
+      await choose(tester, c);
+      await tester.tap(find.text('Square'));
+      await tester.drag(find.byType(RawImage).first, const Offset(60, 0));
+      await tester.pumpAndSettle();
+      expect(c.read(createPostProvider).alignment.x, lessThan(0));
+      await tester.enterText(find.byType(TextField), 'Leg day');
+      await tester.tap(find.text('Publish'));
+      await settleImages(
+        tester,
+        () => c.read(createPostProvider).stage == CreatePostStage.published,
+      );
+      expect(find.text('Your gym can see your post now.'), findsOneWidget);
+      expect(
+        jsonDecode(server.sent('/api/v1/posts').single.data as String),
+        containsPair('caption', 'Leg day'),
+      );
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(c.read(routerProvider).state.uri.path, AppRoutes.home);
+    });
+
+    testWidgets('without storage it says so; back keeps the photo', (
+      tester,
+    ) async {
+      final server = FakeServer()
+        ..fail['/api/v1/media/uploads'] = (409, 'Media.StorageNotConfigured');
+      final c = await open(tester, server, photo: photoOf(80, 40));
+      await choose(tester, c);
+      await tester.tap(find.text('Publish'));
+      await settleImages(
+        tester,
+        () => c.read(createPostProvider).stage == CreatePostStage.failed,
+      );
+      expect(find.text('Your post was not published'), findsOneWidget);
+      expect(find.text('This feature is not available yet.'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Choose another photo'), findsOneWidget);
+      expect(c.read(createPostProvider).stage, CreatePostStage.editing);
+    });
+
+    testWidgets('a file that is not a photo shows a message', (tester) async {
+      final c = await open(
+        tester,
+        FakeServer(),
+        photo: Uint8List.fromList([1, 2, 3]),
+      );
+      await tester.tap(find.text('Choose a photo'));
+      await settleImages(tester, () => c.read(createPostProvider).isUnreadable);
+      expect(find.textContaining('could not be opened'), findsOneWidget);
+    });
+
+    testWidgets('with the social feed off the page does not open', (
+      tester,
+    ) async {
+      final server = FakeServer();
+      final c = await open(
+        tester,
+        server,
+        switches: const FeatureSwitches(off: {FeatureKeys.social}),
+      );
+      expect(c.read(routerProvider).state.uri.path, AppRoutes.home);
+    });
+
+    testWidgets('the form is in Arabic', (tester) async {
+      await open(tester, FakeServer(), language: 'ar');
+      expect(find.text('اختر صورة'), findsOneWidget);
+      expect(find.text('نشر'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

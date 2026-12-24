@@ -25,6 +25,8 @@ import 'package:gymhive/features/chats/general_channel_page.dart';
 import 'package:gymhive/features/check_in/check_in_models.dart';
 import 'package:gymhive/features/check_in/check_in_page.dart';
 import 'package:gymhive/features/check_in/check_in_result_page.dart';
+import 'package:gymhive/features/create_post/create_post_page.dart';
+import 'package:gymhive/features/create_post/media_upload_page.dart';
 import 'package:gymhive/features/explore/explore_page.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_page.dart';
 import 'package:gymhive/features/home/home_page.dart';
@@ -698,14 +700,24 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.gymSwitcher,
         builder: (context, state) => const GymSwitcherPage(),
       ),
-      top(
-        AppRoutes.createContent,
-        AppScreen.createContent,
+      GoRoute(
+        path: AppRoutes.createContent,
+        // Covers the nested page too.
+        redirect: (context, state) =>
+            ref.read(featureSwitchesProvider).isEnabled(FeatureKeys.social)
+            ? null
+            : AppRoutes.home,
+        builder: (context, state) => const CreatePostPage(),
         routes: [
-          _placeholder(
-            AppRoutes.createContent,
-            AppRoutes.mediaUpload,
-            AppScreen.mediaUpload,
+          GoRoute(
+            path: AppRoutes.mediaUpload.substring(
+              AppRoutes.createContent.length + 1,
+            ),
+            // Only the form opens it, with the caption to send.
+            redirect: (context, state) =>
+                state.extra is String ? null : AppRoutes.createContent,
+            builder: (context, state) =>
+                MediaUploadPage(caption: state.extra! as String),
           ),
         ],
       ),
