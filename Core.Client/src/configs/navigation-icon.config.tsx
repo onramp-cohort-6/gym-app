@@ -29,6 +29,7 @@ import {
     PiBooksDuotone,
     PiChatsCircleDuotone,
     PiArrowUUpLeftDuotone,
+    PiImagesSquareDuotone,
 } from 'react-icons/pi'
 import { TbActivity, TbShield, TbBell } from 'react-icons/tb'
 import type { JSX } from 'react'
@@ -79,6 +80,7 @@ const navigationIcon: NavigationIcons = {
     gymKnowledge: <PiBooksDuotone />,
     gymEscalations: <PiChatsCircleDuotone />,
     comeback: <PiArrowUUpLeftDuotone />,
+    feedModeration: <PiImagesSquareDuotone />,
 }
 
 export default navigationIcon
