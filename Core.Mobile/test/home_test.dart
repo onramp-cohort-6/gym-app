@@ -13,6 +13,7 @@ import 'package:gymhive/features/home/sections/feed_list.dart';
 import 'package:gymhive/features/home/sections/post_image.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:gymhive/kit/kit.dart';
+import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_http.dart';
@@ -78,6 +79,7 @@ Future<(ProviderContainer, _HeldAdapter)> _open(
   ResponseBody Function()? stories,
   String language = 'en',
   Size size = const Size(400, 800),
+  bool isHeld = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -87,6 +89,7 @@ Future<(ProviderContainer, _HeldAdapter)> _open(
         ? stories?.call() ?? _storyGroups([])
         : respond(request),
   );
+  if (isHeld) adapter.hold = Completer();
   final container = ProviderContainer(
     overrides: [
       dioProvider.overrideWithValue(
@@ -104,7 +107,8 @@ Future<(ProviderContainer, _HeldAdapter)> _open(
   await tester.pumpWidget(
     UncontrolledProviderScope(container: container, child: const GymhiveApp()),
   );
-  await tester.pumpAndSettle();
+  // A spinner or a skeleton never settles.
+  await (isHeld ? tester.pump() : tester.pumpAndSettle());
   return (container, adapter);
 }
 
@@ -464,5 +468,45 @@ void main() {
         findsOneWidget,
       );
     });
+  }
+
+  for (final language in ['en', 'ar']) {
+    final l10n = lookupAppLocalizations(Locale(language));
+    final states =
+        <String, (ResponseBody Function(RequestOptions), Finder Function())>{
+          'loading': (
+            (_) => _page([]),
+            () => find.byType(AppSkeletonCard).first,
+          ),
+          'empty': ((_) => _page([]), () => find.text(l10n.homeEmptyTitle)),
+          'offline': (_offline, () => find.text(l10n.offlineTitle)),
+          '500': ((_) => jsonBody(500, null), () => find.text(l10n.errorTitle)),
+          '403': (
+            (_) => jsonBody(403, null),
+            () => find.text(l10n.permissionTitle),
+          ),
+        };
+
+    for (final MapEntry(key: state, value: (respond, shown))
+        in states.entries) {
+      testWidgets('$state state with large text ($language)', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final (_, adapter) = await _open(
+          tester,
+          respond,
+          language: language,
+          size: const Size(320, 640),
+          isHeld: state == 'loading',
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(shown(), findsOneWidget);
+        // Trying again cannot give the member access.
+        if (state == '403') expect(find.text(l10n.tryAgain), findsNothing);
+        adapter.hold?.complete();
+        await tester.pumpAndSettle();
+      });
+    }
   }
 }

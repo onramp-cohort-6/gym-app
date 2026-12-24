@@ -6,9 +6,11 @@ import 'package:gymhive/app/feature_switches.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
+import 'package:gymhive/infrastructure/api/realtime_api.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_http.dart';
+import 'support/fake_hub.dart';
 
 Map<String, Object?> _header({
   bool readOnly = false,
@@ -86,6 +88,7 @@ Future<FakeHttpAdapter> _open(
   ResponseBody Function(RequestOptions)? respond,
   String locale = 'en',
   FeatureSwitches switches = const FeatureSwitches(),
+  FakeHub? hub,
 }) async {
   tester.view.physicalSize = const Size(400, 1400);
   tester.view.devicePixelRatio = 1;
@@ -102,6 +105,7 @@ Future<FakeHttpAdapter> _open(
         ),
       ),
       featureSwitchesProvider.overrideWithValue(switches),
+      if (hub != null) openHubProvider.overrideWithValue(hub.open),
     ],
   );
   addTearDown(container.dispose);
@@ -306,6 +310,114 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Second'), findsOneWidget);
+  });
+
+  group('live', () {
+    final first = _message('m1', 'First');
+    final second = _message('m2', 'Second', sentAt: '20122026 09:00:00');
+
+    /// Disconnects, so no timer outlives the test.
+    Future<void> leave(WidgetTester tester) =>
+        tester.pumpWidget(const SizedBox());
+
+    int reads(FakeHttpAdapter adapter) => _calls(
+      adapter,
+      'GET',
+    ).where((path) => path.endsWith('/c1/messages')).length;
+
+    testWidgets('a new message appears and is marked read', (tester) async {
+      final server = _Server(messages: [first]);
+      final hub = FakeHub();
+      final adapter = await _open(tester, server, hub: hub);
+      server.messages = [second, first];
+      hub.send(RealtimeEventType.messageCreated, {'conversationId': 'c1'});
+      await tester.pumpAndSettle();
+
+      expect(find.text('First'), findsOneWidget);
+      expect(find.text('Second'), findsOneWidget);
+      expect(_calls(adapter, 'PUT'), hasLength(2));
+      hub.drop();
+      await leave(tester);
+    });
+
+    testWidgets('an event of another chat reads nothing', (tester) async {
+      final hub = FakeHub();
+      final adapter = await _open(tester, _Server(messages: [first]), hub: hub);
+      hub.send(RealtimeEventType.messageCreated, {'conversationId': 'c2'});
+      await tester.pumpAndSettle();
+
+      expect(reads(adapter), 1);
+    });
+
+    testWidgets('without a connection the chat is read every 30 seconds', (
+      tester,
+    ) async {
+      final server = _Server(messages: [first]);
+      final hub = FakeHub()..isDown = true;
+      await _open(tester, server, hub: hub);
+      server.messages = [second, first];
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Second'), findsOneWidget);
+    });
+
+    testWidgets('earlier messages stay, and a deleted one is updated', (
+      tester,
+    ) async {
+      final server = _Server(messages: [second], older: [first]);
+      final hub = FakeHub();
+      await _open(tester, server, hub: hub);
+      await tester.tap(find.text('Load earlier messages'));
+      await tester.pumpAndSettle();
+      server.messages = [
+        _message('m2', '', status: 'Deleted', sentAt: '20122026 09:00:00'),
+      ];
+      hub.send(RealtimeEventType.messageDeleted, {'conversationId': 'c1'});
+      await tester.pumpAndSettle();
+
+      expect(find.text('First'), findsOneWidget);
+      expect(find.text('Second'), findsNothing);
+      expect(find.text('This message was deleted.'), findsOneWidget);
+      expect(find.text('Load earlier messages'), findsNothing);
+    });
+
+    testWidgets('more than a page missed leaves no hole', (tester) async {
+      final server = _Server(messages: [first]);
+      final hub = FakeHub();
+      await _open(tester, server, hub: hub);
+      server
+        ..messages = [_message('m9', 'Newest', sentAt: '21122026 09:00:00')]
+        ..older = [second, first];
+      hub.send(RealtimeEventType.messageCreated, {'conversationId': 'c1'});
+      await tester.pumpAndSettle();
+
+      expect(find.text('Newest'), findsOneWidget);
+      expect(find.text('First'), findsNothing);
+      expect(find.text('Load earlier messages'), findsOneWidget);
+    });
+
+    testWidgets('my own message is not shown twice', (tester) async {
+      final mine = _message(
+        'm9',
+        'Hello',
+        mine: true,
+        sentAt: '20122026 09:00:00',
+      );
+      final server = _Server(messages: [first]);
+      final hub = FakeHub();
+      server.onSend = () {
+        server.messages = [mine, first];
+        hub.send(RealtimeEventType.messageCreated, {'conversationId': 'c1'});
+        return jsonBody(200, ok(mine));
+      };
+      await _open(tester, server, hub: hub);
+      await tester.enterText(find.byType(TextFormField), 'Hello');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hello'), findsOneWidget);
+    });
   });
 
   testWidgets('loads earlier messages', (tester) async {

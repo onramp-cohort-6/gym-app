@@ -1,0 +1,14 @@
+# TLS and reverse proxy for both stacks. With a real domain whose DNS points at this server, Caddy gets
+# a Let's Encrypt certificate automatically (ports 80 and 443 must be reachable). It also proxies the
+# SignalR hubs (WebSocket upgrades are handled by Caddy).
+# Keep one hop between Caddy and the API: the API trusts one X-Forwarded-For entry.
+
+{$STAGE_DOMAIN} {
+	encode gzip
+	reverse_proxy stage-api:8080
+}
+
+{$DEMO_DOMAIN} {
+	encode gzip
+	reverse_proxy demo-api:8080
+}

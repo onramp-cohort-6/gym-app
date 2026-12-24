@@ -186,6 +186,6 @@ public sealed class Booking : AuditableEntity, IGymScoped
     public string? Note { get; set; }
     public BookingSource Source { get; set; } = BookingSource.Member;
 
-    /// <summary>The accepted check-in that proves attendance. Plain id for now: <c>CheckIns</c> is added by M4.0-B, which adds the foreign key.</summary>
+    /// <summary>The accepted check-in that proves attendance. Foreign key to <c>CheckIns</c> (added by M4.0-B).</summary>
     public Guid? CheckInId { get; set; }
 }

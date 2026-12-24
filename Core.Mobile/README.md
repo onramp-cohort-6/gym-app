@@ -60,6 +60,13 @@ The app calls the API through a Dart client generated from the API's OpenAPI doc
 | `lib/infrastructure/api/core/` | Dio setup, errors, dates, paging, idempotency keys | Yes |
 | `lib/infrastructure/api/<domain>_api.dart` | One file per domain with its Riverpod provider. Features use only these | Yes |
 
+### Live events
+
+`lib/infrastructure/api/realtime_api.dart` keeps one SignalR connection while the member is signed in to a gym and the
+app is on screen. A screen listens to `realtimeClientProvider`'s `events` and reads the change through the API: an event
+is only a hint. `refresh` means events may have been missed. It comes after a reconnect, and every 30 seconds while
+there is no connection.
+
 ### Regenerate
 
 ```bash

@@ -182,7 +182,24 @@
         "accountRolesPermissions": "الأدوار والصلاحيات",
         "notifications": "الإشعارات",
         "bookingRequests": "طلبات الحجز",
-        "reportCases": "بلاغات المحتوى"
+        "reportCases": "بلاغات المحتوى",
+        "gym": "النادي",
+        "gymMembers": "الأعضاء",
+        "membershipPlans": "خطط العضوية",
+        "subscriptions": "الاشتراكات",
+        "checkInSetup": "رمز QR لتسجيل الحضور",
+        "shopReservations": "الحجوزات",
+        "shopProducts": "المنتجات",
+        "aiUsage": "استخدام الذكاء الاصطناعي",
+        "checkInLog": "سجل الحضور",
+        "shopCategories": "الفئات",
+        "pointRules": "قواعد النقاط",
+        "adjustPoints": "تعديل النقاط",
+        "challenges": "التحديات",
+        "gymSettings": "إعدادات النادي",
+        "gymKnowledge": "قاعدة المعرفة",
+        "gymEscalations": "الإحالات",
+        "feedModeration": "الإشراف على المنشورات"
     },
     "authSide": {
         "title": "أدر ناديك من مكان واحد",
@@ -1013,6 +1030,17 @@
             "unavailable": "غير متاح بعد."
         },
         "unavailable": "غير متاح بعد.",
+        "dashboard": {
+            "membersToday": "الأعضاء اليوم",
+            "checkInsToday": "تسجيلات الحضور اليوم",
+            "bookingsToday": "حجوزات اليوم",
+            "overdueDues": "مستحقات متأخرة",
+            "openReports": "بلاغات مفتوحة",
+            "comeback": "أعضاء عادوا",
+            "comebackNote": "قيد المتابعة: {{tracked}}",
+            "loadFailed": "تعذّر تحميل لوحة التحكم.",
+            "retry": "حاول مرة أخرى"
+        },
         "bookings": {
             "title": "طلبات الحجز",
             "search": "ابحث باسم العضو",

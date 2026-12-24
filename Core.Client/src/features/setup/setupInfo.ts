@@ -184,12 +184,7 @@ export const FEATURE_INFO: Record<string, InfoContent> = {
     },
     dashboard: {
         description: 'The landing page shown after sign-in.',
-        example: 'Cards and charts on the home screen.',
-    },
-    dashboardAnalytics: {
-        description:
-            'Charts on the dashboard. They show sample data until a real analytics source is connected.',
-        example: 'A "Sales this month" chart.',
+        example: 'Check-ins, bookings and overdue dues for today.',
     },
     changelog: {
         description: 'A page listing release notes.',
