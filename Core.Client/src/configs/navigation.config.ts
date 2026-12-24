@@ -57,6 +57,7 @@ const navigationConfig: NavigationTree[] = [
             PERMISSION.usersManage,
             PERMISSION.usersRead,
             PERMISSION.knowledgeManage,
+            PERMISSION.membershipsManage,
         ],
         subMenu: [
             {
@@ -67,6 +68,16 @@ const navigationConfig: NavigationTree[] = [
                 icon: 'gymMembers',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [PERMISSION.usersRead, PERMISSION.checkInManage],
+                subMenu: [],
+            },
+            {
+                key: 'gym.plans',
+                path: '/gym/membership-plans',
+                title: 'Membership plans',
+                translateKey: 'nav.membershipPlans',
+                icon: 'membershipPlans',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.membershipsManage],
                 subMenu: [],
             },
             {
