@@ -176,9 +176,11 @@
         "jobs": "المهام",
         "services": "الخدمات",
         "sessions": "الجلسات",
+        "spaces": "الأماكن",
         "userManagement": "إدارة المستخدمين",
         "accountRolesPermissions": "الأدوار والصلاحيات",
         "notifications": "الإشعارات",
+        "bookingRequests": "طلبات الحجز",
         "reportCases": "بلاغات المحتوى"
     },
     "authSide": {
@@ -846,6 +848,46 @@
         "denied": "ليست لديك صلاحية دخول لوحة التحكم في {{gym}}.",
         "failed": "تعذر فتح {{gym}}. حاول مرة أخرى."
     },
+    "gymSpaces": {
+        "title": "الأماكن",
+        "add": "إضافة مكان",
+        "edit": "تعديل",
+        "cancel": "إلغاء",
+        "save": "حفظ",
+        "createTitle": "مكان جديد",
+        "editTitle": "تعديل المكان",
+        "created": "تم إنشاء المكان",
+        "updated": "تم حفظ المكان",
+        "saveFailed": "تعذر حفظ المكان.",
+        "loadFailed": "تعذر تحميل الأماكن.",
+        "retry": "حاول مرة أخرى",
+        "name": "الاسم",
+        "concurrent": "الجلسات المتزامنة",
+        "slot": "مدة الفترة",
+        "slotMinutes": "مدة الفترة (بالدقائق)",
+        "slotHint": "اتركه فارغًا لأي مدة",
+        "minutes": "{{count}} دقيقة",
+        "anyLength": "أي مدة",
+        "hours": "ساعات العمل",
+        "hoursHint": "بالتوقيت المحلي للنادي. اليوم بلا ساعات يعني مغلق.",
+        "closed": "مغلق",
+        "addHours": "إضافة ساعات",
+        "removeHours": "حذف الساعات",
+        "opens": "يفتح",
+        "closes": "يغلق",
+        "status": "الحالة",
+        "active": "مفعّل",
+        "inactive": "غير مفعّل",
+        "errors": {
+            "name": "أدخل الاسم",
+            "nameLong": "الحد الأقصى 100 حرف",
+            "concurrent": "أدخل عددًا صحيحًا 1 أو أكثر",
+            "slot": "أدخل دقائق صحيحة من 1 إلى 1440",
+            "time": "أدخل الوقتين",
+            "order": "يجب أن يكون وقت الإغلاق بعد وقت الفتح",
+            "overlap": "هذه الساعات متداخلة"
+        }
+    },
     "gymServices": {
         "title": "الخدمات",
         "add": "إضافة خدمة",
@@ -968,6 +1010,64 @@
             "empty": "لا توجد رسائل بعد.",
             "noChannel": "لا توجد قناة عامة في هذا النادي.",
             "unavailable": "غير متاح بعد."
+        },
+        "unavailable": "غير متاح بعد.",
+        "bookings": {
+            "title": "طلبات الحجز",
+            "search": "ابحث باسم العضو",
+            "loadFailed": "تعذّر تحميل الحجوزات.",
+            "retry": "حاول مرة أخرى",
+            "member": "العضو",
+            "service": "الخدمة",
+            "when": "التاريخ والوقت",
+            "statusHeader": "الحالة",
+            "decided": "صاحب القرار",
+            "allStatuses": "كل الحالات",
+            "allServices": "كل الخدمات",
+            "from": "من تاريخ",
+            "to": "إلى تاريخ",
+            "oneSession": "جلسة واحدة فقط",
+            "oneMember": "عضو واحد فقط",
+            "status": {
+                "Requested": "مطلوب",
+                "Approved": "مقبول",
+                "Rejected": "مرفوض",
+                "Withdrawn": "مسحوب",
+                "CancelRequested": "طلب إلغاء",
+                "Cancelled": "ملغى",
+                "Attended": "حضر",
+                "NoShow": "لم يحضر"
+            },
+            "moves": {
+                "approve": "قبول",
+                "reject": "رفض",
+                "cancel": "إلغاء الحجز",
+                "acceptCancel": "قبول الإلغاء",
+                "keep": "الإبقاء على الحجز",
+                "attended": "تسجيل الحضور",
+                "noShow": "تسجيل عدم الحضور"
+            },
+            "confirmTitle": {
+                "approve": "قبول هذا الحجز؟",
+                "reject": "رفض هذا الحجز؟",
+                "cancel": "إلغاء هذا الحجز؟",
+                "acceptCancel": "قبول الإلغاء؟",
+                "keep": "الإبقاء على هذا الحجز؟",
+                "attended": "تسجيل الحضور؟",
+                "noShow": "تسجيل عدم الحضور؟"
+            },
+            "confirmMessage": "{{member}}، {{service}}",
+            "staffNote": "ملاحظة (اختياري)",
+            "back": "رجوع",
+            "saved": "تم تحديث الحجز.",
+            "failed": "تعذّر تحديث الحجز.",
+            "errors": {
+                "Booking": {
+                    "NotFound": "هذا الحجز لم يعد موجودًا.",
+                    "InvalidStatusMove": "هذا التغيير غير مسموح.",
+                    "SessionFull": "الجلسة ممتلئة."
+                }
+            }
         }
     },
     "reportCases": {
