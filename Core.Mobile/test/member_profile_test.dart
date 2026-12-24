@@ -80,7 +80,7 @@ void main() {
     final adapter = await _open(tester, (_) => jsonBody(200, ok(_profile())));
 
     expect(
-      adapter.requests.single.path,
+      adapter.requestsAfterHome.single.path,
       '/api/v1/gyms/mine/members/u1/profile',
     );
     expect(find.text('Marcus Vance'), findsOneWidget);

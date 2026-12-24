@@ -1,5 +1,6 @@
 {
     "nav": {
+        "comebackResults": "Comeback results",
         "comeback": "Comeback",
         "availability": "Availability",
         "home": "Home",
@@ -49,7 +50,10 @@
         "shopReservations": "Reservations",
         "pointRules": "Point rules",
         "adjustPoints": "Adjust points",
-        "challenges": "Challenges"
+        "challenges": "Challenges",
+        "membershipPlans": "Membership plans",
+        "subscriptions": "Subscriptions",
+        "feedModeration": "Feed moderation"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -1437,6 +1441,140 @@
             "searchFailed": "The search did not work. Try again.",
             "noHits": "Nothing found. Add a document that answers this question.",
             "hitMeta": "Part {{part}}, score {{score}}"
+        },
+        "plans": {
+            "title": "Membership plans",
+            "add": "Add plan",
+            "edit": "Edit plan",
+            "search": "Search plans...",
+            "created": "Plan added",
+            "updated": "Plan saved",
+            "saveFailed": "Could not save. Try again.",
+            "loadFailed": "Could not load the plans.",
+            "retry": "Retry",
+            "save": "Save",
+            "cancel": "Cancel",
+            "name": "Name",
+            "nameError": "Enter a name of up to 100 characters",
+            "description": "Description",
+            "duration": "Duration",
+            "days": "{{days}} days",
+            "durationDays": "Duration (days)",
+            "durationDaysError": "Enter a whole number of days, 1 or more",
+            "price": "Price",
+            "priceError": "Enter an amount of 0 or more, with at most two decimals",
+            "sortOrder": "Order",
+            "sortOrderError": "Enter a whole number of 0 or more",
+            "status": "Status",
+            "statusActive": "Active",
+            "statusArchived": "Archived",
+            "priceNote": "A new price applies to new subscriptions only. Members who already bought this plan keep their price.",
+            "archive": "Archive",
+            "archiveTitle": "Archive this plan?",
+            "archiveMessage": "{{name}} can no longer be given to members. Subscriptions that are already running continue.",
+            "archived": "Plan archived",
+            "archiveFailed": "Could not archive the plan. Try again."
+        },
+        "subscriptions": {
+            "title": "Subscriptions",
+            "all": "All statuses",
+            "status": "Status",
+            "member": "Member",
+            "plan": "Plan",
+            "startsOn": "Start date",
+            "dates": "Dates",
+            "until": "to {{date}}",
+            "price": "Price",
+            "discount": "Discount",
+            "discounted": "Discount: {{amount}}",
+            "loadFailed": "Could not load the subscriptions.",
+            "retry": "Retry",
+            "back": "Back",
+            "assign": "Assign plan",
+            "assigned": "Plan assigned",
+            "assignFailed": "Could not assign the plan. Try again.",
+            "searchMember": "Search a member (2 letters or more)",
+            "typeToSearch": "Type at least 2 letters of a member's name",
+            "noMembers": "No member found",
+            "choosePlan": "Choose a plan",
+            "noPlans": "There is no plan to assign",
+            "memberError": "Choose a member",
+            "planError": "Choose a plan",
+            "startsOnError": "Choose a start date",
+            "discountError": "Enter an amount of 0 or more, with at most two decimals",
+            "discountTooHigh": "The discount cannot be more than the plan's price",
+            "dueNote": "This also creates a due for the plan's price minus the discount.",
+            "lookupNotAllowed": "Your role cannot look up members. Ask a gym admin.",
+            "lookupFailed": "Could not search the members. Try again.",
+            "changed": "This subscription was changed meanwhile. The list was reloaded.",
+            "actionFailed": "Could not save. Try again.",
+            "freeze": {
+                "action": "Freeze",
+                "title": "Freeze this subscription?",
+                "message": "{{member}}'s {{plan}} subscription is paused until you unfreeze it.",
+                "confirm": "Freeze",
+                "done": "Subscription frozen"
+            },
+            "unfreeze": {
+                "action": "Unfreeze",
+                "title": "Unfreeze this subscription?",
+                "message": "{{member}}'s {{plan}} subscription runs again. The end date moves by the days it was frozen.",
+                "confirm": "Unfreeze",
+                "done": "Subscription running again"
+            },
+            "cancel": {
+                "action": "Cancel",
+                "title": "Cancel this subscription?",
+                "message": "{{member}}'s {{plan}} subscription is cancelled. You cannot undo this.",
+                "confirm": "Cancel subscription",
+                "done": "Subscription cancelled"
+            },
+            "renew": {
+                "action": "Renew",
+                "title": "Renew this subscription?",
+                "message": "{{member}} gets a new {{plan}} subscription that starts the day after this one ends, at the plan's current price and without a discount. A new due is created.",
+                "confirm": "Renew",
+                "done": "Subscription renewed"
+            }
+        },
+        "feedModeration": {
+            "title": "Feed moderation",
+            "content": "Content",
+            "noText": "No text",
+            "type": "Type",
+            "author": "Posted by",
+            "status": "Status",
+            "posted": "Posted",
+            "allTypes": "All types",
+            "allStatuses": "All statuses",
+            "hide": "Hide",
+            "restore": "Restore",
+            "hideTitle": "Hide this from the feed?",
+            "hideMessage": "Members stop seeing it at once. You can restore it later.",
+            "reason": "Reason",
+            "cancel": "Cancel",
+            "hidden": "Hidden from members.",
+            "restored": "Members can see it again.",
+            "hideFailed": "Could not hide it.",
+            "restoreFailed": "Could not restore it.",
+            "loadFailed": "Could not load the feed.",
+            "unavailable": "Not available yet.",
+            "retry": "Try again",
+            "types": {
+                "Post": "Post",
+                "Reel": "Reel",
+                "Story": "Story",
+                "Comment": "Comment"
+            },
+            "statuses": {
+                "Published": "Visible",
+                "Hidden": "Hidden",
+                "Deleted": "Deleted by the author"
+            },
+            "hiddenReasons": {
+                "Moderation": "Hidden by staff",
+                "MemberLeft": "The member left the gym"
+            }
         }
     },
     "language": {
@@ -1523,6 +1661,18 @@
         "retry": "Try again"
     },
     "comeback": {
+        "results": {
+            "title": "Comeback results",
+            "hint": "Members who got the message against members held out. A return is a visit within 14 days.",
+            "from": "Approved from",
+            "to": "Approved to",
+            "total": "Total",
+            "returned": "Returned",
+            "stillTracking": "Still tracking",
+            "returnRate": "Return rate",
+            "badRange": "The end date is before the start date.",
+            "loadFailed": "Could not load the results."
+        },
         "title": "Comeback",
         "status": "Status",
         "retry": "Try again",

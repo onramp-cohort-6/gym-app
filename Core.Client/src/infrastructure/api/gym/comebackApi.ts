@@ -55,3 +55,14 @@ export function apiRejectComebackCases(
         body: { caseIds },
     })
 }
+
+export type ComebackGroupResultDto = GymSchema<'ComebackGroupResultDto'>
+export type ComebackResultsDto = GymSchema<'ComebackResultsDto'>
+
+export type ComebackResultsQuery = GymQuery<'get', '/api/v1/comeback/results'>
+
+export function apiGetComebackResults(
+    query: ComebackResultsQuery = {},
+): Promise<ComebackResultsDto> {
+    return call('get', '/api/v1/comeback/results', { query })
+}

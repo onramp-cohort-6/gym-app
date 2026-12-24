@@ -19,6 +19,8 @@ import {
     PiClipboardTextDuotone,
     PiTagDuotone,
     PiTicketDuotone,
+    PiCardsDuotone,
+    PiRepeatDuotone,
     PiStarDuotone,
     PiPlusMinusDuotone,
     PiTrophyDuotone,
@@ -27,6 +29,7 @@ import {
     PiBooksDuotone,
     PiChatsCircleDuotone,
     PiArrowUUpLeftDuotone,
+    PiImagesSquareDuotone,
 } from 'react-icons/pi'
 import { TbActivity, TbShield, TbBell } from 'react-icons/tb'
 import type { JSX } from 'react'
@@ -72,9 +75,13 @@ const navigationIcon: NavigationIcons = {
     challenges: <PiTrophyDuotone />,
     gymSettings: <PiSlidersHorizontalDuotone />,
     gymMembers: <PiIdentificationCardDuotone />,
+    membershipPlans: <PiCardsDuotone />,
+    subscriptions: <PiRepeatDuotone />,
     gymKnowledge: <PiBooksDuotone />,
     gymEscalations: <PiChatsCircleDuotone />,
     comeback: <PiArrowUUpLeftDuotone />,
+    comebackResults: <PiChartBarDuotone />,
+    feedModeration: <PiImagesSquareDuotone />,
 }
 
 export default navigationIcon

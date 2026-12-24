@@ -36,7 +36,7 @@ interface VariableRow {
     value: string
 }
 
-const DEFAULT_PLAIN_SUBJECT = 'Test email from React Admin Starter'
+const DEFAULT_PLAIN_SUBJECT = 'Test email from GymHive'
 const DEFAULT_PLAIN_BODY =
     'This is a test email — if you received it, Resend is configured correctly.'
 
