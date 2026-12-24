@@ -1,5 +1,6 @@
 {
     "nav": {
+        "comebackResults": "Comeback results",
         "comeback": "Comeback",
         "availability": "Availability",
         "home": "Home",
@@ -1649,6 +1650,18 @@
         "retry": "Try again"
     },
     "comeback": {
+        "results": {
+            "title": "Comeback results",
+            "hint": "Members who got the message against members held out. A return is a visit within 14 days.",
+            "from": "Approved from",
+            "to": "Approved to",
+            "total": "Total",
+            "returned": "Returned",
+            "stillTracking": "Still tracking",
+            "returnRate": "Return rate",
+            "badRange": "The end date is before the start date.",
+            "loadFailed": "Could not load the results."
+        },
         "title": "Comeback",
         "status": "Status",
         "retry": "Try again",
