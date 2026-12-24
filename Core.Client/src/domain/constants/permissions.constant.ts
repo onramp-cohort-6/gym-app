@@ -11,6 +11,8 @@ export const PERMISSION = {
     bookingsManage: 'bookings.manage',
     /** See report cases and act on them (hide, remove, warn, dismiss). */
     moderationManage: 'moderation.manage',
+    /** Manage the gym's membership plans and the members' subscriptions. */
+    membershipsManage: 'memberships.manage',
     shopManage: 'shop.manage',
     shopFulfil: 'shop.fulfil',
     pointsRulesManage: 'points.rules.manage',

@@ -343,7 +343,7 @@ void main() {
       switches: const FeatureSwitches(off: {FeatureKeys.chat}),
     );
 
-    expect(adapter.requests, isEmpty);
+    expect(adapter.requestsAfterHome, isEmpty);
     expect(find.text('Coming soon'), findsOneWidget);
   });
 
