@@ -17,6 +17,7 @@ export const PERMISSION = {
     pointsAdjust: 'points.adjust',
     usersManage: 'users.manage',
     usersRead: 'users.read',
+    rolesManage: 'roles.manage',
     knowledgeManage: 'knowledge.manage',
     /** Send notifications and run the Comeback campaigns. */
     notificationsManage: 'notifications.manage',
