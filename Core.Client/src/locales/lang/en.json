@@ -1519,6 +1519,47 @@
         "save": "Save",
         "yes": "Yes",
         "no": "No",
+        "statuses": {
+            "PendingApproval": "Waiting for approval",
+            "Approved": "Approved",
+            "Rejected": "Rejected",
+            "Sent": "Message sent",
+            "Tracking": "Tracking",
+            "Returned": "Returned",
+            "NotReturned": "Did not return"
+        },
+        "groups": {
+            "Treatment": "Gets the message",
+            "Holdout": "Holdout (no message)"
+        },
+        "cases": {
+            "title": "Candidates",
+            "member": "Member",
+            "rule": "Rule",
+            "lastCheckIn": "Last check-in",
+            "daysInactive": "Days away",
+            "detected": "Detected",
+            "group": "Group",
+            "approvedBy": "Approved by",
+            "trackingEnds": "Tracking ends",
+            "returned": "Returned",
+            "allStatuses": "All statuses",
+            "allRules": "All rules",
+            "selected": "Selected: {{selected}}",
+            "clear": "Clear",
+            "approve": "Approve",
+            "reject": "Reject",
+            "approveTitle": "Approve campaign?",
+            "rejectTitle": "Reject cases?",
+            "approveQuestion": "Selected cases: {{selected}}. About {{percent}}% of them are held out at random and get no message.",
+            "rejectQuestion": "Selected cases: {{selected}}. No message will be sent to these members.",
+            "message": "Message (optional, replaces the rule text for this approval)",
+            "approved": "Approved: {{approved}}. Get the message: {{treatment}}. Held out: {{holdout}}.",
+            "rejected": "Rejected: {{rejected}}",
+            "limit": "You can select up to {{max}} cases at once.",
+            "loadFailed": "Could not load the candidates.",
+            "saveFailed": "Could not save. Try again."
+        },
         "rules": {
             "title": "Rules",
             "add": "Add rule",
@@ -1543,7 +1584,9 @@
         },
         "errors": {
             "invalidRule": "The rule is not valid. Check the values.",
-            "ruleNotFound": "This rule no longer exists."
+            "ruleNotFound": "This rule no longer exists.",
+            "caseNotFound": "Some selected cases no longer exist. The list was refreshed.",
+            "caseNotPending": "Some selected cases are no longer waiting for approval. The list was refreshed."
         }
     }
 }
