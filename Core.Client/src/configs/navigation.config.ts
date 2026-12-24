@@ -202,6 +202,27 @@ const navigationConfig: NavigationTree[] = [
         ],
     },
     {
+        key: 'moderation',
+        path: '',
+        title: 'Moderation',
+        translateKey: 'nav.moderation',
+        icon: 'moderation',
+        type: NAV_ITEM_TYPE_COLLAPSE,
+        authority: [PERMISSION.moderationManage],
+        subMenu: [
+            {
+                key: 'moderation.generalChat',
+                path: '/gym/general-chat',
+                title: 'General channel',
+                translateKey: 'nav.generalChat',
+                icon: 'generalChat',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.moderationManage],
+                subMenu: [],
+            },
+        ],
+    },
+    {
         key: 'reportCases',
         path: '/report-cases',
         title: 'Report cases',
