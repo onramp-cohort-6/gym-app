@@ -40,6 +40,7 @@ public static class DependencyInjection
         services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
         services.AddScoped<IWorkspaceMembershipRepository, WorkspaceMembershipRepository>();
         services.AddScoped<IGymRepository, GymRepository>();
+        services.AddScoped<IMemberProfileRepository, MemberProfileRepository>();
         services.AddScoped<IGymServiceRepository, GymServiceRepository>();
         services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();

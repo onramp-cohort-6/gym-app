@@ -184,6 +184,8 @@ Feature key: none.
 | DELETE | `/account/sessions/{sessionId}` | member | Existing | Existing | |
 | POST | `/users/me/change-password` | member | Existing | Existing | Existing |
 
+The four `/me` routes above (M1.5-B) answer 404 `Gym.NotFound` in a Personal workspace and 404 `Member.NotFound` without a membership of one's own (support session). Until M10.0-B adds their columns, `pushEnabled` and `inAppEnabled` are accepted but not saved and are always `true`. `levelName` is the first level until M4.0-B. `memberNumber` is null until something assigns it.
+
 Explore has no route of its own. Each card reads its own feature (`/challenges`, `/leaderboards`, `/services`, `/partners/search`, `/shop/items`, the assistant). A card is hidden when its key is missing from `features` in the existing `GET /me/policy`. The gym switcher uses the two existing routes above. The dashboard no-access screen needs no new route.
 
 ### M3 Services and booking (F06)
