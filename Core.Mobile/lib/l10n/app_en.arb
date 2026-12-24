@@ -1264,5 +1264,34 @@
         "type": "String"
       }
     }
-  }
+  },
+  "postDetailOptions": "Post options",
+  "postDetailReport": "Report post",
+  "postDetailDelete": "Delete post",
+  "postDetailDeleteTitle": "Delete this post?",
+  "postDetailDeleteMessage": "It will be removed from the feed for everyone.",
+  "postDetailDeleted": "Post deleted",
+  "postDetailUnavailableTitle": "This post is not available",
+  "postDetailUnavailableMessage": "It may have been deleted or hidden.",
+  "commentsTitle": "Comments",
+  "commentsEmptyTitle": "No comments yet",
+  "commentsEmptyMessage": "Be the first to comment.",
+  "commentsLoadMoreFailed": "Could not load more comments.",
+  "commentRepliesFailed": "Could not load the replies.",
+  "commentReply": "Reply",
+  "commentReplyingTo": "Replying to {name}",
+  "@commentReplyingTo": {"placeholders": {"name": {"type": "String"}}},
+  "commentCancelReply": "Cancel reply",
+  "commentHint": "Add a comment",
+  "commentSend": "Send",
+  "commentOptions": "Comment options",
+  "commentReport": "Report comment",
+  "commentDelete": "Delete comment",
+  "commentDeleteTitle": "Delete this comment?",
+  "commentDeleteMessage": "Its replies stay.",
+  "commentRemoved": "This comment was removed.",
+  "commentHideReplies": "Hide replies",
+  "commentMoreReplies": "More replies",
+  "commentShowReplies": "{count, plural, =1{View 1 reply} other{View {count} replies}}",
+  "@commentShowReplies": {"placeholders": {"count": {"type": "int"}}}
 }

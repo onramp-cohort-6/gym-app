@@ -79,7 +79,7 @@ void main() {
   group('every screen has a route', () {
     // path, English screen name, id the page must show (or null).
     final cases = <(String, String, String?)>[
-      (AppRoutes.post('p1'), 'Post', 'p1'),
+      (AppRoutes.post('p1'), 'Post', null),
       (AppRoutes.notifications, 'Notifications', null),
       (AppRoutes.challenges, 'Challenges', null),
       (AppRoutes.challenge('c1'), 'Challenge', null),
@@ -228,7 +228,7 @@ void main() {
       final h = await pumpApp(tester);
       await go(tester, h, '/posts/p-7');
       expect(title('Post'), findsOneWidget);
-      expect(find.textContaining('p-7'), findsWidgets);
+      expect(h.router.state.uri.path, AppRoutes.post('p-7'));
       expect(selectedTab(tester), 0);
     });
 
