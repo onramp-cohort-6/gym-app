@@ -32,6 +32,7 @@ One example per module to start. Each owner adds their codes in their own ticket
 |---|---|---|---|---|---|
 | `Gym.InvalidJoinCode` | 404 | M1 | Member | Invalid or inactive join code. Ask your gym's front desk for an updated join code. | رمز الانضمام غير صالح أو غير مفعّل. اطلب من مكتب الاستقبال في ناديك رمزًا محدّثًا. |
 | `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |
+| `Service.NotFound` | 404 | M3 | Member, staff | This service is not available. | هذه الخدمة غير متاحة. |
 | `Booking.SessionFull` | 409 | M3 | Member, staff | This session is full. Pick another slot. | هذه الجلسة مكتملة. اختر وقتًا آخر. |
 | `CheckIn.TooFar` | 422 | M4 | Member | You seem to be outside the gym's check-in area. Move closer to the entrance and scan again. | يبدو أنك خارج منطقة تسجيل الحضور في النادي. اقترب من المدخل ثم امسح الرمز مرة أخرى. |
 | `Challenge.NotActive` | 409 | M5 | Member | This challenge is not active. | هذا التحدي غير نشط. |

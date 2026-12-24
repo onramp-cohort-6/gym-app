@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +11,7 @@ import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:gymhive/kit/kit.dart';
+import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_http.dart';
@@ -29,6 +33,9 @@ Map<String, Object?> _row(String id, {String? status, bool joined = false}) => {
 class _Server {
   bool joined = false;
   String status = 'Active';
+
+  /// The only member in the standings, instead of the usual ones.
+  String? onlyMember;
   bool standingsFail = false;
 
   /// Answers the next join or leave with this error code.
@@ -61,10 +68,12 @@ class _Server {
       if (standingsFail) return jsonBody(500, null);
       final isFirst = request.queryParameters['cursor'] == null;
       return _ok({
-        'items': isFirst
+        'items': onlyMember != null
+            ? [_standing(1, onlyMember!, 16)]
+            : isFirst
             ? [_standing(1, 'Nour', 16), _standing(1, 'Omar', 16)]
             : [_standing(3, 'Sara', 1)],
-        'nextCursor': isFirst ? 's2' : null,
+        'nextCursor': isFirst && onlyMember == null ? 's2' : null,
       });
     }
     return _ok({
@@ -90,6 +99,24 @@ class _Server {
   };
 }
 
+/// Holds back every challenge answer until [hold] completes.
+class _HeldAdapter extends FakeHttpAdapter {
+  _HeldAdapter(super.respond);
+
+  final hold = Completer<void>();
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final answer = await super.fetch(options, requestStream, cancelFuture);
+    if (options.path.startsWith(_path)) await hold.future;
+    return answer;
+  }
+}
+
 Future<(ProviderContainer, FakeHttpAdapter)> _open(
   WidgetTester tester,
   String route,
@@ -97,11 +124,12 @@ Future<(ProviderContainer, FakeHttpAdapter)> _open(
   String language = 'en',
   Size size = const Size(400, 1800),
   FeatureSwitches switches = const FeatureSwitches(),
+  bool isHeld = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final adapter = FakeHttpAdapter(respond);
+  final adapter = isHeld ? _HeldAdapter(respond) : FakeHttpAdapter(respond);
   final container = ProviderContainer(
     overrides: [
       dioProvider.overrideWithValue(
@@ -121,7 +149,13 @@ Future<(ProviderContainer, FakeHttpAdapter)> _open(
     UncontrolledProviderScope(container: container, child: const GymhiveApp()),
   );
   container.read(routerProvider).go(route);
-  await tester.pumpAndSettle();
+  // A spinner never settles: pump past the page transition instead.
+  if (isHeld) {
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  } else {
+    await tester.pumpAndSettle();
+  }
   return (container, adapter);
 }
 
@@ -308,6 +342,118 @@ void main() {
           await tester.pumpAndSettle();
         }
         expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  for (final language in ['en', 'ar']) {
+    testWidgets('a long name keeps its words in the standings ($language)', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const name = 'Abdelrahman Abdelkarim';
+      await _open(
+        tester,
+        AppRoutes.challenge('c1'),
+        (_Server()..onlyMember = name).respond,
+        language: language,
+        size: const Size(320, 640),
+      );
+      final count = find.text(
+        lookupAppLocalizations(Locale(language)).challengeCheckIns(16, '16'),
+      );
+      await tester.scrollUntilVisible(
+        count,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+
+      expect(
+        tester.getTopLeft(count).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text(name)).dy),
+      );
+    });
+  }
+
+  for (final language in ['en', 'ar']) {
+    final l10n = lookupAppLocalizations(Locale(language));
+    ResponseBody offline(RequestOptions request) => throw DioException(
+      requestOptions: request,
+      type: DioExceptionType.connectionError,
+    );
+    ResponseBody failed(int status) =>
+        jsonBody(status, {'status': false, 'code': null});
+    Finder spinner() => find.byType(CircularProgressIndicator);
+    final list = AppRoutes.challenges;
+    final detail = AppRoutes.challenge('c1');
+    final states =
+        <
+          (
+            String,
+            String,
+            ResponseBody Function(RequestOptions),
+            Finder Function(),
+          )
+        >[
+          (list, 'loading', _Server().respond, spinner),
+          (
+            list,
+            'empty',
+            (_) => jsonBody(200, ok({'items': <Object?>[]})),
+            () => find.text(l10n.challengesEmptyActive),
+          ),
+          (list, 'offline', offline, () => find.text(l10n.offlineTitle)),
+          (list, '500', (_) => failed(500), () => find.text(l10n.errorTitle)),
+          (
+            list,
+            '403',
+            (_) => failed(403),
+            () => find.text(l10n.permissionTitle),
+          ),
+          (detail, 'loading', _Server().respond, spinner),
+          (detail, 'offline', offline, () => find.text(l10n.offlineTitle)),
+          (detail, '500', (_) => failed(500), () => find.text(l10n.errorTitle)),
+          (
+            detail,
+            '404',
+            (_) => failed(404),
+            () => find.text(l10n.challengeNotFound),
+          ),
+          (
+            detail,
+            'ended',
+            (_Server()..status = 'Ended').respond,
+            () => find.text(l10n.challengesEnded),
+          ),
+        ];
+
+    for (final (route, state, respond, shown) in states) {
+      testWidgets('$route $state state with large text ($language)', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final (_, adapter) = await _open(
+          tester,
+          route,
+          respond,
+          language: language,
+          size: const Size(320, 640),
+          isHeld: state == 'loading',
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(shown(), findsOneWidget);
+        if (adapter is _HeldAdapter) {
+          adapter.hold.complete();
+          await tester.pumpAndSettle();
+        }
       });
     }
   }

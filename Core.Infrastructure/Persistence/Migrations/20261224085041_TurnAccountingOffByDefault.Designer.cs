@@ -679,6 +679,8 @@ partial class _20261224085041_TurnAccountingOffByDefault
 
                 b.HasKey("Id");
 
+                b.HasIndex("CheckInId");
+
                 b.HasIndex("DecidedByUserId");
 
                 b.HasIndex("MemberUserId");
@@ -1448,6 +1450,91 @@ partial class _20261224085041_TurnAccountingOffByDefault
                 b.ToTable("Messages");
             });
 
+        modelBuilder.Entity("Core.Domain.CheckIns.CheckIn", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CheckedInAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("CorrectedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("CorrectionReason")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<int?>("DistanceMeters")
+                    .HasColumnType("integer");
+
+                b.Property<decimal?>("Latitude")
+                    .HasPrecision(9, 6)
+                    .HasColumnType("numeric(9,6)");
+
+                b.Property<DateOnly>("LocalDate")
+                    .HasColumnType("date");
+
+                b.Property<decimal?>("Longitude")
+                    .HasPrecision(9, 6)
+                    .HasColumnType("numeric(9,6)");
+
+                b.Property<string>("Method")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Qr");
+
+                b.Property<string>("RefusalReason")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CorrectedByUserId");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "CheckedInAt");
+
+                b.HasIndex("WorkspaceId", "UserId", "CheckedInAt");
+
+                b.HasIndex("WorkspaceId", "UserId", "LocalDate")
+                    .IsUnique()
+                    .HasFilter("\"Status\" = 'Accepted'");
+
+                b.ToTable("CheckIns", t =>
+                    {
+                        t.HasCheckConstraint("CK_CheckIns_DistanceMeters", "\"DistanceMeters\" IS NULL OR \"DistanceMeters\" >= 0");
+
+                        t.HasCheckConstraint("CK_CheckIns_RefusalReason", "(\"Status\" = 'Refused') = (\"RefusalReason\" IS NOT NULL)");
+                    });
+            });
+
         modelBuilder.Entity("Core.Domain.Events.OutboxEvent", b =>
             {
                 b.Property<Guid>("Id")
@@ -1579,6 +1666,11 @@ partial class _20261224085041_TurnAccountingOffByDefault
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
                     .HasDefaultValue(150);
+
+                b.Property<int>("DailyPointCap")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(300);
 
                 b.Property<int>("DeclineWaitDays")
                     .ValueGeneratedOnAdd()
@@ -3705,6 +3797,9 @@ partial class _20261224085041_TurnAccountingOffByDefault
                     .IsUnique()
                     .HasFilter("\"Status\" IN ('Pending', 'Active')");
 
+                b.HasIndex("WorkspaceId", "ReferredByUserId")
+                    .HasFilter("\"ReferredByUserId\" IS NOT NULL");
+
                 b.ToTable("WorkspaceMemberships");
             });
 
@@ -4520,6 +4615,148 @@ partial class _20261224085041_TurnAccountingOffByDefault
                     });
             });
 
+        modelBuilder.Entity("Core.Domain.Points.DoublePointsWindow", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("EndsAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Multiplier")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(2);
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset>("StartsAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId", "StartsAt", "EndsAt");
+
+                b.ToTable("DoublePointsWindows", t =>
+                    {
+                        t.HasCheckConstraint("CK_DoublePointsWindows_Multiplier", "\"Multiplier\" >= 1");
+
+                        t.HasCheckConstraint("CK_DoublePointsWindows_Period", "\"EndsAt\" > \"StartsAt\"");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.LeaderboardEntry", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<int>("Points")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Rank")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("SnapshotId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("SnapshotId", "Rank");
+
+                b.HasIndex("SnapshotId", "UserId")
+                    .IsUnique();
+
+                b.ToTable("LeaderboardEntries", t =>
+                    {
+                        t.HasCheckConstraint("CK_LeaderboardEntries_Rank", "\"Rank\" >= 1");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.LeaderboardSnapshot", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("ClosedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<string>("Period")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateOnly>("PeriodEnd")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly>("PeriodStart")
+                    .HasColumnType("date");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId", "Period", "PeriodStart")
+                    .IsUnique();
+
+                b.ToTable("LeaderboardSnapshots", t =>
+                    {
+                        t.HasCheckConstraint("CK_LeaderboardSnapshots_Period", "\"PeriodEnd\" >= \"PeriodStart\"");
+                    });
+            });
+
         modelBuilder.Entity("Core.Domain.Points.Level", b =>
             {
                 b.Property<int>("LevelNumber")
@@ -4574,6 +4811,244 @@ partial class _20261224085041_TurnAccountingOffByDefault
                         MinLifetimePoints = 12000,
                         Name = "Club Captain"
                     });
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.MemberPoints", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Balance")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<int>("BestStreakWeeks")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<int>("EarnedToday")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<DateOnly?>("EarnedTodayDate")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly?>("LastCheckInDate")
+                    .HasColumnType("date");
+
+                b.Property<int>("LevelNumber")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(1);
+
+                b.Property<int>("LifetimePoints")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<DateOnly?>("StreakWeekStart")
+                    .HasColumnType("date");
+
+                b.Property<int>("StreakWeeks")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.HasKey("WorkspaceId", "UserId");
+
+                b.HasIndex("LevelNumber");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "LifetimePoints")
+                    .IsDescending(false, true);
+
+                b.ToTable("MemberPoints", t =>
+                    {
+                        t.HasCheckConstraint("CK_MemberPoints_Balance", "\"Balance\" >= 0");
+
+                        t.HasCheckConstraint("CK_MemberPoints_EarnedToday", "\"EarnedToday\" >= 0");
+
+                        t.HasCheckConstraint("CK_MemberPoints_LifetimePoints", "\"LifetimePoints\" >= 0");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.PointRule", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<bool>("IsEnabled")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true);
+
+                b.Property<int>("Points")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId", "Code")
+                    .IsUnique();
+
+                b.ToTable("PointRules", t =>
+                    {
+                        t.HasCheckConstraint("CK_PointRules_Points", "\"Points\" >= 0");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.PointTransaction", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("AwardedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<string>("IdempotencyKey")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<decimal?>("Multiplier")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset>("OccurredAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("OriginalPoints")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Points")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<Guid?>("RuleId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("SourceId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("SourceType")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AwardedByUserId");
+
+                b.HasIndex("IdempotencyKey")
+                    .IsUnique();
+
+                b.HasIndex("RuleId");
+
+                b.HasIndex("UserId");
+
+                var index = b.HasIndex("WorkspaceId", "OccurredAt");
+
+                NpgsqlIndexBuilderExtensions.IncludeProperties(index, new[] { "UserId", "Points" });
+
+                b.HasIndex("WorkspaceId", "UserId", "OccurredAt")
+                    .IsDescending(false, false, true);
+
+                b.ToTable("PointTransactions", t =>
+                    {
+                        t.HasCheckConstraint("CK_PointTransactions_Multiplier", "\"Multiplier\" IS NULL OR \"Multiplier\" >= 1");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.UserBadge", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("AwardedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("BadgeId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BadgeId");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "UserId", "BadgeId")
+                    .IsUnique();
+
+                b.ToTable("UserBadges");
             });
 
         modelBuilder.Entity("Core.Domain.Tickets.Ticket", b =>
@@ -4859,6 +5334,11 @@ partial class _20261224085041_TurnAccountingOffByDefault
 
         modelBuilder.Entity("Core.Domain.Bookings.Booking", b =>
             {
+                b.HasOne("Core.Domain.CheckIns.CheckIn", null)
+                    .WithMany()
+                    .HasForeignKey("CheckInId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("Core.Domain.Identity.User", null)
                     .WithMany()
                     .HasForeignKey("DecidedByUserId")
@@ -5053,6 +5533,26 @@ partial class _20261224085041_TurnAccountingOffByDefault
                 b.HasOne("Core.Domain.Identity.User", null)
                     .WithMany()
                     .HasForeignKey("SenderUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.CheckIns.CheckIn", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("CorrectedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
@@ -5517,6 +6017,121 @@ partial class _20261224085041_TurnAccountingOffByDefault
                 b.Navigation("User");
             });
 
+        modelBuilder.Entity("Core.Domain.Points.DoublePointsWindow", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.LeaderboardEntry", b =>
+            {
+                b.HasOne("Core.Domain.Points.LeaderboardSnapshot", null)
+                    .WithMany("Entries")
+                    .HasForeignKey("SnapshotId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.LeaderboardSnapshot", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.MemberPoints", b =>
+            {
+                b.HasOne("Core.Domain.Points.Level", null)
+                    .WithMany()
+                    .HasForeignKey("LevelNumber")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.PointRule", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.PointTransaction", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("AwardedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Points.PointRule", null)
+                    .WithMany()
+                    .HasForeignKey("RuleId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.UserBadge", b =>
+            {
+                b.HasOne("Core.Domain.Points.Badge", null)
+                    .WithMany()
+                    .HasForeignKey("BadgeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Core.Domain.Tickets.Ticket", b =>
             {
                 b.HasOne("Core.Domain.Identity.Workspace", null)
@@ -5615,6 +6230,11 @@ partial class _20261224085041_TurnAccountingOffByDefault
                 b.Navigation("Recipients");
 
                 b.Navigation("UserNotifications");
+            });
+
+        modelBuilder.Entity("Core.Domain.Points.LeaderboardSnapshot", b =>
+            {
+                b.Navigation("Entries");
             });
 
         modelBuilder.Entity("Core.Domain.Tickets.Ticket", b =>

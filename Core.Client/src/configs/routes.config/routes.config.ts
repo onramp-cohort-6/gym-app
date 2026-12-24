@@ -191,6 +191,15 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.notificationsManage],
     },
     {
+        key: 'comebackResults',
+        path: '/comeback/results',
+        component: lazyFeature(
+            FEATURE_KEYS.gymComeback,
+            () => import('@/features/comeback/results'),
+        ),
+        authority: [PERMISSION.notificationsManage],
+    },
+    {
         key: 'shopProducts',
         path: '/gym/shop/products',
         component: lazyFeature(
@@ -397,7 +406,7 @@ export const protectedRoutes: Routes = [
         path: '/dashboard',
         component: lazyFeature(
             FEATURE_KEYS.dashboard,
-            () => import('@/features/dashboard/analytic'),
+            () => import('@/features/dashboard/home'),
         ),
         authority: [],
     },
