@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224085041_TurnAccountingOffByDefault";
+    public override string LastMigrationId => "20261224193408_AddShopTables";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1705,6 +1705,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal?>("Longitude")
                     .HasPrecision(9, 6)
                     .HasColumnType("numeric(9,6)");
+
+                b.Property<int>("NextReservationNumber")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(1);
 
                 b.Property<int>("PartnerRequestExpiryDays")
                     .ValueGeneratedOnAdd()
@@ -5053,6 +5058,239 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("UserBadges");
             });
 
+        modelBuilder.Entity("Core.Domain.Shop.ShopCategory", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<bool>("IsActive")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true);
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int>("SortOrder")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId", "Name")
+                    .IsUnique();
+
+                b.ToTable("ShopCategories");
+            });
+
+        modelBuilder.Entity("Core.Domain.Shop.ShopItem", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("CategoryId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<bool>("IsActive")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true);
+
+                b.Property<int>("MaxPerReservation")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(3);
+
+                b.Property<Guid?>("MediaAssetId")
+                    .HasColumnType("uuid");
+
+                b.Property<bool>("MemberMayCancel")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)");
+
+                b.Property<int?>("PointsPrice")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("Price")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<int>("ReservationValidHours")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(48);
+
+                b.Property<int?>("StockQuantity")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("TrackStock")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CategoryId");
+
+                b.HasIndex("MediaAssetId");
+
+                b.HasIndex("WorkspaceId", "CategoryId");
+
+                b.ToTable("ShopItems", t =>
+                    {
+                        t.HasCheckConstraint("CK_ShopItems_MaxPerReservation", "\"MaxPerReservation\" >= 1");
+
+                        t.HasCheckConstraint("CK_ShopItems_PointsPrice", "\"PointsPrice\" IS NULL OR \"PointsPrice\" > 0");
+
+                        t.HasCheckConstraint("CK_ShopItems_Price", "\"Price\" >= 0");
+
+                        t.HasCheckConstraint("CK_ShopItems_ReservationValidHours", "\"ReservationValidHours\" >= 1");
+
+                        t.HasCheckConstraint("CK_ShopItems_StockQuantity", "\"StockQuantity\" IS NULL OR \"StockQuantity\" >= 0");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Shop.ShopReservation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("CollectedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("HandledByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ItemId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("PayWith")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<Guid?>("PaymentRecordId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("PointsSpent")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("integer");
+
+                b.Property<int>("ReservationNumber")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("ReservedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("SpendTransactionId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Reserved");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("HandledByUserId");
+
+                b.HasIndex("ItemId");
+
+                b.HasIndex("SpendTransactionId")
+                    .IsUnique()
+                    .HasFilter("\"SpendTransactionId\" IS NOT NULL");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "ReservationNumber")
+                    .IsUnique();
+
+                b.HasIndex("WorkspaceId", "Status", "ExpiresAt");
+
+                b.HasIndex("WorkspaceId", "UserId", "ReservedAt");
+
+                b.ToTable("ShopReservations", t =>
+                    {
+                        t.HasCheckConstraint("CK_ShopReservations_CounterSpendsNoPoints", "\"PayWith\" <> 'Counter' OR \"PointsSpent\" = 0");
+
+                        t.HasCheckConstraint("CK_ShopReservations_ExpiresAt", "\"ExpiresAt\" > \"ReservedAt\"");
+
+                        t.HasCheckConstraint("CK_ShopReservations_PointsSpent", "\"PointsSpent\" >= 0");
+
+                        t.HasCheckConstraint("CK_ShopReservations_Quantity", "\"Quantity\" >= 1");
+                    });
+            });
+
         modelBuilder.Entity("Core.Domain.Tickets.Ticket", b =>
             {
                 b.Property<Guid>("Id")
@@ -6120,6 +6358,66 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("BadgeId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Shop.ShopCategory", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Shop.ShopItem", b =>
+            {
+                b.HasOne("Core.Domain.Shop.ShopCategory", null)
+                    .WithMany()
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Media.MediaAsset", null)
+                    .WithMany()
+                    .HasForeignKey("MediaAssetId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Shop.ShopReservation", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("HandledByUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Shop.ShopItem", null)
+                    .WithMany()
+                    .HasForeignKey("ItemId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Points.PointTransaction", null)
+                    .WithMany()
+                    .HasForeignKey("SpendTransactionId")
+                    .OnDelete(DeleteBehavior.NoAction);
 
                 b.HasOne("Core.Domain.Identity.User", null)
                     .WithMany()

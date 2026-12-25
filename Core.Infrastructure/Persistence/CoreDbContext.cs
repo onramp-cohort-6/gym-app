@@ -17,6 +17,7 @@ using Core.Domain.Media;
 using Core.Domain.Moderation;
 using Core.Domain.Notifications;
 using Core.Domain.Points;
+using Core.Domain.Shop;
 using Core.Domain.Tickets;
 using Core.Domain.Webhooks;
 
@@ -110,6 +111,9 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<UserBadge> UserBadges => Set<UserBadge>();
     public DbSet<LeaderboardSnapshot> LeaderboardSnapshots => Set<LeaderboardSnapshot>();
     public DbSet<LeaderboardEntry> LeaderboardEntries => Set<LeaderboardEntry>();
+    public DbSet<ShopCategory> ShopCategories => Set<ShopCategory>();
+    public DbSet<ShopItem> ShopItems => Set<ShopItem>();
+    public DbSet<ShopReservation> ShopReservations => Set<ShopReservation>();
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<ConversationParticipant> ConversationParticipants => Set<ConversationParticipant>();
     public DbSet<Message> Messages => Set<Message>();
