@@ -10,7 +10,11 @@ public enum GymMemberStatus { Pending, Active, Rejected, Left }
 
 public sealed record GymSettingsDto(string? Address, string? Phone, string? Description, decimal? Latitude, decimal? Longitude, int CheckInRadiusMeters, int BookingCancelWindowHours, int PartnerRequestExpiryDays, int DeclineWaitDays, bool JoinRequiresApproval);
 
-public sealed record UpdateGymSettingsRequest(string? Address, string? Phone, string? Description, decimal? Latitude, decimal? Longitude, int CheckInRadiusMeters, int BookingCancelWindowHours, int PartnerRequestExpiryDays, int DeclineWaitDays, bool JoinRequiresApproval);
+/// <summary>
+/// Body of <c>PUT /gyms/mine/settings</c>. <see cref="JoinRequiresApproval"/> is nullable on purpose: a missing value must be
+/// refused (422), never read as false, because false would open the gym to anyone with the code.
+/// </summary>
+public sealed record UpdateGymSettingsRequest(string? Address, string? Phone, string? Description, decimal? Latitude, decimal? Longitude, int CheckInRadiusMeters, int BookingCancelWindowHours, int PartnerRequestExpiryDays, int DeclineWaitDays, bool? JoinRequiresApproval);
 
 public sealed record GymMemberRowDto(Guid UserId, string DisplayName, string? AvatarUrl, string RoleName, int Points, DateTimeOffset? LastVisitAt, SubscriptionStatus? SubscriptionStatus);
 

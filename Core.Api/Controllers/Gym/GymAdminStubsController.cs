@@ -18,22 +18,6 @@ using Core.Application.Common.Paging;
 [GymModule(GymModuleTag.M1)]
 public sealed class GymAdminStubsController : ControllerBase
 {
-    /// <summary>Gym settings: address, phone, description, location, check-in radius, the booking and partner windows and whether a join needs approval. Gym admin (checked by the handler).</summary>
-    [HttpGet("settings")]
-    [Stub]
-    [ProducesResponseType<BaseResponse<GymSettingsDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<GymSettingsDto>> GetSettings() => this.StubOk(GymAdminSamples.Settings);
-
-    /// <summary>Update the gym settings; radius 25 to 1000 m. Gym admin (checked by the handler).</summary>
-    [HttpPut("settings")]
-    [Stub]
-    [StubErrors("GymSettings.RadiusOutOfRange")]
-    [ProducesResponseType<BaseResponse<GymSettingsDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<GymSettingsDto>> UpdateSettings([FromBody] UpdateGymSettingsRequest request) =>
-        this.StubOk(new GymSettingsDto(request.Address, request.Phone, request.Description, request.Latitude, request.Longitude,
-            request.CheckInRadiusMeters, request.BookingCancelWindowHours, request.PartnerRequestExpiryDays, request.DeclineWaitDays,
-            request.JoinRequiresApproval));
-
     /// <summary>Members of the gym, offset page; filter by search, status (Pending, Active, Rejected, Left) and role name.</summary>
     [HttpGet("members")]
     [Stub]
