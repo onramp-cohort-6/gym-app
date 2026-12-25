@@ -187,7 +187,11 @@ void main() {
 
     expect(find.text('Mark all read'), findsNothing);
     expect(find.text('Unread'), findsOneWidget);
-    expect(adapter.requests.map((r) => r.method), ['GET', 'PUT', 'GET']);
+    expect(adapter.requestsAfterHome.map((r) => r.method), [
+      'GET',
+      'PUT',
+      'GET',
+    ]);
   });
 
   testWidgets('load more adds the next page without repeating rows', (

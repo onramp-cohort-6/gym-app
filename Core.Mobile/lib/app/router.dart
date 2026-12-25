@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gymhive/app/app_screen.dart';
 import 'package:gymhive/app/app_shell.dart';
+import 'package:gymhive/app/feature_switches.dart';
 import 'package:gymhive/app/placeholder_page.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/challenges/challenge_page.dart';
+import 'package:gymhive/features/challenges/challenges_page.dart';
 import 'package:gymhive/features/notifications/notifications_page.dart';
 import 'package:gymhive/app/sheet_page.dart';
 import 'package:gymhive/features/auth/forgot_password_page.dart';
@@ -46,6 +49,7 @@ import 'package:gymhive/features/partners/partner_requests_page.dart';
 import 'package:gymhive/features/partners/partners_page.dart';
 import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
 import 'package:gymhive/features/partners/train_together_sheet.dart';
+import 'package:gymhive/features/post_detail/post_detail_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/points/points_history_page.dart';
@@ -343,11 +347,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.home,
                 builder: (context, state) => const HomePage(),
                 routes: [
-                  _placeholder(
-                    AppRoutes.home,
-                    AppRoutes.postPattern,
-                    AppScreen.postDetail,
-                    idParam: 'postId',
+                  GoRoute(
+                    path: AppRoutes.postPattern.substring(
+                      AppRoutes.home.length + 1,
+                    ),
+                    builder: (context, state) =>
+                        PostDetailPage(postId: state.pathParameters['postId']!),
                   ),
                   GoRoute(
                     path: AppRoutes.notifications.substring(
@@ -365,16 +370,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.explore,
                 builder: (context, state) => const ExplorePage(),
                 routes: [
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.challenges,
-                    AppScreen.challengeList,
+                  GoRoute(
+                    path: AppRoutes.challenges.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => const ChallengesPage(),
                   ),
-                  _placeholder(
-                    AppRoutes.explore,
-                    AppRoutes.challengePattern,
-                    AppScreen.challengeDetail,
-                    idParam: 'challengeId',
+                  GoRoute(
+                    path: AppRoutes.challengePattern.substring(
+                      AppRoutes.explore.length + 1,
+                    ),
+                    builder: (context, state) => ChallengePage(
+                      challengeId: state.pathParameters['challengeId']!,
+                    ),
                   ),
                   GoRoute(
                     path: AppRoutes.leaderboard.substring(
@@ -405,9 +413,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                   ),
                   // Nested, so back goes from reserving to the product and then
-                  // to the shop.
+                  // to the shop. The redirect covers the nested pages too.
                   GoRoute(
                     path: 'shop',
+                    redirect: (context, state) =>
+                        ref
+                            .read(featureSwitchesProvider)
+                            .isEnabled(FeatureKeys.shop)
+                        ? null
+                        : AppRoutes.explore,
                     builder: (context, state) => const ShopPage(),
                     routes: [
                       GoRoute(

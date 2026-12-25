@@ -1,0 +1,33 @@
+# The one Caddy that owns ports 80 and 443 on the server. It routes each public host name to its own
+# stack (stage, demo) over the "gym-proxy" network. Set up by hand once; deploys never touch it.
+#
+#   docker network create gym-proxy
+#   docker compose -f docker-compose.edge.yml up -d
+
+name: gym-edge
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      STAGE_DOMAIN: ${STAGE_DOMAIN:?set STAGE_DOMAIN in .env}
+      DEMO_DOMAIN: ${DEMO_DOMAIN:-demo.localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - proxy
+    restart: unless-stopped
+
+networks:
+  proxy:
+    name: gym-proxy
+    external: true
+
+volumes:
+  caddy_data:
+  caddy_config:

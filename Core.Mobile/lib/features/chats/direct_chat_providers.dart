@@ -6,9 +6,10 @@ import 'package:gymhive/features/chats/chats_providers.dart';
 import 'package:gymhive/infrastructure/api/chat_api.dart';
 import 'package:gymhive/infrastructure/api/partners_api.dart'
     show partnersApiProvider;
+import 'package:gymhive/infrastructure/api/realtime_api.dart';
 
-/// One direct chat with a partner. It is read when the page opens and when the
-/// member pulls; live messages wait for the SignalR client (#103).
+/// One direct chat with a partner. It is read when the page opens, when the
+/// member pulls and when a live event says it changed.
 final directChatProvider = AsyncNotifierProvider.autoDispose
     .family<DirectChatNotifier, DirectChatState, String>(
       DirectChatNotifier.new,
@@ -21,16 +22,35 @@ class DirectChatNotifier extends AsyncNotifier<DirectChatState> {
 
   final String conversationId;
 
+  /// Counts the chats read. This object outlives a gym switch, so an answer
+  /// that arrives later checks it still has its chat.
+  int _chat = 0;
+  bool _isRefreshing = false;
+  bool _refreshAgain = false;
+
   ChatApi get _api => ref.read(chatApiProvider);
 
   @override
   Future<DirectChatState> build() async {
+    _chat++;
     ref.watch(activeGymIdProvider);
+    final live = ref.watch(realtimeClientProvider).events.listen((event) {
+      if (event.type == RealtimeEventType.refresh ||
+          event.conversationId == conversationId) {
+        _refresh();
+      }
+    });
+    ref.onDispose(live.cancel);
+    final loaded = await _load();
+    _markRead();
+    return loaded;
+  }
+
+  Future<DirectChatState> _load() async {
     // One after the other, so a failure is one [ApiException].
     final conversation = await _api.conversation(conversationId);
     final page = await _api.messages(conversationId);
     final partnerId = conversation.partner?.userId;
-    _markRead();
     return DirectChatState(
       partnerId: partnerId,
       partnerName: conversation.partner?.displayName ?? '',
@@ -43,6 +63,56 @@ class DirectChatNotifier extends AsyncNotifier<DirectChatState> {
       nextCursor: page.nextCursor,
     );
   }
+
+  /// Reads the newest messages into the open chat and keeps the older ones.
+  /// One read at a time; an event during it asks for one more.
+  Future<void> _refresh() async {
+    if (_isRefreshing) {
+      _refreshAgain = true;
+      return;
+    }
+    _isRefreshing = true;
+    final chat = _chat;
+    try {
+      do {
+        _refreshAgain = false;
+        final fresh = await _load();
+        final current = ref.mounted && chat == _chat ? state.value : null;
+        if (current == null) return;
+        final known = {for (final m in current.messages) m.id};
+        // Nothing in common: more than a page was missed, so the older
+        // messages are loaded again from here instead of leaving a hole.
+        final isJoined = fresh.messages.any((m) => known.contains(m.id));
+        state = AsyncData(
+          isJoined
+              ? fresh.copyWith(
+                  messages: _merged(current.messages, fresh.messages),
+                  nextCursor: () => current.nextCursor,
+                  isLoadingOlder: current.isLoadingOlder,
+                )
+              : fresh,
+        );
+        if (fresh.messages.any((m) => !m.isMine && !known.contains(m.id))) {
+          _markRead();
+        }
+      } while (_refreshAgain);
+    } on ApiException {
+      // The messages on screen stay; the next event or a pull reads again.
+    } finally {
+      _isRefreshing = false;
+    }
+  }
+
+  /// Both lists by id, the [newer] version winning, oldest first.
+  static List<ChatMessage> _merged(
+    List<ChatMessage> older,
+    List<ChatMessage> newer,
+  ) => _oldestFirst(
+    {
+      for (final m in older) m.id: m,
+      for (final m in newer) m.id: m,
+    }.values.toList(),
+  );
 
   /// Opening a chat reads it. A failure only leaves the badge.
   Future<void> _markRead() async {
@@ -120,7 +190,10 @@ class DirectChatNotifier extends AsyncNotifier<DirectChatState> {
       final latest = state.value!;
       state = AsyncData(
         latest.copyWith(
-          messages: [...latest.messages, _message(sent, latest.partnerId)],
+          // The live event may have brought it already.
+          messages: _merged(latest.messages, [
+            _message(sent, latest.partnerId),
+          ]),
         ),
       );
       ref.invalidate(conversationsProvider);

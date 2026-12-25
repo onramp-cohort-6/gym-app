@@ -1,5 +1,4 @@
 import { lazy } from 'react'
-import { ADMIN, USER } from '@/domain/constants/roles.constant'
 import type { Routes } from '@/kit/types/routes'
 
 const othersRoute: Routes = [
@@ -7,7 +6,8 @@ const othersRoute: Routes = [
         key: 'accessDenied',
         path: `/access-denied`,
         component: lazy(() => import('@/features/access-denied')),
-        authority: [ADMIN, USER],
+        // Any signed-in user. A requirement here sends the guard's redirect back to this page, forever.
+        authority: [],
         meta: {
             pageBackgroundType: 'plain',
             pageContainerType: 'contained',

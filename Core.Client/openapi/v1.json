@@ -3712,7 +3712,24 @@
         "operationId": "MePolicy_Get",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfMyPolicyResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfMyPolicyResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfMyPolicyResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -14666,8 +14683,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "post": {
         "tags": [
@@ -14720,8 +14736,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/services/{id}": {
@@ -14767,10 +14782,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Service.NotFound"
         ]
       },
       "put": {
@@ -14835,10 +14846,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Service.NotFound"
         ]
       }
     },
@@ -20692,6 +20699,48 @@
               },
               {
                 "$ref": "#/components/schemas/MyMembershipDto"
+              }
+            ]
+          },
+          "status": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BaseResponseOfMyPolicyResponse": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MyPolicyResponse"
               }
             ]
           },
@@ -26977,6 +27026,23 @@
       "MfaChannel": {
         "type": "integer"
       },
+      "MfaChannelRetiringDto": {
+        "required": [
+          "channel",
+          "deadline"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "deadline": {
+            "pattern": "^\\d{8} \\d{2}:\\d{2}:\\d{2}$",
+            "type": "string",
+            "description": "UTC timestamp, ddMMyyyy HH:mm:ss"
+          }
+        }
+      },
       "ModeratedContentDto": {
         "required": [
           "id",
@@ -27227,6 +27293,54 @@
             "items": {
               "$ref": "#/components/schemas/ReceiptSummaryDto"
             }
+          }
+        }
+      },
+      "MyPolicyResponse": {
+        "required": [
+          "capabilities",
+          "mfaChannels"
+        ],
+        "type": "object",
+        "properties": {
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "mfaChannels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mfaChannelRetiring": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MfaChannelRetiringDto"
+              }
+            ]
+          },
+          "mustVerifyEmail": {
+            "type": "boolean",
+            "default": false
+          },
+          "features": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "setupRequired": {
+            "type": "boolean",
+            "default": false
           }
         }
       },

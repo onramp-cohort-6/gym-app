@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Core.Domain.Bookings;
+using Core.Domain.CheckIns;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Configurations;
@@ -147,6 +148,7 @@ public sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasOne<Session>().WithMany().HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<User>().WithMany().HasForeignKey(x => x.MemberUserId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<User>().WithMany().HasForeignKey(x => x.DecidedByUserId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<CheckIn>().WithMany().HasForeignKey(x => x.CheckInId).OnDelete(DeleteBehavior.NoAction);
 
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired()
             .HasDefaultValue(BookingStatus.Requested);
