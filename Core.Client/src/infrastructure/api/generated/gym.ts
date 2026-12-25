@@ -1059,22 +1059,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/gyms/mine/settings': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['GymAdmin_GetSettings']
-        put: operations['GymAdmin_UpdateSettings']
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/gyms/mine/members': {
         parameters: {
             query?: never
@@ -1276,6 +1260,22 @@ export interface paths {
         }
         get?: never
         put: operations['GymMembership_SetContentHidden']
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/gyms/mine/settings': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['GymSettings_GetSettings']
+        put: operations['GymSettings_UpdateSettings']
         post?: never
         delete?: never
         options?: never
@@ -5769,7 +5769,7 @@ export interface components {
             partnerRequestExpiryDays: number
             /** Format: int32 */
             declineWaitDays: number
-            joinRequiresApproval: boolean
+            joinRequiresApproval: null | boolean
         }
         UpdateKnowledgeDocumentRequest: {
             title: string
@@ -7976,56 +7976,6 @@ export interface operations {
             }
         }
     }
-    GymAdmin_GetSettings: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfGymSettingsDto']
-                    'application/json': components['schemas']['BaseResponseOfGymSettingsDto']
-                    'text/json': components['schemas']['BaseResponseOfGymSettingsDto']
-                }
-            }
-        }
-    }
-    GymAdmin_UpdateSettings: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['UpdateGymSettingsRequest']
-                'text/json': components['schemas']['UpdateGymSettingsRequest']
-                'application/*+json': components['schemas']['UpdateGymSettingsRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfGymSettingsDto']
-                    'application/json': components['schemas']['BaseResponseOfGymSettingsDto']
-                    'text/json': components['schemas']['BaseResponseOfGymSettingsDto']
-                }
-            }
-        }
-    }
     GymAdmin_GetMembers: {
         parameters: {
             query?: {
@@ -8352,6 +8302,56 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfContentHiddenDto']
                     'application/json': components['schemas']['BaseResponseOfContentHiddenDto']
                     'text/json': components['schemas']['BaseResponseOfContentHiddenDto']
+                }
+            }
+        }
+    }
+    GymSettings_GetSettings: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfGymSettingsDto']
+                    'application/json': components['schemas']['BaseResponseOfGymSettingsDto']
+                    'text/json': components['schemas']['BaseResponseOfGymSettingsDto']
+                }
+            }
+        }
+    }
+    GymSettings_UpdateSettings: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['UpdateGymSettingsRequest']
+                'text/json': components['schemas']['UpdateGymSettingsRequest']
+                'application/*+json': components['schemas']['UpdateGymSettingsRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfGymSettingsDto']
+                    'application/json': components['schemas']['BaseResponseOfGymSettingsDto']
+                    'text/json': components['schemas']['BaseResponseOfGymSettingsDto']
                 }
             }
         }

@@ -318,6 +318,9 @@ Every gym has a `GymSettings` row (key = workspace id) with a unique `JoinCode` 
 ### Gym services (M3.1-B)
 `Features/Booking/` over `IGymServiceRepository`. All four requests carry `[RequiresFeature(gym.services)]`; `Service` is `IGymScoped`, so another gym's id is 404. No table links a service to a coach or space: `ServiceMapping` derives `coaches[]`, `spaceName`, `nextSession` and `spotsLeft` from the upcoming `Scheduled` sessions (`Approved` and `CancelRequested` bookings take a place). The list is keyset paged, newest first, with `CursorCodec` (`createdAt` + id), the codec for other cursor pages too. Contract: `docs/gym/api-contract.md` (M3).
 
+### Gym settings (`GET/PUT /gyms/mine/settings`)
+`GymSettingsController` (`Core.Api/Controllers/Gym/`), `GetGymSettingsQuery` and `UpdateGymSettingsCommand`; gym admin of the session gym only (`WorkspaceAdminGuard`, 403 `Workspace.NotAdmin`). A gym with no `GymSettings` row reads the defaults; the first save creates the row (with a join code). The PUT replaces every field: `UpdateGymSettingsRequest.JoinRequiresApproval` is `bool?` so a missing value is a 422 and nothing changes (false would open the gym to anyone with the code). Checked: radius 25 to 1000 m (422 `GymSettings.RadiusOutOfRange`, checked in the handler), `BookingCancelWindowHours` 0 to 168 (new column, default 12, migration `AddGymBookingCancelWindow`), `PartnerRequestExpiryDays` 1 to 30, `DeclineWaitDays` 0 to 90, latitude/longitude in range and set together. `DailyPointCap` is not in the request or response (fixed at 300 in V1). Logged as `Gym/SettingsChanged`. The check-in feature (not built yet) must read `GymSettings.CheckInRadiusMeters` and the coordinates from this row.
+
 ---
 
 ## Domain Model
