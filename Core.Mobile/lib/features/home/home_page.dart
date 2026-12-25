@@ -70,6 +70,9 @@ class HomePage extends ConsumerWidget {
             when error is ApiException &&
                 error.kind == ApiFailureKind.network =>
           AppStateView.offline(onRetry: retry),
+        AsyncError(:final error)
+            when error is ApiException && error.status == 403 =>
+          const AppStateView.permissionDenied(),
         AsyncError() => AppStateView.error(onRetry: retry),
         _ => ListView(
           physics: const NeverScrollableScrollPhysics(),

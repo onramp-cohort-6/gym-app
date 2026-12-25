@@ -49,6 +49,7 @@ import 'package:gymhive/features/partners/partner_requests_page.dart';
 import 'package:gymhive/features/partners/partners_page.dart';
 import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
 import 'package:gymhive/features/partners/train_together_sheet.dart';
+import 'package:gymhive/features/post_detail/post_detail_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/points/points_history_page.dart';
@@ -345,11 +346,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.home,
                 builder: (context, state) => const HomePage(),
                 routes: [
-                  _placeholder(
-                    AppRoutes.home,
-                    AppRoutes.postPattern,
-                    AppScreen.postDetail,
-                    idParam: 'postId',
+                  GoRoute(
+                    path: AppRoutes.postPattern.substring(
+                      AppRoutes.home.length + 1,
+                    ),
+                    builder: (context, state) =>
+                        PostDetailPage(postId: state.pathParameters['postId']!),
                   ),
                   GoRoute(
                     path: AppRoutes.notifications.substring(
