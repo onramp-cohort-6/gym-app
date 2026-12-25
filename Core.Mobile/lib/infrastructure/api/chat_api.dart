@@ -31,7 +31,7 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
 /// Serves `ChatsRepository` (#105): `conversations()` is [conversations], `markRead` is [markRead]; and
 /// `ChannelRepository` (#104, #112): `load` is [conversation] plus [messages], `send` is [send],
 /// `deleteMessage` is [deleteMessage] (the API also needs the conversation id), `setMuted` is [setMuted].
-/// `incoming` waits for the SignalR client (#103). Staff moderation (hide, restore) and the partner routes
+/// `incoming` is `RealtimeClient.events`. Staff moderation (hide, restore) and the partner routes
 /// are not here.
 class ChatApi {
   ChatApi(this._client);

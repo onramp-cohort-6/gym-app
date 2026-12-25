@@ -1,15 +1,17 @@
-# Staging stack (Plan.md Phase 9): PostgreSQL + one-shot migrations + API + Caddy (automatic TLS).
+# One gym stack: PostgreSQL + Redis + one-shot migrations + API (which also serves the web app).
+# TLS and the public ports belong to the shared Caddy in deploy/edge/.
 #
-# On the server, in the folder holding this file, the Caddyfile and a filled-in .env
-# (copy .env.example):
-#   docker compose -f docker-compose.staging.yml pull
-#   docker compose -f docker-compose.staging.yml up -d
+# The same file runs the stage stack and the demo stack: separate folder, separate .env, separate
+# STACK_NAME. Each stack then has its own database, volumes, secrets and private network. The only
+# thing they share is the "gym-proxy" network, through which the shared Caddy reaches each API.
 #
-# Only Caddy publishes ports (80/443). The API and the database are reachable only on the
-# compose network — required, because the API trusts X-Forwarded-* headers from its upstream.
+# Deploy with deploy.sh (backup, migrate, start, smoke test, restore on failure). The image names are
+# not in .env: they are in release.env, written by deploy.sh. By hand, always pass both files:
+#   docker compose -f docker-compose.staging.yml --env-file .env --env-file release.env ps
 #
-# Images come from GHCR (pushed by .github/workflows/deploy-staging.yml). For a local smoke test
-# without GHCR, `docker compose -f docker-compose.staging.yml build` builds them from this repo.
+# Images are the ones CI publishes on a push to stage, tagged tree-<git tree hash>. Nothing is built here.
+
+name: gym-${STACK_NAME:?set STACK_NAME in .env (stage or demo)}
 
 services:
 
@@ -34,12 +36,10 @@ services:
     command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
     restart: unless-stopped
 
-  # Applies every pending EF Core migration, then exits. The API starts only after it succeeds.
+  # Applies every pending EF Core migration, then exits. deploy.sh runs it on its own, and starts the
+  # new API only if it succeeded.
   migrate:
-    image: ${IMAGE_MIGRATOR:-ghcr.io/yasserbraidy/mono-reactnet-migrator:stage}
-    build:
-      context: ../..
-      target: migrator
+    image: ${IMAGE_MIGRATOR:?set IMAGE_MIGRATOR (deploy.sh writes it to release.env)}
     command:
       - --connection
       - Host=db;Port=5432;Database=${POSTGRES_DB:-starter};Username=${POSTGRES_USER:-starter};Password=${POSTGRES_PASSWORD}
@@ -49,22 +49,20 @@ services:
     restart: "no"
 
   api:
-    image: ${IMAGE_API:-ghcr.io/yasserbraidy/mono-reactnet:stage}
-    build:
-      context: ../..
-      target: runtime
+    image: ${IMAGE_API:?set IMAGE_API (deploy.sh writes it to release.env)}
     environment:
       ASPNETCORE_ENVIRONMENT: Staging
       ConnectionStrings__CoreDb: Host=db;Port=5432;Database=${POSTGRES_DB:-starter};Username=${POSTGRES_USER:-starter};Password=${POSTGRES_PASSWORD}
       Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env (at least 32 random characters)}
-      Cors__AllowedOrigins__0: ${CORS_ORIGIN_0:?set CORS_ORIGIN_0 in .env (the staging frontend URL)}
-      Cors__AllowedOrigins__1: ${CORS_ORIGIN_1:-http://localhost:5173}
+      # The web app is served by the API itself, so the web URL and the API URL are one origin.
+      Cors__AllowedOrigins__0: ${PUBLIC_URL:?set PUBLIC_URL in .env (https://your-stack-host)}
+      Cors__AllowedOrigins__1: ${CORS_EXTRA_ORIGIN:-http://localhost:5173}
+      # Used to build the links in emails (verify, reset, invite).
+      App__FrontendBaseUrl: ${PUBLIC_URL}
       ForwardedHeaders__Enabled: "true"
       Seed__AdminEmail: ${SEED_ADMIN_EMAIL:-}
       Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-}
       FileStorage__Provider: ${FILE_STORAGE_PROVIDER:-Local}
-      # Base URL of the frontend, used to build the links in emails (verify, reset, invite).
-      App__FrontendBaseUrl: ${FRONTEND_BASE_URL:?set FRONTEND_BASE_URL in .env (the public frontend URL)}
       # Delivery providers: Logging (default, nothing is sent) or the real one; their credentials are
       # entered on the Integrations settings page, not here.
       Email__Provider: ${EMAIL_PROVIDER:-Logging}
@@ -73,10 +71,10 @@ services:
       Push__Provider: ${PUSH_PROVIDER:-Logging}
       # The "auth" limiter (login, refresh, switch-workspace, register...) is per client IP.
       RateLimiting__Auth__PermitLimit: ${AUTH_RATE_LIMIT_PER_MINUTE:-30}
-      # Staging is internet-facing: Swagger is off unless explicitly enabled (set SWAGGER_ENABLED=true).
+      # Internet-facing: Swagger is off unless explicitly enabled.
       Swagger__Enabled: ${SWAGGER_ENABLED:-false}
-      # Contract stubs (S0.1): off unless explicitly enabled (STUBS_ENABLED=true) for client teams that build against staging.
-      # Stubs return fixed sample data and save nothing. Never enable in production.
+      # Contract stubs (S0.1): off unless explicitly enabled. Stubs return fixed sample data and save
+      # nothing. Turn on only while stubs are the only implementation a client team needs.
       Stubs__Enabled: ${STUBS_ENABLED:-false}
       # Optional: encrypt the Data Protection key ring (TOTP seeds, integration secrets) with a PKCS#12 cert.
       # DATAPROTECTION_CERT_FILE is the file NAME inside ./secrets (mounted read-only at /run/secrets).
@@ -93,6 +91,12 @@ services:
     volumes:
       - uploads:/app/wwwroot/uploads
       - ./secrets:/run/secrets:ro
+    networks:
+      default:
+      proxy:
+        aliases:
+          # The name the shared Caddy uses: stage-api or demo-api.
+          - ${STACK_NAME}-api
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -100,23 +104,12 @@ services:
         condition: service_started
     restart: unless-stopped
 
-  caddy:
-    image: caddy:2-alpine
-    environment:
-      STAGING_API_DOMAIN: ${STAGING_API_DOMAIN:?set STAGING_API_DOMAIN in .env}
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - api
-    restart: unless-stopped
+networks:
+  default:
+  proxy:
+    name: gym-proxy
+    external: true
 
 volumes:
   pgdata:
   uploads:
-  caddy_data:
-  caddy_config:

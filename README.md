@@ -71,7 +71,7 @@ What works today and what does not. The full per-phase table is in [Plan.md](Pla
 |---|---|
 | Sign-in, sessions, username login, TOTP MFA, recovery codes, workspaces, roles, branding, suspension, API keys, webhooks, jobs, in-app notifications, local file storage | Built and covered by integration tests |
 | Email (verification, reset, invite emails, email MFA), SMS and WhatsApp (phone confirmation, MFA, notifications), push, Google sign-in, Cloudflare R2 | Built and tested against fakes only. Never run against the real provider: no credentials were used, so they are not proven |
-| Client: dashboard and changelog pages | Demo data, labeled "Demo data" in the UI |
+| Client: changelog page | Demo data, labeled "Demo data" in the UI |
 | Client: features without a backend or provider yet (for example billing, role deletion, push devices) | Shown with a "Coming soon" badge and make no API call; the list is in [Core.Client/README.md](Core.Client/README.md) |
 | Client UI as a whole | Type-checked, linted and built; not yet clicked through page by page in a browser |
 | Security review | Focused review with fixes, recorded in [docs/security-checkup.md](docs/security-checkup.md). One OWASP ZAP scan as an admin session (0 High, 0 Medium) and one local load and concurrency test on a single machine, both run on 2026-12-04. Still open: the scan as a non-admin role and as an API-key caller, a capacity test on production-like hardware, and a decision on the remaining Low findings. Not signed off |
