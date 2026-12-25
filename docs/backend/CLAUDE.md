@@ -318,6 +318,9 @@ Every gym has a `GymSettings` row (key = workspace id) with a unique `JoinCode` 
 ### Gym services (M3.1-B)
 `Features/Booking/` over `IGymServiceRepository`. All four requests carry `[RequiresFeature(gym.services)]`; `Service` is `IGymScoped`, so another gym's id is 404. No table links a service to a coach or space: `ServiceMapping` derives `coaches[]`, `spaceName`, `nextSession` and `spotsLeft` from the upcoming `Scheduled` sessions (`Approved` and `CancelRequested` bookings take a place). The list is keyset paged, newest first, with `CursorCodec` (`createdAt` + id), the codec for other cursor pages too. Contract: `docs/gym/api-contract.md` (M3).
 
+### Staff members list (`GET /gyms/mine/members`, `GET /gyms/mine/members/{userId}`)
+`GymMembersController` (policy `users.read`, so Admin and Manager; Front desk uses the lookup and join-request routes), `GetGymMembersQuery`/`GetGymMemberQuery` over `IGymMemberQueryRepository` (`GymMemberQueryRepository`, read-only projections of the membership, user, role, `MemberProfile.MemberNumber`, `MemberPoints` and accepted `CheckIns`). The list is an offset page ordered by name (`PagedResponse`), filtered by `status` (default Active), `role` (name, case-insensitive) and `search` (name, username, member number, wildcards literal). A member with no `MemberPoints` row reads 0 points and the first level; last visit is the newest ACCEPTED check-in. The detail answers any status of a user who has a membership in the SESSION gym, else 404 `Member.NotFound`. `subscriptionStatus`, `currentSubscription` and `openDues` are null/empty until the M2 tables exist (#227); fill them there. `lookup`, `join-requests`, `approve` and `reject` are still stubs.
+
 ---
 
 ## Domain Model

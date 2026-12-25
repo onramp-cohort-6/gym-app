@@ -6059,6 +6059,75 @@
               "query": []
             }
           }
+        },
+        {
+          "name": "Get Gym Members",
+          "description": "Needs users.read. Offset page ordered by name; status defaults to Active; search matches name, username and member number.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members?page=1&pageSize=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "Active",
+                  "disabled": true
+                },
+                {
+                  "key": "role",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Gym Member",
+          "description": "Needs users.read. Any status; a user with no membership in the session gym is 404 Member.NotFound.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members",
+                "{{userId}}"
+              ],
+              "query": []
+            }
+          }
         }
       ]
     },
