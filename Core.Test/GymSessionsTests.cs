@@ -387,6 +387,29 @@ public sealed class GymSessionsTests(PgContainerFixture pg) : IntegrationTestBas
     }
 
     /// <summary>
+    /// Attended holds a place like Approved and CancelRequested (check-in may mark it before the class starts): lowering the
+    /// capacity below the three together is refused, the staff list counts them, and a Requested booking holds nothing.
+    /// </summary>
+    [Fact]
+    public async Task Attended_holds_a_place_when_lowering_the_capacity()
+    {
+        var gym = await SeedGymAsync();
+        var date = NextMonday();
+        var session = (await CreateOkAsync(gym, Body(gym, date, capacity: 6))).Sessions[0];
+        await SeedBookingAsync(gym, session.Id, BookingStatus.Approved);
+        await SeedBookingAsync(gym, session.Id, BookingStatus.CancelRequested);
+        await SeedBookingAsync(gym, session.Id, BookingStatus.Attended);
+        await SeedBookingAsync(gym, session.Id, BookingStatus.Requested);
+
+        await using var ctx = AsUser(gym, gym.Manager);
+        Assert.Equal("Session.CapacityBelowBooked",
+            (await ctx.Sender.Send(new MoveSessionCommand(session.Id, new UpdateSessionRequest(date, Ten, null, null, 2, false)))).Error.Code);
+        var ok = await ctx.Sender.Send(new MoveSessionCommand(session.Id, new UpdateSessionRequest(date, Ten, null, null, 3, false)));
+        Assert.True(ok.IsSuccess, ok.IsSuccess ? "" : ok.Error.Code);
+        Assert.Equal(0, ok.Value!.SpotsLeft);
+    }
+
+    /// <summary>
     /// Two staff cancel the same session at the same moment: exactly one succeeds and the other is refused, so the open bookings
     /// are cancelled once and the members are told once. Without the session row lock both read "Scheduled" and both succeed.
     /// </summary>

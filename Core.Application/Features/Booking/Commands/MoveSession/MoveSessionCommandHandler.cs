@@ -8,7 +8,6 @@ using Core.Application.Features.Gyms.Contracts;
 using Core.Domain.Bookings;
 using Core.Domain.Notifications;
 using DomainBooking = Core.Domain.Bookings.Booking;
-using DomainBookingStatus = Core.Domain.Bookings.BookingStatus;
 
 namespace Core.Application.Features.Booking.Commands.MoveSession;
 
@@ -68,7 +67,7 @@ public sealed class MoveSessionCommandHandler(
                 return Result<Moved>.Failure(check.Error);
 
             var open = await sessions.ListOpenBookingsAsync([current.Id], cancellationToken);
-            var taken = open.Count(b => b.Status is DomainBookingStatus.Approved or DomainBookingStatus.CancelRequested);
+            var taken = await sessions.CountTakenAsync(current.Id, cancellationToken);
             var capacity = request.Capacity ?? current.Capacity;
             if (capacity < taken)
                 return Result<Moved>.Failure(Error.Conflict(
@@ -80,7 +79,7 @@ public sealed class MoveSessionCommandHandler(
             current.SpaceId = spaceId;
             current.Capacity = capacity;
             await sessions.SaveChangesAsync(cancellationToken);
-            return Result<Moved>.Success(new Moved(current, open));
+            return Result<Moved>.Success(new Moved(current, open, taken));
         }, cancellationToken);
         if (!moved.IsSuccess)
             return Result<StaffSessionDto>.Failure(moved.Error);
@@ -102,9 +101,9 @@ public sealed class MoveSessionCommandHandler(
         if (coachUserId is { } coachId)
             (await SessionRules.CoachRefsAsync(caller.WorkspaceId, coaches, cancellationToken)).TryGetValue(coachId, out coach);
         var spaceName = spaceId is { } id ? (await sessions.GetSpaceAsync(id, cancellationToken))?.Name : null;
-        var booked = moved.Value!.Open.Count(b => b.Status is DomainBookingStatus.Approved or DomainBookingStatus.CancelRequested);
+        var booked = moved.Value!.Taken;
         return Result<StaffSessionDto>.Success(SessionRules.ToDto(current, zone.Value!, coach, spaceName, booked));
     }
 
-    private sealed record Moved(Session Session, List<DomainBooking> Open);
+    private sealed record Moved(Session Session, List<DomainBooking> Open, int Taken);
 }
