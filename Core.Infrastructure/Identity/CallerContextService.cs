@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Domain.Gyms;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Identity;
@@ -85,7 +86,8 @@ public sealed class CallerContextService(
         }
 
         var permissionNames = await userRepository.GetPermissionNamesByRoleIdAsync(membership.RoleId, cancellationToken);
-        var permissionsSet = permissionNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var permissionsSet = GymPermissionRule.Apply(permissionNames, membership.Workspace)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         // Platform powers live on the identity — a platform admin keeps every permission
         // regardless of which role their membership carries in the session workspace.
@@ -185,7 +187,7 @@ public sealed class CallerContextService(
             workspaceId.Value,
             role.Id,
             role.Level,
-            permissionNames.ToHashSet(StringComparer.OrdinalIgnoreCase),
+            GymPermissionRule.Apply(permissionNames, workspace).ToHashSet(StringComparer.OrdinalIgnoreCase),
             currentUserService.SessionId,
             user.EmailVerified,
             user.MustChangeCredentials,

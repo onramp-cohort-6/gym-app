@@ -1,4 +1,7 @@
+using Core.Application.Common.Features;
 using Core.Application.Common.Interfaces;
+using Core.Application.Common.Interfaces.Repositories;
+using Core.Domain.Features;
 using Core.Domain.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,6 +15,14 @@ public static class DatabaseSeeder
     /// <summary>The system user every migrated database carries (CoreDbContext.HasData) —
     /// infrastructure, not a real account, so it does not count as "existing installation".</summary>
     private static readonly Guid SeedSystemUserId = Guid.Parse("00000000-0000-0000-0000-000000000099");
+
+    /// <summary>
+    /// V1: only the platform admin creates gyms, so self-serve organisation creation starts switched off in every
+    /// environment. Inserted only when there is no row: an admin who switches it on keeps it on.
+    /// </summary>
+    public static Task SeedFeatureDefaultsAsync(IFeatureSwitchRepository switches, CancellationToken cancellationToken = default)
+        => switches.AddIfMissingAsync(
+            FeatureRegistry.Keys.WorkspaceCreation, FeatureLevel.Platform, Guid.Empty, enabled: false, cancellationToken);
 
     /// <summary>
     /// Seeds the deployment's platform operator. Since batch A1 there is no SuperAdmin role —

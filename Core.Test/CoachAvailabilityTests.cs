@@ -25,7 +25,7 @@ public sealed class CoachAvailabilityTests(PgContainerFixture pg) : IntegrationT
 
     private async Task<Guid> SeedGymAsync()
     {
-        var gym = new Workspace { Id = Guid.NewGuid(), Name = $"gym-{Uid()}", TimeZone = "Asia/Beirut" };
+        var gym = new Workspace { Id = Guid.NewGuid(), Name = $"gym-{Uid()}", TimeZone = "Asia/Beirut", Kind = WorkspaceKind.Managed };
         await using var db = SeedDb();
         db.Workspaces.Add(gym);
         await db.SaveChangesAsync();
