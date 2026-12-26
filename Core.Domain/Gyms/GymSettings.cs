@@ -13,6 +13,7 @@ public sealed class GymSettings : IGymScoped
     public const int DefaultDeclineWaitDays = 14;
     public const int DefaultPartnerRequestExpiryDays = 7;
     public const int DefaultDailyPointCap = 300;
+    public const int DefaultBookingCancelWindowHours = 12;
 
     /// <summary>Primary key and foreign key to the gym.</summary>
     public Guid WorkspaceId { get; set; }
@@ -36,6 +37,9 @@ public sealed class GymSettings : IGymScoped
 
     /// <summary>True: a join with a gym or member code creates a Pending membership that staff approve.</summary>
     public bool JoinRequiresApproval { get; set; } = true;
+
+    /// <summary>A member cancels a booking freely until this many hours before it starts (ER v4.2, default 12).</summary>
+    public int BookingCancelWindowHours { get; set; } = DefaultBookingCancelWindowHours;
 
     /// <summary>Days a declined train-together request blocks a new one.</summary>
     public int DeclineWaitDays { get; set; } = DefaultDeclineWaitDays;
