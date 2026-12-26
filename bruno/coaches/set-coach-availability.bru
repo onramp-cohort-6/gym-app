@@ -1,0 +1,26 @@
+# Replaces the whole weekly set. dayOfWeek is a name (Monday...Sunday); times are HH:mm in the gym's time zone; endTime must be after startTime and blocks of one day must not overlap. Same access rule as reading.
+meta {
+  name: Replace Coach Availability
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/v1/coaches/{{coachUserId}}/availability
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "weekly": [
+      { "dayOfWeek": "Monday", "startTime": "09:00", "endTime": "13:00" },
+      { "dayOfWeek": "Monday", "startTime": "16:00", "endTime": "20:00" },
+      { "dayOfWeek": "Wednesday", "startTime": "09:00", "endTime": "17:00" }
+    ]
+  }
+}
