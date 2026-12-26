@@ -25,10 +25,22 @@ public sealed class CancelSessionSeriesCommandHandler(
             return Result<SeriesCancelledDto>.Failure(Error.NotFound("Series.NotFound", "Series not found."));
 
         var now = DateTimeOffset.UtcNow;
-        series.CancelledAt ??= now;
-        var future = await sessions.ListFutureOfSeriesAsync(series.Id, now, cancellationToken);
-        var bookings = await SessionRules.CancelBookingsAsync(future, caller.UserId, now, sessions, cancellationToken);
-        await sessions.SaveChangesAsync(cancellationToken);
+        // The rows of the future sessions are locked first (sorted), then everything is read again inside the lock.
+        var ids = await sessions.ListFutureSessionIdsOfSeriesAsync(series.Id, now, cancellationToken);
+        var done = await sessions.RunExclusiveAsync(caller.WorkspaceId, null, null, ids, async () =>
+        {
+            var tracked = await sessions.GetSeriesAsync(series.Id, cancellationToken);
+            if (tracked is null)
+                return Result<(int Count, List<Core.Domain.Bookings.Booking> Bookings)>.Failure(Error.NotFound("Series.NotFound", "Series not found."));
+            tracked.CancelledAt ??= now;
+            var future = await sessions.ListFutureOfSeriesAsync(series.Id, now, cancellationToken);
+            var cancelledBookings = await SessionRules.CancelBookingsAsync(future, caller.UserId, now, sessions, cancellationToken);
+            await sessions.SaveChangesAsync(cancellationToken);
+            return Result<(int Count, List<Core.Domain.Bookings.Booking> Bookings)>.Success((future.Count, cancelledBookings));
+        }, cancellationToken);
+        if (!done.IsSuccess)
+            return Result<SeriesCancelledDto>.Failure(done.Error);
+        var bookings = done.Value.Bookings;
 
         await activityLogService.LogAsync(caller.UserId, caller.WorkspaceId, "SessionSeries", series.Id, "Cancelled",
             cancellationToken: cancellationToken);
@@ -43,6 +55,6 @@ public sealed class CancelSessionSeriesCommandHandler(
                 "SessionSeries", series.Id), cancellationToken);
         }
 
-        return Result<SeriesCancelledDto>.Success(new SeriesCancelledDto(series.Id, future.Count));
+        return Result<SeriesCancelledDto>.Success(new SeriesCancelledDto(series.Id, done.Value.Count));
     }
 }

@@ -16,13 +16,23 @@ public sealed record StaffSessionRow(
 public interface ISessionRepository
 {
     /// <summary>
-    /// Runs <paramref name="work"/> in one transaction holding a lock on the coach and on the space, so two requests for the
-    /// same coach or space run in turn and the second one sees the first one's session. Commits only when the result succeeds.
+    /// Runs <paramref name="work"/> in one transaction holding locks, always in this order: first the rows of
+    /// <paramref name="sessionIds"/> (<c>SELECT ... FOR UPDATE</c>, sorted by id), then the coach, then the space (advisory locks).
+    /// Everything that changes the places of a session (booking, approving, lowering the capacity, cancelling the session)
+    /// takes the session row first, so those writes run in turn. Read and track a session only inside <paramref name="work"/>:
+    /// a session already tracked before the lock may hold values that changed while waiting. Commits only when the result succeeds.
     /// </summary>
     Task<Result<T>> RunExclusiveAsync<T>(
-        Guid workspaceId, Guid? coachUserId, Guid? spaceId, Func<Task<Result<T>>> work, CancellationToken cancellationToken = default);
+        Guid workspaceId, Guid? coachUserId, Guid? spaceId, IReadOnlyCollection<Guid> sessionIds, Func<Task<Result<T>>> work, CancellationToken cancellationToken = default);
 
+    /// <summary>Tracked session of the session gym, or null. Call it inside <c>RunExclusiveAsync</c> after the lock.</summary>
     Task<Session?> GetSessionAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Not tracked: the session as it is now, to learn its coach and space before taking the locks.</summary>
+    Task<Session?> PeekSessionAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Not tracked: ids of the scheduled sessions of a series that start after <paramref name="now"/>.</summary>
+    Task<List<Guid>> ListFutureSessionIdsOfSeriesAsync(Guid seriesId, DateTimeOffset now, CancellationToken cancellationToken = default);
 
     Task<SessionSeries?> GetSeriesAsync(Guid id, CancellationToken cancellationToken = default);
 

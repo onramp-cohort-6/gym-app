@@ -386,6 +386,49 @@ public sealed class GymSessionsTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.Equal("Session.RangeTooLong", (await ctx.Sender.Send(new GetSessionsQuery(date, date.AddDays(31)))).Error.Code);
     }
 
+    /// <summary>
+    /// Move, cancel and series cancel all take the session row lock first: while another transaction holds the row (a booking
+    /// being saved), each of them waits, and they finish once it is released.
+    /// </summary>
+    [Fact]
+    public async Task Move_and_cancels_wait_for_the_session_row_lock()
+    {
+        var gym = await SeedGymAsync();
+        var date = NextMonday();
+        var series = await CreateOkAsync(gym, Body(gym, date, until: date.AddDays(60)));
+        var single = (await CreateOkAsync(gym, Body(gym, date.AddDays(70)))).Sessions[0];
+        var one = (await CreateOkAsync(gym, Body(gym, date.AddDays(77)))).Sessions[0];
+
+        await using var connection = new Npgsql.NpgsqlConnection(pg.ConnectionString);
+        await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+        await using (var hold = new Npgsql.NpgsqlCommand(
+            "SELECT 1 FROM \"Sessions\" WHERE \"Id\" = ANY(@ids) FOR UPDATE", connection, transaction))
+        {
+            hold.Parameters.AddWithValue("ids", new[] { single.Id, one.Id, series.Sessions[1].Id });
+            await hold.ExecuteNonQueryAsync();
+        }
+
+        async Task<bool> Run(Func<TestContext, Task<bool>> call)
+        {
+            await using var ctx = AsUser(gym, gym.Manager);
+            return await call(ctx);
+        }
+
+        var move = Run(async c => (await c.Sender.Send(new MoveSessionCommand(
+            single.Id, new UpdateSessionRequest(date.AddDays(70), new TimeOnly(15, 0), null, null, 5, false)))).IsSuccess);
+        var cancel = Run(async c => (await c.Sender.Send(new CancelSessionCommand(one.Id, new(false, null)))).IsSuccess);
+        var cancelSeries = Run(async c => (await c.Sender.Send(new CancelSessionSeriesCommand(series.SeriesId!.Value, new(false, null)))).IsSuccess);
+
+        await Task.Delay(1500);
+        Assert.False(move.IsCompleted);
+        Assert.False(cancel.IsCompleted);
+        Assert.False(cancelSeries.IsCompleted);
+
+        await transaction.CommitAsync();
+        Assert.All(await Task.WhenAll(move, cancel, cancelSeries), Assert.True);
+    }
+
     /// <summary>With gym.services off every session request answers Feature.Disabled.</summary>
     [Fact]
     public async Task Feature_off_refuses_every_request()

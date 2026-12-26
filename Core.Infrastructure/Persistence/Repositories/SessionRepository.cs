@@ -11,7 +11,7 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
     private static readonly BookingStatus[] OpenStatuses = [BookingStatus.Requested, BookingStatus.Approved, BookingStatus.CancelRequested];
 
     public async Task<Result<T>> RunExclusiveAsync<T>(
-        Guid workspaceId, Guid? coachUserId, Guid? spaceId, Func<Task<Result<T>>> work, CancellationToken cancellationToken = default)
+        Guid workspaceId, Guid? coachUserId, Guid? spaceId, IReadOnlyCollection<Guid> sessionIds, Func<Task<Result<T>>> work, CancellationToken cancellationToken = default)
     {
         // Retrying execution strategies refuse a user transaction unless it runs inside the strategy.
         var strategy = dbContext.Database.CreateExecutionStrategy();
@@ -19,7 +19,15 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
         {
             await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-            // Locks are taken in one fixed order so two requests that share a coach and a space cannot wait on each other.
+            // Session rows first (sorted), so every write that changes the places of a session runs in turn.
+            if (sessionIds.Count > 0)
+            {
+                var ids = sessionIds.Distinct().Order().ToArray();
+                await dbContext.Database.ExecuteSqlAsync(
+                    $"SELECT \"Id\" FROM \"Sessions\" WHERE \"Id\" = ANY({ids}) ORDER BY \"Id\" FOR UPDATE", cancellationToken);
+            }
+
+            // Then the coach and the space. Locks are taken in one fixed order so two requests that share a coach and a space cannot wait on each other.
             var keys = new List<string>();
             if (coachUserId is { } coach)
                 keys.Add($"session-coach:{workspaceId}:{coach}");
@@ -40,6 +48,14 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
 
     public Task<Session?> GetSessionAsync(Guid id, CancellationToken cancellationToken = default)
         => dbContext.Sessions.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+
+    public Task<Session?> PeekSessionAsync(Guid id, CancellationToken cancellationToken = default)
+        => dbContext.Sessions.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+
+    public Task<List<Guid>> ListFutureSessionIdsOfSeriesAsync(Guid seriesId, DateTimeOffset now, CancellationToken cancellationToken = default)
+        => dbContext.Sessions.AsNoTracking()
+            .Where(s => s.SeriesId == seriesId && s.Status == SessionStatus.Scheduled && s.StartsAt > now)
+            .Select(s => s.Id).ToListAsync(cancellationToken);
 
     public Task<SessionSeries?> GetSeriesAsync(Guid id, CancellationToken cancellationToken = default)
         => dbContext.SessionSeries.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
