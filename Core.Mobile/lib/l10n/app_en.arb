@@ -251,6 +251,8 @@
   "homeReel": "Reel",
   "homeLikes": "{count, plural, =1{1 like} other{{count} likes}}",
   "@homeLikes": {"placeholders": {"count": {"type": "int"}}},
+  "likeAddHint": "like",
+  "likeRemoveHint": "remove your like",
   "homeComments": "{count, plural, =1{1 comment} other{{count} comments}}",
   "@homeComments": {"placeholders": {"count": {"type": "int"}}},
   "homeEmptyTitle": "No posts yet",

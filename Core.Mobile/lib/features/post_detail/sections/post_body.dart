@@ -1,3 +1,5 @@
+import 'package:gymhive/app/like_button.dart';
+import 'package:gymhive/app/likes_provider.dart';
 import 'package:gymhive/infrastructure/api/social_api.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -93,15 +95,14 @@ class PostBody extends StatelessWidget {
               children: [
                 if (caption.isNotEmpty)
                   Text(caption, style: textTheme.bodyLarge),
-                // Counts only. Liking a post belongs to #102.
                 Row(
                   spacing: AppSpacing.lg,
                   children: [
-                    _Count(
-                      icon: Symbols.favorite,
-                      text: NumberFormat.compact(locale: language)
-                          .format(post.likeCount),
-                      label: l10n.homeLikes(post.likeCount),
+                    LikeButton(
+                      kind: LikeKind.post,
+                      id: post.id,
+                      liked: post.likedByMe,
+                      count: post.likeCount,
                     ),
                     _Count(
                       icon: Symbols.chat_bubble,
