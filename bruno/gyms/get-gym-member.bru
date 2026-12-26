@@ -1,0 +1,16 @@
+# Needs users.read. Any status; a user with no membership in the session gym is 404 Member.NotFound.
+meta {
+  name: Get Gym Member
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/gyms/mine/members/{{userId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

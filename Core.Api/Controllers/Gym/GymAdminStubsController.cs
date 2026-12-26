@@ -34,23 +34,6 @@ public sealed class GymAdminStubsController : ControllerBase
             request.CheckInRadiusMeters, request.BookingCancelWindowHours, request.PartnerRequestExpiryDays, request.DeclineWaitDays,
             request.JoinRequiresApproval));
 
-    /// <summary>Members of the gym, offset page; filter by search, status (Pending, Active, Rejected, Left) and role name.</summary>
-    [HttpGet("members")]
-    [Stub]
-    [Authorize(Policy = PermissionCatalog.Policies.UsersRead)]
-    [ProducesResponseType<BaseResponse<PagedResponse<GymMemberRowDto>>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<PagedResponse<GymMemberRowDto>>> GetMembers(
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] string? search = null,
-        [FromQuery] GymMemberStatus? status = null, [FromQuery] string? role = null)
-    {
-        var rows = GymAdminSamples.MemberRows
-            .Where(r => search is null || r.DisplayName.Contains(search, StringComparison.OrdinalIgnoreCase))
-            .Where(r => status is null or GymMemberStatus.Active)
-            .Where(r => role is null || string.Equals(r.RoleName, role, StringComparison.OrdinalIgnoreCase))
-            .ToList();
-        return this.StubOk(StubPaging.Offset(rows, page, pageSize));
-    }
-
     /// <summary>Find a member by name or member number (search min 2 chars, max 20 results). Needs users.read, checkin.manage or payments.record (checked by the handler).</summary>
     [HttpGet("members/lookup")]
     [Stub]
@@ -90,13 +73,6 @@ public sealed class GymAdminStubsController : ControllerBase
     [ProducesResponseType<BaseResponse<JoinDecisionDto>>(StatusCodes.Status200OK)]
     public ActionResult<BaseResponse<JoinDecisionDto>> RejectJoin(Guid userId, [FromBody] RejectJoinRequest request) =>
         this.StubOk(new JoinDecisionDto(userId, GymMemberStatus.Rejected, GymSamples.Now));
-
-    /// <summary>One member: profile, points, level, last visit, current subscription and open dues.</summary>
-    [HttpGet("members/{userId:guid}")]
-    [Stub]
-    [Authorize(Policy = PermissionCatalog.Policies.UsersRead)]
-    [ProducesResponseType<BaseResponse<GymMemberDetailDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<GymMemberDetailDto>> GetMember(Guid userId) => this.StubOk(GymAdminSamples.Detail(userId));
 
     /// <summary>Dashboard tiles: members today, check-ins, bookings, overdue dues, open reports, comeback results.</summary>
     [HttpGet("dashboard")]

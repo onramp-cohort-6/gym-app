@@ -1,0 +1,24 @@
+# Needs users.read. Offset page ordered by name; status defaults to Active; search matches name, username and member number.
+meta {
+  name: Get Gym Members
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/gyms/mine/members?page=1&pageSize=50
+  body: none
+  auth: bearer
+}
+
+params:query {
+  page: 1
+  pageSize: 50
+  ~search: 
+  ~status: Active
+  ~role: 
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
