@@ -399,8 +399,8 @@ Feature key: `gym.checkIn`.
 
 | Method | Route | Who | Request | Response | Errors |
 |---|---|---|---|---|---|
-| GET | `/me/points` | member | | balance, lifetimePoints, level (number, name, minLifetimePoints), nextLevel (same fields, null at the top), pointsToNextLevel, streakWeeks, bestStreakWeeks (`MemberPoints.BestStreakWeeks`, ER v4.2; the profile's streak card reads it here), weekVisits, weekTarget, weekDays[], weekBonuses[] (visits, points), activeDoubleWindow (name, endsAt, multiplier) | |
-| GET | `/me/points/transactions` | member | Cursor page; direction? (earned, spent) | id, occurredAt, points, reason, title, detail, originalPoints? (the amount before the daily cap cut it, null otherwise), multiplier? (2 inside a double-points window, null otherwise); ER v4.2 `PointTransactions` | |
+| GET | `/me/points` | member | | balance, lifetimePoints, level (number, name, minLifetimePoints), nextLevel (same fields, null at the top), pointsToNextLevel, streakWeeks, bestStreakWeeks (`MemberPoints.BestStreakWeeks`, ER v4.2; the profile's streak card reads it here), weekVisits, weekTarget, weekDays[], weekBonuses[] (visits, points), activeDoubleWindow (name, endsAt, multiplier) | 500 `Points.LevelsMissing` |
+| GET | `/me/points/transactions` | member | Cursor page; direction? (earned, spent) | id, occurredAt, points, reason, title, detail, originalPoints? (the amount before the daily cap cut it, null otherwise), multiplier? (2 inside a double-points window, null otherwise); ER v4.2 `PointTransactions` | 422 `Cursor.Invalid` |
 | GET | `/leaderboards` | member | period (month, all) | periodStart, periodEnd, entries[] (top 10: rank, userId, displayName, avatarUrl, levelName, points), me (rank, points, isHidden) | |
 | GET | `/point-rules` | `points.rules.manage` | | items[]: code, points, isEnabled | |
 | PUT | `/point-rules/{code}` | `points.rules.manage` | points, isEnabled | The updated rule | 404 `PointRule.NotFound` |

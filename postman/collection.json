@@ -7211,6 +7211,63 @@
           }
         }
       ]
+    },
+    {
+      "name": "MyPoints",
+      "item": [
+        {
+          "name": "Get My Points",
+          "description": "The member's points card: balance, lifetime points, level and next level, streak and best streak, this week's visits and bonuses, the double-points window running now. Any member. 500 Points.LevelsMissing when the levels are not set up.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/points",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "points"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Get My Point Transactions",
+          "description": "Cursor page of my points movements, newest first. direction is Earned or Spent (leave out for both); pass the returned nextCursor as cursor for the next page. Rows carry originalPoints (before the daily cap) and multiplier (2 inside a double-points window). Any member. 422 Cursor.Invalid for a cursor that is not valid.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/points/transactions?direction=Earned&take=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "points",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "direction",
+                  "value": "Earned"
+                },
+                {
+                  "key": "take",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }
