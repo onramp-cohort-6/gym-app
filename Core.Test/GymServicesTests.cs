@@ -170,7 +170,7 @@ public sealed class GymServicesTests(PgContainerFixture pg) : IntegrationTestBas
         var sami = await SeedUserAsync(gym.Id, GymRoles.CoachId, "Sami");
         var lina = await SeedUserAsync(gym.Id, GymRoles.CoachId, "Lina");
         var members = new List<User>();
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < 5; i++)
             members.Add(await SeedUserAsync(gym.Id, GymRoles.MemberId));
         var boxing = await CreateAsync(manager, gym.Id, Body("Boxing"));
         await CreateAsync(manager, gym.Id, Body("No sessions"));
@@ -191,7 +191,7 @@ public sealed class GymServicesTests(PgContainerFixture pg) : IntegrationTestBas
             db.Sessions.AddRange(first, second,
                 NewSession(lina, studioB, DateTimeOffset.UtcNow.AddDays(-1)),
                 NewSession(lina, studioB, soon.AddDays(-1), SessionStatus.Cancelled));
-            var statuses = new[] { BookingStatus.Approved, BookingStatus.CancelRequested, BookingStatus.Requested, BookingStatus.Cancelled };
+            var statuses = new[] { BookingStatus.Approved, BookingStatus.CancelRequested, BookingStatus.Requested, BookingStatus.Cancelled, BookingStatus.Attended };
             db.Bookings.AddRange(statuses.Select((status, i) => new Booking
             {
                 Id = Guid.NewGuid(), WorkspaceId = gym.Id, SessionId = first.Id, MemberUserId = members[i].Id, Status = status,
@@ -203,7 +203,7 @@ public sealed class GymServicesTests(PgContainerFixture pg) : IntegrationTestBas
         {
             var detail = (await ctx.Sender.Send(new GetServiceQuery(boxing.Id))).Value!;
             Assert.Equal(first.Id, detail.NextSession!.Id);
-            Assert.Equal(8, detail.NextSession.SpotsLeft);
+            Assert.Equal(7, detail.NextSession.SpotsLeft); // Approved, CancelRequested and Attended hold a place
             Assert.Equal("Studio A", detail.SpaceName);
             Assert.Equal(["Sami", "Lina"], detail.Coaches.Select(c => c.DisplayName).ToArray());
         }

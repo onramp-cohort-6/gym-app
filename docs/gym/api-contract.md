@@ -189,7 +189,7 @@ Feature key: none.
 | DELETE | `/account/sessions/{sessionId}` | member | Existing | Existing | |
 | POST | `/users/me/change-password` | member | Existing | Existing | Existing |
 
-The four `/me` routes above (M1.5-B) answer 404 `Gym.NotFound` in a Personal workspace and 404 `Member.NotFound` without a membership of one's own (support session). Until M10.0-B adds their columns, `pushEnabled` and `inAppEnabled` are accepted but not saved and are always `true`. `levelName` is the first level until M4.0-B. `memberNumber` is null until something assigns it.
+The four `/me` routes above (M1.5-B) answer 404 `Gym.NotFound` in a Personal workspace and 404 `Member.NotFound` without a membership of one's own (support session).  `pushEnabled` and `inAppEnabled` are saved per gym (M10.0-B) and default to `true`; M10.3-B enforces them when notifications are sent. `levelName` is the first level until M4.0-B. `memberNumber` is null until something assigns it.
 
 Explore has no route of its own. Each card reads its own feature (`/challenges`, `/leaderboards`, `/services`, `/partners/search`, `/shop/items`, the assistant). A card is hidden when its key is missing from `features` in the existing `GET /me/policy`. The gym switcher uses the two existing routes above. The dashboard no-access screen needs no new route.
 
@@ -202,7 +202,7 @@ Feature key: `gym.services`.
 | GET | `/services` | member | Cursor page; kind? (Class, Personal), date? (gym-local) | id, name, kind, description, durationMinutes, price (null shows Included), requiresApproval, coaches[], nextSession (id, startsAt, spotsLeft). `services.manage` also sees inactive services and every field | |
 | GET | `/services/{id}` | member | | The list fields plus defaultCapacity, spaceName, coaches[] (userId, displayName, avatarUrl, title) | 404 `Service.NotFound` |
 | GET | `/services/{id}/sessions` | member | from, to (gym-local dates, max 31 days, not paged); coachUserId? | items[]: id, startsAt, endsAt, localDate, localStartTime, coach, spaceName, capacity, spotsLeft, status, myBookingId, myBookingStatus | 404 `Service.NotFound`, 422 `Session.RangeTooLong` |
-| POST | `/bookings` | member | Key. sessionId, note? | id, status (Requested, or Approved at once when the service needs no approval), session summary | 404 `Session.NotFound`, 409 `Booking.SessionFull`, 409 `Booking.AlreadyBooked`, 409 `Session.NotBookable` |
+| POST | `/bookings` | member | Key. sessionId, note? | id, status (Requested, or Approved at once when the service needs no approval), session summary | 404 `Session.NotFound`, 409 `Booking.SessionFull` (also for a request: approved bookings already fill the session), 409 `Booking.AlreadyBooked`, 409 `Session.NotBookable` (cancelled, started or inactive service), 403 `Booking.NotAllowed` (API key or support session) |
 | GET | `/me/bookings` | member | Cursor page; view (upcoming, pending, history) | id, status, serviceName, kind, coachName, spaceName, startsAt, localDate, localStartTime, note, canWithdraw, canCancel | |
 | POST | `/bookings/{id}/withdraw` | member (own) | | id, status (Withdrawn) | 404 `Booking.NotFound`, 409 `Booking.WithdrawNotAllowed` (only while Requested) |
 | POST | `/bookings/{id}/cancel` | member (own) | | id, status: Cancelled when more than `BookingCancelWindowHours` before the start, otherwise CancelRequested for staff to decide | 404 `Booking.NotFound`, 409 `Booking.CancelNotAllowed` |
@@ -347,8 +347,8 @@ Feature key: `gym.checkIn`, except the QR and join code routes, which have no ke
 | GET | `/me/check-ins` | member | Cursor page | id, checkedInAt, pointsEarned | |
 | GET | `/check-ins` | `checkin.manage` | Offset page; from, to, userId?, status?, method? | id, userId, memberName, checkedInAt, localDate, status, refusalReason, method, distanceMeters, correctedByName, correctionReason | |
 | POST | `/check-ins/corrections` | `checkin.manage` | userId (from `/gyms/mine/members/lookup`), localDate, reason (max 200) | id, localDate, method (StaffCorrection), pointsEarned | 404 `Member.NotFound`, 409 `CheckIn.AlreadyToday`, 422 `CheckIn.DateInFuture` |
-| GET | `/gyms/mine/check-in-qr` | `checkin.manage` | | qrToken, gymName | |
-| POST | `/gyms/mine/check-in-qr/rotate` | `checkin.manage` | | qrToken; the old one stops working at once | |
+| GET | `/gyms/mine/check-in-qr` | `checkin.manage` | | qrToken, gymName | 404 `Gym.SettingsNotFound` |
+| POST | `/gyms/mine/check-in-qr/rotate` | `checkin.manage` | | qrToken; the old one stops working at once | 404 `Gym.SettingsNotFound` |
 | GET | `/gyms/mine/join-code` | `checkin.manage` | | joinCode, joinCodeActive | |
 | POST | `/gyms/mine/join-code/regenerate` | gym admin | | Existing: joinCode, joinCodeActive | 403 `Workspace.NotAdmin`, 403 `Gym.NotAGym`, 422 `Gym.TimeZoneRequired` |
 
