@@ -386,6 +386,30 @@ public sealed class GymSessionsTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.Equal("Session.RangeTooLong", (await ctx.Sender.Send(new GetSessionsQuery(date, date.AddDays(31)))).Error.Code);
     }
 
+    /// <summary>
+    /// Two staff cancel the same session at the same moment: exactly one succeeds and the other is refused, so the open bookings
+    /// are cancelled once and the members are told once. Without the session row lock both read "Scheduled" and both succeed.
+    /// </summary>
+    [Fact]
+    public async Task Two_parallel_cancels_of_one_session_succeed_only_once()
+    {
+        for (var round = 0; round < 5; round++)
+        {
+            var gym = await SeedGymAsync();
+            var session = (await CreateOkAsync(gym, Body(gym, NextMonday()))).Sessions[0];
+            await SeedBookingAsync(gym, session.Id, BookingStatus.Approved);
+
+            var results = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(async () =>
+            {
+                await using var ctx = AsUser(gym, gym.Manager);
+                return await ctx.Sender.Send(new CancelSessionCommand(session.Id, new(false, null)));
+            })));
+
+            Assert.Equal(1, results.Count(r => r.IsSuccess));
+            Assert.Equal(1, results.Single(r => r.IsSuccess).Value!.BookingsCancelled);
+        }
+    }
+
     /// <summary>With gym.services off every session request answers Feature.Disabled.</summary>
     [Fact]
     public async Task Feature_off_refuses_every_request()
