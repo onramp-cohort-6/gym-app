@@ -58,7 +58,7 @@ public sealed class AddWorkspaceMemberCommandHandler(
             return Result<AddWorkspaceMemberResponse>.Failure(Error.NotFound("Role.NotFound", "Role not found."));
 
         var existing = await workspaceMembershipRepository.GetAsync(targetUser.Id, request.WorkspaceId, cancellationToken);
-        if (existing is not null)
+        if (CurrentMembership.Blocks(existing))
         {
             return Result<AddWorkspaceMemberResponse>.Failure(Error.Conflict(
                 "Workspace.AlreadyMember", "That person is already a member of this workspace."));
