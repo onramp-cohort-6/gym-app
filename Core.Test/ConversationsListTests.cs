@@ -344,17 +344,17 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
         }
     }
 
-    /// <summary>A bad cursor and a take outside 1 to 50 are 422 Validation.Failed.</summary>
+    /// <summary>A bad cursor is 422 Validation.Failed; a take outside 1 to 50 is clamped like the messages route (0 or less = 20, more than 50 = 50).</summary>
     [Fact]
-    public async Task A_bad_cursor_or_take_is_a_validation_error()
+    public async Task A_bad_cursor_is_a_validation_error_and_take_is_clamped()
     {
         var gym = await SeedGymAsync();
         var member = await SeedMemberAsync(gym.Id);
 
         await using var ctx = As(member.Id, member.Email!, workspaceId: gym.Id);
         Assert.Equal("Validation.Failed", (await ctx.Sender.Send(new GetConversationsQuery(null, "garbage", null))).Error.Code);
-        Assert.Equal("Validation.Failed", (await ctx.Sender.Send(new GetConversationsQuery(null, null, 0))).Error.Code);
-        Assert.Equal("Validation.Failed", (await ctx.Sender.Send(new GetConversationsQuery(null, null, 51))).Error.Code);
+        Assert.True((await ctx.Sender.Send(new GetConversationsQuery(null, null, 0))).IsSuccess);
+        Assert.True((await ctx.Sender.Send(new GetConversationsQuery(null, null, 51))).IsSuccess);
     }
 
     /// <summary>The list sends the same number of SQL statements for 1 chat as for 8 (no query per chat).</summary>
@@ -393,5 +393,44 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
         Assert.Equal(9, (await ListAsync(me, gym.Id)).Items.Count);
         Assert.True(withOne > 0);
         Assert.Equal(withOne, withEight);
+    }
+
+    /// <summary>
+    /// Walking every page of 7 Direct chats, three of them with the SAME last activity, shows each chat exactly once (the id breaks
+    /// the tie), and General is on page one only.
+    /// </summary>
+    [Fact]
+    public async Task Later_pages_of_direct_chats_repeat_nothing_and_miss_nothing()
+    {
+        var gym = await SeedGymAsync();
+        var general = await SeedGeneralAsync(gym.Id);
+        var me = await SeedMemberAsync(gym.Id);
+        var same = DateTimeOffset.UtcNow.AddHours(-5);
+        var all = new List<Guid>();
+        for (var i = 0; i < 7; i++)
+        {
+            var partner = await SeedMemberAsync(gym.Id, first: $"D{i}");
+            // Three chats share one creation time and have no message; the others differ.
+            all.Add((await SeedDirectAsync(gym.Id, me, partner, i < 3 ? same : same.AddMinutes(-i))).Id);
+        }
+
+        var seen = new List<Guid>();
+        string? cursor = null;
+        var pages = 0;
+        do
+        {
+            var page = await ListAsync(me, gym.Id, cursor: cursor, take: 2);
+            pages++;
+            if (pages > 1)
+                Assert.DoesNotContain(page.Items, i => i.Id == general.Id);
+            seen.AddRange(page.Items.Where(i => i.Type == ContractConversationType.Direct).Select(i => i.Id));
+            cursor = page.NextCursor;
+        }
+        while (cursor is not null && pages < 10);
+
+        Assert.Equal(4, pages);
+        Assert.Equal(7, seen.Count);
+        Assert.Equal(all.Order(), seen.Order());
+        Assert.Equal(seen.Count, seen.Distinct().Count());
     }
 }
