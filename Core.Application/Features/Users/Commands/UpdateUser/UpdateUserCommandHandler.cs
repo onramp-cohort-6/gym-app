@@ -94,7 +94,7 @@ public sealed class UpdateUserCommandHandler(
             // rule — demoting the workspace's only Admin is refused here exactly as in
             // UpdateWorkspaceMemberRoleCommandHandler.
             var members = await workspaceMembershipRepository.GetByWorkspaceIdAsync(request.WorkspaceId.Value, cancellationToken);
-            var membership = members.FirstOrDefault(m => m.UserId == targetUser.Id);
+            var membership = CurrentMembership.Find(members, targetUser.Id);
             if (membership is null)
             {
                 return Result.Failure(Error.Validation("Users.NotAMember", "User is not a member of that workspace."));
