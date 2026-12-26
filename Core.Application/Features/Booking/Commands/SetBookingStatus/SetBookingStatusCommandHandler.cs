@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
@@ -15,7 +16,8 @@ public sealed class SetBookingStatusCommandHandler(
     ICallerContextService callerContextService,
     ISessionRepository sessions,
     IGymNotifier notifier,
-    IActivityLogService activityLogService) : IRequestHandler<SetBookingStatusCommand, Result<BookingDecisionDto>>
+    IActivityLogService activityLogService,
+    ILogger<SetBookingStatusCommandHandler> logger) : IRequestHandler<SetBookingStatusCommand, Result<BookingDecisionDto>>
 {
     private static readonly Error NotFound = Error.NotFound("Booking.NotFound", "Booking not found.");
 
@@ -75,8 +77,18 @@ public sealed class SetBookingStatusCommandHandler(
         // Until M10.1-B (#174) the notifier only logs: members are not really told yet.
         var message = Message(previous, target);
         if (message is { } text)
-            await notifier.NotifyAsync(new GymNotification(
-                caller.WorkspaceId, [saved.MemberUserId], text.Type, text.Title, text.Body, "Booking", saved.Id), cancellationToken);
+        {
+            // The move is already saved: a failing notifier must never turn it into an error for staff.
+            try
+            {
+                await notifier.NotifyAsync(new GymNotification(
+                    caller.WorkspaceId, [saved.MemberUserId], text.Type, text.Title, text.Body, "Booking", saved.Id), cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogError(ex, "Booking {BookingId} moved to {Status} but the member could not be notified", saved.Id, target);
+            }
+        }
 
         return Result<BookingDecisionDto>.Success(new BookingDecisionDto(saved.Id, command.Request.Status, saved.DecidedAt));
     }

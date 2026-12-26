@@ -294,6 +294,25 @@ public sealed class GymBookingStatusTests(PgContainerFixture pg) : IntegrationTe
         Assert.Equal([member.Id], sent[0].UserIds.ToArray());
     }
 
+    /// <summary>A notifier that throws after the move was saved does not fail the move: staff get success and the new status stays saved.</summary>
+    [Fact]
+    public async Task A_failing_notifier_does_not_fail_or_undo_the_move()
+    {
+        var gym = await SeedGymAsync();
+        var bookingId = await SeedBookingAsync(gym, await SeedSessionAsync(gym), BookingStatus.Requested);
+
+        await using (var ctx = As(gym.Manager.Id, gym.Manager.Email!, workspaceId: gym.Id))
+        {
+            ctx.Get<CapturingGymNotifier>().FailWith = new InvalidOperationException("delivery down");
+            var result = await ctx.Sender.Send(new SetBookingStatusCommand(bookingId, new(ContractStatus.Approved, null)));
+            Assert.True(result.IsSuccess);
+            Assert.Equal(ContractStatus.Approved, result.Value!.Status);
+        }
+
+        await using var db = SeedDb();
+        Assert.Equal(BookingStatus.Approved, (await db.Bookings.IgnoreQueryFilters().SingleAsync(b => b.Id == bookingId)).Status);
+    }
+
     /// <summary>Over HTTP only bookings.manage (manager) may move a booking; front desk and members get 403.</summary>
     [Theory]
     [InlineData("Manager", HttpStatusCode.OK)]
