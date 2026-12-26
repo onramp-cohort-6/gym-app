@@ -178,6 +178,39 @@ public sealed class GymBookingTests(PgContainerFixture pg) : IntegrationTestBase
         Assert.Equal("Booking.SessionFull", result.Error.Code);
     }
 
+    /// <summary>
+    /// Attended holds a place (check-in may mark it before the class starts): a session full of Approved, CancelRequested and
+    /// Attended bookings refuses a new request. A cancelled session answers Session.NotBookable, never SessionFull.
+    /// </summary>
+    [Fact]
+    public async Task Attended_holds_a_place_and_a_not_scheduled_session_is_not_bookable()
+    {
+        var gym = await SeedGymAsync();
+        var sessionId = await SeedSessionAsync(gym, capacity: 3);
+        await SeedBookingRowAsync(gym, sessionId, BookingStatus.Approved);
+        await SeedBookingRowAsync(gym, sessionId, BookingStatus.CancelRequested);
+        await SeedBookingRowAsync(gym, sessionId, BookingStatus.Attended);
+
+        Assert.Equal("Booking.SessionFull", (await BookAsync(gym, await SeedMemberAsync(gym), sessionId)).Error.Code);
+
+        await using (var db = SeedDb())
+            await db.Sessions.IgnoreQueryFilters().Where(s => s.Id == sessionId).ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, SessionStatus.Cancelled));
+        Assert.Equal("Session.NotBookable", (await BookAsync(gym, await SeedMemberAsync(gym), sessionId)).Error.Code);
+    }
+
+    /// <summary>A member whose booking is Attended cannot book the same session again: Booking.AlreadyBooked (checked in code; the unique index lists no Attended).</summary>
+    [Fact]
+    public async Task An_attended_member_cannot_book_the_same_session_again()
+    {
+        var gym = await SeedGymAsync();
+        var sessionId = await SeedSessionAsync(gym);
+        var member = await SeedMemberAsync(gym);
+        await SeedBookingRowAsync(gym, sessionId, BookingStatus.Attended, member);
+
+        Assert.Equal("Booking.AlreadyBooked", (await BookAsync(gym, member, sessionId)).Error.Code);
+        Assert.Equal(1, await CountAsync(sessionId, BookingStatus.Attended, BookingStatus.Requested, BookingStatus.Approved));
+    }
+
     /// <summary>Requested bookings do not count as places: more members than the capacity may ask while nobody is approved.</summary>
     [Fact]
     public async Task Requested_bookings_take_no_place()

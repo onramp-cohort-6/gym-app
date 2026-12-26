@@ -61,6 +61,7 @@ public sealed class CreateBookingCommandHandler(
             if (service is null || !service.IsActive || session.Status != DomainSessionStatus.Scheduled || session.StartsAt <= now)
                 return Result<(DomainBooking, Core.Domain.Bookings.Session, Core.Domain.Bookings.Service)>.Failure(NotBookable);
 
+            // Attended is not in the database's unique index, so this check must run under the session row lock.
             if (await sessions.HasOpenBookingAsync(session.Id, caller.UserId, cancellationToken))
                 return Result<(DomainBooking, Core.Domain.Bookings.Session, Core.Domain.Bookings.Service)>.Failure(
                     Error.Conflict("Booking.AlreadyBooked", "You already have a booking for this session."));
