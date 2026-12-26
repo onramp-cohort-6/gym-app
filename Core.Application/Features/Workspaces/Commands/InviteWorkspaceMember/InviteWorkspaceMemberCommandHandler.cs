@@ -58,7 +58,7 @@ public sealed class InviteWorkspaceMemberCommandHandler(
             // Same outcome as AddWorkspaceMemberCommand — no need to round-trip an email when
             // the account already exists.
             var existingMembership = await workspaceMembershipRepository.GetAsync(existingUser.Id, request.WorkspaceId, cancellationToken);
-            if (existingMembership is not null)
+            if (CurrentMembership.Blocks(existingMembership))
             {
                 return Result<InviteWorkspaceMemberResponse>.Failure(Error.Conflict(
                     "Workspace.AlreadyMember", "That person is already a member of this workspace."));
