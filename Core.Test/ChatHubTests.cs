@@ -282,6 +282,24 @@ public sealed class ChatHubTests(PgContainerFixture pg) : IntegrationTestBase(pg
         Assert.False(await JoinedGymGroupAsync(api, member, gymId));
     }
 
+    /// <summary>A deactivated platform admin is refused too: the hub checks the real person in the token (also the one behind a support session), whatever the role.</summary>
+    [Fact]
+    public async Task A_deactivated_platform_admin_is_refused_on_connect()
+    {
+        await using var api = await ApiHost.StartAsync(pg.ConnectionString);
+        var (gymId, _) = await SeedGymAsync();
+        var admin = await SeedPhoneAsync(gymId, AdminRoleId);
+        await using (var db = SeedDb())
+        {
+            var user = await db.Users.SingleAsync(u => u.Id == admin.UserId);
+            user.IsPlatformAdmin = true;
+            user.IsActive = false;
+            await db.SaveChangesAsync();
+        }
+
+        Assert.True(await HubClosedConnectionAsync(api, admin));
+    }
+
     /// <summary>Control: an active account stays connected, so the refusal above is not just a slow or broken hub.</summary>
     [Fact]
     public async Task An_active_user_stays_connected()
