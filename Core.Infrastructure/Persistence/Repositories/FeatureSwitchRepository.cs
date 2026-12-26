@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Domain.Features;
+using Npgsql;
 
 namespace Core.Infrastructure.Persistence.Repositories;
 
@@ -91,7 +92,7 @@ public sealed class FeatureSwitchRepository(CoreDbContext dbContext, IAuthCache 
         {
             await dbContext.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             // Another instance created the row first (unique index): theirs stands.
             dbContext.Entry(row).State = EntityState.Detached;
