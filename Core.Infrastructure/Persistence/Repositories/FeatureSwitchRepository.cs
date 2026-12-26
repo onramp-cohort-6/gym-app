@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Domain.Features;
+using Npgsql;
 
 namespace Core.Infrastructure.Persistence.Repositories;
 
@@ -70,6 +71,34 @@ public sealed class FeatureSwitchRepository(CoreDbContext dbContext, IAuthCache 
         await cache.RemoveAsync(cacheKey, cancellationToken);
         await WriteAsync(key, level, scopeId, enabled, cancellationToken);
         await cache.RemoveAsync(cacheKey, cancellationToken);
+    }
+
+    public async Task AddIfMissingAsync(string key, FeatureLevel level, Guid scopeId, bool enabled, CancellationToken cancellationToken = default)
+    {
+        if (await dbContext.FeatureSwitches.AnyAsync(s => s.Key == key && s.Level == level && s.ScopeId == scopeId, cancellationToken))
+            return;
+
+        var row = new FeatureSwitch
+        {
+            Id = Guid.NewGuid(),
+            Key = key,
+            Level = level,
+            ScopeId = scopeId,
+            Enabled = enabled,
+            UpdatedAt = DateTimeOffset.UtcNow,
+        };
+        dbContext.FeatureSwitches.Add(row);
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // Another instance created the row first (unique index): theirs stands.
+            dbContext.Entry(row).State = EntityState.Detached;
+        }
+
+        await cache.RemoveAsync([AuthCacheKeys.Switches((int)level, scopeId)], cancellationToken);
     }
 
     private async Task<List<Entry>> LoadLevelAsync(FeatureLevel level, Guid scopeId, CancellationToken cancellationToken)

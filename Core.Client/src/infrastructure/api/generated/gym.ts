@@ -867,38 +867,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/conversations': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['ConversationsList_GetConversations']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/conversations/unread-count': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['ConversationsList_GetUnreadCount']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/conversations/{id}': {
         parameters: {
             query?: never
@@ -974,6 +942,38 @@ export interface paths {
         put: operations['Conversations_Mute']
         post?: never
         delete: operations['Conversations_Unmute']
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/conversations': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['ConversationsList_GetConversations']
+        put?: never
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/conversations/unread-count': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['ConversationsList_GetUnreadCount']
+        put?: never
+        post?: never
+        delete?: never
         options?: never
         head?: never
         patch?: never
@@ -2019,22 +2019,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/session-series/{id}/cancel': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get?: never
-        put?: never
-        post: operations['SessionSeries_Cancel']
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/sessions': {
         parameters: {
             query?: never
@@ -2045,6 +2029,22 @@ export interface paths {
         get: operations['Sessions_GetSessions']
         put?: never
         post: operations['Sessions_Create']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/session-series/{id}/cancel': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put?: never
+        post: operations['SessionSeries_Cancel']
         delete?: never
         options?: never
         head?: never
@@ -7564,54 +7564,6 @@ export interface operations {
             }
         }
     }
-    ConversationsList_GetConversations: {
-        parameters: {
-            query?: {
-                type?: components['schemas']['ConversationType']
-                cursor?: string
-                take?: number
-            }
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfCursorPageOfConversationListItemDto']
-                    'application/json': components['schemas']['BaseResponseOfCursorPageOfConversationListItemDto']
-                    'text/json': components['schemas']['BaseResponseOfCursorPageOfConversationListItemDto']
-                }
-            }
-        }
-    }
-    ConversationsList_GetUnreadCount: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfUnreadCountDto']
-                    'application/json': components['schemas']['BaseResponseOfUnreadCountDto']
-                    'text/json': components['schemas']['BaseResponseOfUnreadCountDto']
-                }
-            }
-        }
-    }
     Conversations_Get: {
         parameters: {
             query?: never
@@ -7786,6 +7738,54 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponse']
                     'application/json': components['schemas']['BaseResponse']
                     'text/json': components['schemas']['BaseResponse']
+                }
+            }
+        }
+    }
+    ConversationsList_GetConversations: {
+        parameters: {
+            query?: {
+                type?: components['schemas']['ConversationType']
+                cursor?: string
+                take?: number
+            }
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfCursorPageOfConversationListItemDto']
+                    'application/json': components['schemas']['BaseResponseOfCursorPageOfConversationListItemDto']
+                    'text/json': components['schemas']['BaseResponseOfCursorPageOfConversationListItemDto']
+                }
+            }
+        }
+    }
+    ConversationsList_GetUnreadCount: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfUnreadCountDto']
+                    'application/json': components['schemas']['BaseResponseOfUnreadCountDto']
+                    'text/json': components['schemas']['BaseResponseOfUnreadCountDto']
                 }
             }
         }
@@ -9862,36 +9862,6 @@ export interface operations {
             }
         }
     }
-    SessionSeries_Cancel: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['CancelSessionRequest']
-                'text/json': components['schemas']['CancelSessionRequest']
-                'application/*+json': components['schemas']['CancelSessionRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfSeriesCancelledDto']
-                    'application/json': components['schemas']['BaseResponseOfSeriesCancelledDto']
-                    'text/json': components['schemas']['BaseResponseOfSeriesCancelledDto']
-                }
-            }
-        }
-    }
     Sessions_GetSessions: {
         parameters: {
             query: {
@@ -9945,6 +9915,36 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfSessionsCreatedDto']
                     'application/json': components['schemas']['BaseResponseOfSessionsCreatedDto']
                     'text/json': components['schemas']['BaseResponseOfSessionsCreatedDto']
+                }
+            }
+        }
+    }
+    SessionSeries_Cancel: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['CancelSessionRequest']
+                'text/json': components['schemas']['CancelSessionRequest']
+                'application/*+json': components['schemas']['CancelSessionRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfSeriesCancelledDto']
+                    'application/json': components['schemas']['BaseResponseOfSeriesCancelledDto']
+                    'text/json': components['schemas']['BaseResponseOfSeriesCancelledDto']
                 }
             }
         }

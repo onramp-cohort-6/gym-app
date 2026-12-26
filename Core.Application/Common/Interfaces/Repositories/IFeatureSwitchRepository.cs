@@ -24,6 +24,10 @@ public interface IFeatureSwitchRepository
     /// <summary>Removes the organisation row and every membership row of a workspace being deleted (their scope has no FK).</summary>
     Task RemoveForWorkspaceAsync(Guid workspaceId, IReadOnlyCollection<Guid> membershipIds, CancellationToken cancellationToken = default);
 
+    /// <summary>Creates the row for (key, level, scope) only when none exists, so a value somebody set is never
+    /// overwritten. Used by the startup seed.</summary>
+    Task AddIfMissingAsync(string key, FeatureLevel level, Guid scopeId, bool enabled, CancellationToken cancellationToken = default);
+
     /// <summary>Creates or updates the one row for (key, level, scope) and saves.</summary>
     Task SetAsync(string key, FeatureLevel level, Guid scopeId, bool enabled, CancellationToken cancellationToken = default);
 }

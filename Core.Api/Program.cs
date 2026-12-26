@@ -416,6 +416,13 @@ else
         db, hasher, seedAdminEmail, seedAdminPassword);
 }
 
+// Feature switches that start off (never overwrites a value set on the platform page).
+using (var scope = app.Services.CreateScope())
+{
+    await Core.Infrastructure.Persistence.DatabaseSeeder.SeedFeatureDefaultsAsync(
+        scope.ServiceProvider.GetRequiredService<Core.Application.Common.Interfaces.Repositories.IFeatureSwitchRepository>());
+}
+
 // One Hangfire recurring job per enabled JobDefinition row (after the database exists and is seeded).
 await app.SyncJobSchedulesAsync();
 
