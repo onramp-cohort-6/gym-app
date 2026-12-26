@@ -187,7 +187,7 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
     public async Task<int> CountUnreadAsync(Guid userId, DateTimeOffset activeSince, CancellationToken cancellationToken = default)
     {
         var unread = await (from p in dbContext.ConversationParticipants.AsNoTracking()
-                            where p.UserId == userId && p.LeftAt == null
+                            where p.UserId == userId && p.LeftAt == null && !p.IsMuted
                             join m in dbContext.Messages.AsNoTracking() on p.ConversationId equals m.ConversationId
                             where m.Status == MessageStatus.Sent && m.SenderUserId != userId
                                   && m.SentAt > activeSince && (p.LastReadAt == null || m.SentAt > p.LastReadAt)
