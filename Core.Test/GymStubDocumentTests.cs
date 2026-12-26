@@ -79,6 +79,7 @@ public sealed class GymStubDocumentTests(PgContainerFixture fixture) : Integrati
     [InlineData("/api/v1/gyms/mine/members/{userId}/reject", "post", true)]
     public async Task Join_request_routes_are_real_m1_routes(string path, string method, bool unused)
     {
+        _ = unused;
         using var doc = await GetDocumentAsync();
         var operation = doc.RootElement.GetProperty("paths").GetProperty(path).GetProperty(method);
 
