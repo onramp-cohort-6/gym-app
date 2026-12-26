@@ -46,6 +46,7 @@ class CreatePostState {
     this.isUnreadable = false,
     this.stage = CreatePostStage.editing,
     this.progress = 0,
+    this.isPosting = false,
     this.error,
   });
 
@@ -63,6 +64,9 @@ class CreatePostState {
   /// Of the upload, 0 to 1.
   final double progress;
 
+  /// `POST /posts` is in flight: it cannot be cancelled any more.
+  final bool isPosting;
+
   /// Why [stage] is failed; null when the server could not process the photo.
   final Object? error;
 
@@ -73,6 +77,7 @@ class CreatePostState {
     bool? isUnreadable,
     CreatePostStage? stage,
     double? progress,
+    bool? isPosting,
     Object? error,
   }) => CreatePostState(
     photo: photo,
@@ -82,6 +87,7 @@ class CreatePostState {
     isUnreadable: isUnreadable ?? this.isUnreadable,
     stage: stage ?? this.stage,
     progress: progress ?? this.progress,
+    isPosting: isPosting ?? this.isPosting,
     error: error,
   );
 }
@@ -203,19 +209,27 @@ class CreatePostNotifier extends Notifier<CreatePostState> {
       if (_isStale(run)) return;
       if (stored.status == MediaStatus.failed) return _photoFailed();
       final text = caption.trim();
+      state = state.copyWith(isPosting: true);
       await posts.createPost(
         mediaId: mediaId,
         caption: text.isEmpty ? null : text,
       );
       if (_isStale(run)) return;
-      state = state.copyWith(stage: CreatePostStage.processing);
+      state = state.copyWith(
+        stage: CreatePostStage.processing,
+        isPosting: false,
+      );
       await _waitUntilReady(run, media, mediaId);
     } on Object catch (error) {
       if (_isStale(run)) return;
       if (error is ApiException && _needsNewUpload.contains(error.code)) {
         _mediaId = null;
       }
-      state = state.copyWith(stage: CreatePostStage.failed, error: error);
+      state = state.copyWith(
+        stage: CreatePostStage.failed,
+        isPosting: false,
+        error: error,
+      );
     }
   }
 

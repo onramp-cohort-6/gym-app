@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224193408_AddShopTables";
+    public override string LastMigrationId => "20261224204123_AddSocialTables";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1442,6 +1442,8 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
+
+                b.HasIndex("ReplyToStoryId");
 
                 b.HasIndex("SenderUserId");
 
@@ -5291,6 +5293,223 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("Core.Domain.Social.Comment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("AuthorUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<int>("LikeCount")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<Guid?>("MediaAssetId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("ParentCommentId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("PostId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("ReplyCount")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Published");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AuthorUserId");
+
+                b.HasIndex("MediaAssetId");
+
+                b.HasIndex("ParentCommentId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("PostId", "CreatedAt", "Id");
+
+                b.ToTable("Comments");
+            });
+
+        modelBuilder.Entity("Core.Domain.Social.CommentLike", b =>
+            {
+                b.Property<Guid>("CommentId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("CommentId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.ToTable("CommentLikes");
+            });
+
+        modelBuilder.Entity("Core.Domain.Social.Post", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("AuthorUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Caption")
+                    .HasColumnType("text");
+
+                b.Property<int>("CommentCount")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset?>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("HiddenReason")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<int>("LikeCount")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<Guid?>("MediaAssetId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Pending");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<int>("ViewCount")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AuthorUserId");
+
+                b.HasIndex("ExpiresAt")
+                    .HasFilter("\"Status\" = 'Published' AND \"ExpiresAt\" IS NOT NULL");
+
+                b.HasIndex("MediaAssetId")
+                    .IsUnique()
+                    .HasFilter("\"MediaAssetId\" IS NOT NULL");
+
+                b.HasIndex("WorkspaceId", "Status", "CreatedAt", "Id")
+                    .IsDescending(false, false, true, true);
+
+                b.ToTable("Posts");
+            });
+
+        modelBuilder.Entity("Core.Domain.Social.PostLike", b =>
+            {
+                b.Property<Guid>("PostId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("PostId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.ToTable("PostLikes");
+            });
+
+        modelBuilder.Entity("Core.Domain.Social.StoryView", b =>
+            {
+                b.Property<Guid>("PostId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ViewerUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("ViewedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("PostId", "ViewerUserId");
+
+                b.HasIndex("ViewerUserId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.ToTable("StoryViews");
+            });
+
         modelBuilder.Entity("Core.Domain.Tickets.Ticket", b =>
             {
                 b.Property<Guid>("Id")
@@ -5770,6 +5989,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
+                b.HasOne("Core.Domain.Social.Post", null)
+                    .WithMany()
+                    .HasForeignKey("ReplyToStoryId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("Core.Domain.Identity.User", null)
                     .WithMany()
                     .HasForeignKey("SenderUserId")
@@ -6193,9 +6417,19 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Core.Domain.Moderation.ReportCase", b =>
             {
+                b.HasOne("Core.Domain.Social.Comment", null)
+                    .WithMany()
+                    .HasForeignKey("CommentId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("Core.Domain.Chat.Message", null)
                     .WithMany()
                     .HasForeignKey("MessageId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Social.Post", null)
+                    .WithMany()
+                    .HasForeignKey("PostId")
                     .OnDelete(DeleteBehavior.NoAction);
 
                 b.HasOne("Core.Domain.Identity.User", null)
@@ -6422,6 +6656,120 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Core.Domain.Identity.User", null)
                     .WithMany()
                     .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Social.Comment", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("AuthorUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Media.MediaAsset", null)
+                    .WithMany()
+                    .HasForeignKey("MediaAssetId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Social.Comment", null)
+                    .WithMany()
+                    .HasForeignKey("ParentCommentId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Social.Post", null)
+                    .WithMany()
+                    .HasForeignKey("PostId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Social.CommentLike", b =>
+            {
+                b.HasOne("Core.Domain.Social.Comment", null)
+                    .WithMany()
+                    .HasForeignKey("CommentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Social.Post", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("AuthorUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Media.MediaAsset", null)
+                    .WithMany()
+                    .HasForeignKey("MediaAssetId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Social.PostLike", b =>
+            {
+                b.HasOne("Core.Domain.Social.Post", null)
+                    .WithMany()
+                    .HasForeignKey("PostId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Social.StoryView", b =>
+            {
+                b.HasOne("Core.Domain.Social.Post", null)
+                    .WithMany()
+                    .HasForeignKey("PostId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("ViewerUserId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 

@@ -4,7 +4,8 @@ import 'package:gymhive/features/shop/shop_repository.dart';
 /// Sample shop data for debug builds only, until the generated API client
 /// (#65) lands. Products and prices are those of the API's sample endpoints
 /// (`Core.Api/Stubs/Samples/ShopSamples.cs`); the balance is the one of its
-/// points samples. Reserving works in memory. The screens mark them with a "Sample data" banner.
+/// points samples. Reserving and cancelling work in memory. The screens mark
+/// them with a "Sample data" banner.
 class SampleShopRepository implements ShopRepository {
   SampleShopRepository({
     DateTime Function()? clock,
@@ -19,6 +20,7 @@ class SampleShopRepository implements ShopRepository {
   int _lastNumber = 43;
   final _reserved = <String, int>{};
   final _answers = <String, CreatedReservation>{};
+  late final List<ShopReservation> _reservations = _firstReservations();
 
   @override
   bool get usesSampleData => true;
@@ -233,18 +235,113 @@ class SampleShopRepository implements ShopRepository {
     };
     if (refusal != null) throw ShopException(refusal);
 
-    final pointsSpent = usesPoints ? pointsPrice! * quantity : 0;
-    _balance -= pointsSpent;
+    final made = _reservation(
+      number: ++_lastNumber,
+      item: item,
+      quantity: quantity,
+      payWith: payWith,
+      reservedAt: _clock().toUtc(),
+    );
+    _reservations.insert(0, made);
+    _balance -= made.pointsSpent;
     _reserved[itemId] = (_reserved[itemId] ?? 0) + quantity;
     return _answers[idempotencyKey] = CreatedReservation(
-      number: 'R-${'${++_lastNumber}'.padLeft(4, '0')}',
-      expiresAt: _clock().toUtc().add(
-        Duration(hours: item.reservationValidHours),
-      ),
-      pointsSpent: pointsSpent,
-      amountDue: usesPoints ? 0 : item.price * quantity,
+      number: made.number,
+      expiresAt: made.expiresAt,
+      pointsSpent: made.pointsSpent,
+      amountDue: made.amountDue,
       balance: _balance,
     );
+  }
+
+  static ShopReservation _reservation({
+    required int number,
+    required ShopItemDetails item,
+    required int quantity,
+    required PayWith payWith,
+    required DateTime reservedAt,
+    ReservationStatus status = ReservationStatus.reserved,
+  }) {
+    final usesPoints = payWith == PayWith.points;
+    return ShopReservation(
+      id: 'sample-$number',
+      number: 'R-${'$number'.padLeft(4, '0')}',
+      itemId: item.id,
+      itemName: item.name,
+      photoUrl: item.photoUrl,
+      quantity: quantity,
+      status: status,
+      payWith: payWith,
+      pointsSpent: usesPoints ? item.pointsPrice! * quantity : 0,
+      amountDue: usesPoints ? 0 : item.price * quantity,
+      reservedAt: reservedAt,
+      expiresAt: reservedAt.add(Duration(hours: item.reservationValidHours)),
+      canCancel: status == ReservationStatus.reserved && item.memberMayCancel,
+    );
+  }
+
+  /// The sample member's reservations when the app starts: number, product,
+  /// quantity, status, way to pay and hours ago.
+  List<ShopReservation> _firstReservations() {
+    const counter = PayWith.counter;
+    const points = PayWith.points;
+    final now = _clock().toUtc();
+    return [
+      for (final (number, n, quantity, status, payWith, hoursAgo) in [
+        (43, 7, 1, ReservationStatus.reserved, counter, 2),
+        (41, 1, 2, ReservationStatus.collected, points, 5 * 24),
+        (39, 3, 2, ReservationStatus.expired, counter, 9 * 24),
+        (37, 1, 1, ReservationStatus.cancelled, points, 22 * 24),
+      ])
+        _reservation(
+          number: number,
+          item: _items[n - 1],
+          quantity: quantity,
+          payWith: payWith,
+          reservedAt: now.subtract(Duration(hours: hoursAgo)),
+          status: status,
+        ),
+    ];
+  }
+
+  @override
+  Future<ShopReservationsPage> getReservations(
+    ReservationView view, {
+    String? cursor,
+  }) async {
+    await Future<void>.delayed(latency);
+    final active = view == ReservationView.active;
+    return ShopReservationsPage(
+      items: [
+        for (final row in _reservations)
+          if ((row.status == ReservationStatus.reserved) == active) row,
+      ],
+      nextCursor: null,
+    );
+  }
+
+  @override
+  Future<int> cancelReservation(String id) async {
+    await Future<void>.delayed(latency);
+    final index = _reservations.indexWhere((row) => row.id == id);
+    if (index < 0) throw const ShopException(ShopError.reservationNotFound);
+    final row = _reservations[index];
+    if (row.status != ReservationStatus.reserved) {
+      throw const ShopException(ShopError.reservationNotOpen);
+    }
+    if (!row.canCancel) throw const ShopException(ShopError.cancelNotAllowed);
+
+    _reservations[index] = _reservation(
+      number: int.parse(row.number.substring(2)),
+      item: _find(row.itemId),
+      quantity: row.quantity,
+      payWith: row.payWith,
+      reservedAt: row.reservedAt,
+      status: ReservationStatus.cancelled,
+    );
+    _balance += row.pointsSpent;
+    _reserved[row.itemId] = (_reserved[row.itemId] ?? 0) - row.quantity;
+    return row.pointsSpent;
   }
 
   @override

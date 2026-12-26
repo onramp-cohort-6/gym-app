@@ -1,0 +1,16 @@
+# Coaches of the gym. Needs services.manage or availability.manage (checked by the handler). Needs the gym.services feature.
+meta {
+  name: Get Coaches
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/coaches
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

@@ -191,20 +191,4 @@ public static class BookingSamples
 
     public static StaffBookingDto Booking(Guid id) =>
         AllBookings.FirstOrDefault(b => b.Booking.Id == id)?.Booking ?? AllBookings[0].Booking with { Id = id };
-
-    public static readonly CoachAvailabilityDto HadiAvailability = new(
-        [
-            .. new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday }
-                .SelectMany(d => new[]
-                {
-                    new AvailabilitySlotDto(d, new TimeOnly(9, 0), new TimeOnly(13, 0)),
-                    new AvailabilitySlotDto(d, new TimeOnly(17, 0), new TimeOnly(21, 0)),
-                }),
-            new AvailabilitySlotDto(DayOfWeek.Saturday, new TimeOnly(9, 0), new TimeOnly(12, 0)),
-        ],
-        [
-            new TimeOffDto(Guid.Parse("6a1d0003-0006-4000-8000-000000000001"),
-                new DateTimeOffset(2026, 12, 24, 0, 0, 0, LocalOffset).ToUniversalTime(),
-                new DateTimeOffset(2026, 12, 27, 0, 0, 0, LocalOffset).ToUniversalTime(), "Holidays"),
-        ]);
 }
