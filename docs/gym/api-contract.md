@@ -202,7 +202,7 @@ Feature key: `gym.services`.
 | POST | `/bookings/{id}/withdraw` | member (own) | | id, status (Withdrawn) | 404 `Booking.NotFound`, 409 `Booking.WithdrawNotAllowed` (only while Requested) |
 | POST | `/bookings/{id}/cancel` | member (own) | | id, status: Cancelled when more than `BookingCancelWindowHours` before the start, otherwise CancelRequested for staff to decide | 404 `Booking.NotFound`, 409 `Booking.CancelNotAllowed` |
 | GET | `/bookings` | `bookings.manage` | Offset page; status?, from?, to?, serviceId?, sessionId?, userId?, search? | id, status, member (userId, displayName, avatarUrl), serviceName, startsAt, localDate, localStartTime, coachName, note, decidedByName, decidedAt | |
-| PUT | `/bookings/{id}/status` | `bookings.manage` | status (Approved, Rejected, Cancelled, Attended, NoShow), note? | id, status, decidedAt. Approval notifies the member | 404 `Booking.NotFound`, 409 `Booking.InvalidStatusMove`, 409 `Booking.SessionFull` |
+| PUT | `/bookings/{id}/status` | `bookings.manage` | status (Approved, Rejected, Cancelled, Attended, NoShow), note? | id, status, decidedAt. Approval notifies the member | 404 `Booking.NotFound`, 409 `Booking.InvalidStatusMove`, 409 `Booking.SessionFull`, 409 `Session.NotBookable` (the moves are in the table below) |
 | POST | `/services` | `services.manage` | name, kind, description, durationMinutes, defaultCapacity, requiresCoach, requiresApproval, price?, isActive | The new service | |
 | PUT | `/services/{id}` | `services.manage` | Same as create. A service is switched off with isActive, never deleted | The updated service | 404 `Service.NotFound` |
 | GET | `/spaces` | `services.manage` | | items[]: id, name, concurrentSessions, slotMinutes, isActive, hours[] (dayOfWeek, opensAt, closesAt) | |
@@ -229,12 +229,27 @@ Feature key: `gym.services`.
 **Services** (M3.1-B, #176; `GET /services`, `GET /services/{id}`, `POST`, `PUT` are real, `/services/{id}/sessions` is a stub until M3.4-B):
 
 - No table links a service to a coach or a space, so both come from the service's upcoming `Scheduled` sessions: `coaches[]` is every coach of them (soonest first, `title` null until one is stored), `spaceName` is the space of the next one. A service without upcoming sessions has `coaches: []`, `spaceName: null`, `nextSession: null`.
-- `nextSession.spotsLeft` = capacity minus the `Approved` and `CancelRequested` bookings, never below 0.
+- `nextSession.spotsLeft` = capacity minus the places held (bookings `Approved`, `CancelRequested` or `Attended`), never below 0.
 - The list is newest first. `date` keeps the services with a session that has not started yet on that gym-local day, and `nextSession` is then the first of that day (422 `Gym.TimeZoneRequired` when the gym has no time zone).
 - An inactive service is 404 `Service.NotFound` without `services.manage`, like another gym's id.
 - 422 `Validation.Failed`: name 1 to 100 characters, description at most 2000, `durationMinutes` 1 to 1440, `defaultCapacity` 1 to 1000, `price` null or 0 and up with at most 2 decimals, or a `cursor` the server did not send.
 
 Attendance has no route of its own: the server marks a booking Attended when the booked member checks in, and staff correct it with `PUT /bookings/{id}/status`.
+
+**Staff status moves** (M3.7-B, #181; `PUT /bookings/{id}/status`, `bookings.manage`, feature `gym.services`). Any move not in this table is 409 `Booking.InvalidStatusMove`, also the same status again. "Started" means the session start time has passed.
+
+| From | To | When | Place |
+|---|---|---|---|
+| Requested | Approved | session Scheduled and not started | needs a free place |
+| Requested | Rejected | always | none |
+| Approved | Cancelled | before the start only (after it staff use NoShow) | frees the place |
+| Approved | Attended, NoShow | after the start only | Attended keeps it, NoShow frees it |
+| CancelRequested | Cancelled | always (staff accept the member's request) | frees the place |
+| CancelRequested | Approved | always (staff keep it; it already holds its place, no capacity check) | unchanged |
+| Attended | NoShow | after the start only (correction) | frees the place |
+| NoShow | Attended | after the start only (correction) | needs a free place |
+
+Rejected, Withdrawn and Cancelled are final. A place is held by Approved, CancelRequested and Attended. A move that needs a free place answers 409 `Session.NotBookable` when the session is not Scheduled (or a Requested booking is approved after the start), and 409 `Booking.SessionFull` only when the session is really full. Every move stores `decidedBy`, `decidedAt` and the trimmed `note` (at most 500 characters, 422 otherwise). Approval, rejection and a cancel by staff call `IGymNotifier`; until M10.1-B (#174) that only logs, so members are NOT told yet. The route takes no `Idempotency-Key`: repeating a move is 409 `Booking.InvalidStatusMove`.
 
 ### M8 General channel and chats list (F22)
 

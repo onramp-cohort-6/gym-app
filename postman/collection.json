@@ -6587,6 +6587,42 @@
               }
             }
           }
+        },
+        {
+          "name": "Set Booking Status",
+          "description": "Staff move a booking to a new status (Approved, Rejected, Cancelled, Attended, NoShow). The allowed moves are in the contract table; anything else is 409 Booking.InvalidStatusMove. bookings.manage; needs the gym.services feature. Store a booking id as {{bookingId}}.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/{{bookingId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings",
+                "{{bookingId}}",
+                "status"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Approved\",\n  \"note\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     }

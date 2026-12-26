@@ -7977,12 +7977,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Booking.NotFound",
-          "Booking.InvalidStatusMove",
-          "Booking.SessionFull"
         ]
       }
     },
