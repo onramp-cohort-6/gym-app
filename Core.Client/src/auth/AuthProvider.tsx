@@ -7,7 +7,6 @@ import {
     apiSignIn,
     apiSignInWithGoogle,
     apiSignOut,
-    apiSignUp,
 } from '@/infrastructure/api/AuthService'
 import { apiGetAppSettings } from '@/infrastructure/api/appSettingsApi'
 import { apiGetAccountProfile } from '@/infrastructure/api/accountApi'
@@ -27,12 +26,7 @@ import Notification from '@/kit/ui/Notification'
 import i18n from '@/locales'
 import { isMfaChallenge } from '@/@types/auth'
 import Spinner from '@/kit/ui/Spinner'
-import type {
-    SignInCredential,
-    SignUpCredential,
-    SignInResult,
-    AuthResult,
-} from '@/@types/auth'
+import type { SignInCredential, SignInResult, AuthResult } from '@/@types/auth'
 import type { IAppSettings } from '@/domain/interfaces/IAppSettings'
 import type { ReactNode, Ref } from 'react'
 import type { NavigateFunction } from 'react-router'
@@ -443,31 +437,6 @@ function AuthProvider({ children }: AuthProviderProps) {
         }
     }
 
-    const signUp = async (values: SignUpCredential): AuthResult => {
-        try {
-            await apiSignUp(values)
-            // Registering does not sign the user in (no token is returned) —
-            // send them to sign in themselves.
-            navigatorRef.current?.navigate(appConfig.unAuthenticatedEntryPath)
-            return {
-                status: 'success',
-                message: 'Account created — please sign in.',
-            }
-        } catch (errors) {
-            if (errors instanceof TooManyRequestsError) {
-                return {
-                    status: 'failed',
-                    message:
-                        'Too many attempts — please wait a minute before trying again.',
-                }
-            }
-            return {
-                status: 'failed',
-                message: errorText(errors) || 'Unable to sign up',
-            }
-        }
-    }
-
     const signOut = async () => {
         try {
             await apiSignOut()
@@ -504,7 +473,6 @@ function AuthProvider({ children }: AuthProviderProps) {
                 user,
                 signIn,
                 signInWithGoogle,
-                signUp,
                 signOut,
                 signOutInPlace,
                 completeMfaSignIn,
