@@ -14966,10 +14966,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Series.NotFound"
         ]
       }
     },
@@ -15058,10 +15054,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Session.RangeTooLong"
         ]
       },
       "post": {
@@ -15181,15 +15173,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Session.NotFound",
-          "Session.OutsideCoachHours",
-          "Session.CoachTimeOff",
-          "Session.CoachBusy",
-          "Session.SpaceBusy",
-          "Session.InPast"
         ]
       }
     },
@@ -15256,11 +15239,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Session.NotFound",
-          "Session.AlreadyCancelled"
         ]
       }
     },

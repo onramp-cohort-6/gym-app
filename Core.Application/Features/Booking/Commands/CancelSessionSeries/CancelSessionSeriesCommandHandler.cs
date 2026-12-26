@@ -1,0 +1,48 @@
+using MediatR;
+using Core.Application.Common;
+using Core.Application.Common.Interfaces;
+using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Features.Booking.Contracts;
+using Core.Domain.Notifications;
+
+namespace Core.Application.Features.Booking.Commands.CancelSessionSeries;
+
+public sealed class CancelSessionSeriesCommandHandler(
+    ICallerContextService callerContextService,
+    ISessionRepository sessions,
+    IGymNotifier notifier,
+    IActivityLogService activityLogService) : IRequestHandler<CancelSessionSeriesCommand, Result<SeriesCancelledDto>>
+{
+    public async Task<Result<SeriesCancelledDto>> Handle(CancelSessionSeriesCommand command, CancellationToken cancellationToken)
+    {
+        var callerResult = await callerContextService.GetAsync(cancellationToken);
+        if (!callerResult.IsSuccess)
+            return Result<SeriesCancelledDto>.Failure(callerResult.Error);
+        var caller = callerResult.Value!;
+
+        var series = await sessions.GetSeriesAsync(command.Id, cancellationToken);
+        if (series is null)
+            return Result<SeriesCancelledDto>.Failure(Error.NotFound("Series.NotFound", "Series not found."));
+
+        var now = DateTimeOffset.UtcNow;
+        series.CancelledAt ??= now;
+        var future = await sessions.ListFutureOfSeriesAsync(series.Id, now, cancellationToken);
+        var bookings = await SessionRules.CancelBookingsAsync(future, caller.UserId, now, sessions, cancellationToken);
+        await sessions.SaveChangesAsync(cancellationToken);
+
+        await activityLogService.LogAsync(caller.UserId, caller.WorkspaceId, "SessionSeries", series.Id, "Cancelled",
+            cancellationToken: cancellationToken);
+
+        // Until M10.1-B (#174) the notifier only logs: members are not really told yet.
+        var members = bookings.Select(b => b.MemberUserId).Distinct().ToList();
+        if (command.Request.NotifyMembers && members.Count > 0)
+        {
+            await notifier.NotifyAsync(new GymNotification(
+                caller.WorkspaceId, members, NotificationType.Warning, "Sessions cancelled",
+                string.IsNullOrWhiteSpace(command.Request.Reason) ? "A weekly class was cancelled." : command.Request.Reason.Trim(),
+                "SessionSeries", series.Id), cancellationToken);
+        }
+
+        return Result<SeriesCancelledDto>.Success(new SeriesCancelledDto(series.Id, future.Count));
+    }
+}

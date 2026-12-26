@@ -215,15 +215,16 @@ Feature key: `gym.services`.
 | DELETE | `/coaches/{userId}/time-off/{id}` | same | | | 404 `Member.NotFound`, 403 `Availability.NotAllowed`, 404 `TimeOff.NotFound` |
 | GET | `/sessions` | `services.manage` | from, to (gym-local dates, max 31 days, not paged); serviceId?, coachUserId?, spaceId?, status? | The `/services/{id}/sessions` fields plus serviceId, seriesId, bookedCount | 422 `Session.RangeTooLong` |
 | POST | `/sessions` | `services.manage` | serviceId, coachUserId?, spaceId?, localDate, startTime, capacity?, repeatUntil? (makes a weekly series; 4 weeks of sessions are created now, a job adds the rest) | sessionId?, seriesId?, sessions[] created | 404 `Service.NotFound`, 404 `Space.NotFound`, 404 `Member.NotFound` (not a coach of this gym), 422 `Session.CoachRequired`, 422 `Session.OutsideCoachHours`, 409 `Session.CoachTimeOff`, 409 `Session.CoachBusy`, 409 `Session.SpaceBusy`, 422 `Session.InPast` |
-| PUT | `/sessions/{id}` | `services.manage` | Move one session: localDate, startTime, coachUserId?, spaceId?, capacity?, notifyMembers. Its bookings stay | The updated session | 404 `Session.NotFound`, plus the 404, 409 and 422 codes of create |
+| PUT | `/sessions/{id}` | `services.manage` | Move one session: localDate, startTime, coachUserId?, spaceId?, capacity?, notifyMembers. Its bookings stay | The updated session | 404 `Session.NotFound`, 409 `Session.AlreadyCancelled`, 409 `Session.NotEditable` (finished), 409 `Session.CapacityBelowBooked`, plus the 404, 409 and 422 codes of create |
 | POST | `/sessions/{id}/cancel` | `services.manage` | notifyMembers (bool), reason? | id, status (Cancelled), bookingsCancelled | 404 `Session.NotFound`, 409 `Session.AlreadyCancelled` |
 | POST | `/session-series/{id}/cancel` | `services.manage` | notifyMembers, reason? | seriesId, sessionsCancelled | 404 `Series.NotFound` |
 
-**Sessions** (M3.4-B, #178; `POST /sessions` is real; `GET /sessions`, `PUT /sessions/{id}`, `POST /sessions/{id}/cancel`, `POST /session-series/{id}/cancel` and `/services/{id}/sessions` stay stubs for now):
+**Sessions** (M3.4-B, #178; `GET`, `POST`, `PUT /sessions/{id}`, `POST /sessions/{id}/cancel`, `POST /session-series/{id}/cancel` are real; `/services/{id}/sessions` stays a stub):
 
 - A session is `startsAt` + the service's duration. `spaceId` is optional and checked against real spaces only (spaces are still a stub, so a stub space id is 404 `Space.NotFound`); a space holds `concurrentSessions` overlapping sessions. A coach has one session at a time.
 - `repeatUntil` makes a weekly series: sessions for the same weekday on 4 consecutive weeks (fewer when `repeatUntil` is earlier). If any week fails a rule nothing is created. A job that adds more weeks is not built.
-- Create locks the coach and the space (advisory lock, one transaction), so two requests for the same coach cannot both pass the busy check.
+- Create and move lock the coach and the space (advisory lock, one transaction), so two requests for the same coach cannot both pass the busy check. Move keeps the session length; a null coach, space or capacity keeps the current one; capacity cannot go below the places taken.
+- Cancel marks the session and every open booking `Cancelled`. `notifyMembers` calls `IGymNotifier`; until M10.1-B (#174) that only logs, so members are NOT told yet.
 
 **Services** (M3.1-B, #176; `GET /services`, `GET /services/{id}`, `POST`, `PUT` are real, `/services/{id}/sessions` is a stub until M3.4-B):
 

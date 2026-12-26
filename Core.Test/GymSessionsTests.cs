@@ -5,8 +5,12 @@ using Core.Application.Common.Features;
 using Core.Application.Common.GymTime;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Features.Booking.Commands.CancelSession;
+using Core.Application.Features.Booking.Commands.CancelSessionSeries;
 using Core.Application.Features.Booking.Commands.CreateSession;
+using Core.Application.Features.Booking.Commands.MoveSession;
 using Core.Application.Features.Booking.Contracts;
+using Core.Application.Features.Booking.Queries.GetSessions;
 using Core.Domain.Bookings;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
@@ -18,7 +22,7 @@ using SessionStatus = Core.Domain.Bookings.SessionStatus;
 
 namespace Core.Test;
 
-/// <summary>M3.4-B sessions on the real database: coach and space rules, weekly series, gym isolation, roles and the coach race.</summary>
+/// <summary>M3.4-B sessions on the real database: coach and space rules, weekly series, cancel, move, gym isolation, roles and the coach race.</summary>
 [Collection("Integration")]
 public sealed class GymSessionsTests(PgContainerFixture pg) : IntegrationTestBase(pg)
 {
@@ -247,7 +251,7 @@ public sealed class GymSessionsTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.Equal(space.Name, first.Sessions[0].SpaceName);
     }
 
-    /// <summary>Another gym's service is 404, and another gym's session is 404 to move and cancel.</summary>
+    /// <summary>Another gym's service is 404, and another gym's session or series is 404 to move and cancel.</summary>
     [Fact]
     public async Task Another_gyms_rows_are_not_found()
     {
@@ -257,9 +261,129 @@ public sealed class GymSessionsTests(PgContainerFixture pg) : IntegrationTestBas
         var inA = await CreateOkAsync(a, Body(a, date, until: date.AddDays(60)));
 
         Assert.Equal("Service.NotFound", await CreateErrorAsync(b, Body(b, date) with { ServiceId = a.Service.Id }));
+        await using var ctx = AsUser(b, b.Manager);
+        var move = new UpdateSessionRequest(date.AddDays(7), Ten, null, null, null, false);
+        Assert.Equal("Session.NotFound", (await ctx.Sender.Send(new MoveSessionCommand(inA.Sessions[0].Id, move))).Error.Code);
+        Assert.Equal("Session.NotFound", (await ctx.Sender.Send(new CancelSessionCommand(inA.Sessions[0].Id, new(false, null)))).Error.Code);
+        Assert.Equal("Series.NotFound", (await ctx.Sender.Send(new CancelSessionSeriesCommand(inA.SeriesId!.Value, new(false, null)))).Error.Code);
+        var list = await ctx.Sender.Send(new GetSessionsQuery(date, date.AddDays(30)));
+        Assert.Empty(list.Value!.Items);
+    }
+
+    /// <summary>Cancelling a session cancels its open bookings, tells the booked members only when asked, and a second cancel is 409.</summary>
+    [Fact]
+    public async Task Cancel_cancels_open_bookings_and_calls_the_notifier()
+    {
+        var gym = await SeedGymAsync();
+        var session = (await CreateOkAsync(gym, Body(gym, NextMonday()))).Sessions[0];
+        var approved = await SeedBookingAsync(gym, session.Id, BookingStatus.Approved);
+        var requested = await SeedBookingAsync(gym, session.Id, BookingStatus.Requested);
+        var rejected = await SeedBookingAsync(gym, session.Id, BookingStatus.Rejected);
+
+        await using (var ctx = AsUser(gym, gym.Manager))
+        {
+            var done = await ctx.Sender.Send(new CancelSessionCommand(session.Id, new(true, "Coach is ill")));
+            Assert.Equal(2, done.Value!.BookingsCancelled);
+            var notice = Assert.Single(ctx.Get<CapturingGymNotifier>().Sent);
+            Assert.Equal(new[] { approved, requested }.Order(), notice.UserIds.Order());
+            Assert.Equal("Coach is ill", notice.Body);
+            Assert.Equal("Session.AlreadyCancelled", (await ctx.Sender.Send(new CancelSessionCommand(session.Id, new(true, null)))).Error.Code);
+        }
+
         await using var db = SeedDb();
-        Assert.Equal(4, await db.Sessions.IgnoreQueryFilters().CountAsync(x => x.WorkspaceId == a.Id));
-        Assert.Equal(0, await db.Sessions.IgnoreQueryFilters().CountAsync(x => x.WorkspaceId == b.Id));
+        var rows = await db.Bookings.IgnoreQueryFilters().Where(b => b.SessionId == session.Id).ToListAsync();
+        Assert.Equal(2, rows.Count(b => b.Status == BookingStatus.Cancelled));
+        Assert.Equal(BookingStatus.Rejected, rows.Single(b => b.MemberUserId == rejected).Status);
+        Assert.Equal(SessionStatus.Cancelled, (await db.Sessions.IgnoreQueryFilters().SingleAsync(s => s.Id == session.Id)).Status);
+    }
+
+    /// <summary>Without notifyMembers nobody is told.</summary>
+    [Fact]
+    public async Task Cancel_without_notify_sends_no_notice()
+    {
+        var gym = await SeedGymAsync();
+        var session = (await CreateOkAsync(gym, Body(gym, NextMonday()))).Sessions[0];
+        await SeedBookingAsync(gym, session.Id, BookingStatus.Approved);
+
+        await using var ctx = AsUser(gym, gym.Manager);
+        await ctx.Sender.Send(new CancelSessionCommand(session.Id, new(false, null)));
+
+        Assert.Empty(ctx.Get<CapturingGymNotifier>().Sent);
+    }
+
+    /// <summary>Cancelling a series cancels its future sessions and bookings and marks the series; an unrelated session stays.</summary>
+    [Fact]
+    public async Task Series_cancel_cancels_future_sessions()
+    {
+        var gym = await SeedGymAsync();
+        var date = NextMonday();
+        var series = await CreateOkAsync(gym, Body(gym, date, until: date.AddDays(60)));
+        var single = (await CreateOkAsync(gym, Body(gym, date.AddDays(70)))).Sessions[0];
+        await SeedBookingAsync(gym, series.Sessions[1].Id, BookingStatus.Approved);
+
+        await using (var ctx = AsUser(gym, gym.Manager))
+        {
+            var done = await ctx.Sender.Send(new CancelSessionSeriesCommand(series.SeriesId!.Value, new(true, null)));
+            Assert.Equal(4, done.Value!.SessionsCancelled);
+            Assert.Single(ctx.Get<CapturingGymNotifier>().Sent);
+        }
+
+        await using var db = SeedDb();
+        Assert.NotNull((await db.SessionSeries.IgnoreQueryFilters().SingleAsync(s => s.Id == series.SeriesId)).CancelledAt);
+        Assert.Equal(SessionStatus.Scheduled, (await db.Sessions.IgnoreQueryFilters().SingleAsync(s => s.Id == single.Id)).Status);
+        Assert.Equal(4, await db.Sessions.IgnoreQueryFilters().CountAsync(s => s.SeriesId == series.SeriesId && s.Status == SessionStatus.Cancelled));
+    }
+
+    /// <summary>Moving a session keeps its bookings, re-checks the coach, refuses a conflict and a capacity below the places taken.</summary>
+    [Fact]
+    public async Task Move_keeps_bookings_and_rechecks_the_rules()
+    {
+        var gym = await SeedGymAsync();
+        var date = NextMonday();
+        var a = (await CreateOkAsync(gym, Body(gym, date))).Sessions[0];
+        var b = (await CreateOkAsync(gym, Body(gym, date, new TimeOnly(14, 0)))).Sessions[0];
+        var member = await SeedBookingAsync(gym, a.Id, BookingStatus.Approved);
+
+        await using var ctx = AsUser(gym, gym.Manager);
+        Assert.Equal("Session.CoachBusy",
+            (await ctx.Sender.Send(new MoveSessionCommand(a.Id, new UpdateSessionRequest(date, new TimeOnly(14, 30), null, null, null, false)))).Error.Code);
+        Assert.Equal("Session.OutsideCoachHours",
+            (await ctx.Sender.Send(new MoveSessionCommand(a.Id, new UpdateSessionRequest(date, new TimeOnly(22, 0), null, null, null, false)))).Error.Code);
+        await SeedBookingAsync(gym, a.Id, BookingStatus.Approved);
+        Assert.Equal("Session.CapacityBelowBooked",
+            (await ctx.Sender.Send(new MoveSessionCommand(a.Id, new UpdateSessionRequest(date, Ten, null, null, 1, false)))).Error.Code);
+
+        var moved = await ctx.Sender.Send(new MoveSessionCommand(a.Id, new UpdateSessionRequest(date, new TimeOnly(16, 0), null, null, 5, true)));
+
+        Assert.True(moved.IsSuccess, moved.IsSuccess ? "" : moved.Error.Code);
+        Assert.Equal(new TimeOnly(16, 0), moved.Value!.LocalStartTime);
+        Assert.Equal(5, moved.Value.Capacity);
+        Assert.Equal(2, moved.Value.BookedCount);
+        Assert.Contains(member, Assert.Single(ctx.Get<CapturingGymNotifier>().Sent).UserIds);
+        await using var db = SeedDb();
+        Assert.Equal(2, await db.Bookings.IgnoreQueryFilters().CountAsync(x => x.SessionId == a.Id && x.Status == BookingStatus.Approved));
+        Assert.Equal(b.Id, (await db.Sessions.IgnoreQueryFilters().SingleAsync(s => s.Id == b.Id)).Id);
+    }
+
+    /// <summary>The staff list covers the range in gym-local dates, filters by status, shows the booked count and refuses a range over 31 days.</summary>
+    [Fact]
+    public async Task Staff_list_filters_and_limits_the_range()
+    {
+        var gym = await SeedGymAsync();
+        var date = NextMonday();
+        var one = (await CreateOkAsync(gym, Body(gym, date))).Sessions[0];
+        var two = (await CreateOkAsync(gym, Body(gym, date.AddDays(7)))).Sessions[0];
+        await SeedBookingAsync(gym, one.Id, BookingStatus.Approved);
+        await using var ctx = AsUser(gym, gym.Manager);
+        await ctx.Sender.Send(new CancelSessionCommand(two.Id, new(false, null)));
+
+        var all = (await ctx.Sender.Send(new GetSessionsQuery(date, date.AddDays(7)))).Value!.Items;
+        var scheduled = (await ctx.Sender.Send(new GetSessionsQuery(date, date.AddDays(7), Status: Application.Features.Booking.Contracts.SessionStatus.Scheduled))).Value!.Items;
+
+        Assert.Equal(2, all.Count);
+        Assert.Equal(1, all[0].BookedCount);
+        Assert.Equal(one.Id, Assert.Single(scheduled).Id);
+        Assert.Equal("Session.RangeTooLong", (await ctx.Sender.Send(new GetSessionsQuery(date, date.AddDays(31)))).Error.Code);
     }
 
     /// <summary>With gym.services off every session request answers Feature.Disabled.</summary>
@@ -272,7 +396,11 @@ public sealed class GymSessionsTests(PgContainerFixture pg) : IntegrationTestBas
         try
         {
             await using var ctx = AsUser(gym, gym.Manager);
+            Assert.Equal("Feature.Disabled", (await ctx.Sender.Send(new GetSessionsQuery(date, date))).Error.Code);
             Assert.Equal("Feature.Disabled", (await ctx.Sender.Send(new CreateSessionCommand(Body(gym, date)))).Error.Code);
+            Assert.Equal("Feature.Disabled", (await ctx.Sender.Send(new MoveSessionCommand(Guid.NewGuid(), new UpdateSessionRequest(date, Ten, null, null, null, false)))).Error.Code);
+            Assert.Equal("Feature.Disabled", (await ctx.Sender.Send(new CancelSessionCommand(Guid.NewGuid(), new(false, null)))).Error.Code);
+            Assert.Equal("Feature.Disabled", (await ctx.Sender.Send(new CancelSessionSeriesCommand(Guid.NewGuid(), new(false, null)))).Error.Code);
         }
         finally
         {
@@ -306,12 +434,12 @@ public sealed class GymSessionsTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.Equal(5, await CountSessionsAsync(gym.Id));
     }
 
-    /// <summary>Over HTTP only services.manage (manager) may create sessions; front desk and members get 403.</summary>
+    /// <summary>Over HTTP only services.manage (manager) may use the timetable routes; front desk and members get 403.</summary>
     [Theory]
     [InlineData("Manager", HttpStatusCode.OK)]
     [InlineData("Front desk", HttpStatusCode.Forbidden)]
     [InlineData("Member", HttpStatusCode.Forbidden)]
-    public async Task Creating_sessions_needs_services_manage(string roleName, HttpStatusCode expected)
+    public async Task Timetable_routes_need_services_manage(string roleName, HttpStatusCode expected)
     {
         var gym = await SeedGymAsync();
         var user = await SeedUserAsync(gym.Id, GymRoles.All.Single(r => r.Name == roleName).Id);
@@ -324,8 +452,10 @@ public sealed class GymSessionsTests(PgContainerFixture pg) : IntegrationTestBas
         }
 
         api.Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        var body = new { serviceId = Guid.NewGuid(), localDate = "01012099", startTime = "10:00" };
-        var create = await api.Client.PostAsJsonAsync("/api/v1/sessions", body);
-        Assert.Equal(expected == HttpStatusCode.OK ? HttpStatusCode.NotFound : expected, create.StatusCode);
+        var date = NextMonday();
+
+        Assert.Equal(expected, (await api.Client.GetAsync($"/api/v1/sessions?from={date:ddMMyyyy}&to={date:ddMMyyyy}")).StatusCode);
+        var cancel = await api.Client.PostAsJsonAsync($"/api/v1/sessions/{Guid.NewGuid()}/cancel", new { notifyMembers = false });
+        Assert.Equal(expected == HttpStatusCode.OK ? HttpStatusCode.NotFound : expected, cancel.StatusCode);
     }
 }
