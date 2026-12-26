@@ -244,6 +244,28 @@ public sealed class GymMyBookingsTests(PgContainerFixture pg) : IntegrationTestB
         }
     }
 
+    /// <summary>A support session (even of a platform admin who is also a member) is not a person with bookings: 404 Member.NotFound, like /me/profile.</summary>
+    [Fact]
+    public async Task A_support_session_is_refused()
+    {
+        var gym = await SeedGymAsync();
+        var adminId = Guid.NewGuid();
+        await using (var db = SeedDb())
+        {
+            db.Users.Add(new User
+            {
+                Id = adminId, Email = $"sa-{Uid()}@test.local", PasswordHash = "x", IsActive = true, EmailVerified = true, IsPlatformAdmin = true,
+                FirstName = "Sa", LastName = Uid(), Mfa = new MfaSettings { UserId = adminId }, Notifications = new NotificationSettings { UserId = adminId },
+            });
+            await db.SaveChangesAsync();
+        }
+
+        await using var ctx = AsSupportSession(adminId, "sa@test.local", gym.Id, GymRoles.ManagerId);
+        var result = await ctx.Sender.Send(new GetMyBookingsQuery(MyBookingView.Upcoming));
+
+        Assert.Equal("Member.NotFound", result.Error.Code);
+    }
+
     /// <summary>Over HTTP the route answers 200 for a member and 401 for someone not signed in or still Pending; a bad view is a 4xx, not a 500.</summary>
     [Fact]
     public async Task The_route_answers_over_http()

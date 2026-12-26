@@ -22,6 +22,10 @@ public sealed class GetMyBookingsQueryHandler(
             return Result<CursorPage<MyBookingDto>>.Failure(callerResult.Error);
         var caller = callerResult.Value!;
 
+        // A key or a support session is not a person with bookings, even when its user also has a membership.
+        if (caller.IsApiKey || caller.IsSupportSession)
+            return Result<CursorPage<MyBookingDto>>.Failure(Error.NotFound("Member.NotFound", "You are not a member of this gym."));
+
         var zone = await timeZones.GetAsync(caller.WorkspaceId, cancellationToken);
         if (!zone.IsSuccess)
             return Result<CursorPage<MyBookingDto>>.Failure(zone.Error);
