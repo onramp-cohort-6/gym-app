@@ -125,6 +125,15 @@ public static class PermissionCatalog
         public static readonly Guid KnowledgeManage = Guid.Parse("00000000-0000-0000-0000-000000001214");
     }
 
+    /// <summary>The permissions of the gym module. Only a gym (a Managed workspace) grants them, see
+    /// <c>GymPermissionRule</c>.</summary>
+    public static IReadOnlySet<string> Gym { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        Names.CheckInManage, Names.PointsAdjust, Names.PointsRulesManage, Names.ChallengesManage, Names.ShopManage,
+        Names.ShopFulfil, Names.ServicesManage, Names.BookingsManage, Names.AvailabilityManage, Names.ModerationManage,
+        Names.MembershipsManage, Names.PaymentsRecord, Names.DashboardAccess, Names.KnowledgeManage,
+    };
+
     public static IReadOnlyList<PermissionDefinition> All { get; } =
     [
         new(Ids.PermissionsRead, Names.PermissionsRead, "View permissions"),

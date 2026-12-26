@@ -70,6 +70,9 @@ builder.Services.AddInfrastructure(builder.Configuration);
 // abort live hub connections. Registering earlier would silently lose to the Null defaults.
 builder.Services.AddScoped<INotificationPusher, SignalRNotificationPusher>();
 builder.Services.AddScoped<ISessionRevocationSignal, SignalRSessionRevocationSignal>();
+builder.Services.AddSingleton<GymGroupConnections>();
+builder.Services.AddScoped<IChatEventPublisher, SignalRChatEventPublisher>();
+builder.Services.AddScoped<IGymGroupEviction, SignalRGymGroupEviction>();
 
 // Background jobs: Hangfire (PostgreSQL storage + server) and the SignalR publisher that overrides the
 // Infrastructure no-op IJobRunEventPublisher (so it must also come after AddInfrastructure).
@@ -411,6 +414,13 @@ else
     var hasher = scope.ServiceProvider.GetRequiredService<Core.Application.Common.Interfaces.IPasswordHasher>();
     await Core.Infrastructure.Persistence.DatabaseSeeder.SeedSuperAdminAsync(
         db, hasher, seedAdminEmail, seedAdminPassword);
+}
+
+// Feature switches that start off (never overwrites a value set on the platform page).
+using (var scope = app.Services.CreateScope())
+{
+    await Core.Infrastructure.Persistence.DatabaseSeeder.SeedFeatureDefaultsAsync(
+        scope.ServiceProvider.GetRequiredService<Core.Application.Common.Interfaces.Repositories.IFeatureSwitchRepository>());
 }
 
 // One Hangfire recurring job per enabled JobDefinition row (after the database exists and is seeded).

@@ -26,7 +26,7 @@ public sealed class GymJoinTests(PgContainerFixture pg) : IntegrationTestBase(pg
 
     private async Task<(Workspace Gym, string Code)> SeedGymAsync(bool active = true, string? timeZone = "Asia/Riyadh")
     {
-        var gym = new Workspace { Id = Guid.NewGuid(), Name = $"gym-{Uid()}", TimeZone = timeZone };
+        var gym = new Workspace { Id = Guid.NewGuid(), Name = $"gym-{Uid()}", TimeZone = timeZone, Kind = WorkspaceKind.Managed };
         var code = "T" + Guid.NewGuid().ToString("N")[..7].ToUpperInvariant();
 
         await using (var seed = SeedDb())
@@ -207,7 +207,7 @@ public sealed class GymJoinTests(PgContainerFixture pg) : IntegrationTestBase(pg
     [Fact]
     public async Task Regenerate_requires_a_time_zone()
     {
-        var gym = new Workspace { Id = Guid.NewGuid(), Name = $"gym-{Uid()}", TimeZone = null };
+        var gym = new Workspace { Id = Guid.NewGuid(), Name = $"gym-{Uid()}", TimeZone = null, Kind = WorkspaceKind.Managed };
         var admin = await SeedUserAsync();
         await using (var db = SeedDb())
         {

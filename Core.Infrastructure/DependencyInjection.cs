@@ -41,10 +41,14 @@ public static class DependencyInjection
         services.AddScoped<IWorkspaceMembershipRepository, WorkspaceMembershipRepository>();
         services.AddScoped<IGymRepository, GymRepository>();
         services.AddScoped<ICoachRepository, CoachRepository>();
+        services.AddScoped<ISessionRepository, SessionRepository>();
         services.AddScoped<IGymMemberQueryRepository, GymMemberQueryRepository>();
         services.AddScoped<IMemberProfileRepository, MemberProfileRepository>();
         services.AddScoped<IGymServiceRepository, GymServiceRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
+        // Defaults for hosts without SignalR; Core.Api's Program.cs replaces them with the hub versions.
+        services.AddScoped<IChatEventPublisher, NullChatEventPublisher>();
+        services.AddScoped<IGymGroupEviction, NullGymGroupEviction>();
         services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();
         services.AddScoped<IGymTimeZoneProvider, GymTimeZoneProvider>();

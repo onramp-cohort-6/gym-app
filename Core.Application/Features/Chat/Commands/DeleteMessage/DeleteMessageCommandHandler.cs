@@ -10,7 +10,8 @@ namespace Core.Application.Features.Chat.Commands.DeleteMessage;
 public sealed class DeleteMessageCommandHandler(
     ICallerContextService callerContextService,
     IWorkspaceMembershipRepository membershipRepository,
-    IChatRepository chatRepository) : IRequestHandler<DeleteMessageCommand, Result>
+    IChatRepository chatRepository,
+    IChatEventPublisher eventPublisher) : IRequestHandler<DeleteMessageCommand, Result>
 {
     public async Task<Result> Handle(DeleteMessageCommand request, CancellationToken cancellationToken)
     {
@@ -31,6 +32,7 @@ public sealed class DeleteMessageCommandHandler(
         message.DeletedAt = DateTimeOffset.UtcNow;
         await chatRepository.SaveChangesAsync(cancellationToken);
 
+        await eventPublisher.MessageDeletedAsync(conversation.WorkspaceId, conversation.Id, message.Id, MessageStatus.Deleted, cancellationToken);
         return Result.Success();
     }
 }
