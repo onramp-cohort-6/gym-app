@@ -251,6 +251,7 @@ The General channel reuses the `/conversations/{id}` routes of the M8 Direct cha
 - Message items also return `senderName` and `senderAvatarUrl`, because General has many senders.
 - Message `status` is `Sent`, `Deleted` (by the sender) or `Hidden` (by staff, shown as "removed by staff"). Messages of a member who left with the hide choice are left out of results.
 - `replyToStoryId` on General answers 422 `Message.StoryReplyNotAllowed`.
+- Server behaviour (M8.1-B): only an ACTIVE member of the gym may use the routes (a Pending, Left or Rejected person is refused with 401 `Auth.WorkspaceAccessRevoked`, a Personal workspace is 404 `Gym.NotFound`). The General channel is created on first use of `GET /conversations` (#193), one per gym; a direct chat id answers 404 `Conversation.NotFound` until direct chats exist (#196). A deleted message keeps its row but its text is never returned (empty `body`, `status` Deleted); the body is blanked in the database by the 30-day job (#246). Muting does not stop the live events: the app decides what to show.
 
 | Method | Route | Who | Request | Response | Errors |
 |---|---|---|---|---|---|

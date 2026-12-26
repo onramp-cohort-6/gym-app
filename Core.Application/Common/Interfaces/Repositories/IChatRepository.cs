@@ -1,0 +1,46 @@
+using Core.Domain.Chat;
+
+namespace Core.Application.Common.Interfaces.Repositories;
+
+/// <summary>One message as the API shows it; <see cref="Body"/> is empty unless Sent (a deleted or hidden text is never read).</summary>
+public sealed record ChatMessageRow(
+    Guid Id,
+    Guid SenderUserId,
+    string? FirstName,
+    string? LastName,
+    string? Username,
+    string? AvatarUrl,
+    string Body,
+    MessageStatus Status,
+    DateTimeOffset SentAt);
+
+/// <summary>Chat reads and writes for the session gym.</summary>
+public interface IChatRepository
+{
+    /// <summary>A conversation of the session gym (read only), or null for an unknown or another gym's id.</summary>
+    Task<Conversation?> GetConversationAsync(Guid conversationId, CancellationToken cancellationToken = default);
+
+    /// <summary>The gym's one General channel, created on first use (the unique index settles a race).</summary>
+    Task<Conversation> GetOrCreateGeneralAsync(Guid workspaceId, CancellationToken cancellationToken = default);
+
+    /// <summary>My participant row (tracked), created on first use.</summary>
+    Task<ConversationParticipant> GetOrCreateParticipantAsync(
+        Guid conversationId, Guid workspaceId, Guid userId, DateTimeOffset joinedAt, CancellationToken cancellationToken = default);
+
+    /// <summary>My participant row without creating it (read only), or null.</summary>
+    Task<ConversationParticipant?> GetParticipantAsync(Guid conversationId, Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Messages newest first, older than the cursor when given; hidden-content senders are left out.</summary>
+    Task<List<ChatMessageRow>> ListMessagesAsync(
+        Guid conversationId, (DateTimeOffset SentAt, Guid Id)? before, int take, CancellationToken cancellationToken = default);
+
+    /// <summary>One message as a row (same rules as the list), or null.</summary>
+    Task<ChatMessageRow?> GetMessageRowAsync(Guid conversationId, Guid messageId, CancellationToken cancellationToken = default);
+
+    /// <summary>One message of the conversation (tracked), for the sender to delete.</summary>
+    Task<Message?> GetMessageAsync(Guid conversationId, Guid messageId, CancellationToken cancellationToken = default);
+
+    void AddMessage(Message message);
+
+    Task SaveChangesAsync(CancellationToken cancellationToken = default);
+}
