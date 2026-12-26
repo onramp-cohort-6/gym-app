@@ -170,4 +170,50 @@ public sealed class ChatHubTests(PgContainerFixture pg) : IntegrationTestBase(pg
         await using var db = SeedDb();
         Assert.Equal(0, await db.Messages.IgnoreQueryFilters().CountAsync(m => m.ConversationId == conversationId));
     }
+
+    /// <summary>
+    /// A member who leaves (or is removed) while their access token is still valid is refused 401 Auth.WorkspaceAccessRevoked on
+    /// every chat route with the SAME token: the check is the live membership, not the token.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task An_old_token_is_refused_on_every_chat_route_after_leaving_or_removal(bool removedByAdmin)
+    {
+        await using var api = await ApiHost.StartAsync(pg.ConnectionString);
+        var (gymId, conversationId) = await SeedGymAsync();
+        var admin = await SeedPhoneAsync(gymId, AdminRoleId);
+        var member = await SeedPhoneAsync(gymId, GymRoles.MemberId, withPersonalWorkspace: true);
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(api, member, conversationId, "while active")).StatusCode);
+
+        var leave = removedByAdmin
+            ? new HttpRequestMessage(HttpMethod.Delete, $"/api/v1/workspaces/{gymId}/members/{member.UserId}")
+            : new HttpRequestMessage(HttpMethod.Post, $"/api/v1/workspaces/{gymId}/leave");
+        leave.Headers.Authorization = new AuthenticationHeaderValue("Bearer", removedByAdmin ? admin.Token : member.Token);
+        var left = await api.Client.SendAsync(leave);
+        Assert.True(left.IsSuccessStatusCode, await left.Content.ReadAsStringAsync());
+
+        var routes = new (HttpMethod Method, string Url)[]
+        {
+            (HttpMethod.Get, $"/api/v1/conversations/{conversationId}"),
+            (HttpMethod.Get, $"/api/v1/conversations/{conversationId}/messages"),
+            (HttpMethod.Post, $"/api/v1/conversations/{conversationId}/messages"),
+            (HttpMethod.Put, $"/api/v1/conversations/{conversationId}/read"),
+            (HttpMethod.Put, $"/api/v1/conversations/{conversationId}/mute"),
+            (HttpMethod.Delete, $"/api/v1/conversations/{conversationId}/mute"),
+        };
+        foreach (var (method, url) in routes)
+        {
+            var request = new HttpRequestMessage(method, url);
+            if (method == HttpMethod.Post)
+                request.Content = JsonContent.Create(new { body = "still here?" });
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", member.Token);
+            var response = await api.Client.SendAsync(request);
+
+            Assert.True(response.StatusCode == HttpStatusCode.Unauthorized, $"{method} {url} answered {(int)response.StatusCode}");
+            Assert.Contains("Auth.WorkspaceAccessRevoked", await response.Content.ReadAsStringAsync());
+        }
+        await using var db = SeedDb();
+        Assert.Equal(1, await db.Messages.IgnoreQueryFilters().CountAsync(m => m.ConversationId == conversationId));
+    }
 }
