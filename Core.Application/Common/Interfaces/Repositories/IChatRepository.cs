@@ -2,7 +2,7 @@ using Core.Domain.Chat;
 
 namespace Core.Application.Common.Interfaces.Repositories;
 
-/// <summary>One message as the API shows it. <see cref="Body"/> is already empty unless the status is <see cref="MessageStatus.Sent"/>: the text of a deleted or hidden message is never read from the database.</summary>
+/// <summary>One message as the API shows it; <see cref="Body"/> is empty unless Sent (a deleted or hidden text is never read).</summary>
 public sealed record ChatMessageRow(
     Guid Id,
     Guid SenderUserId,
@@ -14,7 +14,7 @@ public sealed record ChatMessageRow(
     MessageStatus Status,
     DateTimeOffset SentAt);
 
-/// <summary>Chat reads and writes for the session gym (the gym filter applies to every query).</summary>
+/// <summary>Chat reads and writes for the session gym.</summary>
 public interface IChatRepository
 {
     /// <summary>A conversation of the session gym (read only), or null for an unknown or another gym's id.</summary>
@@ -23,7 +23,7 @@ public interface IChatRepository
     /// <summary>The gym's one General channel, created on first use (the unique index settles a race).</summary>
     Task<Conversation> GetOrCreateGeneralAsync(Guid workspaceId, CancellationToken cancellationToken = default);
 
-    /// <summary>My participant row (tracked), created on first use with <paramref name="joinedAt"/> (my gym join time).</summary>
+    /// <summary>My participant row (tracked), created on first use.</summary>
     Task<ConversationParticipant> GetOrCreateParticipantAsync(
         Guid conversationId, Guid workspaceId, Guid userId, DateTimeOffset joinedAt, CancellationToken cancellationToken = default);
 

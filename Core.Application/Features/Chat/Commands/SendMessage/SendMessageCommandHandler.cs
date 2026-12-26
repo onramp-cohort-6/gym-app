@@ -19,14 +19,12 @@ public sealed class SendMessageCommandHandler(
             return Result<ChatMessageDto>.Failure(scope.Error);
         var (membership, conversation) = (scope.Value!.Membership, scope.Value.Conversation);
 
-        // A story reply belongs to partners; the General channel has no stories to reply to.
         if (request.Message.ReplyToStoryId is not null)
             return Result<ChatMessageDto>.Failure(ChatErrors.StoryReplyNotAllowed);
 
         if (conversation.Status == ConversationStatus.ReadOnly)
             return Result<ChatMessageDto>.Failure(Error.Conflict("Conversation.ReadOnly", "This conversation is read only."));
 
-        // The sender is a participant from their first message (the read and mute state hangs on this row).
         await chatRepository.GetOrCreateParticipantAsync(
             conversation.Id, conversation.WorkspaceId, membership.UserId, membership.JoinedAt, cancellationToken);
 
