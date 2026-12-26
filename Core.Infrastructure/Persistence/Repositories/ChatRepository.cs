@@ -32,7 +32,6 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            // Another request created the channel between the read and the insert: read theirs.
             dbContext.Entry(conversation).State = EntityState.Detached;
             return (await FindGeneralAsync(workspaceId, cancellationToken))!;
         }

@@ -6,10 +6,7 @@ using Core.Domain.Chat;
 
 namespace Core.Application.Features.Chat.Commands.DeleteMessage;
 
-/// <summary>
-/// The row stays with its text (the data model blanks the body 30 days later through a job, #246) but every read path
-/// returns an empty body for a Deleted message, so the text is never served again.
-/// </summary>
+/// <summary>Soft delete: the row keeps its text for the 30-day job (#246) but every read returns an empty body.</summary>
 public sealed class DeleteMessageCommandHandler(
     ICallerContextService callerContextService,
     IWorkspaceMembershipRepository membershipRepository,

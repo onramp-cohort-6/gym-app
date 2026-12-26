@@ -10,11 +10,7 @@ namespace Core.Application.Features.Chat;
 /// <summary>The caller's membership and the conversation they asked for.</summary>
 internal sealed record ChatScope(WorkspaceMembership Membership, Conversation Conversation);
 
-/// <summary>
-/// Who may use a conversation: an ACTIVE member of the session gym (the caller context already refuses a Pending, Left,
-/// Rejected or removed member with 401). A Personal workspace, an API key and a support session are not members.
-/// Only the General channel is served; a direct chat answers 404 until direct chats exist.
-/// </summary>
+/// <summary>Who may use a conversation: an ACTIVE member of a Managed session gym, General channel only (direct chats are 404 for now).</summary>
 internal static class ChatAccess
 {
     public static async Task<Result<ChatScope>> ResolveAsync(

@@ -14,14 +14,12 @@ internal static class ChatMapping
         _ => Contract.MessageStatus.Sent,
     };
 
-    /// <summary>First and last name, else the username, else empty (the same rule as the member lists).</summary>
     public static string DisplayName(ChatMessageRow r)
     {
         var name = $"{r.FirstName} {r.LastName}".Trim();
         return name.Length > 0 ? name : r.Username ?? string.Empty;
     }
 
-    /// <summary>The body is empty for Deleted and Hidden even if a row carried text (the repository never reads it).</summary>
     public static ChatMessageDto ToDto(ChatMessageRow r) => new(
         r.Id, r.SenderUserId, DisplayName(r), r.AvatarUrl,
         r.Status == MessageStatus.Sent ? r.Body : string.Empty,
