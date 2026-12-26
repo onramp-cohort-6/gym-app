@@ -221,6 +221,9 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         return workspace;
     }
 
+    /// <summary>When set, every context built afterwards counts the SQL commands it runs.</summary>
+    protected SqlCommandCounter? SqlCounter { get; set; }
+
     /// <summary>The counting hasher of the most recently built context.</summary>
     protected CountingPasswordHasher PasswordHasherSpy { get; private set; } = null!;
 
@@ -249,6 +252,10 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         // Application + Infrastructure registrations
         services.AddApplication();
         services.AddInfrastructure(config);
+
+        // Tests that count the SQL statements a request sends set this before building a context.
+        if (SqlCounter is { } counter)
+            services.ConfigureDbContext<CoreDbContext>(options => options.AddInterceptors(counter));
 
         // Counting decorator over the real hasher — see LoginTimingTests.
         var hasherSpy = new CountingPasswordHasher(new Core.Infrastructure.Identity.PasswordHasher());
