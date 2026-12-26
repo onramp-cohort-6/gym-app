@@ -20,10 +20,7 @@ public interface IChatRepository
     /// <summary>A conversation of the session gym (read only), or null for an unknown or another gym's id.</summary>
     Task<Conversation?> GetConversationAsync(Guid conversationId, CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// The gym's one General channel, created on first use. The unique index allows only one per gym, so a parallel
-    /// request that loses the race reads the winner.
-    /// </summary>
+    /// <summary>The gym's one General channel, created on first use (the unique index settles a race).</summary>
     Task<Conversation> GetOrCreateGeneralAsync(Guid workspaceId, CancellationToken cancellationToken = default);
 
     /// <summary>My participant row (tracked), created on first use with <paramref name="joinedAt"/> (my gym join time).</summary>
@@ -33,10 +30,7 @@ public interface IChatRepository
     /// <summary>My participant row without creating it (read only), or null.</summary>
     Task<ConversationParticipant?> GetParticipantAsync(Guid conversationId, Guid userId, CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// A page of messages, newest first: strictly older than <paramref name="before"/> (sent time and id) when given.
-    /// Messages of a member whose content the gym hides are left out. At most <paramref name="take"/> rows.
-    /// </summary>
+    /// <summary>Messages newest first, older than the cursor when given; hidden-content senders are left out.</summary>
     Task<List<ChatMessageRow>> ListMessagesAsync(
         Guid conversationId, (DateTimeOffset SentAt, Guid Id)? before, int take, CancellationToken cancellationToken = default);
 

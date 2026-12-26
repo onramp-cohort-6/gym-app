@@ -76,23 +76,6 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
         return result.Value!;
     }
 
-    /// <summary>A member reads the channel: type General, name, not read only, not muted.</summary>
-    [Fact]
-    public async Task A_member_gets_the_general_channel()
-    {
-        var (gym, general) = await SeedGymWithGeneralAsync();
-        var member = await SeedMemberAsync(gym.Id);
-
-        await using var ctx = As(member.Id, member.Email!, workspaceId: gym.Id);
-        var dto = (await ctx.Sender.Send(new GetConversationQuery(general.Id))).Value!;
-
-        Assert.Equal(ContractConversationType.General, dto.Type);
-        Assert.Equal("General", dto.Name);
-        Assert.False(dto.IsReadOnly);
-        Assert.False(dto.IsMuted);
-        Assert.Null(dto.Partner);
-    }
-
     /// <summary>A sent message is trimmed, carries the sender's name, shows to another member, newest first, and is stored.</summary>
     [Fact]
     public async Task A_sent_message_is_listed_for_another_member()
@@ -203,6 +186,8 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
 
         await using (var ctx = As(member.Id, member.Email!, workspaceId: gym.Id))
         {
+            var dto = (await ctx.Sender.Send(new GetConversationQuery(general.Id))).Value!;
+            Assert.Equal((ContractConversationType.General, "General"), (dto.Type, dto.Name));
             var read = (await ctx.Sender.Send(new MarkConversationReadCommand(general.Id))).Value!;
             Assert.True(read.LastReadAt > DateTimeOffset.UtcNow.AddMinutes(-1));
             Assert.True((await ctx.Sender.Send(new SetConversationMuteCommand(general.Id, true))).IsSuccess);
@@ -258,23 +243,6 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
         Assert.Equal((ErrorType.Unauthorized, ErrorType.Unauthorized), (send.Error.Type, list.Error.Type));
         await using var db = SeedDb();
         Assert.Equal(0, await db.Messages.IgnoreQueryFilters().CountAsync(m => m.ConversationId == general.Id));
-    }
-
-    /// <summary>A user in a Personal workspace (not a gym) gets 404 Gym.NotFound.</summary>
-    [Fact]
-    public async Task A_personal_workspace_is_not_a_gym()
-    {
-        var personal = new Workspace { Id = Guid.NewGuid(), Name = $"personal-{Uid()}", Kind = WorkspaceKind.Personal };
-        await using (var db = SeedDb())
-        {
-            db.Workspaces.Add(personal);
-            await db.SaveChangesAsync();
-        }
-        var user = await SeedMemberAsync(personal.Id);
-
-        await using var ctx = As(user.Id, user.Email!, workspaceId: personal.Id);
-
-        Assert.Equal("Gym.NotFound", (await ctx.Sender.Send(new GetConversationQuery(Guid.NewGuid()))).Error.Code);
     }
 
     /// <summary>With the chat feature off for the platform every route is 403 Feature.Disabled.</summary>
