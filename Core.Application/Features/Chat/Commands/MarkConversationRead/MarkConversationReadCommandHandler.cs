@@ -9,7 +9,8 @@ namespace Core.Application.Features.Chat.Commands.MarkConversationRead;
 public sealed class MarkConversationReadCommandHandler(
     ICallerContextService callerContextService,
     IWorkspaceMembershipRepository membershipRepository,
-    IChatRepository chatRepository) : IRequestHandler<MarkConversationReadCommand, Result<ReadReceiptDto>>
+    IChatRepository chatRepository,
+    IChatEventPublisher eventPublisher) : IRequestHandler<MarkConversationReadCommand, Result<ReadReceiptDto>>
 {
     public async Task<Result<ReadReceiptDto>> Handle(MarkConversationReadCommand request, CancellationToken cancellationToken)
     {
@@ -25,6 +26,7 @@ public sealed class MarkConversationReadCommandHandler(
         participant.LastReadAt = participant.LastReadAt is { } last && last > now ? last : now;
         await chatRepository.SaveChangesAsync(cancellationToken);
 
+        await eventPublisher.ConversationReadAsync(conversation.WorkspaceId, conversation.Id, membership.UserId, participant.LastReadAt.Value, cancellationToken);
         return Result<ReadReceiptDto>.Success(new ReadReceiptDto(participant.LastReadAt.Value));
     }
 }
