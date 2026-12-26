@@ -268,6 +268,11 @@ class CommentsNotifier extends AsyncNotifier<CommentsState> {
       // failed one leaves a "load more" that is running to finish normally.
       if (!ref.mounted || generation != _generation) return;
       _generation++;
+      // The reload is accepted: its likes are what the server says now.
+      _recordLikes([
+        ...page.items,
+        for (final r in replies.values) ...r.replies,
+      ]);
       state = AsyncData(
         CommentsState(
           comments: page.items,

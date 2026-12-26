@@ -471,6 +471,31 @@ void main() {
     expect(entry?.count, 3);
   });
 
+  testWidgets('sending a comment brings the comment likes the server has now', (
+    tester,
+  ) async {
+    final server = _Server();
+    final (container, _) = await _open(tester, server);
+    expect(container.read(likesProvider)['comment:c1']?.count, 3);
+
+    // Others liked c1 meanwhile, and c2 was unliked elsewhere.
+    server.comments[0] = {...server.comments[0], 'likeCount': 9};
+    await tester.tap(find.byType(LikeButton).at(2));
+    await tester.pumpAndSettle();
+    server.likedIds.remove('c2');
+
+    await tester.enterText(find.byType(TextField), 'One more');
+    await tester.pump();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+
+    final c1 = container.read(likesProvider)['comment:c1'];
+    expect(c1?.count, 9);
+    final c2 = container.read(likesProvider)['comment:c2'];
+    expect(c2?.liked, isFalse);
+    expect(c2?.count, 3);
+  });
+
   testWidgets('a like made on the post page is on the feed card after going '
       'back, even when the counts differ', (tester) async {
     final server = _Server()..post = {..._post(), 'likeCount': 6};
