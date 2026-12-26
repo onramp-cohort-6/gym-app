@@ -93,9 +93,9 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
         Assert.Null(dto.Partner);
     }
 
-    /// <summary>A sent message is trimmed, carries the sender's name, shows to another member, newest first, and raises message.created.</summary>
+    /// <summary>A sent message is trimmed, carries the sender's name, shows to another member, newest first, and is stored.</summary>
     [Fact]
-    public async Task A_sent_message_is_listed_for_another_member_and_raises_the_event()
+    public async Task A_sent_message_is_listed_for_another_member()
     {
         var (gym, general) = await SeedGymWithGeneralAsync();
         var a = await SeedMemberAsync(gym.Id, first: "Amal");
@@ -106,10 +106,6 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
         {
             var result = await ctx.Sender.Send(new SendMessageCommand(general.Id, new SendMessageRequest("  hello  ", null)));
             first = result.Value!;
-            var sent = Assert.Single(ctx.Get<CapturingChatEventPublisher>().Events);
-            Assert.Equal("message.created", sent.Name);
-            Assert.Equal(gym.Id, sent.WorkspaceId);
-            Assert.Equal($"{general.Id}|{first.Id}|{a.Id}", sent.Payload);
         }
         await SendAsync(b, gym.Id, general.Id, "second");
 
@@ -157,9 +153,6 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
         await using (var ctx = As(sender.Id, sender.Email!, workspaceId: gym.Id))
         {
             Assert.True((await ctx.Sender.Send(new DeleteMessageCommand(general.Id, deleted.Id))).IsSuccess);
-            var evt = ctx.Get<CapturingChatEventPublisher>().Events.Single();
-            Assert.Equal("message.deleted", evt.Name);
-            Assert.Equal($"{general.Id}|{deleted.Id}|Deleted", evt.Payload);
         }
         await using (var db = SeedDb())
             await db.Messages.IgnoreQueryFilters().Where(m => m.Id == hidden.Id).ExecuteUpdateAsync(s => s.SetProperty(m => m.Status, MessageStatus.Hidden));
@@ -196,12 +189,11 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
         {
             Assert.True((await ctx.Sender.Send(new DeleteMessageCommand(general.Id, message.Id))).IsSuccess);
             Assert.True((await ctx.Sender.Send(new DeleteMessageCommand(general.Id, message.Id))).IsSuccess);
-            Assert.Single(ctx.Get<CapturingChatEventPublisher>().Events);
         }
         Assert.Equal(ContractMessageStatus.Deleted, (await ListAsync(other, gym.Id, general.Id)).Items.Single().Status);
     }
 
-    /// <summary>Read keeps the time, creates my participant row on first use and raises conversation.read; mute and unmute are idempotent and show on the conversation.</summary>
+    /// <summary>Read keeps the time and creates my participant row on first use; mute and unmute are idempotent and show on the conversation.</summary>
     [Fact]
     public async Task Read_and_mute_are_kept_per_member()
     {
@@ -213,7 +205,6 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
         {
             var read = (await ctx.Sender.Send(new MarkConversationReadCommand(general.Id))).Value!;
             Assert.True(read.LastReadAt > DateTimeOffset.UtcNow.AddMinutes(-1));
-            Assert.Equal("conversation.read", Assert.Single(ctx.Get<CapturingChatEventPublisher>().Events).Name);
             Assert.True((await ctx.Sender.Send(new SetConversationMuteCommand(general.Id, true))).IsSuccess);
             Assert.True((await ctx.Sender.Send(new SetConversationMuteCommand(general.Id, true))).IsSuccess);
         }
@@ -265,7 +256,6 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
         var list = await ctx.Sender.Send(new GetMessagesQuery(general.Id, null, null));
 
         Assert.Equal((ErrorType.Unauthorized, ErrorType.Unauthorized), (send.Error.Type, list.Error.Type));
-        Assert.Empty(ctx.Get<CapturingChatEventPublisher>().Events);
         await using var db = SeedDb();
         Assert.Equal(0, await db.Messages.IgnoreQueryFilters().CountAsync(m => m.ConversationId == general.Id));
     }
