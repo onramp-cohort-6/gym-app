@@ -4,6 +4,8 @@ import type { TFunction } from 'i18next'
 const ERROR_KEYS: Record<string, string> = {
     'Comeback.InvalidRule': 'comeback.errors.invalidRule',
     'Comeback.RuleNotFound': 'comeback.errors.ruleNotFound',
+    'ComebackCase.NotFound': 'comeback.errors.caseNotFound',
+    'Comeback.CaseNotPending': 'comeback.errors.caseNotPending',
 }
 
 /** The same error with our own text for the Comeback codes; anything else is returned unchanged. */

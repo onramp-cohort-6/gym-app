@@ -31,8 +31,15 @@ One example per module to start. Each owner adds their codes in their own ticket
 | Code | Status | Module | Seen by | English | Arabic |
 |---|---|---|---|---|---|
 | `Gym.InvalidJoinCode` | 404 | M1 | Member | Invalid or inactive join code. Ask your gym's front desk for an updated join code. | رمز الانضمام غير صالح أو غير مفعّل. اطلب من مكتب الاستقبال في ناديك رمزًا محدّثًا. |
+| `Gym.NotAGym` | 403 | M1 | Staff | This workspace is not a gym. | هذه المساحة ليست نادياً. |
 | `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |
+| `Service.NotFound` | 404 | M3 | Member, staff | This service is not available. | هذه الخدمة غير متاحة. |
 | `Booking.SessionFull` | 409 | M3 | Member, staff | This session is full. Pick another slot. | هذه الجلسة مكتملة. اختر وقتًا آخر. |
+| `Availability.NotAllowed` | 403 | M3 | Staff | You can't manage this coach's availability. | لا يمكنك إدارة أوقات دوام هذا المدرب. |
+| `Availability.InvalidRange` | 422 | M3 | Staff | Each block must end after it starts. | يجب أن تنتهي كل فترة بعد وقت بدايتها. |
+| `Availability.Overlap` | 422 | M3 | Staff | Blocks on the same day must not overlap. | يجب ألا تتداخل الفترات في اليوم نفسه. |
+| `TimeOff.InvalidRange` | 422 | M3 | Staff | Time off must end after it starts. | يجب أن تنتهي الإجازة بعد وقت بدايتها. |
+| `TimeOff.NotFound` | 404 | M3 | Staff | Time off not found. | لم يتم العثور على الإجازة. |
 | `CheckIn.TooFar` | 422 | M4 | Member | You seem to be outside the gym's check-in area. Move closer to the entrance and scan again. | يبدو أنك خارج منطقة تسجيل الحضور في النادي. اقترب من المدخل ثم امسح الرمز مرة أخرى. |
 | `Challenge.NotActive` | 409 | M5 | Member | This challenge is not active. | هذا التحدي غير نشط. |
 | `Shop.OutOfStock` | 409 | M6 | Member | This item is out of stock. | نفدت كمية هذا المنتج. |

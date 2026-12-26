@@ -3712,7 +3712,24 @@
         "operationId": "MePolicy_Get",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfMyPolicyResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfMyPolicyResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfMyPolicyResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -8819,8 +8836,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/coaches/{userId}/availability": {
@@ -8866,11 +8882,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Member.NotFound",
-          "Availability.NotAllowed"
         ]
       },
       "put": {
@@ -8935,11 +8946,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Availability.InvalidRange",
-          "Availability.Overlap"
         ]
       }
     },
@@ -9006,10 +9012,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "TimeOff.InvalidRange"
         ]
       }
     },
@@ -9065,10 +9067,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "TimeOff.NotFound"
         ]
       }
     },
@@ -11014,83 +11012,6 @@
         ]
       }
     },
-    "/api/v1/gyms/mine/members": {
-      "get": {
-        "tags": [
-          "M1 Identity and gyms"
-        ],
-        "operationId": "GymAdmin_GetMembers",
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 1
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 50
-            }
-          },
-          {
-            "name": "search",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/GymMemberStatus"
-            }
-          },
-          {
-            "name": "role",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPagedResponseOfGymMemberRowDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPagedResponseOfGymMemberRowDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPagedResponseOfGymMemberRowDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true
-      }
-    },
     "/api/v1/gyms/mine/members/lookup": {
       "get": {
         "tags": [
@@ -11321,53 +11242,6 @@
         ]
       }
     },
-    "/api/v1/gyms/mine/members/{userId}": {
-      "get": {
-        "tags": [
-          "M1 Identity and gyms"
-        ],
-        "operationId": "GymAdmin_GetMember",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGymMemberDetailDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGymMemberDetailDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGymMemberDetailDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true
-      }
-    },
     "/api/v1/gyms/mine/dashboard": {
       "get": {
         "tags": [
@@ -11569,6 +11443,128 @@
         "x-error-codes": [
           "Gym.InvalidJoinCode",
           "Gym.AlreadyMember"
+        ]
+      }
+    },
+    "/api/v1/gyms/mine/members": {
+      "get": {
+        "tags": [
+          "M1 Identity and gyms"
+        ],
+        "operationId": "GymMembers_GetMembers",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/GymMemberStatus"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPagedResponseOfGymMemberRowDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPagedResponseOfGymMemberRowDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPagedResponseOfGymMemberRowDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/gyms/mine/members/{userId}": {
+      "get": {
+        "tags": [
+          "M1 Identity and gyms"
+        ],
+        "operationId": "GymMembers_GetMember",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfGymMemberDetailDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfGymMemberDetailDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfGymMemberDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
         ]
       }
     },
@@ -13002,8 +12998,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "put": {
         "tags": [
@@ -13056,8 +13051,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/me/preferences": {
@@ -13112,8 +13106,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/me/invite-code": {
@@ -13148,8 +13141,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/me/shop-reservations": {
@@ -14666,8 +14658,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "post": {
         "tags": [
@@ -14720,8 +14711,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/services/{id}": {
@@ -14767,10 +14757,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Service.NotFound"
         ]
       },
       "put": {
@@ -14835,10 +14821,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Service.NotFound"
         ]
       }
     },
@@ -15133,15 +15115,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Service.NotFound",
-          "Session.OutsideCoachHours",
-          "Session.CoachTimeOff",
-          "Session.CoachBusy",
-          "Session.SpaceBusy",
-          "Session.InPast"
         ]
       }
     },
@@ -20692,6 +20665,48 @@
               },
               {
                 "$ref": "#/components/schemas/MyMembershipDto"
+              }
+            ]
+          },
+          "status": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BaseResponseOfMyPolicyResponse": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MyPolicyResponse"
               }
             ]
           },
@@ -26977,6 +26992,23 @@
       "MfaChannel": {
         "type": "integer"
       },
+      "MfaChannelRetiringDto": {
+        "required": [
+          "channel",
+          "deadline"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "deadline": {
+            "pattern": "^\\d{8} \\d{2}:\\d{2}:\\d{2}$",
+            "type": "string",
+            "description": "UTC timestamp, ddMMyyyy HH:mm:ss"
+          }
+        }
+      },
       "ModeratedContentDto": {
         "required": [
           "id",
@@ -27227,6 +27259,54 @@
             "items": {
               "$ref": "#/components/schemas/ReceiptSummaryDto"
             }
+          }
+        }
+      },
+      "MyPolicyResponse": {
+        "required": [
+          "capabilities",
+          "mfaChannels"
+        ],
+        "type": "object",
+        "properties": {
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "mfaChannels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mfaChannelRetiring": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MfaChannelRetiringDto"
+              }
+            ]
+          },
+          "mustVerifyEmail": {
+            "type": "boolean",
+            "default": false
+          },
+          "features": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "setupRequired": {
+            "type": "boolean",
+            "default": false
           }
         }
       },

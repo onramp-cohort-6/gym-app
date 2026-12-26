@@ -50,10 +50,10 @@ public sealed class ReportCase : AuditableEntity, IGymScoped
     public Guid WorkspaceId { get; set; }
     public ReportTargetType TargetType { get; set; }
 
-    /// <summary>Plain id for now: <c>Posts</c> is added by Module 7, which adds the foreign key.</summary>
+    /// <summary>The reported post, reel or story.</summary>
     public Guid? PostId { get; set; }
 
-    /// <summary>Plain id for now: <c>Comments</c> is added by Module 7, which adds the foreign key.</summary>
+    /// <summary>The reported comment or reply.</summary>
     public Guid? CommentId { get; set; }
 
     public Guid? MessageId { get; set; }

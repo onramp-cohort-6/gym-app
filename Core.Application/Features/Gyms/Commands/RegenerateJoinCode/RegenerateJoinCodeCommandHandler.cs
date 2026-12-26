@@ -21,12 +21,13 @@ public sealed class RegenerateJoinCodeCommandHandler(
             return Result<JoinCodeDto>.Failure(callerResult.Error);
         var caller = callerResult.Value!;
 
-        if (!await WorkspaceAdminGuard.IsAdminAsync(caller, caller.WorkspaceId, workspaceMembershipRepository, cancellationToken))
-            return Result<JoinCodeDto>.Failure(Error.Forbidden("Workspace.NotAdmin", "You must be an admin of this gym to change its join code."));
-
         var workspace = await workspaceRepository.GetByIdAsync(caller.WorkspaceId, cancellationToken);
         if (workspace is null)
             return Result<JoinCodeDto>.Failure(Error.NotFound("Workspace.NotFound", "Gym not found."));
+
+        var guard = await GymAdminGuard.CheckAsync(caller, workspace, workspaceMembershipRepository, cancellationToken);
+        if (!guard.IsSuccess)
+            return Result<JoinCodeDto>.Failure(guard.Error);
 
         // Daily rules use the gym-local date, so a gym cannot exist without a time zone.
         if (string.IsNullOrWhiteSpace(workspace.TimeZone))

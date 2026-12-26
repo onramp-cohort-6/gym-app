@@ -57,6 +57,8 @@ public sealed class GoogleSignInTests(PgContainerFixture pg) : IntegrationTestBa
         var membership = await db.WorkspaceMemberships.Include(m => m.Workspace).SingleAsync(m => m.UserId == user.Id);
         Assert.Equal(WorkspaceKind.Personal, membership.Workspace.Kind);
         Assert.Equal(AdminRoleId, membership.RoleId);
+        var claims = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().ReadJwtToken(result.Value.AccessToken).Claims;
+        Assert.DoesNotContain(claims, c => c.Type == "permission" && PermissionCatalog.Gym.Contains(c.Value));
         var link = await db.ExternalLogins.SingleAsync(l => l.UserId == user.Id);
         Assert.Equal(("google", sub, email), (link.Provider, link.Subject, link.Email));
         Assert.True(await db.ActivityLogs.AnyAsync(a => a.EntityType == "ExternalLogin" && a.Action == "Linked" && a.UserId == user.Id));

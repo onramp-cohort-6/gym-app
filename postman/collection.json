@@ -114,6 +114,18 @@
     {
       "key": "joinCode",
       "value": ""
+    },
+    {
+      "key": "coachUserId",
+      "value": ""
+    },
+    {
+      "key": "timeOffId",
+      "value": ""
+    },
+    {
+      "key": "serviceId",
+      "value": ""
     }
   ],
   "item": [
@@ -6059,6 +6071,75 @@
               "query": []
             }
           }
+        },
+        {
+          "name": "Get Gym Members",
+          "description": "Needs users.read. Offset page ordered by name; status defaults to Active; search matches name, username and member number.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members?page=1&pageSize=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "Active",
+                  "disabled": true
+                },
+                {
+                  "key": "role",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Gym Member",
+          "description": "Needs users.read. Any status; a user with no membership in the session gym is 404 Member.NotFound.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members",
+                "{{userId}}"
+              ],
+              "query": []
+            }
+          }
         }
       ]
     },
@@ -6140,6 +6221,187 @@
                 "uploaded"
               ],
               "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Coaches",
+      "item": [
+        {
+          "name": "Get Coaches",
+          "description": "Coaches of the gym. Needs services.manage or availability.manage (checked by the handler). Needs the gym.services feature.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/coaches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coaches"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Get Coach Availability",
+          "description": "A coach's weekly hours (gym-local HH:mm) and time off. availability.manage for your own hours, else services.manage. Store a coach's user id as {{coachUserId}}.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/coaches/{{coachUserId}}/availability",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coaches",
+                "{{coachUserId}}",
+                "availability"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Replace Coach Availability",
+          "description": "Replaces the whole weekly set. dayOfWeek is a name (Monday...Sunday); times are HH:mm in the gym's time zone; endTime must be after startTime and blocks of one day must not overlap. Same access rule as reading.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/coaches/{{coachUserId}}/availability",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coaches",
+                "{{coachUserId}}",
+                "availability"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weekly\": [\n    {\n      \"dayOfWeek\": \"Monday\",\n      \"startTime\": \"09:00\",\n      \"endTime\": \"13:00\"\n    },\n    {\n      \"dayOfWeek\": \"Monday\",\n      \"startTime\": \"16:00\",\n      \"endTime\": \"20:00\"\n    },\n    {\n      \"dayOfWeek\": \"Wednesday\",\n      \"startTime\": \"09:00\",\n      \"endTime\": \"17:00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Coach Time Off",
+          "description": "Adds a time-off range (UTC, ddMMyyyy HH:mm:ss). Store the returned id as {{timeOffId}}. Same access rule as reading the hours.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/coaches/{{coachUserId}}/time-off",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coaches",
+                "{{coachUserId}}",
+                "time-off"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startsAt\": \"05012027 00:00:00\",\n  \"endsAt\": \"09012027 23:59:59\",\n  \"reason\": \"Holiday\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remove Coach Time Off",
+          "description": "Removes one time-off entry. Same access rule as reading the hours.",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/coaches/{{coachUserId}}/time-off/{{timeOffId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coaches",
+                "{{coachUserId}}",
+                "time-off",
+                "{{timeOffId}}"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "item": [
+        {
+          "name": "Create Session",
+          "description": "Creates one session, or a weekly series when repeatUntil is set (4 weeks, all or nothing). Gym-local date and time (ddMMyyyy, HH:mm). spaceId is optional and must be a real space. services.manage; needs the gym.services feature. Store a service id as {{serviceId}}.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sessions"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"coachUserId\": \"{{coachUserId}}\",\n  \"spaceId\": null,\n  \"localDate\": \"04012027\",\n  \"startTime\": \"10:00\",\n  \"capacity\": null,\n  \"repeatUntil\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }

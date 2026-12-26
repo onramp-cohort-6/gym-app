@@ -17,11 +17,14 @@ dependencies:
   flutter_riverpod: ^3.5.0
   geolocator: ^14.2.0
   go_router: ^18.2.0
+  image: ^4.13.1 # Writes the cropped photo as JPEG; Flutter itself only writes PNG.
+  image_picker: ^1.2.4 # The system photo picker, which needs no permission.
   intl: any # Version set by flutter_localizations.
   json_annotation: ^4.12.0
   material_symbols_icons: ^4.2960.0
   material_ui: ^1.13.0
   mobile_scanner: ^7.5.1
+  signalr_netcore: ^1.4.4 # Live events (lib/infrastructure/api/realtime_api.dart).
 
 dev_dependencies:
   flutter_test:

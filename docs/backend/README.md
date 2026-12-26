@@ -1644,6 +1644,9 @@ update path. There is no installation mode; what a deployment offers is decided 
 admin always may and creates Managed organisations). Switching a feature off never moves, hides or
 deletes any data.
 
+In V1 only the platform admin creates gyms: startup switches `workspaceCreation` off when it has no row, and a
+Personal organisation grants no gym permission (no `dashboard.access`) and has no join code.
+
 Branding and settings (Phase 11): `Workspace` carries `DisplayName`, `LogoUrl`, `TimeZone` (IANA id) and `Currency`
 (ISO 4217), all null until set (migration `AddWorkspaceBranding`). `GET`/`PUT /workspaces/mine/settings` and
 `POST`/`DELETE /workspaces/mine/logo` act on the caller's session workspace and need a workspace admin (platform
@@ -2102,13 +2105,14 @@ docker compose logs -f app
 
 ### Staging stack (`deploy/staging/`)
 
-`deploy/staging/docker-compose.staging.yml` runs PostgreSQL, a one-shot **migrator** (the
-Dockerfile's `migrator` target — an EF Core migration bundle; the API never migrates on startup),
-the API (`ASPNETCORE_ENVIRONMENT=Staging`, `ForwardedHeaders__Enabled=true`) and Caddy for
-automatic TLS. Only Caddy publishes ports. `.github/workflows/deploy-staging.yml` builds both
-images to GHCR and deploys over SSH on every push to `stage` — **off until the repository
-variable `STAGING_DEPLOY_ENABLED` is `true`**. Server setup, secrets and operations:
-[`deploy/staging/README.md`](deploy/staging/README.md). For client developers:
+`deploy/staging/docker-compose.staging.yml` is one stack: PostgreSQL, Redis, a one-shot **migrator** (the
+Dockerfile's `migrator` target — an EF Core migration bundle; the API never migrates on startup) and the API
+(`ASPNETCORE_ENVIRONMENT=Staging`, `ForwardedHeaders__Enabled=true`), which also serves the web client. One
+shared Caddy (`deploy/edge/`) owns ports 80 and 443 and routes each host name to its stack. A push to `stage`
+deploys the images CI just published (job `Deploy stage` in `ci.yml`, `deploy/staging/deploy.sh`: backup,
+migrate, start, smoke test, restore on failure) — **off until the repository variable
+`STAGING_DEPLOY_ENABLED` is `true`**. Server setup, secrets and failures:
+[`deploy/staging/CHECKLIST.md`](deploy/staging/CHECKLIST.md). For client developers:
 [`docs/frontend-integration.md`](docs/frontend-integration.md).
 
 ```bash
@@ -2127,10 +2131,9 @@ Branch flow: feature branches go into `development`, then `development` -> `stag
 | `check-development-backend.yml`, `check-development-client.yml` | PR into `development`, only when their own paths change | Backend build, client lint. No tests |
 | `pr-size.yml` | PR into `development`, `stage` or `main` | Size check |
 | `promotion-guard.yml` | PR into `stage` or `main` | Fails a PR with the wrong head branch |
-| `ci.yml` | PR into `stage`, push to `stage` | Full CI (`ci-backend.yml`, `ci-client.yml`, `ci-quickstart.yml`, `ci-docker.yml`); the push publishes the images, tagged `tree-<git tree hash>` |
+| `ci.yml` | PR into `stage`, push to `stage` | Full CI (`ci-backend.yml`, `ci-client.yml`, `ci-quickstart.yml`, `ci-docker.yml`); the push publishes the images, tagged `tree-<git tree hash>`, then deploys them to stage if `STAGING_DEPLOY_ENABLED` is `true` |
 | `main.yml` | push to `main` | Retags the images of the same tree; runs the full CI only if they are missing |
 | `mobile.yml` | PR into `development` or `stage`, push to `stage`, only for `Core.Mobile/**` | See the root `CLAUDE.md` |
-| `deploy-staging.yml` | manual (`workflow_dispatch`) only | Disabled |
 
 Nothing runs on a push to `development`. `ci-backend.yml` runs `dotnet restore`, `dotnet build -c Release` and `dotnet test` on `ubuntu-latest` — Docker must be available for Testcontainers to spin up PostgreSQL. Do **not** add a `services: postgres:` block — Testcontainers manages its own container lifecycle.
 

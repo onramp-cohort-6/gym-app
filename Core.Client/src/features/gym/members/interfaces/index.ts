@@ -36,3 +36,12 @@ export interface MemberFiltersProps {
     roleOptions: MemberFilterOption[]
     onChange: (patch: Partial<MemberFilters>) => void
 }
+
+export type MembersTab = 'members' | 'pending'
+
+export interface MembersTabsState {
+    tabs: MembersTab[]
+    /** Undefined when the user may open neither. */
+    active: MembersTab | undefined
+    select: (tab: MembersTab) => void
+}

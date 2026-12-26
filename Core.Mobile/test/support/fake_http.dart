@@ -10,6 +10,16 @@ class FakeHttpAdapter implements HttpClientAdapter {
   final ResponseBody Function(RequestOptions request) respond;
   final requests = <RequestOptions>[];
 
+  /// The requests without what Home reads (the feed, the stories and the
+  /// feature switches): a test that opens the whole app starts there.
+  Iterable<RequestOptions> get requestsAfterHome => requests.where(
+    (r) => !const {
+      '/api/v1/feed',
+      '/api/v1/stories',
+      '/api/v1/me/policy',
+    }.contains(r.path),
+  );
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,

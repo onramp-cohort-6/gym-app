@@ -1075,22 +1075,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/gyms/mine/members': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['GymAdmin_GetMembers']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/gyms/mine/members/lookup': {
         parameters: {
             query?: never
@@ -1149,22 +1133,6 @@ export interface paths {
         get?: never
         put?: never
         post: operations['GymAdmin_RejectJoin']
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/gyms/mine/members/{userId}': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['GymAdmin_GetMember']
-        put?: never
-        post?: never
         delete?: never
         options?: never
         head?: never
@@ -1245,6 +1213,38 @@ export interface paths {
         get?: never
         put?: never
         post: operations['GymJoinPreview_Preview']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/gyms/mine/members': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['GymMembers_GetMembers']
+        put?: never
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/gyms/mine/members/{userId}': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['GymMembers_GetMember']
+        put?: never
+        post?: never
         delete?: never
         options?: never
         head?: never
@@ -8026,34 +8026,6 @@ export interface operations {
             }
         }
     }
-    GymAdmin_GetMembers: {
-        parameters: {
-            query?: {
-                page?: number
-                pageSize?: number
-                search?: string
-                status?: components['schemas']['GymMemberStatus']
-                role?: string
-            }
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfPagedResponseOfGymMemberRowDto']
-                    'application/json': components['schemas']['BaseResponseOfPagedResponseOfGymMemberRowDto']
-                    'text/json': components['schemas']['BaseResponseOfPagedResponseOfGymMemberRowDto']
-                }
-            }
-        }
-    }
     GymAdmin_Lookup: {
         parameters: {
             query?: {
@@ -8154,30 +8126,6 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfJoinDecisionDto']
                     'application/json': components['schemas']['BaseResponseOfJoinDecisionDto']
                     'text/json': components['schemas']['BaseResponseOfJoinDecisionDto']
-                }
-            }
-        }
-    }
-    GymAdmin_GetMember: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                userId: string
-            }
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfGymMemberDetailDto']
-                    'application/json': components['schemas']['BaseResponseOfGymMemberDetailDto']
-                    'text/json': components['schemas']['BaseResponseOfGymMemberDetailDto']
                 }
             }
         }
@@ -8294,6 +8242,58 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfJoinPreviewDto']
                     'application/json': components['schemas']['BaseResponseOfJoinPreviewDto']
                     'text/json': components['schemas']['BaseResponseOfJoinPreviewDto']
+                }
+            }
+        }
+    }
+    GymMembers_GetMembers: {
+        parameters: {
+            query?: {
+                page?: number
+                pageSize?: number
+                search?: string
+                status?: components['schemas']['GymMemberStatus']
+                role?: string
+            }
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfPagedResponseOfGymMemberRowDto']
+                    'application/json': components['schemas']['BaseResponseOfPagedResponseOfGymMemberRowDto']
+                    'text/json': components['schemas']['BaseResponseOfPagedResponseOfGymMemberRowDto']
+                }
+            }
+        }
+    }
+    GymMembers_GetMember: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                userId: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfGymMemberDetailDto']
+                    'application/json': components['schemas']['BaseResponseOfGymMemberDetailDto']
+                    'text/json': components['schemas']['BaseResponseOfGymMemberDetailDto']
                 }
             }
         }

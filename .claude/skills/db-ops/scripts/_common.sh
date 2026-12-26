@@ -11,7 +11,7 @@
 # No password is ever read or printed: every command runs inside the container as the database user.
 set -euo pipefail
 
-MODE=""; CONTAINER=""; SERVICE="db"; COMPOSE_FILE=""; DB_USER=""; DB_NAME=""
+MODE=""; CONTAINER=""; SERVICE="db"; COMPOSE_FILE=""; DB_USER=""; DB_NAME=""; ENV_FILES=()
 
 resolve_target() {
   case "$1" in
@@ -35,6 +35,7 @@ resolve_target() {
       [ -f .env ] || { echo ".env not found in $(pwd)." >&2; exit 1; }
       # shellcheck disable=SC1091
       source .env
+      [ -f release.env ] && ENV_FILES=(--env-file .env --env-file release.env)
       DB_USER="${POSTGRES_USER:-starter}"
       DB_NAME="${POSTGRES_DB:-starter}"
       ;;
@@ -50,7 +51,7 @@ dbexec() {
   if [ "$MODE" = docker ]; then
     docker exec -i "$CONTAINER" "$@"
   else
-    docker compose -f "$COMPOSE_FILE" exec -T "$SERVICE" "$@"
+    docker compose -f "$COMPOSE_FILE" ${ENV_FILES[@]+"${ENV_FILES[@]}"} exec -T "$SERVICE" "$@"
   fi
 }
 

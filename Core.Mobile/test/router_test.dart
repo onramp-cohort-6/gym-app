@@ -79,10 +79,10 @@ void main() {
   group('every screen has a route', () {
     // path, English screen name, id the page must show (or null).
     final cases = <(String, String, String?)>[
-      (AppRoutes.post('p1'), 'Post', 'p1'),
+      (AppRoutes.post('p1'), 'Post', null),
       (AppRoutes.notifications, 'Notifications', null),
       (AppRoutes.challenges, 'Challenges', null),
-      (AppRoutes.challenge('c1'), 'Challenge', 'c1'),
+      (AppRoutes.challenge('c1'), 'Challenge', null),
       (AppRoutes.leaderboard, 'Leaderboard', null),
       (AppRoutes.services, 'Services', null),
       (AppRoutes.service('s1'), 'Service', null),
@@ -122,7 +122,8 @@ void main() {
       (AppRoutes.joinGym, 'Join a gym', null),
       (AppRoutes.gymSwitcher, 'Switch gym', null),
       (AppRoutes.createContent, 'Create', null),
-      (AppRoutes.mediaUpload, 'Upload', null),
+      // Without a post in progress it opens the form.
+      (AppRoutes.mediaUpload, 'Create', null),
       (AppRoutes.reel('p1'), 'Reels', 'p1'),
       (AppRoutes.story('p1'), 'Story', 'p1'),
       (AppRoutes.storyViewers('p1'), 'Story viewers', 'p1'),
@@ -228,7 +229,7 @@ void main() {
       final h = await pumpApp(tester);
       await go(tester, h, '/posts/p-7');
       expect(title('Post'), findsOneWidget);
-      expect(find.textContaining('p-7'), findsWidgets);
+      expect(h.router.state.uri.path, AppRoutes.post('p-7'));
       expect(selectedTab(tester), 0);
     });
 
