@@ -1,5 +1,4 @@
 using Core.Api.Common.Responses;
-using Core.Api.Idempotency;
 using Core.Api.OpenApi;
 using Core.Api.Stubs;
 using Core.Api.Stubs.Samples;
@@ -12,27 +11,13 @@ namespace Core.Api.Controllers.Gym;
 
 using Core.Application.Common.Paging;
 
-/// <summary>M3 bookings: member requests and the staff list (contract "M3 Services and booking"). Stubs.</summary>
+/// <summary>M3 bookings: withdraw, cancel and the staff list (contract "M3 Services and booking"). Stubs; booking a session is in BookingsController.</summary>
 [ApiController]
 [Route("api/v1/bookings")]
 [Authorize]
 [GymModule(GymModuleTag.M3)]
 public sealed class BookingsStubsController : ControllerBase
 {
-    /// <summary>Book a session: Requested, or Approved at once when the service needs no approval. Idempotency-Key header. Any member.</summary>
-    [HttpPost]
-    [Stub]
-    [Idempotent]
-    [StubErrors("Session.NotFound", "Booking.SessionFull", "Booking.AlreadyBooked", "Session.NotBookable")]
-    [ProducesResponseType<BaseResponse<BookingCreatedDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<BookingCreatedDto>> Create(
-        [FromBody] CreateBookingRequest request, [FromHeader(Name = "Idempotency-Key")] Guid? idempotencyKey)
-    {
-        var session = BookingSamples.Session(request.SessionId);
-        var status = BookingSamples.Service(session.ServiceId).RequiresApproval ? BookingStatus.Requested : BookingStatus.Approved;
-        return this.StubOk(new BookingCreatedDto(Guid.Parse("6a1d0003-0004-4000-8000-0000000000ff"), status, BookingSamples.Summary(session)));
-    }
-
     /// <summary>Withdraw my request; only while it is Requested. Own booking only (checked by the handler).</summary>
     [HttpPost("{id:guid}/withdraw")]
     [Stub]
