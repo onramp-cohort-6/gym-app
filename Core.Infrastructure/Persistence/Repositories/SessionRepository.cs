@@ -109,6 +109,19 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
             .ToListAsync(cancellationToken);
     }
 
+    public Task<bool> HasOpenBookingAsync(Guid sessionId, Guid memberUserId, CancellationToken cancellationToken = default)
+        => dbContext.Bookings.AsNoTracking().AnyAsync(b =>
+            b.SessionId == sessionId && b.MemberUserId == memberUserId
+            && (b.Status == BookingStatus.Requested || b.Status == BookingStatus.Approved || b.Status == BookingStatus.CancelRequested),
+            cancellationToken);
+
+    public Task<int> CountTakenAsync(Guid sessionId, CancellationToken cancellationToken = default)
+        => dbContext.Bookings.AsNoTracking().CountAsync(b =>
+            b.SessionId == sessionId && (b.Status == BookingStatus.Approved || b.Status == BookingStatus.CancelRequested),
+            cancellationToken);
+
+    public void Add(Booking booking) => dbContext.Bookings.Add(booking);
+
     public void Add(Session session) => dbContext.Sessions.Add(session);
 
     public void Add(SessionSeries series) => dbContext.SessionSeries.Add(series);
