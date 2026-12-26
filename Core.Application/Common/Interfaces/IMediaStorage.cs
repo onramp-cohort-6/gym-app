@@ -20,6 +20,12 @@ public interface IMediaStorage
     /// <summary>Size and content type of the stored object, or null when it does not exist.</summary>
     Task<StoredObjectInfo?> HeadAsync(string objectKey, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Builds public URLs from object keys, with the storage settings read once. Null when media is not stored publicly
+    /// (<see cref="IsAvailable"/> is false).
+    /// </summary>
+    Task<Func<string, string>?> GetPublicUrlBuilderAsync(CancellationToken cancellationToken = default);
+
     /// <summary>Deletes the object; an already missing object is not an error.</summary>
     Task DeleteObjectAsync(string objectKey, CancellationToken cancellationToken = default);
 }

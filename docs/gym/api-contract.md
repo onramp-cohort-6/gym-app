@@ -110,7 +110,7 @@ Staff invites, roles and per-gym feature switches use the existing workspace mem
 
 | Method | Route | Who | Notes |
 |---|---|---|---|
-| GET | `/feed` | member | Cursor page of Posts and Reels, newest first, only `Published` with `Ready` media |
+| GET | `/feed` | member | Cursor page of Posts and Reels, newest first, only `Published` with `Ready` media; not the posts of a member whose gym content is hidden |
 | GET | `/reels` | member | Cursor page of Reels |
 | GET | `/stories` | member | Active stories grouped by author, unseen first |
 | POST | `/posts` | member | `type` (`Post`, `Reel`, `Story`), `caption`, `mediaAssetId`. `Pending` until media is `Ready` |

@@ -10885,8 +10885,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/gyms/mine/settings": {
