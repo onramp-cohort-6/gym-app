@@ -45,7 +45,9 @@ Status: P.6A skeleton (2026-12-17). Ali owns this file (F19) and its follow-up i
 "Existing" routes are already in the API. "Member" means any active member of the session gym.
 
 A gym is a Managed workspace (V1: only the platform admin creates one). In a Personal workspace a role grants no gym
-permission (the platform admin keeps theirs), and "gym admin" actions answer 403 `Gym.NotAGym`.
+permission (the platform admin keeps theirs). Routes that check the kind themselves through `GymAdminGuard` answer 403
+`Gym.NotAGym`; today that is `POST /gyms/mine/join-code/regenerate`. Routes behind a starter permission or
+`WorkspaceAdminGuard` (for example `/workspaces/mine/settings`) do not check the kind yet.
 
 ### M1 Gym administration (F04)
 
