@@ -4,6 +4,9 @@ using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Features.Booking.Contracts;
 using Core.Application.Features.Gyms.Contracts;
 using Core.Domain.Bookings;
+using DomainSessionStatus = Core.Domain.Bookings.SessionStatus;
+using DomainBooking = Core.Domain.Bookings.Booking;
+using DomainBookingStatus = Core.Domain.Bookings.BookingStatus;
 
 namespace Core.Application.Features.Booking;
 
@@ -74,5 +77,23 @@ internal static class SessionRules
         return new StaffSessionDto(
             s.Id, s.StartsAt, s.EndsAt, local.Date, local.Time, coach, spaceName, s.Capacity, Math.Max(0, s.Capacity - booked),
             Enum.Parse<Contracts.SessionStatus>(s.Status.ToString()), null, null, s.ServiceId, s.SeriesId, booked);
+    }
+
+    /// <summary>Cancels the open bookings of these sessions and returns who had one (for the notice).</summary>
+    public static async Task<List<DomainBooking>> CancelBookingsAsync(
+        IEnumerable<Session> toCancel, Guid callerId, DateTimeOffset now, ISessionRepository sessions, CancellationToken cancellationToken)
+    {
+        var list = toCancel.ToList();
+        foreach (var s in list)
+            s.Status = DomainSessionStatus.Cancelled;
+        var bookings = await sessions.ListOpenBookingsAsync(list.Select(s => s.Id).ToList(), cancellationToken);
+        foreach (var b in bookings)
+        {
+            b.Status = DomainBookingStatus.Cancelled;
+            b.DecidedByUserId = callerId;
+            b.DecidedAt = now;
+        }
+
+        return bookings;
     }
 }
