@@ -49,7 +49,7 @@ public sealed class CreateSessionCommandHandler(
         var now = DateTimeOffset.UtcNow;
         var capacity = request.Capacity ?? service.DefaultCapacity;
 
-        var created = await sessions.RunExclusiveAsync(caller.WorkspaceId, request.CoachUserId, request.SpaceId, async () =>
+        var created = await sessions.RunExclusiveAsync(caller.WorkspaceId, request.CoachUserId, request.SpaceId, [], async () =>
         {
             SessionSeries? series = null;
             if (request.RepeatUntil is { } repeatUntil)
