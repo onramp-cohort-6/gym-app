@@ -54,10 +54,10 @@ public interface ISessionRepository
         DateTimeOffset from, DateTimeOffset to, Guid? serviceId, Guid? coachUserId, Guid? spaceId, SessionStatus? status,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Does the member hold a Requested, Approved or CancelRequested booking for the session?</summary>
+    /// <summary>Does the member hold a Requested, Approved, CancelRequested or Attended booking for the session?</summary>
     Task<bool> HasOpenBookingAsync(Guid sessionId, Guid memberUserId, CancellationToken cancellationToken = default);
 
-    /// <summary>Places taken: bookings that are Approved or CancelRequested. A Requested booking takes no place.</summary>
+    /// <summary>Places held in a session: bookings Approved, CancelRequested or Attended (<c>BookingStatusRules.HoldsPlace</c>).</summary>
     Task<int> CountTakenAsync(Guid sessionId, CancellationToken cancellationToken = default);
 
     void Add(Booking booking);
