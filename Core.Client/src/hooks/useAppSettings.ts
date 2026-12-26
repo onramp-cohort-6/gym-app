@@ -2,8 +2,7 @@ import useSWR from 'swr'
 import { apiGetAppSettings } from '@/infrastructure/api/appSettingsApi'
 import type { IAppSettings } from '@/domain/interfaces/IAppSettings'
 
-/** The public `GET /settings` payload also carries `signUpOpen` (public sign-up may proceed). */
-type PublicSettings = IAppSettings & { signUpOpen?: boolean }
+type PublicSettings = IAppSettings
 
 export const APP_SETTINGS_KEY = 'app-settings-public'
 
@@ -29,8 +28,6 @@ const useAppSettings = () => {
         mfaResetByEmail: data?.mfaResetByEmail === true,
         /** A confirmed phone number works as the sign-in identifier; reported as off while loading or on error. */
         phoneLogin: data?.phoneLogin === true,
-        /** Public sign-up is open; reported as closed while loading or on error. */
-        signUpOpen: data?.signUpOpen === true,
         /** Google sign-in is on (a client id is configured); reported as off while loading or on error. */
         googleSignIn: data?.googleSignIn === true && !!data.googleClientId,
         googleClientId: data?.googleClientId ?? null,
