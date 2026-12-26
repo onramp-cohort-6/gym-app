@@ -3,15 +3,12 @@ using Core.Api.OpenApi;
 using Core.Api.Stubs;
 using Core.Api.Stubs.Samples;
 using Core.Application.Features.Booking.Contracts;
-using Core.Domain.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Core.Api.Controllers.Gym;
 
-using Core.Application.Common.Paging;
-
-/// <summary>M3 bookings: withdraw, cancel and the staff list (contract "M3 Services and booking"). Stubs; booking a session is in BookingsController.</summary>
+/// <summary>M3 bookings: withdraw and cancel by the member (contract "M3 Services and booking"). Stubs; the rest is in BookingsController.</summary>
 [ApiController]
 [Route("api/v1/bookings")]
 [Authorize]
@@ -35,30 +32,5 @@ public sealed class BookingsStubsController : ControllerBase
         var starts = BookingSamples.Booking(id).StartsAt;
         var status = starts - GymSamples.Now > TimeSpan.FromHours(12) ? BookingStatus.Cancelled : BookingStatus.CancelRequested;
         return this.StubOk(new BookingStateDto(id, status));
-    }
-
-    /// <summary>Offset page of bookings; filter by status, gym-local dates, service, session, member and search.</summary>
-    [HttpGet]
-    [Stub]
-    [Authorize(Policy = PermissionCatalog.Policies.BookingsManage)]
-    [ProducesResponseType<BaseResponse<PagedResponse<StaffBookingDto>>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<PagedResponse<StaffBookingDto>>> GetBookings(
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] BookingStatus? status = null,
-        [FromQuery] DateOnly? from = null, [FromQuery] DateOnly? to = null, [FromQuery] Guid? serviceId = null,
-        [FromQuery] Guid? sessionId = null, [FromQuery] Guid? userId = null, [FromQuery] string? search = null)
-    {
-        var serviceName = serviceId is null ? null : BookingSamples.Service(serviceId.Value).Name;
-        var rows = BookingSamples.AllBookings
-            .Where(b => status is null || b.Booking.Status == status)
-            .Where(b => from is null || b.Booking.LocalDate >= from)
-            .Where(b => to is null || b.Booking.LocalDate <= to)
-            .Where(b => serviceName is null || b.Booking.ServiceName == serviceName)
-            .Where(b => sessionId is null || b.SessionId == sessionId)
-            .Where(b => userId is null || b.Member.UserId == userId)
-            .Where(b => search is null || b.Member.DisplayName.Contains(search, StringComparison.OrdinalIgnoreCase))
-            .Select(b => b.Booking)
-            .OrderBy(b => b.StartsAt)
-            .ToList();
-        return this.StubOk(StubPaging.Offset(rows, page, pageSize));
     }
 }

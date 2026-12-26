@@ -6589,6 +6589,39 @@
           }
         },
         {
+          "name": "Get Bookings",
+          "description": "Staff list of the gym's bookings, offset page (page, pageSize up to 100). Filters: status, from and to (gym-local dates ddMMyyyy, inclusive, on the session start), serviceId, sessionId, userId, search (member name or username). Requested bookings of sessions not started come first, oldest request first. bookings.manage; needs the gym.services feature.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings?status=Requested&page=1&pageSize=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Requested"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Set Booking Status",
           "description": "Staff move a booking to a new status (Approved, Rejected, Cancelled, Attended, NoShow). The allowed moves are in the contract table; anything else is 409 Booking.InvalidStatusMove. bookings.manage; needs the gym.services feature. Store a booking id as {{bookingId}}.",
           "request": {
