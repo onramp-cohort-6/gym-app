@@ -1,0 +1,62 @@
+using Core.Domain.Bookings;
+
+namespace Core.Application.Common.Interfaces.Repositories;
+
+/// <summary>One session of the staff timetable with the names the screen shows.</summary>
+public sealed record StaffSessionRow(
+    Session Session,
+    string? CoachFirstName,
+    string? CoachLastName,
+    string? CoachUsername,
+    string? CoachAvatarUrl,
+    string? SpaceName,
+    int Booked);
+
+/// <summary>Sessions, series and the checks that need other sessions. Every read is subject to the tenancy filter.</summary>
+public interface ISessionRepository
+{
+    /// <summary>
+    /// Runs <paramref name="work"/> in one transaction holding locks, always in this order: first the rows of
+    /// <paramref name="sessionIds"/> (<c>SELECT ... FOR UPDATE</c>, sorted by id), then the coach, then the space (advisory locks).
+    /// Everything that changes the places of a session (booking, approving, lowering the capacity, cancelling the session)
+    /// takes the session row first, so those writes run in turn. Read and track a session only inside <paramref name="work"/>:
+    /// a session already tracked before the lock may hold values that changed while waiting. Commits only when the result succeeds.
+    /// </summary>
+    Task<Result<T>> RunExclusiveAsync<T>(
+        Guid workspaceId, Guid? coachUserId, Guid? spaceId, IReadOnlyCollection<Guid> sessionIds, Func<Task<Result<T>>> work, CancellationToken cancellationToken = default);
+
+    /// <summary>Tracked session of the session gym, or null. Call it inside <c>RunExclusiveAsync</c> after the lock.</summary>
+    Task<Session?> GetSessionAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Not tracked: the session as it is now, to learn its coach and space before taking the locks.</summary>
+    Task<Session?> PeekSessionAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Not tracked: ids of the scheduled sessions of a series that start after <paramref name="now"/>.</summary>
+    Task<List<Guid>> ListFutureSessionIdsOfSeriesAsync(Guid seriesId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    Task<SessionSeries?> GetSeriesAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<Space?> GetSpaceAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Is the coach in another scheduled session that overlaps this time?</summary>
+    Task<bool> CoachIsBusyAsync(Guid coachUserId, DateTimeOffset startsAt, DateTimeOffset endsAt, Guid? exceptSessionId, CancellationToken cancellationToken = default);
+
+    /// <summary>How many other scheduled sessions use the space at the same time.</summary>
+    Task<int> CountInSpaceAsync(Guid spaceId, DateTimeOffset startsAt, DateTimeOffset endsAt, Guid? exceptSessionId, CancellationToken cancellationToken = default);
+
+    /// <summary>Tracked bookings of these sessions that are still open (Requested, Approved, CancelRequested).</summary>
+    Task<List<Booking>> ListOpenBookingsAsync(IReadOnlyCollection<Guid> sessionIds, CancellationToken cancellationToken = default);
+
+    /// <summary>Tracked scheduled sessions of a series that start after <paramref name="now"/>.</summary>
+    Task<List<Session>> ListFutureOfSeriesAsync(Guid seriesId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    Task<List<StaffSessionRow>> ListStaffAsync(
+        DateTimeOffset from, DateTimeOffset to, Guid? serviceId, Guid? coachUserId, Guid? spaceId, SessionStatus? status,
+        CancellationToken cancellationToken = default);
+
+    void Add(Session session);
+
+    void Add(SessionSeries series);
+
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

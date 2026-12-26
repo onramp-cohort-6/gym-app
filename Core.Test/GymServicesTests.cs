@@ -31,7 +31,7 @@ public sealed class GymServicesTests(PgContainerFixture pg) : IntegrationTestBas
 
     private async Task<Workspace> SeedGymAsync()
     {
-        var gym = new Workspace { Id = Guid.NewGuid(), Name = $"svc-{Uid()}", TimeZone = "Asia/Beirut" };
+        var gym = new Workspace { Id = Guid.NewGuid(), Name = $"svc-{Uid()}", TimeZone = "Asia/Beirut", Kind = WorkspaceKind.Managed };
         await using var db = SeedDb();
         db.Workspaces.Add(gym);
         await db.SaveChangesAsync();

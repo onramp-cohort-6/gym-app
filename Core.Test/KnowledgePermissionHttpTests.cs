@@ -36,7 +36,7 @@ public sealed class KnowledgePermissionHttpTests(PgContainerFixture pg) : Integr
     private async Task<string> SeedUserAndTokenAsync(Guid roleId)
     {
         var id = Guid.NewGuid();
-        var workspace = new Workspace { Id = Guid.NewGuid(), Name = $"ws-{Uid()}" };
+        var workspace = new Workspace { Id = Guid.NewGuid(), Name = $"ws-{Uid()}", Kind = WorkspaceKind.Managed };
         await using (var db = SeedDb())
         {
             db.Workspaces.Add(workspace);

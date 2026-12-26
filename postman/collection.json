@@ -122,6 +122,14 @@
     {
       "key": "timeOffId",
       "value": ""
+    },
+    {
+      "key": "serviceId",
+      "value": ""
+    },
+    {
+      "key": "seriesId",
+      "value": ""
     }
   ],
   "item": [
@@ -6359,6 +6367,181 @@
                 "{{timeOffId}}"
               ],
               "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "item": [
+        {
+          "name": "Create Session",
+          "description": "Creates one session, or a weekly series when repeatUntil is set (4 weeks, all or nothing). Gym-local date and time (ddMMyyyy, HH:mm). spaceId is optional and must be a real space. services.manage; needs the gym.services feature. Store a service id as {{serviceId}}.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sessions"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"coachUserId\": \"{{coachUserId}}\",\n  \"spaceId\": null,\n  \"localDate\": \"04012027\",\n  \"startTime\": \"10:00\",\n  \"capacity\": null,\n  \"repeatUntil\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get Sessions",
+          "description": "Staff timetable between two gym-local dates (ddMMyyyy, at most 31 days); optional serviceId, coachUserId, spaceId, status. services.manage.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sessions?from=04012027&to=10012027",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sessions"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "04012027"
+                },
+                {
+                  "key": "to",
+                  "value": "10012027"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Move Session",
+          "description": "Moves one scheduled session; its bookings stay. Null coachUserId, spaceId or capacity keeps the current one. services.manage. Store a session id as {{sessionId}}.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sessions/{{sessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sessions",
+                "{{sessionId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"localDate\": \"11012027\",\n  \"startTime\": \"11:00\",\n  \"coachUserId\": null,\n  \"spaceId\": null,\n  \"capacity\": null,\n  \"notifyMembers\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancel Session",
+          "description": "Cancels one session and its open bookings. notifyMembers only logs until #174. services.manage.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sessions/{{sessionId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sessions",
+                "{{sessionId}}",
+                "cancel"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notifyMembers\": false,\n  \"reason\": \"Coach is ill\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancel Session Series",
+          "description": "Cancels every future session of a series and stops more being added. services.manage. Store the series id from Create Session as {{seriesId}}.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/session-series/{{seriesId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "session-series",
+                "{{seriesId}}",
+                "cancel"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notifyMembers\": false,\n  \"reason\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }

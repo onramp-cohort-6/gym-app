@@ -1,0 +1,23 @@
+# Cancels one session and its open bookings. notifyMembers only logs until #174. services.manage.
+meta {
+  name: Cancel Session
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/sessions/{{sessionId}}/cancel
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "notifyMembers": false,
+    "reason": "Coach is ill"
+  }
+}

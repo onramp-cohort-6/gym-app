@@ -44,6 +44,11 @@ Status: P.6A skeleton (2026-12-17). Ali owns this file (F19) and its follow-up i
 
 "Existing" routes are already in the API. "Member" means any active member of the session gym.
 
+A gym is a Managed workspace (V1: only the platform admin creates one). In a Personal workspace a role grants no gym
+permission (the platform admin keeps theirs). Routes that check the kind themselves through `GymAdminGuard` answer 403
+`Gym.NotAGym`; today that is `POST /gyms/mine/join-code/regenerate`. Routes behind a starter permission or
+`WorkspaceAdminGuard` (for example `/workspaces/mine/settings`) do not check the kind yet.
+
 ### M1 Gym administration (F04)
 
 | Method | Route | Who | Notes |
@@ -214,10 +219,17 @@ Feature key: `gym.services`.
 | POST | `/coaches/{userId}/time-off` | same | startsAt, endsAt, reason? | id, startsAt, endsAt, reason | 404 `Member.NotFound`, 403 `Availability.NotAllowed`, 422 `TimeOff.InvalidRange` |
 | DELETE | `/coaches/{userId}/time-off/{id}` | same | | | 404 `Member.NotFound`, 403 `Availability.NotAllowed`, 404 `TimeOff.NotFound` |
 | GET | `/sessions` | `services.manage` | from, to (gym-local dates, max 31 days, not paged); serviceId?, coachUserId?, spaceId?, status? | The `/services/{id}/sessions` fields plus serviceId, seriesId, bookedCount | 422 `Session.RangeTooLong` |
-| POST | `/sessions` | `services.manage` | serviceId, coachUserId?, spaceId?, localDate, startTime, capacity?, repeatUntil? (makes a weekly series; 4 weeks of sessions are created now, a job adds the rest) | sessionId?, seriesId?, sessions[] created | 404 `Service.NotFound`, 422 `Session.OutsideCoachHours`, 409 `Session.CoachTimeOff`, 409 `Session.CoachBusy`, 409 `Session.SpaceBusy`, 422 `Session.InPast` |
-| PUT | `/sessions/{id}` | `services.manage` | Move one session: localDate, startTime, coachUserId?, spaceId?, capacity?, notifyMembers. Its bookings stay | The updated session | 404 `Session.NotFound`, plus the 409 and 422 codes of create |
+| POST | `/sessions` | `services.manage` | serviceId, coachUserId?, spaceId?, localDate, startTime, capacity?, repeatUntil? (makes a weekly series; 4 weeks of sessions are created now, a job adds the rest) | sessionId?, seriesId?, sessions[] created | 404 `Service.NotFound`, 404 `Space.NotFound`, 404 `Member.NotFound` (not a coach of this gym), 422 `Session.CoachRequired`, 422 `Session.OutsideCoachHours`, 409 `Session.CoachTimeOff`, 409 `Session.CoachBusy`, 409 `Session.SpaceBusy`, 422 `Session.InPast` |
+| PUT | `/sessions/{id}` | `services.manage` | Move one session: localDate, startTime, coachUserId?, spaceId?, capacity?, notifyMembers. Its bookings stay | The updated session | 404 `Session.NotFound`, 409 `Session.AlreadyCancelled`, 409 `Session.NotEditable` (finished), 409 `Session.CapacityBelowBooked`, plus the 404, 409 and 422 codes of create |
 | POST | `/sessions/{id}/cancel` | `services.manage` | notifyMembers (bool), reason? | id, status (Cancelled), bookingsCancelled | 404 `Session.NotFound`, 409 `Session.AlreadyCancelled` |
 | POST | `/session-series/{id}/cancel` | `services.manage` | notifyMembers, reason? | seriesId, sessionsCancelled | 404 `Series.NotFound` |
+
+**Sessions** (M3.4-B, #178; `GET`, `POST`, `PUT /sessions/{id}`, `POST /sessions/{id}/cancel`, `POST /session-series/{id}/cancel` are real; `/services/{id}/sessions` stays a stub):
+
+- A session is `startsAt` + the service's duration. `spaceId` is optional and checked against real spaces only (spaces are still a stub, so a stub space id is 404 `Space.NotFound`); a space holds `concurrentSessions` overlapping sessions. A coach has one session at a time.
+- `repeatUntil` makes a weekly series: sessions for the same weekday on 4 consecutive weeks (fewer when `repeatUntil` is earlier). If any week fails a rule nothing is created. A job that adds more weeks is not built.
+- Create and move lock the coach and the space (advisory lock, one transaction), so two requests for the same coach cannot both pass the busy check. Move keeps the session length; a null coach, space or capacity keeps the current one; capacity cannot go below the places taken.
+- Cancel marks the session and every open booking `Cancelled`. `notifyMembers` calls `IGymNotifier`; until M10.1-B (#174) that only logs, so members are NOT told yet.
 
 **Services** (M3.1-B, #176; `GET /services`, `GET /services/{id}`, `POST`, `PUT` are real, `/services/{id}/sessions` is a stub until M3.4-B):
 
@@ -240,6 +252,7 @@ The General channel reuses the `/conversations/{id}` routes of the M8 Direct cha
 - Message items also return `senderName` and `senderAvatarUrl`, because General has many senders.
 - Message `status` is `Sent`, `Deleted` (by the sender) or `Hidden` (by staff, shown as "removed by staff"). Messages of a member who left with the hide choice are left out of results.
 - `replyToStoryId` on General answers 422 `Message.StoryReplyNotAllowed`.
+- Server behaviour (M8.1-B): only an ACTIVE member of the gym may use the routes (a Pending, Left or Rejected person is refused with 401 `Auth.WorkspaceAccessRevoked`, a Personal workspace is 404 `Gym.NotFound`). The General channel is created on first use of `GET /conversations` (#193), one per gym; a direct chat id answers 404 `Conversation.NotFound` until direct chats exist (#196). A deleted message keeps its row but its text is never returned (empty `body`, `status` Deleted); the body is blanked in the database by the 30-day job (#246). Muting does not stop the live events: the app decides what to show.
 
 | Method | Route | Who | Request | Response | Errors |
 |---|---|---|---|---|---|
@@ -334,7 +347,7 @@ Feature key: `gym.checkIn`, except the QR and join code routes, which have no ke
 | GET | `/gyms/mine/check-in-qr` | `checkin.manage` | | qrToken, gymName | |
 | POST | `/gyms/mine/check-in-qr/rotate` | `checkin.manage` | | qrToken; the old one stops working at once | |
 | GET | `/gyms/mine/join-code` | `checkin.manage` | | joinCode, joinCodeActive | |
-| POST | `/gyms/mine/join-code/regenerate` | gym admin | | Existing: joinCode, joinCodeActive | 403 `Workspace.NotAdmin`, 422 `Gym.TimeZoneRequired` |
+| POST | `/gyms/mine/join-code/regenerate` | gym admin | | Existing: joinCode, joinCodeActive | 403 `Workspace.NotAdmin`, 403 `Gym.NotAGym`, 422 `Gym.TimeZoneRequired` |
 
 An error carries no payload, so the "already checked in" screen reads the time from `GET /check-ins/status`.
 
