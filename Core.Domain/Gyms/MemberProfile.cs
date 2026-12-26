@@ -38,6 +38,15 @@ public sealed class MemberProfile : IGymScoped
     public bool LookingForPartner { get; set; }
     public bool ShowOnLeaderboard { get; set; } = true;
 
+    /// <summary>Off: no push is sent to this member for this gym. Every notification still appears in the in-app list.</summary>
+    public bool PushEnabled { get; set; } = true;
+
+    /// <summary>
+    /// Off: likes, comments, new posts, badges and challenge results are not added to the in-app list; every other
+    /// notification is always added.
+    /// </summary>
+    public bool InAppEnabled { get; set; } = true;
+
     /// <summary>
     /// The member's personal invite code (10 characters, made on first use). Unique across all gyms, so
     /// <c>POST /gyms/join</c> can resolve it without a gym. Gym join codes are 8 characters, so the two never clash.

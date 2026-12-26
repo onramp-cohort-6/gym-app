@@ -77,6 +77,8 @@ public sealed class MemberProfileConfiguration : IEntityTypeConfiguration<Member
         builder.Property(x => x.PreferredTimes).HasColumnType("jsonb");
         builder.Property(x => x.LookingForPartner).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.ShowOnLeaderboard).IsRequired().HasDefaultValue(true);
+        builder.Property(x => x.PushEnabled).IsRequired().HasDefaultValue(true);
+        builder.Property(x => x.InAppEnabled).IsRequired().HasDefaultValue(true);
 
         builder.Property(x => x.InviteCode).HasMaxLength(MemberProfile.InviteCodeLength);
         builder.HasIndex(x => x.InviteCode).IsUnique().HasFilter("\"InviteCode\" IS NOT NULL");
