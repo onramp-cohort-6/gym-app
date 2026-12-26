@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Domain.Gyms;
 
 namespace Core.Application.Features.Gyms;
 
@@ -15,8 +16,13 @@ public static class JoinCodes
     public static string Normalize(string? code) => (code ?? string.Empty).Trim().ToUpperInvariant();
 
     /// <summary>A random code of <see cref="Length"/> characters (cryptographic random).</summary>
-    public static string Generate()
-        => string.Create(Length, 0, static (span, _) =>
+    public static string Generate() => Generate(Length);
+
+    /// <summary>A member's personal invite code: longer than a gym code, so the two never clash.</summary>
+    public static string GenerateInviteCode() => Generate(MemberProfile.InviteCodeLength);
+
+    private static string Generate(int length)
+        => string.Create(length, 0, static (span, _) =>
         {
             for (var i = 0; i < span.Length; i++)
                 span[i] = Alphabet[RandomNumberGenerator.GetInt32(Alphabet.Length)];

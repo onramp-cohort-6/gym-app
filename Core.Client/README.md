@@ -11,7 +11,7 @@ Everything in this list works end-to-end against the backend's default dev setup
 - **Sign in / sign out / session refresh** — JWT access token + rotating HttpOnly refresh-cookie session.
 - **Sign up** — `POST /api/v1/auth/register` creates the account, then you sign in.
 - **First-run credential rotation** — the seeded admin (`admin@example.com` / `Admin@1234`) must change both its email and its password before anything else; the app routes to `/force-change-credentials` automatically.
-- **Dashboard** — the landing page. Its analytic charts are demo data (see below).
+- **Dashboard** — the landing page: the gym's numbers for today.
 - **Users** — list, detail, create, edit, deactivate, plus the all-workspaces user console for platform admins.
 - **Roles & Permissions** — role CRUD, permission assignment, per-user permission views.
 - **Workspaces** — create, list, switch (per session — two devices can sit in different workspaces), member management.
@@ -39,7 +39,6 @@ Each entry has a `message` — the only text users see (badge tooltip, notice bo
 | Notify by Email / SMS | Compose form (disabled) | Internal (in-app) delivery works; these are stored but not delivered yet | 2 / 6 |
 | Notify by WhatsApp | Compose form (checkbox shown only while the backend reports the WhatsApp service active) | Sent by the backend outbox with retry; needs Twilio credentials | 10 |
 | Push devices | Settings › Push devices (notice replaces the list) | The device list/remove/test endpoints are built, and browser registration (permission, FCM token, service worker, foreground toast) is built, but no real Firebase send or registration has been run (no credentials); no request is made and no Firebase code loads while flagged | 7 |
-| Dashboard analytics | `/dashboard` ("Demo data" badge) | Every metric and chart is a hardcoded object — no analytics endpoint | — |
 | Changelog page | `/changelog` ("Demo data" badge) | Renders the original template's release notes; `GET /changelog` exists on the backend but isn't wired here | — |
 | Billing tab | Settings › Billing (notice replaces the panel) | `GET /account/billing` returns fixed stub values — no billing system | — |
 | Profile photo / user avatars | Profile tab, user create/edit forms (disabled + badge) | Uploads succeed but stored image URLs 404 — the Local storage provider doesn't serve files yet | 1 (serve fix) / 4 (R2) |

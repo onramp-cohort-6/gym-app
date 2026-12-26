@@ -18,6 +18,13 @@ public sealed class WorkspaceMembershipConfiguration : IEntityTypeConfiguration<
             .IsUnique()
             .HasFilter("\"Status\" IN ('Pending', 'Active')");
 
+        // The partial index below cannot serve the foreign key, so the plain one stays.
+        builder.HasIndex(x => x.WorkspaceId);
+
+        // Counts the members one member brought in (Recruiter badge, referral points).
+        builder.HasIndex(x => new { x.WorkspaceId, x.ReferredByUserId })
+            .HasFilter("\"ReferredByUserId\" IS NOT NULL");
+
         builder.HasOne(x => x.User)
             .WithMany()
             .HasForeignKey(x => x.UserId)

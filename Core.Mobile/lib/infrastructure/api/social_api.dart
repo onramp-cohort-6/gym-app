@@ -10,8 +10,15 @@ export 'package:gymhive/infrastructure/api/core/api_result.dart'
 export 'package:gymhive/infrastructure/api/core/paging.dart' show CursorPage;
 export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
     show
+        CommentDto,
+        CommentStatus,
+        CommentStatusKnown,
+        CommentStatusValue,
         MemberRef,
         PostDto,
+        PostStatus,
+        PostStatusKnown,
+        PostStatusValue,
         PostType,
         PostTypeKnown,
         PostTypeUnknown,
@@ -21,7 +28,7 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
 
 /// Social feed (M7). Every method throws [ApiException] on failure.
 ///
-/// Serves #99 (home feed and story row).
+/// Serves #99 (home feed and story row) and #101 (post detail and comments).
 class SocialApi {
   SocialApi(this._client);
 
@@ -36,6 +43,71 @@ class SocialApi {
         return CursorPage(items: result.items, nextCursor: result.nextCursor);
       });
 
+  /// One post or reel. 404 `Post.NotFound` when it does not exist, is hidden or belongs to another gym.
+  Future<PostDto> post(String id) => guard(
+    () async => requirePayload((await _client.postsGetPost(id: id)).payload),
+  );
+
+  /// Deletes the member's own post.
+  Future<void> deletePost(String id) async {
+    await guard(() => _client.postsDelete(id: id));
+  }
+
+  /// The top-level comments of a post.
+  Future<CursorPage<CommentDto>> comments(
+    String postId, {
+    String? cursor,
+    int? take,
+  }) => guard(() async {
+    final result = requirePayload(
+      (await _client.postsGetComments(
+        id: postId,
+        cursor: cursor,
+        take: take,
+      )).payload,
+    );
+    return CursorPage(items: result.items, nextCursor: result.nextCursor);
+  });
+
+  /// The replies to one comment. Replies have no replies of their own.
+  Future<CursorPage<CommentDto>> replies(
+    String commentId, {
+    String? cursor,
+    int? take,
+  }) => guard(() async {
+    final result = requirePayload(
+      (await _client.commentsGetReplies(
+        id: commentId,
+        cursor: cursor,
+        take: take,
+      )).payload,
+    );
+    return CursorPage(items: result.items, nextCursor: result.nextCursor);
+  });
+
+  /// Adds a comment, or a reply when [parentCommentId] is given. A reply to a reply is 422
+  /// `Comment.ReplyTooDeep`.
+  Future<CommentDto> addComment(
+    String postId, {
+    required String body,
+    String? parentCommentId,
+  }) => guard(
+    () async => requirePayload(
+      (await _client.postsAddComment(
+        id: postId,
+        body: CreateCommentRequest(
+          body: body,
+          parentCommentId: parentCommentId,
+        ),
+      )).payload,
+    ),
+  );
+
+  /// Deletes the member's own comment.
+  Future<void> deleteComment(String id) async {
+    await guard(() => _client.commentsDelete(id: id));
+  }
+
   /// Active stories grouped by author, unseen first.
   Future<List<StoryGroupDto>> stories() => guard(
     () async =>
@@ -49,5 +121,10 @@ final socialApiProvider = Provider<SocialApi>(
 
 /// When the post was made, as a UTC [DateTime].
 extension PostDates on PostDto {
+  DateTime get createdAtUtc => parseApiTimestamp(createdAt);
+}
+
+/// When the comment was made, as a UTC [DateTime].
+extension CommentDates on CommentDto {
   DateTime get createdAtUtc => parseApiTimestamp(createdAt);
 }

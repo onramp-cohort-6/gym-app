@@ -90,10 +90,6 @@ export const FEATURE_FLAGS = {
         'Sample data \u2014 real AI usage figures are coming soon.',
         'GET /ai-usage (docs/gym/api-contract.md, M11, P2) is not in the OpenAPI snapshot and the backend has no AI usage log writer yet, so the page shows made-up rows and makes no request while flagged. Flip to available once the route answers and AiUsageLogs rows are written.',
     ),
-    dashboardAnalytics: comingSoon(
-        'Sample data \u2014 live figures are coming soon.',
-        'Every metric and chart on this page is hardcoded demo data \u2014 there is no analytics endpoint to wire it to yet.',
-    ),
     changelogPage: comingSoon(
         'Sample data \u2014 real release notes are coming soon.',
         'This page shows the original template\u2019s release notes \u2014 the real GET /changelog endpoint exists but isn\u2019t wired here yet.',

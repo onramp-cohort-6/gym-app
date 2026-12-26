@@ -5,8 +5,8 @@ import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The member's own "add" tile, then one avatar per author, in the order the
-/// API sends (unseen first).
+/// The member's own "add" tile (when [onAdd] is given), then one avatar per
+/// author, in the order the API sends (unseen first).
 class StoryRow extends StatelessWidget {
   const StoryRow({
     required this.groups,
@@ -16,7 +16,7 @@ class StoryRow extends StatelessWidget {
   });
 
   final List<StoryGroupDto> groups;
-  final VoidCallback onAdd;
+  final VoidCallback? onAdd;
   final ValueChanged<StoryDto> onOpen;
 
   @override
@@ -28,17 +28,18 @@ class StoryRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.xs,
         children: [
-          _Tile(
-            name: l10n.homeYourStory,
-            label: l10n.homeYourStoryAdd,
-            ringColor: AppColors.border,
-            onTap: onAdd,
-            child: const CircleAvatar(
-              radius: _Tile.avatarSize / 2,
-              backgroundColor: AppColors.surfaceElevated,
-              child: Icon(Symbols.add, color: AppColors.accent),
+          if (onAdd case final add?)
+            _Tile(
+              name: l10n.homeYourStory,
+              label: l10n.homeYourStoryAdd,
+              ringColor: AppColors.border,
+              onTap: add,
+              child: const CircleAvatar(
+                radius: _Tile.avatarSize / 2,
+                backgroundColor: AppColors.surfaceElevated,
+                child: Icon(Symbols.add, color: AppColors.accent),
+              ),
             ),
-          ),
           for (final group in groups)
             if (storyToOpen(group) case final story?)
               _Tile(

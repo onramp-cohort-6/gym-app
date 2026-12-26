@@ -12,6 +12,7 @@ public sealed class GymSettings : IGymScoped
     public const int DefaultCheckInRadiusMeters = 150;
     public const int DefaultDeclineWaitDays = 14;
     public const int DefaultPartnerRequestExpiryDays = 7;
+    public const int DefaultDailyPointCap = 300;
 
     /// <summary>Primary key and foreign key to the gym.</summary>
     public Guid WorkspaceId { get; set; }
@@ -41,4 +42,16 @@ public sealed class GymSettings : IGymScoped
 
     /// <summary>Days after which an unanswered partner request expires.</summary>
     public int PartnerRequestExpiryDays { get; set; } = DefaultPartnerRequestExpiryDays;
+
+    /// <summary>
+    /// Most points a member can earn in one gym-local day (ER v4.2). Stored per gym but a constant in V1: always 300,
+    /// no route changes it. Points returned from a cancelled shop reservation do not count toward it.
+    /// </summary>
+    public int DailyPointCap { get; set; } = DefaultDailyPointCap;
+
+    /// <summary>
+    /// The next shop reservation number of this gym (ER v4.2, default 1). Taken with one atomic UPDATE per
+    /// reservation, so two members reserving at the same moment never get the same number.
+    /// </summary>
+    public int NextReservationNumber { get; set; } = 1;
 }
