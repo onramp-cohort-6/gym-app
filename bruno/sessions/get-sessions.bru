@@ -1,0 +1,21 @@
+# Staff timetable between two gym-local dates (ddMMyyyy, at most 31 days); optional serviceId, coachUserId, spaceId, status. services.manage.
+meta {
+  name: Get Sessions
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/sessions
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  from: 04012027
+  to: 10012027
+}
