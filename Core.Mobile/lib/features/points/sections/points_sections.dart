@@ -142,12 +142,15 @@ class WeekCard extends StatelessWidget {
                   style: textTheme.titleMedium,
                 ),
               ),
-              Text(
-                l10n.checkInWeekVisits(
-                  numbers.format(points.weekVisits),
-                  numbers.format(points.weekTarget),
+              Flexible(
+                child: Text(
+                  l10n.checkInWeekVisits(
+                    numbers.format(points.weekVisits),
+                    numbers.format(points.weekTarget),
+                  ),
+                  textAlign: TextAlign.end,
+                  style: textTheme.titleSmall?.tabular,
                 ),
-                style: textTheme.titleSmall?.tabular,
               ),
             ],
           ),

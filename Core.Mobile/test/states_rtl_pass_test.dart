@@ -84,6 +84,17 @@ final _screens = <(String, SessionState)>[
   (AppRoutes.coachPlan('cp1'), _active),
   (AppRoutes.coachBookingsFor('cp1'), _active),
   (AppRoutes.reportContent(type: 'post', targetId: 'p1'), _active),
+  (AppRoutes.notifications, _active),
+  (AppRoutes.leaderboard, _active),
+  (AppRoutes.shop, _active),
+  (AppRoutes.shopItem('s1'), _active),
+  (AppRoutes.reserveShopItem('s1'), _active),
+  (AppRoutes.reservations, _active),
+  (AppRoutes.points, _active),
+  (AppRoutes.pointsHistory, _active),
+  (AppRoutes.badges, _active),
+  (AppRoutes.checkIn, _active),
+  (AppRoutes.directChat('c1'), _active),
 ];
 
 void main() {
