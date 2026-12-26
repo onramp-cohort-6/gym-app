@@ -119,9 +119,16 @@ public sealed class GymMyBookingsTests(PgContainerFixture pg) : IntegrationTestB
         var rejected = await SeedBookingAsync(gym, await SeedSessionAsync(gym, In(70)), BookingStatus.Rejected, me);
         var withdrawn = await SeedBookingAsync(gym, await SeedSessionAsync(gym, In(80)), BookingStatus.Withdrawn, me);
         var onCancelled = await SeedBookingAsync(gym, cancelledSession, BookingStatus.Approved, me);
+        var running = await SeedSessionAsync(gym, In(0).AddMinutes(-20));
+        var runningApproved = await SeedBookingAsync(gym, running, BookingStatus.Approved, me);
+        var runningMine = await SeedBookingAsync(gym, await SeedSessionAsync(gym, In(0).AddMinutes(-10)), BookingStatus.Requested, me);
+        var ended = await SeedBookingAsync(gym, await SeedSessionAsync(gym, In(-5)), BookingStatus.Approved, me);
 
         var upcoming = (await ListAsync(gym, me, MyBookingView.Upcoming)).Value!.Items;
-        Assert.Equal([approved], upcoming.Select(i => i.Id).ToArray());
+        Assert.Equal([runningApproved, approved], upcoming.Select(i => i.Id).ToArray());
+        Assert.False(upcoming[0].CanCancel);
+        Assert.False(upcoming[0].CanWithdraw);
+        upcoming = [upcoming[1]];
         Assert.True(upcoming[0].CanCancel);
         Assert.False(upcoming[0].CanWithdraw);
         Assert.Equal("Spin", upcoming[0].ServiceName);
@@ -139,7 +146,7 @@ public sealed class GymMyBookingsTests(PgContainerFixture pg) : IntegrationTestB
 
         var history = (await ListAsync(gym, me, MyBookingView.History)).Value!.Items;
         Assert.Equal(
-            new[] { withdrawn, rejected, cancelled, onCancelled, stale, attended, noShow }.OrderBy(x => x),
+            new[] { withdrawn, rejected, cancelled, onCancelled, stale, attended, noShow, ended, runningMine }.OrderBy(x => x),
             history.Select(i => i.Id).OrderBy(x => x));
         Assert.DoesNotContain(history, i => i.CanCancel || i.CanWithdraw);
         Assert.Equal(history.OrderByDescending(i => i.StartsAt).Select(i => i.Id), history.Select(i => i.Id));
