@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Domain.Gyms;
+using Core.Domain.Points;
 
 namespace Core.Infrastructure.Persistence.Repositories;
 
@@ -30,6 +31,8 @@ public sealed class GymRepository(CoreDbContext dbContext, ITenantScope tenantSc
     public void Add(GymSettings settings) => dbContext.GymSettings.Add(settings);
 
     public void Add(MemberProfile profile) => dbContext.MemberProfiles.Add(profile);
+
+    public void Add(PointRule rule) => dbContext.PointRules.Add(rule);
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => dbContext.SaveChangesAsync(cancellationToken);
 }
