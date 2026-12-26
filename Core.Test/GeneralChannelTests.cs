@@ -89,6 +89,8 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
         {
             var result = await ctx.Sender.Send(new SendMessageCommand(general.Id, new SendMessageRequest("  hello  ", null)));
             first = result.Value!;
+            var sent = Assert.Single(ctx.Get<CapturingChatEventPublisher>().Events);
+            Assert.Equal(("message.created", gym.Id, $"{general.Id}|{first.Id}|{a.Id}"), sent);
         }
         await SendAsync(b, gym.Id, general.Id, "second");
 
@@ -136,6 +138,7 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
         await using (var ctx = As(sender.Id, sender.Email!, workspaceId: gym.Id))
         {
             Assert.True((await ctx.Sender.Send(new DeleteMessageCommand(general.Id, deleted.Id))).IsSuccess);
+            Assert.Equal(("message.deleted", gym.Id, $"{general.Id}|{deleted.Id}|Deleted"), ctx.Get<CapturingChatEventPublisher>().Events.Single());
         }
         await using (var db = SeedDb())
             await db.Messages.IgnoreQueryFilters().Where(m => m.Id == hidden.Id).ExecuteUpdateAsync(s => s.SetProperty(m => m.Status, MessageStatus.Hidden));
@@ -172,6 +175,7 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
         {
             Assert.True((await ctx.Sender.Send(new DeleteMessageCommand(general.Id, message.Id))).IsSuccess);
             Assert.True((await ctx.Sender.Send(new DeleteMessageCommand(general.Id, message.Id))).IsSuccess);
+            Assert.Single(ctx.Get<CapturingChatEventPublisher>().Events);
         }
         Assert.Equal(ContractMessageStatus.Deleted, (await ListAsync(other, gym.Id, general.Id)).Items.Single().Status);
     }
@@ -189,6 +193,7 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
             var dto = (await ctx.Sender.Send(new GetConversationQuery(general.Id))).Value!;
             Assert.Equal((ContractConversationType.General, "General"), (dto.Type, dto.Name));
             var read = (await ctx.Sender.Send(new MarkConversationReadCommand(general.Id))).Value!;
+            Assert.Equal("conversation.read", Assert.Single(ctx.Get<CapturingChatEventPublisher>().Events).Name);
             Assert.True(read.LastReadAt > DateTimeOffset.UtcNow.AddMinutes(-1));
             Assert.True((await ctx.Sender.Send(new SetConversationMuteCommand(general.Id, true))).IsSuccess);
             Assert.True((await ctx.Sender.Send(new SetConversationMuteCommand(general.Id, true))).IsSuccess);
@@ -241,6 +246,7 @@ public sealed class GeneralChannelTests(PgContainerFixture pg) : IntegrationTest
         var list = await ctx.Sender.Send(new GetMessagesQuery(general.Id, null, null));
 
         Assert.Equal((ErrorType.Unauthorized, ErrorType.Unauthorized), (send.Error.Type, list.Error.Type));
+        Assert.Empty(ctx.Get<CapturingChatEventPublisher>().Events);
         await using var db = SeedDb();
         Assert.Equal(0, await db.Messages.IgnoreQueryFilters().CountAsync(m => m.ConversationId == general.Id));
     }
