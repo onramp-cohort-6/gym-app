@@ -53,7 +53,11 @@ public sealed class GymMemberQueryRepository(
     {
         try
         {
-            return await Project(dbContext.WorkspaceMemberships.AsNoTracking().Where(m => m.WorkspaceId == workspaceId && m.UserId == userId))
+            return await Project(dbContext.WorkspaceMemberships.AsNoTracking().Where(m => m.WorkspaceId == workspaceId && m.UserId == userId)
+                // A user can hold old Rejected or Left rows next to the current one (ER v4.2): prefer Active, then
+                // Pending, then the newest history row.
+                .OrderBy(m => m.Status == MembershipStatus.Active ? 0 : m.Status == MembershipStatus.Pending ? 1 : 2)
+                .ThenByDescending(m => m.JoinedAt))
                 .FirstOrDefaultAsync(cancellationToken);
         }
         catch (Exception ex)

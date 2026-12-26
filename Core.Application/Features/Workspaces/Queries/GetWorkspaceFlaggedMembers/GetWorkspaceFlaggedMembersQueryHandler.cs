@@ -31,7 +31,7 @@ public sealed class GetWorkspaceFlaggedMembersQueryHandler(
             return Result<IReadOnlyList<FlaggedMemberDto>>.Success([]);
 
         var members = await workspaceMembershipRepository.GetByWorkspaceIdAsync(request.WorkspaceId, cancellationToken);
-        var flagged = members
+        var flagged = CurrentMembership.Members(members)
             .Where(m => m.User.Email is not null && !EmailDomainRules.Allows(workspace.AllowedDomains, m.User.Email))
             .Select(m => new FlaggedMemberDto(m.UserId, m.User.Email!, m.User.FirstName, m.User.LastName, EmailDomainRules.DomainOf(m.User.Email) ?? ""))
             .Take(500)

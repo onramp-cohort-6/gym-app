@@ -89,7 +89,9 @@ public sealed class WorkspaceMembershipRepository(
         {
             var query = dbContext.WorkspaceMemberships
                 .AsNoTracking()
-                .Where(m => m.WorkspaceId == workspaceId);
+                // Status, not IsActive: a suspended or deactivated member keeps Status Active and must stay listed so
+                // staff can turn them back on. Waiting, rejected and left people are not members.
+                .Where(m => m.WorkspaceId == workspaceId && m.Status == MembershipStatus.Active);
 
             if (search is not null)
             {
