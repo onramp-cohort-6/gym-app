@@ -94,7 +94,6 @@ final _screens = <(String, SessionState)>[
   (AppRoutes.pointsHistory, _active),
   (AppRoutes.badges, _active),
   (AppRoutes.checkIn, _active),
-  (AppRoutes.directChat('c1'), _active),
 ];
 
 void main() {

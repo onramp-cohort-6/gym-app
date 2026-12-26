@@ -134,9 +134,10 @@ class WeekCard extends StatelessWidget {
         spacing: AppSpacing.md,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             spacing: AppSpacing.md,
             children: [
-              Expanded(
+              Flexible(
                 child: Text(
                   l10n.checkInWeekTitle,
                   style: textTheme.titleMedium,
