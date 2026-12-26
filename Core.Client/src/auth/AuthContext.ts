@@ -1,10 +1,5 @@
 import { createContext } from 'react'
-import type {
-    SignInCredential,
-    SignUpCredential,
-    AuthResult,
-    User,
-} from '@/@types/auth'
+import type { SignInCredential, AuthResult, User } from '@/@types/auth'
 import type { IAppSettings } from '@/domain/interfaces/IAppSettings'
 
 type Auth = {
@@ -17,7 +12,6 @@ type Auth = {
     signIn: (values: SignInCredential) => AuthResult
     /** Google sign-in / sign-up with the ID token from Google Identity Services (answers like signIn). */
     signInWithGoogle: (idToken: string, nonce: string) => AuthResult
-    signUp: (values: SignUpCredential) => AuthResult
     signOut: () => void
     /** Ends the session like signOut but stays on the current route (used by the no-access screen). */
     signOutInPlace: () => Promise<void>
@@ -48,7 +42,6 @@ const AuthContext = createContext<Auth>({
     user: {},
     signIn: async () => defaultFunctionPlaceHolder(),
     signInWithGoogle: async () => defaultFunctionPlaceHolder(),
-    signUp: async () => defaultFunctionPlaceHolder(),
     signOut: () => {},
     signOutInPlace: async () => {},
     completeMfaSignIn: () => {},
