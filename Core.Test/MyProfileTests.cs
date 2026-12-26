@@ -138,8 +138,7 @@ public sealed class MyProfileTests(PgContainerFixture pg) : IntegrationTestBase(
     }
 
     /// <summary>
-    /// The leaderboard opt-out is stored (M4.8-B reads it), an omitted switch stays unchanged, and the notification
-    /// switches answer on while they have no column.
+    /// The leaderboard opt-out and the push and in-app switches are stored, and an omitted switch stays unchanged.
     /// </summary>
     [Fact]
     public async Task Preferences_persist_and_omitted_fields_stay()
@@ -153,10 +152,13 @@ public sealed class MyProfileTests(PgContainerFixture pg) : IntegrationTestBase(
         await using (var ctx = As(user.Id, user.Email!, workspaceId: gym.Id))
         {
             var result = (await ctx.Sender.Send(new UpdateMyPreferencesCommand(null, ShowOnLeaderboard: false, false, false))).Value!;
-            Assert.Equal(new PreferencesDto(true, false, true, true), result);
+            Assert.Equal(new PreferencesDto(true, false, false, false), result);
         }
 
-        Assert.False(Assert.Single(await ProfilesOfAsync(user.Id)).ShowOnLeaderboard);
+        var stored = Assert.Single(await ProfilesOfAsync(user.Id));
+        Assert.False(stored.ShowOnLeaderboard);
+        Assert.False(stored.PushEnabled);
+        Assert.False(stored.InAppEnabled);
     }
 
     /// <summary>Each gym has its own profile: what is saved in one gym is not seen in the other.</summary>

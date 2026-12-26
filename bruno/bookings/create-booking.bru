@@ -1,0 +1,27 @@
+# A member asks for a place in a session: Requested, or Approved at once when the service needs no approval. Idempotency-Key makes a retry safe. Store a session id as {{sessionId}}. 404 Session.NotFound, 409 Booking.SessionFull, 409 Booking.AlreadyBooked, 409 Session.NotBookable, 403 Booking.NotAllowed.
+meta {
+  name: Create Booking
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/bookings
+  body: json
+  auth: bearer
+}
+
+headers {
+  Idempotency-Key: {{$guid}}
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "sessionId": "{{sessionId}}",
+    "note": null
+  }
+}

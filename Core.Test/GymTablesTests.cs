@@ -123,4 +123,37 @@ public sealed class GymTablesTests(PgContainerFixture pg) : IntegrationTestBase(
         Assert.False(row.HideRequestedByMember);
         Assert.False(row.HideRequestedByGym);
     }
+
+    /// <summary>A new member profile has both notification switches on (ER v4.2: <c>PushEnabled</c> and <c>InAppEnabled</c> default true).</summary>
+    [Fact]
+    public async Task New_member_profile_has_both_notification_switches_on()
+    {
+        var workspace = new Workspace { Id = Guid.NewGuid(), Name = $"n-{Uid()}" };
+        var user = new User { Id = Guid.NewGuid(), Email = $"n-{Uid()}@test.local", PasswordHash = "x", IsActive = true };
+        var membership = new WorkspaceMembership
+        {
+            Id = Guid.NewGuid(), UserId = user.Id, WorkspaceId = workspace.Id, RoleId = UserRoleId,
+            IsActive = true, JoinedAt = DateTimeOffset.UtcNow,
+        };
+        await using (var seed = SeedDb())
+        {
+            seed.Workspaces.Add(workspace);
+            seed.Users.Add(user);
+            seed.WorkspaceMemberships.Add(membership);
+            await seed.SaveChangesAsync();
+        }
+
+        var scope = NewScope();
+        scope.UseWorkspace(workspace.Id);
+        await using (var db = Db(scope))
+        {
+            db.MemberProfiles.Add(new MemberProfile { WorkspaceMembershipId = membership.Id, WorkspaceId = workspace.Id });
+            await db.SaveChangesAsync();
+        }
+
+        await using var read = Db(scope);
+        var profile = await read.MemberProfiles.SingleAsync();
+        Assert.True(profile.PushEnabled);
+        Assert.True(profile.InAppEnabled);
+    }
 }

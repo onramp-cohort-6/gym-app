@@ -11,6 +11,7 @@ public sealed class LeaveWorkspaceCommandHandler(
     IWorkspaceRepository workspaceRepository,
     IWorkspaceMembershipRepository workspaceMembershipRepository,
     IActivityLogService activityLogService,
+    IGymGroupEviction gymGroupEviction,
     ILogger<LeaveWorkspaceCommandHandler> logger) : IRequestHandler<LeaveWorkspaceCommand, Result>
 {
     public async Task<Result> Handle(LeaveWorkspaceCommand request, CancellationToken cancellationToken)
@@ -62,6 +63,7 @@ public sealed class LeaveWorkspaceCommandHandler(
         }
 
         await workspaceMembershipRepository.SaveChangesAsync(cancellationToken);
+        await gymGroupEviction.EvictAsync(caller.UserId, request.WorkspaceId, cancellationToken);
 
         logger.LogInformation(
             "User left workspace — UserId={UserId} WorkspaceId={WorkspaceId} WorkspaceDeleted={WorkspaceDeleted}",
