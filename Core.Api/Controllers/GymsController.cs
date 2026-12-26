@@ -6,6 +6,7 @@ using Core.Api.Common.Mapping;
 using Core.Api.Common.Responses;
 using Core.Application.Features.Gyms.Commands.JoinGymByCode;
 using Core.Application.Features.Gyms.Commands.RegenerateJoinCode;
+using Core.Application.Features.Gyms.Contracts;
 
 namespace Core.Api.Controllers;
 
@@ -15,10 +16,10 @@ namespace Core.Api.Controllers;
 [Authorize]
 public sealed class GymsController(IMediator mediator) : ControllerBase
 {
-    /// <summary>Join a gym with its join code. Rate limited like the auth endpoints; a wrong code is a generic 404.</summary>
+    /// <summary>Join a gym with its join code; answers the gym and the status (Pending while the gym needs approval). Rate limited like the auth endpoints; a wrong code is a generic 404.</summary>
     [HttpPost("join")]
     [EnableRateLimiting("auth")]
-    [ProducesResponseType<BaseResponse<Guid>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<BaseResponse<JoinGymResult>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Join([FromBody] JoinGymByCodeCommand command, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(command, cancellationToken);

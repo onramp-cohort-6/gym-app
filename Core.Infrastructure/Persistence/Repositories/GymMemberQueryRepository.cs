@@ -49,6 +49,38 @@ public sealed class GymMemberQueryRepository(
         }
     }
 
+    public async Task<(List<JoinRequestRecord> Items, int TotalCount)> ListJoinRequestsAsync(
+        Guid workspaceId, MembershipStatus status, PageRequest page, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var query = dbContext.WorkspaceMemberships.AsNoTracking()
+                .Where(m => m.WorkspaceId == workspaceId && m.Status == status);
+            var total = await query.CountAsync(cancellationToken);
+
+            var ordered = status == MembershipStatus.Pending
+                ? query.OrderBy(m => m.JoinedAt).ThenBy(m => m.Id)
+                : query.OrderByDescending(m => m.ApprovedAt).ThenBy(m => m.Id);
+
+            // Names of the referrer and the decider come from correlated subqueries, so the page is still one statement.
+            var items = await ordered
+                .Skip(page.Skip)
+                .Take(page.PageSize)
+                .Select(m => new JoinRequestRecord(
+                    m.UserId, m.User.FirstName, m.User.LastName, m.User.Username, m.User.ProfilePicUrl, m.JoinedAt, m.Status,
+                    dbContext.Users.Where(u => u.Id == m.ReferredByUserId).Select(u => ((u.FirstName ?? "") + " " + (u.LastName ?? "")).Trim()).FirstOrDefault(),
+                    m.ApprovedAt,
+                    dbContext.Users.Where(u => u.Id == m.ApprovedByUserId).Select(u => ((u.FirstName ?? "") + " " + (u.LastName ?? "")).Trim()).FirstOrDefault()))
+                .ToListAsync(cancellationToken);
+            return (items, total);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "{Repository}.{Method} failed. WorkspaceId={WorkspaceId}", nameof(GymMemberQueryRepository), nameof(ListJoinRequestsAsync), workspaceId);
+            throw;
+        }
+    }
+
     public async Task<GymMemberRecord?> GetAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default)
     {
         try

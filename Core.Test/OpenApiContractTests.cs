@@ -67,7 +67,7 @@ public sealed class OpenApiContractTests(PgContainerFixture fixture) : Integrati
     [InlineData("/api/v1/Notifications/read-all", "put", "BaseResponse", M10)]
     [InlineData("/api/v1/Notifications/{id}/archive", "put", "BaseResponse", M10)]
     [InlineData("/api/v1/Notifications/{id}", "delete", "BaseResponse", M10)]
-    [InlineData("/api/v1/Gyms/join", "post", "BaseResponseOfGuid", "M1 Identity and gyms")]
+    [InlineData("/api/v1/Gyms/join", "post", "BaseResponseOfJoinGymResult", "M1 Identity and gyms")]
     [InlineData("/api/v1/Gyms/mine/join-code/regenerate", "post", "BaseResponseOfJoinCodeDto", "M1 Identity and gyms")]
     [InlineData("/api/v1/Media/uploads", "post", "BaseResponseOfMediaUploadDto", "M7 Social feed")]
     [InlineData("/api/v1/Media/{id}/uploaded", "post", "BaseResponseOfMediaStatusDto", "M7 Social feed")]

@@ -2825,17 +2825,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGuid"
+                  "$ref": "#/components/schemas/BaseResponseOfJoinGymResult"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGuid"
+                  "$ref": "#/components/schemas/BaseResponseOfJoinGymResult"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGuid"
+                  "$ref": "#/components/schemas/BaseResponseOfJoinGymResult"
                 }
               }
             }
@@ -11062,7 +11062,7 @@
         "tags": [
           "M1 Identity and gyms"
         ],
-        "operationId": "GymAdmin_GetJoinRequests",
+        "operationId": "GymJoinRequests_GetJoinRequests",
         "parameters": [
           {
             "name": "page",
@@ -11116,8 +11116,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/gyms/mine/members/{userId}/approve": {
@@ -11125,7 +11124,7 @@
         "tags": [
           "M1 Identity and gyms"
         ],
-        "operationId": "GymAdmin_ApproveJoin",
+        "operationId": "GymJoinRequests_ApproveJoin",
         "parameters": [
           {
             "name": "userId",
@@ -11163,11 +11162,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Member.NotFound",
-          "Member.NotPending"
         ]
       }
     },
@@ -11176,7 +11170,7 @@
         "tags": [
           "M1 Identity and gyms"
         ],
-        "operationId": "GymAdmin_RejectJoin",
+        "operationId": "GymJoinRequests_RejectJoin",
         "parameters": [
           {
             "name": "userId",
@@ -11234,11 +11228,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Member.NotFound",
-          "Member.NotPending"
         ]
       }
     },
@@ -19073,42 +19062,7 @@
           }
         }
       },
-      "BaseResponseOfGuid": {
-        "type": "object",
-        "properties": {
-          "payload": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "status": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "errors": {
-            "type": [
-              "null",
-              "object"
-            ],
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "code": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
+
       "BaseResponseOfGymDashboardDto": {
         "type": "object",
         "properties": {
@@ -19407,6 +19361,41 @@
                 "$ref": "#/components/schemas/JoinCodeDto"
               }
             ]
+          },
+          "status": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BaseResponseOfJoinGymResult": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/JoinGymResult"
           },
           "status": {
             "type": "boolean"
@@ -25932,6 +25921,22 @@
         "properties": {
           "code": {
             "type": "string"
+          }
+        }
+      },
+      "JoinGymResult": {
+        "required": [
+          "gymId",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "gymId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GymMemberStatus"
           }
         }
       },

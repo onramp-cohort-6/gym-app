@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Models;
 using Core.Application.Common.Paging;
@@ -312,4 +313,42 @@ public sealed class WorkspaceMembershipRepository(
             throw;
         }
     }
+
+    public async Task<bool> TrySaveNewMembershipAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "IX_WorkspaceMemberships_UserId_WorkspaceId"
+        })
+        {
+            // A parallel join by the same person won. Drop what this request added so nothing half-saved stays tracked.
+            foreach (var entry in dbContext.ChangeTracker.Entries().Where(e => e.State == EntityState.Added).ToList())
+                entry.State = EntityState.Detached;
+            return false;
+        }
+    }
+
+    public async Task<int> DecideJoinAsync(
+        Guid workspaceId, Guid userId, MembershipStatus newStatus, Guid decidedByUserId, DateTimeOffset now,
+        CancellationToken cancellationToken = default)
+    {
+        var active = newStatus == MembershipStatus.Active;
+        return await dbContext.WorkspaceMemberships
+            .Where(m => m.WorkspaceId == workspaceId && m.UserId == userId && m.Status == MembershipStatus.Pending)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(m => m.Status, newStatus)
+                .SetProperty(m => m.IsActive, active)
+                .SetProperty(m => m.ApprovedByUserId, (Guid?)decidedByUserId)
+                .SetProperty(m => m.ApprovedAt, (DateTimeOffset?)now)
+                .SetProperty(m => m.UpdatedAt, (DateTimeOffset?)now), cancellationToken);
+    }
+
+    public Task<bool> HasAnyAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default) =>
+        dbContext.WorkspaceMemberships.AsNoTracking().AnyAsync(m => m.WorkspaceId == workspaceId && m.UserId == userId, cancellationToken);
 }

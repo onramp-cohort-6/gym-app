@@ -41,39 +41,6 @@ public sealed class GymAdminStubsController : ControllerBase
     public ActionResult<BaseResponse<ListResponse<MemberLookupDto>>> Lookup([FromQuery] string search) =>
         this.StubOk(new ListResponse<MemberLookupDto>(GymAdminSamples.Lookup(search)));
 
-    /// <summary>
-    /// Join requests (ER v4.2 join approval), offset page; status Pending (default) or Rejected. Needs checkin.manage
-    /// (Admin, Manager, Front desk), because Front desk has no users.read for the members list.
-    /// </summary>
-    [HttpGet("join-requests")]
-    [Stub]
-    [Authorize(Policy = PermissionCatalog.Policies.CheckInManage)]
-    [ProducesResponseType<BaseResponse<PagedResponse<JoinRequestRowDto>>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<PagedResponse<JoinRequestRowDto>>> GetJoinRequests(
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] GymMemberStatus? status = null)
-    {
-        var wanted = status ?? GymMemberStatus.Pending;
-        return this.StubOk(StubPaging.Offset(GymAdminSamples.JoinRequests.Where(r => r.Status == wanted).ToList(), page, pageSize));
-    }
-
-    /// <summary>Approve a pending join: the membership becomes Active. Needs checkin.manage.</summary>
-    [HttpPost("members/{userId:guid}/approve")]
-    [Stub]
-    [StubErrors("Member.NotFound", "Member.NotPending")]
-    [Authorize(Policy = PermissionCatalog.Policies.CheckInManage)]
-    [ProducesResponseType<BaseResponse<JoinDecisionDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<JoinDecisionDto>> ApproveJoin(Guid userId) =>
-        this.StubOk(new JoinDecisionDto(userId, GymMemberStatus.Active, GymSamples.Now));
-
-    /// <summary>Reject a pending join, with an optional reason for the member's notification (not stored). Needs checkin.manage.</summary>
-    [HttpPost("members/{userId:guid}/reject")]
-    [Stub]
-    [StubErrors("Member.NotFound", "Member.NotPending")]
-    [Authorize(Policy = PermissionCatalog.Policies.CheckInManage)]
-    [ProducesResponseType<BaseResponse<JoinDecisionDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<JoinDecisionDto>> RejectJoin(Guid userId, [FromBody] RejectJoinRequest request) =>
-        this.StubOk(new JoinDecisionDto(userId, GymMemberStatus.Rejected, GymSamples.Now));
-
     /// <summary>Dashboard tiles: members today, check-ins, bookings, overdue dues, open reports, comeback results.</summary>
     [HttpGet("dashboard")]
     [Stub]

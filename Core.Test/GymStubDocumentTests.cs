@@ -71,24 +71,19 @@ public sealed class GymStubDocumentTests(PgContainerFixture fixture) : Integrati
     }
 
     /// <summary>
-    /// The join-request list and the approve and reject routes are M1 stubs; approve and reject list their error codes.
+    /// The join-request list and the approve and reject routes are real M1 routes since M1.17-B: no longer marked as stubs.
     /// </summary>
     [Theory]
     [InlineData("/api/v1/gyms/mine/join-requests", "get", false)]
     [InlineData("/api/v1/gyms/mine/members/{userId}/approve", "post", true)]
     [InlineData("/api/v1/gyms/mine/members/{userId}/reject", "post", true)]
-    public async Task Join_request_routes_are_m1_stubs(string path, string method, bool listsErrors)
+    public async Task Join_request_routes_are_real_m1_routes(string path, string method, bool unused)
     {
         using var doc = await GetDocumentAsync();
         var operation = doc.RootElement.GetProperty("paths").GetProperty(path).GetProperty(method);
 
-        Assert.True(operation.GetProperty("x-stub").GetBoolean());
+        Assert.False(operation.TryGetProperty("x-stub", out _));
         Assert.Equal([M1], operation.GetProperty("tags").EnumerateArray().Select(t => t.GetString()!).ToArray());
-        if (listsErrors)
-        {
-            Assert.Equal(["Member.NotFound", "Member.NotPending"],
-                operation.GetProperty("x-error-codes").EnumerateArray().Select(e => e.GetString()!).ToArray());
-        }
     }
 
     private static JsonElement Schemas(JsonDocument doc) => doc.RootElement.GetProperty("components").GetProperty("schemas");
