@@ -47,18 +47,6 @@ export type MfaVerifyLocationState = {
     email?: string
 }
 
-/** Register only returns the new user's id — it does not log the user in. */
-export type SignUpResponse = string
-
-export type SignUpCredential = {
-    firstName: string
-    lastName: string
-    email: string
-    password: string
-    /** Optional — follows the shared username rules (see `usernameRules.ts`). */
-    username?: string
-}
-
 /** `identifier` is an email or a username; the backend always answers success. */
 export type ForgotPassword = {
     identifier: string

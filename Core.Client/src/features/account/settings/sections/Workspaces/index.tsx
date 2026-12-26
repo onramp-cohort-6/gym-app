@@ -7,6 +7,8 @@ import toast from '@/kit/ui/toast'
 import { showApiErrorToast as showErrorToast } from '@/utils/apiErrorToast'
 import { tokenProvider } from '@/core'
 import { useAuth } from '@/auth'
+import { useMePolicy } from '@/hooks/useMePolicy'
+import { FEATURE_KEYS } from '@/configs/featureKeys'
 import {
     apiGetMyWorkspaces,
     apiSwitchWorkspace,
@@ -29,6 +31,10 @@ import {
 const WorkspacesSection = () => {
     const { user } = useAuth()
     const isSuperAdmin = user.authority?.includes('super_admin') ?? false
+    // Create gym: platform admin only, and only while the workspaceCreation feature is on (M1.20-D).
+    const { isFeatureEnabled } = useMePolicy()
+    const canCreate =
+        isSuperAdmin && isFeatureEnabled(FEATURE_KEYS.workspaceCreation)
 
     const [workspaces, setWorkspaces] = useState<WorkspaceMembership[]>([])
     const [isLoading, setIsLoading] = useState(false)
@@ -109,14 +115,16 @@ const WorkspacesSection = () => {
                             each.
                         </p>
                     </div>
-                    <Link to="/workspaces/new">
-                        <Button
-                            variant="default"
-                            icon={<PiPlusCircleDuotone />}
-                        >
-                            Create new workspace
-                        </Button>
-                    </Link>
+                    {canCreate && (
+                        <Link to="/workspaces/new">
+                            <Button
+                                variant="default"
+                                icon={<PiPlusCircleDuotone />}
+                            >
+                                Create new workspace
+                            </Button>
+                        </Link>
+                    )}
                 </div>
 
                 <div className="flex flex-col gap-2">

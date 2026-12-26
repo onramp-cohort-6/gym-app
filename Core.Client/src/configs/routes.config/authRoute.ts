@@ -1,5 +1,4 @@
 import { lazy } from 'react'
-import { lazySignUpOpen } from '@/components/FeatureGuard/lazySignUpOpen'
 import type { Routes } from '@/kit/types/routes'
 
 const authRoute: Routes = [
@@ -12,7 +11,8 @@ const authRoute: Routes = [
     {
         key: 'signUp',
         path: `/sign-up`,
-        component: lazySignUpOpen(() => import('@/features/auth/SignUp')),
+        // The website has no sign-up (M1.20-D): an old link goes to sign-in.
+        component: lazy(() => import('@/components/RedirectToSignIn')),
         authority: [],
     },
     {

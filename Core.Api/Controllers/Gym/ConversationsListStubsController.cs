@@ -12,7 +12,7 @@ namespace Core.Api.Controllers.Gym;
 
 /// <summary>
 /// M8 chats list and unread badge (contract "M8 General channel and chats list", feature key <c>gym.chat</c>). Stubs.
-/// The <c>/conversations/{id}</c> routes are in Layla's direct-chat stubs.
+/// The <c>/conversations/{id}</c> routes are real in <c>ConversationsController</c>.
 /// </summary>
 [ApiController]
 [Route("api/v1/conversations")]
