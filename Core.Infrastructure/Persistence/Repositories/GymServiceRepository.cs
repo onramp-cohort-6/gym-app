@@ -59,8 +59,9 @@ public sealed class GymServiceRepository(CoreDbContext dbContext) : IGymServiceR
             session.ServiceId,
             session.StartsAt,
             session.Capacity,
-            // A place is held by Approved, CancelRequested and Attended bookings (BookingStatusRules.HoldsPlace).
-            dbContext.Bookings.Count(b => b.SessionId == session.Id && BookingStatusRules.HoldsPlace.Contains(b.Status)),
+            // A place is taken once approved; it stays taken while a cancellation waits for staff.
+            dbContext.Bookings.Count(b => b.SessionId == session.Id
+                && (b.Status == BookingStatus.Approved || b.Status == BookingStatus.CancelRequested)),
             coach == null ? null : coach.Id,
             coach.FirstName,
             coach.LastName,
