@@ -1265,6 +1265,94 @@
       }
     }
   },
+  "reservationsActive": "Active",
+  "reservationsHistory": "History",
+  "reservationsActiveEmpty": "No reservations to collect",
+  "reservationsActiveEmptyMessage": "What you reserve in the shop appears here.",
+  "reservationsHistoryEmpty": "Nothing here yet",
+  "reservationsHistoryEmptyMessage": "Collected, cancelled and expired reservations appear here.",
+  "reservationsGoToShop": "Go to the shop",
+  "reservationsShowMore": "Show more",
+  "reservationStatusReserved": "Reserved",
+  "reservationStatusCollected": "Collected",
+  "reservationStatusCancelled": "Cancelled",
+  "reservationStatusExpired": "Expired",
+  "reservationStatusOther": "Unknown status",
+  "reservationDetails": "{number} · Quantity: {quantity}",
+  "@reservationDetails": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationMadeOn": "Reserved {date}",
+  "@reservationMadeOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationHoursLeft": "{hours, plural, =1{1 hour left} other{{hours} hours left}}",
+  "@reservationHoursLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "reservationMinutesLeft": "{minutes, plural, =1{1 minute left} other{{minutes} minutes left}}",
+  "@reservationMinutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reservationTimePassed": "The time to collect it has passed",
+  "reservationPaidAtCounter": "{price} paid at the counter",
+  "@reservationPaidAtCounter": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationPointsReturned": "{points} returned",
+  "@reservationPointsReturned": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationCancel": "Cancel reservation",
+  "reservationCancelTitle": "Cancel this reservation?",
+  "reservationCancelPoints": "{points} will return to your balance.",
+  "@reservationCancelPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationCancelCounter": "The product goes back on the shelf. You have nothing to pay.",
+  "reservationKeep": "Keep it",
+  "reservationCancelled": "Reservation cancelled",
+  "reservationCancelledPoints": "Reservation cancelled. {points} returned.",
+  "@reservationCancelledPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationNotOpen": "This reservation was already closed.",
+  "reservationCancelFailed": "We couldn't cancel it. Please try again.",
   "postDetailOptions": "Post options",
   "postDetailReport": "Report post",
   "postDetailDelete": "Delete post",

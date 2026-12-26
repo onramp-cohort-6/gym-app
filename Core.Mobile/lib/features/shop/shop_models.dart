@@ -93,6 +93,9 @@ enum ShopError {
   quantityAboveMax('Shop.QuantityAboveMax'),
   insufficientPoints('Shop.InsufficientPoints'),
   pointsNotAccepted('Shop.PointsNotAccepted'),
+  reservationNotFound('Shop.ReservationNotFound'),
+  cancelNotAllowed('Shop.CancelNotAllowed'),
+  reservationNotOpen('Shop.ReservationNotOpen'),
 
   /// A code this app does not know yet.
   other('');
@@ -142,6 +145,76 @@ class CreatedReservation {
 
   /// The member's points after it.
   final int balance;
+}
+
+/// The state of a reservation.
+enum ReservationStatus {
+  reserved('Reserved'),
+  collected('Collected'),
+  cancelled('Cancelled'),
+  expired('Expired'),
+
+  /// A status this app does not know yet. It is still listed.
+  other('');
+
+  const ReservationStatus(this.code);
+
+  final String code;
+
+  static ReservationStatus fromCode(String code) =>
+      values.firstWhere((status) => status.code == code, orElse: () => other);
+}
+
+/// The `view` filter of `GET /me/shop-reservations`.
+enum ReservationView { active, history }
+
+/// One row of `GET /me/shop-reservations`.
+class ShopReservation {
+  const ShopReservation({
+    required this.id,
+    required this.number,
+    required this.itemId,
+    required this.itemName,
+    required this.photoUrl,
+    required this.quantity,
+    required this.status,
+    required this.payWith,
+    required this.pointsSpent,
+    required this.amountDue,
+    required this.reservedAt,
+    required this.expiresAt,
+    required this.canCancel,
+  });
+
+  final String id;
+  final String number;
+  final String itemId;
+  final String itemName;
+  final String? photoUrl;
+  final int quantity;
+  final ReservationStatus status;
+  final PayWith payWith;
+  final int pointsSpent;
+  final double amountDue;
+
+  /// UTC.
+  final DateTime reservedAt;
+
+  /// UTC.
+  final DateTime expiresAt;
+
+  /// Decided by the server, from the product and the status.
+  final bool canCancel;
+}
+
+/// One cursor page of reservations, newest first.
+class ShopReservationsPage {
+  const ShopReservationsPage({required this.items, required this.nextCursor});
+
+  final List<ShopReservation> items;
+
+  /// Null on the last page.
+  final String? nextCursor;
 }
 
 /// One offset page of `GET /shop/items`.

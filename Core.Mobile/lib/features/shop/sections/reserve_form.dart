@@ -153,7 +153,8 @@ class _ReserveFormState extends State<ReserveForm> {
         ShopError.quantityAboveMax => tooMany,
         ShopError.insufficientPoints => l10n.shopNotEnoughPoints,
         ShopError.pointsNotAccepted => l10n.shopPointsNotAccepted,
-        ShopError.other => l10n.errorMessage,
+        // The rest belong to cancelling.
+        _ => l10n.errorMessage,
       },
       _ => null,
     };

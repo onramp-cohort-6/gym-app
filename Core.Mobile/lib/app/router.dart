@@ -56,6 +56,7 @@ import 'package:gymhive/features/points/points_history_page.dart';
 import 'package:gymhive/features/points/points_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
 import 'package:gymhive/features/shop/product_page.dart';
+import 'package:gymhive/features/shop/reservations_page.dart';
 import 'package:gymhive/features/shop/reserve_page.dart';
 import 'package:gymhive/features/shop/shop_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
@@ -613,10 +614,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  _placeholder(
-                    AppRoutes.profile,
-                    AppRoutes.reservations,
-                    AppScreen.myReservations,
+                  GoRoute(
+                    path: 'reservations',
+                    builder: (context, state) => const ReservationsPage(),
                   ),
                   GoRoute(
                     path: AppRoutes.editProfile.substring(
