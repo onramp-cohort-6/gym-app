@@ -10885,7 +10885,7 @@
         "tags": [
           "M1 Identity and gyms"
         ],
-        "operationId": "GymAdmin_GetSettings",
+        "operationId": "GymSettings_GetSettings",
         "responses": {
           "200": {
             "description": "OK",
@@ -10912,14 +10912,13 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "put": {
         "tags": [
           "M1 Identity and gyms"
         ],
-        "operationId": "GymAdmin_UpdateSettings",
+        "operationId": "GymSettings_UpdateSettings",
         "requestBody": {
           "content": {
             "application/json": {
@@ -10966,10 +10965,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "GymSettings.RadiusOutOfRange"
         ]
       }
     },
@@ -31820,7 +31815,10 @@
             "format": "int32"
           },
           "joinRequiresApproval": {
-            "type": "boolean"
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
