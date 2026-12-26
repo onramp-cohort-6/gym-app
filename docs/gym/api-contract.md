@@ -240,8 +240,8 @@ Attendance has no route of its own: the server marks a booking Attended when the
 
 | From | To | When | Place |
 |---|---|---|---|
-| Requested | Approved | session Scheduled and not started | needs a free place |
-| Requested | Rejected | always | none |
+| Requested | Approved | before the start only, and the session must be Scheduled (else 409 `Session.NotBookable`) | needs a free place |
+| Requested | Rejected | always (also after the start) | none |
 | Approved | Cancelled | before the start only (after it staff use NoShow) | frees the place |
 | Approved | Attended, NoShow | after the start only | Attended keeps it, NoShow frees it |
 | CancelRequested | Cancelled | always (staff accept the member's request) | frees the place |
