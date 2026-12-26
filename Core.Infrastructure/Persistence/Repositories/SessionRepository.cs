@@ -118,6 +118,12 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
     public Task<int> CountTakenAsync(Guid sessionId, CancellationToken cancellationToken = default)
         => dbContext.Bookings.AsNoTracking().CountAsync(b => b.SessionId == sessionId && BookingStatusRules.HoldsPlace.Contains(b.Status), cancellationToken);
 
+    public Task<Booking?> PeekBookingAsync(Guid id, CancellationToken cancellationToken = default)
+        => dbContext.Bookings.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
+
+    public Task<Booking?> GetBookingAsync(Guid id, CancellationToken cancellationToken = default)
+        => dbContext.Bookings.FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
+
     public void Add(Booking booking) => dbContext.Bookings.Add(booking);
 
     public void Add(Session session) => dbContext.Sessions.Add(session);

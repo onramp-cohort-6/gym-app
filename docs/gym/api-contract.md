@@ -239,6 +239,15 @@ Feature key: `gym.services`.
 - An inactive service is 404 `Service.NotFound` without `services.manage`, like another gym's id.
 - 422 `Validation.Failed`: name 1 to 100 characters, description at most 2000, `durationMinutes` 1 to 1440, `defaultCapacity` 1 to 1000, `price` null or 0 and up with at most 2 decimals, or a `cursor` the server did not send.
 
+`POST /bookings/{id}/withdraw` and `POST /bookings/{id}/cancel` (M3.6-B, #180), a member on their own booking:
+
+- Someone else's booking, a missing id and another gym's id are the same 404 `Booking.NotFound`. An API key or a support session is 403 `Booking.NotAllowed`.
+- Both take the session row lock first (like booking and approving) and read the booking again under it, so two cancels of one booking, or a cancel and an approval, run in turn.
+- Withdraw: only a `Requested` booking whose session is `Scheduled` and has not started, else 409 `Booking.WithdrawNotAllowed`. The booking becomes `Withdrawn` and the member can ask again.
+- Cancel: only an `Approved` booking (a Requested one is withdrawn instead) whose session is `Scheduled` and has not started, else 409 `Booking.CancelNotAllowed`. More than `BookingCancelWindowHours` before the start (the gym setting, 12 when the gym has no settings row) it becomes `Cancelled` at once and the place is free; at or inside the window it becomes `CancelRequested`, still holds its place, and staff decide with `PUT /bookings/{id}/status`. A second cancel of a `CancelRequested` booking is 409.
+- Staff are not notified of a cancel request yet (`IGymNotifier` only logs until M10.1-B, #174); they find it in the bookings list.
+- Both are activity-logged (`Booking` / `Withdrawn`, `Cancelled`, `CancelRequested`). Neither uses the Idempotency-Key: a repeat is a 409.
+
 Attendance has no route of its own: the server marks a booking Attended when the booked member checks in, and staff correct it with `PUT /bookings/{id}/status`.
 
 ### M8 General channel and chats list (F22)

@@ -7862,11 +7862,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Booking.NotFound",
-          "Booking.WithdrawNotAllowed"
         ]
       }
     },
@@ -7913,11 +7908,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Booking.NotFound",
-          "Booking.CancelNotAllowed"
         ]
       }
     },
