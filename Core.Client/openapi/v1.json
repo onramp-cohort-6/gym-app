@@ -12668,8 +12668,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/me/check-ins": {
