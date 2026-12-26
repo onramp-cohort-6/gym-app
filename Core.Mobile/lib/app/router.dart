@@ -27,6 +27,8 @@ import 'package:gymhive/features/chats/general_channel_page.dart';
 import 'package:gymhive/features/check_in/check_in_models.dart';
 import 'package:gymhive/features/check_in/check_in_page.dart';
 import 'package:gymhive/features/check_in/check_in_result_page.dart';
+import 'package:gymhive/features/create_post/create_post_page.dart';
+import 'package:gymhive/features/create_post/media_upload_page.dart';
 import 'package:gymhive/features/explore/explore_page.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_page.dart';
 import 'package:gymhive/features/home/home_page.dart';
@@ -49,12 +51,14 @@ import 'package:gymhive/features/partners/partner_requests_page.dart';
 import 'package:gymhive/features/partners/partners_page.dart';
 import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
 import 'package:gymhive/features/partners/train_together_sheet.dart';
+import 'package:gymhive/features/post_detail/post_detail_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/points/points_history_page.dart';
 import 'package:gymhive/features/points/points_page.dart';
 import 'package:gymhive/features/profile/profile_page.dart';
 import 'package:gymhive/features/shop/product_page.dart';
+import 'package:gymhive/features/shop/reservations_page.dart';
 import 'package:gymhive/features/shop/reserve_page.dart';
 import 'package:gymhive/features/shop/shop_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
@@ -345,11 +349,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.home,
                 builder: (context, state) => const HomePage(),
                 routes: [
-                  _placeholder(
-                    AppRoutes.home,
-                    AppRoutes.postPattern,
-                    AppScreen.postDetail,
-                    idParam: 'postId',
+                  GoRoute(
+                    path: AppRoutes.postPattern.substring(
+                      AppRoutes.home.length + 1,
+                    ),
+                    builder: (context, state) =>
+                        PostDetailPage(postId: state.pathParameters['postId']!),
                   ),
                   GoRoute(
                     path: AppRoutes.notifications.substring(
@@ -611,10 +616,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  _placeholder(
-                    AppRoutes.profile,
-                    AppRoutes.reservations,
-                    AppScreen.myReservations,
+                  GoRoute(
+                    path: 'reservations',
+                    builder: (context, state) => const ReservationsPage(),
                   ),
                   GoRoute(
                     path: AppRoutes.editProfile.substring(
@@ -703,14 +707,24 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.gymSwitcher,
         builder: (context, state) => const GymSwitcherPage(),
       ),
-      top(
-        AppRoutes.createContent,
-        AppScreen.createContent,
+      GoRoute(
+        path: AppRoutes.createContent,
+        // Covers the nested page too.
+        redirect: (context, state) =>
+            ref.read(featureSwitchesProvider).isEnabled(FeatureKeys.social)
+            ? null
+            : AppRoutes.home,
+        builder: (context, state) => const CreatePostPage(),
         routes: [
-          _placeholder(
-            AppRoutes.createContent,
-            AppRoutes.mediaUpload,
-            AppScreen.mediaUpload,
+          GoRoute(
+            path: AppRoutes.mediaUpload.substring(
+              AppRoutes.createContent.length + 1,
+            ),
+            // Only the form opens it, with the caption to send.
+            redirect: (context, state) =>
+                state.extra is String ? null : AppRoutes.createContent,
+            builder: (context, state) =>
+                MediaUploadPage(caption: state.extra! as String),
           ),
         ],
       ),

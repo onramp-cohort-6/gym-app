@@ -1,4 +1,5 @@
 using Core.Domain.Gyms;
+using Core.Domain.Points;
 
 namespace Core.Application.Common.Interfaces.Repositories;
 
@@ -25,6 +26,8 @@ public interface IGymRepository
     void Add(GymSettings settings);
 
     void Add(MemberProfile profile);
+
+    void Add(PointRule rule);
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

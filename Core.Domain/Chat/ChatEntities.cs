@@ -86,7 +86,7 @@ public sealed class Message : AuditableEntity, IGymScoped
     public Guid SenderUserId { get; set; }
     public string Body { get; set; } = null!;
 
-    /// <summary>The story this message replies to (partners only). Plain id for now: <c>Posts</c> is added by Module 7, which adds the foreign key.</summary>
+    /// <summary>The story this message replies to (partners only).</summary>
     public Guid? ReplyToStoryId { get; set; }
 
     public MessageStatus Status { get; set; } = MessageStatus.Sent;

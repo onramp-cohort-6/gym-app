@@ -23,7 +23,8 @@ const MESSAGE = {
  */
 const MemberDetails = () => {
     const { t } = useTranslation()
-    const { status, member, currency, reload } = useMemberDetails()
+    const { status, member, currency, showAccounting, reload } =
+        useMemberDetails()
     const leaveChoice = useLeaveChoice(member, reload)
 
     return (
@@ -44,13 +45,18 @@ const MemberDetails = () => {
                             choice={leaveChoice}
                         />
                     )}
-                    <div className="grid items-start gap-4 lg:grid-cols-2">
-                        <SubscriptionCard
-                            subscription={member.currentSubscription}
-                            currency={currency}
-                        />
-                        <DuesCard dues={member.openDues} currency={currency} />
-                    </div>
+                    {showAccounting && (
+                        <div className="grid items-start gap-4 lg:grid-cols-2">
+                            <SubscriptionCard
+                                subscription={member.currentSubscription}
+                                currency={currency}
+                            />
+                            <DuesCard
+                                dues={member.openDues}
+                                currency={currency}
+                            />
+                        </div>
+                    )}
                 </div>
             )}
             {status !== 'loading' && status !== 'ready' && (

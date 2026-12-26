@@ -24,6 +24,7 @@ dependencies:
   material_symbols_icons: ^4.2960.0
   material_ui: ^1.13.0
   mobile_scanner: ^7.5.1
+  signalr_netcore: ^1.4.4 # Live events (lib/infrastructure/api/realtime_api.dart).
 
 dev_dependencies:
   flutter_test:

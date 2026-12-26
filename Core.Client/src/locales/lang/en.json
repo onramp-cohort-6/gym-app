@@ -951,6 +951,17 @@
             "reasonTooLong": "At most 200 characters"
         },
         "unavailable": "Not available yet.",
+        "dashboard": {
+            "membersToday": "Members today",
+            "checkInsToday": "Check-ins today",
+            "bookingsToday": "Bookings today",
+            "overdueDues": "Overdue dues",
+            "openReports": "Open reports",
+            "comeback": "Members who came back",
+            "comebackNote": "Still being followed: {{tracked}}",
+            "loadFailed": "Could not load the dashboard.",
+            "retry": "Try again"
+        },
         "bookings": {
             "title": "Booking requests",
             "search": "Search by member name",

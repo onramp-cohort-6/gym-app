@@ -57,14 +57,14 @@ void main() {
     // The button is on screens that are not built yet.
     ProviderScope.containerOf(tester.element(find.byType(GymhiveApp)))
         .read(routerProvider)
-        .go(AppRoutes.createContent);
+        .go(AppRoutes.membership);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Switch to Arabic'));
     await tester.pumpAndSettle();
-    expect(title('إنشاء محتوى'), findsOneWidget);
+    expect(title('العضوية'), findsOneWidget);
 
     await tester.tap(find.byTooltip('التبديل إلى الإنجليزية'));
     await tester.pumpAndSettle();
-    expect(title('Create'), findsOneWidget);
+    expect(title('Membership'), findsOneWidget);
   });
 }
