@@ -91,6 +91,9 @@ public sealed class DemoDataSeedTests(PgContainerFixture pg) : IntegrationTestBa
             Assert.Equal(demo.JoinCode, settings.JoinCode);
             Assert.Equal(demo.RequiresApproval, settings.JoinRequiresApproval);
             Assert.NotEmpty(settings.CheckInQrToken);
+            Assert.Equal(GymSettings.DefaultBookingCancelWindowHours, settings.BookingCancelWindowHours);
+            Assert.Equal(GymSettings.DefaultDailyPointCap, settings.DailyPointCap);
+            Assert.Equal(1, settings.NextReservationNumber);
             Assert.Equal(9, await db.PointRules.IgnoreQueryFilters().CountAsync(r => r.WorkspaceId == id));
         }
 

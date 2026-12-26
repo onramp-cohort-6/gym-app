@@ -60,6 +60,7 @@ public static class DemoDataSeeder
             {
                 WorkspaceId = gymId, JoinCode = gym.JoinCode, JoinCodeActive = true, CheckInQrToken = JoinCodes.GenerateQrToken(),
                 JoinRequiresApproval = gym.RequiresApproval,
+                BookingCancelWindowHours = GymSettings.DefaultBookingCancelWindowHours,
                 Latitude = 33.8938m + gym.Number * 0.01m, Longitude = 35.5018m + gym.Number * 0.01m,
                 Address = $"Demo street {gym.Number}, Beirut", Phone = "+961 70 000 00" + gym.Number,
                 Description = "Demo gym. Not a real business.",
