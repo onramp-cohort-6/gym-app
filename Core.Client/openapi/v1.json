@@ -15110,15 +15110,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Service.NotFound",
-          "Session.OutsideCoachHours",
-          "Session.CoachTimeOff",
-          "Session.CoachBusy",
-          "Session.SpaceBusy",
-          "Session.InPast"
         ]
       }
     },

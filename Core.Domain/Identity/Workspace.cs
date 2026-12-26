@@ -45,6 +45,9 @@ public sealed class Workspace : AuditableEntity
     /// </summary>
     public WorkspaceKind Kind { get; init; } = WorkspaceKind.Personal;
 
+    /// <summary>Only a Managed workspace acts as a gym; a Personal one is just a sign-up's own space.</summary>
+    public bool IsGym => Kind == WorkspaceKind.Managed;
+
     /// <summary>
     /// Managed organisations only: members whose password was last set before this moment
     /// must choose a new one at their next request. Null = no requirement; clearing it frees

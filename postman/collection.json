@@ -122,6 +122,10 @@
     {
       "key": "timeOffId",
       "value": ""
+    },
+    {
+      "key": "serviceId",
+      "value": ""
     }
   ],
   "item": [
@@ -6417,6 +6421,45 @@
                 "{{timeOffId}}"
               ],
               "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "item": [
+        {
+          "name": "Create Session",
+          "description": "Creates one session, or a weekly series when repeatUntil is set (4 weeks, all or nothing). Gym-local date and time (ddMMyyyy, HH:mm). spaceId is optional and must be a real space. services.manage; needs the gym.services feature. Store a service id as {{serviceId}}.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sessions"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"coachUserId\": \"{{coachUserId}}\",\n  \"spaceId\": null,\n  \"localDate\": \"04012027\",\n  \"startTime\": \"10:00\",\n  \"capacity\": null,\n  \"repeatUntil\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }

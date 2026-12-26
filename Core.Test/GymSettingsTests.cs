@@ -17,7 +17,7 @@ public sealed class GymSettingsTests(PgContainerFixture pg) : IntegrationTestBas
 {
     private async Task<(Workspace Gym, User Admin)> SeedGymWithAdminAsync(bool joinRequiresApproval = true)
     {
-        var gym = new Workspace { Id = Guid.NewGuid(), Name = $"gym-{Uid()}", TimeZone = "Asia/Riyadh" };
+        var gym = new Workspace { Id = Guid.NewGuid(), Name = $"gym-{Uid()}", TimeZone = "Asia/Riyadh", Kind = WorkspaceKind.Managed };
         var adminId = Guid.NewGuid();
         var admin = new User
         {
@@ -181,5 +181,52 @@ public sealed class GymSettingsTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.Equal("Workspace.NotAdmin", read.Error.Code);
         Assert.Equal("Workspace.NotAdmin", write.Error.Code);
         Assert.True((await ReadAsync(gym.Id)).JoinRequiresApproval);
+    }
+
+    /// <summary>
+    /// An admin of a Personal workspace (not a gym) can neither read nor change the gym settings: 403 Gym.NotAGym,
+    /// and nothing is created for that workspace.
+    /// </summary>
+    [Fact]
+    public async Task Settings_are_refused_in_a_personal_workspace()
+    {
+        var personal = new Workspace { Id = Guid.NewGuid(), Name = $"personal-{Uid()}", TimeZone = "Asia/Riyadh" };
+        var adminId = Guid.NewGuid();
+        var admin = new User
+        {
+            Id = adminId,
+            Email = $"p-{Uid()}@test.local",
+            PasswordHash = "x",
+            IsActive = true,
+            Mfa = new MfaSettings { UserId = adminId },
+            Notifications = new NotificationSettings { UserId = adminId },
+        };
+        await using (var seed = SeedDb())
+        {
+            seed.Workspaces.Add(personal);
+            seed.Users.Add(admin);
+            seed.WorkspaceMemberships.Add(new WorkspaceMembership
+            {
+                Id = Guid.NewGuid(),
+                UserId = adminId,
+                WorkspaceId = personal.Id,
+                RoleId = AdminRoleId,
+                IsActive = true,
+                JoinedAt = DateTimeOffset.UtcNow,
+            });
+            await seed.SaveChangesAsync();
+        }
+
+        await using var ctx = As(admin.Id, admin.Email!, workspaceId: personal.Id);
+        var read = await ctx.Sender.Send(new GetGymSettingsQuery());
+        var write = await ctx.Sender.Send(new UpdateGymSettingsCommand(Request(false)));
+
+        Assert.Equal("Gym.NotAGym", read.Error.Code);
+        Assert.Equal("Gym.NotAGym", write.Error.Code);
+
+        var scope = new TenantScope(NullLogger<TenantScope>.Instance);
+        using (scope.Bypass("test read"))
+        await using (var db = new CoreDbContext(new DbContextOptionsBuilder<CoreDbContext>().UseNpgsql(pg.ConnectionString).Options, scope))
+            Assert.False(await db.GymSettings.AnyAsync(s => s.WorkspaceId == personal.Id));
     }
 }

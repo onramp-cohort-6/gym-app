@@ -11,6 +11,7 @@ namespace Core.Application.Features.Gyms.Queries.GetGymSettings;
 public sealed class GetGymSettingsQueryHandler(
     ICallerContextService callerContextService,
     IGymRepository gymRepository,
+    IWorkspaceRepository workspaceRepository,
     IWorkspaceMembershipRepository workspaceMembershipRepository) : IRequestHandler<GetGymSettingsQuery, Result<GymSettingsDto>>
 {
     public async Task<Result<GymSettingsDto>> Handle(GetGymSettingsQuery request, CancellationToken cancellationToken)
@@ -20,8 +21,13 @@ public sealed class GetGymSettingsQueryHandler(
             return Result<GymSettingsDto>.Failure(callerResult.Error);
         var caller = callerResult.Value!;
 
-        if (!await WorkspaceAdminGuard.IsAdminAsync(caller, caller.WorkspaceId, workspaceMembershipRepository, cancellationToken))
-            return Result<GymSettingsDto>.Failure(Error.Forbidden("Workspace.NotAdmin", "You must be an admin of this gym to see its settings."));
+        var workspace = await workspaceRepository.GetByIdAsync(caller.WorkspaceId, cancellationToken);
+        if (workspace is null)
+            return Result<GymSettingsDto>.Failure(Error.NotFound("Workspace.NotFound", "Gym not found."));
+
+        var guard = await GymAdminGuard.CheckAsync(caller, workspace, workspaceMembershipRepository, cancellationToken);
+        if (!guard.IsSuccess)
+            return Result<GymSettingsDto>.Failure(guard.Error);
 
         var settings = await gymRepository.GetSettingsAsync(caller.WorkspaceId, cancellationToken) ?? new GymSettings();
         return Result<GymSettingsDto>.Success(GymSettingsMapping.ToDto(settings));

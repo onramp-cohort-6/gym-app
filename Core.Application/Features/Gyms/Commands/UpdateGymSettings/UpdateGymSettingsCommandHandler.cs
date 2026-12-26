@@ -11,6 +11,7 @@ namespace Core.Application.Features.Gyms.Commands.UpdateGymSettings;
 public sealed class UpdateGymSettingsCommandHandler(
     ICallerContextService callerContextService,
     IGymRepository gymRepository,
+    IWorkspaceRepository workspaceRepository,
     IWorkspaceMembershipRepository workspaceMembershipRepository,
     IActivityLogService activityLogService) : IRequestHandler<UpdateGymSettingsCommand, Result<GymSettingsDto>>
 {
@@ -21,8 +22,13 @@ public sealed class UpdateGymSettingsCommandHandler(
             return Result<GymSettingsDto>.Failure(callerResult.Error);
         var caller = callerResult.Value!;
 
-        if (!await WorkspaceAdminGuard.IsAdminAsync(caller, caller.WorkspaceId, workspaceMembershipRepository, cancellationToken))
-            return Result<GymSettingsDto>.Failure(Error.Forbidden("Workspace.NotAdmin", "You must be an admin of this gym to change its settings."));
+        var workspace = await workspaceRepository.GetByIdAsync(caller.WorkspaceId, cancellationToken);
+        if (workspace is null)
+            return Result<GymSettingsDto>.Failure(Error.NotFound("Workspace.NotFound", "Gym not found."));
+
+        var guard = await GymAdminGuard.CheckAsync(caller, workspace, workspaceMembershipRepository, cancellationToken);
+        if (!guard.IsSuccess)
+            return Result<GymSettingsDto>.Failure(guard.Error);
 
         var body = request.Settings;
         if (body.CheckInRadiusMeters is < UpdateGymSettingsCommandValidator.MinRadiusMeters or > UpdateGymSettingsCommandValidator.MaxRadiusMeters)
