@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -5,6 +6,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
+import 'package:gymhive/app/app.dart';
+import 'package:gymhive/app/feature_switches.dart';
+import 'package:gymhive/app/locale_provider.dart';
+import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/create_post/create_post_photo.dart';
 import 'package:gymhive/features/create_post/create_post_providers.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
@@ -12,6 +17,7 @@ import 'package:gymhive/infrastructure/api/media_api.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
+import 'feature_switches_test.dart' show policy;
 import 'support/fake_http.dart';
 
 /// A photo whose left (or top) half is red and the other half blue.
@@ -26,6 +32,25 @@ Uint8List photoOf(int width, int height) {
   return img.encodePng(photo);
 }
 
+/// Holds back the answer to [heldPath] until [hold] completes.
+class _HeldAdapter extends FakeHttpAdapter {
+  _HeldAdapter(super.respond);
+
+  String? heldPath;
+  final hold = Completer<void>();
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final answer = await super.fetch(options, requestStream, cancelFuture);
+    if (options.uri.path == heldPath) await hold.future;
+    return answer;
+  }
+}
+
 /// The API and the storage behind the app. The API answers by path; [fail]
 /// makes one path answer an error until it is cleared.
 class FakeServer {
@@ -35,15 +60,22 @@ class FakeServer {
   final List<String> mediaStatuses;
   final fail = <String, (int, String)>{};
   int storageStatus = 200;
+
+  /// While set, the photo picker does not return.
+  Completer<void>? holdPicker;
+
+  /// The features the gym has off, as `GET /me/policy` answers.
+  Set<String> off = {};
   int _asked = 0;
   int _uploads = 0;
 
-  late final api = FakeHttpAdapter((request) {
+  late final api = _HeldAdapter((request) {
     final path = request.path.toLowerCase();
     final error = fail[path];
     if (error != null) {
       return jsonBody(error.$1, {'status': false, 'code': error.$2});
     }
+    if (path == '/api/v1/me/policy') return jsonBody(200, ok(policy(off: off)));
     if (path == '/api/v1/media/uploads') {
       return jsonBody(
         200,
@@ -77,7 +109,7 @@ class FakeServer {
     return jsonBody(501, {'status': false, 'code': 'Stub.Disabled'});
   });
 
-  late final storage = FakeHttpAdapter(
+  late final storage = _HeldAdapter(
     (_) => ResponseBody.fromString('', storageStatus),
   );
 
@@ -119,7 +151,10 @@ ProviderContainer containerFor(FakeServer server, {Uint8List? photo}) {
         ),
       ),
       storageDioProvider.overrideWithValue(storage),
-      photoPickerProvider.overrideWithValue(() async => photo),
+      photoPickerProvider.overrideWithValue(() async {
+        await server.holdPicker?.future;
+        return photo;
+      }),
       mediaPollProvider.overrideWithValue((
         every: const Duration(milliseconds: 1),
         times: 5,
@@ -284,6 +319,209 @@ void main() {
       await done;
       expect(container.read(createPostProvider).photo, isNull);
       expect(server.sent('/api/v1/posts'), isEmpty);
+    });
+  });
+
+  group('the pages', () {
+    Future<ProviderContainer> open(
+      WidgetTester tester,
+      FakeServer server, {
+      Uint8List? photo,
+      String language = 'en',
+    }) async {
+      tester.view.physicalSize = const Size(400, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final container = containerFor(server, photo: photo);
+      container.read(localeProvider.notifier).select(Locale(language));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const GymhiveApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      container.read(routerProvider).push(AppRoutes.createContent);
+      await tester.pumpAndSettle();
+      return container;
+    }
+
+    /// Images are decoded and drawn outside the test's fake clock.
+    Future<void> settleImages(WidgetTester tester, bool Function() done) async {
+      for (var i = 0; i < 200 && !done(); i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(done(), isTrue);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose(WidgetTester tester, ProviderContainer c) async {
+      await tester.tap(find.text('Choose a photo'));
+      await settleImages(
+        tester,
+        () => c.read(createPostProvider).photo != null,
+      );
+    }
+
+    testWidgets('Publish stays off until a photo is chosen', (tester) async {
+      final c = await open(tester, FakeServer(), photo: photoOf(80, 40));
+      bool isOn() =>
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, 'Publish'),
+              )
+              .onPressed !=
+          null;
+      expect(isOn(), isFalse);
+      await choose(tester, c);
+      expect(isOn(), isTrue);
+      await tester.tap(find.byTooltip('Remove photo'));
+      await tester.pumpAndSettle();
+      expect(isOn(), isFalse);
+    });
+
+    testWidgets('Publish is off while a replacement photo is read', (
+      tester,
+    ) async {
+      final server = FakeServer();
+      final c = await open(tester, server, photo: photoOf(80, 40));
+      await choose(tester, c);
+
+      server.holdPicker = Completer();
+      await tester.tap(find.text('Choose another photo'));
+      await tester.pump();
+      final publish = find.widgetWithText(FilledButton, 'Publish');
+      expect(tester.widget<FilledButton>(publish).onPressed, isNull);
+
+      server.holdPicker!.complete();
+      await settleImages(tester, () => !c.read(createPostProvider).isPicking);
+      expect(tester.widget<FilledButton>(publish).onPressed, isNotNull);
+    });
+
+    testWidgets('back during the upload cancels it', (tester) async {
+      final server = FakeServer();
+      server.storage.heldPath = '/media/m1.jpg';
+      final c = await open(tester, server, photo: photoOf(80, 40));
+      await choose(tester, c);
+      await tester.tap(find.text('Publish'));
+      await settleImages(tester, () => server.storage.requests.isNotEmpty);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(c.read(routerProvider).state.uri.path, AppRoutes.createContent);
+
+      server.storage.hold.complete();
+      await tester.pumpAndSettle();
+      expect(server.sent('/api/v1/posts'), isEmpty);
+    });
+
+    testWidgets('back does nothing while the post is being sent', (
+      tester,
+    ) async {
+      final server = FakeServer();
+      server.api.heldPath = '/api/v1/posts';
+      final c = await open(tester, server, photo: photoOf(80, 40));
+      await choose(tester, c);
+      await tester.tap(find.text('Publish'));
+      await settleImages(tester, () => c.read(createPostProvider).isPosting);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(c.read(routerProvider).state.uri.path, AppRoutes.mediaUpload);
+
+      server.api.hold.complete();
+      await settleImages(
+        tester,
+        () => c.read(createPostProvider).stage == CreatePostStage.published,
+      );
+      expect(server.sent('/api/v1/posts'), hasLength(1));
+    });
+
+    testWidgets('a photo is published and Done goes Home', (tester) async {
+      final server = FakeServer();
+      final c = await open(tester, server, photo: photoOf(80, 40));
+      await choose(tester, c);
+      await tester.tap(find.text('Square'));
+      await tester.drag(find.byType(RawImage).first, const Offset(60, 0));
+      await tester.pumpAndSettle();
+      expect(c.read(createPostProvider).alignment.x, lessThan(0));
+      await tester.enterText(find.byType(TextField), 'Leg day');
+      await tester.tap(find.text('Publish'));
+      await settleImages(
+        tester,
+        () => c.read(createPostProvider).stage == CreatePostStage.published,
+      );
+      expect(find.text('Your gym can see your post now.'), findsOneWidget);
+      expect(
+        jsonDecode(server.sent('/api/v1/posts').single.data as String),
+        containsPair('caption', 'Leg day'),
+      );
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(c.read(routerProvider).state.uri.path, AppRoutes.home);
+    });
+
+    testWidgets('without storage it says so; back keeps the photo', (
+      tester,
+    ) async {
+      final server = FakeServer()
+        ..fail['/api/v1/media/uploads'] = (409, 'Media.StorageNotConfigured');
+      final c = await open(tester, server, photo: photoOf(80, 40));
+      await choose(tester, c);
+      await tester.tap(find.text('Publish'));
+      await settleImages(
+        tester,
+        () => c.read(createPostProvider).stage == CreatePostStage.failed,
+      );
+      expect(find.text('Your post was not published'), findsOneWidget);
+      expect(find.text('This feature is not available yet.'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Choose another photo'), findsOneWidget);
+      expect(c.read(createPostProvider).stage, CreatePostStage.editing);
+    });
+
+    testWidgets('a file that is not a photo shows a message', (tester) async {
+      final c = await open(
+        tester,
+        FakeServer(),
+        photo: Uint8List.fromList([1, 2, 3]),
+      );
+      await tester.tap(find.text('Choose a photo'));
+      await settleImages(tester, () => c.read(createPostProvider).isUnreadable);
+      expect(find.textContaining('could not be opened'), findsOneWidget);
+    });
+
+    testWidgets('with the social feed off the page does not open', (
+      tester,
+    ) async {
+      final server = FakeServer()..off = {FeatureKeys.social};
+      final c = await open(tester, server);
+      expect(c.read(routerProvider).state.uri.path, AppRoutes.home);
+      expect(find.text('Your story'), findsNothing);
+    });
+
+    testWidgets('an open page closes when the social feed is off', (
+      tester,
+    ) async {
+      final server = FakeServer();
+      final c = await open(tester, server);
+      expect(c.read(routerProvider).state.uri.path, AppRoutes.createContent);
+
+      server.off = {FeatureKeys.social};
+      c.read(activeGymIdProvider.notifier).set('g2');
+      await tester.pumpAndSettle();
+      expect(c.read(routerProvider).state.uri.path, AppRoutes.home);
+    });
+
+    testWidgets('the form is in Arabic', (tester) async {
+      await open(tester, FakeServer(), language: 'ar');
+      expect(find.text('اختر صورة'), findsOneWidget);
+      expect(find.text('نشر'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

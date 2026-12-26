@@ -1,0 +1,16 @@
+# Removes one time-off entry. Same access rule as reading the hours.
+meta {
+  name: Remove Coach Time Off
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/coaches/{{coachUserId}}/time-off/{{timeOffId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

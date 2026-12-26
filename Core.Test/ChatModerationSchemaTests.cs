@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Core.Domain.Chat;
 using Core.Domain.Identity;
 using Core.Domain.Moderation;
+using Core.Domain.Social;
 using Core.Infrastructure.Persistence;
 using Core.Test.Infrastructure;
 using Xunit;
@@ -117,13 +118,15 @@ public sealed class ChatModerationSchemaTests(PgContainerFixture pg) : Integrati
     {
         var (gym, a, b) = await SeedGymAndTwoUsersAsync();
         var now = DateTimeOffset.UtcNow;
+        var post = new Post { Id = Guid.NewGuid(), WorkspaceId = gym.Id, AuthorUserId = a.Id, Type = PostType.Post };
         var reportCase = new ReportCase
         {
-            Id = Guid.NewGuid(), WorkspaceId = gym.Id, TargetType = ReportTargetType.Post, PostId = Guid.NewGuid(),
+            Id = Guid.NewGuid(), WorkspaceId = gym.Id, TargetType = ReportTargetType.Post, PostId = post.Id,
             ReportedUserId = a.Id, ReportCount = 1, FirstReportedAt = now,
         };
         await using (var db = Db(gym.Id))
         {
+            db.Posts.Add(post);
             db.ReportCases.Add(reportCase);
             db.Reports.Add(new Report
             {
@@ -149,7 +152,7 @@ public sealed class ChatModerationSchemaTests(PgContainerFixture pg) : Integrati
         await using var wrongTarget = Db(gym.Id);
         wrongTarget.ReportCases.Add(new ReportCase
         {
-            Id = Guid.NewGuid(), WorkspaceId = gym.Id, TargetType = ReportTargetType.Comment, PostId = Guid.NewGuid(),
+            Id = Guid.NewGuid(), WorkspaceId = gym.Id, TargetType = ReportTargetType.Comment, PostId = post.Id,
             ReportedUserId = a.Id, FirstReportedAt = now,
         });
         await Assert.ThrowsAsync<DbUpdateException>(() => wrongTarget.SaveChangesAsync());

@@ -6,6 +6,7 @@ import 'package:gymhive/infrastructure/api/account_api.dart';
 abstract final class FeatureKeys {
   static const challenges = 'gym.challenges';
   static const shop = 'gym.shop';
+  static const social = 'gym.social';
   static const services = 'gym.services';
   static const trainTogether = 'gym.trainTogether';
   static const chat = 'gym.chat';
@@ -19,6 +20,7 @@ abstract final class FeatureKeys {
   static const all = {
     challenges,
     shop,
+    social,
     services,
     trainTogether,
     chat,

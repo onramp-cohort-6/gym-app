@@ -575,6 +575,27 @@
   "reportIntroPost": "Gym staff review reports. Tell us what is wrong with this post.",
   "reportIntroComment": "Gym staff review reports. Tell us what is wrong with this comment.",
   "reportIntroMessage": "Gym staff review reports. Tell us what is wrong with this message.",
+  "createPostChoose": "Choose a photo",
+  "createPostReplace": "Choose another photo",
+  "createPostUnreadable": "This file could not be opened as a photo. Choose another one.",
+  "createPostSquare": "Square",
+  "createPostPortrait": "Portrait",
+  "createPostDragHint": "Drag the photo to choose what stays in the frame.",
+  "createPostPhotoLabel": "Your photo",
+  "createPostRemove": "Remove photo",
+  "createPostCaption": "Caption",
+  "createPostCaptionHint": "Write a caption for your gym",
+  "createPostPublish": "Publish",
+  "createPostUploading": "Uploading your photo",
+  "createPostUploadingMessage": "Keep this page open until the upload is done.",
+  "createPostProgressLabel": "Upload progress",
+  "createPostProcessing": "Preparing your photo",
+  "createPostProcessingMessage": "Your post stays hidden until the photo is ready. You can leave this page.",
+  "createPostPublished": "Published",
+  "createPostPublishedMessage": "Your gym can see your post now.",
+  "createPostFailed": "Your post was not published",
+  "createPostPhotoFailed": "The photo could not be processed. Try again or choose another one.",
+  "createPostDone": "Done",
   "reportWhy": "Why are you reporting this?",
   "reportReasonSpam": "Spam",
   "reportReasonHarassment": "Harassment",
@@ -1265,6 +1286,94 @@
       }
     }
   },
+  "reservationsActive": "Active",
+  "reservationsHistory": "History",
+  "reservationsActiveEmpty": "No reservations to collect",
+  "reservationsActiveEmptyMessage": "What you reserve in the shop appears here.",
+  "reservationsHistoryEmpty": "Nothing here yet",
+  "reservationsHistoryEmptyMessage": "Collected, cancelled and expired reservations appear here.",
+  "reservationsGoToShop": "Go to the shop",
+  "reservationsShowMore": "Show more",
+  "reservationStatusReserved": "Reserved",
+  "reservationStatusCollected": "Collected",
+  "reservationStatusCancelled": "Cancelled",
+  "reservationStatusExpired": "Expired",
+  "reservationStatusOther": "Unknown status",
+  "reservationDetails": "{number} · Quantity: {quantity}",
+  "@reservationDetails": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationMadeOn": "Reserved {date}",
+  "@reservationMadeOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationHoursLeft": "{hours, plural, =1{1 hour left} other{{hours} hours left}}",
+  "@reservationHoursLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "reservationMinutesLeft": "{minutes, plural, =1{1 minute left} other{{minutes} minutes left}}",
+  "@reservationMinutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reservationTimePassed": "The time to collect it has passed",
+  "reservationPaidAtCounter": "{price} paid at the counter",
+  "@reservationPaidAtCounter": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationPointsReturned": "{points} returned",
+  "@reservationPointsReturned": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationCancel": "Cancel reservation",
+  "reservationCancelTitle": "Cancel this reservation?",
+  "reservationCancelPoints": "{points} will return to your balance.",
+  "@reservationCancelPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationCancelCounter": "The product goes back on the shelf. You have nothing to pay.",
+  "reservationKeep": "Keep it",
+  "reservationCancelled": "Reservation cancelled",
+  "reservationCancelledPoints": "Reservation cancelled. {points} returned.",
+  "@reservationCancelledPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationNotOpen": "This reservation was already closed.",
+  "reservationCancelFailed": "We couldn't cancel it. Please try again.",
   "postDetailOptions": "Post options",
   "postDetailReport": "Report post",
   "postDetailDelete": "Delete post",

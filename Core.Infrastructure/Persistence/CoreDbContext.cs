@@ -18,6 +18,7 @@ using Core.Domain.Moderation;
 using Core.Domain.Notifications;
 using Core.Domain.Points;
 using Core.Domain.Shop;
+using Core.Domain.Social;
 using Core.Domain.Tickets;
 using Core.Domain.Webhooks;
 
@@ -120,6 +121,11 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<ReportCase> ReportCases => Set<ReportCase>();
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<ModerationAction> ModerationActions => Set<ModerationAction>();
+    public DbSet<Post> Posts => Set<Post>();
+    public DbSet<Comment> Comments => Set<Comment>();
+    public DbSet<PostLike> PostLikes => Set<PostLike>();
+    public DbSet<CommentLike> CommentLikes => Set<CommentLike>();
+    public DbSet<StoryView> StoryViews => Set<StoryView>();
     public DbSet<Level> Levels => Set<Level>();
     public DbSet<Badge> Badges => Set<Badge>();
 
