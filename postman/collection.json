@@ -6658,6 +6658,41 @@
           }
         }
       ]
+    },
+    {
+      "name": "My Bookings",
+      "item": [
+        {
+          "name": "Get My Bookings",
+          "description": "The caller's own bookings in this gym, cursor page (take up to 50). view: Upcoming (Approved, not yet ended), Pending (Requested or CancelRequested, not started), History (everything else, newest first). Each row has canWithdraw and canCancel hints. Needs the gym.services feature; a Pending member gets 401.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/bookings?view=Upcoming&take=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "view",
+                  "value": "Upcoming"
+                },
+                {
+                  "key": "take",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }
