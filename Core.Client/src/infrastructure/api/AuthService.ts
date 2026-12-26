@@ -3,11 +3,9 @@ import { apiClient, handleResponse } from '@/core'
 import type { ApiResponse } from '@/core'
 import type {
     SignInCredential,
-    SignUpCredential,
     ForgotPassword,
     ResetPassword,
     SignInResult,
-    SignUpResponse,
 } from '@/@types/auth'
 
 export async function apiSignIn(data: SignInCredential) {
@@ -25,15 +23,6 @@ export async function apiSignInWithGoogle(idToken: string, nonce: string) {
         { idToken, nonce },
     )
     return handleResponse<ApiResponse<SignInResult>>(raw)
-}
-
-/** Creates the account only — does not sign the user in (no token is returned). */
-export async function apiSignUp(data: SignUpCredential) {
-    const raw = await apiClient.post<SignUpResponse>(
-        endpointConfig.signUp,
-        data,
-    )
-    return handleResponse<ApiResponse<SignUpResponse>>(raw)
 }
 
 export async function apiSignOut() {

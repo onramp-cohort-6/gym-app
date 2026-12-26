@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/feed_revision_provider.dart';
+import 'package:gymhive/app/likes_provider.dart';
 import 'package:gymhive/features/home/home_models.dart';
 import 'package:gymhive/infrastructure/api/social_api.dart';
 
@@ -23,8 +24,16 @@ class FeedNotifier extends AsyncNotifier<FeedState> {
     // A post deleted from its detail page must leave the feed.
     ref.watch(feedRevisionProvider);
     final page = await ref.read(socialApiProvider).feed();
+    _recordLikes(page.items);
     return FeedState(posts: page.items, nextCursor: page.nextCursor);
   }
+
+  /// A post read brings the server's like state into the shared likes.
+  void _recordLikes(List<PostDto> posts) =>
+      ref.read(likesProvider.notifier).record(LikeKind.post, [
+        for (final p in posts)
+          (id: p.id, liked: p.likedByMe, count: p.likeCount),
+      ]);
 
   /// Adds the next page, without posts that are already in the list. After a
   /// failure only a call with [retry] asks again.
@@ -51,6 +60,7 @@ class FeedNotifier extends AsyncNotifier<FeedState> {
           .read(socialApiProvider)
           .feed(cursor: current.nextCursor);
       if (!ref.mounted || generation != _generation) return;
+      _recordLikes(page.items);
       final known = {for (final post in current.posts) post.id};
       state = AsyncData(
         FeedState(

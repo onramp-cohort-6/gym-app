@@ -6,15 +6,15 @@ import useTimeOutMessage from '@/kit/hooks/useTimeOutMessage'
 import useAppSettings from '@/hooks/useAppSettings'
 import GoogleContinue from '@/components/GoogleSignIn/GoogleContinue'
 import { useThemeStore } from '@/store/themeStore'
+import { useTranslation } from 'react-i18next'
+import { CONTACT_URL, toContactLink } from '@/configs/contact.config'
 
 type SignInProps = {
-    signUpUrl?: string
     forgetPasswordUrl?: string
     disableSubmit?: boolean
 }
 
 export const SignInBase = ({
-    signUpUrl = '/sign-up',
     forgetPasswordUrl = '/forgot-password',
     disableSubmit,
 }: SignInProps) => {
@@ -22,7 +22,9 @@ export const SignInBase = ({
 
     const mode = useThemeStore((state) => state.mode)
     // The link only exists while emailed-code reset works (public settings: passwordResetByEmail).
-    const { passwordResetByEmail, signUpOpen } = useAppSettings()
+    const { passwordResetByEmail } = useAppSettings()
+    const { t } = useTranslation()
+    const contact = toContactLink(CONTACT_URL)
 
     return (
         <>
@@ -63,20 +65,24 @@ export const SignInBase = ({
                 }
             />
             <GoogleContinue text="signin_with" setMessage={setMessage} />
-            {signUpOpen && (
-                <div>
-                    <div className="mt-6 text-center">
-                        <span>{`Don't have an account yet?`} </span>
-                        <ActionLink
-                            to={signUpUrl}
-                            className="heading-text font-bold"
-                            themeColor={false}
-                        >
-                            Sign up
-                        </ActionLink>
-                    </div>
-                </div>
-            )}
+            <p className="mt-6 text-center">
+                {t('signIn.noSignUp.member')} {t('signIn.noSignUp.owner')}{' '}
+                {contact ? (
+                    <a
+                        href={contact.href}
+                        className="heading-text font-bold"
+                        {...(contact.external
+                            ? { target: '_blank', rel: 'noopener noreferrer' }
+                            : {})}
+                    >
+                        {t('signIn.noSignUp.contact')}
+                    </a>
+                ) : (
+                    <span className="heading-text font-bold">
+                        {t('signIn.noSignUp.contact')}
+                    </span>
+                )}
+            </p>
         </>
     )
 }

@@ -46,6 +46,7 @@ public static class DependencyInjection
         services.AddScoped<IMemberProfileRepository, MemberProfileRepository>();
         services.AddScoped<IGymServiceRepository, GymServiceRepository>();
         services.AddScoped<ICheckInRepository, CheckInRepository>();
+        services.AddScoped<IChatRepository, ChatRepository>();
         services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();
         services.AddScoped<IGymTimeZoneProvider, GymTimeZoneProvider>();

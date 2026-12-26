@@ -15,6 +15,9 @@ export default function useWorkspaceSwitcher(): WorkspaceSwitcherState {
     const [switching, setSwitching] = useState(false)
     const [addMemberOpen, setAddMemberOpen] = useState(false)
     const { isFeatureEnabled } = useMePolicy()
+    const isSuperAdmin = useSessionUser(
+        (state) => state.user.authority?.includes('super_admin') ?? false,
+    )
 
     // AuthProvider's boot-time silent refresh and this component's own mount can race — this
     // component may fire its request before the refresh has replaced tokenProvider's in-memory
@@ -80,7 +83,9 @@ export default function useWorkspaceSwitcher(): WorkspaceSwitcherState {
         !!current &&
         current.roleLevel <= 1 &&
         isFeatureEnabled(FEATURE_KEYS.inviteByEmail)
-    const canCreate = isFeatureEnabled(FEATURE_KEYS.workspaceCreation)
+    // Only the platform admin creates gyms (M1.20-D), and only while the workspaceCreation feature is on.
+    const canCreate =
+        isSuperAdmin && isFeatureEnabled(FEATURE_KEYS.workspaceCreation)
 
     const handleSwitch = async (workspaceId: string) => {
         const target = workspaces.find((w) => w.workspaceId === workspaceId)
