@@ -6140,6 +6140,64 @@
               "query": []
             }
           }
+        },
+        {
+          "name": "Get Gym Settings",
+          "description": "Gym admin of the session workspace (handler-gated). A gym with no settings row yet answers the defaults. 403 Workspace.NotAdmin.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "settings"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Update Gym Settings",
+          "description": "Gym admin of the session workspace (handler-gated). Every field is required; a missing joinRequiresApproval is a 422 and changes nothing. 422 GymSettings.RadiusOutOfRange (radius 25 to 1000 m); 403 Workspace.NotAdmin.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "settings"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"1 Main St\",\n  \"phone\": \"+966500000000\",\n  \"description\": \"A friendly gym\",\n  \"latitude\": 24.7136,\n  \"longitude\": 46.6753,\n  \"checkInRadiusMeters\": 150,\n  \"bookingCancelWindowHours\": 12,\n  \"partnerRequestExpiryDays\": 7,\n  \"declineWaitDays\": 14,\n  \"joinRequiresApproval\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },

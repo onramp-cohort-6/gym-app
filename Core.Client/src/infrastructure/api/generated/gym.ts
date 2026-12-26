@@ -1066,8 +1066,8 @@ export interface paths {
             path?: never
             cookie?: never
         }
-        get: operations['GymAdmin_GetSettings']
-        put: operations['GymAdmin_UpdateSettings']
+        get: operations['GymSettings_GetSettings']
+        put: operations['GymSettings_UpdateSettings']
         post?: never
         delete?: never
         options?: never
@@ -5769,7 +5769,7 @@ export interface components {
             partnerRequestExpiryDays: number
             /** Format: int32 */
             declineWaitDays: number
-            joinRequiresApproval: boolean
+            joinRequiresApproval: null | boolean
         }
         UpdateKnowledgeDocumentRequest: {
             title: string
@@ -7976,7 +7976,7 @@ export interface operations {
             }
         }
     }
-    GymAdmin_GetSettings: {
+    GymSettings_GetSettings: {
         parameters: {
             query?: never
             header?: never
@@ -7998,7 +7998,7 @@ export interface operations {
             }
         }
     }
-    GymAdmin_UpdateSettings: {
+    GymSettings_UpdateSettings: {
         parameters: {
             query?: never
             header?: never

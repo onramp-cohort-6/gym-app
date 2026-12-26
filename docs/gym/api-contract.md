@@ -46,7 +46,7 @@ Status: P.6A skeleton (2026-12-17). Ali owns this file (F19) and its follow-up i
 
 A gym is a Managed workspace (V1: only the platform admin creates one). In a Personal workspace a role grants no gym
 permission (the platform admin keeps theirs). Routes that check the kind themselves through `GymAdminGuard` answer 403
-`Gym.NotAGym`; today that is `POST /gyms/mine/join-code/regenerate`. Routes behind a starter permission or
+`Gym.NotAGym`; today that is `POST /gyms/mine/join-code/regenerate`, `GET /gyms/mine/settings` and `PUT /gyms/mine/settings`. Routes behind a starter permission or
 `WorkspaceAdminGuard` (for example `/workspaces/mine/settings`) do not check the kind yet.
 
 ### M1 Gym administration (F04)
@@ -57,7 +57,7 @@ permission (the platform admin keeps theirs). Routes that check the kind themsel
 | PUT | `/workspaces/mine/settings` | gym admin | Existing |
 | POST, DELETE | `/workspaces/mine/logo` | gym admin | Existing |
 | GET | `/gyms/mine/settings` | gym admin | `GymSettings`: address, phone, description, latitude, longitude, check-in radius, booking cancel window, partner request expiry, decline wait, joinRequiresApproval (ER v4.2) |
-| PUT | `/gyms/mine/settings` | gym admin | Same fields; radius 25 to 1000 m (422 `GymSettings.RadiusOutOfRange`) |
+| PUT | `/gyms/mine/settings` | gym admin | Same fields; every field required: a missing `joinRequiresApproval` is a 422 `Validation.Failed` and changes nothing (never read as false); radius 25 to 1000 m (422 `GymSettings.RadiusOutOfRange`); booking cancel window 0 to 168 h, partner request expiry 1 to 30 days, decline wait 0 to 90 days |
 | POST | `/gyms/mine/join-code/regenerate` | gym admin | Existing |
 | GET | `/gyms/mine/members` | `users.read` | Offset page; `search`, `status` (Pending, Active, Rejected, Left; ER v4.2 `WorkspaceMemberships.Status`), `role`. Row: name, avatar, role, points, last visit, subscription status. Default `status` is Active; `search` matches name, username and member number; ordered by name. Subscription status stays null until the membership tables (M2) exist; last visit is the newest accepted check-in |
 | GET | `/gyms/mine/members/{userId}` | `users.read` | Profile, points, level, last visit, current subscription, open dues (subscription null and dues empty until the membership tables (M2) exist). Any status; a user with no membership in this gym is 404 `Member.NotFound` |
