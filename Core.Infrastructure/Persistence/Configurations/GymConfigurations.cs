@@ -32,6 +32,7 @@ public sealed class GymSettingsConfiguration : IEntityTypeConfiguration<GymSetti
         builder.Property(x => x.DeclineWaitDays).IsRequired().HasDefaultValue(GymSettings.DefaultDeclineWaitDays);
         builder.Property(x => x.PartnerRequestExpiryDays).IsRequired().HasDefaultValue(GymSettings.DefaultPartnerRequestExpiryDays);
         builder.Property(x => x.DailyPointCap).IsRequired().HasDefaultValue(GymSettings.DefaultDailyPointCap);
+        builder.Property(x => x.NextReservationNumber).IsRequired().HasDefaultValue(1);
     }
 }
 

@@ -4,7 +4,10 @@ using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Policy;
+using Core.Application.Features.Gyms;
+using Core.Domain.Gyms;
 using Core.Domain.Identity;
+using Core.Domain.Points;
 
 namespace Core.Application.Features.Workspaces.Commands.CreateWorkspace;
 
@@ -13,6 +16,7 @@ public sealed class CreateWorkspaceCommandHandler(
     IWorkspaceRepository workspaceRepository,
     IRoleRepository roleRepository,
     IWorkspaceMembershipRepository workspaceMembershipRepository,
+    IGymRepository gymRepository,
     IActivityLogService activityLogService,
     ILogger<CreateWorkspaceCommandHandler> logger) : IRequestHandler<CreateWorkspaceCommand, Result<CreateWorkspaceResponse>>
 {
@@ -37,6 +41,20 @@ public sealed class CreateWorkspaceCommandHandler(
         }
 
         var workspace = new Workspace { Id = Guid.NewGuid(), Name = request.Name, Kind = kind };
+
+        // A Managed workspace is a gym: it starts with its time zone, settings and point rules, in the same save.
+        if (kind == WorkspaceKind.Managed)
+        {
+            var joinCode = await JoinCodes.GenerateUniqueAsync(gymRepository, cancellationToken);
+            if (joinCode is null)
+                return Result<CreateWorkspaceResponse>.Failure(Error.Failure("Gym.JoinCodeUnavailable", "Could not generate a join code. Try again."));
+
+            workspace.TimeZone = GymDefaults.TimeZone;
+            gymRepository.Add(new GymSettings { WorkspaceId = workspace.Id, JoinCode = joinCode, CheckInQrToken = JoinCodes.GenerateQrToken() });
+            foreach (var (code, points, isEnabled) in GymDefaults.PointRules)
+                gymRepository.Add(new PointRule { Id = Guid.NewGuid(), WorkspaceId = workspace.Id, Code = code, Points = points, IsEnabled = isEnabled });
+        }
+
         workspaceRepository.Add(workspace);
 
         workspaceMembershipRepository.Add(new WorkspaceMembership

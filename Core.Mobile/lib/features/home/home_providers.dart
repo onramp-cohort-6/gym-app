@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
+import 'package:gymhive/app/feed_revision_provider.dart';
 import 'package:gymhive/features/home/home_models.dart';
 import 'package:gymhive/infrastructure/api/social_api.dart';
 
@@ -19,6 +20,8 @@ class FeedNotifier extends AsyncNotifier<FeedState> {
   Future<FeedState> build() async {
     _generation++;
     ref.watch(activeGymIdProvider);
+    // A post deleted from its detail page must leave the feed.
+    ref.watch(feedRevisionProvider);
     final page = await ref.read(socialApiProvider).feed();
     return FeedState(posts: page.items, nextCursor: page.nextCursor);
   }
