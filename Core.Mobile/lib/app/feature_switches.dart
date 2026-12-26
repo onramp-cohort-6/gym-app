@@ -16,6 +16,9 @@ abstract final class FeatureKeys {
   /// Check-in and the points and leaderboard that come from it.
   static const checkIn = 'gym.checkIn';
 
+  /// The member's plan, dues and receipts.
+  static const accounting = 'gym.accounting';
+
   static const all = {
     challenges,
     shop,
@@ -26,6 +29,7 @@ abstract final class FeatureKeys {
     aiCoach,
     buddyMatching,
     checkIn,
+    accounting,
   };
 }
 

@@ -115,4 +115,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('My reservations'), findsOneWidget);
   });
+
+  testWidgets('with accounting off, My membership shows coming soon', (
+    tester,
+  ) async {
+    final container = apiContainer(
+      policyAdapter(() => policy(off: {FeatureKeys.accounting})),
+    );
+    await openAt(tester, container, AppRoutes.membership);
+    expect(container.read(featureSwitchesProvider).off, {
+      FeatureKeys.accounting,
+    });
+    expect(find.text('Coming soon'), findsOneWidget);
+  });
 }
