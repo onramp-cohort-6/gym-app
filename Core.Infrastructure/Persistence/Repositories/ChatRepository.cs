@@ -138,12 +138,14 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
                    .Where(m => m.ConversationId == c.Id && m.Status == MessageStatus.Sent && m.SenderUserId != userId
                                && m.SentAt > activeSince && (p.LastReadAt == null || m.SentAt > p.LastReadAt)
                                && !dbContext.WorkspaceMemberships.Any(w =>
-                                   w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null))
+                                   w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null
+                                   && m.SentAt <= (w.LeftAt ?? w.ContentHiddenAt)))
                    .Take(UnreadCap).Count(),
                LastActivityAt = dbContext.Messages
                    .Where(m => m.ConversationId == c.Id
                                && !dbContext.WorkspaceMemberships.Any(w =>
-                                   w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null))
+                                   w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null
+                                   && m.SentAt <= (w.LeftAt ?? w.ContentHiddenAt)))
                    .Max(m => (DateTimeOffset?)m.SentAt) ?? c.CreatedAt,
            };
 
@@ -156,11 +158,13 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
         var newest = dbContext.Messages.AsNoTracking()
             .Where(m => conversationIds.Contains(m.ConversationId))
             .Where(m => !dbContext.WorkspaceMemberships.Any(w =>
-                w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null))
+                w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null
+                                   && m.SentAt <= (w.LeftAt ?? w.ContentHiddenAt)))
             .Where(m => m.Id == dbContext.Messages
                 .Where(x => x.ConversationId == m.ConversationId
                             && !dbContext.WorkspaceMemberships.Any(w =>
-                                w.UserId == x.SenderUserId && w.WorkspaceId == x.WorkspaceId && w.ContentHiddenAt != null))
+                                w.UserId == x.SenderUserId && w.WorkspaceId == x.WorkspaceId && w.ContentHiddenAt != null
+                                   && x.SentAt <= (w.LeftAt ?? w.ContentHiddenAt)))
                 .OrderByDescending(x => x.SentAt).ThenByDescending(x => x.Id)
                 .Select(x => x.Id).First());
 
@@ -192,7 +196,8 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
                             where m.Status == MessageStatus.Sent && m.SenderUserId != userId
                                   && m.SentAt > activeSince && (p.LastReadAt == null || m.SentAt > p.LastReadAt)
                                   && !dbContext.WorkspaceMemberships.Any(w =>
-                                      w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null)
+                                      w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null
+                                   && m.SentAt <= (w.LeftAt ?? w.ContentHiddenAt))
                             select m.Id)
             .Take(UnreadCap + 1).CountAsync(cancellationToken);
         return Math.Min(unread, UnreadCap);
@@ -207,7 +212,8 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
         => dbContext.Messages.AsNoTracking()
             .Where(m => m.ConversationId == conversationId)
             .Where(m => !dbContext.WorkspaceMemberships.Any(w =>
-                w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null));
+                w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null
+                                   && m.SentAt <= (w.LeftAt ?? w.ContentHiddenAt)));
 
     /// <summary>The text is selected only for a Sent message: a deleted or hidden body never leaves the database.</summary>
     private IQueryable<ChatMessageRow> Project(IQueryable<Message> messages)

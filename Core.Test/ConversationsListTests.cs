@@ -471,12 +471,12 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
     }
 
     /// <summary>
-    /// A member who left with their content hidden and then joined again (a new membership row) still has the old messages
-    /// hidden: not in the list preview, not in the messages route and not in the unread count. Their new messages are hidden
-    /// too until the old row is cleared by staff, which nothing does on a re-join.
+    /// Leave with the content hidden, join again, send: what was sent before the member left stays hidden (list preview,
+    /// messages route, unread count) and what is sent after the re-join is visible. The cutoff is the leave time, so a later
+    /// change of the hide date on the old row (the staff side of the choice) cannot hide or show anything else.
     /// </summary>
     [Fact]
-    public async Task Messages_hidden_when_a_member_left_stay_hidden_after_a_re_join()
+    public async Task Only_messages_sent_before_the_leave_stay_hidden_after_a_re_join()
     {
         var gym = await SeedGymAsync();
         var general = await SeedGeneralAsync(gym.Id);
@@ -487,35 +487,88 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
 
         await SeedMessageAsync(gym.Id, general.Id, other, "visible words", now.AddMinutes(-40));
         await SeedMessageAsync(gym.Id, general.Id, rejoiner, Secret + " old", now.AddMinutes(-30));
+        var oldRow = await LeaveAsync(gym.Id, rejoiner, leftAt: now.AddMinutes(-25), hiddenAt: now.AddMinutes(-24));
+        await RejoinAsync(gym.Id, rejoiner, now.AddMinutes(-10));
+        await SeedMessageAsync(gym.Id, general.Id, rejoiner, "back again", now.AddMinutes(-5));
 
-        // The member leaves with the content hidden; later the same person joins again: a new Active row.
+        await AssertVisibleAsync(viewer, gym.Id, general.Id, ["visible words", "back again"], unread: 2);
+
+        // The staff choice is toggled much later on the old row: the cutoff stays the leave time.
         await using (var db = SeedDb())
+            await db.WorkspaceMemberships.Where(m => m.Id == oldRow).ExecuteUpdateAsync(u => u.SetProperty(m => m.ContentHiddenAt, now));
+        await AssertVisibleAsync(viewer, gym.Id, general.Id, ["visible words", "back again"], unread: 2);
+    }
+
+    /// <summary>
+    /// Leaving twice: the first leave hid the content, the second keeps it. Messages from before the first leave stay hidden,
+    /// the ones from the second stint stay visible. When the second leave hides too, both stints are hidden.
+    /// </summary>
+    [Fact]
+    public async Task Leaving_twice_hides_each_stint_by_its_own_choice()
+    {
+        var gym = await SeedGymAsync();
+        var general = await SeedGeneralAsync(gym.Id);
+        var viewer = await SeedMemberAsync(gym.Id, first: "Viewer");
+        var twice = await SeedMemberAsync(gym.Id, first: "Twice");
+        var now = DateTimeOffset.UtcNow;
+
+        await SeedMessageAsync(gym.Id, general.Id, twice, "first stint", now.AddMinutes(-60));
+        await LeaveAsync(gym.Id, twice, leftAt: now.AddMinutes(-50), hiddenAt: now.AddMinutes(-49));
+        await RejoinAsync(gym.Id, twice, now.AddMinutes(-40));
+        await SeedMessageAsync(gym.Id, general.Id, twice, "second stint", now.AddMinutes(-30));
+        var secondRow = await LeaveAsync(gym.Id, twice, leftAt: now.AddMinutes(-20), hiddenAt: null);
+
+        await AssertVisibleAsync(viewer, gym.Id, general.Id, ["second stint"], unread: 1);
+
+        // The second leave hides as well: both stints are hidden.
+        await using (var db = SeedDb())
+            await db.WorkspaceMemberships.Where(m => m.Id == secondRow).ExecuteUpdateAsync(u => u.SetProperty(m => m.ContentHiddenAt, now.AddMinutes(-19)));
+        await AssertVisibleAsync(viewer, gym.Id, general.Id, [], unread: 0);
+    }
+
+    /// <summary>The Active membership row of a user becomes a Left row at <paramref name="leftAt"/> (hidden at <paramref name="hiddenAt"/>, or kept when null).</summary>
+    private async Task<Guid> LeaveAsync(
+        Guid gymId, User user, DateTimeOffset leftAt, DateTimeOffset? hiddenAt)
+    {
+        await using var db = SeedDb();
+        var row = await db.WorkspaceMemberships
+            .Where(m => m.UserId == user.Id && m.WorkspaceId == gymId && m.Status == MembershipStatus.Active)
+            .OrderByDescending(m => m.JoinedAt).FirstAsync();
+        row.Status = MembershipStatus.Left;
+        row.IsActive = false;
+        row.LeftAt = leftAt;
+        row.ContentHiddenAt = hiddenAt;
+        await db.SaveChangesAsync();
+        return row.Id;
+    }
+
+    private async Task RejoinAsync(Guid gymId, User user, DateTimeOffset joinedAt)
+    {
+        await using var db = SeedDb();
+        db.WorkspaceMemberships.Add(new WorkspaceMembership
         {
-            var old = await db.WorkspaceMemberships.SingleAsync(m => m.UserId == rejoiner.Id && m.WorkspaceId == gym.Id);
-            old.Status = MembershipStatus.Left;
-            old.IsActive = false;
-            old.LeftAt = now.AddMinutes(-25);
-            old.ContentHiddenAt = now.AddMinutes(-24);
-            db.WorkspaceMemberships.Add(new WorkspaceMembership
-            {
-                Id = Guid.NewGuid(), UserId = rejoiner.Id, WorkspaceId = gym.Id, RoleId = GymRoles.MemberId,
-                Status = MembershipStatus.Active, IsActive = true, JoinedAt = now.AddMinutes(-10),
-            });
-            await db.SaveChangesAsync();
-        }
-        await SeedMessageAsync(gym.Id, general.Id, rejoiner, Secret + " after the re-join", now.AddMinutes(-5));
+            Id = Guid.NewGuid(), UserId = user.Id, WorkspaceId = gymId, RoleId = GymRoles.MemberId,
+            Status = MembershipStatus.Active, IsActive = true, JoinedAt = joinedAt,
+        });
+        await db.SaveChangesAsync();
+    }
 
-        var list = await ListAsync(viewer, gym.Id);
+    /// <summary>What the viewer sees of the channel: the text in the messages route and in the preview, and the unread count.</summary>
+    private async Task AssertVisibleAsync(User viewer, Guid gymId, Guid conversationId, string[] bodies, int unread)
+    {
+        var list = await ListAsync(viewer, gymId);
         var item = Assert.Single(list.Items);
-        Assert.Equal("visible words", item.LastMessage!.BodyPreview);
-        Assert.Equal(1, item.UnreadCount);
-        Assert.Equal(1, await UnreadAsync(viewer, gym.Id));
+        Assert.Equal(unread, item.UnreadCount);
+        Assert.Equal(unread, await UnreadAsync(viewer, gymId));
 
-        await using var ctx = As(viewer.Id, viewer.Email!, workspaceId: gym.Id);
-        var messages = await ctx.Sender.Send(new GetMessagesQuery(general.Id, null, null));
+        await using var ctx = As(viewer.Id, viewer.Email!, workspaceId: gymId);
+        var messages = await ctx.Sender.Send(new GetMessagesQuery(conversationId, null, null));
         Assert.True(messages.IsSuccess, messages.Error.Code);
-        var only = Assert.Single(messages.Value!.Items);
-        Assert.Equal("visible words", only.Body);
+        Assert.Equal(bodies.Order(), messages.Value!.Items.Select(i => i.Body).Order());
         Assert.DoesNotContain(Secret, System.Text.Json.JsonSerializer.Serialize(messages.Value));
+        if (bodies.Length > 0)
+            Assert.Contains(item.LastMessage!.BodyPreview, bodies);
+        else
+            Assert.Null(item.LastMessage);
     }
 }
