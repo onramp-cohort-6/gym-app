@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Core.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(CoreDbContext))]
-[Migration("20261226135408_AddGymBookingCancelWindow")]
-partial class _20261226135408_AddGymBookingCancelWindow
+[Migration("20261226161325_AddNotificationSwitches")]
+partial class _20261226161325_AddNotificationSwitches
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1659,11 +1659,6 @@ partial class _20261226135408_AddGymBookingCancelWindow
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
 
-                b.Property<int>("BookingCancelWindowHours")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("integer")
-                    .HasDefaultValue(12);
-
                 b.Property<string>("CheckInQrToken")
                     .IsRequired()
                     .HasMaxLength(64)
@@ -1753,6 +1748,11 @@ partial class _20261226135408_AddGymBookingCancelWindow
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
 
+                b.Property<bool>("InAppEnabled")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true);
+
                 b.Property<string>("InviteCode")
                     .HasMaxLength(10)
                     .HasColumnType("character varying(10)");
@@ -1768,6 +1768,11 @@ partial class _20261226135408_AddGymBookingCancelWindow
 
                 b.Property<string>("PreferredTimes")
                     .HasColumnType("jsonb");
+
+                b.Property<bool>("PushEnabled")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true);
 
                 b.Property<bool>("ShowOnLeaderboard")
                     .ValueGeneratedOnAdd()
