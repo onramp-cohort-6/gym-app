@@ -72,7 +72,7 @@ public sealed class GymMembersListTests(PgContainerFixture pg) : IntegrationTest
 
     private async Task<Seeded> SeedAsync()
     {
-        var gym = new Workspace { Id = Guid.NewGuid(), Name = $"gym-{Uid()}", TimeZone = "Asia/Riyadh" };
+        var gym = new Workspace { Id = Guid.NewGuid(), Name = $"gym-{Uid()}", TimeZone = "Asia/Riyadh", Kind = WorkspaceKind.Managed };
         await using (var seed = SeedDb())
         {
             seed.Workspaces.Add(gym);

@@ -34,32 +34,6 @@ public sealed class SessionsStubsController : ControllerBase
             .ToList()));
     }
 
-    /// <summary>Create one session, or a weekly series with repeatUntil (4 weeks now, a job adds the rest). Gym-local date and time.</summary>
-    [HttpPost]
-    [Stub]
-    [StubErrors("Service.NotFound", "Session.OutsideCoachHours", "Session.CoachTimeOff", "Session.CoachBusy", "Session.SpaceBusy", "Session.InPast")]
-    [ProducesResponseType<BaseResponse<SessionsCreatedDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<SessionsCreatedDto>> Create([FromBody] CreateSessionRequest request)
-    {
-        var first = BookingSamples.Sessions(request.LocalDate, request.LocalDate.AddDays(6), request.ServiceId).FirstOrDefault()
-            ?? BookingSamples.Session(Guid.Empty);
-        if (request.RepeatUntil is null)
-            return this.StubOk(new SessionsCreatedDto(first.Id, null, [first with { SeriesId = null }]));
-
-        var weekly = Enumerable.Range(0, 4).Select(w => first with
-        {
-            Id = Guid.Parse($"6a1d0003-0003-4000-8000-ff00000000{w:D2}"),
-            StartsAt = first.StartsAt.AddDays(7 * w),
-            EndsAt = first.EndsAt.AddDays(7 * w),
-            LocalDate = first.LocalDate.AddDays(7 * w),
-            BookedCount = 0,
-            SpotsLeft = first.Capacity,
-            MyBookingId = null,
-            MyBookingStatus = null,
-        }).ToList();
-        return this.StubOk(new SessionsCreatedDto(null, Guid.Parse("6a1d0003-0005-4000-8000-0000000000ff"), weekly));
-    }
-
     /// <summary>Move one session (date, time, coach, space, capacity); its bookings stay. Optionally notify the booked members.</summary>
     [HttpPut("{id:guid}")]
     [Stub]
