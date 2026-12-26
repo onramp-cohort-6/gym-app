@@ -16,12 +16,14 @@ namespace Core.Test;
 [Collection("Integration")]
 public sealed class AiSchemaTests(PgContainerFixture pg) : IntegrationTestBase(pg)
 {
+    private readonly string _connectionString = pg.ConnectionString;
+
     private CoreDbContext Db(Guid? workspaceId)
     {
         var scope = new TenantScope(NullLogger<TenantScope>.Instance);
         if (workspaceId is { } id)
             scope.UseWorkspace(id);
-        return new(new DbContextOptionsBuilder<CoreDbContext>().UseNpgsql(pg.ConnectionString).Options, scope);
+        return new(new DbContextOptionsBuilder<CoreDbContext>().UseNpgsql(_connectionString).Options, scope);
     }
 
     private async Task<(Workspace Gym, User Member)> SeedGymAndMemberAsync()
@@ -59,6 +61,11 @@ public sealed class AiSchemaTests(PgContainerFixture pg) : IntegrationTestBase(p
             Id = Guid.NewGuid(), WorkspaceId = gymId, ConversationId = conversation.Id, Role = AssistantMessageRole.Assistant,
             Content = "At seven.", TopScore = 0.812345m, CreatedAt = now,
         };
+        var question = new AssistantMessage
+        {
+            Id = Guid.NewGuid(), WorkspaceId = gymId, ConversationId = conversation.Id, Role = AssistantMessageRole.User,
+            Content = "When does the sauna open?", CreatedAt = now.AddSeconds(-1),
+        };
         var citation = new AssistantCitation
         {
             Id = Guid.NewGuid(), WorkspaceId = gymId, MessageId = message.Id, ChunkId = chunk.Id, Rank = 1, Score = 0.812345m,
@@ -66,7 +73,7 @@ public sealed class AiSchemaTests(PgContainerFixture pg) : IntegrationTestBase(p
         var escalation = new EscalationRequest
         {
             Id = Guid.NewGuid(), WorkspaceId = gymId, ConversationId = conversation.Id, RequestedByUserId = userId,
-            Reason = EscalationCause.UserAsked,
+            QuestionMessageId = question.Id, Reason = EscalationCause.UserAsked,
         };
         var usage = new AiUsageLog
         {
@@ -74,7 +81,7 @@ public sealed class AiSchemaTests(PgContainerFixture pg) : IntegrationTestBase(p
             PromptTokens = 6, CostUsd = 0.00000012m, Success = true, CreatedAt = now,
         };
         await using var db = Db(gymId);
-        db.AddRange(document, chunk, conversation, message, citation, escalation, usage);
+        db.AddRange(document, chunk, conversation, question, message, citation, escalation, usage);
         await db.SaveChangesAsync();
         return new(document, chunk, conversation, message, citation, escalation, usage);
     }
@@ -106,6 +113,7 @@ public sealed class AiSchemaTests(PgContainerFixture pg) : IntegrationTestBase(p
         Assert.Equal((1, 0.812345m), (citation.Rank, citation.Score));
         var escalation = await read.EscalationRequests.SingleAsync(x => x.Id == rows.Escalation.Id);
         Assert.Equal((EscalationCause.UserAsked, EscalationState.Open), (escalation.Reason, escalation.Status));
+        Assert.Equal(rows.Escalation.QuestionMessageId, escalation.QuestionMessageId);
         var usage = await read.AiUsageLogs.SingleAsync(x => x.Id == rows.Usage.Id);
         Assert.Equal((AiUsageFeature.Embedding, 0.00000012m), (usage.Feature, usage.CostUsd));
     }
@@ -146,7 +154,9 @@ public sealed class AiSchemaTests(PgContainerFixture pg) : IntegrationTestBase(p
         }
     }
 
-    /// <summary>A conversation has one open escalation; a closed one does not block the next.</summary>
+    /// <summary>
+    /// A conversation has one open escalation; a closed one does not block the next, which may be about the same question.
+    /// </summary>
     [Fact]
     public async Task One_open_escalation_per_conversation()
     {
@@ -156,7 +166,8 @@ public sealed class AiSchemaTests(PgContainerFixture pg) : IntegrationTestBase(p
         EscalationRequest Next() => new()
         {
             Id = Guid.NewGuid(), WorkspaceId = gym.Id, ConversationId = rows.Conversation.Id,
-            RequestedByUserId = member.Id, Reason = EscalationCause.LowConfidence,
+            RequestedByUserId = member.Id, QuestionMessageId = rows.Escalation.QuestionMessageId,
+            Reason = EscalationCause.LowConfidence,
         };
 
         await AssertRefusedAsync(gym.Id, Next());

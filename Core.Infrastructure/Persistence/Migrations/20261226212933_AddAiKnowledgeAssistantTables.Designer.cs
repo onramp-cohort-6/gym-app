@@ -15,8 +15,8 @@ using Pgvector;
 namespace Core.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(CoreDbContext))]
-[Migration("20261226211330_AddAiKnowledgeAssistantTables")]
-partial class _20261226211330_AddAiKnowledgeAssistantTables
+[Migration("20261226212933_AddAiKnowledgeAssistantTables")]
+partial class _20261226212933_AddAiKnowledgeAssistantTables
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -780,6 +780,9 @@ partial class _20261226211330_AddAiKnowledgeAssistantTables
                 b.Property<string>("DraftReply")
                     .HasColumnType("text");
 
+                b.Property<Guid?>("QuestionMessageId")
+                    .HasColumnType("uuid");
+
                 b.Property<string>("Reason")
                     .IsRequired()
                     .HasMaxLength(20)
@@ -814,6 +817,8 @@ partial class _20261226211330_AddAiKnowledgeAssistantTables
                 b.HasIndex("ConversationId")
                     .IsUnique()
                     .HasFilter("\"Status\" = 'Open'");
+
+                b.HasIndex("QuestionMessageId");
 
                 b.HasIndex("RequestedByUserId");
 
@@ -6250,6 +6255,11 @@ partial class _20261226211330_AddAiKnowledgeAssistantTables
                     .HasForeignKey("ConversationId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+
+                b.HasOne("Core.Domain.Ai.AssistantMessage", null)
+                    .WithMany()
+                    .HasForeignKey("QuestionMessageId")
+                    .OnDelete(DeleteBehavior.NoAction);
 
                 b.HasOne("Core.Domain.Identity.User", null)
                     .WithMany()

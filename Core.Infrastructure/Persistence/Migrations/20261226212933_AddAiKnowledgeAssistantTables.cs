@@ -8,7 +8,7 @@ using Pgvector;
 namespace Core.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261226211330_AddAiKnowledgeAssistantTables : Migration
+public partial class _20261226212933_AddAiKnowledgeAssistantTables : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -193,6 +193,7 @@ public partial class _20261226211330_AddAiKnowledgeAssistantTables : Migration
                 WorkspaceId = table.Column<Guid>(type: "uuid", nullable: false),
                 ConversationId = table.Column<Guid>(type: "uuid", nullable: false),
                 RequestedByUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                QuestionMessageId = table.Column<Guid>(type: "uuid", nullable: true),
                 Reason = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                 Status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false, defaultValue: "Open"),
                 AssignedToUserId = table.Column<Guid>(type: "uuid", nullable: true),
@@ -215,6 +216,11 @@ public partial class _20261226211330_AddAiKnowledgeAssistantTables : Migration
                 table.ForeignKey(
                     name: "FK_EscalationRequests_AssistantMessages_AnswerMessageId",
                     column: x => x.AnswerMessageId,
+                    principalTable: "AssistantMessages",
+                    principalColumn: "Id");
+                table.ForeignKey(
+                    name: "FK_EscalationRequests_AssistantMessages_QuestionMessageId",
+                    column: x => x.QuestionMessageId,
                     principalTable: "AssistantMessages",
                     principalColumn: "Id");
                 table.ForeignKey(
@@ -332,6 +338,11 @@ public partial class _20261226211330_AddAiKnowledgeAssistantTables : Migration
             column: "ConversationId",
             unique: true,
             filter: "\"Status\" = 'Open'");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_EscalationRequests_QuestionMessageId",
+            table: "EscalationRequests",
+            column: "QuestionMessageId");
 
         migrationBuilder.CreateIndex(
             name: "IX_EscalationRequests_RequestedByUserId",

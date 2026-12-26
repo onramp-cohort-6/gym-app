@@ -19,7 +19,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261226211330_AddAiKnowledgeAssistantTables";
+    public override string LastMigrationId => "20261226212933_AddAiKnowledgeAssistantTables";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -782,6 +782,9 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("DraftReply")
                     .HasColumnType("text");
 
+                b.Property<Guid?>("QuestionMessageId")
+                    .HasColumnType("uuid");
+
                 b.Property<string>("Reason")
                     .IsRequired()
                     .HasMaxLength(20)
@@ -816,6 +819,8 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ConversationId")
                     .IsUnique()
                     .HasFilter("\"Status\" = 'Open'");
+
+                b.HasIndex("QuestionMessageId");
 
                 b.HasIndex("RequestedByUserId");
 
@@ -6252,6 +6257,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ConversationId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+
+                b.HasOne("Core.Domain.Ai.AssistantMessage", null)
+                    .WithMany()
+                    .HasForeignKey("QuestionMessageId")
+                    .OnDelete(DeleteBehavior.NoAction);
 
                 b.HasOne("Core.Domain.Identity.User", null)
                     .WithMany()

@@ -135,6 +135,7 @@ public sealed class EscalationRequestConfiguration : IEntityTypeConfiguration<Es
         builder.HasOne<AssistantConversation>().WithMany().HasForeignKey(x => x.ConversationId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<User>().WithMany().HasForeignKey(x => x.RequestedByUserId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<User>().WithMany().HasForeignKey(x => x.AssignedToUserId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<AssistantMessage>().WithMany().HasForeignKey(x => x.QuestionMessageId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<AssistantMessage>().WithOne().HasForeignKey<EscalationRequest>(x => x.AnswerMessageId)
             .OnDelete(DeleteBehavior.NoAction);
 

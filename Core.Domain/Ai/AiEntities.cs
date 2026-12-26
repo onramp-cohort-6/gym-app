@@ -149,6 +149,9 @@ public sealed class EscalationRequest : AuditableEntity, IGymScoped
     public Guid WorkspaceId { get; set; }
     public Guid ConversationId { get; set; }
     public Guid RequestedByUserId { get; set; }
+    /// <summary>The member's message that was escalated.</summary>
+    public Guid? QuestionMessageId { get; set; }
+
     public EscalationCause Reason { get; set; }
     public EscalationState Status { get; set; } = EscalationState.Open;
 
