@@ -15066,10 +15066,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Series.NotFound"
         ]
       }
     },
@@ -19014,7 +19010,6 @@
           }
         }
       },
-
       "BaseResponseOfGymDashboardDto": {
         "type": "object",
         "properties": {
@@ -19347,7 +19342,14 @@
         "type": "object",
         "properties": {
           "payload": {
-            "$ref": "#/components/schemas/JoinGymResult"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JoinGymResult"
+              }
+            ]
           },
           "status": {
             "type": "boolean"

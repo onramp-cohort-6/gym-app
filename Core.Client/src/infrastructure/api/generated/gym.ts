@@ -2929,7 +2929,7 @@ export interface components {
             code?: null | string
         }
         BaseResponseOfJoinGymResult: {
-            payload?: components['schemas']['JoinGymResult']
+            payload?: null | components['schemas']['JoinGymResult']
             status?: boolean
             message?: null | string
             errors?: null | {
