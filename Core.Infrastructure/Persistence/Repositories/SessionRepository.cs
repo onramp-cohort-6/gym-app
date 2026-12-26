@@ -96,7 +96,7 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
         if (status is not null)
             sessions = sessions.Where(s => s.Status == status);
 
-        var booked = BookingStatusRules.HoldsPlace;
+        var booked = new[] { BookingStatus.Approved, BookingStatus.CancelRequested };
         return await sessions.OrderBy(s => s.StartsAt).ThenBy(s => s.Id)
             .Select(s => new StaffSessionRow(
                 s,
@@ -108,9 +108,6 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
                 dbContext.Bookings.Count(b => b.SessionId == s.Id && booked.Contains(b.Status))))
             .ToListAsync(cancellationToken);
     }
-
-    public Task<int> CountTakenAsync(Guid sessionId, CancellationToken cancellationToken = default)
-        => dbContext.Bookings.AsNoTracking().CountAsync(b => b.SessionId == sessionId && BookingStatusRules.HoldsPlace.Contains(b.Status), cancellationToken);
 
     public void Add(Session session) => dbContext.Sessions.Add(session);
 
