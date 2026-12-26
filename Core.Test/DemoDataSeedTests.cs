@@ -1,0 +1,347 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Npgsql;
+using Core.Application.Common.Interfaces;
+using Core.Domain.Gyms;
+using Core.Domain.Identity;
+using Core.Infrastructure.Identity;
+using Core.Infrastructure.Persistence;
+using Core.Infrastructure.Persistence.Demo;
+using Core.Test.Infrastructure;
+using Xunit;
+
+namespace Core.Test;
+
+/// <summary>
+/// The demo world (S0.15B). Each test works in its own fresh database (migrated, so roles and levels exist), so the shared
+/// test database never gets demo users. The demo password is made at run time and written nowhere.
+/// </summary>
+[Collection("Integration")]
+public sealed class DemoDataSeedTests(PgContainerFixture pg) : IntegrationTestBase(pg)
+{
+    private static string NewPassword() => "Dm-" + Guid.NewGuid().ToString("N") + "!aA1";
+
+    private sealed class FreshDb(string connectionString, Func<Task> drop) : IAsyncDisposable
+    {
+        public string ConnectionString { get; } = connectionString;
+
+        public CoreDbContext Open(ITenantScope? scope = null)
+            => new(new DbContextOptionsBuilder<CoreDbContext>().UseNpgsql(ConnectionString).Options, scope);
+
+        public async ValueTask DisposeAsync() => await drop();
+    }
+
+    private async Task<FreshDb> FreshDbAsync()
+    {
+        var name = $"demo_{Uid()}";
+        await ExecOnServerAsync($"CREATE DATABASE \"{name}\"");
+        var cs = new NpgsqlConnectionStringBuilder(pg.ConnectionString) { Database = name }.ConnectionString;
+        var fresh = new FreshDb(cs, () => ExecOnServerAsync($"DROP DATABASE IF EXISTS \"{name}\" WITH (FORCE)"));
+        await using (var db = fresh.Open())
+            await db.Database.MigrateAsync();
+        return fresh;
+    }
+
+    private async Task ExecOnServerAsync(string sql)
+    {
+        var cs = new NpgsqlConnectionStringBuilder(pg.ConnectionString) { Database = "postgres", Pooling = false }.ConnectionString;
+        await using var conn = new NpgsqlConnection(cs);
+        await conn.OpenAsync();
+        await using var cmd = new NpgsqlCommand(sql, conn);
+        await cmd.ExecuteNonQueryAsync();
+    }
+
+    private static Task<DemoSeedResult> RunSeedAsync(FreshDb fresh, string password, ILogger? logger = null)
+    {
+        var scope = new TenantScope(Microsoft.Extensions.Logging.Abstractions.NullLogger<TenantScope>.Instance);
+        var db = fresh.Open(scope);
+        return RunAndDispose(db, scope, password, logger);
+    }
+
+    private static async Task<DemoSeedResult> RunAndDispose(CoreDbContext db, TenantScope scope, string password, ILogger? logger)
+    {
+        await using (db)
+            return await DemoDataSeeder.RunAsync(db, scope, new PasswordHasher(), password,
+                new DateTimeOffset(2026, 12, 28, 10, 0, 0, TimeSpan.Zero),
+                logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+    }
+
+    /// <summary>Three Managed gyms, each with time zone, settings, the nine point rules, the right approval switch and a fixed join code.</summary>
+    [Fact]
+    public async Task Three_managed_gyms_start_with_their_defaults()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+
+        await using var db = fresh.Open();
+        var gyms = await db.Workspaces.Where(w => w.Kind == WorkspaceKind.Managed).OrderBy(w => w.Name).ToListAsync();
+        Assert.Equal(3, gyms.Count);
+        Assert.All(gyms, g => Assert.Equal("Asia/Beirut", g.TimeZone));
+
+        foreach (var demo in DemoIds.Gyms)
+        {
+            var id = DemoIds.GymId(demo);
+            var settings = await db.GymSettings.IgnoreQueryFilters().SingleAsync(s => s.WorkspaceId == id);
+            Assert.Equal(demo.JoinCode, settings.JoinCode);
+            Assert.Equal(demo.RequiresApproval, settings.JoinRequiresApproval);
+            Assert.NotEmpty(settings.CheckInQrToken);
+            Assert.Equal(9, await db.PointRules.IgnoreQueryFilters().CountAsync(r => r.WorkspaceId == id));
+        }
+
+        // Both ways to show: two gyms ask staff to approve, one lets people in at once.
+        Assert.Equal([true, true, false], DemoIds.Gyms.Select(g => g.RequiresApproval));
+    }
+
+    /// <summary>Four staff per gym with the four staff roles; 30, 15 and 10 active members; 3 people waiting, not active.</summary>
+    [Fact]
+    public async Task Staff_members_and_pending_requests_are_seeded_per_gym()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+
+        await using var db = fresh.Open();
+        var rows = await db.WorkspaceMemberships.AsNoTracking().Where(m => DemoIds.Gyms.Select(DemoIds.GymId).Contains(m.WorkspaceId)).ToListAsync();
+
+        foreach (var demo in DemoIds.Gyms)
+        {
+            var mine = rows.Where(m => m.WorkspaceId == DemoIds.GymId(demo)).ToList();
+            Assert.Equal(
+                [Guid.Parse("00000000-0000-0000-0000-000000000001"), GymRoles.ManagerId, GymRoles.CoachId, GymRoles.FrontDeskId],
+                mine.Where(m => m.RoleId != GymRoles.MemberId).OrderBy(m => m.CreatedAt).ThenBy(m => m.Id)
+                    .Select(m => m.RoleId).OrderBy(r => r == GymRoles.ManagerId ? 1 : r == GymRoles.CoachId ? 2 : r == GymRoles.FrontDeskId ? 3 : 0));
+            Assert.Equal(demo.MemberCount, mine.Count(m => m.RoleId == GymRoles.MemberId && m.Status == MembershipStatus.Active));
+            Assert.Equal(demo.PendingCount, mine.Count(m => m.Status == MembershipStatus.Pending));
+        }
+
+        var pending = rows.Where(m => m.Status == MembershipStatus.Pending).ToList();
+        Assert.Equal(3, pending.Count);
+        Assert.All(pending, m =>
+        {
+            Assert.False(m.IsActive);
+            Assert.Null(m.ApprovedAt);
+            Assert.Null(m.ApprovedByUserId);
+        });
+        Assert.All(rows.Where(m => m.Status == MembershipStatus.Active), m => Assert.True(m.IsActive));
+    }
+
+    /// <summary>One person is in two gyms; two Iron Forge members were referred by the same member; every profile has its membership's gym and a unique number.</summary>
+    [Fact]
+    public async Task Two_gym_member_referrals_and_profiles_are_linked()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+
+        await using var db = fresh.Open();
+        var twoGym = await db.Users.SingleAsync(u => u.Email == DemoIds.TwoGymMemberEmail);
+        var gymsOfTwoGym = await db.WorkspaceMemberships.Where(m => m.UserId == twoGym.Id).Select(m => m.WorkspaceId).ToListAsync();
+        Assert.Equal(2, gymsOfTwoGym.Count);
+
+        var forge = DemoIds.GymId(DemoIds.Gyms[0]);
+        var referrer = await db.Users.SingleAsync(u => u.Email == DemoIds.MemberEmail(DemoIds.Gyms[0], DemoIds.ReferrerMemberNumber));
+        var referred = await db.WorkspaceMemberships.Where(m => m.ReferredByUserId == referrer.Id).ToListAsync();
+        Assert.Equal(2, referred.Count);
+        Assert.All(referred, m => Assert.Equal(forge, m.WorkspaceId));
+        var days = referred.Select(m => (DateTimeOffset.Parse("2026-12-28T00:00:00Z") - m.JoinedAt).Days).OrderBy(d => d).ToList();
+        Assert.Equal([4, 60], days); // one still waiting for a first check-in, one past the 30-day window
+
+        var profiles = await db.MemberProfiles.IgnoreQueryFilters().ToListAsync();
+        var memberships = await db.WorkspaceMemberships.ToDictionaryAsync(m => m.Id);
+        Assert.All(profiles, p => Assert.Equal(memberships[p.WorkspaceMembershipId].WorkspaceId, p.WorkspaceId));
+        var numbered = profiles.Where(p => p.MemberNumber is not null).ToList(); // people waiting for approval have no number yet
+        Assert.Equal(numbered.Count, numbered.Select(p => (p.WorkspaceId, p.MemberNumber)).Distinct().Count());
+        Assert.Equal(55, numbered.Count);
+    }
+
+    /// <summary>A second run adds nothing and changes nothing: no duplicates of any kind.</summary>
+    [Fact]
+    public async Task Running_the_seed_twice_creates_no_duplicates()
+    {
+        await using var fresh = await FreshDbAsync();
+        var password = NewPassword();
+
+        var first = await RunSeedAsync(fresh, password);
+        var snapshot = await CountsAsync(fresh);
+        var second = await RunSeedAsync(fresh, password);
+
+        Assert.True(first.Created > 100);
+        Assert.Equal(0, first.AlreadyThere);
+        Assert.Equal(0, second.Created);
+        Assert.Equal(first.Created, second.AlreadyThere);
+        Assert.Equal(snapshot, await CountsAsync(fresh));
+    }
+
+    /// <summary>Half-finished data is completed, not doubled: a deleted membership comes back and nothing else changes.</summary>
+    [Fact]
+    public async Task A_missing_row_is_added_back_without_touching_the_rest()
+    {
+        await using var fresh = await FreshDbAsync();
+        var password = NewPassword();
+        await RunSeedAsync(fresh, password);
+        var before = await CountsAsync(fresh);
+
+        await using (var db = fresh.Open())
+            await db.Database.ExecuteSqlRawAsync("DELETE FROM \"MemberProfiles\" WHERE \"WorkspaceId\" = {0} AND \"MemberNumber\" = 'F0010'", DemoIds.GymId(DemoIds.Gyms[0]));
+
+        var again = await RunSeedAsync(fresh, password);
+
+        Assert.Equal(1, again.Created);
+        Assert.Equal(before, await CountsAsync(fresh));
+    }
+
+    /// <summary>The same people, in the same order, every time (fixed random seed).</summary>
+    [Fact]
+    public async Task Two_fresh_databases_get_the_same_people()
+    {
+        await using var a = await FreshDbAsync();
+        await using var b = await FreshDbAsync();
+        await RunSeedAsync(a, NewPassword());
+        await RunSeedAsync(b, NewPassword());
+
+        async Task<List<string>> People(FreshDb f)
+        {
+            await using var db = f.Open();
+            return await db.Users.Where(u => u.Email!.EndsWith("@demo.gymapp.test")).OrderBy(u => u.Email)
+                .Select(u => u.Email + "|" + u.FirstName + "|" + u.LastName + "|" + u.DateOfBirth + "|" + u.Gender).ToListAsync();
+        }
+
+        var first = await People(a);
+        Assert.Equal(first, await People(b));
+        Assert.Equal(12 + 30 + 15 + 10 - 1 + 3, first.Count);
+    }
+
+    /// <summary>Demo people hold no real address and no unknown password hash is written twice differently: all share the run's hash, which is never the plain text.</summary>
+    [Fact]
+    public async Task Demo_users_use_the_reserved_domain_and_never_store_the_password()
+    {
+        await using var fresh = await FreshDbAsync();
+        var password = NewPassword();
+        await RunSeedAsync(fresh, password);
+
+        await using var db = fresh.Open();
+        var users = await db.Users.Where(u => u.Email!.EndsWith("@demo.gymapp.test")).ToListAsync();
+        Assert.NotEmpty(users);
+        Assert.All(users, u =>
+        {
+            Assert.DoesNotContain(password, u.PasswordHash);
+            Assert.True(u.EmailVerified);
+            Assert.False(u.IsPlatformAdmin);
+        });
+        Assert.Equal(1, users.Select(u => u.PasswordHash).Distinct().Count());
+    }
+
+    /// <summary>The gates: off means nothing, and Production, EF tooling, a missing and a weak password each refuse without naming the password.</summary>
+    [Fact]
+    public void Gates_refuse_production_tooling_and_a_missing_or_weak_password()
+    {
+        static IConfiguration Config(params (string Key, string? Value)[] pairs)
+            => new ConfigurationBuilder().AddInMemoryCollection(pairs.Select(p => new KeyValuePair<string, string?>(p.Key, p.Value))).Build();
+
+        var good = NewPassword();
+        Assert.Null(DemoDataStartup.WhyNotRun(Config(), false, false));
+        Assert.Null(DemoDataStartup.WhyNotRun(Config(("Seed:DemoData", "false"), ("Seed:DemoPassword", good)), false, false));
+        Assert.Null(DemoDataStartup.WhyNotRun(Config(("Seed:DemoData", "TRUE"), ("Seed:DemoPassword", good)), false, false));
+        Assert.Equal(string.Empty, DemoDataStartup.WhyNotRun(Config(("Seed:DemoData", "true"), ("Seed:DemoPassword", good)), false, false));
+
+        var reasons = new[]
+        {
+            DemoDataStartup.WhyNotRun(Config(("Seed:DemoData", "true"), ("Seed:DemoPassword", good)), isProduction: true, isDesignTime: false),
+            DemoDataStartup.WhyNotRun(Config(("Seed:DemoData", "true"), ("Seed:DemoPassword", good)), isProduction: false, isDesignTime: true),
+            DemoDataStartup.WhyNotRun(Config(("Seed:DemoData", "true")), false, false),
+            DemoDataStartup.WhyNotRun(Config(("Seed:DemoData", "true"), ("Seed:DemoPassword", "short1!")), false, false),
+        };
+        Assert.All(reasons, r =>
+        {
+            Assert.False(string.IsNullOrEmpty(r));
+            Assert.DoesNotContain(good, r);
+            Assert.DoesNotContain("short1!", r);
+        });
+    }
+
+    /// <summary>With the flag on but no usable password, startup creates nothing and the warning does not contain the password.</summary>
+    [Fact]
+    public async Task Startup_without_a_usable_password_creates_nothing_and_logs_no_password()
+    {
+        await using var fresh = await FreshDbAsync();
+        var log = new CapturingLogger();
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Seed:DemoData"] = "true", ["Seed:DemoPassword"] = "weakpass",
+        }).Build();
+
+        var ran = await DemoDataStartup.RunIfEnabledAsync(new ServiceCollection().BuildServiceProvider(), config, isProduction: false, log);
+
+        Assert.False(ran);
+        Assert.Contains(log.Messages, m => m.Contains("Seed:DemoPassword"));
+        Assert.DoesNotContain(log.Messages, m => m.Contains("weakpass"));
+        await using var db = fresh.Open();
+        Assert.Equal(0, await db.Users.CountAsync(u => u.Email!.EndsWith("@demo.gymapp.test")));
+    }
+
+    /// <summary>
+    /// The real API with the flag on creates the demo world at startup and every demo role signs in with the password given
+    /// to it, which reaches the process only through its environment.
+    /// </summary>
+    [Fact]
+    public async Task The_api_seeds_at_startup_and_each_demo_role_can_sign_in()
+    {
+        await using var fresh = await FreshDbAsync();
+        var password = NewPassword();
+
+        await using var api = await ApiHost.StartAsync(fresh.ConnectionString,
+            ("ASPNETCORE_ENVIRONMENT", "Staging"), ("Seed__DemoData", "true"), ("Seed__DemoPassword", password));
+
+        var forge = DemoIds.Gyms[0];
+        var accounts = new[]
+        {
+            DemoIds.StaffEmail(forge, "admin"), DemoIds.StaffEmail(forge, "manager"), DemoIds.StaffEmail(forge, "coach"),
+            DemoIds.StaffEmail(forge, "frontdesk"), DemoIds.DemoMemberEmail, DemoIds.TwoGymMemberEmail,
+        };
+        foreach (var email in accounts)
+        {
+            var response = await api.Client.PostAsync("/api/v1/auth/login",
+                new StringContent(JsonSerializer.Serialize(new { identifier = email, password }), Encoding.UTF8, "application/json"));
+            var text = await response.Content.ReadAsStringAsync();
+            Assert.True(response.StatusCode == HttpStatusCode.OK, $"{email}: {(int)response.StatusCode}");
+            using var body = JsonDocument.Parse(text);
+            Assert.False(string.IsNullOrEmpty(body.RootElement.GetProperty("payload").GetProperty("accessToken").GetString()));
+        }
+
+        // A person waiting for approval has an account but no gym access yet.
+        var pendingLogin = await api.Client.PostAsync("/api/v1/auth/login",
+            new StringContent(JsonSerializer.Serialize(new { identifier = DemoIds.PendingEmail(forge, 1), password }), Encoding.UTF8, "application/json"));
+        Assert.NotEqual(HttpStatusCode.InternalServerError, pendingLogin.StatusCode);
+
+        await using var db = fresh.Open();
+        var users = await db.Users.CountAsync(u => u.Email!.EndsWith("@demo.gymapp.test"));
+        Assert.Equal(69, users);
+    }
+
+    private sealed class CapturingLogger : ILogger
+    {
+        public List<string> Messages { get; } = [];
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            => Messages.Add(formatter(state, exception));
+    }
+
+    private static async Task<(int Users, int Workspaces, int Memberships, int Profiles, int Settings, int Rules, string Fingerprint)> CountsAsync(FreshDb fresh)
+    {
+        await using var db = fresh.Open();
+        var memberships = await db.WorkspaceMemberships.AsNoTracking().OrderBy(m => m.Id).Select(m => m.Id + ":" + m.JoinedAt.Ticks + ":" + m.Status).ToListAsync();
+        return (
+            await db.Users.CountAsync(u => u.Email!.EndsWith("@demo.gymapp.test")),
+            await db.Workspaces.CountAsync(w => w.Kind == WorkspaceKind.Managed),
+            memberships.Count,
+            await db.MemberProfiles.IgnoreQueryFilters().CountAsync(),
+            await db.GymSettings.IgnoreQueryFilters().CountAsync(),
+            await db.PointRules.IgnoreQueryFilters().CountAsync(),
+            string.Join("|", memberships).GetHashCode().ToString());
+    }
+}
