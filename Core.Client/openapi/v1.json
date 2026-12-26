@@ -11394,11 +11394,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Gym.InvalidJoinCode",
-          "Gym.AlreadyMember"
         ]
       }
     },
