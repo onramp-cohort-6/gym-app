@@ -8,7 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/feed_revision_provider.dart';
+import 'package:gymhive/app/like_button.dart';
+import 'package:gymhive/app/likes_provider.dart';
 import 'package:gymhive/app/locale_provider.dart';
+import 'package:gymhive/features/post_detail/post_detail_providers.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,12 +101,24 @@ class _Server {
     _comment('r1', 'Thanks!', parent: 'c1'),
   ];
 
+  /// Ids the member liked (post `p1` or comment ids); reads reflect them.
+  final likedIds = <String>{};
+
   /// Top-level comments per page; null sends them all at once.
   int? pageSize;
   bool postMissing = false;
 
   /// Holds back the answer to a DELETE until it completes.
   Completer<void>? holdDelete;
+
+  Map<String, Object?> _withLike(Map<String, Object?> item) {
+    if (!likedIds.contains(item['id'])) return item;
+    return {
+      ...item,
+      'likedByMe': true,
+      'likeCount': (item['likeCount']! as int) + 1,
+    };
+  }
 
   ResponseBody respond(RequestOptions r) {
     final path = r.path;
@@ -116,7 +131,7 @@ class _Server {
     if (path == '/api/v1/posts/p1' && r.method == 'GET') {
       return postMissing
           ? jsonBody(404, {'status': false, 'code': 'Post.NotFound'})
-          : jsonBody(200, ok(post));
+          : jsonBody(200, ok(_withLike(post)));
     }
     if (path == '/api/v1/posts/p1/comments') {
       if (r.method == 'POST') {
@@ -128,7 +143,7 @@ class _Server {
         return jsonBody(200, ok(added));
       }
       final size = pageSize;
-      if (size == null) return _page(comments);
+      if (size == null) return _page([for (final c in comments) _withLike(c)]);
       final start = int.tryParse('${r.queryParameters['cursor'] ?? 0}')!;
       final end = start + size;
       return _page(
@@ -143,6 +158,26 @@ class _Server {
         for (final c in replies)
           if (c['parentCommentId'] == repliesOf.group(1)) c,
       ]);
+    }
+    final like = RegExp(r'^/api/v1/(posts|comments)/(\w+)/like$')
+        .firstMatch(path);
+    if (like != null) {
+      final liked = r.method == 'PUT';
+      if (liked) {
+        likedIds.add(like.group(2)!);
+      } else {
+        likedIds.remove(like.group(2));
+      }
+      return jsonBody(
+        200,
+        ok({
+          'id': like.group(2),
+          'liked': liked,
+          'likeCount':
+              (like.group(1) == 'posts' ? post['likeCount']! as int : 3) +
+              (liked ? 1 : 0),
+        }),
+      );
     }
     if (path == '/api/v1/posts/p1' && r.method == 'DELETE') {
       return jsonBody(200, ok(null));
@@ -361,6 +396,122 @@ void main() {
 
     expect(find.text('secret'), findsNothing);
     expect(find.text('This comment was removed.'), findsOneWidget);
+  });
+
+  testWidgets('the post heart likes the post on the detail page', (
+    tester,
+  ) async {
+    final (container, adapter) = await _open(tester, _Server());
+    expect(find.text('4'), findsOneWidget);
+
+    await tester.tap(find.byType(LikeButton).first);
+    await tester.pumpAndSettle();
+
+    expect(
+      adapter.requests.where(
+        (r) => r.method == 'PUT' && r.path == '/api/v1/posts/p1/like',
+      ),
+      hasLength(1),
+    );
+    expect(find.text('5'), findsOneWidget);
+    expect(container.read(likesProvider)['post:p1']?.liked, isTrue);
+  });
+
+  testWidgets('a comment heart likes that comment', (tester) async {
+    final (container, adapter) = await _open(tester, _Server());
+
+    await tester.tap(find.byType(LikeButton).at(1));
+    await tester.pumpAndSettle();
+
+    expect(
+      adapter.requests.where(
+        (r) => r.method == 'PUT' && r.path == '/api/v1/comments/c1/like',
+      ),
+      hasLength(1),
+    );
+    final entry = container.read(likesProvider)['comment:c1'];
+    expect(entry?.liked, isTrue);
+    expect(entry?.count, 4);
+  });
+
+  testWidgets('a post read again shows what the server says', (tester) async {
+    final server = _Server();
+    final (container, _) = await _open(tester, server);
+    await tester.tap(find.byType(LikeButton).first);
+    await tester.pumpAndSettle();
+    expect(find.text('5'), findsOneWidget);
+
+    // Unliked on another device; reading the post again brings 4, not liked.
+    server.likedIds.remove('p1');
+    container.invalidate(postProvider('p1'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+
+    final entry = container.read(likesProvider)['post:p1'];
+    expect(entry?.liked, isFalse);
+    expect(entry?.count, 4);
+  });
+
+  testWidgets('a comment read again shows what the server says', (
+    tester,
+  ) async {
+    final server = _Server();
+    final (container, _) = await _open(tester, server);
+    await tester.tap(find.byType(LikeButton).at(1));
+    await tester.pumpAndSettle();
+    expect(container.read(likesProvider)['comment:c1']?.count, 4);
+
+    server.likedIds.remove('c1');
+    container.invalidate(commentsProvider('p1'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+
+    final entry = container.read(likesProvider)['comment:c1'];
+    expect(entry?.liked, isFalse);
+    expect(entry?.count, 3);
+  });
+
+  testWidgets('sending a comment brings the comment likes the server has now', (
+    tester,
+  ) async {
+    final server = _Server();
+    final (container, _) = await _open(tester, server);
+    expect(container.read(likesProvider)['comment:c1']?.count, 3);
+
+    // Others liked c1 meanwhile, and c2 was unliked elsewhere.
+    server.comments[0] = {...server.comments[0], 'likeCount': 9};
+    await tester.tap(find.byType(LikeButton).at(2));
+    await tester.pumpAndSettle();
+    server.likedIds.remove('c2');
+
+    await tester.enterText(find.byType(TextField), 'One more');
+    await tester.pump();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+
+    final c1 = container.read(likesProvider)['comment:c1'];
+    expect(c1?.count, 9);
+    final c2 = container.read(likesProvider)['comment:c2'];
+    expect(c2?.liked, isFalse);
+    expect(c2?.count, 3);
+  });
+
+  testWidgets('a like made on the post page is on the feed card after going '
+      'back, even when the counts differ', (tester) async {
+    final server = _Server()..post = {..._post(), 'likeCount': 6};
+    final (container, _) = await _open(tester, server);
+    // The feed card was read earlier with 4 likes; the page read 6.
+    await tester.tap(find.byType(LikeButton).first);
+    await tester.pumpAndSettle();
+
+    final card = LikesNotifier.view(
+      container.read(likesProvider),
+      LikeKind.post,
+      'p1',
+      liked: false,
+      count: 4,
+    );
+    expect((card.liked, card.count), (true, 7));
   });
 
   testWidgets('a missing post shows that it is not available', (tester) async {

@@ -1,3 +1,5 @@
+import 'package:gymhive/app/like_button.dart';
+import 'package:gymhive/app/likes_provider.dart';
 import 'package:gymhive/features/post_detail/post_detail_models.dart';
 import 'package:gymhive/infrastructure/api/social_api.dart';
 import 'package:gymhive/kit/kit.dart';
@@ -40,8 +42,6 @@ class CommentTile extends StatelessWidget {
     final visible = isCommentVisible(comment);
     final avatar = comment.author.avatarUrl;
     final time = comment.createdAtUtc.toLocal();
-    final count = NumberFormat.compact(locale: language)
-        .format(comment.likeCount);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -137,27 +137,12 @@ class CommentTile extends StatelessWidget {
               Row(
                 spacing: AppSpacing.lg,
                 children: [
-                  // The count only. Liking a comment belongs to #102.
-                  Semantics(
-                    label: l10n.homeLikes(comment.likeCount),
-                    excludeSemantics: true,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: AppSpacing.xs,
-                      children: [
-                        const Icon(
-                          Symbols.favorite,
-                          size: AppSizes.iconSm,
-                          color: AppColors.onSurfaceVariant,
-                        ),
-                        Text(
-                          count,
-                          style: textTheme.labelSmall!.tabular.copyWith(
-                            color: AppColors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
+                  LikeButton(
+                    kind: LikeKind.comment,
+                    id: comment.id,
+                    liked: comment.likedByMe,
+                    count: comment.likeCount,
+                    isSmall: true,
                   ),
                   if (onReply != null)
                     TextButton(
