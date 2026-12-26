@@ -23,6 +23,13 @@ public interface IGymRepository
     /// </summary>
     Task<GymPolicies?> GetPoliciesAsync(Guid workspaceId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The notification switches of the active members of one gym among the given users (a member with no profile row has both on).
+    /// Takes the gym explicitly, because notifications are also sent by jobs; users who are not active members are left out.
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, MemberNotificationSwitches>> GetNotificationSwitchesAsync(
+        Guid workspaceId, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default);
+
     void Add(GymSettings settings);
 
     void Add(MemberProfile profile);
@@ -31,3 +38,6 @@ public interface IGymRepository
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
+
+/// <summary>One member's notification switches in one gym.</summary>
+public sealed record MemberNotificationSwitches(bool PushEnabled, bool InAppEnabled);

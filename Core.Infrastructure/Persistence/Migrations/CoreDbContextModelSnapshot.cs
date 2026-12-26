@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261226210554_AddGymBookingCancelWindow";
+    public override string LastMigrationId => "20261227141040_AddNotificationEntity";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4342,6 +4342,13 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid>("CreatedByUserId")
                     .HasColumnType("uuid");
+
+                b.Property<Guid?>("EntityId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("EntityType")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
 
                 b.Property<DateTimeOffset?>("ExpiresAt")
                     .HasColumnType("timestamp with time zone");
