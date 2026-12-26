@@ -31,7 +31,7 @@ public sealed class UpdateWorkspaceMemberRoleCommandHandler(
             return Result.Failure(Error.NotFound("Role.NotFound", "Role not found."));
 
         var members = await workspaceMembershipRepository.GetByWorkspaceIdAsync(request.WorkspaceId, cancellationToken);
-        var target = members.FirstOrDefault(m => m.UserId == request.UserId);
+        var target = CurrentMembership.Find(members, request.UserId);
         if (target is null)
             return Result.Failure(Error.NotFound("Workspace.MemberNotFound", "That person is not a member of this workspace."));
 
