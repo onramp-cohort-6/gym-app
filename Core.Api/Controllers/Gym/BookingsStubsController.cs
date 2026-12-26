@@ -61,13 +61,4 @@ public sealed class BookingsStubsController : ControllerBase
             .ToList();
         return this.StubOk(StubPaging.Offset(rows, page, pageSize));
     }
-
-    /// <summary>Decide a booking: Approved, Rejected, Cancelled, Attended or NoShow; approval notifies the member.</summary>
-    [HttpPut("{id:guid}/status")]
-    [Stub]
-    [Authorize(Policy = PermissionCatalog.Policies.BookingsManage)]
-    [StubErrors("Booking.NotFound", "Booking.InvalidStatusMove", "Booking.SessionFull")]
-    [ProducesResponseType<BaseResponse<BookingDecisionDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<BookingDecisionDto>> SetStatus(Guid id, [FromBody] SetBookingStatusRequest request) =>
-        this.StubOk(new BookingDecisionDto(id, request.Status, GymSamples.Now));
 }

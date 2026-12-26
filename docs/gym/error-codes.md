@@ -36,6 +36,7 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Service.NotFound` | 404 | M3 | Member, staff | This service is not available. | هذه الخدمة غير متاحة. |
 | `Booking.SessionFull` | 409 | M3 | Member, staff | This session is full. Pick another slot. | هذه الجلسة مكتملة. اختر وقتًا آخر. |
 | `Booking.NotAllowed` | 403 | M3 | Member | Only a member can book a session. | يمكن للأعضاء فقط حجز جلسة. |
+| `Booking.InvalidStatusMove` | 409 | M3 | Staff | This booking cannot be moved to that status. | لا يمكن نقل هذا الحجز إلى هذه الحالة. |
 | `Availability.NotAllowed` | 403 | M3 | Staff | You can't manage this coach's availability. | لا يمكنك إدارة أوقات دوام هذا المدرب. |
 | `Availability.InvalidRange` | 422 | M3 | Staff | Each block must end after it starts. | يجب أن تنتهي كل فترة بعد وقت بدايتها. |
 | `Availability.Overlap` | 422 | M3 | Staff | Blocks on the same day must not overlap. | يجب ألا تتداخل الفترات في اليوم نفسه. |

@@ -1,0 +1,92 @@
+using MediatR;
+using Core.Application.Common;
+using Core.Application.Common.Interfaces;
+using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Features.Booking.Contracts;
+using Core.Domain.Bookings;
+using Core.Domain.Notifications;
+using DomainBooking = Core.Domain.Bookings.Booking;
+using DomainBookingStatus = Core.Domain.Bookings.BookingStatus;
+using DomainSessionStatus = Core.Domain.Bookings.SessionStatus;
+
+namespace Core.Application.Features.Booking.Commands.SetBookingStatus;
+
+public sealed class SetBookingStatusCommandHandler(
+    ICallerContextService callerContextService,
+    ISessionRepository sessions,
+    IGymNotifier notifier,
+    IActivityLogService activityLogService) : IRequestHandler<SetBookingStatusCommand, Result<BookingDecisionDto>>
+{
+    private static readonly Error NotFound = Error.NotFound("Booking.NotFound", "Booking not found.");
+
+    public async Task<Result<BookingDecisionDto>> Handle(SetBookingStatusCommand command, CancellationToken cancellationToken)
+    {
+        var callerResult = await callerContextService.GetAsync(cancellationToken);
+        if (!callerResult.IsSuccess)
+            return Result<BookingDecisionDto>.Failure(callerResult.Error);
+        var caller = callerResult.Value!;
+        var target = Enum.Parse<DomainBookingStatus>(command.Request.Status.ToString());
+
+        // Not tracked: only to learn the session. Everything is read again inside the lock.
+        var peek = await sessions.PeekBookingAsync(command.Id, cancellationToken);
+        if (peek is null)
+            return Result<BookingDecisionDto>.Failure(NotFound);
+
+        var now = DateTimeOffset.UtcNow;
+
+        // The session row is locked first, like booking, lowering the capacity and cancelling: they all run in turn.
+        var moved = await sessions.RunExclusiveAsync(caller.WorkspaceId, null, null, [peek.SessionId], async () =>
+        {
+            var booking = await sessions.GetBookingAsync(command.Id, cancellationToken);
+            var session = booking is null ? null : await sessions.GetSessionAsync(booking.SessionId, cancellationToken);
+            if (booking is null || session is null)
+                return Result<(DomainBooking, DomainBookingStatus)>.Failure(NotFound);
+
+            var from = booking.Status;
+            var started = session.StartsAt <= now;
+            if (!BookingMoveRules.IsAllowed(from, target, started))
+                return Result<(DomainBooking, DomainBookingStatus)>.Failure(Error.Conflict(
+                    "Booking.InvalidStatusMove", $"A booking cannot move from {from} to {target}."));
+
+            if (BookingMoveRules.NeedsFreePlace(from, target))
+            {
+                if (session.Status != DomainSessionStatus.Scheduled || (from == DomainBookingStatus.Requested && started))
+                    return Result<(DomainBooking, DomainBookingStatus)>.Failure(
+                        Error.Conflict("Session.NotBookable", "This session cannot take a new place."));
+                if (await sessions.CountTakenAsync(session.Id, cancellationToken) >= session.Capacity)
+                    return Result<(DomainBooking, DomainBookingStatus)>.Failure(
+                        Error.Conflict("Booking.SessionFull", "This session is full."));
+            }
+
+            booking.Status = target;
+            booking.DecidedByUserId = caller.UserId;
+            booking.DecidedAt = now;
+            booking.Note = string.IsNullOrWhiteSpace(command.Request.Note) ? null : command.Request.Note.Trim();
+            await sessions.SaveChangesAsync(cancellationToken);
+            return Result<(DomainBooking, DomainBookingStatus)>.Success((booking, from));
+        }, cancellationToken);
+        if (!moved.IsSuccess)
+            return Result<BookingDecisionDto>.Failure(moved.Error);
+
+        var (saved, previous) = moved.Value;
+        await activityLogService.LogAsync(caller.UserId, caller.WorkspaceId, "Booking", saved.Id, "StatusChanged",
+            System.Text.Json.JsonSerializer.Serialize(new { from = previous.ToString(), to = target.ToString() }), cancellationToken);
+
+        // Until M10.1-B (#174) the notifier only logs: members are not really told yet.
+        var message = Message(previous, target);
+        if (message is { } text)
+            await notifier.NotifyAsync(new GymNotification(
+                caller.WorkspaceId, [saved.MemberUserId], text.Type, text.Title, text.Body, "Booking", saved.Id), cancellationToken);
+
+        return Result<BookingDecisionDto>.Success(new BookingDecisionDto(saved.Id, command.Request.Status, saved.DecidedAt));
+    }
+
+    /// <summary>Approval, rejection and a cancellation by staff tell the member; attendance corrections do not.</summary>
+    private static (NotificationType Type, string Title, string Body)? Message(DomainBookingStatus from, DomainBookingStatus to) => (from, to) switch
+    {
+        (DomainBookingStatus.Requested, DomainBookingStatus.Approved) => (NotificationType.Success, "Booking approved", "Your booking was approved."),
+        (DomainBookingStatus.Requested, DomainBookingStatus.Rejected) => (NotificationType.Warning, "Booking declined", "Your booking request was declined."),
+        (_, DomainBookingStatus.Cancelled) => (NotificationType.Warning, "Booking cancelled", "Your booking was cancelled by the gym."),
+        _ => null,
+    };
+}
