@@ -505,6 +505,10 @@ Populated automatically by `AuditableEntityInterceptor` — never set manually.
 | Media | POST | `/api/v1/media/uploads` | authenticated; body `{ kind, mimeType, sizeBytes, width, height }`; returns `{ id, uploadUrl, headers, expiresAt }`; 409 `Media.StorageNotConfigured` unless storage is R2 |
 | Media | POST | `/api/v1/media/{id}/uploaded` | authenticated (owner only); verifies the stored object, returns `{ id, kind, status, failureReason, readyAt }` |
 | Media | GET | `/api/v1/media/{id}` | authenticated (owner only); same status body; another member's or gym's id is 404 `Media.NotFound` |
+| Coaches | GET | `/api/v1/coaches` | `services.manage` or `availability.manage` (handler-gated, `gym.services` feature) |
+| Coaches | GET, PUT | `/api/v1/coaches/{userId}/availability` | own hours with `availability.manage`, else `services.manage`; PUT replaces the weekly set |
+| Coaches | POST | `/api/v1/coaches/{userId}/time-off` | same as availability |
+| Coaches | DELETE | `/api/v1/coaches/{userId}/time-off/{id}` | same as availability |
 | Services | GET | `/api/v1/services` | authenticated member (`gym.services`); cursor page; `kind?`, `date?`; `services.manage` also sees inactive ones |
 | Services | GET | `/api/v1/services/{id}` | authenticated member (`gym.services`); 404 `Service.NotFound` |
 | Services | POST | `/api/v1/services` | `services.manage` (`gym.services`) |

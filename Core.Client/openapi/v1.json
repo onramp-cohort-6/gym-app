@@ -8836,8 +8836,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/coaches/{userId}/availability": {
@@ -8883,11 +8882,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Member.NotFound",
-          "Availability.NotAllowed"
         ]
       },
       "put": {
@@ -8952,11 +8946,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Availability.InvalidRange",
-          "Availability.Overlap"
         ]
       }
     },
@@ -9023,10 +9012,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "TimeOff.InvalidRange"
         ]
       }
     },
@@ -9082,10 +9067,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "TimeOff.NotFound"
         ]
       }
     },
