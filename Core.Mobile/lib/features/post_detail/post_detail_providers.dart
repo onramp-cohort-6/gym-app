@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/feed_revision_provider.dart';
+import 'package:gymhive/app/likes_provider.dart';
 import 'package:gymhive/features/post_detail/post_detail_models.dart';
 import 'package:gymhive/infrastructure/api/gyms_api.dart';
 import 'package:gymhive/infrastructure/api/social_api.dart';
@@ -9,9 +10,13 @@ import 'package:gymhive/infrastructure/api/social_api.dart';
 final postProvider = FutureProvider.autoDispose.family<PostDto, String>((
   ref,
   id,
-) {
+) async {
   ref.watch(activeGymIdProvider);
-  return ref.watch(socialApiProvider).post(id);
+  final post = await ref.watch(socialApiProvider).post(id);
+  ref.read(likesProvider.notifier).record(LikeKind.post, [
+    (id: post.id, liked: post.likedByMe, count: post.likeCount),
+  ]);
+  return post;
 }, retry: (_, _) => null);
 
 /// The member's own user id, to know which posts and comments are theirs.
@@ -46,8 +51,16 @@ class CommentsNotifier extends AsyncNotifier<CommentsState> {
     _generation++;
     ref.watch(activeGymIdProvider);
     final page = await ref.read(socialApiProvider).comments(postId);
+    _recordLikes(page.items);
     return CommentsState(comments: page.items, nextCursor: page.nextCursor);
   }
+
+  /// Comments read bring the server's like state into the shared likes.
+  void _recordLikes(List<CommentDto> comments) =>
+      ref.read(likesProvider.notifier).record(LikeKind.comment, [
+        for (final c in comments)
+          (id: c.id, liked: c.likedByMe, count: c.likeCount),
+      ]);
 
   /// Adds the next page, without comments already in the list. After a failure
   /// only a call with [retry] asks again.
@@ -69,6 +82,7 @@ class CommentsNotifier extends AsyncNotifier<CommentsState> {
           .read(socialApiProvider)
           .comments(postId, cursor: current.nextCursor);
       if (!ref.mounted || generation != _generation) return;
+      _recordLikes(page.items);
       final latest = state.value ?? current;
       final known = {for (final c in latest.comments) c.id};
       state = AsyncData(
@@ -140,6 +154,7 @@ class CommentsNotifier extends AsyncNotifier<CommentsState> {
           .read(socialApiProvider)
           .replies(commentId, cursor: cursor);
       if (!ref.mounted || generation != _generation) return;
+      _recordLikes(page.items);
       put((r) {
         final known = {
           for (final c in first ? <CommentDto>[] : r.replies) c.id,

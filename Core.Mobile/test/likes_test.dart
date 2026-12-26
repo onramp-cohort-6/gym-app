@@ -170,12 +170,13 @@ void main() {
     expect((view.liked, view.count), (true, 2));
   });
 
-  test('a fresh read with other values wins over the saved like', () async {
+  test('a read with other values replaces the saved like', () async {
     final server = _LikeServer();
     final container = _container(server);
-    await container
-        .read(likesProvider.notifier)
-        .toggle(LikeKind.post, 'p1', liked: false, count: 5);
+    final likes = container.read(likesProvider.notifier);
+    await likes.toggle(LikeKind.post, 'p1', liked: false, count: 5);
+
+    likes.record(LikeKind.post, [(id: 'p1', liked: false, count: 8)]);
 
     final view = LikesNotifier.view(
       container.read(likesProvider),
@@ -186,6 +187,54 @@ void main() {
     );
     expect((view.liked, view.count), (false, 8));
   });
+
+  test('a like made where the count differs shows on the other card', () async {
+    final server = _LikeServer(count: 6);
+    final container = _container(server);
+    final likes = container.read(likesProvider.notifier);
+    // The detail read 6 likes, the feed card still holds the old 4.
+    likes.record(LikeKind.post, [(id: 'p1', liked: false, count: 6)]);
+    await likes.toggle(LikeKind.post, 'p1', liked: false, count: 6);
+
+    final card = LikesNotifier.view(
+      container.read(likesProvider),
+      LikeKind.post,
+      'p1',
+      liked: false,
+      count: 4,
+    );
+    expect((card.liked, card.count), (true, 7));
+  });
+
+  test(
+    'a comment read again shows the server state, not the saved like',
+    () async {
+      final server = _LikeServer(count: 3);
+      final container = _container(server);
+      final likes = container.read(likesProvider.notifier);
+      await likes.toggle(LikeKind.comment, 'c1', liked: false, count: 3);
+      final liked = LikesNotifier.view(
+        container.read(likesProvider),
+        LikeKind.comment,
+        'c1',
+        liked: false,
+        count: 3,
+      );
+      expect((liked.liked, liked.count), (true, 4));
+
+      // Unliked on another device; reopening the post reads 3, not liked.
+      likes.record(LikeKind.comment, [(id: 'c1', liked: false, count: 3)]);
+
+      final shown = LikesNotifier.view(
+        container.read(likesProvider),
+        LikeKind.comment,
+        'c1',
+        liked: false,
+        count: 3,
+      );
+      expect((shown.liked, shown.count), (false, 3));
+    },
+  );
 
   LikeView view(
     ProviderContainer c, {
@@ -209,7 +258,7 @@ void main() {
       expect((view(container, liked: false, count: 5).liked), isTrue);
 
       // Unliked on another device; the refresh brings the old values again.
-      likes.discardSettled(LikeKind.post, ['p1']);
+      likes.record(LikeKind.post, [(id: 'p1', liked: false, count: 5)]);
 
       final shown = view(container, liked: false, count: 5);
       expect((shown.liked, shown.count), (false, 5));
@@ -223,7 +272,7 @@ void main() {
     final likes = container.read(likesProvider.notifier);
     final sending = likes.toggle(LikeKind.post, 'p1', liked: false, count: 5);
 
-    likes.discardSettled(LikeKind.post, ['p1']);
+    likes.record(LikeKind.post, [(id: 'p1', liked: false, count: 5)]);
     expect(view(container, liked: false, count: 5).liked, isTrue);
 
     hold.complete();

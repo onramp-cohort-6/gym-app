@@ -80,7 +80,7 @@ class LikeButton extends ConsumerWidget {
               Icon(
                 Symbols.favorite,
                 fill: shown.liked ? 1 : 0,
-                size: isSmall ? AppSizes.icon * 0.8 : AppSizes.icon,
+                size: isSmall ? AppSizes.iconSm : AppSizes.icon,
                 color: color,
               ),
               Text(
