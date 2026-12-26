@@ -70,6 +70,9 @@ builder.Services.AddInfrastructure(builder.Configuration);
 // abort live hub connections. Registering earlier would silently lose to the Null defaults.
 builder.Services.AddScoped<INotificationPusher, SignalRNotificationPusher>();
 builder.Services.AddScoped<ISessionRevocationSignal, SignalRSessionRevocationSignal>();
+builder.Services.AddSingleton<GymGroupConnections>();
+builder.Services.AddScoped<IChatEventPublisher, SignalRChatEventPublisher>();
+builder.Services.AddScoped<IGymGroupEviction, SignalRGymGroupEviction>();
 
 // Background jobs: Hangfire (PostgreSQL storage + server) and the SignalR publisher that overrides the
 // Infrastructure no-op IJobRunEventPublisher (so it must also come after AddInfrastructure).
