@@ -6,6 +6,7 @@ using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Options;
+using Core.Domain.Gyms;
 using Core.Domain.Identity;
 
 namespace Core.Application.Features.Platform.Commands.StartSupportSession;
@@ -65,7 +66,8 @@ public sealed class StartSupportSessionCommandHandler(
         }
 
         var lifetime = TimeSpan.FromMinutes(Math.Clamp(jwtOptions.Value.SupportSessionMinutes, 1, 120));
-        var permissions = await userRepository.GetPermissionNamesByRoleIdAsync(role.Id, cancellationToken);
+        var permissions = GymPermissionRule.Apply(
+            await userRepository.GetPermissionNamesByRoleIdAsync(role.Id, cancellationToken), workspace);
         var token = jwtTokenProvider.GenerateSupportSessionToken(
             user.Id, user.Email, permissions, Guid.NewGuid(), workspace.Id, role.Id, role.Level, lifetime);
         var expiresAt = DateTimeOffset.UtcNow.Add(lifetime);

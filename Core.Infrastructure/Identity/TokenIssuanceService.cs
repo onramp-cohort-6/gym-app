@@ -1,6 +1,7 @@
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Features.Auth.Queries.Login;
+using Core.Domain.Gyms;
 using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Identity;
@@ -37,9 +38,11 @@ public sealed class TokenIssuanceService(
             ?? throw new InvalidOperationException(
                 $"No membership for UserId={user.Id} in WorkspaceId={workspaceId} — callers must resolve a usable workspace first.");
 
-        var permissions = await userRepository.GetPermissionNamesByRoleIdAsync(membership.RoleId, cancellationToken);
-        if (user.IsPlatformAdmin)
-            permissions = PermissionCatalog.All.Select(p => p.Name).ToList();
+        var permissions = user.IsPlatformAdmin
+            ? PermissionCatalog.All.Select(p => p.Name).ToList()
+            : GymPermissionRule.Apply(
+                await userRepository.GetPermissionNamesByRoleIdAsync(membership.RoleId, cancellationToken),
+                membership.Workspace);
 
         var mustChangePassword = PasswordChangeRule.IsRequired(
             user.MustChangePassword, user.PasswordChangedAt,

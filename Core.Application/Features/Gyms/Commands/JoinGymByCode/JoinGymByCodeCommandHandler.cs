@@ -32,7 +32,7 @@ public sealed class JoinGymByCodeCommandHandler(
             return Result<Guid>.Failure(InvalidCode);
 
         var workspace = await workspaceRepository.GetByIdAsync(settings.WorkspaceId, cancellationToken);
-        if (workspace is null || !workspace.IsUsable)
+        if (workspace is null || !workspace.IsUsable || !workspace.IsGym)
             return Result<Guid>.Failure(InvalidCode);
 
         var existing = await workspaceMembershipRepository.GetAsync(caller.UserId, workspace.Id, cancellationToken);
