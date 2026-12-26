@@ -47,4 +47,26 @@ String authFailureMessage(AppLocalizations l10n, AuthFailure failure) =>
       AuthFailure.usernameTaken => l10n.authErrorUsernameTaken,
       AuthFailure.resetUnavailable => l10n.authErrorResetUnavailable,
       AuthFailure.network => l10n.authErrorNetwork,
+      AuthFailure.twoFactorRequired => l10n.authErrorTwoFactor,
+      AuthFailure.passwordChangeRequired => l10n.authErrorPasswordChange,
+      AuthFailure.failed => l10n.authErrorFailed,
     };
+
+/// What sign-up and forgot password show until they call the API (PR 2 of #498): a notice and the way back. Makes no
+/// request.
+class AuthComingSoon extends StatelessWidget {
+  const AuthComingSoon({required this.onBack, super.key});
+
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      children: [
+        AppStateView.comingSoon(message: l10n.authComingSoon),
+        TextButton(onPressed: onBack, child: Text(l10n.forgotBackToSignIn)),
+      ],
+    );
+  }
+}

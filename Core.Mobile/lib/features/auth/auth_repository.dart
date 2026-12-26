@@ -1,48 +1,104 @@
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/auth/auth_models.dart';
+import 'package:gymhive/features/auth/gym_choice.dart';
+import 'package:gymhive/infrastructure/api/auth_api.dart';
+import 'package:gymhive/infrastructure/api/gyms_api.dart';
 
-/// The auth calls the screens need. The real one will call the API; until it
-/// exists the app uses [FakeAuthRepository].
+/// The auth calls the screens need. The app uses [RealAuthRepository]; the fake lives in the tests.
 abstract interface class AuthRepository {
   Future<AuthResult> signIn(SignInRequest request);
   Future<AuthResult> signUp(SignUpRequest request);
 
   /// Asks for a reset email. The API answers success for any account.
   Future<void> requestPasswordReset(String email);
+
+  /// Opens the session kept from the last run: null when there is none or the API refused it. Throws
+  /// [AuthException] when the server cannot be reached.
+  Future<AuthResult?> restore();
+
+  /// Ends the session on this device (and on the server when it can be reached).
+  Future<void> signOut();
+
+  /// Fires when the API refuses the session: the member must sign in again.
+  Stream<void> get sessionExpired;
 }
 
-/// Stands in for the API. Rules, so every state can be reached by hand:
-/// a password of `wrong-password` fails sign-in, the email `taken@example.com`
-/// and the username `taken` fail registration. Everything else succeeds.
-/// Sign-in lands in the active gym, registration lands with no gym yet.
-class FakeAuthRepository implements AuthRepository {
-  const FakeAuthRepository({this.latency = const Duration(milliseconds: 600)});
+/// Sign-in against the real API. Sign-up and forgot password come with PR 2 of #498.
+class RealAuthRepository implements AuthRepository {
+  RealAuthRepository(this._sessions, this._gyms);
 
-  final Duration latency;
+  final SessionApi _sessions;
+  final GymsApi _gyms;
+
+  @override
+  Stream<void> get sessionExpired => _sessions.expired;
 
   @override
   Future<AuthResult> signIn(SignInRequest request) async {
-    await Future<void>.delayed(latency);
-    if (request.password == 'wrong-password') {
-      throw const AuthException(AuthFailure.invalidCredentials);
+    final SignInOutcome outcome;
+    try {
+      outcome = await _sessions.signIn(request.identifier, request.password);
+    } on ApiException catch (error) {
+      throw AuthException(_failure(error));
     }
-    return const AuthResult(membershipStatus: MembershipStatus.active);
+    switch (outcome) {
+      case SignInOutcome.twoFactorRequired:
+        throw const AuthException(AuthFailure.twoFactorRequired);
+      case SignInOutcome.passwordChangeRequired:
+        throw const AuthException(AuthFailure.passwordChangeRequired);
+      case SignInOutcome.signedIn:
+        try {
+          return await _openGym();
+        } on AuthException {
+          // No session without knowing the gym: the member signs in again.
+          await _sessions.signOut();
+          rethrow;
+        }
+    }
   }
 
   @override
-  Future<AuthResult> signUp(SignUpRequest request) async {
-    await Future<void>.delayed(latency);
-    if (request.email.toLowerCase() == 'taken@example.com') {
-      throw const AuthException(AuthFailure.emailTaken);
+  Future<AuthResult?> restore() async {
+    try {
+      if (!await _sessions.restore()) return null;
+    } on ApiException catch (error) {
+      // The API refused the stored token: it was cleared, so there is no session.
+      if (error.status == 401) return null;
+      throw AuthException(_failure(error));
     }
-    if (request.username.toLowerCase() == 'taken') {
-      throw const AuthException(AuthFailure.usernameTaken);
-    }
-    return const AuthResult(membershipStatus: MembershipStatus.none);
+    return _openGym();
   }
 
   @override
-  Future<void> requestPasswordReset(String email) async {
-    await Future<void>.delayed(latency);
+  Future<void> signOut() => _sessions.signOut();
+
+  @override
+  Future<AuthResult> signUp(SignUpRequest request) =>
+      throw const AuthException(AuthFailure.failed);
+
+  @override
+  Future<void> requestPasswordReset(String email) =>
+      throw const AuthException(AuthFailure.failed);
+
+  /// Puts the session in the right gym and says which.
+  Future<AuthResult> _openGym() async {
+    try {
+      final choice = chooseGym(await _gyms.myGyms());
+      if (choice.switchTo) await _sessions.switchTo(choice.gymId!);
+      return AuthResult(
+        membershipStatus: choice.gymId == null
+            ? MembershipStatus.none
+            : MembershipStatus.active,
+        gymId: choice.gymId,
+      );
+    } on ApiException catch (error) {
+      throw AuthException(_failure(error));
+    }
+  }
+
+  AuthFailure _failure(ApiException error) {
+    if (error.kind == ApiFailureKind.network) return AuthFailure.network;
+    if (error.status == 401) return AuthFailure.invalidCredentials;
+    return AuthFailure.failed;
   }
 }
