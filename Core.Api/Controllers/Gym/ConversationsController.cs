@@ -15,12 +15,7 @@ using Core.Application.Features.Chat.Queries.GetMessages;
 
 namespace Core.Api.Controllers.Gym;
 
-/// <summary>
-/// M8 one conversation (contract "M8 Direct chat" with the General changes of "M8 General channel", feature key
-/// <c>gym.chat</c>). Active members of the session gym only. Today it serves the General channel; a direct chat id answers
-/// 404 until direct chats exist (#196). The chats list and unread count are the stubs of <c>ConversationsListStubsController</c>
-/// (#193); the guid constraint keeps these routes apart from <c>unread-count</c>.
-/// </summary>
+/// <summary>M8 one conversation (feature <c>gym.chat</c>): active members of the session gym; the General channel only, a direct chat id is 404 until #196.</summary>
 [ApiController]
 [Route("api/v1/conversations/{id:guid}")]
 [Authorize]
