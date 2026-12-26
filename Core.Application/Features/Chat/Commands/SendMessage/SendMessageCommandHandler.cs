@@ -10,7 +10,8 @@ namespace Core.Application.Features.Chat.Commands.SendMessage;
 public sealed class SendMessageCommandHandler(
     ICallerContextService callerContextService,
     IWorkspaceMembershipRepository membershipRepository,
-    IChatRepository chatRepository) : IRequestHandler<SendMessageCommand, Result<ChatMessageDto>>
+    IChatRepository chatRepository,
+    IChatEventPublisher eventPublisher) : IRequestHandler<SendMessageCommand, Result<ChatMessageDto>>
 {
     public async Task<Result<ChatMessageDto>> Handle(SendMessageCommand request, CancellationToken cancellationToken)
     {
@@ -40,6 +41,8 @@ public sealed class SendMessageCommandHandler(
         };
         chatRepository.AddMessage(message);
         await chatRepository.SaveChangesAsync(cancellationToken);
+
+        await eventPublisher.MessageCreatedAsync(conversation.WorkspaceId, conversation.Id, message.Id, message.SenderUserId, cancellationToken);
 
         var row = await chatRepository.GetMessageRowAsync(conversation.Id, message.Id, cancellationToken);
         return Result<ChatMessageDto>.Success(ChatMapping.ToDto(row!));

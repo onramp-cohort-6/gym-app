@@ -1,0 +1,39 @@
+using System.Globalization;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Logging;
+using Core.Api.Hubs;
+using Core.Application.Common.Interfaces;
+using Core.Domain.Chat;
+
+namespace Core.Api.Services;
+
+/// <summary>
+/// Sends the chat events of the contract (<c>message.created</c>, <c>message.deleted</c>, <c>conversation.read</c>) to the
+/// group <c>gym_{workspaceId}</c> of the General channel. Ids only, never text. A failure is logged and swallowed.
+/// </summary>
+public sealed class SignalRChatEventPublisher(IHubContext<NotificationHub> hubContext, ILogger<SignalRChatEventPublisher> logger) : IChatEventPublisher
+{
+    public Task MessageCreatedAsync(Guid workspaceId, Guid conversationId, Guid messageId, Guid senderUserId, CancellationToken cancellationToken = default) =>
+        SendAsync(workspaceId, "message.created", new { conversationId, messageId, senderUserId }, cancellationToken);
+
+    public Task MessageDeletedAsync(Guid workspaceId, Guid conversationId, Guid messageId, MessageStatus status, CancellationToken cancellationToken = default) =>
+        SendAsync(workspaceId, "message.deleted", new { conversationId, messageId, status = status.ToString() }, cancellationToken);
+
+    // The hub protocol has no DateTimeOffsetFormatConverter, so the time is formatted here like every API timestamp.
+    public Task ConversationReadAsync(Guid workspaceId, Guid conversationId, Guid userId, DateTimeOffset lastReadAt, CancellationToken cancellationToken = default) =>
+        SendAsync(workspaceId, "conversation.read",
+            new { conversationId, userId, lastReadAt = lastReadAt.UtcDateTime.ToString("ddMMyyyy HH:mm:ss", CultureInfo.InvariantCulture) },
+            cancellationToken);
+
+    private async Task SendAsync(Guid workspaceId, string method, object payload, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await hubContext.Clients.Group(GymGroupConnections.GroupName(workspaceId)).SendAsync(method, payload, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Chat event {Event} could not be sent — WorkspaceId={WorkspaceId}", method, workspaceId);
+        }
+    }
+}

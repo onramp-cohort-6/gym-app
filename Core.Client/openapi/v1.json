@@ -7699,13 +7699,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Session.NotFound",
-          "Booking.SessionFull",
-          "Booking.AlreadyBooked",
-          "Session.NotBookable"
         ]
       },
       "get": {
