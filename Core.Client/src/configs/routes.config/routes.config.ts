@@ -305,7 +305,8 @@ export const protectedRoutes: Routes = [
             FEATURE_KEYS.workspaceCreation,
             () => import('@/features/workspaces/create'),
         ),
-        authority: [],
+        // Platform admin only (M1.20-D); the feature switch still applies on top.
+        authority: ['super_admin'],
     },
     // Gym
     {

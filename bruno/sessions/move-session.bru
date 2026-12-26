@@ -1,0 +1,27 @@
+# Moves one scheduled session; its bookings stay. Null coachUserId, spaceId or capacity keeps the current one. services.manage.
+meta {
+  name: Move Session
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/v1/sessions/{{sessionId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "localDate": "11012027",
+    "startTime": "11:00",
+    "coachUserId": null,
+    "spaceId": null,
+    "capacity": null,
+    "notifyMembers": false
+  }
+}

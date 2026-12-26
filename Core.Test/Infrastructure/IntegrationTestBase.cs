@@ -308,6 +308,10 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         services.AddScoped<TestNotificationOutboxScheduler>();
         services.Replace(ServiceDescriptor.Scoped<INotificationOutboxScheduler>(sp => sp.GetRequiredService<TestNotificationOutboxScheduler>()));
 
+        // Gym notices (until M10.1-B delivers them) are recorded so tests can see who would be told.
+        services.AddScoped<CapturingGymNotifier>();
+        services.Replace(ServiceDescriptor.Scoped<IGymNotifier>(sp => sp.GetRequiredService<CapturingGymNotifier>()));
+
         return new TestContext(services.BuildServiceProvider());
     }
 

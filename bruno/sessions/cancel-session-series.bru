@@ -1,0 +1,23 @@
+# Cancels every future session of a series and stops more being added. services.manage. Store the series id from Create Session as {{seriesId}}.
+meta {
+  name: Cancel Session Series
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/session-series/{{seriesId}}/cancel
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "notifyMembers": false,
+    "reason": null
+  }
+}
