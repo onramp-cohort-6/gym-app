@@ -245,6 +245,21 @@ public sealed class GymBookingStatusTests(PgContainerFixture pg) : IntegrationTe
         Assert.True((await MoveAsync(gym, other, ContractStatus.Attended)).IsSuccess);
     }
 
+    /// <summary>An attendance correction works after the session ended and was marked Done: the scheduled check applies only to approving a Requested booking.</summary>
+    [Fact]
+    public async Task No_show_back_to_attended_works_on_a_done_session()
+    {
+        var gym = await SeedGymAsync();
+        var sessionId = await SeedSessionAsync(gym, started: true);
+        var noShow = await SeedBookingAsync(gym, sessionId, BookingStatus.NoShow);
+        await using (var db = SeedDb())
+            await db.Sessions.IgnoreQueryFilters().Where(s => s.Id == sessionId).ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, SessionStatus.Done));
+
+        var result = await MoveAsync(gym, noShow, ContractStatus.Attended);
+
+        Assert.True(result.IsSuccess, result.IsSuccess ? "" : result.Error.Code);
+    }
+
     /// <summary>Unknown and other-gym booking ids are 404, a note over 500 characters is 422, with gym.services off every move is Feature.Disabled.</summary>
     [Fact]
     public async Task Unknown_other_gym_long_note_and_feature_off_are_refused()
@@ -270,7 +285,7 @@ public sealed class GymBookingStatusTests(PgContainerFixture pg) : IntegrationTe
         }
     }
 
-    /// <summary>Approval, rejection and a staff cancel call the notifier for the member; an attendance correction does not; keeping a cancel request does not.</summary>
+    /// <summary>Approval, rejection, a staff cancel and an accepted cancel request call the notifier for the member (the last one with its own text); an attendance correction does not; keeping a cancel request does not.</summary>
     [Fact]
     public async Task The_notifier_is_called_for_approve_reject_and_cancel_only()
     {
@@ -281,17 +296,22 @@ public sealed class GymBookingStatusTests(PgContainerFixture pg) : IntegrationTe
         var reject = await SeedBookingAsync(gym, sessionId, BookingStatus.Requested);
         var cancel = await SeedBookingAsync(gym, sessionId, BookingStatus.Approved);
         var keep = await SeedBookingAsync(gym, sessionId, BookingStatus.CancelRequested);
+        var accept = await SeedBookingAsync(gym, sessionId, BookingStatus.CancelRequested);
         var late = await SeedSessionAsync(gym, started: true, week: 1);
         var attended = await SeedBookingAsync(gym, late, BookingStatus.Approved);
 
         await using var ctx = As(gym.Manager.Id, gym.Manager.Email!, workspaceId: gym.Id);
-        foreach (var (id, to) in new[] { (approve, ContractStatus.Approved), (reject, ContractStatus.Rejected), (cancel, ContractStatus.Cancelled), (keep, ContractStatus.Approved), (attended, ContractStatus.Attended) })
+        foreach (var (id, to) in new[] { (approve, ContractStatus.Approved), (reject, ContractStatus.Rejected), (cancel, ContractStatus.Cancelled), (keep, ContractStatus.Approved), (accept, ContractStatus.Cancelled), (attended, ContractStatus.Attended) })
             Assert.True((await ctx.Sender.Send(new SetBookingStatusCommand(id, new(to, null)))).IsSuccess);
 
         var sent = ctx.Get<CapturingGymNotifier>().Sent;
-        Assert.Equal(3, sent.Count);
-        Assert.Equal([approve, reject, cancel], sent.Select(n => n.EntityId!.Value).ToArray());
+        Assert.Equal(4, sent.Count);
+        Assert.Equal([approve, reject, cancel, accept], sent.Select(n => n.EntityId!.Value).ToArray());
         Assert.Equal([member.Id], sent[0].UserIds.ToArray());
+        // The member asked for the cancel: the gym accepts it, it does not say the gym cancelled.
+        Assert.Equal("Booking cancelled", sent[2].Title);
+        Assert.Equal("Cancellation accepted", sent[3].Title);
+        Assert.DoesNotContain("by the gym", sent[3].Body);
     }
 
     /// <summary>A notifier that throws after the move was saved does not fail the move: staff get success and the new status stays saved.</summary>

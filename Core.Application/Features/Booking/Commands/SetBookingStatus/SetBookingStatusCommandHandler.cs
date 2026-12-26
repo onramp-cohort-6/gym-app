@@ -52,7 +52,9 @@ public sealed class SetBookingStatusCommandHandler(
 
             if (BookingMoveRules.NeedsFreePlace(from, target))
             {
-                if (session.Status != DomainSessionStatus.Scheduled || (from == DomainBookingStatus.Requested && started))
+                // Only a NEW request needs a scheduled session that has not started. An attendance correction
+                // (NoShow back to Attended) must still work after the session ended or was marked Done.
+                if (from == DomainBookingStatus.Requested && (session.Status != DomainSessionStatus.Scheduled || started))
                     return Result<(DomainBooking, DomainBookingStatus)>.Failure(
                         Error.Conflict("Session.NotBookable", "This session cannot take a new place."));
                 if (await sessions.CountTakenAsync(session.Id, cancellationToken) >= session.Capacity)
@@ -93,9 +95,14 @@ public sealed class SetBookingStatusCommandHandler(
         return Result<BookingDecisionDto>.Success(new BookingDecisionDto(saved.Id, command.Request.Status, saved.DecidedAt));
     }
 
-    /// <summary>Approval, rejection and a cancellation by staff tell the member; attendance corrections do not.</summary>
+    /// <summary>
+    /// Approval, rejection, accepting the member's cancel request and a cancellation by staff tell the member;
+    /// attendance corrections and keeping a booking do not. The notification types are severities, so Success fits
+    /// the accepted cancel request.
+    /// </summary>
     private static (NotificationType Type, string Title, string Body)? Message(DomainBookingStatus from, DomainBookingStatus to) => (from, to) switch
     {
+        (DomainBookingStatus.CancelRequested, DomainBookingStatus.Cancelled) => (NotificationType.Success, "Cancellation accepted", "Your cancellation request was accepted."),
         (DomainBookingStatus.Requested, DomainBookingStatus.Approved) => (NotificationType.Success, "Booking approved", "Your booking was approved."),
         (DomainBookingStatus.Requested, DomainBookingStatus.Rejected) => (NotificationType.Warning, "Booking declined", "Your booking request was declined."),
         (_, DomainBookingStatus.Cancelled) => (NotificationType.Warning, "Booking cancelled", "Your booking was cancelled by the gym."),
