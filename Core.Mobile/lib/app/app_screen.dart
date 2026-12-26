@@ -9,8 +9,6 @@ enum AppScreen {
   partnerRequests,
   myPartnership,
   membership,
-  createContent,
-  mediaUpload,
   reels,
   story,
   storyViewers;
@@ -23,8 +21,6 @@ enum AppScreen {
     AppScreen.partnerRequests => l10n.screenPartnerRequests,
     AppScreen.myPartnership => l10n.screenMyPartnership,
     AppScreen.membership => l10n.screenMembership,
-    AppScreen.createContent => l10n.screenCreateContent,
-    AppScreen.mediaUpload => l10n.screenMediaUpload,
     AppScreen.reels => l10n.screenReels,
     AppScreen.story => l10n.screenStory,
     AppScreen.storyViewers => l10n.screenStoryViewers,

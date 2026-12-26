@@ -122,7 +122,8 @@ void main() {
       (AppRoutes.joinGym, 'Join a gym', null),
       (AppRoutes.gymSwitcher, 'Switch gym', null),
       (AppRoutes.createContent, 'Create', null),
-      (AppRoutes.mediaUpload, 'Upload', null),
+      // Without a post in progress it opens the form.
+      (AppRoutes.mediaUpload, 'Create', null),
       (AppRoutes.reel('p1'), 'Reels', 'p1'),
       (AppRoutes.story('p1'), 'Story', 'p1'),
       (AppRoutes.storyViewers('p1'), 'Story viewers', 'p1'),
