@@ -87,6 +87,117 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
     public Task<Message?> GetMessageAsync(Guid conversationId, Guid messageId, CancellationToken cancellationToken = default)
         => dbContext.Messages.FirstOrDefaultAsync(m => m.ConversationId == conversationId && m.Id == messageId, cancellationToken);
 
+    /// <summary>Unread cap per conversation and for the badge (the app shows 99+).</summary>
+    private const int UnreadCap = 99;
+
+    public async Task<ChatListRow?> GetGeneralRowAsync(
+        Guid conversationId, Guid userId, DateTimeOffset activeSince, CancellationToken cancellationToken = default)
+        => (await ListRows(userId, activeSince).Where(r => r.Id == conversationId).Take(1)
+            .Select(ToRow).ToListAsync(cancellationToken)).FirstOrDefault();
+
+    public Task<List<ChatListRow>> ListDirectAsync(
+        Guid userId, DateTimeOffset activeSince, (DateTimeOffset At, Guid Id)? before, int take, CancellationToken cancellationToken = default)
+    {
+        var rows = ListRows(userId, activeSince).Where(r => r.Type == ConversationType.Direct);
+        if (before is { } b)
+            rows = rows.Where(r => r.LastActivityAt < b.At || (r.LastActivityAt == b.At && r.Id.CompareTo(b.Id) < 0));
+        return rows.OrderByDescending(r => r.LastActivityAt).ThenByDescending(r => r.Id).Take(take).Select(ToRow).ToListAsync(cancellationToken);
+    }
+
+    private static readonly System.Linq.Expressions.Expression<Func<ListRow, ChatListRow>> ToRow =
+        r => new ChatListRow(r.Id, r.Type, r.Name, r.Status, r.IsMuted, r.Unread, r.LastActivityAt);
+
+    /// <summary>A list row before it becomes a <see cref="ChatListRow"/> (an anonymous-style shape EF can filter and order on).</summary>
+    private sealed class ListRow
+    {
+        public Guid Id { get; init; }
+        public ConversationType Type { get; init; }
+        public string? Name { get; init; }
+        public ConversationStatus Status { get; init; }
+        public bool IsMuted { get; init; }
+        public int Unread { get; init; }
+        public DateTimeOffset LastActivityAt { get; init; }
+    }
+
+    /// <summary>
+    /// My conversations with unread and last activity as sub-selects (one statement). Unread: Sent messages of others, newer than
+    /// my last read and than the day I became an active member, without senders whose content the gym hides; at most 99 are counted.
+    /// </summary>
+    private IQueryable<ListRow> ListRows(Guid userId, DateTimeOffset activeSince)
+        => from p in dbContext.ConversationParticipants.AsNoTracking()
+           where p.UserId == userId && p.LeftAt == null
+           join c in dbContext.Conversations.AsNoTracking() on p.ConversationId equals c.Id
+           select new ListRow
+           {
+               Id = c.Id,
+               Type = c.Type,
+               Name = c.Name,
+               Status = c.Status,
+               IsMuted = p.IsMuted,
+               Unread = dbContext.Messages
+                   .Where(m => m.ConversationId == c.Id && m.Status == MessageStatus.Sent && m.SenderUserId != userId
+                               && m.SentAt > activeSince && (p.LastReadAt == null || m.SentAt > p.LastReadAt)
+                               && !dbContext.WorkspaceMemberships.Any(w =>
+                                   w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null))
+                   .Take(UnreadCap).Count(),
+               LastActivityAt = dbContext.Messages
+                   .Where(m => m.ConversationId == c.Id
+                               && !dbContext.WorkspaceMemberships.Any(w =>
+                                   w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null))
+                   .Max(m => (DateTimeOffset?)m.SentAt) ?? c.CreatedAt,
+           };
+
+    public async Task<List<(Guid ConversationId, ChatMessageRow Message)>> GetLastMessagesAsync(
+        IReadOnlyCollection<Guid> conversationIds, CancellationToken cancellationToken = default)
+    {
+        if (conversationIds.Count == 0)
+            return [];
+
+        var newest = dbContext.Messages.AsNoTracking()
+            .Where(m => conversationIds.Contains(m.ConversationId))
+            .Where(m => !dbContext.WorkspaceMemberships.Any(w =>
+                w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null))
+            .Where(m => m.Id == dbContext.Messages
+                .Where(x => x.ConversationId == m.ConversationId
+                            && !dbContext.WorkspaceMemberships.Any(w =>
+                                w.UserId == x.SenderUserId && w.WorkspaceId == x.WorkspaceId && w.ContentHiddenAt != null))
+                .OrderByDescending(x => x.SentAt).ThenByDescending(x => x.Id)
+                .Select(x => x.Id).First());
+
+        var rows = await newest
+            .Join(dbContext.Users, m => m.SenderUserId, u => u.Id, (m, u) => new
+            {
+                m.ConversationId,
+                Row = new ChatMessageRow(
+                    m.Id, m.SenderUserId, u.FirstName, u.LastName, u.Username, u.ProfilePicUrl,
+                    m.Status == MessageStatus.Sent ? m.Body : "", m.Status, m.SentAt),
+            })
+            .ToListAsync(cancellationToken);
+        return [.. rows.Select(r => (r.ConversationId, r.Row))];
+    }
+
+    public Task<List<ChatPartnerRow>> GetPartnersAsync(
+        Guid userId, IReadOnlyCollection<Guid> conversationIds, CancellationToken cancellationToken = default)
+        => dbContext.ConversationParticipants.AsNoTracking()
+            .Where(p => conversationIds.Contains(p.ConversationId) && p.UserId != userId)
+            .Join(dbContext.Users, p => p.UserId, u => u.Id,
+                (p, u) => new ChatPartnerRow(p.ConversationId, u.Id, u.FirstName, u.LastName, u.Username, u.ProfilePicUrl))
+            .ToListAsync(cancellationToken);
+
+    public async Task<int> CountUnreadAsync(Guid userId, DateTimeOffset activeSince, CancellationToken cancellationToken = default)
+    {
+        var unread = await (from p in dbContext.ConversationParticipants.AsNoTracking()
+                            where p.UserId == userId && p.LeftAt == null
+                            join m in dbContext.Messages.AsNoTracking() on p.ConversationId equals m.ConversationId
+                            where m.Status == MessageStatus.Sent && m.SenderUserId != userId
+                                  && m.SentAt > activeSince && (p.LastReadAt == null || m.SentAt > p.LastReadAt)
+                                  && !dbContext.WorkspaceMemberships.Any(w =>
+                                      w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null)
+                            select m.Id)
+            .Take(UnreadCap + 1).CountAsync(cancellationToken);
+        return Math.Min(unread, UnreadCap);
+    }
+
     public void AddMessage(Message message) => dbContext.Messages.Add(message);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) => dbContext.SaveChangesAsync(cancellationToken);
