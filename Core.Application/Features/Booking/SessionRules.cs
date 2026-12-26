@@ -79,6 +79,17 @@ internal static class SessionRules
             Enum.Parse<Contracts.SessionStatus>(s.Status.ToString()), null, null, s.ServiceId, s.SeriesId, booked);
     }
 
+    /// <summary>The member view of a stored session: the staff fields without service, series and booked count, plus the caller's own booking.</summary>
+    public static ServiceSessionDto ToMemberDto(MemberSessionRow m, TimeZoneInfo zone, MemberRef? coach)
+    {
+        var s = m.Row.Session;
+        var local = GymTime.ToLocal(s.StartsAt, zone);
+        return new ServiceSessionDto(
+            s.Id, s.StartsAt, s.EndsAt, local.Date, local.Time, coach, m.Row.SpaceName, s.Capacity, Math.Max(0, s.Capacity - m.Row.Booked),
+            Enum.Parse<Contracts.SessionStatus>(s.Status.ToString()), m.MyBookingId,
+            m.MyBookingStatus is { } b ? Enum.Parse<Contracts.BookingStatus>(b.ToString()) : null);
+    }
+
     /// <summary>Cancels the open bookings of these sessions and returns who had one (for the notice).</summary>
     public static async Task<List<DomainBooking>> CancelBookingsAsync(
         IEnumerable<Session> toCancel, Guid callerId, DateTimeOffset now, ISessionRepository sessions, CancellationToken cancellationToken)

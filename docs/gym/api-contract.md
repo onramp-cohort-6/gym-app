@@ -224,20 +224,28 @@ Feature key: `gym.services`.
 | POST | `/sessions/{id}/cancel` | `services.manage` | notifyMembers (bool), reason? | id, status (Cancelled), bookingsCancelled | 404 `Session.NotFound`, 409 `Session.AlreadyCancelled` |
 | POST | `/session-series/{id}/cancel` | `services.manage` | notifyMembers, reason? | seriesId, sessionsCancelled | 404 `Series.NotFound` |
 
-**Sessions** (M3.4-B, #178; `GET`, `POST`, `PUT /sessions/{id}`, `POST /sessions/{id}/cancel`, `POST /session-series/{id}/cancel` are real; `/services/{id}/sessions` stays a stub):
+**Sessions** (M3.4-B, #178; `GET`, `POST`, `PUT /sessions/{id}`, `POST /sessions/{id}/cancel`, `POST /session-series/{id}/cancel` are real, and so is `GET /services/{id}/sessions`, M3.4-E #519):
 
 - A session is `startsAt` + the service's duration. `spaceId` is optional and checked against real spaces only (spaces are still a stub, so a stub space id is 404 `Space.NotFound`); a space holds `concurrentSessions` overlapping sessions. A coach has one session at a time.
 - `repeatUntil` makes a weekly series: sessions for the same weekday on 4 consecutive weeks (fewer when `repeatUntil` is earlier). If any week fails a rule nothing is created. A job that adds more weeks is not built.
 - Create and move lock the coach and the space (advisory lock, one transaction), so two requests for the same coach cannot both pass the busy check. Move keeps the session length; a null coach, space or capacity keeps the current one; capacity cannot go below the places taken.
 - Cancel marks the session and every open booking `Cancelled`. `notifyMembers` calls `IGymNotifier`; until M10.1-B (#174) that only logs, so members are NOT told yet.
 
-**Services** (M3.1-B, #176; `GET /services`, `GET /services/{id}`, `POST`, `PUT` are real, `/services/{id}/sessions` is a stub until M3.4-B):
+**Services** (M3.1-B, #176; `GET /services`, `GET /services/{id}`, `POST`, `PUT` are real; `/services/{id}/sessions` is real since M3.4-E, #519):
 
 - No table links a service to a coach or a space, so both come from the service's upcoming `Scheduled` sessions: `coaches[]` is every coach of them (soonest first, `title` null until one is stored), `spaceName` is the space of the next one. A service without upcoming sessions has `coaches: []`, `spaceName: null`, `nextSession: null`.
 - `nextSession.spotsLeft` = capacity minus the `Approved` and `CancelRequested` bookings, never below 0.
 - The list is newest first. `date` keeps the services with a session that has not started yet on that gym-local day, and `nextSession` is then the first of that day (422 `Gym.TimeZoneRequired` when the gym has no time zone).
 - An inactive service is 404 `Service.NotFound` without `services.manage`, like another gym's id.
 - 422 `Validation.Failed`: name 1 to 100 characters, description at most 2000, `durationMinutes` 1 to 1440, `defaultCapacity` 1 to 1000, `price` null or 0 and up with at most 2 decimals, or a `cursor` the server did not send.
+
+`GET /services/{id}/sessions` (M3.4-E, #519), any member, `gym.services`:
+
+- `from` and `to` are gym-local dates, both included, at most 31 days (a range that ends before it starts is the same 422 `Session.RangeTooLong`); a gym without a time zone is 422 `Gym.TimeZoneRequired`. Sessions that start in that range come soonest first, all in one query.
+- The service is checked first: another gym's id, an unknown id and an inactive service (unless the caller has `services.manage`) are the same 404 `Service.NotFound`.
+- Every status is listed, so a cancelled session shows `status: Cancelled` and the app can grey it out. `spotsLeft` = capacity minus the `Approved`, `CancelRequested` and `Attended` bookings, never below 0 (a `Requested` one takes no place).
+- `myBookingId` and `myBookingStatus` are the caller's own OPEN booking of that session (Requested, Approved, CancelRequested or Attended; the newest if there are several). A withdrawn, rejected, cancelled or no-show booking is not shown, so the member can book that session again. Another member's booking is never shown.
+- `coachUserId` keeps only that coach's sessions.
 
 Attendance has no route of its own: the server marks a booking Attended when the booked member checks in, and staff correct it with `PUT /bookings/{id}/status`.
 
