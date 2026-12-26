@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only (src/debug): plain http to an API on the developer's machine, from the emulator
+     (10.0.2.2) or from a USB phone through `adb reverse tcp:5121 tcp:5121` (localhost). Release builds have no
+     such file and keep Android's default: no plain http. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

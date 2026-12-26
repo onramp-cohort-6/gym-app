@@ -1,0 +1,38 @@
+# Generates the Dart API client from the OpenAPI snapshot. Run tool/generate_api.sh, never swagger_parser alone:
+# the script also writes the .g.dart files and formats the output.
+swagger_parser:
+  generation:
+    http_client: dio
+    serializer: json_serializable
+    # A value the app does not know yet (a newer server) decodes as an Unknown case instead of failing.
+    unknown_enum_values: preserve
+    prune_unused_models: true
+  inputs:
+    # The gym modules, M1 to M11. Starter (Platform) routes the app needs get an input of their own, written to
+    # generated/platform/, because swagger_parser cannot add paths back on top of an excluded tag.
+    gym:
+      schema_path: openapi/v1.json
+      output_directory: lib/infrastructure/api/generated/gym
+      generation:
+        root_api_class_name: GymApi
+        operation_filters:
+          exclude_tags:
+            - Platform
+    # Starter routes the app uses (gym switcher, account settings, feature switches), typed by their controllers. POST
+    # /auth/switch-workspace is left out until the sign-in item settles native tokens. PUT /account/profile comes
+    # with its path (filters work per path) but is untyped and unused.
+    platform:
+      schema_path: openapi/v1.json
+      output_directory: lib/infrastructure/api/generated/platform
+      generation:
+        root_api_class_name: PlatformApi
+        operation_filters:
+          include_paths:
+            - /api/v1/account/profile
+            - /api/v1/users/me/change-password
+            - /api/v1/account/sessions
+            - /api/v1/account/sessions/*
+            - /api/v1/Auth/my-workspaces
+            - /api/v1/me/policy
+          exclude_paths:
+            - /api/v1/account/sessions/others

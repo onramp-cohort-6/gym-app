@@ -6,6 +6,11 @@
 # publishes them, and only after the other three jobs passed, so a published image
 # means a tested tree. No path filters: every tree on stage needs an image.
 #
+# A push to stage then deploys those same images to the stage server (job
+# "deploy"). Off unless the REPOSITORY variable STAGING_DEPLOY_ENABLED is "true"
+# (a job-level "if" cannot read environment variables). Setup and the list of
+# secrets: deploy/staging/CHECKLIST.md.
+#
 # Nothing runs on push to development.
 # =============================================================================
 name: CI
@@ -21,7 +26,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Only pull request runs are cancelled by a newer one. A run on stage may be deploying.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   backend:
@@ -53,3 +59,64 @@ jobs:
     uses: ./.github/workflows/ci-docker.yml
     with:
       publish: true
+
+  deploy:
+    name: Deploy stage
+    if: ${{ github.event_name == 'push' && vars.STAGING_DEPLOY_ENABLED == 'true' }}
+    needs: [docker-publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    concurrency:
+      group: deploy-stage
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The same tag ci-docker.yml published: the git tree of this commit.
+      - name: Compute image names
+        id: images
+        run: |
+          tag="tree-$(git rev-parse 'HEAD^{tree}')"
+          echo "api=ghcr.io/${GITHUB_REPOSITORY}:${tag}" >> "$GITHUB_OUTPUT"
+          echo "migrator=ghcr.io/${GITHUB_REPOSITORY}-migrator:${tag}" >> "$GITHUB_OUTPUT"
+
+      # .env and secrets/ on the server are never touched. The files land in incoming/ and
+      # deploy.sh moves them into place only after the new version passed its checks.
+      - name: Copy the stack files to the server
+        uses: appleboy/scp-action@917f8b81dfc1ccd331fef9e2d61bdc6c8be94634 # v0.1.7
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          fingerprint: ${{ secrets.STAGING_SSH_FINGERPRINT }}
+          source: "deploy/staging/docker-compose.staging.yml,deploy/staging/deploy.sh,deploy/staging/smoke.sh"
+          target: ${{ vars.STAGING_DIR || 'gym-stage' }}/incoming
+          strip_components: 2
+          overwrite: true
+
+      - name: Back up, migrate, start and smoke test
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          # Relative to the deploy user's home, unless absolute.
+          STACK_DIR: ${{ vars.STAGING_DIR || 'gym-stage' }}
+          IMAGE_API: ${{ steps.images.outputs.api }}
+          IMAGE_MIGRATOR: ${{ steps.images.outputs.migrator }}
+          # Short-lived token of this run: nothing long-lived is stored on the server.
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ github.token }}
+          SMOKE_EMAIL: ${{ secrets.STAGING_SMOKE_EMAIL }}
+          SMOKE_PASSWORD: ${{ secrets.STAGING_SMOKE_PASSWORD }}
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          fingerprint: ${{ secrets.STAGING_SSH_FINGERPRINT }}
+          command_timeout: 20m
+          envs: STACK_DIR,IMAGE_API,IMAGE_MIGRATOR,GHCR_USER,GHCR_TOKEN,SMOKE_EMAIL,SMOKE_PASSWORD
+          script: bash "$STACK_DIR/incoming/deploy.sh"

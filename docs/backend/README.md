@@ -163,7 +163,7 @@ Open a pull request into `development`. Projects receive the fix after it reache
    - `SeedRequireEmailVerificationOff` unconditionally sets `RequireEmailVerification = false` on the `AppSettings` singleton (`…00a0`). If you had already turned the gate on, it gets switched back off — re-enable via `PUT /api/v1/settings` after migrating.
    - `AddMustChangeCredentials` adds the column (default `false`) and then flags **only** the starter's runtime-seeded admin row `00000000-0000-0000-0000-000000000100` via raw SQL. If your database was created by an earlier copy of this starter and your real admin *is* that row, it will be forced through credential rotation again — either let them rotate, give the row a different Id/your own admin first, or clear the flag after migrating (`UPDATE "Users" SET "MustChangeCredentials" = false WHERE "Id" = '00000000-0000-0000-0000-000000000100'`). An admin with any other Id is untouched. The startup `DatabaseSeeder` never creates a second platform admin — it no-ops once one exists — and any admin it does seed is flagged by design.
 
-   The `HasData` seeds (Admin/User roles, the 26 permissions, "Default Organization" workspace, the `seed@system.local` row, the `AppSettings` singleton, the four `AppIntegration` rows) are idempotent upserts by stable GUID — safe to apply, just know those rows will appear in your DB.
+   The `HasData` seeds (Admin/User roles, the 28 permissions, "Default Organization" workspace, the `seed@system.local` row, the `AppSettings` singleton, the four `AppIntegration` rows) are idempotent upserts by stable GUID — safe to apply, just know those rows will appear in your DB.
 
 9. **Take later starter updates by hand, through the normal branch flow.** In this repository nothing links the code to the starter in git (see `STARTERS.md`). Compare the starter's `stage` branch with the commit recorded in `STARTERS.md`, port the relevant changes by hand on a short-lived branch from `development`, open a draft pull request into `development`, and promote `development` -> `stage` -> `main` like any other change (promotion pull requests use a merge commit; see the root `CLAUDE.md`, "Git workflow"). Apply the new migrations, then update the recorded commit. Namespace renames are the usual conflict surface — resolve toward your own names. After every update, rerun the repo's `docs-sync` and `api-collection-sync` skills (`.claude/skills/`) so your docs and API collections stay truthful.
 
@@ -172,7 +172,7 @@ Open a pull request into `development`. Projects receive the fix after it reache
 - JWT access tokens (15 min default) + rotating HttpOnly refresh-cookie sessions — hashed at rest, reuse-detection breach cascade, per-device session list/revocation, per-session workspace switching
 - Forced initial-credentials rotation for the seeded admin (`POST /api/v1/account/credentials/initial`)
 - Multi-channel MFA engine — TOTP end-to-end; Email/SMS/WhatsApp/Push channels fully implemented behind the provider switches above
-- Flat-workspace multi-tenancy: workspaces + memberships, invites (preview/accept), scoped RBAC (26 permissions, role levels), platform admin via `User.IsPlatformAdmin`
+- Flat-workspace multi-tenancy: workspaces + memberships, invites (preview/accept), scoped RBAC (28 permissions, role levels), platform admin via `User.IsPlatformAdmin`
 - User administration + self-service account: profile, addresses, phone numbers, social links, sessions, data export, deactivation, notification preferences, avatar upload
 - Notification center with a SignalR real-time hub; admin compose/send
 - Tickets, app changelog API, global activity log + per-user activity timeline
@@ -249,7 +249,7 @@ Everything below documents the starter as it exists — architecture, endpoints,
 | **Forced credentials rotation** | Seeded admin must rotate email + password before anything else works |
 | **MFA engine** | TOTP (works today) + Email/SMS/WhatsApp/Push channels (deliver once a provider is configured) |
 | **Multi-tenancy** | Flat workspaces; all queries scoped via WorkspaceMembership |
-| **RBAC** | Permission-based authorization with 16 built-in permissions; platform admin via `User.IsPlatformAdmin` |
+| **RBAC** | Permission-based authorization with 28 built-in permissions; platform admin via `User.IsPlatformAdmin` |
 | **Workspace invites** | Email invite → preview → accept (join or create account); admins list, resend and revoke open invites (Phase 12) |
 | **Workspace API keys** | Admins mint hashed, scoped, expirable keys (secret shown once); `X-Api-Key` authenticates as the workspace on an explicit allow-list of read endpoints only (Phase 13) |
 | **Account self-service** | Profile, addresses, phone numbers, social links, sessions, data export, deactivation |
@@ -502,7 +502,7 @@ dotnet-backend-starter/
 │   │   ├── MfaSettings.cs
 │   │   ├── NotificationSettings.cs
 │   │   ├── Permission.cs
-│   │   ├── PermissionCatalog.cs             # 26 permissions with stable GUIDs
+│   │   ├── PermissionCatalog.cs             # 28 permissions with stable GUIDs
 │   │   ├── PhoneNumber.cs
 │   │   ├── RecoveryCode.cs
 │   │   ├── RefreshToken.cs
@@ -906,7 +906,7 @@ AppSettings (aggregate root)              ← singleton row; always looked up by
   │                                          can't be enabled, regardless of per-user settings; seeded true
   ├── TokensValidAfter: DateTimeOffset?   ← access-token revocation cutoff written by
                                              POST /platform/sessions/revoke-all; null = never used
-  └── SetupCompleted: bool                ← first-run setup wizard finished (platform admin); default false
+  └── SetupCompleted: bool                ← first-run setup wizard finished (platform admin); seeded true
 
 AppIntegration (aggregate root)           ← one row per third-party provider (e.g. Cloudflare for
   │                                          image storage), platform-admin-managed. Backs /api/v1/integrations
@@ -970,7 +970,9 @@ JobRunLog                                 ← JobRunId (cascade); unique (JobRun
   └── Message, Source?, Data? (jsonb), Exception?
 ```
 
-### Permission Catalog (16 built-in permissions)
+### Permission Catalog (28 built-in permissions)
+
+The main ones; the full list is `Core.Domain/Identity/PermissionCatalog.cs`.
 
 | Name | What it allows |
 |---|---|
@@ -987,6 +989,7 @@ JobRunLog                                 ← JobRunId (cascade); unique (JobRun
 | `tickets.manage` | Manage and assign any ticket in scope |
 | `changelog.read` | View changelog releases |
 | `changelog.write` | Publish, edit, and delete changelog releases |
+| `knowledge.manage` | Manage the knowledge base and answer assistant escalations (Admin and Manager) |
 
 Permissions have **stable GUIDs** in `PermissionCatalog.Ids` — safe to reference in seed data and foreign keys across migrations.
 
@@ -1346,11 +1349,11 @@ Seed data lives in `OnModelCreating` with **stable GUIDs** — re-running is ide
 | Seeded | Values |
 |---|---|
 | Roles | Admin (Level 1), User (Level 2) — Level 0 retired; platform powers live on `User.IsPlatformAdmin` |
-| Permissions | All 26 entries from `PermissionCatalog` |
-| Role-Permission links | Admin → all 16; User → `expenses.read`, `changelog.read` |
+| Permissions | All 28 entries from `PermissionCatalog` |
+| Role-Permission links | Admin → 26 of 28 (not `users.force-add`, `roles.manage`); User → `expenses.read`, `changelog.read` |
 | Default workspace | "Default Organization" workspace (`…0010`) |
 | System user | `seed@system.local` (`…0099`) — placeholder identity that owns the seeded demo activity rows |
-| AppSettings singleton | `…00a0` — `RequireEmailVerification=false`, `MfaFeatureEnabled=true` |
+| AppSettings singleton | `…00a0` — `RequireEmailVerification=false`, `MfaFeatureEnabled=true`, `SetupCompleted=true` |
 | AppIntegration rows | `resend-email`, `cloudflare-storage`, `twilio`, `firebase-push` — all disabled/unconfigured until a platform admin fills them in |
 | Platform admin (startup, not `HasData`) | Created by `DatabaseSeeder` only while no platform admin exists — Development: `admin@example.com` / `Admin@1234`; elsewhere only from `Seed:AdminEmail` + `Seed:AdminPassword`. Seeded with `MustChangeCredentials = true` — the first login must rotate both the email and the password via `POST /account/credentials/initial` before anything else works. |
 
@@ -2099,13 +2102,14 @@ docker compose logs -f app
 
 ### Staging stack (`deploy/staging/`)
 
-`deploy/staging/docker-compose.staging.yml` runs PostgreSQL, a one-shot **migrator** (the
-Dockerfile's `migrator` target — an EF Core migration bundle; the API never migrates on startup),
-the API (`ASPNETCORE_ENVIRONMENT=Staging`, `ForwardedHeaders__Enabled=true`) and Caddy for
-automatic TLS. Only Caddy publishes ports. `.github/workflows/deploy-staging.yml` builds both
-images to GHCR and deploys over SSH on every push to `stage` — **off until the repository
-variable `STAGING_DEPLOY_ENABLED` is `true`**. Server setup, secrets and operations:
-[`deploy/staging/README.md`](deploy/staging/README.md). For client developers:
+`deploy/staging/docker-compose.staging.yml` is one stack: PostgreSQL, Redis, a one-shot **migrator** (the
+Dockerfile's `migrator` target — an EF Core migration bundle; the API never migrates on startup) and the API
+(`ASPNETCORE_ENVIRONMENT=Staging`, `ForwardedHeaders__Enabled=true`), which also serves the web client. One
+shared Caddy (`deploy/edge/`) owns ports 80 and 443 and routes each host name to its stack. A push to `stage`
+deploys the images CI just published (job `Deploy stage` in `ci.yml`, `deploy/staging/deploy.sh`: backup,
+migrate, start, smoke test, restore on failure) — **off until the repository variable
+`STAGING_DEPLOY_ENABLED` is `true`**. Server setup, secrets and failures:
+[`deploy/staging/CHECKLIST.md`](deploy/staging/CHECKLIST.md). For client developers:
 [`docs/frontend-integration.md`](docs/frontend-integration.md).
 
 ```bash
@@ -2124,10 +2128,9 @@ Branch flow: feature branches go into `development`, then `development` -> `stag
 | `check-development-backend.yml`, `check-development-client.yml` | PR into `development`, only when their own paths change | Backend build, client lint. No tests |
 | `pr-size.yml` | PR into `development`, `stage` or `main` | Size check |
 | `promotion-guard.yml` | PR into `stage` or `main` | Fails a PR with the wrong head branch |
-| `ci.yml` | PR into `stage`, push to `stage` | Full CI (`ci-backend.yml`, `ci-client.yml`, `ci-quickstart.yml`, `ci-docker.yml`); the push publishes the images, tagged `tree-<git tree hash>` |
+| `ci.yml` | PR into `stage`, push to `stage` | Full CI (`ci-backend.yml`, `ci-client.yml`, `ci-quickstart.yml`, `ci-docker.yml`); the push publishes the images, tagged `tree-<git tree hash>`, then deploys them to stage if `STAGING_DEPLOY_ENABLED` is `true` |
 | `main.yml` | push to `main` | Retags the images of the same tree; runs the full CI only if they are missing |
 | `mobile.yml` | PR into `development` or `stage`, push to `stage`, only for `Core.Mobile/**` | See the root `CLAUDE.md` |
-| `deploy-staging.yml` | manual (`workflow_dispatch`) only | Disabled |
 
 Nothing runs on a push to `development`. `ci-backend.yml` runs `dotnet restore`, `dotnet build -c Release` and `dotnet test` on `ubuntu-latest` — Docker must be available for Testcontainers to spin up PostgreSQL. Do **not** add a `services: postgres:` block — Testcontainers manages its own container lifecycle.
 

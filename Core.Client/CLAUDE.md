@@ -24,8 +24,10 @@ The two starters (`dotnet-backend-starter`, `react-admin-starter`) stay separate
 | `npm run prettier` | Prettier format check (CI runs it; `npm run prettier:fix` writes)                                         |
 | `npm run lint`   | ESLint                                                                                                      |
 | `npm run format` | Prettier fix + ESLint fix                                                                                   |
+| `npm run typecheck` | `tsc --noEmit` (`vite build` does not type-check; CI runs it)                                           |
+| `npm run generate:api` | Regenerate the gym API types from `openapi/v1.json` (`-- --from <url\|file>` refreshes the snapshot first) |
 
-No test suite exists.
+There is no general test suite. `npm run test:feature-guard` (needs a local Chrome) checks the feature-off redirect.
 
 ## Path Alias
 
@@ -48,7 +50,7 @@ src/
                      routes.config, navigation.config + navigation-icon.config (the
                      app-owned nav tree and icon map — the kit files only re-export them)
   core/            — ApiClient/ApiResponse/TokenProvider interfaces + re-exports (do not modify)
-  infrastructure/  — HTTP client (ApiClient, ApiProvider, BaseService, HandleResponse), AuthService, API functions
+  infrastructure/  — HTTP client (ApiClient, ApiProvider, BaseService, HandleResponse), AuthService, API functions, gym API client (api/gym/ over the generated types in api/generated/)
   domain/          — business interfaces (IUser, IRole, etc.), base entities, constants
   features/        — all app pages
   hooks/           — shared hooks (useNotificationHub, useJobRunStream, useMePolicy, useAppSettings, useNavigationTree, useIsPhone, scopeGuards)
@@ -77,7 +79,7 @@ The hook in `hooks/index.ts` owns all `useState`, API calls, and business logic.
 Multi-page domains nest this same anatomy per sub-page instead of flattening it:
 
 - List/CRUD domains (`users`) keep the list page at the feature root and put `create/`, `edit/`, `details/` as sibling folders, each with its own `index.tsx` + `hooks/` + `interfaces/`. `src/features/users/form/` is a shared folder (`UserForm.tsx`, `UserCreateForm.tsx`, and section files) imported by both `users/create/` and `users/edit/`, not a page in its own right.
-- Grouped domains (`account/settings`, `account/activity-log`, `account/roles-permissions`, `dashboard/analytic`, `notifications/compose`, `notifications/sent`) put each sub-page in its own folder under the parent, same rules apply. `account/roles-permissions` deviates from the standard anatomy: `constants.ts`/`types.ts` at the feature root instead of `interfaces/index.ts`, multiple named hook files (`useRolePermissionsRoles.ts`, `useRolePermissionsUsers.ts`) instead of a single `hooks/index.ts`, plus an extra `store/rolePermissionsStore.ts` (local Zustand store).
+- Grouped domains (`account/settings`, `account/activity-log`, `account/roles-permissions`, `dashboard/home`, `notifications/compose`, `notifications/sent`) put each sub-page in its own folder under the parent, same rules apply. `account/roles-permissions` deviates from the standard anatomy: `constants.ts`/`types.ts` at the feature root instead of `interfaces/index.ts`, multiple named hook files (`useRolePermissionsRoles.ts`, `useRolePermissionsUsers.ts`) instead of a single `hooks/index.ts`, plus an extra `store/rolePermissionsStore.ts` (local Zustand store).
 
 ## HTTP / API Layer
 
@@ -96,13 +98,17 @@ return handleResponse<ApiResponse<IFoo[]>>(raw)
 
 API functions live in `src/infrastructure/api/` only. One file per domain (e.g. `userApi.ts`, `roleApi.ts`). Export DTOs and async functions named `api[Verb][Resource]`.
 
-Endpoints are defined in `src/configs/endpoint.config.ts`.
+Endpoints are defined in `src/configs/endpoint.config.ts`. Gym routes (OpenAPI tags M1 to M11) are the exception: their paths come from the generated `paths` type and go through `call()` (see "Generated gym API client (S0.4)").
 
 ## Data Layer
 
 There is no mock layer — `enableMock` in `src/configs/app.config.ts` is `false` and `MockApiClient` has been removed. All features call the real backend through the `Api` client pointing to `VITE_API_BASE_URL` (falls back to `/api`, proxied to `https://localhost:7125` in dev, self-signed local dev cert). Set `VITE_API_BASE_URL` in `.env` for a non-default backend, otherwise rely on the Vite proxy.
 
-Two views still show static demo data instead of calling the backend — both carry a visible "Demo data" badge: the dashboard (`src/features/dashboard/analytic/hooks/index.ts` returns a hardcoded inline object — no endpoint, no API file) and the changelog page (`src/features/changelog/index.tsx` renders a hardcoded array — `GET /api/v1/changelog` exists on the backend but isn't wired here yet). `GET /account/billing` is the inverse: it answers, but with fixed stub values, so the Billing settings tab renders a coming-soon notice instead. The full list lives in `features.config.ts` (below) and the README's coming-soon table.
+The changelog page still shows static demo data instead of calling the backend, with a visible "Demo data" badge (`src/features/changelog/index.tsx` renders a hardcoded array — `GET /api/v1/changelog` exists on the backend but isn't wired here yet). `GET /account/billing` is the inverse: it answers, but with fixed stub values, so the Billing settings tab renders a coming-soon notice instead. The full list lives in `features.config.ts` (below) and the README's coming-soon table.
+
+## Languages and direction
+
+English and Arabic. `src/configs/languages.config.ts` lists them with their direction; `src/store/localeStore.ts` applies the choice (i18next, dayjs, `<html lang>`, and the theme direction) on change and after a reload. Arabic dates use `dayjs/locale/ar-sa` registered as `ar`, so digits stay Western as in the mobile app. The choice is offered in account settings and by `components/LanguageSwitch` on the sign-in and no-access screens. Outside `src/kit`, use logical classes (`ms-`, `me-`, `ps-`, `pe-`, `text-start`, `text-end`), not left and right ones. Many screens still have hard-coded English. `es.json` and `zh.json` exist but are not registered.
 
 ## Feature Flags — "Coming soon"
 
@@ -125,6 +131,8 @@ Rules for flagged features, enforced everywhere they appear:
 ## Real-time Notifications
 
 `src/hooks/useNotificationHub.ts` opens a SignalR connection (`@microsoft/signalr`) to the hub at `endpointConfig.notificationsHub`, authenticated via `tokenProvider`. It pushes unread-count/new/deleted events into `useNotificationStore` (Zustand) and exposes `markRead`/`markAllRead` invocations. The `features/notifications` feature (inbox, `compose`, `sent`) and account settings both build on top of this plus `notificationApi.ts`. The compose form sends `channels` as flags (Internal 1, WhatsApp 8); its WhatsApp checkbox is shown only while `isFeatureAvailable('notificationWhatsAppChannel')` (the backend policy capability) is true, so no WhatsApp request is ever made while the service is inactive.
+
+The signed-in header owns the one hub connection. A page that needs live data subscribes with `useRealtimeEvent(name, handler)` (`src/hooks/useRealtimeEvent.ts`) and never opens its own; the typed event names and payloads are in `src/hooks/realtimeEvents.ts` (the gym events of `docs/gym/api-contract.md` plus `notification.new` and `notification.deleted`). Events are hints: the handler re-reads through the API. The client-side event `reconnected` fires when the connection is back after a drop, or when the first connect succeeds only after a retry; events sent meanwhile are lost, so a page with live data handles it by re-reading. `src/hooks/hubReconnect.ts` holds the retry rules: the first connect and every reconnect are retried without limit (1, 2, 5, 10, then 30 s, plus up to 20%), and an expired access token is renewed through an ordinary API read before connecting. Do not call `refreshAccessToken()` there: it signs the user out on a network error.
 
 ## Jobs (platform admin)
 
@@ -188,6 +196,25 @@ Browser registration (built, never run against a real Firebase project): `src/in
 
 The workspaces, roles, workspace members, open invites, assignable roles and API keys endpoints are paged on the server (`page`, `pageSize` up to 100, `search` on workspaces, roles and members) and answer `{ items, page, pageSize, totalCount, totalPages }`. `src/infrastructure/api/utils/paging.ts` holds the envelope type and `fetchAllPages` (reads every page through bounded requests; used by pickers and by `apiGetWorkspaces`/`apiGetRoles`, which still return whole lists). Lists a person scrolls (members drawers, pending invites, API keys, the workspaces console) use `src/hooks/usePagedList.ts` with `PagedFooter` and `PagedSearch` from `src/components/PagedFooter/`; the footer renders nothing while everything fits one page. In the workspaces console a column sort reorders the current page only. The users list deletes the selection with `apiBulkDeleteUsers` (`POST /users/bulk-delete`, chunks of 100, per-id results: refused users stay selected and the toast says how many failed) instead of one request per user.
 
+## Generated gym API client (S0.4)
+
+The gym modules (OpenAPI tags M1 to M11) are typed from the backend's OpenAPI document. `openapi/v1.json` is the committed snapshot; `npm run generate:api` (`scripts/generate-api.mjs`, `openapi-typescript`) keeps only the gym operations and their schemas, and rewrites `src/infrastructure/api/generated/gym.ts` (types only, committed, formatted with Prettier). `--from <url|file>` refreshes the snapshot first; use the API's http port (`http://localhost:5121/openapi/v1.json`). CI regenerates and fails on a diff. The starter routes (tag Platform) keep their hand-written API files and `endpoint.config.ts`; gym paths are NOT listed in `endpoint.config.ts`, the generated `paths` type is their single source.
+
+- `src/infrastructure/api/gym/call.ts`: `call(method, path, options)` with the path as the spec spells it (`'/api/v1/challenges/{id}'`). `params`, `query`, `headers` and `body` are typed from the operation; it goes through `apiClient` and `handleResponse` and returns the typed `payload` (`void` for a bare `BaseResponse`). A 501 (`Stub.Disabled`) throws `NotImplementedError`; everything else is the usual typed error. `GymSchema<'Name'>` names a schema.
+- `src/infrastructure/api/gym/dates.ts`: `parseTimestamp`/`formatTimestamp` (`ddMMyyyy HH:mm:ss`, UTC `Date`), `parseGymDate`/`formatGymDate` (`ddMMyyyy`, `{ year, month, day }`), `parseGymTime`/`formatGymTime` (`HH:mm`, `{ hour, minute }`). Gym-local dates and times never become a `Date`.
+- Pages: `CursorPage<T>`/`CursorParams` and the offset page `PagedResult<T>` live in `utils/paging.ts`.
+- Thin API files, one per domain: `src/infrastructure/api/gym/<domain>Api.ts`, functions `api<Verb><Resource>` that call `call()`, exporting the DTO types features need (`export type ChallengeDto = GymSchema<'ChallengeDto'>`) and query types (`GymQuery<'get', '/api/v1/payments'>`). Paged routes return `PagedResult<T>`, list routes (`{ items }`) return `T[]`. Today: `gymAdminApi.ts` (M1 staff side), `membershipApi.ts` (M2 plans and subscriptions), `servicesApi.ts` (M3 services), `sessionsApi.ts` (M3 sessions, spaces, coaches), `accountingApi.ts` (M2 dues and payments; `apiRecordPayment` takes the `Idempotency-Key`), `challengeApi.ts` (M5 staff side), `feedModerationApi.ts` (M7 moderation), `mediaApi.ts` (M7 media uploads, also for challenge covers and knowledge PDFs), `reportApi.ts` (M9 report cases), `chatModerationApi.ts` (M8 General channel), `knowledgeApi.ts` (M11 knowledge base), `assistantEscalationApi.ts` (M11 escalations). Cursor routes return `CursorPage<T>` and take `CursorParams`.
+
+Rules: nobody edits `generated/` (regenerate instead). Features import the thin API files and their exported types only; ESLint (`no-restricted-imports`) refuses `generated/` outside `src/infrastructure/api/`, and `no-explicit-any` is pinned to error in `src/infrastructure/api/**`.
+
+## General channel moderation (M8.7)
+
+`/gym/general-chat` (`features/gym/general-chat/`), in the Moderation menu group; authority `moderation.manage`, feature key `gym.chat`. It finds the channel with `GET /conversations?type=General`, reads its messages (cursor page, newest first), hides one with a reason and restores it. A hidden message shows "removed by staff". No live updates yet (#118): the page has a Refresh button.
+
+## Booking requests (M3.7)
+
+`/gym/bookings` (permission `bookings.manage`, feature `gym.services`) lists the gym's bookings (`src/features/gym/booking-requests/`, API `infrastructure/api/gym/bookingApi.ts`), opening on `Requested`. `?sessionId=` and `?userId=` narrow the list. The contract does not list the allowed status moves, so `hooks/moves.ts` is the client's table: Requested: approve, reject. Approved: cancel, plus attended and no-show once the session has started. CancelRequested: accept (`Cancelled`) or keep (`Approved`). Attended and NoShow: switch to the other. Others: none. Align it when the backend rules land (M3.7-B). A refused move shows its error code (`hooks/errorToast.tsx`).
+
 ## Adding a New Page
 
 1. Create `src/features/[Name]/index.tsx` (page shell — composes sections, no logic)
@@ -230,3 +257,27 @@ Always, in this order, and paste a short result of each in the PR body:
 5. The `docs-sync` skill when a feature, endpoint, config key or package changed.
 
 Fix a blocker before opening the PR. List non-blocking findings under "Known issues" in the PR body.
+
+## Gym pages (staff dashboard)
+
+Gym pages live under `src/features/gym/<page>/` with the usual anatomy, and sit in the "Gym" menu group. Their routes and menu entries are gated by the permission string (`PERMISSION` in `domain/constants/permissions.constant.ts`). They call the typed gym client (`infrastructure/api/gym/`); a route that is still a server stub throws `NotImplementedError` outside development, and the page shows "not available yet" for it. Strings are under `gym.*` in `en.json` (other locales fall back to English).
+
+- **Check-in QR** (`/gym/check-in-qr`, `checkin.manage`): the printable QR (the print sheet is portalled beside the app root and is the only thing printed; it carries no join code), replacing the QR, and the join code with "New code" (the server allows gym admins only).
+- **AI usage** (`/gym/ai-usage`, `dashboard.access`; the API itself is gym-admin only): tokens, requests and cost per day and feature for a date range, with totals summed from the rows. `GET /ai-usage` is in the contract but not in the OpenAPI snapshot, so `api/gym/aiUsageApi.ts` is hand-typed. The `aiUsage` entry in `features.config.ts` is `comingSoon`: the page shows sample rows with a "Demo data" badge and makes no request until it is flipped to `available`.
+- **Check-in log** (`/gym/check-ins`, `checkin.manage`, `gym.checkIn` feature): list-page pattern with no search box (`searchable={false}`), filtered by a required date range, method and status. "Log a correction" is the create action: member lookup, day and a required reason (max 200); the row shows method "Staff correction" with who and why. Dates stay `ddMMyyyy` strings end to end (`check-in-log/dates.ts`); the default range counts from the browser's calendar.
+- **Shop** (`gym.shop` feature): Products and Categories (`shop.manage`) on the list-page pattern. Products take no search (`searchable={false}`, filtered by category); categories arrive all at once and are searched in the browser. Photos go through `utils/uploadGymImage.ts`.
+- **Reservations** (`/gym/shop/reservations`, `shop.fulfil`): the queue opens on Reserved; Fulfil and Cancel ask first.
+- **Points** (`gym.checkIn` feature): Point rules (`points.rules.manage`) with the double-points windows; Adjust points (`points.adjust`) finds a member through the lookup route and sends an `Idempotency-Key`. The lookup needs `users.read`, `checkin.manage` or `payments.record`, so a role with only `points.adjust` sees a "cannot look this up" message.
+- **Challenges** (`/gym/challenges`, `challenges.manage`, feature `gym.challenges`): create, edit, publish and delete drafts on `components/ListPage`; all challenges arrive at once and are searched in the browser. The form reads the full challenge first and locks its dates and rewards once it is published. Ranked by check-ins only. The standings drawer is cursor-paged.
+- **Gym settings** (`/gym/settings`, `users.manage`): `GET/PUT /gyms/mine/settings` (contact, check-in location and radius 25 to 1000 m, join approval, cancel window, partner request days) plus the workspace `Branding` section for name, logo, time zone (required here) and currency. The server allows gym admins only: the menu entry shows only to them and to platform admins (`useIsGymAdmin`), and anyone else who opens the URL sees a short note. The daily point cap is fixed in V1 and opening hours belong to spaces, so neither is on the page.
+- **Join requests** (the Pending tab of `/gym/members`, `checkin.manage`): the people waiting to join, with approve and reject (optional reason, max 200, sent to the person and not stored), and the rejected ones. Front desk has no `users.read`, so it sees only this tab. Removing a member waits for its route (M1.17-B).
+- **Members** (`/gym/members` and `/gym/members/:userId`, `users.read`): the gym's members built on `components/ListPage` (search, membership and role filters, read only), and one member with points, level, last visit, subscription and open dues (those two cards only while `gym.accounting` is on; it is off by default until V2). `features/gym/members/format.ts` shows timestamps in the viewer's zone, gym dates as they are, and money with the gym's currency. For a member who left, staff with `users.manage` choose "Hide content" or "Keep content" (`PUT /gyms/mine/members/{userId}/content-hidden`, confirmed first); no route returns the current value, so only the answer of the last save is shown.
+- **Knowledge base** (`/gym/knowledge`, `knowledge.manage`, feature `gym.ai.assistant`): the documents the gym assistant answers from, on `components/ListPage` (title search, status filter, add, edit, delete, index again), and a test search that lists the ranked passages. The edit drawer reads the full document first, because a list row has no text. While a listed document is `Indexing`, `useIndexingWatch` asks for its status every 15 seconds. PDF upload is flagged `knowledgePdfUpload` (coming soon): the media routes accept images only.
+- **Feed moderation** (`/gym/feed-moderation`, `moderation.manage`, feature `gym.social`): posts, reels, stories and comments on `components/ListPage` with type and status filters. Hide asks for a reason; restore does not. The server treats reels and stories as posts, so only comments use their own routes.
+- **Membership plans** (`/gym/membership-plans`, `memberships.manage`, feature `gym.accounting`): create, edit and archive on `components/ListPage`; the plans arrive all at once and are searched in the browser. Archiving asks first and there is no way back in the contract. Money uses `features/gym/shared/useGymCurrency`.
+- **Subscriptions** (`/gym/subscriptions`, `memberships.manage`, feature `gym.accounting`): members' subscriptions on `components/ListPage` with a status filter and no search box. "Assign plan" is the create action (member lookup, active plans only, start date, optional discount); freeze, unfreeze, cancel and renew ask first, and a 409 or 404 reloads the list. The lookup needs `users.read`, `checkin.manage` or `payments.record`, so a role with only `memberships.manage` sees a "cannot look up members" message.
+- **Escalations** (`/gym/escalations`, `knowledge.manage`, feature `gym.ai.assistant`): the questions the assistant handed to staff, on `components/ListPage` (status filter, starts on Open; no search, the route takes none). The drawer shows the recent messages with their citations. An open escalation has a reply box prefilled with `draftReply`, sent only by the Answer button, and a two-step close with an optional reason; answered and closed ones are read only. `Escalation.NotOpen` reloads the escalation and `Escalation.NotFound` closes the drawer.
+- **Comeback** (`/comeback`, `notifications.manage`, feature `gym.comeback`, outside the Gym menu group): the members who stopped coming, and the rules that find them. Only pending cases can be selected (up to 500, kept across pages); approving asks first, says about what share gets no message and takes an optional message that replaces the rule text. Strings are under `comeback.*` in `en.json` and `ar.json`.
+- **Comeback results** (`/comeback/results`, same gate): the members who got the message against those held out (total, returned, still tracking, return rate), filtered by rule and approval date.
+- **Dashboard** (`/dashboard`, the landing page, `features/dashboard/home/`): tiles from `GET /gyms/mine/dashboard`. A tile is hidden while the feature its number comes from is off. The numbers are read again when the window gets the focus. Strings are in `en.json` and `ar.json`.
+- **Staff roles**: an entry shows only to roles that can use its page. Users needs `users.read` and Roles & Permissions needs `roles.manage`, so a coach sees Dashboard, Availability and Notifications. `GYM_ADMIN_ENTRIES` (`useNavigationTree`) lists the pages the server opens to gym admins only. Staff are invited and given gym roles in the manage-workspace drawer (account settings, Workspaces).

@@ -48,6 +48,14 @@ const comingSoon = (
 })
 
 export const FEATURE_FLAGS = {
+    gymMemberPicker: comingSoon(
+        'Sending to hand-picked members is coming soon. For now you can send to everyone in your gym.',
+        'GET /gyms/mine/members is still a [Stub] (GymAdminStubsController) and returns sample people; the real list is #173. Until then the compose page offers only "Everyone in my gym" and makes no members request. Flip to available once #173 lands and re-add the member picker.',
+    ),
+    knowledgePdfUpload: comingSoon(
+        'Uploading a PDF is coming soon. For now you can paste its text.',
+        'POST /media/uploads accepts images only: MediaKind has no PDF value and Media:AllowedImageTypes lists JPEG, PNG and WebP, so a PDF can never become the mediaAssetId that POST /knowledge/documents needs. Flip to available once the server takes PDFs, and add the file picker to the knowledge base form (features/gym/knowledge).',
+    ),
     // ─── Auth pages ────────────────────────────────────────────────────────────
     otpVerification: comingSoon(
         'This verification page is coming soon. Two-factor codes are verified when you sign in.',
@@ -78,9 +86,9 @@ export const FEATURE_FLAGS = {
     ),
 
     // ─── Demo-data views ───────────────────────────────────────────────────────
-    dashboardAnalytics: comingSoon(
-        'Sample data \u2014 live figures are coming soon.',
-        'Every metric and chart on this page is hardcoded demo data \u2014 there is no analytics endpoint to wire it to yet.',
+    aiUsage: comingSoon(
+        'Sample data \u2014 real AI usage figures are coming soon.',
+        'GET /ai-usage (docs/gym/api-contract.md, M11, P2) is not in the OpenAPI snapshot and the backend has no AI usage log writer yet, so the page shows made-up rows and makes no request while flagged. Flip to available once the route answers and AiUsageLogs rows are written.',
     ),
     changelogPage: comingSoon(
         'Sample data \u2014 real release notes are coming soon.',

@@ -1,5 +1,6 @@
 # =============================================================================
-# Cheap check on pull requests into development: client lint only.
+# Cheap check on pull requests into development: client lint, type check, and a check that the
+# generated gym API types match the OpenAPI snapshot.
 # No build and no publishing; the full CI runs on stage.
 # =============================================================================
 name: Development check (client)
@@ -41,3 +42,15 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Generated API types match the snapshot
+        run: |
+          npm run generate:api
+          if [ -n "$(git status --porcelain -- src/infrastructure/api/generated)" ]; then
+            git status --short -- src/infrastructure/api/generated
+            echo "::error::src/infrastructure/api/generated differs from openapi/v1.json. Run npm run generate:api and commit the result."
+            exit 1
+          fi

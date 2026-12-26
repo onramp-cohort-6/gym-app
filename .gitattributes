@@ -1,0 +1,9 @@
+# Generated files: GitHub collapses them in pull request diffs and leaves them out of language stats.
+Core.Mobile/lib/infrastructure/api/generated/** linguist-generated=true
+Core.Mobile/openapi/v1.json linguist-generated=true
+Core.Client/src/infrastructure/api/generated/** linguist-generated=true
+Core.Client/openapi/v1.json linguist-generated=true
+
+# Run on the Linux server: keep LF line endings on every checkout.
+deploy/**/*.sh text eol=lf
+deploy/**/Caddyfile text eol=lf

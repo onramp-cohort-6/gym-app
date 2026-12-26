@@ -6,7 +6,7 @@ Date: 2026-12-19. Version 4.2 (P.5: invite codes, notification switches, comebac
 - Tenancy: `IGymScoped` (`Core.Domain/Common`) and one global query filter on `WorkspaceId` (`Core.Infrastructure/Persistence/TenantQueryFilter.cs`, session workspace from `ITenantScope`; no workspace means no rows).
 - Architecture test: `TenancyArchitectureTests` fails the build when a table is neither `IGymScoped` nor classified (gym explicit, user, global, other).
 - Gym tables (module 1): `GymSettings`, `GymPolicies`, `MemberProfiles` (all `IGymScoped`), with the join code endpoints.
-- Gym permissions (12) and the gym roles Manager, Coach, Front desk, Member, seeded by migration `AddGymPermissionsAndRoles`.
+- Gym permissions (14) and the gym roles Manager, Coach, Front desk, Member, seeded by migration `AddGymPermissionsAndRoles`; `dashboard.access` and `knowledge.manage` (Admin and Manager) came with later migrations.
 - `OutboxEvents` (domain outbox, nullable `WorkspaceId`, no FK) and the push delivery handler base class built on it.
 - `MediaAssets` (`IGymScoped`): presigned upload to Cloudflare R2 only; processing to `Ready` is not built.
 - `PushDevices` (starter table) and a nullable `WorkspaceId` on the notification tables.
@@ -31,6 +31,7 @@ Date: 2026-12-19. Version 4.2 (P.5: invite codes, notification switches, comebac
 | 1 | FeatureSwitches | Polymorphic (ScopeId = platform, gym or membership) |
 | 1 | GymPolicies | Gym scoped (has WorkspaceId) |
 | 1 | GymSettings | Gym scoped (has WorkspaceId) |
+| 1 | IdempotencyRecords | Gym explicit: UserId + WorkspaceId from the token, not auto-filtered |
 | 1 | MemberProfiles | Gym scoped (has WorkspaceId) |
 | 1 | Permissions | Global (platform owned) |
 | 1 | RefreshTokens | User scoped |
@@ -1524,7 +1525,7 @@ erDiagram
 1. **Invite code: a column, not a table.** `MemberProfiles.InviteCode` is made on first use. Member codes are 10 characters and gym codes 8, so they never clash. `POST /gyms/join` accepts either kind; a member code joins that member's gym and stores `WorkspaceMemberships.ReferredByUserId`. The code of a member who left gives the same 404 `Gym.InvalidJoinCode`. The Recruiter badge counts `ReferredByUserId`. `InvitedByUserId` stays for staff invites.
 2. **Notification switches.** One pair per gym on `MemberProfiles` (`PushEnabled`, `InAppEnabled`), default true. `PushEnabled` off = no push at all; every notification still appears in the in-app list. `InAppEnabled` off = likes, comments, new posts, badges and challenge results are not added to the list; everything else always is. F03 stores them (M1.5-B), M10.0-B adds the columns, M10.3-B enforces them. The starter `NotificationSettings` table is not used.
 3. **Comeback rule.** A member is a candidate when the last accepted check-in is 14+ days old (gym-local date) AND they had a streak of 2+ consecutive weeks in the 56 days before it, using the points streak week definition. Skip staff, members who left, members with an open case, and members who had a case in the last 30 days (`MinStreakWeeks`, `LookbackDays`, `CooldownDays` replace `MinVisitsBefore`).
-4. **Gym settings.** `GymSettings` gets `DailyPointCap` and `BookingCancelWindowHours`. The time zone stays `Workspace.TimeZone`, never `GymSettings`. The cap is stored per gym but treated as a constant in V1 (always 300, seeded, not editable). It counts only earned points; points returned from a cancelled shop reservation do not count toward it.
+4. **Gym settings.** `GymSettings` gets `DailyPointCap` and `BookingCancelWindowHours`. The time zone stays `Workspace.TimeZone`, never `GymSettings`. The cap is stored per gym but treated as a constant in V1 (always 300, seeded, not editable). It counts only earned points; points returned from a cancelled shop reservation do not count toward it. Challenge prizes do not count toward it either: the winner gets the full prize, and it is not added to `MemberPoints.EarnedToday` (Ali, 2026-12-24).
 5. **Check-in refusals.** `CheckIns.RefusalReason` names now match the API error codes (`LocationDenied`, `TooFar`, `QrInvalid`, `AlreadyToday`).
 6. **DMs.** `MemberProfiles.DmsEnabled` is removed because DMs exist only between partners.
 7. **From the v4.2 page (2026-12-13).** `MemberSubscriptions.Status` adds `Frozen` (`Active, Frozen, Expired, Cancelled`). Booking statuses are `Requested, Approved, Rejected, Withdrawn, CancelRequested, Cancelled, Attended, NoShow` (old names `CancellationRequested`, `CancelledByStaff`). `Challenges.Metric` is `CheckIns` only in V1; `Points` and `Sessions` are P2. `ShopItems` gets `MaxPerReservation` (default 3), and `ReservationValidHours` defaults to 48. `Conversations.Type` `Direct` is for partners only, and `Messages.ReplyToStoryId` is allowed only if the two are partners.

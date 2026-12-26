@@ -8,6 +8,7 @@ import {
     apiMarkRead,
 } from '@/infrastructure/api/notificationApi'
 import { useNotificationStore } from '@/store/notificationStore'
+import { useRealtimeEvent } from '@/hooks/useRealtimeEvent'
 import type {
     INotification,
     NotificationFilter,
@@ -52,6 +53,10 @@ export default function useNotificationsState(): NotificationsState {
     useEffect(() => {
         void load()
     }, [load])
+
+    useRealtimeEvent('notification.new', () => void load())
+    useRealtimeEvent('notification.deleted', () => void load())
+    useRealtimeEvent('reconnected', () => void load())
 
     const handleFilterChange = (next: NotificationFilter) => {
         setFilter(next)

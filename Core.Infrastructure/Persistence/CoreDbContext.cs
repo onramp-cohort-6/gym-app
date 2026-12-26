@@ -3,14 +3,22 @@ using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces;
 using Core.Domain.Activity;
 using Core.Domain.Audit;
+using Core.Domain.Bookings;
 using Core.Domain.Changelog;
+using Core.Domain.CheckIns;
+using Core.Domain.Chat;
 using Core.Domain.Events;
 using Core.Domain.Features;
 using Core.Domain.Gyms;
+using Core.Domain.Idempotency;
 using Core.Domain.Identity;
 using Core.Domain.Jobs;
 using Core.Domain.Media;
+using Core.Domain.Moderation;
 using Core.Domain.Notifications;
+using Core.Domain.Points;
+using Core.Domain.Shop;
+using Core.Domain.Social;
 using Core.Domain.Tickets;
 using Core.Domain.Webhooks;
 
@@ -62,6 +70,7 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<PhoneVerificationCode> PhoneVerificationCodes => Set<PhoneVerificationCode>();
     public DbSet<MfaOneTimeCode> MfaOneTimeCodes => Set<MfaOneTimeCode>();
     public DbSet<ConsumedMfaChallenge> ConsumedMfaChallenges => Set<ConsumedMfaChallenge>();
+    public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
     public DbSet<AppIntegration> AppIntegrations => Set<AppIntegration>();
     public DbSet<UserActivityGroup> UserActivityGroups => Set<UserActivityGroup>();
@@ -87,6 +96,38 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<GymSettings> GymSettings => Set<GymSettings>();
     public DbSet<GymPolicies> GymPolicies => Set<GymPolicies>();
     public DbSet<MemberProfile> MemberProfiles => Set<MemberProfile>();
+    public DbSet<Space> Spaces => Set<Space>();
+    public DbSet<SpaceHours> SpaceHours => Set<SpaceHours>();
+    public DbSet<Service> Services => Set<Service>();
+    public DbSet<CoachAvailability> CoachAvailability => Set<CoachAvailability>();
+    public DbSet<CoachTimeOff> CoachTimeOff => Set<CoachTimeOff>();
+    public DbSet<SessionSeries> SessionSeries => Set<SessionSeries>();
+    public DbSet<Session> Sessions => Set<Session>();
+    public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<CheckIn> CheckIns => Set<CheckIn>();
+    public DbSet<PointRule> PointRules => Set<PointRule>();
+    public DbSet<DoublePointsWindow> DoublePointsWindows => Set<DoublePointsWindow>();
+    public DbSet<PointTransaction> PointTransactions => Set<PointTransaction>();
+    public DbSet<MemberPoints> MemberPoints => Set<MemberPoints>();
+    public DbSet<UserBadge> UserBadges => Set<UserBadge>();
+    public DbSet<LeaderboardSnapshot> LeaderboardSnapshots => Set<LeaderboardSnapshot>();
+    public DbSet<LeaderboardEntry> LeaderboardEntries => Set<LeaderboardEntry>();
+    public DbSet<ShopCategory> ShopCategories => Set<ShopCategory>();
+    public DbSet<ShopItem> ShopItems => Set<ShopItem>();
+    public DbSet<ShopReservation> ShopReservations => Set<ShopReservation>();
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+    public DbSet<ConversationParticipant> ConversationParticipants => Set<ConversationParticipant>();
+    public DbSet<Message> Messages => Set<Message>();
+    public DbSet<ReportCase> ReportCases => Set<ReportCase>();
+    public DbSet<Report> Reports => Set<Report>();
+    public DbSet<ModerationAction> ModerationActions => Set<ModerationAction>();
+    public DbSet<Post> Posts => Set<Post>();
+    public DbSet<Comment> Comments => Set<Comment>();
+    public DbSet<PostLike> PostLikes => Set<PostLike>();
+    public DbSet<CommentLike> CommentLikes => Set<CommentLike>();
+    public DbSet<StoryView> StoryViews => Set<StoryView>();
+    public DbSet<Level> Levels => Set<Level>();
+    public DbSet<Badge> Badges => Set<Badge>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -154,6 +195,10 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
         modelBuilder.Entity<RolePermission>().HasData(
             GymRoles.All.SelectMany(r => r.PermissionIds.Select(p => new RolePermission { RoleId = r.Id, PermissionId = p })));
 
+        // Levels and badges: global, the same in every gym.
+        modelBuilder.Entity<Level>().HasData(PointsCatalog.Levels);
+        modelBuilder.Entity<Badge>().HasData(PointsCatalog.Badges);
+
         // ── Seed system user (for activity group seeding) ─────────────────────────
         var seedUserId = Guid.Parse("00000000-0000-0000-0000-000000000099");
         modelBuilder.Entity<User>().HasData(new User
@@ -218,6 +263,7 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
             MfaSmsEnabled = true,
             MfaWhatsAppEnabled = true,
             MfaPushEnabled = true,
+            SetupCompleted = true,   // a fresh database skips the setup wizard (S0.15A)
             CreatedAt = seedCreatedAt,
             CreatedBy = "System"
         });

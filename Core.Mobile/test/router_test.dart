@@ -6,6 +6,7 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/check_in/check_in_models.dart';
 import 'package:material_ui/material_ui.dart';
 
 class Harness {
@@ -36,8 +37,24 @@ Finder title(String label) => find.descendant(
 int selectedTab(WidgetTester tester) =>
     tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
 
-// A scan result for the check-in result pages, which need one in `extra`.
-const scanResult = Object();
+// The scan results that the check-in result pages need in `extra`.
+final scanResults = <String, CheckInOutcome>{
+  AppRoutes.checkInSuccess: CheckInAccepted(
+    CheckInResult(
+      id: 'c1',
+      checkedInAt: DateTime.utc(2026, 12, 20, 8),
+      localDate: DateTime(2026, 12, 20),
+      pointsEarned: 50,
+      breakdown: const [],
+      balance: 50,
+      weekVisits: 1,
+      weekTarget: 3,
+      streakWeeks: 0,
+      newBadges: const [],
+    ),
+  ),
+  AppRoutes.checkInRefused: const CheckInRefused(CheckInRefusal.tooFar),
+};
 
 Future<void> go(
   WidgetTester tester,
@@ -62,32 +79,32 @@ void main() {
   group('every screen has a route', () {
     // path, English screen name, id the page must show (or null).
     final cases = <(String, String, String?)>[
-      (AppRoutes.post('p1'), 'Post', 'p1'),
+      (AppRoutes.post('p1'), 'Post', null),
       (AppRoutes.notifications, 'Notifications', null),
       (AppRoutes.challenges, 'Challenges', null),
-      (AppRoutes.challenge('c1'), 'Challenge', 'c1'),
+      (AppRoutes.challenge('c1'), 'Challenge', null),
       (AppRoutes.leaderboard, 'Leaderboard', null),
       (AppRoutes.services, 'Services', null),
       (AppRoutes.service('s1'), 'Service', null),
       (AppRoutes.bookService('s1'), 'Book a session', null),
       (AppRoutes.shop, 'Gym shop', null),
-      (AppRoutes.shopItem('i1'), 'Product', 'i1'),
-      (AppRoutes.reserveShopItem('i1'), 'Reserve a product', 'i1'),
+      (AppRoutes.shopItem('i1'), 'Product', null),
+      (AppRoutes.reserveShopItem('i1'), 'Reserve a product', null),
       (AppRoutes.assistant, 'Gym assistant', null),
       (AppRoutes.assistantChat('a1'), 'Gym assistant', null),
       (AppRoutes.assistantSources('a1', messageId: 'm1'), 'Sources', null),
       (AppRoutes.assistantEscalation('a1', messageId: 'm1'), 'Ask staff', null),
       (AppRoutes.coach, 'AI coach', null),
-      (AppRoutes.coachPlan('cp1'), 'Coach plan', 'cp1'),
+      (AppRoutes.coachPlan('cp1'), 'Coach plan', null),
       (AppRoutes.coachBookings, 'Booking requests', null),
-      (AppRoutes.buddies, 'Training buddy suggestions', null),
+      (AppRoutes.buddies, 'AI buddy suggestions', null),
       (AppRoutes.checkInSuccess, 'Checked in', null),
       (AppRoutes.checkInRefused, 'Check-in refused', null),
       (AppRoutes.generalChannel, '# General', null),
-      (AppRoutes.directChat('d1'), 'Chat', 'd1'),
+      (AppRoutes.directChat('d1'), 'Chat', null),
       (AppRoutes.partners, 'Find training partners', null),
       (AppRoutes.partnerRequests, 'Partner requests', null),
-      (AppRoutes.partnership('pt1'), 'My partnership', 'pt1'),
+      (AppRoutes.partnership('pt1'), 'My partnership', null),
       (AppRoutes.points, 'Points and level', null),
       (AppRoutes.pointsHistory, 'Points history', null),
       (AppRoutes.badges, 'Badges', null),
@@ -105,19 +122,19 @@ void main() {
       (AppRoutes.joinGym, 'Join a gym', null),
       (AppRoutes.gymSwitcher, 'Switch gym', null),
       (AppRoutes.createContent, 'Create', null),
-      (AppRoutes.mediaUpload, 'Upload', null),
+      // Without a post in progress it opens the form.
+      (AppRoutes.mediaUpload, 'Create', null),
       (AppRoutes.reel('p1'), 'Reels', 'p1'),
       (AppRoutes.story('p1'), 'Story', 'p1'),
       (AppRoutes.storyViewers('p1'), 'Story viewers', 'p1'),
       (AppRoutes.reportContent(type: 'post', targetId: 'p1'), 'Report', null),
-      (AppRoutes.member('u1'), 'Member', 'u1'),
-      (AppRoutes.trainTogether('u1'), 'Train together', 'u1'),
+      (AppRoutes.member('u1'), 'Member', null),
     ];
 
     for (final (path, name, id) in cases) {
       testWidgets('$path builds $name', (tester) async {
         final h = await pumpApp(tester);
-        await go(tester, h, path, extra: scanResult);
+        await go(tester, h, path, extra: scanResults[path]);
         expect(title(name), findsOneWidget);
         if (id != null) expect(find.textContaining(id), findsWidgets);
       });
@@ -151,7 +168,7 @@ void main() {
   });
 
   group('check-in results', () {
-    for (final path in [AppRoutes.checkInSuccess, AppRoutes.checkInRefused]) {
+    for (final path in scanResults.keys) {
       testWidgets('$path without a result redirects to /check-in', (
         tester,
       ) async {
@@ -164,10 +181,21 @@ void main() {
 
       testWidgets('$path with a result stays', (tester) async {
         final h = await pumpApp(tester);
-        await go(tester, h, path, extra: scanResult);
+        await go(tester, h, path, extra: scanResults[path]);
         expect(h.router.state.uri.path, path);
       });
     }
+
+    testWidgets('a refusal never opens the success page', (tester) async {
+      final h = await pumpApp(tester);
+      await go(
+        tester,
+        h,
+        AppRoutes.checkInSuccess,
+        extra: scanResults[AppRoutes.checkInRefused],
+      );
+      expect(h.router.state.uri.path, AppRoutes.checkIn);
+    });
   });
 
   group('tab pages open on their own tab', () {
@@ -181,7 +209,7 @@ void main() {
     for (final (path, tabIndex) in cases) {
       testWidgets('$path is on tab $tabIndex', (tester) async {
         final h = await pumpApp(tester);
-        await go(tester, h, path, extra: scanResult);
+        await go(tester, h, path, extra: scanResults[path]);
         expect(selectedTab(tester), tabIndex);
       });
     }
@@ -201,7 +229,7 @@ void main() {
       final h = await pumpApp(tester);
       await go(tester, h, '/posts/p-7');
       expect(title('Post'), findsOneWidget);
-      expect(find.textContaining('p-7'), findsWidgets);
+      expect(h.router.state.uri.path, AppRoutes.post('p-7'));
       expect(selectedTab(tester), 0);
     });
 

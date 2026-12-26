@@ -7,6 +7,7 @@ using Core.Application.Common.Behaviors;
 using Core.Application.Common.Authorization;
 using Core.Application.Common.Email;
 using Core.Application.Common.Interfaces;
+using Core.Application.Common.Notifications;
 using Core.Application.Common.Phone;
 using Core.Application.Common.Policy;
 
@@ -43,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<IPhoneVerificationCodeIssuer, PhoneVerificationCodeIssuer>();
         services.AddScoped<IPasswordResetCodeIssuer, PasswordResetCodeIssuer>();
         services.AddScoped<INewDeviceLoginAlerter, NewDeviceLoginAlerter>();
+        services.AddScoped<IGymNotifier, LoggingGymNotifier>();
 
         return services;
     }

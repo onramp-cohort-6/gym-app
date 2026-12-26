@@ -15,6 +15,7 @@ Run them in `Core.Mobile/`, always through `fvm` so everyone uses the version in
 | `fvm flutter analyze` | Static analysis (CI) |
 | `fvm flutter test` | Tests. CI skips them on pull requests into `development`, so run them yourself |
 | `fvm flutter build apk --debug` | Android build |
+| `tool/generate_api.sh` | Regenerate the API client (`--from <url>` takes a new snapshot first) |
 
 ## Structure
 
@@ -24,6 +25,7 @@ lib/
   app/                 app widget, router, tab shell, locale
   kit/                 shared theme and widgets (kit.dart exports them)
   gallery/             every kit widget on one page, debug builds only
+  infrastructure/api/  <domain>_api.dart files with their providers; core/ (hand-written), generated/ (never edit)
   l10n/                app_en.arb, app_ar.arb (generated/ is not committed)
   features/<name>/     one folder per feature
 ```
@@ -76,7 +78,12 @@ features/<name>/
 - **Accessibility**: touch targets of at least 48dp, labels on icon-only buttons, no meaning by color alone, no
   clipped text at large font sizes.
 - **State**: Riverpod providers, written by hand (no code generation). Local `setState` is fine for purely visual state.
+  The generated API client (`lib/infrastructure/api/generated/`, `build.yaml`) is the only generated code.
 - **Data**: widgets never call HTTP. No invented endpoints and no sample data presented as real.
+- **API**: features use only the `lib/infrastructure/api/<domain>_api.dart` providers, never Dio, `core/` or
+  `generated/` (`test/architecture_test.dart` checks it). Never edit `generated/` or `openapi/v1.json` by hand: run
+  `tool/generate_api.sh`. An API file re-exports only the generated types it uses.
+- **API errors**: show `apiErrorMessage(l10n, error)` (`lib/app/api_error_messages.dart`), never the API's `message`.
 - **Unbuilt features**: show a coming-soon state and make no request.
 - **Gyms**: never hardcode a gym's name, logo or colors. Gym data belongs to the active gym and is dropped on a switch.
 - **Packages**: agree on a new dependency with the team first.

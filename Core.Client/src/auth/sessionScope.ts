@@ -25,7 +25,7 @@ type ExtractedClaims = {
     supportSessionEndsAt: number | null
 }
 
-function decodeJwt(token: string): Record<string, unknown> {
+export function decodeJwt(token: string): Record<string, unknown> {
     try {
         const payload = token.split('.')[1]
         return JSON.parse(
@@ -36,7 +36,7 @@ function decodeJwt(token: string): Record<string, unknown> {
     }
 }
 
-function extractUserFromJwt(accessToken: string): ExtractedClaims {
+export function extractUserFromJwt(accessToken: string): ExtractedClaims {
     const claims = decodeJwt(accessToken)
     const permissions = Array.isArray(claims['permission'])
         ? (claims['permission'] as string[])

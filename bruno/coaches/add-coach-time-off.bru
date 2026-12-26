@@ -1,0 +1,24 @@
+# Adds a time-off range (UTC, ddMMyyyy HH:mm:ss). Store the returned id as {{timeOffId}}. Same access rule as reading the hours.
+meta {
+  name: Add Coach Time Off
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/coaches/{{coachUserId}}/time-off
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "startsAt": "05012027 00:00:00",
+    "endsAt": "09012027 23:59:59",
+    "reason": "Holiday"
+  }
+}

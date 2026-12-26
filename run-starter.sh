@@ -19,9 +19,15 @@ FRONTEND_PORT=5273
 # Inherited by "dotnet ef" and by the API.
 export ConnectionStrings__CoreDb="Host=localhost;Port=${DB_PORT};Database=${DB_NAME};Username=postgres;Password=${DB_PASSWORD}"
 export ASPNETCORE_ENVIRONMENT=Development
-[ -d "$HOME/.dotnet" ] && export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}" PATH="$HOME/.dotnet:$HOME/.dotnet/tools:$PATH"
+# ~/.dotnet is only a fallback: it may hold an older SDK than the dotnet already on PATH.
+command -v dotnet >/dev/null 2>&1 || export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}" PATH="$HOME/.dotnet:$PATH"
+export PATH="$PATH:$HOME/.dotnet/tools"
 
-port_busy() { (ss -ltn 2>/dev/null || netstat -ltn 2>/dev/null) | grep -q ":$1 "; }
+# macOS has no ss, and its netstat prints ports as "*.5450", so use lsof there.
+port_busy() {
+  if command -v ss >/dev/null 2>&1; then ss -ltn | grep -q ":$1 "
+  else lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; fi
+}
 need() { command -v "$1" >/dev/null 2>&1 || { echo "Missing: $1"; exit 1; }; }
 need docker; need dotnet; need npm; need curl  # npm: used by the client dev server
 docker info >/dev/null 2>&1 || { echo "Docker is not running."; exit 1; }

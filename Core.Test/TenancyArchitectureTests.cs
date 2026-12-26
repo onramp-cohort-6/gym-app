@@ -37,6 +37,7 @@ public sealed class TenancyArchitectureTests
         ["Ticket"] = (Kind.GymExplicit, "WorkspaceId"),
         ["WebhookDelivery"] = (Kind.GymExplicit, "WorkspaceId; the dispatch job reads across workspaces"),
         ["WebhookSubscription"] = (Kind.GymExplicit, "WorkspaceId"),
+        ["IdempotencyRecord"] = (Kind.GymExplicit, "UserId + WorkspaceId from the token claims; the middleware runs before the session gym is set"),
         ["WorkspaceInvite"] = (Kind.GymExplicit, "WorkspaceId; the public accept link has no session"),
         ["WorkspaceMembership"] = (Kind.GymExplicit, "WorkspaceId; read at sign-in before a session workspace exists"),
 
@@ -71,6 +72,8 @@ public sealed class TenancyArchitectureTests
         ["JobRun"] = (Kind.Global, "platform job engine"),
         ["JobRunLog"] = (Kind.Global, "platform job engine"),
         ["DataProtectionKey"] = (Kind.Global, "key ring of the framework"),
+        ["Level"] = (Kind.Global, "platform owned levels, the same in every gym"),
+        ["Badge"] = (Kind.Global, "platform owned badges, the same in every gym"),
 
         // Other.
         ["Workspace"] = (Kind.Other, "tenant root"),

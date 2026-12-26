@@ -78,7 +78,7 @@ change before ending a session: asking first wins.
     `gh issue develop <N> --name <type>/<ticket-id>-<slug> --base development`, so the issue and the branch
     are linked, and put the ticket ID in the branch name.
   - Several or unclear matches: show them and ask which one. Never guess.
-  - No match: say so and ask before branching. Never create an issue on your own.
+  - No match: follow "Ticket and assignee" under Pull requests.
   - Promotion branches and pure CI fixes need no issue: say "none needed" and branch as usual.
 - Only `main`, `stage`, `development` are long-lived. No direct pushes to them.
 - Feature PRs target `development`. Promotion: `development` -> `stage` -> `main`. The repository's
@@ -94,7 +94,7 @@ change before ending a session: asking first wins.
   rules set by a repository admin, so follow these rules even when GitHub allows otherwise.
 
 ### What CI runs
-- PR into `development`: size check, backend build and client lint (only for the parts changed). No tests.
+- PR into `development`: size check, backend build, and client lint, type check and generated-API-types check (only for the parts changed). No tests.
 - PR into `stage` and push to `stage`: full CI. The push publishes the images, tagged `tree-<git tree hash>`.
 - Push to `main`: retags the images of the same tree. The full CI runs there only if they are missing.
 - Nothing runs on push to `development`.
@@ -127,10 +127,27 @@ change before ending a session: asking first wins.
   - over 1,000: the size check fails. Only an explicit, agreed exception (label `size-exception`),
     for example early in the project.
 - Lifecycle: open as Draft -> automated checks (lint, type check, unit tests) -> size check -> code
-  owners assigned -> review -> approval and merge.
+  owners requested as reviewers -> review -> approval and merge.
 - Fill in every section of the PR template.
+- While `main` is the default branch GitHub does not close an issue at a merge into `development`, so
+  `.github/workflows/close-linked-issues.yml` closes it (once that file is on `development`).
 - UI or behaviour change: attach visual proof (screenshots, a recording or logs).
 - Review comments start with `blocking:`, `suggestion:`, `nitpick:` or `question:`.
+
+Ticket and assignee (every PR):
+- Ticket first, then the branch, then the PR. Never open a PR without a ticket, and never leave one
+  unassigned.
+- Assign the PR to the person who opens it: `gh pr create --assignee @me`. Never assign it to someone
+  else. Reviewers are set separately.
+- Search open and closed issues before creating a ticket. Never create a duplicate. If several match, ask.
+- No ticket exists: create one in the same style as the others (title with the next free ID, acceptance
+  criteria, owner, sprint, layer and priority labels). Assign it to the person doing the work, add it to
+  project 2 and fill Status, Owner, Sprint, Start date and Target date.
+- Link the ticket with `Closes #N` in the PR body. It closes when the PR is merged into `development`.
+- The PR finishes only part of a ticket: do not link the big ticket. Create a smaller ticket for this part,
+  use `Closes #<small>`, and add `Part of #<big>` as text.
+- Exception: promotion PRs and pure CI fixes need no ticket, but still need an assignee.
+- After opening the PR, check that the assignee and the linked issue are set, and show both.
 
 ## Serving the client (published app)
 

@@ -1,5 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:gymhive/features/check_in/check_in_models.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 /// What to do after a refusal. The refused screen turns it into a button.
 enum RefusalNextStep { scanAgain, openLocationSettings, goHome }
@@ -56,3 +58,8 @@ RefusalMessage refusalMessage(
     ),
   };
 }
+
+/// A check-in time in the app's language, in local time.
+String formatCheckInTime(BuildContext context, DateTime at) =>
+    DateFormat.jm(Localizations.localeOf(context).languageCode)
+        .format(at.toLocal());
