@@ -3,6 +3,7 @@ using Core.Application.Features.Auth.Queries.GetUserWorkspaces;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Test.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace Core.Test;
@@ -12,8 +13,22 @@ namespace Core.Test;
 /// dashboard there (<c>hasDashboardAccess</c>), so the no-access screen no longer has to guess by role id.
 /// </summary>
 [Collection("Integration")]
-public sealed class DashboardAccessPerGymTests(PgContainerFixture pg) : IntegrationTestBase(pg)
+public sealed class DashboardAccessPerGymTests(PgContainerFixture pg) : IntegrationTestBase(pg), IAsyncLifetime
 {
+    private readonly List<Guid> _roleIds = [];
+
+    /// <inheritdoc />
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    /// <summary>Removes the custom roles this test made: the database is shared, and a leftover role holding <c>dashboard.access</c> breaks the role seed tests.</summary>
+    public async Task DisposeAsync()
+    {
+        await using var db = SeedDb();
+        await db.WorkspaceMemberships.Where(m => _roleIds.Contains(m.RoleId)).ExecuteDeleteAsync();
+        await db.Set<RolePermission>().Where(rp => _roleIds.Contains(rp.RoleId)).ExecuteDeleteAsync();
+        await db.Roles.Where(r => _roleIds.Contains(r.Id)).ExecuteDeleteAsync();
+    }
+
     private async Task<User> SeedUserAsync(bool platformAdmin = false)
     {
         var id = Guid.NewGuid();
@@ -52,6 +67,7 @@ public sealed class DashboardAccessPerGymTests(PgContainerFixture pg) : Integrat
         await using var db = SeedDb();
         db.Roles.Add(role);
         await db.SaveChangesAsync();
+        _roleIds.Add(role.Id);
         return role.Id;
     }
 
