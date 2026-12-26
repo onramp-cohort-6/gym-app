@@ -8630,13 +8630,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "CheckIn.LocationDenied",
-          "CheckIn.TooFar",
-          "CheckIn.QrInvalid",
-          "CheckIn.AlreadyToday"
         ]
       },
       "get": {
