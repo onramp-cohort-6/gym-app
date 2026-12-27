@@ -42,6 +42,7 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Booking.AlreadyBooked` | 409 | M3 | Member | You already have a booking for this session. | لديك حجز لهذه الجلسة بالفعل. |
 | `Session.NotBookable` | 409 | M3 | Member | This session cannot be booked. | لا يمكن حجز هذه الجلسة. |
 | `Booking.NotAllowed` | 403 | M3 | Member | Only a member can book a session. | يمكن للأعضاء فقط حجز جلسة. |
+| `Booking.InvalidStatusMove` | 409 | M3 | Staff | This booking cannot be moved to that status. | لا يمكن نقل هذا الحجز إلى هذه الحالة. |
 | `Availability.NotAllowed` | 403 | M3 | Staff | You can't manage this coach's availability. | لا يمكنك إدارة أوقات دوام هذا المدرب. |
 | `Availability.InvalidRange` | 422 | M3 | Staff | Each block must end after it starts. | يجب أن تنتهي كل فترة بعد وقت بدايتها. |
 | `Availability.Overlap` | 422 | M3 | Staff | Blocks on the same day must not overlap. | يجب ألا تتداخل الفترات في اليوم نفسه. |
