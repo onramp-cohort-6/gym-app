@@ -7,7 +7,11 @@ using Core.Domain.Chat;
 
 namespace Core.Application.Features.Chat.Commands.RestoreMessage;
 
-/// <summary>Restores a hidden General channel message. A Sent or Deleted message is left as it is and the real status is returned.</summary>
+/// <summary>
+/// Restores a hidden General channel message. A Sent or Deleted message is left as it is and the real status is returned.
+/// A hidden message its sender deleted meanwhile (<c>DeletedAt</c> set) goes back to Deleted, never to Sent: a restore can
+/// never bring back text the sender removed.
+/// </summary>
 public sealed class RestoreMessageCommandHandler(
     ICallerContextService callerContextService,
     IChatRepository chatRepository,
@@ -28,13 +32,13 @@ public sealed class RestoreMessageCommandHandler(
 
         if (message.Status == MessageStatus.Hidden)
         {
-            message.Status = MessageStatus.Sent;
+            message.Status = message.DeletedAt is null ? MessageStatus.Sent : MessageStatus.Deleted;
             await chatRepository.SaveChangesAsync(cancellationToken);
 
             await activityLogService.LogAsync(
                 userId: caller.UserId, workspaceId: message.WorkspaceId, entityType: "Message", entityId: message.Id,
                 action: "Restored", metadata: ModerationLookup.Metadata(message, null), cancellationToken: cancellationToken);
-            await eventPublisher.MessageDeletedAsync(message.WorkspaceId, message.ConversationId, message.Id, MessageStatus.Sent, cancellationToken);
+            await eventPublisher.MessageDeletedAsync(message.WorkspaceId, message.ConversationId, message.Id, message.Status, cancellationToken);
         }
 
         return Result<MessageModerationResultDto>.Success(new MessageModerationResultDto(message.Id, ChatMapping.ToContract(message.Status)));

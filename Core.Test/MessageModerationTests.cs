@@ -155,6 +155,43 @@ public sealed class MessageModerationTests(PgContainerFixture pg) : IntegrationT
         Assert.Equal(MessageStatus.Deleted, await StoredStatusAsync(messageId));
     }
 
+    /// <summary>
+    /// Hide, then the sender deletes (they missed the hide), then restore: the delete is recorded while the message stays
+    /// Hidden for everyone, and the restore goes to Deleted, so the text never comes back. Deleting twice is fine, and a hide
+    /// that lands after a delete (same outcome in the database: Hidden with DeletedAt set) restores to Deleted too.
+    /// </summary>
+    [Fact]
+    public async Task Hide_then_sender_delete_then_restore_never_brings_the_text_back()
+    {
+        var (gym, general) = await SeedGymAsync();
+        var sender = await SeedPersonAsync(gym.Id, GymRoles.MemberId);
+        var staff = await SeedPersonAsync(gym.Id, GymRoles.ManagerId);
+        var messageId = await SendAsync(sender, gym.Id, general.Id, Secret);
+        await using (var ctx = As(staff.Id, staff.Email!, workspaceId: gym.Id))
+            Assert.True((await ctx.Sender.Send(new HideMessageCommand(messageId, "spam"))).IsSuccess);
+
+        for (var i = 0; i < 2; i++)
+            await using (var ctx = As(sender.Id, sender.Email!, workspaceId: gym.Id))
+                Assert.True((await ctx.Sender.Send(new DeleteMessageCommand(general.Id, messageId))).IsSuccess);
+
+        await using (var db = SeedDb())
+        {
+            var row = await db.Messages.IgnoreQueryFilters().SingleAsync(m => m.Id == messageId);
+            Assert.Equal(MessageStatus.Hidden, row.Status);
+            Assert.NotNull(row.DeletedAt);
+        }
+
+        await using (var ctx = As(staff.Id, staff.Email!, workspaceId: gym.Id))
+        {
+            var restored = await ctx.Sender.Send(new RestoreMessageCommand(messageId));
+            Assert.Equal((true, ContractMessageStatus.Deleted), (restored.IsSuccess, restored.Value!.Status));
+            Assert.Equal(("message.deleted", gym.Id, $"{general.Id}|{messageId}|Deleted"), ctx.Get<CapturingChatEventPublisher>().Events.Single());
+        }
+        var after = await ReadAsync(sender, gym.Id, general.Id, messageId);
+        Assert.Equal((ContractMessageStatus.Deleted, ""), (after.Status, after.Body));
+        Assert.Equal(MessageStatus.Deleted, await StoredStatusAsync(messageId));
+    }
+
     /// <summary>A direct message is 422 Message.NotModeratable, an unknown id and another gym's message are 404 Message.NotFound, and a blank reason is refused.</summary>
     [Fact]
     public async Task Only_a_general_message_of_this_gym_can_be_moderated()

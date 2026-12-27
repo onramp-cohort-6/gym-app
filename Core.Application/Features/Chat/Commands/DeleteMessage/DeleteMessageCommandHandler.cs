@@ -24,7 +24,17 @@ public sealed class DeleteMessageCommandHandler(
         if (message is null || message.SenderUserId != membership.UserId)
             return Result.Failure(ChatErrors.MessageNotFound);
 
-        // Deleting twice is fine; a message staff hid stays hidden.
+        // Deleting twice is fine. A message staff hid stays Hidden for everyone, but the sender's delete is still recorded
+        // (DeletedAt), so a later restore goes to Deleted and never brings the text back.
+        if (message.Status == MessageStatus.Hidden)
+        {
+            if (message.DeletedAt is null)
+            {
+                message.DeletedAt = DateTimeOffset.UtcNow;
+                await chatRepository.SaveChangesAsync(cancellationToken);
+            }
+            return Result.Success();
+        }
         if (message.Status != MessageStatus.Sent)
             return Result.Success();
 
