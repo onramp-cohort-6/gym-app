@@ -1,0 +1,28 @@
+# Replaces a space and its whole set of hours. 404 Space.NotFound for another gym's id. services.manage.
+meta {
+  name: Update Space
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/api/v1/spaces/{{spaceId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Studio A",
+    "concurrentSessions": 1,
+    "slotMinutes": 60,
+    "isActive": true,
+    "hours": [
+      { "dayOfWeek": "Monday", "opensAt": "06:00", "closesAt": "22:00" }
+    ]
+  }
+}

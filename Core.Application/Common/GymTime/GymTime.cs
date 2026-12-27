@@ -94,7 +94,7 @@ public static class GymTime
     public static (DateOnly Start, DateOnly End) WeekRange(DateOnly date)
     {
         var start = StartOfWeek(date);
-        return (start, start.AddDays(6));
+        return (start, AddDaysClamped(start, 6) ?? DateOnly.MaxValue);
     }
 
     /// <summary>
@@ -102,14 +102,22 @@ public static class GymTime
     /// 23 or 25 hours on a daylight-saving day, so "check-ins today" never uses a fixed 24 hours.
     /// </summary>
     public static (DateTimeOffset StartUtc, DateTimeOffset EndUtc) LocalDayRangeUtc(DateOnly date, TimeZoneInfo zone) =>
-        (ToUtcLenient(date, TimeOnly.MinValue, zone), ToUtcLenient(date.AddDays(1), TimeOnly.MinValue, zone));
+        (ToUtcLenient(date, TimeOnly.MinValue, zone), EndBoundUtc(AddDaysClamped(date, 1), zone));
 
     /// <summary>The UTC bounds of the gym-local week that contains <paramref name="date"/>: Monday 00:00 up to, not including, the next Monday.</summary>
     public static (DateTimeOffset StartUtc, DateTimeOffset EndUtc) LocalWeekRangeUtc(DateOnly date, TimeZoneInfo zone)
     {
         var start = StartOfWeek(date);
-        return (ToUtcLenient(start, TimeOnly.MinValue, zone), ToUtcLenient(start.AddDays(7), TimeOnly.MinValue, zone));
+        return (ToUtcLenient(start, TimeOnly.MinValue, zone), EndBoundUtc(AddDaysClamped(start, 7), zone));
     }
+
+    // Null when the result would be past the last date.
+    private static DateOnly? AddDaysClamped(DateOnly date, int days) =>
+        date.DayNumber <= DateOnly.MaxValue.DayNumber - days ? date.AddDays(days) : null;
+
+    // An exclusive end bound: local midnight of the date, or the end of the range when there is no such date.
+    private static DateTimeOffset EndBoundUtc(DateOnly? date, TimeZoneInfo zone) =>
+        date is { } end ? ToUtcLenient(end, TimeOnly.MinValue, zone) : DateTimeOffset.MaxValue;
 
     private static DateTime Local(DateOnly date, TimeOnly time) =>
         DateTime.SpecifyKind(date.ToDateTime(time), DateTimeKind.Unspecified);
@@ -120,6 +128,8 @@ public static class GymTime
         var offset = zone.IsAmbiguousTime(local)
             ? zone.GetAmbiguousTimeOffsets(local).Max()
             : zone.GetUtcOffset(local);
-        return new DateTimeOffset(local, offset).ToUniversalTime();
+        // The first and last dates can leave the DateTimeOffset range once the offset is applied.
+        var utcTicks = Math.Clamp(local.Ticks - offset.Ticks, DateTime.MinValue.Ticks, DateTime.MaxValue.Ticks);
+        return new DateTimeOffset(utcTicks, TimeSpan.Zero);
     }
 }
