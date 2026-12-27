@@ -148,6 +148,10 @@ class SessionApi {
   /// Fires when the API refused the refresh token: the member must sign in again.
   Stream<void> get expired => _tokens.expired;
 
+  /// Fires when a renewal moved the session to another gym because the member lost theirs (see
+  /// `SessionTokens.gymLost`). The request that met it is not sent again.
+  Stream<void> get gymLost => _tokens.gymLost;
+
   /// Signs in. A two-factor account, or one that must change its password first, gets no session here.
   Future<SignInOutcome> signIn(String identifier, String password) async {
     final result = await _api.login(identifier: identifier, password: password);

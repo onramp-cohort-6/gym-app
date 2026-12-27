@@ -148,6 +148,55 @@ public sealed class GymTimeTests
         Assert.Equal(Utc(2026, 12, 27, 22), end);
     }
 
+    /// <summary>The first possible day and week clamp to the DateTimeOffset range in a zone ahead of UTC, and do not throw.</summary>
+    [Theory]
+    [InlineData("Asia/Beirut")]
+    [InlineData("UTC")]
+    [InlineData("America/New_York")]
+    public void First_possible_date_stays_inside_the_range(string id)
+    {
+        var zone = GymTime.ResolveZone(id).Value!;
+
+        var day = GymTime.LocalDayRangeUtc(DateOnly.MinValue, zone);
+        var week = GymTime.LocalWeekRangeUtc(DateOnly.MinValue, zone);
+
+        // Only a zone behind UTC has a local midnight after the first instant.
+        Assert.Equal(id == "America/New_York", day.StartUtc > DateTimeOffset.MinValue);
+        Assert.Equal(day.StartUtc, week.StartUtc);
+        Assert.True(day.EndUtc > day.StartUtc);
+        Assert.True(week.EndUtc > day.EndUtc);
+    }
+
+    /// <summary>The last possible day and week end at DateTimeOffset.MaxValue, and do not throw.</summary>
+    [Theory]
+    [InlineData("Asia/Beirut")]
+    [InlineData("UTC")]
+    [InlineData("America/New_York")]
+    public void Last_possible_date_ends_at_the_end_of_the_range(string id)
+    {
+        var zone = GymTime.ResolveZone(id).Value!;
+
+        var day = GymTime.LocalDayRangeUtc(DateOnly.MaxValue, zone);
+        var week = GymTime.LocalWeekRangeUtc(DateOnly.MaxValue, zone);
+
+        Assert.Equal(DateTimeOffset.MaxValue, day.EndUtc);
+        Assert.Equal(DateTimeOffset.MaxValue, week.EndUtc);
+        Assert.True(day.StartUtc < day.EndUtc);
+        Assert.True(week.StartUtc < day.StartUtc);
+        Assert.Equal((new DateOnly(9999, 12, 27), DateOnly.MaxValue), GymTime.WeekRange(DateOnly.MaxValue));
+    }
+
+    /// <summary>A late time on the last date in a zone behind UTC clamps to DateTimeOffset.MaxValue in both conversions.</summary>
+    [Fact]
+    public void Late_time_on_the_last_date_behind_utc_clamps()
+    {
+        var zone = GymTime.ResolveZone("America/New_York").Value!;
+        var late = new TimeOnly(23, 0);
+
+        Assert.Equal(DateTimeOffset.MaxValue, GymTime.ToUtc(DateOnly.MaxValue, late, zone).Value);
+        Assert.Equal(DateTimeOffset.MaxValue, GymTime.ToUtcLenient(DateOnly.MaxValue, late, zone));
+    }
+
     /// <summary>A missing time zone is 422 Gym.TimeZoneRequired.</summary>
     [Theory]
     [InlineData(null)]

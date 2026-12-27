@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/infrastructure/api/auth_api.dart';
@@ -18,6 +20,7 @@ void main() {
   late int refreshCalls;
   late Future<NativeSession> Function() onRefresh;
   late String accepted;
+  late Future<NativeSession> Function() onSwitch;
 
   setUp(() {
     now = DateTime.now().toUtc();
@@ -31,8 +34,9 @@ void main() {
         refreshCalls++;
         return onRefresh();
       },
-      switchWorkspace: (_, _) async => throw StateError('not used'),
+      switchWorkspace: (_, _) => onSwitch(),
     );
+    onSwitch = () async => throw StateError('not used');
     addTearDown(tokens.dispose);
     // The API takes only the token it expects; any other bearer token is a 401.
     adapter = FakeHttpAdapter(
@@ -169,5 +173,84 @@ void main() {
     expect(first, accepted);
     expect(second, accepted);
     expect(refreshCalls, 1);
+  });
+
+  test('a 401 whose renewal lands in another gym is not sent there', () async {
+    final old = fakeJwt(
+      now.add(const Duration(minutes: 10)),
+      'revoked',
+      'gym-a',
+    );
+    await tokens.start(sessionOf(old, 'refresh-0'));
+    accepted = fakeJwt(now.add(const Duration(minutes: 15)), 'new', 'gym-b');
+    onRefresh = () async => sessionOf(accepted, 'refresh-1');
+    final lost = <String?>[];
+    final sub = tokens.gymLost.listen(lost.add);
+
+    await expectLater(
+      dio.get<Object?>('/api/v1/x'),
+      throwsA(isA<DioException>()),
+    );
+    await Future<void>.delayed(Duration.zero);
+    await sub.cancel();
+
+    // One request went out (gym A, refused); nothing went out in gym B.
+    expect(adapter.requests, hasLength(1));
+    expect(refreshCalls, 1);
+    expect(lost, ['gym-b']);
+  });
+
+  test('two requests in flight in the old gym: neither is sent again in the new one', () async {
+    final old = fakeJwt(
+      now.add(const Duration(minutes: 10)),
+      'revoked',
+      'gym-a',
+    );
+    await tokens.start(sessionOf(old, 'refresh-0'));
+    accepted = fakeJwt(now.add(const Duration(minutes: 15)), 'new', 'gym-b');
+    onRefresh = () async => sessionOf(accepted, 'refresh-1');
+
+    final first = dio.get<Object?>('/api/v1/a');
+    final second = dio.get<Object?>('/api/v1/b');
+    final results = await Future.wait([
+      first.then<Object?>((r) => r, onError: (Object e) => e),
+      second.then<Object?>((r) => r, onError: (Object e) => e),
+    ]);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(results, everyElement(isA<DioException>()));
+    // Each went out once, in gym A, and was refused; nothing went out in gym B.
+    expect(adapter.requests, hasLength(2));
+    expect(
+      adapter.requests.map((r) => r.headers['Authorization']),
+      everyElement('Bearer $old'),
+    );
+    expect(refreshCalls, 1);
+  });
+
+  test('a request waiting while a gym switch finishes is never sent', () async {
+    await tokens.start(
+      sessionOf(
+        fakeJwt(now.add(const Duration(seconds: 20)), 'old', 'gym-a'),
+        'refresh-0',
+      ),
+    );
+    final gate = Completer<NativeSession>();
+    onSwitch = () => gate.future;
+    accepted = fakeJwt(now.add(const Duration(minutes: 15)), 'new', 'gym-b');
+    final switched = tokens.switchTo('gym-b');
+    await Future<void>.delayed(Duration.zero);
+
+    final waiting = expectLater(
+      dio.get<Object?>('/api/v1/a'),
+      throwsA(isA<DioException>()),
+    );
+    // Let the request reach the token step before the switch finishes.
+    await pumpEventQueue();
+    gate.complete(sessionOf(accepted, 'refresh-2'));
+    await switched;
+    await waiting;
+
+    expect(adapter.requests, isEmpty);
   });
 }

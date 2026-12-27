@@ -1,0 +1,16 @@
+# Needs checkin.manage (Admin, Manager, Front desk). Offset page; status Pending (default) or Rejected.
+meta {
+  name: Get Join Requests
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/v1/gyms/mine/join-requests?page=1&pageSize=50
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
