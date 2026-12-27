@@ -21,6 +21,13 @@ abstract interface class AuthRepository {
 
   /// Fires when the API refuses the session: the member must sign in again.
   Stream<void> get sessionExpired;
+
+  /// Fires when the member lost the gym of the session (removed, or the gym suspended) and the API moved the
+  /// session to another workspace: gym data must be dropped and a gym chosen again.
+  Stream<void> get gymLost;
+
+  /// Picks the gym the session should be in again (the same rule as sign-in) and moves the session there.
+  Future<AuthResult> reopenGym();
 }
 
 /// Sign-in against the real API. Sign-up and forgot password come with PR 2 of #498.
@@ -32,6 +39,12 @@ class RealAuthRepository implements AuthRepository {
 
   @override
   Stream<void> get sessionExpired => _sessions.expired;
+
+  @override
+  Stream<void> get gymLost => _sessions.gymLost;
+
+  @override
+  Future<AuthResult> reopenGym() => _openGym();
 
   @override
   Future<AuthResult> signIn(SignInRequest request) async {

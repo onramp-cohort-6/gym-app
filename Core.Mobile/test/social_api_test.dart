@@ -49,6 +49,21 @@ void main() {
     expect(post.createdAtUtc, DateTime.utc(2026, 12, 21, 8));
   });
 
+  test('reels sends the cursor and returns a cursor page', () async {
+    final (container, adapter) = fakeApiContainer(
+      (_) => {'items': <Object?>[], 'nextCursor': 'next'},
+    );
+
+    final page = await container
+        .read(socialApiProvider)
+        .reels(cursor: 'c1', take: 5);
+
+    final request = adapter.requests.single;
+    expect((request.method, request.path), ('GET', '/api/v1/reels'));
+    expect(request.queryParameters, {'cursor': 'c1', 'take': 5});
+    expect(page.nextCursor, 'next');
+  });
+
   test('stories returns the authors in the order sent', () async {
     Map<String, Object?> group(String id, {required bool unseen}) => {
       'author': {'userId': id, 'displayName': id, 'avatarUrl': null},

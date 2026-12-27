@@ -27,6 +27,10 @@ final sessionLifecycleProvider = Provider<void>((ref) {
   final repository = ref.read(authRepositoryProvider);
   final expired = repository.sessionExpired.listen((_) => _signedOut(ref));
   ref.onDispose(expired.cancel);
+  final lost = repository.gymLost.listen(
+    (_) => unawaited(_reopenGym(ref, repository)),
+  );
+  ref.onDispose(lost.cancel);
   if (ref.read(sessionProvider).starting) unawaited(_restore(ref, repository));
 });
 
@@ -48,6 +52,23 @@ Future<void> _restore(Ref ref, AuthRepository repository) async {
               membershipStatus: MembershipStatus.active,
             ),
           );
+      await Future<void>.delayed(restoreRetryAfter);
+    }
+  }
+}
+
+/// The member lost the gym of the session and the API moved it elsewhere: drop the old gym's data right away (every
+/// gym provider watches the active gym), then choose a gym again like sign-in does. Without network it tries again.
+Future<void> _reopenGym(Ref ref, AuthRepository repository) async {
+  ref.read(activeGymIdProvider.notifier).set(null);
+  while (ref.mounted) {
+    try {
+      final result = await repository.reopenGym();
+      if (!ref.mounted) return;
+      _signedIn(ref, result);
+      return;
+    } on Object {
+      if (!ref.mounted) return;
       await Future<void>.delayed(restoreRetryAfter);
     }
   }
