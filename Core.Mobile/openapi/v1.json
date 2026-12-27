@@ -32775,6 +32775,10 @@
               "null",
               "string"
             ]
+          },
+          "hasDashboardAccess": {
+            "type": "boolean",
+            "default": false
           }
         }
       }
