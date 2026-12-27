@@ -3,6 +3,38 @@
 // src/infrastructure/api/gym/, never this file.
 
 export interface paths {
+    '/api/v1/gyms/mine/check-in-qr': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['GymCheckInSetup_GetQr']
+        put?: never
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/gyms/mine/check-in-qr/rotate': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put?: never
+        post: operations['GymCheckInSetup_RotateQr']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
     '/api/v1/Gyms/join': {
         parameters: {
             query?: never
@@ -222,6 +254,70 @@ export interface paths {
         put?: never
         post?: never
         delete: operations['Notifications_DeleteOwn']
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/shop/categories': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['ShopCategories_GetCategories']
+        put?: never
+        post: operations['ShopCategories_Create']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/shop/categories/{id}': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put: operations['ShopCategories_Update']
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/shop/items': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['ShopItems_GetItems']
+        put?: never
+        post: operations['ShopItems_Create']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/shop/items/{id}': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['ShopItems_GetItem']
+        put: operations['ShopItems_Update']
+        post?: never
+        delete?: never
         options?: never
         head?: never
         patch?: never
@@ -1059,22 +1155,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/gyms/mine/settings': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['GymSettings_GetSettings']
-        put: operations['GymSettings_UpdateSettings']
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/gyms/mine/members/lookup': {
         parameters: {
             query?: never
@@ -1098,7 +1178,7 @@ export interface paths {
             path?: never
             cookie?: never
         }
-        get: operations['GymAdmin_GetJoinRequests']
+        get: operations['GymJoinRequests_GetJoinRequests']
         put?: never
         post?: never
         delete?: never
@@ -1116,7 +1196,7 @@ export interface paths {
         }
         get?: never
         put?: never
-        post: operations['GymAdmin_ApproveJoin']
+        post: operations['GymJoinRequests_ApproveJoin']
         delete?: never
         options?: never
         head?: never
@@ -1132,7 +1212,7 @@ export interface paths {
         }
         get?: never
         put?: never
-        post: operations['GymAdmin_RejectJoin']
+        post: operations['GymJoinRequests_RejectJoin']
         delete?: never
         options?: never
         head?: never
@@ -1149,38 +1229,6 @@ export interface paths {
         get: operations['GymAdmin_GetDashboard']
         put?: never
         post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/gyms/mine/check-in-qr': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['GymCheckInSetup_GetQr']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/gyms/mine/check-in-qr/rotate': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get?: never
-        put?: never
-        post: operations['GymCheckInSetup_RotateQr']
         delete?: never
         options?: never
         head?: never
@@ -1276,6 +1324,22 @@ export interface paths {
         }
         get?: never
         put: operations['GymMembership_SetContentHidden']
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/gyms/mine/settings': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['GymSettings_GetSettings']
+        put: operations['GymSettings_UpdateSettings']
         post?: never
         delete?: never
         options?: never
@@ -2035,22 +2099,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/session-series/{id}/cancel': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get?: never
-        put?: never
-        post: operations['SessionSeries_Cancel']
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/sessions/{id}': {
         parameters: {
             query?: never
@@ -2083,23 +2131,7 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/shop/categories': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['ShopCategories_GetCategories']
-        put?: never
-        post: operations['ShopCategories_Create']
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/shop/categories/{id}': {
+    '/api/v1/session-series/{id}/cancel': {
         parameters: {
             query?: never
             header?: never
@@ -2107,40 +2139,8 @@ export interface paths {
             cookie?: never
         }
         get?: never
-        put: operations['ShopCategories_Update']
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/shop/items': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['ShopItems_GetItems']
         put?: never
-        post: operations['ShopItems_Create']
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/shop/items/{id}': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['ShopItems_GetItem']
-        put: operations['ShopItems_Update']
-        post?: never
+        post: operations['SessionSeries_Cancel']
         delete?: never
         options?: never
         head?: never
@@ -2873,16 +2873,6 @@ export interface components {
             }
             code?: null | string
         }
-        BaseResponseOfGuid: {
-            /** Format: uuid */
-            payload?: string
-            status?: boolean
-            message?: null | string
-            errors?: null | {
-                [key: string]: string[]
-            }
-            code?: null | string
-        }
         BaseResponseOfGymDashboardDto: {
             payload?: null | components['schemas']['GymDashboardDto']
             status?: boolean
@@ -2931,6 +2921,15 @@ export interface components {
         }
         BaseResponseOfJoinCodeDto: {
             payload?: null | components['schemas']['JoinCodeDto']
+            status?: boolean
+            message?: null | string
+            errors?: null | {
+                [key: string]: string[]
+            }
+            code?: null | string
+        }
+        BaseResponseOfJoinGymResult: {
+            payload?: null | components['schemas']['JoinGymResult']
             status?: boolean
             message?: null | string
             errors?: null | {
@@ -4386,6 +4385,11 @@ export interface components {
         }
         JoinGymByCodeCommand: {
             code: string
+        }
+        JoinGymResult: {
+            /** Format: uuid */
+            gymId: string
+            status: components['schemas']['GymMemberStatus']
         }
         JoinPreviewDto: {
             gymName: string
@@ -5851,6 +5855,50 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+    GymCheckInSetup_GetQr: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfCheckInQrDto']
+                    'application/json': components['schemas']['BaseResponseOfCheckInQrDto']
+                    'text/json': components['schemas']['BaseResponseOfCheckInQrDto']
+                }
+            }
+        }
+    }
+    GymCheckInSetup_RotateQr: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfCheckInQrDto']
+                    'application/json': components['schemas']['BaseResponseOfCheckInQrDto']
+                    'text/json': components['schemas']['BaseResponseOfCheckInQrDto']
+                }
+            }
+        }
+    }
     Gyms_Join: {
         parameters: {
             query?: never
@@ -5872,9 +5920,9 @@ export interface operations {
                     [name: string]: unknown
                 }
                 content: {
-                    'text/plain': components['schemas']['BaseResponseOfGuid']
-                    'application/json': components['schemas']['BaseResponseOfGuid']
-                    'text/json': components['schemas']['BaseResponseOfGuid']
+                    'text/plain': components['schemas']['BaseResponseOfJoinGymResult']
+                    'application/json': components['schemas']['BaseResponseOfJoinGymResult']
+                    'text/json': components['schemas']['BaseResponseOfJoinGymResult']
                 }
             }
         }
@@ -6201,6 +6249,194 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponse']
                     'application/json': components['schemas']['BaseResponse']
                     'text/json': components['schemas']['BaseResponse']
+                }
+            }
+        }
+    }
+    ShopCategories_GetCategories: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfListResponseOfShopCategoryDto']
+                    'application/json': components['schemas']['BaseResponseOfListResponseOfShopCategoryDto']
+                    'text/json': components['schemas']['BaseResponseOfListResponseOfShopCategoryDto']
+                }
+            }
+        }
+    }
+    ShopCategories_Create: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['CreateShopCategoryRequest']
+                'text/json': components['schemas']['CreateShopCategoryRequest']
+                'application/*+json': components['schemas']['CreateShopCategoryRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfShopCategoryDto']
+                    'application/json': components['schemas']['BaseResponseOfShopCategoryDto']
+                    'text/json': components['schemas']['BaseResponseOfShopCategoryDto']
+                }
+            }
+        }
+    }
+    ShopCategories_Update: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['UpdateShopCategoryRequest']
+                'text/json': components['schemas']['UpdateShopCategoryRequest']
+                'application/*+json': components['schemas']['UpdateShopCategoryRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfShopCategoryDto']
+                    'application/json': components['schemas']['BaseResponseOfShopCategoryDto']
+                    'text/json': components['schemas']['BaseResponseOfShopCategoryDto']
+                }
+            }
+        }
+    }
+    ShopItems_GetItems: {
+        parameters: {
+            query?: {
+                page?: number
+                pageSize?: number
+                categoryId?: string
+            }
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfPagedResponseOfShopItemRowDto']
+                    'application/json': components['schemas']['BaseResponseOfPagedResponseOfShopItemRowDto']
+                    'text/json': components['schemas']['BaseResponseOfPagedResponseOfShopItemRowDto']
+                }
+            }
+        }
+    }
+    ShopItems_Create: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['SaveShopItemRequest']
+                'text/json': components['schemas']['SaveShopItemRequest']
+                'application/*+json': components['schemas']['SaveShopItemRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfShopItemDto']
+                    'application/json': components['schemas']['BaseResponseOfShopItemDto']
+                    'text/json': components['schemas']['BaseResponseOfShopItemDto']
+                }
+            }
+        }
+    }
+    ShopItems_GetItem: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfShopItemDto']
+                    'application/json': components['schemas']['BaseResponseOfShopItemDto']
+                    'text/json': components['schemas']['BaseResponseOfShopItemDto']
+                }
+            }
+        }
+    }
+    ShopItems_Update: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['SaveShopItemRequest']
+                'text/json': components['schemas']['SaveShopItemRequest']
+                'application/*+json': components['schemas']['SaveShopItemRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfShopItemDto']
+                    'application/json': components['schemas']['BaseResponseOfShopItemDto']
+                    'text/json': components['schemas']['BaseResponseOfShopItemDto']
                 }
             }
         }
@@ -7976,56 +8212,6 @@ export interface operations {
             }
         }
     }
-    GymSettings_GetSettings: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfGymSettingsDto']
-                    'application/json': components['schemas']['BaseResponseOfGymSettingsDto']
-                    'text/json': components['schemas']['BaseResponseOfGymSettingsDto']
-                }
-            }
-        }
-    }
-    GymSettings_UpdateSettings: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['UpdateGymSettingsRequest']
-                'text/json': components['schemas']['UpdateGymSettingsRequest']
-                'application/*+json': components['schemas']['UpdateGymSettingsRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfGymSettingsDto']
-                    'application/json': components['schemas']['BaseResponseOfGymSettingsDto']
-                    'text/json': components['schemas']['BaseResponseOfGymSettingsDto']
-                }
-            }
-        }
-    }
     GymAdmin_Lookup: {
         parameters: {
             query?: {
@@ -8050,7 +8236,7 @@ export interface operations {
             }
         }
     }
-    GymAdmin_GetJoinRequests: {
+    GymJoinRequests_GetJoinRequests: {
         parameters: {
             query?: {
                 page?: number
@@ -8076,7 +8262,7 @@ export interface operations {
             }
         }
     }
-    GymAdmin_ApproveJoin: {
+    GymJoinRequests_ApproveJoin: {
         parameters: {
             query?: never
             header?: never
@@ -8100,7 +8286,7 @@ export interface operations {
             }
         }
     }
-    GymAdmin_RejectJoin: {
+    GymJoinRequests_RejectJoin: {
         parameters: {
             query?: never
             header?: never
@@ -8148,50 +8334,6 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfGymDashboardDto']
                     'application/json': components['schemas']['BaseResponseOfGymDashboardDto']
                     'text/json': components['schemas']['BaseResponseOfGymDashboardDto']
-                }
-            }
-        }
-    }
-    GymCheckInSetup_GetQr: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfCheckInQrDto']
-                    'application/json': components['schemas']['BaseResponseOfCheckInQrDto']
-                    'text/json': components['schemas']['BaseResponseOfCheckInQrDto']
-                }
-            }
-        }
-    }
-    GymCheckInSetup_RotateQr: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfCheckInQrDto']
-                    'application/json': components['schemas']['BaseResponseOfCheckInQrDto']
-                    'text/json': components['schemas']['BaseResponseOfCheckInQrDto']
                 }
             }
         }
@@ -8352,6 +8494,56 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfContentHiddenDto']
                     'application/json': components['schemas']['BaseResponseOfContentHiddenDto']
                     'text/json': components['schemas']['BaseResponseOfContentHiddenDto']
+                }
+            }
+        }
+    }
+    GymSettings_GetSettings: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfGymSettingsDto']
+                    'application/json': components['schemas']['BaseResponseOfGymSettingsDto']
+                    'text/json': components['schemas']['BaseResponseOfGymSettingsDto']
+                }
+            }
+        }
+    }
+    GymSettings_UpdateSettings: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['UpdateGymSettingsRequest']
+                'text/json': components['schemas']['UpdateGymSettingsRequest']
+                'application/*+json': components['schemas']['UpdateGymSettingsRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfGymSettingsDto']
+                    'application/json': components['schemas']['BaseResponseOfGymSettingsDto']
+                    'text/json': components['schemas']['BaseResponseOfGymSettingsDto']
                 }
             }
         }
@@ -9919,36 +10111,6 @@ export interface operations {
             }
         }
     }
-    SessionSeries_Cancel: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['CancelSessionRequest']
-                'text/json': components['schemas']['CancelSessionRequest']
-                'application/*+json': components['schemas']['CancelSessionRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfSeriesCancelledDto']
-                    'application/json': components['schemas']['BaseResponseOfSeriesCancelledDto']
-                    'text/json': components['schemas']['BaseResponseOfSeriesCancelledDto']
-                }
-            }
-        }
-    }
     Sessions_Update: {
         parameters: {
             query?: never
@@ -10009,57 +10171,7 @@ export interface operations {
             }
         }
     }
-    ShopCategories_GetCategories: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfListResponseOfShopCategoryDto']
-                    'application/json': components['schemas']['BaseResponseOfListResponseOfShopCategoryDto']
-                    'text/json': components['schemas']['BaseResponseOfListResponseOfShopCategoryDto']
-                }
-            }
-        }
-    }
-    ShopCategories_Create: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['CreateShopCategoryRequest']
-                'text/json': components['schemas']['CreateShopCategoryRequest']
-                'application/*+json': components['schemas']['CreateShopCategoryRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfShopCategoryDto']
-                    'application/json': components['schemas']['BaseResponseOfShopCategoryDto']
-                    'text/json': components['schemas']['BaseResponseOfShopCategoryDto']
-                }
-            }
-        }
-    }
-    ShopCategories_Update: {
+    SessionSeries_Cancel: {
         parameters: {
             query?: never
             header?: never
@@ -10070,9 +10182,9 @@ export interface operations {
         }
         requestBody: {
             content: {
-                'application/json': components['schemas']['UpdateShopCategoryRequest']
-                'text/json': components['schemas']['UpdateShopCategoryRequest']
-                'application/*+json': components['schemas']['UpdateShopCategoryRequest']
+                'application/json': components['schemas']['CancelSessionRequest']
+                'text/json': components['schemas']['CancelSessionRequest']
+                'application/*+json': components['schemas']['CancelSessionRequest']
             }
         }
         responses: {
@@ -10082,117 +10194,9 @@ export interface operations {
                     [name: string]: unknown
                 }
                 content: {
-                    'text/plain': components['schemas']['BaseResponseOfShopCategoryDto']
-                    'application/json': components['schemas']['BaseResponseOfShopCategoryDto']
-                    'text/json': components['schemas']['BaseResponseOfShopCategoryDto']
-                }
-            }
-        }
-    }
-    ShopItems_GetItems: {
-        parameters: {
-            query?: {
-                page?: number
-                pageSize?: number
-                categoryId?: string
-            }
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfPagedResponseOfShopItemRowDto']
-                    'application/json': components['schemas']['BaseResponseOfPagedResponseOfShopItemRowDto']
-                    'text/json': components['schemas']['BaseResponseOfPagedResponseOfShopItemRowDto']
-                }
-            }
-        }
-    }
-    ShopItems_Create: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['SaveShopItemRequest']
-                'text/json': components['schemas']['SaveShopItemRequest']
-                'application/*+json': components['schemas']['SaveShopItemRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfShopItemDto']
-                    'application/json': components['schemas']['BaseResponseOfShopItemDto']
-                    'text/json': components['schemas']['BaseResponseOfShopItemDto']
-                }
-            }
-        }
-    }
-    ShopItems_GetItem: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfShopItemDto']
-                    'application/json': components['schemas']['BaseResponseOfShopItemDto']
-                    'text/json': components['schemas']['BaseResponseOfShopItemDto']
-                }
-            }
-        }
-    }
-    ShopItems_Update: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['SaveShopItemRequest']
-                'text/json': components['schemas']['SaveShopItemRequest']
-                'application/*+json': components['schemas']['SaveShopItemRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfShopItemDto']
-                    'application/json': components['schemas']['BaseResponseOfShopItemDto']
-                    'text/json': components['schemas']['BaseResponseOfShopItemDto']
+                    'text/plain': components['schemas']['BaseResponseOfSeriesCancelledDto']
+                    'application/json': components['schemas']['BaseResponseOfSeriesCancelledDto']
+                    'text/json': components['schemas']['BaseResponseOfSeriesCancelledDto']
                 }
             }
         }

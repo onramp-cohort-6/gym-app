@@ -138,7 +138,11 @@ class FakeServer {
   };
 }
 
-ProviderContainer containerFor(FakeServer server, {Uint8List? photo}) {
+ProviderContainer containerFor(
+  FakeServer server, {
+  Uint8List? photo,
+  Duration? video,
+}) {
   final storage = Dio()..httpClientAdapter = server.storage;
   final container = ProviderContainer(
     overrides: [
@@ -155,6 +159,7 @@ ProviderContainer containerFor(FakeServer server, {Uint8List? photo}) {
         await server.holdPicker?.future;
         return photo;
       }),
+      videoLengthPickerProvider.overrideWithValue(() async => video),
       mediaPollProvider.overrideWithValue((
         every: const Duration(milliseconds: 1),
         times: 5,
@@ -327,12 +332,13 @@ void main() {
       WidgetTester tester,
       FakeServer server, {
       Uint8List? photo,
+      Duration? video,
       String language = 'en',
     }) async {
       tester.view.physicalSize = const Size(400, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final container = containerFor(server, photo: photo);
+      final container = containerFor(server, photo: photo, video: video);
       container.read(localeProvider.notifier).select(Locale(language));
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -516,6 +522,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(c.read(routerProvider).state.uri.path, AppRoutes.home);
     });
+
+    for (final (seconds, message) in [
+      (61, 'This video is longer than 60 seconds. Choose a shorter one.'),
+      (60, 'Video posts are coming soon.'),
+    ]) {
+      testWidgets('a $seconds s video sends nothing', (tester) async {
+        final server = FakeServer();
+        await open(tester, server, video: Duration(seconds: seconds));
+        final before = server.api.requests.length;
+        await tester.tap(find.text('Choose a video'));
+        await tester.pumpAndSettle();
+        expect(find.text(message), findsOneWidget);
+        expect(server.api.requests, hasLength(before));
+        expect(server.storage.requests, isEmpty);
+      });
+    }
 
     testWidgets('the form is in Arabic', (tester) async {
       await open(tester, FakeServer(), language: 'ar');
