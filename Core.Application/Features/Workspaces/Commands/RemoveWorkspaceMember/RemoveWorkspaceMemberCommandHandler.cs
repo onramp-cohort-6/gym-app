@@ -11,6 +11,7 @@ public sealed class RemoveWorkspaceMemberCommandHandler(
     ICallerContextService callerContextService,
     IWorkspaceMembershipRepository workspaceMembershipRepository,
     IActivityLogService activityLogService,
+    IGymGroupEviction gymGroupEviction,
     ILogger<RemoveWorkspaceMemberCommandHandler> logger) : IRequestHandler<RemoveWorkspaceMemberCommand, Result>
 {
     public async Task<Result> Handle(RemoveWorkspaceMemberCommand request, CancellationToken cancellationToken)
@@ -31,7 +32,7 @@ public sealed class RemoveWorkspaceMemberCommandHandler(
         }
 
         var members = await workspaceMembershipRepository.GetByWorkspaceIdAsync(request.WorkspaceId, cancellationToken);
-        var target = members.FirstOrDefault(m => m.UserId == request.UserId);
+        var target = CurrentMembership.Find(members, request.UserId);
         if (target is null)
             return Result.Failure(Error.NotFound("Workspace.MemberNotFound", "That person is not a member of this workspace."));
 
@@ -59,6 +60,7 @@ public sealed class RemoveWorkspaceMemberCommandHandler(
 
         workspaceMembershipRepository.Remove(target);
         await workspaceMembershipRepository.SaveChangesAsync(cancellationToken);
+        await gymGroupEviction.EvictAsync(request.UserId, request.WorkspaceId, cancellationToken);
 
         logger.LogInformation(
             "Workspace member removed — WorkspaceId={WorkspaceId} UserId={UserId} By={By}",

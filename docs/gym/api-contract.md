@@ -46,7 +46,7 @@ Status: P.6A skeleton (2026-12-17). Ali owns this file (F19) and its follow-up i
 
 A gym is a Managed workspace (V1: only the platform admin creates one). In a Personal workspace a role grants no gym
 permission (the platform admin keeps theirs). Routes that check the kind themselves through `GymAdminGuard` answer 403
-`Gym.NotAGym`; today that is `POST /gyms/mine/join-code/regenerate`. Routes behind a starter permission or
+`Gym.NotAGym`; today that is `POST /gyms/mine/join-code/regenerate`, `GET /gyms/mine/settings` and `PUT /gyms/mine/settings`. Routes behind a starter permission or
 `WorkspaceAdminGuard` (for example `/workspaces/mine/settings`) do not check the kind yet.
 
 ### M1 Gym administration (F04)
@@ -57,7 +57,7 @@ permission (the platform admin keeps theirs). Routes that check the kind themsel
 | PUT | `/workspaces/mine/settings` | gym admin | Existing |
 | POST, DELETE | `/workspaces/mine/logo` | gym admin | Existing |
 | GET | `/gyms/mine/settings` | gym admin | `GymSettings`: address, phone, description, latitude, longitude, check-in radius, booking cancel window, partner request expiry, decline wait, joinRequiresApproval (ER v4.2) |
-| PUT | `/gyms/mine/settings` | gym admin | Same fields; radius 25 to 1000 m (422 `GymSettings.RadiusOutOfRange`) |
+| PUT | `/gyms/mine/settings` | gym admin | Same fields; every field required: a missing `joinRequiresApproval` is a 422 `Validation.Failed` and changes nothing (never read as false); radius 25 to 1000 m (422 `GymSettings.RadiusOutOfRange`); booking cancel window 0 to 168 h, partner request expiry 1 to 30 days, decline wait 0 to 90 days |
 | POST | `/gyms/mine/join-code/regenerate` | gym admin | Existing |
 | GET | `/gyms/mine/members` | `users.read` | Offset page; `search`, `status` (Pending, Active, Rejected, Left; ER v4.2 `WorkspaceMemberships.Status`), `role`. Row: name, avatar, role, points, last visit, subscription status. Default `status` is Active; `search` matches name, username and member number; ordered by name. Subscription status stays null until the membership tables (M2) exist; last visit is the newest accepted check-in |
 | GET | `/gyms/mine/members/{userId}` | `users.read` | Profile, points, level, last visit, current subscription, open dues (subscription null and dues empty until the membership tables (M2) exist). Any status; a user with no membership in this gym is 404 `Member.NotFound` |
@@ -174,7 +174,7 @@ Feature key: none.
 | POST | `/auth/register` | public | Existing. email, password, firstName?, lastName?, username?. No date of birth or gender at sign-up | userId. The app then signs in | 409 `User.EmailTaken`, 409 `Username.Taken`, 403 `Auth.SignUpClosed` |
 | POST | `/auth/login` | public | Existing. identifier (email or username), password. The mobile app sends `X-Client: native` | accessToken, refreshToken, requiresMfa, mfaChallengeToken, mustChangePassword | 401 `Auth.InvalidCredentials`, 403 `Auth.AccountDeactivated` |
 | POST | `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password` | public or token | Existing, no change | Existing | Existing |
-| GET | `/auth/my-workspaces` | member | Existing. The gym switcher | items[]: workspaceId, workspaceName, displayName, logoUrl, timeZone, roleName, isCurrent, isWorkspaceActive. Adds membershipStatus (Pending, Active), so the switcher shows a pending gym greyed out (ER v4.2 join approval; built in #267) | |
+| GET | `/auth/my-workspaces` | member | Existing. The gym switcher | items[]: workspaceId, workspaceName, displayName, logoUrl, timeZone, roleName, isCurrent, isWorkspaceActive, hasDashboardAccess (true for a platform admin, or when the role grants `dashboard.access` in a gym; a Personal workspace is false; independent of `isWorkspaceActive`; the same field on `GET /users/{id}/workspaces` is that user's access, not the caller's). Adds membershipStatus (Pending, Active), so the switcher shows a pending gym greyed out (ER v4.2 join approval; built in #267) | |
 | POST | `/auth/switch-workspace` | member | Existing. workspaceId, refreshToken (native) | New token pair for that gym | 403 `Auth.WorkspaceDeactivated` |
 | POST | `/gyms/join/preview` | member | Rate limited like join. code (gym code or member invite code). POST, so the code stays out of URLs | gymName, logoUrl, address, description, codeKind (Gym, Member), requiresApproval (`GymSettings.JoinRequiresApproval`, ER v4.2) | 404 `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember` |
 | POST | `/gyms/join` | member | Existing. code (gym code or member invite code; a member code stores `ReferredByUserId`) | Existing: the gym id. Adds status (Pending, Active): Pending while the gym requires approval (ER v4.2; built in #267) | 404 `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed` |
@@ -189,7 +189,7 @@ Feature key: none.
 | DELETE | `/account/sessions/{sessionId}` | member | Existing | Existing | |
 | POST | `/users/me/change-password` | member | Existing | Existing | Existing |
 
-The four `/me` routes above (M1.5-B) answer 404 `Gym.NotFound` in a Personal workspace and 404 `Member.NotFound` without a membership of one's own (support session). Until M10.0-B adds their columns, `pushEnabled` and `inAppEnabled` are accepted but not saved and are always `true`. `levelName` is the first level until M4.0-B. `memberNumber` is null until something assigns it.
+The four `/me` routes above (M1.5-B) answer 404 `Gym.NotFound` in a Personal workspace and 404 `Member.NotFound` without a membership of one's own (support session).  `pushEnabled` and `inAppEnabled` are saved per gym (M10.0-B) and default to `true`; M10.3-B enforces them when notifications are sent. `levelName` is the first level until M4.0-B. `memberNumber` is null until something assigns it.
 
 Explore has no route of its own. Each card reads its own feature (`/challenges`, `/leaderboards`, `/services`, `/partners/search`, `/shop/items`, the assistant). A card is hidden when its key is missing from `features` in the existing `GET /me/policy`. The gym switcher uses the two existing routes above. The dashboard no-access screen needs no new route.
 
@@ -202,8 +202,8 @@ Feature key: `gym.services`.
 | GET | `/services` | member | Cursor page; kind? (Class, Personal), date? (gym-local) | id, name, kind, description, durationMinutes, price (null shows Included), requiresApproval, coaches[], nextSession (id, startsAt, spotsLeft). `services.manage` also sees inactive services and every field | |
 | GET | `/services/{id}` | member | | The list fields plus defaultCapacity, spaceName, coaches[] (userId, displayName, avatarUrl, title) | 404 `Service.NotFound` |
 | GET | `/services/{id}/sessions` | member | from, to (gym-local dates, max 31 days, not paged); coachUserId? | items[]: id, startsAt, endsAt, localDate, localStartTime, coach, spaceName, capacity, spotsLeft, status, myBookingId, myBookingStatus | 404 `Service.NotFound`, 422 `Session.RangeTooLong` |
-| POST | `/bookings` | member | Key. sessionId, note? | id, status (Requested, or Approved at once when the service needs no approval), session summary | 404 `Session.NotFound`, 409 `Booking.SessionFull`, 409 `Booking.AlreadyBooked`, 409 `Session.NotBookable` |
-| GET | `/me/bookings` | member | Cursor page; view (upcoming, pending, history) | id, status, serviceName, kind, coachName, spaceName, startsAt, localDate, localStartTime, note, canWithdraw, canCancel | |
+| POST | `/bookings` | member | Key. sessionId, note? | id, status (Requested, or Approved at once when the service needs no approval), session summary | 404 `Session.NotFound`, 409 `Booking.SessionFull` (also for a request: approved bookings already fill the session), 409 `Booking.AlreadyBooked`, 409 `Session.NotBookable` (cancelled, started or inactive service), 403 `Booking.NotAllowed` (API key or support session) |
+| GET | `/me/bookings` | member | Cursor page; view (upcoming, pending, history) | id, status, serviceName, kind, coachName, spaceName, startsAt, localDate, localStartTime, note, canWithdraw, canCancel | Tabs: `upcoming` = Approved, session Scheduled and not yet ended, so it stays here while the class is running (soonest start first); `pending` = Requested or CancelRequested, session Scheduled and not started (soonest first); `history` = every other booking, including a Requested one whose session already started, an Approved one after its session ended, Attended, NoShow, Cancelled, Rejected, Withdrawn and bookings of cancelled sessions (newest session first). `canWithdraw` = Requested and not started; `canCancel` = Approved and not started (what a cancel does is decided by the cancel route). `take` is clamped like the other cursor routes. A member who is not Active gets 401; an API key or a support session gets 404 `Member.NotFound`, like `/me/profile` |
 | POST | `/bookings/{id}/withdraw` | member (own) | | id, status (Withdrawn) | 404 `Booking.NotFound`, 409 `Booking.WithdrawNotAllowed` (only while Requested) |
 | POST | `/bookings/{id}/cancel` | member (own) | | id, status: Cancelled when more than `BookingCancelWindowHours` before the start, otherwise CancelRequested for staff to decide | 404 `Booking.NotFound`, 409 `Booking.CancelNotAllowed` |
 | GET | `/bookings` | `bookings.manage` | Offset page; status?, from?, to?, serviceId?, sessionId?, userId?, search? | id, status, member (userId, displayName, avatarUrl), serviceName, startsAt, localDate, localStartTime, coachName, note, decidedByName, decidedAt | |
@@ -224,20 +224,28 @@ Feature key: `gym.services`.
 | POST | `/sessions/{id}/cancel` | `services.manage` | notifyMembers (bool), reason? | id, status (Cancelled), bookingsCancelled | 404 `Session.NotFound`, 409 `Session.AlreadyCancelled` |
 | POST | `/session-series/{id}/cancel` | `services.manage` | notifyMembers, reason? | seriesId, sessionsCancelled | 404 `Series.NotFound` |
 
-**Sessions** (M3.4-B, #178; `GET`, `POST`, `PUT /sessions/{id}`, `POST /sessions/{id}/cancel`, `POST /session-series/{id}/cancel` are real; `/services/{id}/sessions` stays a stub):
+**Sessions** (M3.4-B, #178; `GET`, `POST`, `PUT /sessions/{id}`, `POST /sessions/{id}/cancel`, `POST /session-series/{id}/cancel` are real, and so is `GET /services/{id}/sessions`, M3.4-E #519):
 
 - A session is `startsAt` + the service's duration. `spaceId` is optional and checked against real spaces only (spaces are still a stub, so a stub space id is 404 `Space.NotFound`); a space holds `concurrentSessions` overlapping sessions. A coach has one session at a time.
 - `repeatUntil` makes a weekly series: sessions for the same weekday on 4 consecutive weeks (fewer when `repeatUntil` is earlier). If any week fails a rule nothing is created. A job that adds more weeks is not built.
 - Create and move lock the coach and the space (advisory lock, one transaction), so two requests for the same coach cannot both pass the busy check. Move keeps the session length; a null coach, space or capacity keeps the current one; capacity cannot go below the places taken.
 - Cancel marks the session and every open booking `Cancelled`. `notifyMembers` calls `IGymNotifier`; until M10.1-B (#174) that only logs, so members are NOT told yet.
 
-**Services** (M3.1-B, #176; `GET /services`, `GET /services/{id}`, `POST`, `PUT` are real, `/services/{id}/sessions` is a stub until M3.4-B):
+**Services** (M3.1-B, #176; `GET /services`, `GET /services/{id}`, `POST`, `PUT` are real; `/services/{id}/sessions` is real since M3.4-E, #519):
 
 - No table links a service to a coach or a space, so both come from the service's upcoming `Scheduled` sessions: `coaches[]` is every coach of them (soonest first, `title` null until one is stored), `spaceName` is the space of the next one. A service without upcoming sessions has `coaches: []`, `spaceName: null`, `nextSession: null`.
 - `nextSession.spotsLeft` = capacity minus the `Approved` and `CancelRequested` bookings, never below 0.
 - The list is newest first. `date` keeps the services with a session that has not started yet on that gym-local day, and `nextSession` is then the first of that day (422 `Gym.TimeZoneRequired` when the gym has no time zone).
 - An inactive service is 404 `Service.NotFound` without `services.manage`, like another gym's id.
 - 422 `Validation.Failed`: name 1 to 100 characters, description at most 2000, `durationMinutes` 1 to 1440, `defaultCapacity` 1 to 1000, `price` null or 0 and up with at most 2 decimals, or a `cursor` the server did not send.
+
+`GET /services/{id}/sessions` (M3.4-E, #519), any member, `gym.services`:
+
+- `from` and `to` are gym-local dates, both included, at most 31 days (a range that ends before it starts is the same 422 `Session.RangeTooLong`); a gym without a time zone is 422 `Gym.TimeZoneRequired`. Sessions that start in that range come soonest first, all in one query.
+- The service is checked first: another gym's id, an unknown id and an inactive service (unless the caller has `services.manage`) are the same 404 `Service.NotFound`.
+- Every status is listed, so a cancelled session shows `status: Cancelled` and the app can grey it out. `spotsLeft` = capacity minus the `Approved`, `CancelRequested` and `Attended` bookings, never below 0 (a `Requested` one takes no place).
+- `myBookingId` and `myBookingStatus` are the caller's own OPEN booking of that session (Requested, Approved, CancelRequested or Attended; the newest if there are several). A withdrawn, rejected, cancelled or no-show booking is not shown, so the member can book that session again. Another member's booking is never shown.
+- `coachUserId` keeps only that coach's sessions.
 
 Attendance has no route of its own: the server marks a booking Attended when the booked member checks in, and staff correct it with `PUT /bookings/{id}/status`.
 
@@ -253,11 +261,14 @@ The General channel reuses the `/conversations/{id}` routes of the M8 Direct cha
 - Message `status` is `Sent`, `Deleted` (by the sender) or `Hidden` (by staff, shown as "removed by staff"). Messages of a member who left with the hide choice are left out of results.
 - `replyToStoryId` on General answers 422 `Message.StoryReplyNotAllowed`.
 - Server behaviour (M8.1-B): only an ACTIVE member of the gym may use the routes (a Pending, Left or Rejected person is refused with 401 `Auth.WorkspaceAccessRevoked`, a Personal workspace is 404 `Gym.NotFound`). The General channel is created on first use of `GET /conversations` (#193), one per gym; a direct chat id answers 404 `Conversation.NotFound` until direct chats exist (#196). A deleted message keeps its row but its text is never returned (empty `body`, `status` Deleted); the body is blanked in the database by the 30-day job (#246). Muting does not stop the live events: the app decides what to show.
+- Live events: the hub joins `gym_{workspaceId}` on connect only for an active member of a gym with `gym.chat` on, and takes the connection out of the group when the membership ends (leave, removal call the hook; the join-request routes do not, because a Pending person never joins the group). Suspension of the gym and the `gym.chat` switch turning off do not call it: an open connection stays in the group until it reconnects, and the next connect does not join it. User deactivation does not call it either: an open connection stays until it reconnects, but the hub refuses a deactivated or deleted user on connect (no `user_` group, no gym group), even with a still valid access token. After a token for another gym (switch workspace) the app must reconnect the hub.
 
 | Method | Route | Who | Request | Response | Errors |
 |---|---|---|---|---|---|
 | GET | `/conversations` | member | Cursor page; type? (General, Direct) | id, type, name, partner (userId, displayName, avatarUrl; Direct only), lastMessage (senderName, bodyPreview, sentAt, status), unreadCount, isMuted, isReadOnly, lastActivityAt | |
 | GET | `/conversations/unread-count` | member | | total (for the tab badge) | |
+
+Server behaviour (M8.2-B): General is on the first page only (made on first use), never when `type=Direct`, and does not count in `take` (default 20, at most 50; a missing, zero or negative value gives 20 and a larger one 50, the same as the messages route; a bad cursor is 422 `Validation.Failed`). Direct chats follow by last activity (last message, else creation). A chat whose partnership ended stays listed with `isReadOnly` true and its history; only a chat I left is hidden. `unreadCount` counts Sent messages of others after my last read and after the day I became an active member (approval date, else join date), at most 99 per chat and 99 for `total` (the app shows 99+); deleted, hidden and own messages never count. `bodyPreview` is the first 80 characters and empty for a deleted or hidden message.
 | POST | `/moderation/messages/{id}/hide` | `moderation.manage` | reason | id, status (Hidden) | 404 `Message.NotFound`, 422 `Message.NotModeratable` (General only; direct messages go through report cases) |
 | POST | `/moderation/messages/{id}/restore` | `moderation.manage` | | id, status (Sent) | 404 `Message.NotFound` |
 

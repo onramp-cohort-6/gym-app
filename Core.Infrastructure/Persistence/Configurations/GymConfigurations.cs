@@ -32,6 +32,7 @@ public sealed class GymSettingsConfiguration : IEntityTypeConfiguration<GymSetti
         builder.Property(x => x.DeclineWaitDays).IsRequired().HasDefaultValue(GymSettings.DefaultDeclineWaitDays);
         builder.Property(x => x.PartnerRequestExpiryDays).IsRequired().HasDefaultValue(GymSettings.DefaultPartnerRequestExpiryDays);
         builder.Property(x => x.DailyPointCap).IsRequired().HasDefaultValue(GymSettings.DefaultDailyPointCap);
+        builder.Property(x => x.BookingCancelWindowHours).IsRequired().HasDefaultValue(GymSettings.DefaultBookingCancelWindowHours);
         builder.Property(x => x.NextReservationNumber).IsRequired().HasDefaultValue(1);
     }
 }
@@ -77,6 +78,8 @@ public sealed class MemberProfileConfiguration : IEntityTypeConfiguration<Member
         builder.Property(x => x.PreferredTimes).HasColumnType("jsonb");
         builder.Property(x => x.LookingForPartner).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.ShowOnLeaderboard).IsRequired().HasDefaultValue(true);
+        builder.Property(x => x.PushEnabled).IsRequired().HasDefaultValue(true);
+        builder.Property(x => x.InAppEnabled).IsRequired().HasDefaultValue(true);
 
         builder.Property(x => x.InviteCode).HasMaxLength(MemberProfile.InviteCodeLength);
         builder.HasIndex(x => x.InviteCode).IsUnique().HasFilter("\"InviteCode\" IS NOT NULL");

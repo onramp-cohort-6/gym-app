@@ -1,9 +1,9 @@
-import 'package:flutter/services.dart';
 import 'package:gymhive/features/profile/profile_models.dart';
-import 'package:gymhive/features/profile/profile_validators.dart';
+import 'package:gymhive/infrastructure/api/gyms_api.dart' show GymDate;
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The hour ranges a member can prefer. The same range applies to every
@@ -34,7 +34,10 @@ class _EditProfileFormState extends State<EditProfileForm> {
   late final _last = TextEditingController(text: widget.profile.lastName);
   late final _bio = TextEditingController(text: widget.profile.bio);
   late final _goals = TextEditingController(text: widget.profile.goals);
-  late final _dob = TextEditingController(text: widget.profile.dateOfBirth);
+
+  /// The value to save (`ddMMyyyy`); [_dobText] only shows it.
+  late String? _dob = widget.profile.dateOfBirth;
+  final _dobText = TextEditingController();
   late ExperienceLevel? _experience = widget.profile.experience;
   late Gender? _gender = widget.profile.gender;
   late bool _partner = widget.profile.lookingForPartner;
@@ -53,12 +56,64 @@ class _EditProfileFormState extends State<EditProfileForm> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _showDob();
+  }
+
+  @override
   void dispose() {
-    for (final c in [_first, _last, _bio, _goals, _dob]) {
+    for (final c in [_first, _last, _bio, _goals, _dobText]) {
       c.dispose();
     }
     super.dispose();
   }
+
+  DateTime? get _dobDate {
+    try {
+      final date = GymDate.parse(_dob ?? '');
+      return DateTime(date.year, date.month, date.day);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Writes the date in the app's language; unreadable text is shown as is.
+  void _showDob() {
+    final date = _dobDate;
+    final language = Localizations.localeOf(context).languageCode;
+    _dobText.text = date == null
+        ? _dob ?? ''
+        : DateFormat('d MMMM y', language).format(date);
+  }
+
+  Future<void> _pickDob() async {
+    final first = DateTime(1901);
+    final today = DateUtils.dateOnly(DateTime.now());
+    var initial = _dobDate ?? DateTime(today.year - 25);
+    if (initial.isBefore(first)) initial = first;
+    if (initial.isAfter(today)) initial = today;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: first,
+      lastDate: today,
+      initialDatePickerMode: DatePickerMode.year,
+      // The typed entry mode would bring the keyboard back.
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _dob = GymDate(picked.year, picked.month, picked.day).toWire();
+        _showDob();
+      });
+    }
+  }
+
+  void _clearDob() => setState(() {
+    _dob = null;
+    _showDob();
+  });
 
   String? _nullIfBlank(String text) => text.trim().isEmpty ? null : text.trim();
 
@@ -76,7 +131,7 @@ class _EditProfileFormState extends State<EditProfileForm> {
           for (final day in (_days.toList()..sort()))
             TrainingSlot(day: day, fromHour: from, toHour: to),
         ],
-        dateOfBirth: _nullIfBlank(_dob.text),
+        dateOfBirth: _dob,
         gender: _gender,
       ),
       _partner,
@@ -171,16 +226,16 @@ class _EditProfileFormState extends State<EditProfileForm> {
           const SizedBox(height: AppSpacing.lg),
           AppTextField(
             label: l10n.fieldDateOfBirthOptional,
-            hint: l10n.fieldDateOfBirthFormat,
-            controller: _dob,
-            keyboardType: TextInputType.number,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(8),
-            ],
-            validator: (v) => (v == null || v.isEmpty || isValidDateOfBirth(v))
+            controller: _dobText,
+            isReadOnly: true,
+            onTap: _pickDob,
+            suffixIcon: _dob == null
                 ? null
-                : l10n.validationDate,
+                : AppIconButton(
+                    icon: Symbols.close,
+                    label: l10n.fieldDateOfBirthClear,
+                    onPressed: _clearDob,
+                  ),
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(l10n.fieldGender, style: textTheme.titleSmall),

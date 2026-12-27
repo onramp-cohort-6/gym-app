@@ -221,6 +221,9 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         return workspace;
     }
 
+    /// <summary>When set, every context built afterwards counts the SQL commands it runs.</summary>
+    protected SqlCommandCounter? SqlCounter { get; set; }
+
     /// <summary>The counting hasher of the most recently built context.</summary>
     protected CountingPasswordHasher PasswordHasherSpy { get; private set; } = null!;
 
@@ -249,6 +252,10 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         // Application + Infrastructure registrations
         services.AddApplication();
         services.AddInfrastructure(config);
+
+        // Tests that count the SQL statements a request sends set this before building a context.
+        if (SqlCounter is { } counter)
+            services.ConfigureDbContext<CoreDbContext>(options => options.AddInterceptors(counter));
 
         // Counting decorator over the real hasher — see LoginTimingTests.
         var hasherSpy = new CountingPasswordHasher(new Core.Infrastructure.Identity.PasswordHasher());
@@ -307,6 +314,10 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         // Notification outbox (Phase 10): the immediate dispatch request is recorded; tests run the processor explicitly.
         services.AddScoped<TestNotificationOutboxScheduler>();
         services.Replace(ServiceDescriptor.Scoped<INotificationOutboxScheduler>(sp => sp.GetRequiredService<TestNotificationOutboxScheduler>()));
+
+        // Chat events (M8.1-B): the SignalR publisher lives in Core.Api; tests record what would have been sent.
+        services.AddScoped<CapturingChatEventPublisher>();
+        services.Replace(ServiceDescriptor.Scoped<IChatEventPublisher>(sp => sp.GetRequiredService<CapturingChatEventPublisher>()));
 
         // Gym notices (until M10.1-B delivers them) are recorded so tests can see who would be told.
         services.AddScoped<CapturingGymNotifier>();

@@ -13,10 +13,6 @@ namespace Core.Application.Features.Gyms.MyProfile;
 /// <summary>Turns the stored user and member profile into the contract shapes, and back.</summary>
 internal static class MyProfileMapping
 {
-    // M10.0-B (#152) adds the two columns. Until then both switches read as on (the ER default) and are not saved.
-    private const bool PushEnabled = true;
-    private const bool InAppEnabled = true;
-
     private const string WebsiteDateFormat = "yyyy-MM-dd";
 
     private static readonly JsonSerializerOptions SlotJson = new(JsonSerializerDefaults.Web);
@@ -47,12 +43,12 @@ internal static class MyProfileMapping
             PointsCatalog.Levels[0].Name,
             profile?.LookingForPartner ?? false,
             profile?.ShowOnLeaderboard ?? true,
-            PushEnabled,
-            InAppEnabled);
+            profile?.PushEnabled ?? true,
+            profile?.InAppEnabled ?? true);
     }
 
     public static PreferencesDto ToPreferences(MemberProfile profile)
-        => new(profile.LookingForPartner, profile.ShowOnLeaderboard, PushEnabled, InAppEnabled);
+        => new(profile.LookingForPartner, profile.ShowOnLeaderboard, profile.PushEnabled, profile.InAppEnabled);
 
     public static StoredExperienceLevel? ToStored(ExperienceLevel? level)
         => level is { } value ? Enum.Parse<StoredExperienceLevel>(value.ToString()) : null;

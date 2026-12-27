@@ -7699,13 +7699,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Session.NotFound",
-          "Booking.SessionFull",
-          "Booking.AlreadyBooked",
-          "Session.NotBookable"
         ]
       },
       "get": {
@@ -10446,8 +10439,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/conversations/unread-count": {
@@ -10482,8 +10474,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/double-points-windows": {
@@ -10893,7 +10884,7 @@
         "tags": [
           "M1 Identity and gyms"
         ],
-        "operationId": "GymAdmin_GetSettings",
+        "operationId": "GymSettings_GetSettings",
         "responses": {
           "200": {
             "description": "OK",
@@ -10920,14 +10911,13 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "put": {
         "tags": [
           "M1 Identity and gyms"
         ],
-        "operationId": "GymAdmin_UpdateSettings",
+        "operationId": "GymSettings_UpdateSettings",
         "requestBody": {
           "content": {
             "application/json": {
@@ -10974,10 +10964,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "GymSettings.RadiusOutOfRange"
         ]
       }
     },
@@ -12674,8 +12660,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/me/check-ins": {
@@ -14864,11 +14849,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Service.NotFound",
-          "Session.RangeTooLong"
         ]
       }
     },
@@ -31822,7 +31802,10 @@
             "format": "int32"
           },
           "joinRequiresApproval": {
-            "type": "boolean"
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -32687,6 +32670,10 @@
               "null",
               "string"
             ]
+          },
+          "hasDashboardAccess": {
+            "type": "boolean",
+            "default": false
           }
         }
       }

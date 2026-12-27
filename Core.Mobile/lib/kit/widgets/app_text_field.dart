@@ -22,6 +22,9 @@ class AppTextField extends StatefulWidget {
     this.inputFormatters,
     this.isPassword = false,
     this.isEnabled = true,
+    this.isReadOnly = false,
+    this.onTap,
+    this.suffixIcon,
     this.maxLines = 1,
     super.key,
   });
@@ -42,6 +45,13 @@ class AppTextField extends StatefulWidget {
   /// Hides the text and adds a button to show it.
   final bool isPassword;
   final bool isEnabled;
+
+  /// Shows the value but opens no keyboard; pair with [onTap] to pick it.
+  final bool isReadOnly;
+  final VoidCallback? onTap;
+
+  /// A button after the text; a password field shows its own instead.
+  final Widget? suffixIcon;
   final int maxLines;
 
   @override
@@ -76,6 +86,8 @@ class _AppTextFieldState extends State<AppTextField> {
             autofillHints: widget.autofillHints,
             inputFormatters: widget.inputFormatters,
             enabled: widget.isEnabled,
+            readOnly: widget.isReadOnly,
+            onTap: widget.onTap,
             maxLines: widget.maxLines,
             obscureText: _isHidden,
             enableSuggestions: !widget.isPassword,
@@ -96,7 +108,7 @@ class _AppTextFieldState extends State<AppTextField> {
                       color: AppColors.onSurfaceVariant,
                       onPressed: () => setState(() => _isHidden = !_isHidden),
                     )
-                  : null,
+                  : widget.suffixIcon,
             ),
           ),
         ),

@@ -54,7 +54,7 @@ public sealed class SetWorkspaceDomainsCommandHandler(
         var members = await workspaceMembershipRepository.GetByWorkspaceIdAsync(request.WorkspaceId, cancellationToken);
         var flagged = domains.Count == 0
             ? 0
-            : members.Count(m => m.User.Email is not null && !EmailDomainRules.Allows(domains, m.User.Email));
+            : CurrentMembership.Members(members).Count(m => m.User.Email is not null && !EmailDomainRules.Allows(domains, m.User.Email));
 
         await activityLogService.LogAsync(
             userId: caller.UserId,

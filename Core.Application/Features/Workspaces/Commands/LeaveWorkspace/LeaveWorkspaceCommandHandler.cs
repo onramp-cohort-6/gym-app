@@ -1,3 +1,4 @@
+using Core.Application.Common.Authorization;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common;
@@ -11,6 +12,7 @@ public sealed class LeaveWorkspaceCommandHandler(
     IWorkspaceRepository workspaceRepository,
     IWorkspaceMembershipRepository workspaceMembershipRepository,
     IActivityLogService activityLogService,
+    IGymGroupEviction gymGroupEviction,
     ILogger<LeaveWorkspaceCommandHandler> logger) : IRequestHandler<LeaveWorkspaceCommand, Result>
 {
     public async Task<Result> Handle(LeaveWorkspaceCommand request, CancellationToken cancellationToken)
@@ -44,7 +46,7 @@ public sealed class LeaveWorkspaceCommandHandler(
                 "You're the only admin here — promote another member to Admin before leaving."));
         }
 
-        var myTrackedRow = allMembers.First(m => m.UserId == caller.UserId);
+        var myTrackedRow = CurrentMembership.Find(allMembers, caller.UserId)!;
         workspaceMembershipRepository.Remove(myTrackedRow);
 
         if (caller.WorkspaceId == request.WorkspaceId)
@@ -62,6 +64,7 @@ public sealed class LeaveWorkspaceCommandHandler(
         }
 
         await workspaceMembershipRepository.SaveChangesAsync(cancellationToken);
+        await gymGroupEviction.EvictAsync(caller.UserId, request.WorkspaceId, cancellationToken);
 
         logger.LogInformation(
             "User left workspace — UserId={UserId} WorkspaceId={WorkspaceId} WorkspaceDeleted={WorkspaceDeleted}",

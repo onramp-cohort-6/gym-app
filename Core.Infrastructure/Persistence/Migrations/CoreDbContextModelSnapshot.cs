@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224204123_AddSocialTables";
+    public override string LastMigrationId => "20261226210554_AddGymBookingCancelWindow";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1661,6 +1661,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
 
+                b.Property<int>("BookingCancelWindowHours")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(12);
+
                 b.Property<string>("CheckInQrToken")
                     .IsRequired()
                     .HasMaxLength(64)
@@ -1750,6 +1755,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
 
+                b.Property<bool>("InAppEnabled")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true);
+
                 b.Property<string>("InviteCode")
                     .HasMaxLength(10)
                     .HasColumnType("character varying(10)");
@@ -1765,6 +1775,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("PreferredTimes")
                     .HasColumnType("jsonb");
+
+                b.Property<bool>("PushEnabled")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true);
 
                 b.Property<bool>("ShowOnLeaderboard")
                     .ValueGeneratedOnAdd()
