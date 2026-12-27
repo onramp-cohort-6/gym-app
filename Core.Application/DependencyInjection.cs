@@ -45,6 +45,7 @@ public static class DependencyInjection
         services.AddScoped<IPasswordResetCodeIssuer, PasswordResetCodeIssuer>();
         services.AddScoped<INewDeviceLoginAlerter, NewDeviceLoginAlerter>();
         services.AddScoped<IGymNotifier, GymNotifier>();
+        services.AddScoped<IGymMembershipEvents, NoOpGymMembershipEvents>();
 
         return services;
     }
