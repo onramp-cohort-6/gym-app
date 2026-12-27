@@ -62,6 +62,9 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Shop.ItemNotFound` | 404 | M6 | Member, staff | This product was not found. | لم يتم العثور على هذا المنتج. |
 | `Media.NotFound` | 404 | M7 | Member, staff | This image was not found or is not ready. Upload it again. | لم يتم العثور على هذه الصورة أو أنها غير جاهزة. أعد رفعها. |
 | `Shop.OutOfStock` | 409 | M6 | Member | This item is out of stock. | نفدت كمية هذا المنتج. |
+| `Shop.QuantityAboveMax` | 422 | M6 | Member | You can't reserve that many of this item. | لا يمكنك حجز هذه الكمية من هذا المنتج. |
+| `Shop.InsufficientPoints` | 409 | M6 | Member | You don't have enough points for this item. | ليس لديك نقاط كافية لهذا المنتج. |
+| `Shop.PointsNotAccepted` | 422 | M6 | Member | This item can't be bought with points. | لا يمكن شراء هذا المنتج بالنقاط. |
 | `Comment.ReplyTooDeep` | 422 | M7 | Member | You can't reply to a reply. Reply to the main comment. | لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي. |
 | `Partner.RequestPending` | 409 | M8 | Member | There is already a pending request with this member. | يوجد طلب معلّق مع هذا العضو. |
 | `Report.AlreadyReported` | 409 | M9 | Member | You already reported this. | لقد أبلغت عن هذا من قبل. |

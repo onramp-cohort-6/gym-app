@@ -1,5 +1,4 @@
 using Core.Api.Common.Responses;
-using Core.Api.Idempotency;
 using Core.Api.OpenApi;
 using Core.Api.Stubs;
 using Core.Api.Stubs.Samples;
@@ -12,29 +11,13 @@ namespace Core.Api.Controllers.Gym;
 
 using Core.Application.Common.Paging;
 
-/// <summary>M6 shop reservations: member reservations and the counter (contract "M6 Gym shop"). Stubs.</summary>
+/// <summary>M6 shop reservations: member reservations and the counter (contract "M6 Gym shop"). Stubs, except reserving (see ShopReservationsController).</summary>
 [ApiController]
 [Route("api/v1/shop/reservations")]
 [Authorize]
 [GymModule(GymModuleTag.M6)]
 public sealed class ShopReservationsStubsController : ControllerBase
 {
-    /// <summary>Reserve a product to collect at the counter, paying there or with points now. Idempotency-Key header. Any member.</summary>
-    [HttpPost]
-    [Stub]
-    [Idempotent]
-    [StubErrors("Shop.ItemNotFound", "Shop.OutOfStock", "Shop.QuantityAboveMax", "Shop.InsufficientPoints", "Shop.PointsNotAccepted")]
-    [ProducesResponseType<BaseResponse<ReservationCreatedDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<ReservationCreatedDto>> Reserve(
-        [FromBody] CreateReservationRequest request, [FromHeader(Name = "Idempotency-Key")] Guid? idempotencyKey)
-    {
-        var item = ShopSamples.Find(request.ItemId);
-        var points = request.PayWith == PayWith.Points ? (item.PointsPrice ?? 0) * request.Quantity : 0;
-        var due = request.PayWith == PayWith.Counter ? item.Price * request.Quantity : 0.00m;
-        return this.StubOk(new ReservationCreatedDto(Guid.Parse("6a1d0006-0003-4000-8000-0000000000ff"), "R-0044", ReservationStatus.Reserved,
-            GymSamples.Now, GymSamples.Now.AddHours(item.ReservationValidHours), points, due, ShopSamples.LaylaBalance - points));
-    }
-
     /// <summary>Offset page of reservations for the counter, filter by status.</summary>
     [HttpGet]
     [Stub]

@@ -35,7 +35,27 @@ public interface IShopRepository
     /// <summary>The image of the session gym that can be saved on a product (uploaded, processing or ready), or null.</summary>
     Task<MediaAsset?> GetUsableImageAsync(Guid mediaAssetId, CancellationToken cancellationToken = default);
 
+    /// <summary>A product, read-only (never tracked, so a later stock update is not hidden by a stale copy), or null (also for another gym's id).</summary>
+    Task<ShopItem?> PeekItemAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Runs <paramref name="work"/> in one database transaction: it is committed only when the work returns a success, otherwise
+    /// everything it wrote (stock, points, the reservation) is undone. Services called inside, such as the points ledger, join it.
+    /// </summary>
+    Task<Result<T>> RunInTransactionAsync<T>(Func<Task<Result<T>>> work, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Takes <paramref name="quantity"/> units with one conditional UPDATE, so parallel reservations can never take more than is left.
+    /// A product that does not track stock always succeeds and is not changed. False when too few units are left (nothing changed).
+    /// </summary>
+    Task<bool> TryTakeStockAsync(Guid itemId, int quantity, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>The gym's next reservation number, taken with one atomic UPDATE (the row stays locked until the transaction ends). Null when the gym has no settings row.</summary>
+    Task<int?> TakeNextReservationNumberAsync(Guid workspaceId, CancellationToken cancellationToken = default);
+
     void Add(ShopCategory category);
+
+    void Add(ShopReservation reservation);
 
     void Add(ShopItem item);
 
