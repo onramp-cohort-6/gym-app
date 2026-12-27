@@ -389,6 +389,52 @@ void main() {
       expect(container.read(sessionProvider).starting, isFalse);
     });
 
+    test('losing the gym drops its data and picks a gym again', () async {
+      final stored =
+          _Stored(
+              const AuthResult(
+                membershipStatus: MembershipStatus.active,
+                gymId: 'a',
+              ),
+            )
+            ..reopened = const AuthResult(
+              membershipStatus: MembershipStatus.active,
+              gymId: 'b',
+            );
+      final container = make(stored);
+      container.listen(sessionLifecycleProvider, (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(activeGymIdProvider), 'a');
+
+      stored.loseGym();
+      // The old gym's data goes at once (every gym provider watches the active gym).
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(activeGymIdProvider), isNot('a'));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(container.read(activeGymIdProvider), 'b');
+      expect(container.read(sessionProvider).signedIn, isTrue);
+    });
+
+    test('losing the only gym sends the member to the join screen', () async {
+      final stored = _Stored(
+        const AuthResult(membershipStatus: MembershipStatus.active, gymId: 'a'),
+      );
+      final container = make(stored);
+      container.listen(sessionLifecycleProvider, (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+
+      stored.loseGym();
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(container.read(activeGymIdProvider), isNull);
+      expect(
+        container.read(sessionProvider).membershipStatus,
+        MembershipStatus.none,
+      );
+    });
+
     test('a refused session signs the member out', () async {
       final stored = _Stored(
         const AuthResult(membershipStatus: MembershipStatus.active, gymId: 'g'),
@@ -416,6 +462,21 @@ class _Stored extends FakeAuthRepository {
   final _expired = StreamController<void>.broadcast();
 
   void expire() => _expired.add(null);
+
+  final _lost = StreamController<void>.broadcast();
+
+  /// The gym the session is moved to when the member loses theirs.
+  AuthResult reopened = const AuthResult(
+    membershipStatus: MembershipStatus.none,
+  );
+
+  void loseGym() => _lost.add(null);
+
+  @override
+  Stream<void> get gymLost => _lost.stream;
+
+  @override
+  Future<AuthResult> reopenGym() async => reopened;
 
   @override
   Stream<void> get sessionExpired => _expired.stream;

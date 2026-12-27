@@ -9,8 +9,6 @@ enum AppScreen {
   partnerRequests,
   myPartnership,
   membership,
-  reels,
-  story,
   storyViewers;
 
   /// The screen's name in the language of [l10n].
@@ -21,8 +19,6 @@ enum AppScreen {
     AppScreen.partnerRequests => l10n.screenPartnerRequests,
     AppScreen.myPartnership => l10n.screenMyPartnership,
     AppScreen.membership => l10n.screenMembership,
-    AppScreen.reels => l10n.screenReels,
-    AppScreen.story => l10n.screenStory,
     AppScreen.storyViewers => l10n.screenStoryViewers,
   };
 }

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -8,6 +9,7 @@ import 'package:gymhive/features/create_post/create_post_photo.dart';
 import 'package:gymhive/infrastructure/api/media_api.dart';
 import 'package:gymhive/infrastructure/api/posts_api.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:video_player/video_player.dart';
 
 /// Opens the phone's photo picker; null when the member chose nothing. The
 /// gallery only: content is not made with the camera in V1.
@@ -20,6 +22,30 @@ final photoPickerProvider = Provider<Future<Uint8List?> Function()>(
     return file?.readAsBytes();
   },
 );
+
+/// Opens the gallery for a video and reads how long it really is (the picker's
+/// own length limit only applies to the camera); null when the member chose
+/// nothing. Throws when the phone cannot read the file.
+final videoLengthPickerProvider = Provider<Future<Duration?> Function()>(
+  (ref) => () async {
+    final file = await ImagePicker().pickVideo(source: ImageSource.gallery);
+    if (file == null) return null;
+    final video = VideoPlayerController.file(File(file.path));
+    try {
+      await video.initialize();
+      return video.value.duration;
+    } finally {
+      await video.dispose();
+    }
+  },
+);
+
+/// The longest video a member may post.
+const maxVideoLength = Duration(seconds: 60);
+
+/// What the last chosen video got. Videos cannot be posted yet (#186, #239),
+/// so only the length is checked and nothing is sent.
+enum VideoNotice { tooLong, comingSoon, unreadable }
 
 /// How often to ask whether the photo is ready, and how many times. After that
 /// the page stops asking; the post still appears when the photo is ready.
@@ -44,6 +70,8 @@ class CreatePostState {
     this.alignment = Alignment.center,
     this.isPicking = false,
     this.isUnreadable = false,
+    this.isCheckingVideo = false,
+    this.videoNotice,
     this.stage = CreatePostStage.editing,
     this.progress = 0,
     this.isPosting = false,
@@ -59,6 +87,8 @@ class CreatePostState {
 
   /// The last file chosen could not be opened as a photo.
   final bool isUnreadable;
+  final bool isCheckingVideo;
+  final VideoNotice? videoNotice;
   final CreatePostStage stage;
 
   /// Of the upload, 0 to 1.
@@ -75,6 +105,9 @@ class CreatePostState {
     Alignment? alignment,
     bool? isPicking,
     bool? isUnreadable,
+    bool? isCheckingVideo,
+    VideoNotice? videoNotice,
+    bool clearVideoNotice = false,
     CreatePostStage? stage,
     double? progress,
     bool? isPosting,
@@ -85,6 +118,8 @@ class CreatePostState {
     alignment: alignment ?? this.alignment,
     isPicking: isPicking ?? this.isPicking,
     isUnreadable: isUnreadable ?? this.isUnreadable,
+    isCheckingVideo: isCheckingVideo ?? this.isCheckingVideo,
+    videoNotice: clearVideoNotice ? null : videoNotice ?? this.videoNotice,
     stage: stage ?? this.stage,
     progress: progress ?? this.progress,
     isPosting: isPosting ?? this.isPosting,
@@ -148,6 +183,25 @@ class CreatePostNotifier extends Notifier<CreatePostState> {
       if (_isStale(run)) return;
       state = state.copyWith(isPicking: false, isUnreadable: true);
     }
+  }
+
+  Future<void> pickVideo() async {
+    if (state.isCheckingVideo) return;
+    final run = _run;
+    state = state.copyWith(isCheckingVideo: true, clearVideoNotice: true);
+    VideoNotice? notice;
+    try {
+      final length = await ref.read(videoLengthPickerProvider)();
+      if (length != null) {
+        notice = length > maxVideoLength
+            ? VideoNotice.tooLong
+            : VideoNotice.comingSoon;
+      }
+    } on Object {
+      notice = VideoNotice.unreadable;
+    }
+    if (_isStale(run)) return;
+    state = state.copyWith(isCheckingVideo: false, videoNotice: notice);
   }
 
   void removePhoto() {

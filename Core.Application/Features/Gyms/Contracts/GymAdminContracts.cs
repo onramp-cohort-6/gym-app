@@ -36,6 +36,9 @@ public sealed record JoinRequestRowDto(
 /// <summary>Body of <c>POST /gyms/mine/members/{userId}/reject</c>. The reason (max 200) only goes into the member's notification; it is not stored.</summary>
 public sealed record RejectJoinRequest(string? Reason);
 
+/// <summary>The answer of <c>POST /gyms/join</c>: the gym and where the membership stands (Pending while the gym needs approval, else Active).</summary>
+public sealed record JoinGymResult(Guid GymId, GymMemberStatus Status);
+
 /// <summary>The outcome of approving or rejecting a join.</summary>
 public sealed record JoinDecisionDto(Guid UserId, GymMemberStatus Status, DateTimeOffset DecidedAt);
 
