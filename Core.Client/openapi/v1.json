@@ -16763,7 +16763,7 @@
               }
             }
           },
-          "payload": { }
+          "payload": {}
         }
       },
       "ApproveComebackCasesRequest": {
@@ -24690,7 +24690,7 @@
         "properties": {
           "items": {
             "type": "array",
-            "items": { }
+            "items": {}
           },
           "nextCursor": {
             "type": [
@@ -27630,7 +27630,7 @@
         "properties": {
           "items": {
             "type": "array",
-            "items": { }
+            "items": {}
           },
           "page": {
             "type": "integer"
@@ -32629,7 +32629,8 @@
           "roleLevel",
           "isCurrent",
           "isWorkspaceActive",
-          "kind"
+          "kind",
+          "membershipStatus"
         ],
         "type": "object",
         "properties": {
@@ -32659,6 +32660,9 @@
           },
           "kind": {
             "$ref": "#/components/schemas/WorkspaceKind"
+          },
+          "membershipStatus": {
+            "$ref": "#/components/schemas/GymMemberStatus"
           },
           "displayName": {
             "type": [

@@ -7,7 +7,6 @@ import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 import 'models/base_response_of_content_hidden_dto.dart'
     as models
     show BaseResponseOfContentHiddenDto;
-import 'models/base_response_of_guid.dart' as models show BaseResponseOfGuid;
 import 'models/base_response_of_gym_dashboard_dto.dart'
     as models
     show BaseResponseOfGymDashboardDto;
@@ -26,6 +25,9 @@ import 'models/base_response_of_join_code_dto.dart'
 import 'models/base_response_of_join_decision_dto.dart'
     as models
     show BaseResponseOfJoinDecisionDto;
+import 'models/base_response_of_join_gym_result.dart'
+    as models
+    show BaseResponseOfJoinGymResult;
 import 'models/base_response_of_join_preview_dto.dart'
     as models
     show BaseResponseOfJoinPreviewDto;
@@ -78,7 +80,7 @@ class M1IdentityAndGymsClient {
 
   final Dio _transport;
 
-  Future<models.BaseResponseOfGuid> gymsJoin({
+  Future<models.BaseResponseOfJoinGymResult> gymsJoin({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"Bearer": []},
@@ -115,7 +117,7 @@ class M1IdentityAndGymsClient {
       data: convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
-    return models.BaseResponseOfGuid.fromJson(
+    return models.BaseResponseOfJoinGymResult.fromJson(
       response.data as Map<String, Object?>,
     );
   }
