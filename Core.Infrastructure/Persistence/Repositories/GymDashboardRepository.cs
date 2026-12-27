@@ -21,7 +21,7 @@ public sealed class GymDashboardRepository(
             // Memberships are not tenant filtered, so the WorkspaceId here is what keeps other gyms out.
             var members = await dbContext.WorkspaceMemberships.CountAsync(
                 m => m.WorkspaceId == workspaceId && m.RoleId == GymRoles.MemberId
-                    && m.Status == MembershipStatus.Active && m.IsActive && m.LeftAt == null,
+                    && m.Status == MembershipStatus.Active && m.IsActive && m.LeftAt == null && !m.User.IsDeleted,
                 cancellationToken);
 
             var checkIns = await dbContext.CheckIns.CountAsync(

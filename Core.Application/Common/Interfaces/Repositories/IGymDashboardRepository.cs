@@ -6,7 +6,7 @@ public sealed record GymDashboardCounts(int Members, int CheckIns, int Bookings,
 public interface IGymDashboardRepository
 {
     /// <summary>
-    /// Counts for one gym: active members, accepted check-ins on <paramref name="today"/>, bookings holding a place in
+    /// Counts for one gym: active members (deleted users left out), accepted check-ins on <paramref name="today"/>, bookings holding a place in
     /// non-cancelled sessions starting in [<paramref name="dayStartUtc"/>, <paramref name="dayEndUtc"/>) and report
     /// cases that are Open or InReview.
     /// </summary>

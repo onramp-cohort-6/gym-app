@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.GymTime;
 using Core.Application.Features.Gyms.Contracts;
 using Core.Application.Features.Gyms.Queries.GetGymDashboard;
@@ -147,6 +148,27 @@ public sealed class GymDashboardTests(PgContainerFixture pg) : IntegrationTestBa
         var dashboard = await GetAsync(staff, gym);
 
         Assert.Equal(new GymDashboardDto(6, 2, 3, 0, 2, 0, 0), dashboard);
+    }
+
+    /// <summary>A deleted account keeps its membership row but is not counted in MembersToday.</summary>
+    [Fact]
+    public async Task A_deleted_user_is_not_counted_as_a_member()
+    {
+        var gym = await AddWorkspaceAsync();
+        var staff = await AddUserAsync(gym, AdminRoleId);
+        await AddUserAsync(gym, GymRoles.MemberId);
+        var deleted = await AddUserAsync(gym, GymRoles.MemberId);
+        await using (var db = SeedDb())
+        {
+            var user = await db.Users.SingleAsync(u => u.Id == deleted.Id);
+            user.IsDeleted = true;
+            user.IsActive = false;
+            await db.SaveChangesAsync();
+        }
+
+        var dashboard = await GetAsync(staff, gym);
+
+        Assert.Equal(1, dashboard.MembersToday);
     }
 
     /// <summary>"Today" is the gym's local date: rows just outside its midnight bounds are not counted.</summary>
