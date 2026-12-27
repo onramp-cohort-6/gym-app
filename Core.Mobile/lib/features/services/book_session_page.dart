@@ -191,6 +191,7 @@ class _BookSessionPageState extends ConsumerState<BookSessionPage> {
                 BookingFailure.alreadyBooked => l10n.bookErrorAlreadyBooked,
                 BookingFailure.notBookable => l10n.bookErrorNotBookable,
                 BookingFailure.network => l10n.bookErrorNetwork,
+                BookingFailure.other => l10n.errorMessage,
               },
               status: AppStatus.error,
             ),

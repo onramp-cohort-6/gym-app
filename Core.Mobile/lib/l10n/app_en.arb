@@ -392,6 +392,7 @@
   "bookingsEmptyTitle": "No bookings here yet",
   "bookingsEmptyMessage": "Nothing in this list.",
   "bookingsBrowse": "Browse services",
+  "bookingsLoadMore": "Show more",
   "bookingWithCoach": "Coach {name}",
   "bookingStatusRequested": "Requested",
   "bookingStatusApproved": "Approved",

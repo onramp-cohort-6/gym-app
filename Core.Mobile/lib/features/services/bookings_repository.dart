@@ -1,0 +1,103 @@
+import 'package:gymhive/features/services/services_models.dart';
+import 'package:gymhive/infrastructure/api/bookings_api.dart' as api;
+
+/// `POST /bookings` and `GET /me/bookings`. The app uses [RealBookingsRepository]; the fake lives in the tests.
+abstract interface class BookingsRepository {
+  /// Books a session. [idempotencyKey] is made once per tap on Book and sent again when that same request is
+  /// retried, so the API books at most once. Throws [BookingException].
+  Future<BookingCreated> book(
+    String sessionId, {
+    String? note,
+    required String idempotencyKey,
+  });
+
+  /// One page of the member's bookings in [view]; pass the previous page's cursor for the next one.
+  Future<BookingPage> myBookings(MyBookingView view, {String? cursor});
+}
+
+class RealBookingsRepository implements BookingsRepository {
+  RealBookingsRepository(this._api);
+
+  final api.BookingsApi _api;
+
+  @override
+  Future<BookingCreated> book(
+    String sessionId, {
+    String? note,
+    required String idempotencyKey,
+  }) async {
+    try {
+      final created = await _api.book(
+        sessionId: sessionId,
+        note: note,
+        idempotencyKey: idempotencyKey,
+      );
+      return BookingCreated(
+        id: created.id,
+        status: _status(created.status),
+        serviceName: created.session.serviceName,
+        date: created.session.gymDate,
+        time: created.session.gymStartTime,
+      );
+    } on api.ApiException catch (error) {
+      throw BookingException(_failure(error));
+    }
+  }
+
+  @override
+  Future<BookingPage> myBookings(MyBookingView view, {String? cursor}) async {
+    final page = await _api.myBookings(view: _view(view), cursor: cursor);
+    return BookingPage(
+      items: [for (final row in page.items) _booking(row)],
+      nextCursor: page.nextCursor,
+    );
+  }
+
+  MyBooking _booking(api.MyBookingDto row) => MyBooking(
+    id: row.id,
+    status: _status(row.status),
+    serviceName: row.serviceName,
+    kind: row.kind == api.ServiceKind.personal
+        ? ServiceKind.personal
+        : ServiceKind.groupClass,
+    coachName: row.coachName,
+    spaceName: row.spaceName,
+    date: row.gymDate,
+    time: row.gymStartTime,
+    startsAt: row.startsAtUtc,
+    note: row.note,
+    canWithdraw: row.canWithdraw,
+    canCancel: row.canCancel,
+  );
+
+  api.MyBookingView _view(MyBookingView view) => switch (view) {
+    MyBookingView.upcoming => api.MyBookingView.upcoming,
+    MyBookingView.pending => api.MyBookingView.pending,
+    MyBookingView.history => api.MyBookingView.history,
+  };
+
+  /// A status this app does not know reads as the one the member cannot act on.
+  BookingStatus _status(api.BookingStatus status) => switch (status) {
+    api.BookingStatusKnown(:final value) => switch (value) {
+      api.BookingStatusValue.requested => BookingStatus.requested,
+      api.BookingStatusValue.approved => BookingStatus.approved,
+      api.BookingStatusValue.rejected => BookingStatus.rejected,
+      api.BookingStatusValue.withdrawn => BookingStatus.withdrawn,
+      api.BookingStatusValue.cancelRequested => BookingStatus.cancelRequested,
+      api.BookingStatusValue.cancelled => BookingStatus.cancelled,
+      api.BookingStatusValue.attended => BookingStatus.attended,
+      api.BookingStatusValue.noShow => BookingStatus.noShow,
+    },
+    api.BookingStatusUnknown() => BookingStatus.noShow,
+  };
+
+  BookingFailure _failure(api.ApiException error) {
+    if (error.kind == api.ApiFailureKind.network) return BookingFailure.network;
+    return switch (error.code) {
+      'Booking.SessionFull' => BookingFailure.sessionFull,
+      'Booking.AlreadyBooked' => BookingFailure.alreadyBooked,
+      'Session.NotBookable' || 'Session.NotFound' => BookingFailure.notBookable,
+      _ => BookingFailure.other,
+    };
+  }
+}
