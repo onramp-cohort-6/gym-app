@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:signalr_netcore/iretry_policy.dart';
@@ -137,14 +138,14 @@ class RealtimeClient {
 /// reconnect gives up after four tries, so it is off. The token is asked for each time and sent as a header.
 OpenHub signalRHub({required String baseUrl, required TokenProvider tokens}) =>
     (onEvent) async {
-      final token = await tokens.accessToken();
-      if (token == null || token.isEmpty) return null;
+      final first = await tokens.accessToken();
+      if (first == null || first.isEmpty) return null;
       final hub = HubConnectionBuilder()
           .withUrl(
             '$baseUrl/api/v1/hubs/notifications',
             options: HttpConnectionOptions(
               transport: HttpTransportType.WebSockets,
-              accessTokenFactory: () async => token,
+              accessTokenFactory: hubAccessToken(tokens),
               requestTimeout: const Duration(seconds: 15).inMilliseconds,
             ),
           )
@@ -171,6 +172,12 @@ OpenHub signalRHub({required String baseUrl, required TokenProvider tokens}) =>
       }
       return (closed: closed.future, close: close);
     };
+
+/// The token the hub connection sends. It is asked for every time the connection needs one, so it is the renewed
+/// token and never the one from the first connect.
+@visibleForTesting
+Future<String> Function() hubAccessToken(TokenProvider tokens) =>
+    () async => await tokens.accessToken() ?? '';
 
 class _NeverRetry implements IRetryPolicy {
   @override

@@ -5,7 +5,10 @@ import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/widgets.dart' show basicLocaleListResolution;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/locale_provider.dart';
+import 'package:gymhive/infrastructure/api/auth_api.dart'
+    show sessionTokensProvider;
 import 'package:gymhive/infrastructure/api/core/api_result.dart';
+import 'package:gymhive/infrastructure/api/core/session_tokens.dart';
 import 'package:gymhive/infrastructure/api/generated/gym/gym_api.dart';
 import 'package:gymhive/infrastructure/api/generated/platform/platform_api.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -35,9 +38,7 @@ abstract interface class TokenProvider {
   Future<String?> accessToken();
 }
 
-/// Keeps the access token in memory only, so it is gone when the app closes.
-// TODO(auth): the sign-in item replaces this with secure storage and token refresh (the refresh token is an
-// HttpOnly cookie today; how the app refreshes is still open).
+/// Keeps the access token in memory only. Used by tests; the app uses `SessionTokens` (secure storage and refresh).
 class InMemoryTokenProvider implements TokenProvider {
   String? _token;
 
@@ -47,8 +48,9 @@ class InMemoryTokenProvider implements TokenProvider {
   Future<String?> accessToken() async => _token;
 }
 
+/// The tokens of the signed-in member: renewed by themselves, the refresh token kept in secure storage.
 final tokenProviderProvider = Provider<TokenProvider>(
-  (ref) => InMemoryTokenProvider(),
+  (ref) => ref.watch(sessionTokensProvider),
 );
 
 /// The language the API should answer in: the one the member chose, else the one the app shows for the device
@@ -70,6 +72,7 @@ Dio createApiDio({
   required TokenProvider tokens,
   required String Function() language,
   HttpClientAdapter? adapter,
+  Map<String, Object?> headers = const {},
 }) {
   final dio = Dio(
     BaseOptions(
@@ -77,11 +80,13 @@ Dio createApiDio({
       connectTimeout: const Duration(seconds: 15),
       sendTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 30),
+      headers: headers,
     ),
   );
   if (adapter != null) dio.httpClientAdapter = adapter;
   dio.interceptors
     ..add(_HeadersInterceptor(tokens, language))
+    ..add(_RenewInterceptor(dio, tokens))
     ..add(const _EnvelopeInterceptor());
   return dio;
 }
@@ -125,17 +130,60 @@ class _HeadersInterceptor extends Interceptor {
       options.headers['Accept-Language'] = _language();
       handler.next(options);
     } on Object catch (error, stackTrace) {
-      // Not a network problem: the request never left the app.
+      // The request never left the app: no network for a renewal, or the token could not be read.
       handler.reject(
         DioException(
           requestOptions: options,
-          error: ApiException(
-            kind: ApiFailureKind.client,
-            message: error.runtimeType.toString(),
-          ),
+          error: error is ApiException
+              ? error
+              : ApiException(
+                  kind: ApiFailureKind.client,
+                  message: error.runtimeType.toString(),
+                ),
           stackTrace: stackTrace,
         ),
       );
+    }
+  }
+}
+
+/// A 401 on a request that carried a token: renew the session once and send the request again. The session
+/// ends only when the API refuses the renewal itself (`SessionTokens.expired`), never because of one 401.
+class _RenewInterceptor extends Interceptor {
+  _RenewInterceptor(this._dio, this._tokens);
+
+  static const _retried = 'renewed';
+
+  final Dio _dio;
+  final TokenProvider _tokens;
+
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final tokens = _tokens;
+    final request = err.requestOptions;
+    final sent = request.headers['Authorization'];
+    if (tokens is! RefreshableTokenProvider ||
+        err.response?.statusCode != 401 ||
+        sent is! String ||
+        request.extra[_retried] == true) {
+      return handler.next(err);
+    }
+    try {
+      final rejected = sent.startsWith('Bearer ') ? sent.substring(7) : null;
+      if (!await tokens.refreshAfterRejection(rejected)) {
+        return handler.next(err);
+      }
+      request.extra[_retried] = true;
+      // The headers interceptor puts the new token in.
+      request.headers.remove('Authorization');
+      handler.resolve(await _dio.fetch<Object?>(request));
+    } on DioException catch (error) {
+      handler.reject(error);
+    } on ApiException catch (error) {
+      handler.reject(DioException(requestOptions: request, error: error));
     }
   }
 }
