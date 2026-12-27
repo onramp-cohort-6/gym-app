@@ -1,0 +1,34 @@
+# Replaces all fields of a product; a product is switched off with isActive false, never deleted. shop.manage; needs the gym.shop feature.
+# 404 Shop.ItemNotFound, 404 Shop.CategoryNotFound, 404 Media.NotFound.
+meta {
+  name: Update Shop Item
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/api/v1/shop/items/{{shopItemId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "categoryId": "{{shopCategoryId}}",
+    "name": "Protein shake",
+    "description": "Vanilla, 330 ml",
+    "mediaAssetId": "{{mediaId}}",
+    "price": 3.5,
+    "pointsPrice": 350,
+    "trackStock": true,
+    "stockQuantity": 20,
+    "maxPerReservation": 2,
+    "reservationValidHours": 48,
+    "memberMayCancel": true,
+    "isActive": true
+  }
+}
