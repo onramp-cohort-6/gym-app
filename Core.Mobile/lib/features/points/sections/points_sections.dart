@@ -134,20 +134,24 @@ class WeekCard extends StatelessWidget {
         spacing: AppSpacing.md,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             spacing: AppSpacing.md,
             children: [
-              Expanded(
+              Flexible(
                 child: Text(
                   l10n.checkInWeekTitle,
                   style: textTheme.titleMedium,
                 ),
               ),
-              Text(
-                l10n.checkInWeekVisits(
-                  numbers.format(points.weekVisits),
-                  numbers.format(points.weekTarget),
+              Flexible(
+                child: Text(
+                  l10n.checkInWeekVisits(
+                    numbers.format(points.weekVisits),
+                    numbers.format(points.weekTarget),
+                  ),
+                  textAlign: TextAlign.end,
+                  style: textTheme.titleSmall?.tabular,
                 ),
-                style: textTheme.titleSmall?.tabular,
               ),
             ],
           ),

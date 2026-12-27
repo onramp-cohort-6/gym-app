@@ -7808,8 +7808,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/bookings/{id}/withdraw": {
@@ -7967,12 +7966,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Booking.NotFound",
-          "Booking.InvalidStatusMove",
-          "Booking.SessionFull"
         ]
       }
     },
@@ -8620,13 +8613,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "CheckIn.LocationDenied",
-          "CheckIn.TooFar",
-          "CheckIn.QrInvalid",
-          "CheckIn.AlreadyToday"
         ]
       },
       "get": {
