@@ -3,9 +3,15 @@ import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_models.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_repository.dart';
+import 'package:gymhive/infrastructure/api/auth_api.dart'
+    show sessionApiProvider;
+import 'package:gymhive/infrastructure/api/gyms_api.dart' show gymsApiProvider;
 
 final leaveGymRepositoryProvider = Provider<LeaveGymRepository>(
-  (ref) => FakeLeaveGymRepository(),
+  (ref) => RealLeaveGymRepository(
+    ref.watch(gymsApiProvider),
+    ref.watch(sessionApiProvider),
+  ),
 );
 
 /// The gym the page is about: the active gym when the page opens. It is read,
@@ -50,6 +56,9 @@ class LeaveNextGymNotifier extends Notifier<NextGym?> {
 }
 
 class LeaveGymNotifier extends Notifier<LeaveStatus> {
+  /// Why the last [leave] failed, for the message.
+  Object? error;
+
   @override
   LeaveStatus build() => LeaveStatus.idle;
 
@@ -65,6 +74,7 @@ class LeaveGymNotifier extends Notifier<LeaveStatus> {
       return;
     }
     state = LeaveStatus.leaving;
+    error = null;
     try {
       final next = await ref
           .read(leaveGymRepositoryProvider)
@@ -88,7 +98,8 @@ class LeaveGymNotifier extends Notifier<LeaveStatus> {
               ),
             );
       }
-    } on Object {
+    } on Object catch (e) {
+      error = e;
       state = LeaveStatus.failure;
     }
   }

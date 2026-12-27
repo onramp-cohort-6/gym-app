@@ -8,7 +8,11 @@ import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_models.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_providers.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_repository.dart';
+import 'package:gymhive/infrastructure/api/gyms_api.dart'
+    show ApiException, ApiFailureKind;
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_leave_gym_repository.dart';
 
 class _Failing extends FakeLeaveGymRepository {
   _Failing({this.failInfo = false, this.failLeave = false})
@@ -50,6 +54,21 @@ Future<ProviderContainer> openLeave(
   container.read(routerProvider).push(AppRoutes.leaveGym);
   await tester.pumpAndSettle();
   return container;
+}
+
+class _Refusing extends FakeLeaveGymRepository {
+  _Refusing(this.code) : super(latency: Duration.zero);
+  final String code;
+
+  @override
+  Future<NextGym?> leave({
+    required String workspaceId,
+    required bool hideContent,
+  }) => throw ApiException(
+    kind: ApiFailureKind.response,
+    status: 409,
+    code: code,
+  );
 }
 
 void main() {
@@ -248,4 +267,27 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  for (final (code, message) in [
+    (
+      'Workspace.SoleAdmin',
+      'You are the only admin of this gym. Make someone else an admin before you leave.',
+    ),
+    (
+      'Coach.HasFutureSessions',
+      'You still have upcoming sessions as a coach. Change the coach or cancel the sessions first.',
+    ),
+  ]) {
+    testWidgets('$code shows its own message and keeps the member here', (
+      tester,
+    ) async {
+      final container = await openLeave(tester, repository: _Refusing(code));
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave').last);
+      await tester.pumpAndSettle();
+      expect(find.text(message), findsOneWidget);
+      expect(container.read(activeGymIdProvider), 'g1');
+    });
+  }
 }
