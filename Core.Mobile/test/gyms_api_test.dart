@@ -41,7 +41,7 @@ void main() {
               'codeKind': 'Member',
               'requiresApproval': true,
             }
-          : 'g-1',
+          : {'gymId': 'g-1', 'status': 'Pending'},
     );
     final api = apiContainer(adapter).read(gymsApiProvider);
 
@@ -56,7 +56,7 @@ void main() {
     expect(preview.codeKind, JoinCodeKind.member);
     expect(preview.requiresApproval, isTrue);
     expect(answer.gymId, 'g-1');
-    expect(answer.pending, isFalse);
+    expect(answer.pending, isTrue);
   });
 
   test(
@@ -72,9 +72,12 @@ void main() {
         'status': 'Pending',
       });
       final active = await joinAnswering({'gymId': 'g-3', 'status': 'Active'});
+      final bare = await joinAnswering('g-5');
 
       expect((pending.gymId, pending.pending), ('g-2', true));
       expect((active.gymId, active.pending), ('g-3', false));
+      // A bare gym id (the answer before join approval) means the member is in.
+      expect((bare.gymId, bare.pending), ('g-5', false));
       // A status the app does not know is never guessed.
       await expectLater(
         joinAnswering({'gymId': 'g-4', 'status': 'Other'}),
