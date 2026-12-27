@@ -79,7 +79,7 @@ public interface ISessionRepository
     /// <summary>Does the person coach a scheduled session that starts after <paramref name="now"/>?</summary>
     Task<bool> HasFutureSessionsAsCoachAsync(Guid coachUserId, DateTimeOffset now, CancellationToken cancellationToken = default);
 
-    /// <summary>Not tracked: a booking of the session gym, to learn its session before taking the lock.</summary>
+    /// <summary>Not tracked: a booking of the session gym, or null. Only to learn its session before the lock.</summary>
     Task<Booking?> PeekBookingAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>Tracked booking of the session gym, or null. Call it inside <c>RunExclusiveAsync</c> after the lock.</summary>
