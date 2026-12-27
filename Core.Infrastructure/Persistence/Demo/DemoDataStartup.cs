@@ -1,8 +1,10 @@
+using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Options;
+using Core.Application.Common.Validation;
 
 namespace Core.Infrastructure.Persistence.Demo;
 
@@ -70,10 +72,12 @@ public static class DemoDataStartup
         return true;
     }
 
+    /// <summary>The same rules every other new password meets (<c>WithPasswordPolicy</c>), so the two cannot drift apart.</summary>
     private static bool MeetsPolicy(string password, PasswordPolicyOptions policy)
-        => password.Length >= policy.MinLength
-           && (!policy.RequireUppercase || password.Any(char.IsUpper))
-           && (!policy.RequireLowercase || password.Any(char.IsLower))
-           && (!policy.RequireDigit || password.Any(char.IsDigit))
-           && (!policy.RequireSpecialChar || password.Any(c => !char.IsLetterOrDigit(c)));
+        => new PasswordValidator(policy).Validate(password).IsValid;
+
+    private sealed class PasswordValidator : AbstractValidator<string>
+    {
+        public PasswordValidator(PasswordPolicyOptions policy) => RuleFor(p => p).WithPasswordPolicy(policy);
+    }
 }

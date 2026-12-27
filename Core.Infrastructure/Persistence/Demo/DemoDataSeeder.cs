@@ -143,6 +143,23 @@ public static class DemoDataSeeder
         await Add(db.Workspaces.IgnoreQueryFilters(), db.Workspaces, plan.Workspaces, w => w.Id);
         await Add(db.GymSettings.IgnoreQueryFilters(), db.GymSettings, plan.Settings, s => s.WorkspaceId);
         await Add(db.PointRules.IgnoreQueryFilters(), db.PointRules, plan.Rules, r => r.Id);
+
+        // A person who left and joined again has a new membership id, and only one open membership per person and gym is
+        // allowed. So a person who already has a membership row in the gym under ANOTHER id (any status) is left alone:
+        // the plan's stable id would add a second one and break the unique index at startup. Half-finished data (the
+        // planned row exists, its profile does not) is still completed by the adds below.
+        var gymIds = plan.Workspaces.Select(w => w.Id).ToList();
+        var userIds = plan.Users.Select(u => u.Id).ToList();
+        var held = (await db.WorkspaceMemberships.IgnoreQueryFilters()
+                .Where(m => gymIds.Contains(m.WorkspaceId) && userIds.Contains(m.UserId))
+                .Select(m => new { m.Id, m.UserId, m.WorkspaceId }).ToListAsync(cancellationToken));
+        var heldIds = held.Select(m => m.Id).ToHashSet();
+        var heldPairs = held.Select(m => (m.UserId, m.WorkspaceId)).ToHashSet();
+        var skipped = plan.Memberships.Where(m => !heldIds.Contains(m.Id) && heldPairs.Contains((m.UserId, m.WorkspaceId))).ToList();
+        var skippedIds = skipped.Select(m => m.Id).ToHashSet();
+        plan.Memberships.RemoveAll(m => skippedIds.Contains(m.Id));
+        plan.Profiles.RemoveAll(p => skippedIds.Contains(p.WorkspaceMembershipId));
+        existing += skipped.Count;
         await Add(db.WorkspaceMemberships.IgnoreQueryFilters(), db.WorkspaceMemberships, plan.Memberships, m => m.Id);
         await Add(db.MemberProfiles.IgnoreQueryFilters(), db.MemberProfiles, plan.Profiles, p => p.WorkspaceMembershipId);
 

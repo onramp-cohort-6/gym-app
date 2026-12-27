@@ -24,8 +24,8 @@ public static class DemoIds
     /// <summary>The three demo gyms.</summary>
     public static IReadOnlyList<DemoGym> Gyms { get; } =
     [
-        new(1, "forge", "Iron Forge Fitness", "Iron Forge Fitness", "FORGE234", MemberCount: 30, RequiresApproval: true, PendingCount: 2),
-        new(2, "qimma", "نادي القمة", "نادي القمة", "QIMMA567", MemberCount: 15, RequiresApproval: true, PendingCount: 1),
+        new(1, "forge", "Iron Forge Fitness", "Iron Forge Fitness", "PRESS234", MemberCount: 30, RequiresApproval: true, PendingCount: 2),
+        new(2, "qimma", "نادي القمة", "نادي القمة", "QAMMA567", MemberCount: 15, RequiresApproval: true, PendingCount: 1),
         new(3, "cedar", "Cedar Studio | ستوديو الأرز", "Cedar Studio", "CEDAR789", MemberCount: 10, RequiresApproval: false, PendingCount: 0),
     ];
 

@@ -238,6 +238,61 @@ public sealed class DemoDataSeedTests(PgContainerFixture pg) : IntegrationTestBa
         Assert.Equal(1, users.Select(u => u.PasswordHash).Distinct().Count());
     }
 
+    /// <summary>
+    /// A member who left and joined again has another membership row with a new id (leaving deletes the old row, or marks it
+    /// Left and keeps it). A restart (the seed runs again) must not add the planned row beside it: that would be a second open
+    /// membership, break the unique index and stop the API starting. A member who left and did not come back by a kept
+    /// Left row stays gone; one whose row was deleted comes back, because nothing remembers them.
+    /// </summary>
+    [Fact]
+    public async Task Running_again_after_a_member_left_and_rejoined_adds_nothing_and_does_not_crash()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        var forge = DemoIds.Gyms[0];
+        var gymId = DemoIds.GymId(forge);
+        Guid Member(int n) => DemoIds.For($"user:{DemoIds.MemberEmail(forge, n)}");
+        var deletedThenRejoined = Member(10);
+        var keptThenRejoined = Member(11);
+        var keptLeft = Member(12);
+        var deletedNotBack = Member(13);
+
+        await using (var db = fresh.Open(new TenantScope(Microsoft.Extensions.Logging.Abstractions.NullLogger<TenantScope>.Instance)))
+        {
+            WorkspaceMembership Rows(Guid user) => db.WorkspaceMemberships.IgnoreQueryFilters().Single(m => m.UserId == user && m.WorkspaceId == gymId);
+            void Rejoin(Guid user) => db.WorkspaceMemberships.Add(new WorkspaceMembership
+            {
+                Id = Guid.NewGuid(), UserId = user, WorkspaceId = gymId, RoleId = GymRoles.MemberId,
+                Status = MembershipStatus.Active, IsActive = true, JoinedAt = DateTimeOffset.UtcNow,
+            });
+
+            db.WorkspaceMemberships.Remove(Rows(deletedThenRejoined));
+            await db.SaveChangesAsync();
+            Rejoin(deletedThenRejoined);
+            foreach (var user in new[] { keptThenRejoined, keptLeft })
+            {
+                var row = Rows(user);
+                row.Status = MembershipStatus.Left;
+                row.IsActive = false;
+            }
+            await db.SaveChangesAsync();
+            Rejoin(keptThenRejoined);
+            db.WorkspaceMemberships.Remove(Rows(deletedNotBack));
+            await db.SaveChangesAsync();
+        }
+
+        var again = await RunSeedAsync(fresh, NewPassword());
+
+        Assert.Equal(2, again.Created); // only the member whose row was deleted: membership and profile
+        await using var check = fresh.Open();
+        async Task<int> Active(Guid user) => await check.WorkspaceMemberships.IgnoreQueryFilters()
+            .CountAsync(m => m.UserId == user && m.WorkspaceId == gymId && m.Status == MembershipStatus.Active);
+        Assert.Equal(1, await Active(deletedThenRejoined));
+        Assert.Equal(1, await Active(keptThenRejoined));
+        Assert.Equal(0, await Active(keptLeft));
+        Assert.Equal(1, await Active(deletedNotBack));
+    }
+
     /// <summary>The gates: off means nothing, and Production, EF tooling, a missing and a weak password each refuse without naming the password.</summary>
     [Fact]
     public void Gates_refuse_production_tooling_and_a_missing_or_weak_password()
@@ -318,7 +373,10 @@ public sealed class DemoDataSeedTests(PgContainerFixture pg) : IntegrationTestBa
         // A person waiting for approval has an account but no gym access yet.
         var pendingLogin = await api.Client.PostAsync("/api/v1/auth/login",
             new StringContent(JsonSerializer.Serialize(new { identifier = DemoIds.PendingEmail(forge, 1), password }), Encoding.UTF8, "application/json"));
-        Assert.NotEqual(HttpStatusCode.InternalServerError, pendingLogin.StatusCode);
+        // Signing in works (the account exists); the person just has no active gym yet, so there is no gym session.
+        var pendingText = await pendingLogin.Content.ReadAsStringAsync();
+        Assert.True(pendingLogin.StatusCode == HttpStatusCode.Forbidden, $"{(int)pendingLogin.StatusCode} {pendingText}");
+        Assert.Contains("Auth.", pendingText);
 
         await using var db = fresh.Open();
         var users = await db.Users.CountAsync(u => u.Email!.EndsWith("@demo.gymapp.test"));
