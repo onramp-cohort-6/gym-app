@@ -7862,11 +7862,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Booking.NotFound",
-          "Booking.WithdrawNotAllowed"
         ]
       }
     },
@@ -7913,11 +7908,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Booking.NotFound",
-          "Booking.CancelNotAllowed"
         ]
       }
     },
@@ -15978,8 +15968,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "post": {
         "tags": [
@@ -16032,10 +16021,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Space.InvalidHours"
         ]
       }
     },
@@ -16102,11 +16087,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Space.NotFound",
-          "Space.InvalidHours"
         ]
       }
     },
