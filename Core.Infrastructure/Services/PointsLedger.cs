@@ -69,19 +69,23 @@ public sealed class PointsLedger(CoreDbContext dbContext) : IPointsLedger
             await EnsureRowAsync(connection, transaction, request.WorkspaceId, request.UserId, cancellationToken);
 
             // One statement: lock the row, work out how much of the amount fits under the cap for this gym-local day,
-            // and add it to balance, lifetime points, level and the cap counter.
+            // and add it to balance, lifetime points, level and (for capped awards only) the cap counter. An uncapped
+            // award (challenge prize, staff award) never touches the counter or its date, so one dated on another day
+            // cannot reopen today's cap. A capped award dated BEFORE the stored day (a correction or a repair) is paid
+            // against a fresh cap and leaves the counter alone: totals of past days are not kept.
             await using var update = new NpgsqlCommand("""
                 WITH cur AS (
                     SELECT "WorkspaceId", "UserId",
+                           (@capped AND "EarnedTodayDate" IS NOT NULL AND @day < "EarnedTodayDate") AS past,
                            CASE WHEN "EarnedTodayDate" = @day THEN "EarnedToday" ELSE 0 END AS e
                     FROM "MemberPoints" WHERE "WorkspaceId" = @w AND "UserId" = @u FOR UPDATE),
                 calc AS (
-                    SELECT cur.*, CASE WHEN @capped THEN LEAST(@wanted, GREATEST(@cap - cur.e, 0)) ELSE @wanted END AS given FROM cur)
+                    SELECT cur.*, CASE WHEN @capped THEN LEAST(@wanted, GREATEST(@cap - (CASE WHEN cur.past THEN 0 ELSE cur.e END), 0)) ELSE @wanted END AS given FROM cur)
                 UPDATE "MemberPoints" m SET
                     "Balance" = m."Balance" + calc.given,
                     "LifetimePoints" = m."LifetimePoints" + calc.given,
-                    "EarnedToday" = calc.e + (CASE WHEN @capped THEN calc.given ELSE 0 END),
-                    "EarnedTodayDate" = @day,
+                    "EarnedToday" = CASE WHEN @capped AND NOT calc.past THEN calc.e + calc.given ELSE m."EarnedToday" END,
+                    "EarnedTodayDate" = CASE WHEN @capped AND NOT calc.past THEN @day ELSE m."EarnedTodayDate" END,
                     "LevelNumber" = COALESCE((SELECT MAX(l."LevelNumber") FROM "Levels" l WHERE l."MinLifetimePoints" <= m."LifetimePoints" + calc.given), 1),
                     "LastCheckInDate" = COALESCE(@lastCheckIn, m."LastCheckInDate")
                 FROM calc WHERE m."WorkspaceId" = calc."WorkspaceId" AND m."UserId" = calc."UserId"

@@ -102,16 +102,19 @@ public sealed class CreateCheckInCommandHandler(
         var weekVisits = await checkInRepository.CountAcceptedAsync(caller.UserId, weekStart, weekEnd, cancellationToken);
 
         // Points: the check-in rule, then the weekly visit bonus this visit reaches. The check-in is already saved and a
-        // failure here never undoes it; each award has its own idempotency key, so paying twice is impossible. A failed award
-        // is only logged: a second scan is refused (AlreadyToday) and does not pay it later, so a repair job is needed
-        // (accepted check-ins without their "checkin:{id}" ledger row; planned with the points jobs, M4.10-B).
+        // failure here never undoes it; each award has its own idempotency key, so paying twice is impossible. The awards and
+        // the summary read do not use the request's token: a dropped connection after the save must not cost the member the
+        // points (a second scan is refused as AlreadyToday and would not pay them later). A failed award is only logged, so a
+        // repair job is needed for accepted check-ins without their "checkin:{id}" ledger row or their "visit:" bonus row
+        // (planned with the points jobs, M4.10-B). The visit key holds the gym: points and weekly visits are per gym, so
+        // a member of two gyms earns the bonus in each.
         var breakdown = new List<PointsLineDto>();
-        await TryAwardAsync(caller, checkIn, PointRuleCodes.CheckIn, "Check-in", $"checkin:{checkIn.Id}", isFirst: true, breakdown, cancellationToken);
+        await TryAwardAsync(caller, checkIn, PointRuleCodes.CheckIn, "Check-in", $"checkin:{checkIn.Id}", isFirst: true, breakdown, CancellationToken.None);
         if (VisitBonusRules.TryGetValue(weekVisits, out var bonusCode))
-            await TryAwardAsync(caller, checkIn, bonusCode, $"{weekVisits} visits this week", $"visit:{caller.UserId}:{weekStart:yyyyMMdd}:{weekVisits}", isFirst: false, breakdown, cancellationToken);
+            await TryAwardAsync(caller, checkIn, bonusCode, $"{weekVisits} visits this week", $"visit:{caller.WorkspaceId}:{caller.UserId}:{weekStart:yyyyMMdd}:{weekVisits}", isFirst: false, breakdown, CancellationToken.None);
         var earned = breakdown.Sum(l => l.Points);
 
-        var summary = await pointsLedger.GetSummaryAsync(caller.WorkspaceId, caller.UserId, cancellationToken);
+        var summary = await pointsLedger.GetSummaryAsync(caller.WorkspaceId, caller.UserId, CancellationToken.None);
 
         // Badges are checked by the badge job (M4.7-B); a check-in reports none yet.
         return Result<CheckInResultDto>.Success(new CheckInResultDto(

@@ -103,6 +103,27 @@ public sealed class PointsLedgerTests(PgContainerFixture pg) : IntegrationTestBa
         Assert.Equal((1020, 1020, 2, 1020), await StateAsync(gym, member));
     }
 
+    /// <summary>An uncapped award dated on another day neither reopens today's cap nor moves the counter's date; a capped award dated before today is paid without touching today's counter.</summary>
+    [Fact]
+    public async Task Awards_dated_on_other_days_do_not_reopen_todays_cap()
+    {
+        var (gym, member) = await SeedAsync();
+        await using var ctx = As(member.Id, member.Email!);
+        var ledger = ctx.Get<IPointsLedger>();
+
+        await ledger.EarnAsync(Earn(gym, member, 300));
+        var yesterdayPrize = await ledger.EarnAsync(Earn(gym, member, 100, capped: false, day: Today.AddDays(-1), reason: PointReason.ChallengeBonus));
+        var moreToday = await ledger.EarnAsync(Earn(gym, member, 50));
+        var correction = await ledger.EarnAsync(Earn(gym, member, 80, day: Today.AddDays(-1)));
+        var stillToday = await ledger.EarnAsync(Earn(gym, member, 50));
+
+        Assert.Equal(100, yesterdayPrize.Value!.Points);
+        Assert.Equal(0, moreToday.Value!.Points);
+        Assert.Equal(80, correction.Value!.Points);
+        Assert.Equal(0, stillToday.Value!.Points);
+        Assert.Equal((480, 480, 1, 480), await StateAsync(gym, member));
+    }
+
     /// <summary>Five awards at the same moment still add up to the cap and no more.</summary>
     [Fact]
     public async Task Parallel_awards_cannot_pass_the_cap()
