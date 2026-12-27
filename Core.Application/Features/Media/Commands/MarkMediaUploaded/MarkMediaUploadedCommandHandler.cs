@@ -9,7 +9,8 @@ namespace Core.Application.Features.Media.Commands.MarkMediaUploaded;
 public sealed class MarkMediaUploadedCommandHandler(
     ICallerContextService callerContextService,
     IMediaStorage storage,
-    IMediaAssetRepository repository) : IRequestHandler<MarkMediaUploadedCommand, Result<MediaStatusDto>>
+    IMediaAssetRepository repository,
+    IMediaProcessingScheduler scheduler) : IRequestHandler<MarkMediaUploadedCommand, Result<MediaStatusDto>>
 {
     public async Task<Result<MediaStatusDto>> Handle(MarkMediaUploadedCommand request, CancellationToken cancellationToken)
     {
@@ -40,6 +41,7 @@ public sealed class MarkMediaUploadedCommandHandler(
 
         asset.Status = MediaStatus.Uploaded;
         await repository.SaveChangesAsync(cancellationToken);
+        scheduler.Enqueue(asset.Id);
         return Result<MediaStatusDto>.Success(ToDto(asset));
     }
 

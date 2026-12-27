@@ -20,7 +20,4 @@ public static class ProfileSamples
             new PreferredTimeSlot(DayOfWeek.Saturday, new TimeOnly(9, 0), new TimeOnly(10, 30)),
         ],
         new DateOnly(1996, 3, 14), Gender.Female, "Silver", true, true, true, true);
-
-    public static JoinPreviewDto Preview(string code) =>
-        new(GymName, LogoUrl, GymSamples.Address, Description, code.Trim().Length == InviteCode.Length ? JoinCodeKind.Member : JoinCodeKind.Gym, RequiresApproval: true);
 }
