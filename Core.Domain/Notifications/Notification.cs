@@ -10,6 +10,10 @@ public sealed class Notification : AuditableEntity
     public string? Icon { get; set; }
     public string? Link { get; set; }
     public string? Metadata { get; set; }
+
+    /// <summary>What opens when the notification is tapped (for example <c>Booking</c>, <c>Post</c>, <c>Challenge</c>), with <see cref="EntityId"/>. Null for a notice that opens nothing.</summary>
+    public string? EntityType { get; set; }
+    public Guid? EntityId { get; set; }
     public NotificationChannel Channels { get; set; }
     public TargetScope TargetScope { get; set; }
     // ScheduledAt stored for future phase — dispatch is always immediate in Phase 1
