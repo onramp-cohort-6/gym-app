@@ -109,7 +109,15 @@ class BookingCreated {
   final GymTime time;
 }
 
-enum BookingFailure { sessionFull, alreadyBooked, notBookable, network, other }
+enum BookingFailure {
+  sessionFull,
+  alreadyBooked,
+  notBookable,
+  notAllowed,
+  inProgress,
+  network,
+  other,
+}
 
 class BookingException implements Exception {
   const BookingException(this.failure);

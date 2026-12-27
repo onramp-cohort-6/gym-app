@@ -43,6 +43,13 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
     );
   }
 
+  Future<void> _loadMore() async {
+    final message = AppLocalizations.of(context).bookingsLoadMoreError;
+    final ok = await ref.read(myBookingsProvider(_view).notifier).loadMore();
+    if (ok || !mounted) return;
+    showAppSnackBar(context, message, status: AppStatus.error);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -77,37 +84,40 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                     actionLabel: l10n.bookingsBrowse,
                     onAction: () => context.push(AppRoutes.services),
                   ),
-                AsyncData(:final value) => ListView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    AppSpacing.lg,
-                    0,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                  ),
-                  children: [
-                    AppBanner(message: l10n.bookingsAttendanceInfo),
-                    const SizedBox(height: AppSpacing.md),
-                    for (final booking in value.items) ...[
-                      BookingCard(
-                        booking: booking,
-                        onWithdraw: canChange
-                            ? () => _change(booking, withdraw: true)
-                            : null,
-                        onRequestCancel: canChange
-                            ? () => _change(booking, withdraw: false)
-                            : null,
-                      ),
+                AsyncData(:final value) => RefreshIndicator(
+                  onRefresh: () =>
+                      ref.refresh(myBookingsProvider(_view).future),
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.lg,
+                      0,
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                    ),
+                    children: [
+                      AppBanner(message: l10n.bookingsAttendanceInfo),
                       const SizedBox(height: AppSpacing.md),
+                      for (final booking in value.items) ...[
+                        BookingCard(
+                          booking: booking,
+                          onWithdraw: canChange
+                              ? () => _change(booking, withdraw: true)
+                              : null,
+                          onRequestCancel: canChange
+                              ? () => _change(booking, withdraw: false)
+                              : null,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                      if (value.nextCursor != null)
+                        AppButton(
+                          label: l10n.bookingsLoadMore,
+                          variant: AppButtonVariant.secondary,
+                          onPressed: _loadMore,
+                        ),
                     ],
-                    if (value.nextCursor != null)
-                      AppButton(
-                        label: l10n.bookingsLoadMore,
-                        variant: AppButtonVariant.secondary,
-                        onPressed: ref
-                            .read(myBookingsProvider(_view).notifier)
-                            .loadMore,
-                      ),
-                  ],
+                  ),
                 ),
                 AsyncError() => AppStateView.error(
                   onRetry: () => ref.invalidate(myBookingsProvider),

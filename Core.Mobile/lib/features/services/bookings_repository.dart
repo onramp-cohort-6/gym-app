@@ -97,6 +97,8 @@ class RealBookingsRepository implements BookingsRepository {
       'Booking.SessionFull' => BookingFailure.sessionFull,
       'Booking.AlreadyBooked' => BookingFailure.alreadyBooked,
       'Session.NotBookable' || 'Session.NotFound' => BookingFailure.notBookable,
+      'Booking.NotAllowed' => BookingFailure.notAllowed,
+      'Idempotency.InProgress' => BookingFailure.inProgress,
       _ => BookingFailure.other,
     };
   }

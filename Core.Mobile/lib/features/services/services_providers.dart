@@ -118,25 +118,27 @@ class MyBookingsNotifier extends AsyncNotifier<BookingPage> {
     return ref.watch(bookingsRepositoryProvider).myBookings(view);
   }
 
-  /// Adds the next page. Does nothing while loading or on the last page.
-  Future<void> loadMore() async {
+  /// Adds the next page. Does nothing while loading or on the last page. False when the page could not be read.
+  Future<bool> loadMore() async {
     final current = state.value;
     final cursor = current?.nextCursor;
-    if (current == null || cursor == null || _isLoadingMore) return;
+    if (current == null || cursor == null || _isLoadingMore) return true;
     _isLoadingMore = true;
     try {
       final page = await ref
           .read(bookingsRepositoryProvider)
           .myBookings(view, cursor: cursor);
-      if (!ref.mounted || !identical(state.value, current)) return;
+      if (!ref.mounted || !identical(state.value, current)) return true;
       state = AsyncData(
         BookingPage(
           items: [...current.items, ...page.items],
           nextCursor: page.nextCursor,
         ),
       );
+      return true;
     } on Object {
       // Keep what is loaded. The button is still there to try again.
+      return false;
     } finally {
       _isLoadingMore = false;
     }

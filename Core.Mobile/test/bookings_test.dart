@@ -99,6 +99,9 @@ class _Recording implements BookingsRepository {
 }
 
 class _Pages implements BookingsRepository {
+  _Pages({this.failNextPage = false});
+
+  final bool failNextPage;
   final cursors = <String?>[];
 
   @override
@@ -123,6 +126,9 @@ class _Pages implements BookingsRepository {
   @override
   Future<BookingPage> myBookings(MyBookingView view, {String? cursor}) async {
     cursors.add(cursor);
+    if (cursor != null && failNextPage) {
+      throw const BookingException(BookingFailure.network);
+    }
     return cursor == null
         ? BookingPage(items: [_row('Spin first')], nextCursor: 'next-1')
         : BookingPage(items: [_row('Yoga second')]);
@@ -176,7 +182,9 @@ void main() {
         (409, 'Booking.AlreadyBooked', BookingFailure.alreadyBooked),
         (409, 'Session.NotBookable', BookingFailure.notBookable),
         (404, 'Session.NotFound', BookingFailure.notBookable),
-        (403, 'Booking.NotAllowed', BookingFailure.other),
+        (403, 'Booking.NotAllowed', BookingFailure.notAllowed),
+        (409, 'Idempotency.InProgress', BookingFailure.inProgress),
+        (409, 'Idempotency.KeyReused', BookingFailure.other),
       ]) {
         final (repository, _) = _real((_) => _refused(status, code));
         await expectLater(
@@ -256,6 +264,35 @@ void main() {
   });
 
   group('My bookings', () {
+    testWidgets('pull to refresh reads the first page again', (tester) async {
+      final repository = _Pages();
+      await _openBookings(tester, repository);
+      await tester.fling(find.text('Spin first'), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+      expect(repository.cursors, [null, null]);
+    });
+
+    testWidgets('says so when the next page cannot be read', (tester) async {
+      await _openBookings(tester, _Pages(failNextPage: true));
+      await tester.scrollUntilVisible(
+        find.text('Show more'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.tap(find.text('Show more'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Could not load more bookings. Try again.'),
+        findsOneWidget,
+      );
+      expect(find.text('Spin first'), findsOneWidget);
+    });
+
     testWidgets('shows more when there is a next page', (tester) async {
       final repository = _Pages();
       await _openBookings(tester, repository);
