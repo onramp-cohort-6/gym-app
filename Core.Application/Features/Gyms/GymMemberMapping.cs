@@ -25,10 +25,12 @@ internal static class GymMemberMapping
     };
 
     /// <summary>First and last name, else the username, else empty (same rule as the member's own profile).</summary>
-    public static string DisplayName(GymMemberRecord r)
+    public static string DisplayName(GymMemberRecord r) => DisplayName(r.FirstName, r.LastName, r.Username);
+
+    public static string DisplayName(string? firstName, string? lastName, string? username)
     {
-        var name = $"{r.FirstName} {r.LastName}".Trim();
-        return name.Length > 0 ? name : r.Username ?? string.Empty;
+        var name = $"{firstName} {lastName}".Trim();
+        return name.Length > 0 ? name : username ?? string.Empty;
     }
 
     // The subscription status stays null until the membership tables exist (M2.0-B, #227).

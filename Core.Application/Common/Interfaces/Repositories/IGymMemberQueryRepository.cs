@@ -8,6 +8,11 @@ public sealed record GymMemberRecord(
     Guid UserId, string? FirstName, string? LastName, string? Username, string? AvatarUrl, string? MemberNumber, string RoleName,
     MembershipStatus Status, DateTimeOffset JoinedAt, int Points, int LifetimePoints, int LevelNumber, DateTimeOffset? LastVisitAt);
 
+/// <summary>One join request (a Pending or Rejected membership row) as staff see it.</summary>
+public sealed record JoinRequestRecord(
+    Guid UserId, string? FirstName, string? LastName, string? Username, string? AvatarUrl, DateTimeOffset RequestedAt,
+    MembershipStatus Status, string? ReferredByName, DateTimeOffset? DecidedAt, string? DecidedByName);
+
 /// <summary>Read-only queries of the members of the session gym for the staff pages.</summary>
 public interface IGymMemberQueryRepository
 {
@@ -18,6 +23,13 @@ public interface IGymMemberQueryRepository
     /// </summary>
     Task<(List<GymMemberRecord> Items, int TotalCount)> ListAsync(
         Guid workspaceId, string? search, MembershipStatus status, string? roleName, PageRequest page, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// One page of the join requests of the gym with the given <paramref name="status"/> (Pending or Rejected), oldest request
+    /// first for Pending and newest decision first for Rejected, in one query.
+    /// </summary>
+    Task<(List<JoinRequestRecord> Items, int TotalCount)> ListJoinRequestsAsync(
+        Guid workspaceId, MembershipStatus status, PageRequest page, CancellationToken cancellationToken = default);
 
     /// <summary>One member of the gym in any status, or null when the user has no membership there.</summary>
     Task<GymMemberRecord?> GetAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default);
