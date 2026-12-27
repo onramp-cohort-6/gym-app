@@ -8,8 +8,10 @@ namespace Core.Api.RateLimiting;
 /// <summary>
 /// Limits for joining a gym (M1.2-B): the join preview and the join itself. A signed-in caller is counted per user (the
 /// <c>sub</c> claim), so one person behind a shared address cannot use up another's budget; a caller with no valid token
-/// is counted per client address, with a bigger bucket. A wrong code is a plain 404, so these limits are what stops
-/// someone guessing codes. The limiter must run after authentication, or every caller would look anonymous.
+/// is counted per client address, with a bigger bucket. On top of that every caller, signed in or not, is counted per
+/// client address with a roomier ceiling, so many accounts from one address cannot multiply the guessing speed while
+/// people on one gym's Wi-Fi still fit. A wrong code is a plain 404, so these limits are what stops someone guessing
+/// codes. The limiter must run after authentication, or every caller would look anonymous.
 /// </summary>
 public static class JoinRateLimits
 {
@@ -20,10 +22,37 @@ public static class JoinRateLimits
     public const int JoinPerUserPerMinute = 5;
     public const int UnsignedPerIpPerMinute = 20;
 
+    /// <summary>Per client address, over all callers: roomy enough for a gym full of members on one Wi-Fi.</summary>
+    public const int PreviewPerIpPerMinute = 60;
+    public const int JoinPerIpPerMinute = 30;
+
     public static RateLimiterOptions AddJoinRateLimits(this RateLimiterOptions options)
     {
         options.AddPolicy(PreviewPolicy, context => Partition(context, "preview", PreviewPerUserPerMinute));
         options.AddPolicy(JoinPolicy, context => Partition(context, "join", JoinPerUserPerMinute));
+
+        // The per-address ceiling is a global limiter that only acts on the two join routes (found by their policy
+        // name), because an endpoint policy can return only one partition.
+        var perAddress = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+        {
+            var policy = context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName;
+            var (route, limit) = policy switch
+            {
+                PreviewPolicy => ("preview", PreviewPerIpPerMinute),
+                JoinPolicy => ("join", JoinPerIpPerMinute),
+                _ => (null, 0),
+            };
+            if (route is null) return RateLimitPartition.GetNoLimiter("not-a-join-route");
+
+            return RateLimitPartition.GetFixedWindowLimiter($"{route}|address|{context.Connection.RemoteIpAddress?.ToString() ?? "unknown"}", _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = limit,
+                Window = TimeSpan.FromMinutes(1),
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0,
+            });
+        });
+        options.GlobalLimiter = options.GlobalLimiter is null ? perAddress : PartitionedRateLimiter.CreateChained(options.GlobalLimiter, perAddress);
         return options;
     }
 

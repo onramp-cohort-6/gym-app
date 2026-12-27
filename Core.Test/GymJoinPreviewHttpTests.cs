@@ -180,6 +180,44 @@ public sealed class GymJoinPreviewHttpTests(PgContainerFixture pg) : Integration
         Assert.Equal(HttpStatusCode.NotFound, (await PostAsync(api, "/api/v1/gyms/join", new { code = "NOSUCHCD" }, jwtB)).StatusCode);
     }
 
+    /// <summary>
+    /// Many accounts from one address share a roomier per-address ceiling: six members (60 previews, each within their own
+    /// ten) all get through, then a seventh account's request is a 429 even though that user is far below their own limit.
+    /// </summary>
+    [Fact]
+    public async Task Preview_has_a_roomy_per_address_ceiling_over_all_signed_in_users()
+    {
+        await using var api = await ApiHost.StartAsync(pg.ConnectionString);
+        var jwts = new List<string>();
+        for (var i = 0; i < 7; i++) jwts.Add((await SeedUserAsync()).Jwt);
+
+        var statuses = new List<HttpStatusCode>();
+        for (var user = 0; user < 6; user++)
+            for (var i = 0; i < 10; i++)
+                statuses.Add((await PostAsync(api, "/api/v1/gyms/join/preview", new { code = "NOSUCHCD" }, jwts[user])).StatusCode);
+        var seventh = await PostAsync(api, "/api/v1/gyms/join/preview", new { code = "NOSUCHCD" }, jwts[6]);
+
+        Assert.All(statuses, s => Assert.Equal(HttpStatusCode.NotFound, s));
+        Assert.Equal(HttpStatusCode.TooManyRequests, seventh.StatusCode);
+    }
+
+    /// <summary>Joins share a smaller per-address ceiling (30 a minute): seven accounts at five each hit it on the 31st.</summary>
+    [Fact]
+    public async Task Join_has_a_per_address_ceiling_over_all_signed_in_users()
+    {
+        await using var api = await ApiHost.StartAsync(pg.ConnectionString);
+        var jwts = new List<string>();
+        for (var i = 0; i < 7; i++) jwts.Add((await SeedUserAsync()).Jwt);
+
+        var statuses = new List<HttpStatusCode>();
+        for (var user = 0; user < 7; user++)
+            for (var i = 0; i < 5; i++)
+                statuses.Add((await PostAsync(api, "/api/v1/gyms/join", new { code = "NOSUCHCD" }, jwts[user])).StatusCode);
+
+        Assert.All(statuses.Take(30), s => Assert.Equal(HttpStatusCode.NotFound, s));
+        Assert.All(statuses.Skip(30), s => Assert.Equal(HttpStatusCode.TooManyRequests, s));
+    }
+
     /// <summary>A caller with no token is limited per address (20 a minute): the 401s turn into 429 on the 21st request.</summary>
     [Fact]
     public async Task Unsigned_callers_are_limited_per_address()
