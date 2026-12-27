@@ -23,6 +23,14 @@ namespace Core.Test;
 /// M3.7-G (#543): every writer of bookings and sessions started at the same moment from separate connections on real PostgreSQL,
 /// repeated. The session row lock and the coach and space locks decide who goes first; whichever order the requests take, the final
 /// rows must be one that a single request at a time could have produced.
+/// <para>
+/// Writers and what protects each (a new writer must take the same locks, in this order: session rows, then coach and space, then the
+/// member's membership row): create booking = the session row lock, then the membership row (capacity, one open booking per member);
+/// cancel session and cancel series = the session row locks, sorted by id; create session and create series = the coach and space
+/// advisory locks, in one transaction; move session = the session row, then the coach and space locks, reading the session again after
+/// them (and again on a retry); repeated bookings = the Idempotency-Key claim (a unique insert). The staff status moves, member
+/// withdraw and cancel, and removing a member are not on this branch yet and get their own tests when they merge.
+/// </para>
 /// </summary>
 [Collection("Integration")]
 public sealed partial class GymBookingRaceTests(PgContainerFixture pg) : IntegrationTestBase(pg)
@@ -331,5 +339,80 @@ public sealed partial class GymBookingRaceTests(PgContainerFixture pg) : Integra
             var row = await db.Sessions.IgnoreQueryFilters().SingleAsync(x => x.Id == session);
             Assert.Equal(gym.Coach2.Id, row.CoachUserId);
         }
+    }
+
+    /// <summary>How many statements wait for a row lock right now.</summary>
+    private async Task<int> QueuedOnRowLocksAsync()
+    {
+        await using var watcher = SeedDb();
+        return await watcher.Database.SqlQuery<int>(
+            $"SELECT count(*)::int AS \"Value\" FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query LIKE '%FOR UPDATE%'").SingleAsync();
+    }
+
+    private async Task WaitForQueueAsync(int atLeast, string what)
+    {
+        for (var i = 0; i < 150; i++)
+        {
+            if (await QueuedOnRowLocksAsync() >= atLeast)
+                return;
+            await Task.Delay(100);
+        }
+
+        Assert.Fail(what);
+    }
+
+    /// <summary>
+    /// A move is told to start again because the coach changed while it waited; during that second try the session is cancelled.
+    /// The second try must read the session again (not reuse the copy of the first try): the answer is Session.AlreadyCancelled and the
+    /// session keeps its old time. Lock queue: first holder, the move, a second holder; the second holder cancels while the retry waits.
+    /// </summary>
+    [Fact]
+    public async Task A_cancel_that_lands_during_the_retry_of_a_move_is_not_missed()
+    {
+        var gym = await SeedGymAsync();
+        var session = await SeedSessionAsync(gym);
+        await using var first = SeedDb();
+        await using var firstTx = await first.Database.BeginTransactionAsync();
+        await first.Database.ExecuteSqlAsync($"SELECT \"Id\" FROM \"Sessions\" WHERE \"Id\" = {session} FOR UPDATE");
+        DateTimeOffset before;
+        await using (var db = SeedDb())
+            before = (await db.Sessions.IgnoreQueryFilters().SingleAsync(x => x.Id == session)).StartsAt;
+
+        var move = Task.Run(async () =>
+        {
+            await using var ctx = As(gym.Manager.Id, gym.Manager.Email!, workspaceId: gym.Id);
+            return await ctx.Sender.Send(new MoveSessionCommand(session, new UpdateSessionRequest(gym.Date, Eleven, null, null, null, false)));
+        });
+        await WaitForQueueAsync(1, "the move never queued on the session row");
+
+        var secondHasLock = new TaskCompletionSource();
+        var cancelNow = new TaskCompletionSource();
+        var second = Task.Run(async () =>
+        {
+            await using var db = SeedDb();
+            await using var tx = await db.Database.BeginTransactionAsync();
+            await db.Database.ExecuteSqlAsync($"SELECT \"Id\" FROM \"Sessions\" WHERE \"Id\" = {session} FOR UPDATE");
+            secondHasLock.SetResult();
+            await cancelNow.Task;
+            await db.Sessions.IgnoreQueryFilters().Where(x => x.Id == session).ExecuteUpdateAsync(u => u.SetProperty(x => x.Status, Core.Domain.Bookings.SessionStatus.Cancelled));
+            await tx.CommitAsync();
+        });
+        await WaitForQueueAsync(2, "the second holder never queued behind the move");
+
+        // The coach changes: the move's first try sees it and starts again; the second holder then gets the row before the retry does.
+        await first.Database.ExecuteSqlAsync($"UPDATE \"Sessions\" SET \"CoachUserId\" = {gym.Coach2.Id} WHERE \"Id\" = {session}");
+        await firstTx.CommitAsync();
+        await secondHasLock.Task.WaitAsync(TimeSpan.FromSeconds(20));
+        await WaitForQueueAsync(1, "the retry never queued on the session row");
+        cancelNow.SetResult();
+        await second;
+
+        var moved = await move;
+        Assert.False(moved.IsSuccess);
+        Assert.Equal("Session.AlreadyCancelled", moved.Error.Code);
+        await using var check = SeedDb();
+        var row = await check.Sessions.IgnoreQueryFilters().SingleAsync(x => x.Id == session);
+        Assert.Equal(before, row.StartsAt);
+        Assert.Equal(Core.Domain.Bookings.SessionStatus.Cancelled, row.Status);
     }
 }
