@@ -8,6 +8,8 @@ import 'package:gymhive/features/profile/profile_providers.dart';
 import 'package:gymhive/features/profile/profile_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_profile_repository.dart';
+
 class _Failing extends FakeProfileRepository {
   _Failing() : super(latency: Duration.zero);
 
