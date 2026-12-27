@@ -13,8 +13,6 @@ import 'package:gymhive/infrastructure/api/auth_api.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:gymhive/infrastructure/api/core/session_tokens.dart';
 import 'package:gymhive/infrastructure/api/gyms_api.dart';
-import 'package:gymhive/infrastructure/api/generated/platform/exports.dart'
-    as platform;
 
 import 'support/fake_auth_repository.dart';
 import 'support/fake_http.dart';
@@ -26,26 +24,43 @@ WorkspaceMembershipResponse ws(
   int kind = 1,
   bool current = false,
   bool active = true,
-}) => WorkspaceMembershipResponse(
-  workspaceId: id,
-  workspaceName: name,
-  roleId: 'r',
-  roleName: 'Member',
-  roleLevel: 10,
-  isCurrent: current,
-  isWorkspaceActive: active,
-  kind: platform.WorkspaceKind(kind),
-);
+}) => WorkspaceMembershipResponse.fromJson({
+  // Built from JSON, not the constructor: #539 adds a required membershipStatus to the model, and an unknown
+  // key is ignored before it, so this compiles and reads the same on both sides.
+  'workspaceId': id,
+  'workspaceName': name,
+  'roleId': 'r',
+  'roleName': 'Member',
+  'roleLevel': 10,
+  'isCurrent': current,
+  'isWorkspaceActive': active,
+  'kind': kind,
+  'membershipStatus': 'Active',
+});
+
+List<MyGymEntry> entries(
+  List<WorkspaceMembershipResponse> list, {
+  Set<String> pending = const {},
+}) => [
+  for (final w in list)
+    MyGymEntry(gym: w, pending: pending.contains(w.workspaceId)),
+];
 
 class _Gyms implements GymsApi {
   _Gyms(this.list);
   List<WorkspaceMembershipResponse> list;
   Object? error;
 
+  /// Gym ids whose membership is pending.
+  Set<String> pending = {};
+
   @override
-  Future<List<WorkspaceMembershipResponse>> myGyms() async {
+  Future<List<MyGymEntry>> myGymEntries() async {
     if (error != null) throw error!;
-    return list;
+    return [
+      for (final w in list)
+        MyGymEntry(gym: w, pending: pending.contains(w.workspaceId)),
+    ];
   }
 
   @override
@@ -56,37 +71,64 @@ class _Gyms implements GymsApi {
 void main() {
   group('the gym a session lands in', () {
     test('a session on a gym keeps that gym, whatever its name', () {
-      final choice = chooseGym([
-        ws('a', 'Alpha'),
-        ws('z', 'Zeta', current: true),
-        ws('p', 'Me', kind: 0),
-      ]);
+      final choice = chooseGym(
+        entries([
+          ws('a', 'Alpha'),
+          ws('z', 'Zeta', current: true),
+          ws('p', 'Me', kind: 0),
+        ]),
+      );
       expect(choice.gymId, 'z');
       expect(choice.switchTo, isFalse);
     });
 
     test('the Personal workspace goes to the first active gym by name', () {
-      final choice = chooseGym([
-        ws('p', 'Me', kind: 0, current: true),
-        ws('b', 'beta'),
-        ws('a', 'Alpha'),
-        ws('s', 'Aardvark', active: false),
-      ]);
+      final choice = chooseGym(
+        entries([
+          ws('p', 'Me', kind: 0, current: true),
+          ws('b', 'beta'),
+          ws('a', 'Alpha'),
+          ws('s', 'Aardvark', active: false),
+        ]),
+      );
       expect(choice.gymId, 'a');
       expect(choice.switchTo, isTrue);
     });
 
     test('a suspended current gym is not kept', () {
-      final choice = chooseGym([
-        ws('s', 'Suspended', current: true, active: false),
-        ws('b', 'Beta'),
-      ]);
+      final choice = chooseGym(
+        entries([
+          ws('s', 'Suspended', current: true, active: false),
+          ws('b', 'Beta'),
+        ]),
+      );
       expect(choice.gymId, 'b');
       expect(choice.switchTo, isTrue);
     });
 
+    test('a pending gym is never chosen, even as the session gym', () {
+      final choice = chooseGym(
+        entries(
+          [ws('a', 'Alpha', current: true), ws('b', 'Beta')],
+          pending: {'a'},
+        ),
+      );
+      expect(choice.gymId, 'b');
+      expect(choice.switchTo, isTrue);
+    });
+
+    test('a member whose only gym is pending goes to the join screen', () {
+      final choice = chooseGym(
+        entries([ws('a', 'Alpha', current: true)], pending: {'a'}),
+      );
+      expect(choice.gymId, isNull);
+    });
+
     test('no active gym means the join screen', () {
-      expect(chooseGym([ws('p', 'Me', kind: 0, current: true)]).gymId, isNull);
+      expect(
+        chooseGym(entries([ws('p', 'Me', kind: 0, current: true)])).gymId,
+        isNull,
+      );
       expect(chooseGym(const []).gymId, isNull);
     });
   });
@@ -168,6 +210,19 @@ void main() {
       final result = await repository.signIn(request);
       expect(result.membershipStatus, MembershipStatus.none);
       expect(result.gymId, isNull);
+    });
+
+    test('a pending gym is skipped: no switch into it, the join screen when it is the only one', () async {
+      build((_) => jsonBody(200, tokens('1')));
+      gyms.list = [ws('p', 'Me', kind: 0, current: true), ws('g', 'Gym')];
+      gyms.pending = {'g'};
+      final result = await repository.signIn(request);
+      expect(result.membershipStatus, MembershipStatus.none);
+      expect(result.gymId, isNull);
+      expect(
+        adapter.requests.where((r) => r.path.endsWith('switch-workspace')),
+        isEmpty,
+      );
     });
 
     test('a wrong password is invalidCredentials and stores nothing', () async {
