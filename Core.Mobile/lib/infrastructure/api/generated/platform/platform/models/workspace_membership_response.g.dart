@@ -31,6 +31,7 @@ WorkspaceMembershipResponse _$WorkspaceMembershipResponseFromJson(
       'isCurrent',
       'isWorkspaceActive',
       'membershipStatus',
+      'hasDashboardAccess',
     ],
   );
   return WorkspaceMembershipResponse(
@@ -49,6 +50,16 @@ WorkspaceMembershipResponse _$WorkspaceMembershipResponseFromJson(
     logoUrl: json['logoUrl'] as String?,
     timeZone: json['timeZone'] as String?,
     currency: json['currency'] as String?,
+    hasDashboardAccess:
+        WorkspaceMembershipResponse._presentValue(json, 'hasDashboardAccess') ==
+            null
+        ? false
+        : WorkspaceMembershipResponse._read_hasDashboardAccess(
+            WorkspaceMembershipResponse._presentValue(
+              json,
+              'hasDashboardAccess',
+            ) as Object,
+          ),
     additionalProperties:
         WorkspaceMembershipResponse._extras(json, 'additionalProperties') ==
             null
@@ -79,4 +90,7 @@ Map<String, dynamic> _$WorkspaceMembershipResponseToJson(
   'logoUrl': ?instance.logoUrl,
   'timeZone': ?instance.timeZone,
   'currency': ?instance.currency,
+  'hasDashboardAccess': ?WorkspaceMembershipResponse._write_hasDashboardAccess(
+    instance.hasDashboardAccess,
+  ),
 };

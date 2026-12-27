@@ -135,4 +135,23 @@ public sealed class PendingGymSwitcherTests(PgContainerFixture pg) : Integration
         Assert.True(result.IsSuccess);
         Assert.DoesNotContain(result.Value!.Items, w => w.Id == s.PendingGym);
     }
+
+    /// <summary>A Pending gym never grants dashboard access, even when the row carries a role that would (Manager): the flag is false there and true in the joined gym with the same role.</summary>
+    [Fact]
+    public async Task A_pending_gym_has_no_dashboard_access()
+    {
+        var s = await SeedAsync();
+        await using (var db = SeedDb())
+        {
+            foreach (var row in db.WorkspaceMemberships.Where(m => m.UserId == s.UserId && (m.WorkspaceId == s.PendingGym || m.WorkspaceId == s.ActiveGym)))
+                row.RoleId = GymRoles.ManagerId;
+            await db.SaveChangesAsync();
+        }
+
+        await using var ctx = As(s.UserId, workspaceId: s.Home);
+        var list = (await ctx.Sender.Send(new GetMyWorkspacesQuery())).Value!;
+
+        Assert.False(list.Single(w => w.WorkspaceId == s.PendingGym).HasDashboardAccess);
+        Assert.True(list.Single(w => w.WorkspaceId == s.ActiveGym).HasDashboardAccess);
+    }
 }

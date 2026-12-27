@@ -7,7 +7,8 @@ namespace Core.Application.Features.Auth.Queries.GetMyWorkspaces;
 public sealed record GetMyWorkspacesQuery : IQuery<IReadOnlyList<WorkspaceMembershipResponse>>;
 
 /// <summary>Populates the workspace-switcher dropdown — every workspace the caller belongs to,
-/// plus which one their current token is scoped to.</summary>
+/// plus which one their current token is scoped to. <c>HasDashboardAccess</c> says whether
+/// the person could open the staff dashboard there (platform admin, or a role with <c>dashboard.access</c> in a gym).</summary>
 public sealed record WorkspaceMembershipResponse(
     Guid WorkspaceId,
     string WorkspaceName,
@@ -21,4 +22,5 @@ public sealed record WorkspaceMembershipResponse(
     string? DisplayName = null,
     string? LogoUrl = null,
     string? TimeZone = null,
-    string? Currency = null);
+    string? Currency = null,
+    bool HasDashboardAccess = false);
