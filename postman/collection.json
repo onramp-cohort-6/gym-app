@@ -6244,6 +6244,100 @@
           }
         },
         {
+          "name": "Get Join Requests",
+          "description": "Needs checkin.manage (Admin, Manager, Front desk). Offset page; status Pending (default) or Rejected.",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/join-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "join-requests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                },
+                {
+                  "key": "status",
+                  "value": "Pending",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve Join",
+          "description": "Needs checkin.manage. Pending only: becomes Active. 404 Member.NotFound, 409 Member.NotPending.",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members/{{userId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members",
+                "{{userId}}",
+                "approve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reject Join",
+          "description": "Needs checkin.manage. Pending only: becomes Rejected. The reason (max 200) goes only into the notification, it is not stored. 404 Member.NotFound, 409 Member.NotPending.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members/{{userId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members",
+                "{{userId}}",
+                "reject"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Please ask at the front desk\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Hide Message",
           "description": "Needs moderation.manage and the gym.chat feature. Hides a General channel message (removed by staff). A message the sender deleted stays Deleted. 404 Message.NotFound, 422 Message.NotModeratable.",
           "request": {
@@ -6830,6 +6924,75 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"sessionId\": \"{{sessionId}}\",\n  \"note\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get Bookings",
+          "description": "Staff list of the gym's bookings, offset page (page, pageSize up to 100). Filters: status, from and to (gym-local dates ddMMyyyy, inclusive, on the session start), serviceId, sessionId, userId, search (member name or username). Requested bookings of sessions not started come first, oldest request first. bookings.manage; needs the gym.services feature.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings?status=Requested&page=1&pageSize=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "Requested"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Set Booking Status",
+          "description": "Staff move a booking to a new status (Approved, Rejected, Cancelled, Attended, NoShow). The allowed moves are in the contract table; anything else is 409 Booking.InvalidStatusMove. bookings.manage; needs the gym.services feature. Store a booking id as {{bookingId}}.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/{{bookingId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings",
+                "{{bookingId}}",
+                "status"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Approved\",\n  \"note\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
