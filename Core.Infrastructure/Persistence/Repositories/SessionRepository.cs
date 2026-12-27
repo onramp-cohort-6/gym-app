@@ -46,6 +46,7 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
         });
     }
 
+    // This must stay a fresh database read: callers lock the session first and then rely on seeing the current row.
     public async Task<Session?> GetSessionAsync(Guid id, CancellationToken cancellationToken = default)
     {
         // A copy this context already holds (an earlier try of the same request) would be returned with its old values, so a cancel
