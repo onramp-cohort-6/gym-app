@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261226210554_AddGymBookingCancelWindow";
+    public override string LastMigrationId => "20261227174251_AddChallengeTables";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1076,6 +1076,185 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SpaceHours", t =>
                     {
                         t.HasCheckConstraint("CK_SpaceHours_Times", "\"ClosesAt\" > \"OpensAt\"");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Challenges.Challenge", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("CreatedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("EndsAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("MediaAssetId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Metric")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("CheckIns");
+
+                b.Property<DateTimeOffset>("StartsAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Draft");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedByUserId");
+
+                b.HasIndex("MediaAssetId");
+
+                b.HasIndex("WorkspaceId", "Status", "EndsAt");
+
+                b.ToTable("Challenges", t =>
+                    {
+                        t.HasCheckConstraint("CK_Challenges_EndsAt", "\"EndsAt\" > \"StartsAt\"");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Challenges.ChallengeParticipant", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ChallengeId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<int?>("FinalRank")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("JoinedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("RewardTransactionId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Score")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0);
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("RewardTransactionId")
+                    .IsUnique()
+                    .HasFilter("\"RewardTransactionId\" IS NOT NULL");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("ChallengeId", "UserId")
+                    .IsUnique();
+
+                b.ToTable("ChallengeParticipants", t =>
+                    {
+                        t.HasCheckConstraint("CK_ChallengeParticipants_FinalRank", "\"FinalRank\" IS NULL OR \"FinalRank\" >= 1");
+
+                        t.HasCheckConstraint("CK_ChallengeParticipants_Score", "\"Score\" >= 0");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Challenges.ChallengeReward", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("BadgeId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("BonusPoints")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("ChallengeId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<int>("Rank")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BadgeId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("ChallengeId", "Rank")
+                    .IsUnique();
+
+                b.ToTable("ChallengeRewards", t =>
+                    {
+                        t.HasCheckConstraint("CK_ChallengeRewards_BonusPoints", "\"BonusPoints\" > 30");
+
+                        t.HasCheckConstraint("CK_ChallengeRewards_Rank", "\"Rank\" BETWEEN 1 AND 3");
                     });
             });
 
@@ -3951,6 +4130,18 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         MaxLogLinesPerRun = 5000,
                         Name = "Domain outbox dispatch",
                         TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001970"),
+                        CronExpression = "* * * * *",
+                        Description = "Validate and re-encode uploaded images, retry storage failures, and fail uploads that were never finished",
+                        IsEnabled = true,
+                        Key = "MediaProcessing",
+                        LogRetentionDays = 7,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Media processing",
+                        TimeZoneId = "UTC"
                     });
             });
 
@@ -4082,6 +4273,9 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
+
+                b.Property<DateTimeOffset?>("LockedUntil")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("MimeType")
                     .IsRequired()
@@ -4342,6 +4536,13 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid>("CreatedByUserId")
                     .HasColumnType("uuid");
+
+                b.Property<Guid?>("EntityId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("EntityType")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
 
                 b.Property<DateTimeOffset?>("ExpiresAt")
                     .HasColumnType("timestamp with time zone");
@@ -5945,6 +6146,72 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Core.Domain.Bookings.Space", null)
                     .WithMany("Hours")
                     .HasForeignKey("SpaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Challenges.Challenge", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("CreatedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Media.MediaAsset", null)
+                    .WithMany()
+                    .HasForeignKey("MediaAssetId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Challenges.ChallengeParticipant", b =>
+            {
+                b.HasOne("Core.Domain.Challenges.Challenge", null)
+                    .WithMany()
+                    .HasForeignKey("ChallengeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Points.PointTransaction", null)
+                    .WithMany()
+                    .HasForeignKey("RewardTransactionId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Challenges.ChallengeReward", b =>
+            {
+                b.HasOne("Core.Domain.Points.Badge", null)
+                    .WithMany()
+                    .HasForeignKey("BadgeId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Challenges.Challenge", null)
+                    .WithMany()
+                    .HasForeignKey("ChallengeId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 

@@ -76,7 +76,7 @@ public sealed class SetBookingStatusCommandHandler(
         await activityLogService.LogAsync(caller.UserId, caller.WorkspaceId, "Booking", saved.Id, "StatusChanged",
             System.Text.Json.JsonSerializer.Serialize(new { from = previous.ToString(), to = target.ToString() }), cancellationToken);
 
-        // Until M10.1-B (#174) the notifier only logs: members are not really told yet.
+        // The notifier (M10.1-B) writes the in-app row and sends the push; call it after the save.
         var message = Message(previous, target);
         if (message is { } text)
         {

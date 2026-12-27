@@ -17,6 +17,7 @@ public sealed class NotificationConfiguration : IEntityTypeConfiguration<Notific
         builder.Property(x => x.Icon).HasMaxLength(500);
         builder.Property(x => x.Link).HasMaxLength(1000);
         builder.Property(x => x.Metadata).HasColumnType("jsonb");
+        builder.Property(x => x.EntityType).HasMaxLength(50);
         builder.Property(x => x.Channels).IsRequired();
         builder.Property(x => x.TargetScope).IsRequired();
         builder.Property(x => x.IsDeleted).IsRequired().HasDefaultValue(false);

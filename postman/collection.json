@@ -134,6 +134,14 @@
     {
       "key": "seriesId",
       "value": ""
+    },
+    {
+      "key": "shopCategoryId",
+      "value": ""
+    },
+    {
+      "key": "shopItemId",
+      "value": ""
     }
   ],
   "item": [
@@ -6761,7 +6769,7 @@
         },
         {
           "name": "Cancel Session",
-          "description": "Cancels one session and its open bookings. notifyMembers only logs until #174. services.manage.",
+          "description": "Cancels one session and its open bookings. notifyMembers sends each member an in-app notification and a push. services.manage.",
           "request": {
             "method": "POST",
             "header": [
@@ -6975,6 +6983,230 @@
                   "value": "20"
                 }
               ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shop",
+      "item": [
+        {
+          "name": "Get Shop Categories",
+          "description": "Active categories of the gym's shop in display order (id and name). shop.manage also gets sortOrder, isActive and the switched-off ones. Any member; needs the gym.shop feature.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/shop/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "shop",
+                "categories"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Get Shop Items",
+          "description": "Offset page of products (page, pageSize up to 100), by category order then name; categoryId keeps one category. A sold-out product is listed with isInStock false. photoUrl is set only once the photo is ready. shop.manage also sees the switched-off products. Any member; needs the gym.shop feature.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/shop/items?categoryId={{shopCategoryId}}&page=1&pageSize=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "shop",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "categoryId",
+                  "value": "{{shopCategoryId}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Shop Item",
+          "description": "One product with description, availableQuantity and the reservation settings. A switched-off product is visible only to shop.manage. Any member; needs the gym.shop feature. 404 Shop.ItemNotFound.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/shop/items/{{shopItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "shop",
+                "items",
+                "{{shopItemId}}"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Create Shop Category",
+          "description": "Adds a category to the gym's shop. The name is unique within the gym. shop.manage; needs the gym.shop feature. Store the returned id as {{shopCategoryId}}. 409 Shop.CategoryNameTaken.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/shop/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "shop",
+                "categories"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Drinks\",\n  \"sortOrder\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Shop Category",
+          "description": "Renames, reorders or switches off a category (isActive false); a category is never deleted. shop.manage; needs the gym.shop feature. 404 Shop.CategoryNotFound, 409 Shop.CategoryNameTaken.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/shop/categories/{{shopCategoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "shop",
+                "categories",
+                "{{shopCategoryId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Drinks\",\n  \"sortOrder\": 1,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create Shop Item",
+          "description": "Adds a product. The photo is an uploaded image (create the upload, PUT the file, mark it uploaded, then send the id as mediaAssetId). The stock count is kept only while trackStock is true. shop.manage; needs the gym.shop feature. Store the returned id as {{shopItemId}}. 404 Shop.CategoryNotFound, 404 Media.NotFound.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/shop/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "shop",
+                "items"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{shopCategoryId}}\",\n  \"name\": \"Protein shake\",\n  \"description\": \"Vanilla, 330 ml\",\n  \"mediaAssetId\": \"{{mediaId}}\",\n  \"price\": 3.5,\n  \"pointsPrice\": 350,\n  \"trackStock\": true,\n  \"stockQuantity\": 24,\n  \"maxPerReservation\": 2,\n  \"reservationValidHours\": 48,\n  \"memberMayCancel\": true,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Shop Item",
+          "description": "Replaces all fields of a product; a product is switched off with isActive false, never deleted. shop.manage; needs the gym.shop feature. 404 Shop.ItemNotFound, 404 Shop.CategoryNotFound, 404 Media.NotFound.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/shop/items/{{shopItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "shop",
+                "items",
+                "{{shopItemId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{shopCategoryId}}\",\n  \"name\": \"Protein shake\",\n  \"description\": \"Vanilla, 330 ml\",\n  \"mediaAssetId\": \"{{mediaId}}\",\n  \"price\": 3.5,\n  \"pointsPrice\": 350,\n  \"trackStock\": true,\n  \"stockQuantity\": 20,\n  \"maxPerReservation\": 2,\n  \"reservationValidHours\": 48,\n  \"memberMayCancel\": true,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }

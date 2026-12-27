@@ -15,4 +15,6 @@ public sealed record NotificationInboxRow(
     DateTimeOffset? ReadAt,
     bool IsArchived,
     DateTimeOffset DeliveredAt,
-    DateTimeOffset? ExpiresAt);
+    DateTimeOffset? ExpiresAt,
+    string? EntityType = null,
+    Guid? EntityId = null);
