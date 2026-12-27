@@ -42,10 +42,12 @@ public static class DependencyInjection
         services.AddScoped<IGymRepository, GymRepository>();
         services.AddScoped<ICoachRepository, CoachRepository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
+        services.AddScoped<IBookingQueryRepository, BookingQueryRepository>();
         services.AddScoped<IMyBookingQueryRepository, MyBookingQueryRepository>();
         services.AddScoped<IGymMemberQueryRepository, GymMemberQueryRepository>();
         services.AddScoped<IMemberProfileRepository, MemberProfileRepository>();
         services.AddScoped<IGymServiceRepository, GymServiceRepository>();
+        services.AddScoped<ICheckInRepository, CheckInRepository>();
         services.AddScoped<ISpaceRepository, SpaceRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
         // Defaults for hosts without SignalR; Core.Api's Program.cs replaces them with the hub versions.

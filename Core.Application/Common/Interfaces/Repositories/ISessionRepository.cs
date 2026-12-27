@@ -70,7 +70,7 @@ public interface ISessionRepository
     /// <summary>Places held in a session: bookings Approved, CancelRequested or Attended (<c>BookingStatusRules.HoldsPlace</c>).</summary>
     Task<int> CountTakenAsync(Guid sessionId, CancellationToken cancellationToken = default);
 
-    /// <summary>Not tracked: a booking of the session gym, to learn its session before taking the lock.</summary>
+    /// <summary>Not tracked: a booking of the session gym, or null. Only to learn its session before the lock.</summary>
     Task<Booking?> PeekBookingAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>Tracked booking of the session gym, or null. Call it inside <c>RunExclusiveAsync</c> after the lock.</summary>

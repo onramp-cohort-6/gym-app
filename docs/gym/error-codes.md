@@ -42,12 +42,17 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Booking.AlreadyBooked` | 409 | M3 | Member | You already have a booking for this session. | لديك حجز لهذه الجلسة بالفعل. |
 | `Session.NotBookable` | 409 | M3 | Member | This session cannot be booked. | لا يمكن حجز هذه الجلسة. |
 | `Booking.NotAllowed` | 403 | M3 | Member | Only a member can book a session. | يمكن للأعضاء فقط حجز جلسة. |
+| `Booking.InvalidStatusMove` | 409 | M3 | Staff | This booking cannot be moved to that status. | لا يمكن نقل هذا الحجز إلى هذه الحالة. |
 | `Availability.NotAllowed` | 403 | M3 | Staff | You can't manage this coach's availability. | لا يمكنك إدارة أوقات دوام هذا المدرب. |
 | `Availability.InvalidRange` | 422 | M3 | Staff | Each block must end after it starts. | يجب أن تنتهي كل فترة بعد وقت بدايتها. |
 | `Availability.Overlap` | 422 | M3 | Staff | Blocks on the same day must not overlap. | يجب ألا تتداخل الفترات في اليوم نفسه. |
 | `TimeOff.InvalidRange` | 422 | M3 | Staff | Time off must end after it starts. | يجب أن تنتهي الإجازة بعد وقت بدايتها. |
 | `TimeOff.NotFound` | 404 | M3 | Staff | Time off not found. | لم يتم العثور على الإجازة. |
 | `CheckIn.TooFar` | 422 | M4 | Member | You seem to be outside the gym's check-in area. Move closer to the entrance and scan again. | يبدو أنك خارج منطقة تسجيل الحضور في النادي. اقترب من المدخل ثم امسح الرمز مرة أخرى. |
+| `CheckIn.QrInvalid` | 422 | M4 | Member | This is not your gym's current check-in code. Scan the QR code at the front desk. | هذا ليس رمز تسجيل الحضور الحالي لناديك. امسح رمز QR الموجود عند مكتب الاستقبال. |
+| `CheckIn.LocationDenied` | 422 | M4 | Member | We need your location to confirm you are at the gym. No points were added. | نحتاج إلى موقعك لنتأكد من وجودك في النادي. لم تتم إضافة أي نقاط. |
+| `CheckIn.AlreadyToday` | 409 | M4 | Member | You already checked in today. One check-in a day earns points. | لقد سجّلت حضورك اليوم. تسجيل حضور واحد في اليوم يمنحك النقاط. |
+| `CheckIn.NotAllowed` | 403 | M4 | Member | Only a member can check in. | يمكن للأعضاء فقط تسجيل الحضور. |
 | `Challenge.NotActive` | 409 | M5 | Member | This challenge is not active. | هذا التحدي غير نشط. |
 | `Shop.OutOfStock` | 409 | M6 | Member | This item is out of stock. | نفدت كمية هذا المنتج. |
 | `Comment.ReplyTooDeep` | 422 | M7 | Member | You can't reply to a reply. Reply to the main comment. | لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي. |
