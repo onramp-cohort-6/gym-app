@@ -27,7 +27,7 @@ public sealed class GymNotifierTests(PgContainerFixture pg) : IntegrationTestBas
     }
 
     private async Task<(User User, string Token)> SeedMemberAsync(
-        Workspace gym, bool push = true, bool inApp = true, bool active = true, bool withProfile = true)
+        Workspace gym, bool push = true, bool inApp = true, bool active = true, bool withProfile = true, MembershipStatus? status = null)
     {
         var id = Guid.NewGuid();
         var token = $"fcm-{Uid()}";
@@ -39,7 +39,7 @@ public sealed class GymNotifierTests(PgContainerFixture pg) : IntegrationTestBas
         var membership = new WorkspaceMembership
         {
             Id = Guid.NewGuid(), UserId = id, WorkspaceId = gym.Id, RoleId = UserRoleId, IsActive = active,
-            Status = active ? MembershipStatus.Active : MembershipStatus.Left, JoinedAt = DateTimeOffset.UtcNow,
+            Status = status ?? (active ? MembershipStatus.Active : MembershipStatus.Left), JoinedAt = DateTimeOffset.UtcNow,
         };
         await using var db = SeedDb();
         db.Users.Add(user);
@@ -174,6 +174,87 @@ public sealed class GymNotifierTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.True(inbox.IsSuccess);
         var item = Assert.Single(inbox.Value!.Items);
         Assert.Equal(("Booking", bookingId), (item.EntityType, item.EntityId));
+    }
+
+    /// <summary>A person whose join request was rejected has an inactive membership row: they are told only when the notice opts in, and a stranger with no row is still skipped.</summary>
+    [Fact]
+    public async Task A_rejected_person_is_told_only_when_the_notice_opts_in()
+    {
+        var gym = await SeedGymAsync();
+        var (staff, _) = await SeedMemberAsync(gym);
+        var (rejected, rejectedToken) = await SeedMemberAsync(gym, active: false, withProfile: false, status: MembershipStatus.Rejected);
+        var stranger = (await SeedMemberAsync(await SeedGymAsync())).User;
+
+        await using var ctx = As(staff.Id, staff.Email!, workspaceId: gym.Id);
+        var notifier = Notifier(ctx);
+        await notifier.NotifyAsync(new GymNotification(gym.Id, [rejected.Id], NotificationType.Info, "Join request update", "No."));
+        Assert.Equal(0, await InAppRowsAsync(rejected));
+
+        await notifier.NotifyAsync(new GymNotification(gym.Id, [rejected.Id, stranger.Id], NotificationType.Info, "Join request update", "No.",
+            "Gym", gym.Id, IncludeInactiveMembers: true));
+
+        Assert.Equal(1, await InAppRowsAsync(rejected));
+        Assert.Equal(0, await InAppRowsAsync(stranger));
+        Assert.Contains(rejectedToken, ctx.Get<CapturingPushNotificationSender>().Attempted);
+    }
+
+    /// <summary>Members are still told when the caller's request token is already cancelled: the change was saved.</summary>
+    [Fact]
+    public async Task A_cancelled_request_token_does_not_stop_the_notice()
+    {
+        var gym = await SeedGymAsync();
+        var (member, token) = await SeedMemberAsync(gym);
+        using var cts = new CancellationTokenSource();
+        await cts.CancelAsync();
+
+        await using var ctx = As(member.Id, member.Email!, workspaceId: gym.Id);
+        await Notifier(ctx).NotifyAsync(
+            new GymNotification(gym.Id, [member.Id], NotificationType.Info, "Class cancelled", "See you next week."), cts.Token);
+
+        Assert.Equal(1, await InAppRowsAsync(member));
+        Assert.Contains(token, ctx.Get<CapturingPushNotificationSender>().Attempted);
+    }
+
+    /// <summary>A live event or push that fails is logged and never thrown, and the in-app row stays.</summary>
+    [Fact]
+    public async Task A_failing_live_event_or_push_is_logged_not_thrown()
+    {
+        var gym = await SeedGymAsync();
+        var (member, _) = await SeedMemberAsync(gym);
+        var logger = new CapturingLogger();
+
+        await using var ctx = As(member.Id, member.Email!, workspaceId: gym.Id);
+        var notifier = new GymNotifier(
+            ctx.Get<IGymRepository>(), ctx.Get<INotificationRepository>(), new ThrowingPusher(), new ThrowingPush(), logger);
+        await notifier.NotifyAsync(new GymNotification(gym.Id, [member.Id], NotificationType.Info, "Hello", "Body"));
+
+        Assert.Equal(1, await InAppRowsAsync(member));
+        Assert.Equal(2, logger.Errors);
+    }
+
+    private sealed class CapturingLogger : Microsoft.Extensions.Logging.ILogger<GymNotifier>
+    {
+        public int Errors { get; private set; }
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == Microsoft.Extensions.Logging.LogLevel.Error) Errors++;
+        }
+    }
+
+    private sealed class ThrowingPusher : INotificationPusher
+    {
+        public Task PushNewNotificationAsync(Guid userId, Core.Application.Common.Models.NotificationPushDto dto, CancellationToken cancellationToken = default)
+            => throw new InvalidOperationException("hub down");
+        public Task PushUnreadCountAsync(Guid userId, int count, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task PushDeletedAsync(Guid userId, Guid notificationId, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
+
+    private sealed class ThrowingPush : IPushDeliveryService
+    {
+        public Task<PushDeliveryResult> SendToUserAsync(Guid userId, string title, string body, Guid? deviceId = null, CancellationToken cancellationToken = default)
+            => throw new InvalidOperationException("provider down");
     }
 
     /// <summary>Nobody to tell: nothing is written and nothing fails.</summary>

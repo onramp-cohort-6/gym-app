@@ -45,7 +45,7 @@ public sealed class CancelSessionSeriesCommandHandler(
         await activityLogService.LogAsync(caller.UserId, caller.WorkspaceId, "SessionSeries", series.Id, "Cancelled",
             cancellationToken: cancellationToken);
 
-        // Until M10.1-B (#174) the notifier only logs: members are not really told yet.
+        // The notifier (M10.1-B) writes the in-app row and sends the push; call it after the save.
         var members = bookings.Select(b => b.MemberUserId).Distinct().ToList();
         if (command.Request.NotifyMembers && members.Count > 0)
         {

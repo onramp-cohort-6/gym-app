@@ -17,11 +17,13 @@ public sealed class GymRepository(CoreDbContext dbContext, ITenantScope tenantSc
     }
 
     public async Task<IReadOnlyDictionary<Guid, MemberNotificationSwitches>> GetNotificationSwitchesAsync(
-        Guid workspaceId, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default)
+        Guid workspaceId, IReadOnlyCollection<Guid> userIds, bool includeInactive = false, CancellationToken cancellationToken = default)
     {
+        // Notices also go out from jobs, where there is no session gym: the query names the gym itself and the bypass is logged.
+        using var bypass = tenantScope.Bypass("gym notifier: notification switches of the recipients, read for the gym named in the call");
         var rows = await dbContext.WorkspaceMemberships.AsNoTracking()
-            .Where(m => m.WorkspaceId == workspaceId && m.IsActive && userIds.Contains(m.UserId))
-            .GroupJoin(dbContext.MemberProfiles.IgnoreQueryFilters().AsNoTracking(), m => m.Id, p => p.WorkspaceMembershipId, (m, profiles) => new { m.UserId, Profiles = profiles })
+            .Where(m => m.WorkspaceId == workspaceId && (includeInactive || m.IsActive) && userIds.Contains(m.UserId))
+            .GroupJoin(dbContext.MemberProfiles.AsNoTracking(), m => m.Id, p => p.WorkspaceMembershipId, (m, profiles) => new { m.UserId, Profiles = profiles })
             .SelectMany(x => x.Profiles.DefaultIfEmpty(), (x, p) => new { x.UserId, Push = p == null || p.PushEnabled, InApp = p == null || p.InAppEnabled })
             .ToListAsync(cancellationToken);
         return rows.GroupBy(r => r.UserId).ToDictionary(g => g.Key, g => new MemberNotificationSwitches(g.First().Push, g.First().InApp));

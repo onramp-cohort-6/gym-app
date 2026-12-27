@@ -27,7 +27,10 @@ public sealed class GymNotifier(
         if (wanted.Count == 0)
             return;
 
-        var switches = await gymRepository.GetNotificationSwitchesAsync(notification.WorkspaceId, wanted, cancellationToken);
+        // The caller's change is already saved: the request's token is not used here, so a dropped connection or a timeout
+        // cannot leave members untold (a retry would answer "already done" and never send again).
+        var ct = CancellationToken.None;
+        var switches = await gymRepository.GetNotificationSwitchesAsync(notification.WorkspaceId, wanted, notification.IncludeInactiveMembers, ct);
         var inAppUsers = switches
             .Where(s => s.Value.InAppEnabled || !Switchable.Contains(notification.Kind))
             .Select(s => s.Key).ToList();
@@ -56,17 +59,17 @@ public sealed class GymNotifier(
                 Id = Guid.NewGuid(), NotificationId = row.Id, WorkspaceId = notification.WorkspaceId, UserId = userId, DeliveredAt = now,
             }).ToList();
             notificationRepository.AddUserNotifications(userRows);
-            await notificationRepository.SaveChangesAsync(cancellationToken);
+            await notificationRepository.SaveChangesAsync(ct);
 
             foreach (var userRow in userRows)
             {
                 var dto = new NotificationPushDto(userRow.Id, row.Id, row.Title, row.Body, row.Type, null, null, null, now);
-                await TryAsync(() => notificationPusher.PushNewNotificationAsync(userRow.UserId, dto, cancellationToken), "live event", userRow.UserId);
+                await TryAsync(() => notificationPusher.PushNewNotificationAsync(userRow.UserId, dto, ct), "live event", userRow.UserId);
             }
         }
 
         foreach (var userId in pushUsers)
-            await TryAsync(() => pushDelivery.SendToUserAsync(userId, notification.Title, notification.Body, null, cancellationToken), "push", userId);
+            await TryAsync(() => pushDelivery.SendToUserAsync(userId, notification.Title, notification.Body, null, ct), "push", userId);
     }
 
     private async Task TryAsync(Func<Task> action, string what, Guid userId)

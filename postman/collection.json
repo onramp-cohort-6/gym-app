@@ -6769,7 +6769,7 @@
         },
         {
           "name": "Cancel Session",
-          "description": "Cancels one session and its open bookings. notifyMembers only logs until #174. services.manage.",
+          "description": "Cancels one session and its open bookings. notifyMembers sends each member an in-app notification and a push. services.manage.",
           "request": {
             "method": "POST",
             "header": [
