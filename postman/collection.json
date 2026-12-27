@@ -6019,8 +6019,44 @@
       "name": "Gyms",
       "item": [
         {
+          "name": "Preview Join",
+          "description": "Any signed-in user (10 a minute per user, 60 a minute per address). Shows the gym behind a gym code without joining: gymName, logoUrl, address, description, codeKind, requiresApproval. Writes nothing. 404 Gym.InvalidJoinCode (the same answer for every code that cannot be used); 409 Gym.AlreadyMember (Active or Pending); 403 Gym.JoinNotAllowed (support session; an API key gets 401).",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{joinCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/join/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "join",
+                "preview"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
           "name": "Join Gym",
-          "description": "Any signed-in user (auth rate limit). Adds the caller to the gym as a Member and returns the gym id. 404 Gym.InvalidJoinCode (wrong, unknown or inactive code, or an unusable gym: all the same answer); 409 Gym.AlreadyMember; 403 Gym.JoinNotAllowed (API key or support session).",
+          "description": "Any signed-in user (5 a minute per user, 30 a minute per address). Adds the caller to the gym as a Member and returns the gym id. 404 Gym.InvalidJoinCode (wrong, unknown or inactive code, or an unusable gym: all the same answer); 409 Gym.AlreadyMember; 403 Gym.JoinNotAllowed (support session; an API key gets 401).",
           "request": {
             "method": "POST",
             "header": [
