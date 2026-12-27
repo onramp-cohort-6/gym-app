@@ -174,7 +174,7 @@ Feature key: none.
 | POST | `/auth/register` | public | Existing. email, password, firstName?, lastName?, username?. No date of birth or gender at sign-up | userId. The app then signs in | 409 `User.EmailTaken`, 409 `Username.Taken`, 403 `Auth.SignUpClosed` |
 | POST | `/auth/login` | public | Existing. identifier (email or username), password. The mobile app sends `X-Client: native` | accessToken, refreshToken, requiresMfa, mfaChallengeToken, mustChangePassword | 401 `Auth.InvalidCredentials`, 403 `Auth.AccountDeactivated` |
 | POST | `/auth/refresh`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password` | public or token | Existing, no change | Existing | Existing |
-| GET | `/auth/my-workspaces` | member | Existing. The gym switcher | items[]: workspaceId, workspaceName, displayName, logoUrl, timeZone, roleName, isCurrent, isWorkspaceActive. Adds membershipStatus (Pending, Active), so the switcher shows a pending gym greyed out (ER v4.2 join approval; built in #267) | |
+| GET | `/auth/my-workspaces` | member | Existing. The gym switcher | items[]: workspaceId, workspaceName, displayName, logoUrl, timeZone, roleName, isCurrent, isWorkspaceActive, hasDashboardAccess (true for a platform admin, or when the role grants `dashboard.access` in a gym; a Personal workspace is false; independent of `isWorkspaceActive`; the same field on `GET /users/{id}/workspaces` is that user's access, not the caller's). Adds membershipStatus (Pending, Active), so the switcher shows a pending gym greyed out (ER v4.2 join approval; built in #267) | |
 | POST | `/auth/switch-workspace` | member | Existing. workspaceId, refreshToken (native) | New token pair for that gym | 403 `Auth.WorkspaceDeactivated` |
 | POST | `/gyms/join/preview` | member | Rate limited like join. code (gym code or member invite code). POST, so the code stays out of URLs | gymName, logoUrl, address, description, codeKind (Gym, Member), requiresApproval (`GymSettings.JoinRequiresApproval`, ER v4.2) | 404 `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember` |
 | POST | `/gyms/join` | member | Existing. code (gym code or member invite code; a member code stores `ReferredByUserId`) | Existing: the gym id. Adds status (Pending, Active): Pending while the gym requires approval (ER v4.2; built in #267) | 404 `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed` |
@@ -224,14 +224,14 @@ Feature key: `gym.services`.
 | POST | `/sessions/{id}/cancel` | `services.manage` | notifyMembers (bool), reason? | id, status (Cancelled), bookingsCancelled | 404 `Session.NotFound`, 409 `Session.AlreadyCancelled` |
 | POST | `/session-series/{id}/cancel` | `services.manage` | notifyMembers, reason? | seriesId, sessionsCancelled | 404 `Series.NotFound` |
 
-**Sessions** (M3.4-B, #178; `GET`, `POST`, `PUT /sessions/{id}`, `POST /sessions/{id}/cancel`, `POST /session-series/{id}/cancel` are real; `/services/{id}/sessions` stays a stub):
+**Sessions** (M3.4-B, #178; `GET`, `POST`, `PUT /sessions/{id}`, `POST /sessions/{id}/cancel`, `POST /session-series/{id}/cancel` are real, and so is `GET /services/{id}/sessions`, M3.4-E #519):
 
 - A session is `startsAt` + the service's duration. `spaceId` is optional and checked against real spaces only (spaces are still a stub, so a stub space id is 404 `Space.NotFound`); a space holds `concurrentSessions` overlapping sessions. A coach has one session at a time.
 - `repeatUntil` makes a weekly series: sessions for the same weekday on 4 consecutive weeks (fewer when `repeatUntil` is earlier). If any week fails a rule nothing is created. A job that adds more weeks is not built.
 - Create and move lock the coach and the space (advisory lock, one transaction), so two requests for the same coach cannot both pass the busy check. Move keeps the session length; a null coach, space or capacity keeps the current one; capacity cannot go below the places taken.
 - Cancel marks the session and every open booking `Cancelled`. `notifyMembers` calls `IGymNotifier`; until M10.1-B (#174) that only logs, so members are NOT told yet.
 
-**Services** (M3.1-B, #176; `GET /services`, `GET /services/{id}`, `POST`, `PUT` are real, `/services/{id}/sessions` is a stub until M3.4-B):
+**Services** (M3.1-B, #176; `GET /services`, `GET /services/{id}`, `POST`, `PUT` are real; `/services/{id}/sessions` is real since M3.4-E, #519):
 
 - No table links a service to a coach or a space, so both come from the service's upcoming `Scheduled` sessions: `coaches[]` is every coach of them (soonest first, `title` null until one is stored), `spaceName` is the space of the next one. A service without upcoming sessions has `coaches: []`, `spaceName: null`, `nextSession: null`.
 - `nextSession.spotsLeft` = capacity minus the `Approved` and `CancelRequested` bookings, never below 0.
@@ -248,6 +248,14 @@ Feature key: `gym.services`.
 - Staff are not notified of a cancel request yet (`IGymNotifier` only logs until M10.1-B, #174); they find it in the bookings list.
 - Both are activity-logged (`Booking` / `Withdrawn`, `Cancelled`, `CancelRequested`). Neither uses the Idempotency-Key: a repeat is a 409.
 
+`GET /services/{id}/sessions` (M3.4-E, #519), any member, `gym.services`:
+
+- `from` and `to` are gym-local dates, both included, at most 31 days (a range that ends before it starts is the same 422 `Session.RangeTooLong`); a gym without a time zone is 422 `Gym.TimeZoneRequired`. Sessions that start in that range come soonest first, all in one query.
+- The service is checked first: another gym's id, an unknown id and an inactive service (unless the caller has `services.manage`) are the same 404 `Service.NotFound`.
+- Every status is listed, so a cancelled session shows `status: Cancelled` and the app can grey it out. `spotsLeft` = capacity minus the `Approved`, `CancelRequested` and `Attended` bookings, never below 0 (a `Requested` one takes no place).
+- `myBookingId` and `myBookingStatus` are the caller's own OPEN booking of that session (Requested, Approved, CancelRequested or Attended; the newest if there are several). A withdrawn, rejected, cancelled or no-show booking is not shown, so the member can book that session again. Another member's booking is never shown.
+- `coachUserId` keeps only that coach's sessions.
+
 Attendance has no route of its own: the server marks a booking Attended when the booked member checks in, and staff correct it with `PUT /bookings/{id}/status`.
 
 ### M8 General channel and chats list (F22)
@@ -262,7 +270,7 @@ The General channel reuses the `/conversations/{id}` routes of the M8 Direct cha
 - Message `status` is `Sent`, `Deleted` (by the sender) or `Hidden` (by staff, shown as "removed by staff"). Messages of a member who left with the hide choice are left out of results.
 - `replyToStoryId` on General answers 422 `Message.StoryReplyNotAllowed`.
 - Server behaviour (M8.1-B): only an ACTIVE member of the gym may use the routes (a Pending, Left or Rejected person is refused with 401 `Auth.WorkspaceAccessRevoked`, a Personal workspace is 404 `Gym.NotFound`). The General channel is created on first use of `GET /conversations` (#193), one per gym; a direct chat id answers 404 `Conversation.NotFound` until direct chats exist (#196). A deleted message keeps its row but its text is never returned (empty `body`, `status` Deleted); the body is blanked in the database by the 30-day job (#246). Muting does not stop the live events: the app decides what to show.
-- Live events: the hub joins `gym_{workspaceId}` on connect only for an active member of a gym with `gym.chat` on, and takes the connection out of the group when the membership ends (leave, removal call the hook; the join-request routes do not, because a Pending person never joins the group). Suspension of the gym and the `gym.chat` switch turning off do not call it: an open connection stays in the group until it reconnects, and the next connect does not join it. User deactivation does not call it either, and the hub does not check the user on connect, so a deactivated user whose access token is still valid can connect and join the group (known gap, not changed here). After a token for another gym (switch workspace) the app must reconnect the hub.
+- Live events: the hub joins `gym_{workspaceId}` on connect only for an active member of a gym with `gym.chat` on, and takes the connection out of the group when the membership ends (leave, removal call the hook; the join-request routes do not, because a Pending person never joins the group). Suspension of the gym and the `gym.chat` switch turning off do not call it: an open connection stays in the group until it reconnects, and the next connect does not join it. User deactivation does not call it either: an open connection stays until it reconnects, but the hub refuses a deactivated or deleted user on connect (no `user_` group, no gym group), even with a still valid access token. After a token for another gym (switch workspace) the app must reconnect the hub.
 
 | Method | Route | Who | Request | Response | Errors |
 |---|---|---|---|---|---|
