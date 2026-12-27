@@ -195,6 +195,15 @@ class SessionTokens implements RefreshableTokenProvider {
 
   @override
   Future<bool> refreshAfterRejection(String? rejected) async {
+    final from = rejected == null ? null : accessTokenWorkspace(rejected);
+    // A request made for one gym is never sent again for another: not after a renewal or a switch that already
+    // moved the session, and not when one is still queued ahead of this one.
+    bool movedAway() {
+      final now = _workspaceId;
+      return from != null && now != null && from != now;
+    }
+
+    if (movedAway()) return false;
     // Another request already renewed it while this one was on its way.
     if (_access != null && _access != rejected) return true;
     try {
@@ -204,7 +213,7 @@ class SessionTokens implements RefreshableTokenProvider {
       if (error.code == _gymLostCode) return false;
       rethrow;
     }
-    return _access != null;
+    return _access != null && !movedAway();
   }
 
   Future<void> _refreshShared() =>
@@ -258,7 +267,13 @@ class SessionTokens implements RefreshableTokenProvider {
     try {
       await store.write(session.refreshToken);
     } on Object {
-      // Secure storage failed: the session goes on in memory; the next start asks for a sign-in if it is lost.
+      // The session goes on in memory, but the stored token is now one the server has replaced: sending it after a
+      // restart would look like theft and end every session. Remove it, so a restart asks for a sign-in instead.
+      try {
+        await store.clear();
+      } on Object {
+        // Storage is broken both ways; nothing more can be done here.
+      }
     }
   }
 
