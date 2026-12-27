@@ -69,6 +69,8 @@ export interface WorkspaceMembership {
     roleLevel: number
     isCurrent: boolean
     isWorkspaceActive: boolean
+    /** True when the person could open the staff dashboard in this gym (a platform admin, or a role with `dashboard.access` in a gym). */
+    hasDashboardAccess: boolean
     /** `WORKSPACE_KIND`: Personal (made by signing up) or Managed (made by the platform admin). */
     kind: number
     /** Branding (Phase 11): null until a workspace admin sets it. */
