@@ -52,6 +52,4 @@ public static class GymAdminSamples
         new(Lina.UserId, Lina.DisplayName, Lina.AvatarUrl, Now.AddHours(-20), GymMemberStatus.Pending, null, null, null),
         new(Tarek.UserId, Tarek.DisplayName, Tarek.AvatarUrl, Now.AddDays(-3), GymMemberStatus.Rejected, null, Now.AddDays(-2), Maya.DisplayName),
     ];
-
-    public static readonly GymDashboardDto Dashboard = new(MembersToday: 64, CheckInsToday: 71, BookingsToday: 18, OverdueDues: 9, OpenReports: 2, ComebackReturned: 6, ComebackTracking: 14);
 }

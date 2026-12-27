@@ -57,11 +57,4 @@ public sealed class GymAdminStubsController : ControllerBase
     [ProducesResponseType<BaseResponse<JoinDecisionDto>>(StatusCodes.Status200OK)]
     public ActionResult<BaseResponse<JoinDecisionDto>> RejectJoin(Guid userId, [FromBody] RejectJoinRequest request) =>
         this.StubOk(new JoinDecisionDto(userId, GymMemberStatus.Rejected, GymSamples.Now));
-
-    /// <summary>Dashboard tiles: members today, check-ins, bookings, overdue dues, open reports, comeback results.</summary>
-    [HttpGet("dashboard")]
-    [Stub]
-    [Authorize(Policy = PermissionCatalog.Policies.DashboardAccess)]
-    [ProducesResponseType<BaseResponse<GymDashboardDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<GymDashboardDto>> GetDashboard() => this.StubOk(GymAdminSamples.Dashboard);
 }

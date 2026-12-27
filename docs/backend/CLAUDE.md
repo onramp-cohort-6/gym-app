@@ -347,6 +347,9 @@ Every gym has a `GymSettings` row (key = workspace id) with a unique `JoinCode` 
 ### Staff members list (`GET /gyms/mine/members`, `GET /gyms/mine/members/{userId}`)
 `GymMembersController` (policy `users.read`, so Admin and Manager; Front desk uses the lookup and join-request routes), `GetGymMembersQuery`/`GetGymMemberQuery` over `IGymMemberQueryRepository` (`GymMemberQueryRepository`, read-only projections of the membership, user, role, `MemberProfile.MemberNumber`, `MemberPoints` and accepted `CheckIns`). The list is an offset page ordered by name (`PagedResponse`), filtered by `status` (default Active), `role` (name, case-insensitive) and `search` (name, username, member number, wildcards literal). A member with no `MemberPoints` row reads 0 points and the first level; last visit is the newest ACCEPTED check-in. The detail answers any status of a user who has a membership in the SESSION gym, else 404 `Member.NotFound`. `subscriptionStatus`, `currentSubscription` and `openDues` are null/empty until the M2 tables exist (#227); fill them there. `lookup`, `join-requests`, `approve` and `reject` are still stubs.
 
+### Dashboard tiles (`GET /gyms/mine/dashboard`, M1.12-B1)
+`GetGymDashboardQuery` over `IGymDashboardRepository`: active Member-role memberships, today's (gym-local) accepted check-ins and place-holding bookings, open or in-review report cases; dues and comeback are 0.
+
 ---
 
 ## Domain Model
