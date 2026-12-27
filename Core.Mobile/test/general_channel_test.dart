@@ -15,12 +15,13 @@ Future<ProviderContainer> openChannel(
   WidgetTester tester,
   FakeChannelRepository repository, {
   String language = 'en',
+  FakeChatStore? store,
 }) async {
   final container = ProviderContainer(
     overrides: [
       channelRepositoryProvider.overrideWithValue(repository),
       chatsRepositoryProvider.overrideWithValue(
-        FakeChatsRepository(latency: Duration.zero),
+        FakeChatsRepository(latency: Duration.zero, store: store),
       ),
     ],
   );
@@ -131,6 +132,30 @@ void main() {
     await tester.tap(find.byTooltip('Mute channel'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Unmute channel'), findsOneWidget);
+  });
+
+  testWidgets('muting the channel updates the chats list', (tester) async {
+    final store = FakeChatStore();
+    await openChannel(
+      tester,
+      FakeChannelRepository(muted: store.muted),
+      store: store,
+    );
+    await tester.tap(find.byTooltip('Mute channel'));
+    await tester.pumpAndSettle();
+    expect(store.muted, {'general'});
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Symbols.notifications_off), findsOneWidget);
+
+    await tester.tap(find.text('# General'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Unmute channel'));
+    await tester.pumpAndSettle();
+    expect(store.muted, isEmpty);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Symbols.notifications_off), findsNothing);
   });
 
   testWidgets('a muted conversation shows the icon and no unread badge', (

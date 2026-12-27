@@ -29,11 +29,14 @@ class FakeChannelRepository implements ChannelRepository {
     this.echoAfter,
     DateTime? now,
     this.failSend = false,
-  }) : _messages = _sample(now ?? DateTime.now());
+    Set<String>? muted,
+  }) : mutedIds = muted ?? {},
+       _messages = _sample(now ?? DateTime.now());
 
   final Duration latency;
 
-  final mutedIds = <String>{};
+  /// The ids of muted conversations; a test shares it with the chats fake.
+  final Set<String> mutedIds;
   final Duration? echoAfter;
   final bool failSend;
   final List<ChatMessage> _messages;
