@@ -12,6 +12,9 @@ public sealed record StaffSessionRow(
     string? SpaceName,
     int Booked);
 
+/// <summary>One session of a service as a member sees it: the staff row plus the member's own open booking, if any.</summary>
+public sealed record MemberSessionRow(StaffSessionRow Row, Guid? MyBookingId, BookingStatus? MyBookingStatus);
+
 /// <summary>Sessions, series and the checks that need other sessions. Every read is subject to the tenancy filter.</summary>
 public interface ISessionRepository
 {
@@ -54,6 +57,13 @@ public interface ISessionRepository
         DateTimeOffset from, DateTimeOffset to, Guid? serviceId, Guid? coachUserId, Guid? spaceId, SessionStatus? status,
         CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Not tracked: the sessions of one service that start in [<paramref name="from"/>, <paramref name="to"/>), soonest first, with the
+    /// places taken and the caller's own open booking (Requested, Approved, CancelRequested or Attended; the newest if several). One query.
+    /// </summary>
+    Task<List<MemberSessionRow>> ListForMemberAsync(
+        Guid serviceId, DateTimeOffset from, DateTimeOffset to, Guid? coachUserId, Guid memberUserId, CancellationToken cancellationToken = default);
+
     /// <summary>Does the member hold a Requested, Approved, CancelRequested or Attended booking for the session?</summary>
     Task<bool> HasOpenBookingAsync(Guid sessionId, Guid memberUserId, CancellationToken cancellationToken = default);
 
@@ -68,6 +78,12 @@ public interface ISessionRepository
 
     /// <summary>Does the person coach a scheduled session that starts after <paramref name="now"/>?</summary>
     Task<bool> HasFutureSessionsAsCoachAsync(Guid coachUserId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>Not tracked: a booking of the session gym, to learn its session before taking the lock.</summary>
+    Task<Booking?> PeekBookingAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Tracked booking of the session gym, or null. Call it inside <c>RunExclusiveAsync</c> after the lock.</summary>
+    Task<Booking?> GetBookingAsync(Guid id, CancellationToken cancellationToken = default);
 
     void Add(Booking booking);
 
