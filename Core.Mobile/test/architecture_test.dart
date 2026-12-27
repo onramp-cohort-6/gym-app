@@ -54,7 +54,10 @@ void main() {
       for (final file in Directory('lib').listSync(recursive: true))
         if (file is File &&
             file.path.endsWith('.dart') &&
-            file.readAsStringSync().contains('FakeAuthRepository'))
+            const [
+              'FakeAuthRepository',
+              'FakeInviteRepository',
+            ].any(file.readAsStringSync().contains))
           file.path,
     ];
 

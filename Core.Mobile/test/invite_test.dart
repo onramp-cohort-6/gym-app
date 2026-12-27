@@ -9,6 +9,8 @@ import 'package:gymhive/features/invite/invite_providers.dart';
 import 'package:gymhive/features/invite/invite_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_invite_repository.dart';
+
 class _Failing extends FakeInviteRepository {
   const _Failing() : super(latency: Duration.zero);
 
