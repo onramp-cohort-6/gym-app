@@ -234,6 +234,83 @@ public sealed class ChatHubTests(PgContainerFixture pg) : IntegrationTestBase(pg
         }
     }
 
+    /// <summary>Connects a phone and reports whether the hub closed the connection within a few seconds.</summary>
+    private static async Task<bool> HubClosedConnectionAsync(ApiHost api, Phone phone)
+    {
+        try
+        {
+            await using var client = await HubTestClient.ConnectAsync(api.Client.BaseAddress!, phone.Token);
+            return await Task.WhenAny(client.Closed, Task.Delay(TimeSpan.FromSeconds(5))) == client.Closed;
+        }
+        catch (Exception ex) when (ex is System.Net.WebSockets.WebSocketException or InvalidOperationException or HttpRequestException)
+        {
+            return true;
+        }
+    }
+
+    /// <summary>A deactivated account with a still valid access token is refused on connect: the hub closes the connection and the person joins no gym group.</summary>
+    [Fact]
+    public async Task A_deactivated_user_is_refused_on_connect()
+    {
+        await using var api = await ApiHost.StartAsync(pg.ConnectionString);
+        var (gymId, _) = await SeedGymAsync();
+        var member = await SeedPhoneAsync(gymId, GymRoles.MemberId);
+        await using (var db = SeedDb())
+        {
+            (await db.Users.SingleAsync(u => u.Id == member.UserId)).IsActive = false;
+            await db.SaveChangesAsync();
+        }
+
+        Assert.True(await HubClosedConnectionAsync(api, member));
+        Assert.False(await JoinedGymGroupAsync(api, member, gymId));
+    }
+
+    /// <summary>A soft-deleted account with a still valid access token is refused on connect too.</summary>
+    [Fact]
+    public async Task A_deleted_user_is_refused_on_connect()
+    {
+        await using var api = await ApiHost.StartAsync(pg.ConnectionString);
+        var (gymId, _) = await SeedGymAsync();
+        var member = await SeedPhoneAsync(gymId, GymRoles.MemberId);
+        await using (var db = SeedDb())
+        {
+            (await db.Users.SingleAsync(u => u.Id == member.UserId)).IsDeleted = true;
+            await db.SaveChangesAsync();
+        }
+
+        Assert.True(await HubClosedConnectionAsync(api, member));
+        Assert.False(await JoinedGymGroupAsync(api, member, gymId));
+    }
+
+    /// <summary>A deactivated platform admin is refused too: the hub checks the real person in the token (also the one behind a support session), whatever the role.</summary>
+    [Fact]
+    public async Task A_deactivated_platform_admin_is_refused_on_connect()
+    {
+        await using var api = await ApiHost.StartAsync(pg.ConnectionString);
+        var (gymId, _) = await SeedGymAsync();
+        var admin = await SeedPhoneAsync(gymId, AdminRoleId);
+        await using (var db = SeedDb())
+        {
+            var user = await db.Users.SingleAsync(u => u.Id == admin.UserId);
+            user.IsPlatformAdmin = true;
+            user.IsActive = false;
+            await db.SaveChangesAsync();
+        }
+
+        Assert.True(await HubClosedConnectionAsync(api, admin));
+    }
+
+    /// <summary>Control: an active account stays connected, so the refusal above is not just a slow or broken hub.</summary>
+    [Fact]
+    public async Task An_active_user_stays_connected()
+    {
+        await using var api = await ApiHost.StartAsync(pg.ConnectionString);
+        var (gymId, _) = await SeedGymAsync();
+        var member = await SeedPhoneAsync(gymId, GymRoles.MemberId);
+
+        Assert.False(await HubClosedConnectionAsync(api, member));
+    }
+
     /// <summary>Control for the "does not rejoin" tests: an active member of a usable gym with chat on does join the gym group on connect.</summary>
     [Fact]
     public async Task An_active_member_joins_the_gym_group_on_connect()

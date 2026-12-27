@@ -311,6 +311,24 @@ void main() {
       expect(tokens.refreshTokenForLogout, 'refresh-2');
     });
 
+    test('when the new token cannot be saved, the old one is removed, so a restart asks for a sign-in', () async {
+      await startSession(lives: const Duration(seconds: 30));
+      store.failWrites = true;
+
+      await tokens.accessToken();
+
+      // The stored token is the one the server just replaced: it must not be left to be sent after a restart.
+      expect(store.value, isNull);
+      final restarted = SessionTokens(
+        store: store,
+        refresh: (_) async => throw StateError('must not be called'),
+        switchWorkspace: (_, _) async => throw StateError('not used'),
+      );
+      addTearDown(restarted.dispose);
+      expect(await restarted.restore(), isFalse);
+      expect(restarted.hasSession, isFalse);
+    });
+
     test('a failed clear still ends the session and fires expired', () async {
       await startSession(lives: const Duration(seconds: 30));
       onRefresh = (_) async => throw unauthorized;
@@ -376,6 +394,29 @@ void main() {
       onRefresh = (_) async => sessionOf(inGym('gym-b', 'new'), 'refresh-1');
 
       expect(await tokens.refreshAfterRejection(old), isFalse);
+    });
+
+    test('a request made in the old gym is not sent again after the session moved on, even if another request renewed it', () async {
+      final old = inGym('gym-a', 'old');
+      await tokens.start(sessionOf(old, 'refresh-0'));
+      onRefresh = (_) async => sessionOf(inGym('gym-b', 'new'), 'refresh-1');
+      // The first refused request triggers the renewal, which lands in gym B.
+      expect(await tokens.refreshAfterRejection(old), isFalse);
+
+      // A second request, made in gym A, is refused after the renewal finished: the token held now is another gym's.
+      expect(await tokens.refreshAfterRejection(old), isFalse);
+      expect(refreshCalls, ['refresh-0']);
+    });
+
+    test('a request made in the gym the session is in still gets the renewed token', () async {
+      final old = inGym('gym-a', 'old');
+      await tokens.start(sessionOf(old, 'refresh-0'));
+      onRefresh = (_) async => sessionOf(inGym('gym-a', 'new'), 'refresh-1');
+      expect(await tokens.refreshAfterRejection(old), isTrue);
+
+      // Another request that was refused with the same old token: already renewed, no second refresh.
+      expect(await tokens.refreshAfterRejection(old), isTrue);
+      expect(refreshCalls, ['refresh-0']);
     });
 
     test('a refresh in the same gym, and a switch to another gym, are not a loss', () async {

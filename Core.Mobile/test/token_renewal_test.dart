@@ -195,4 +195,32 @@ void main() {
     expect(refreshCalls, 1);
     expect(lost, ['gym-b']);
   });
+
+  test('two requests in flight in the old gym: neither is sent again in the new one', () async {
+    final old = fakeJwt(
+      now.add(const Duration(minutes: 10)),
+      'revoked',
+      'gym-a',
+    );
+    await tokens.start(sessionOf(old, 'refresh-0'));
+    accepted = fakeJwt(now.add(const Duration(minutes: 15)), 'new', 'gym-b');
+    onRefresh = () async => sessionOf(accepted, 'refresh-1');
+
+    final first = dio.get<Object?>('/api/v1/a');
+    final second = dio.get<Object?>('/api/v1/b');
+    final results = await Future.wait([
+      first.then<Object?>((r) => r, onError: (Object e) => e),
+      second.then<Object?>((r) => r, onError: (Object e) => e),
+    ]);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(results, everyElement(isA<DioException>()));
+    // Each went out once, in gym A, and was refused; nothing went out in gym B.
+    expect(adapter.requests, hasLength(2));
+    expect(
+      adapter.requests.map((r) => r.headers['Authorization']),
+      everyElement('Bearer $old'),
+    );
+    expect(refreshCalls, 1);
+  });
 }
