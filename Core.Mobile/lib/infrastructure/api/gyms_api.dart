@@ -45,14 +45,21 @@ class JoinAnswer {
   final bool pending;
 }
 
+/// One gym of the member and whether staff have not approved the join yet.
+class MyGymEntry {
+  const MyGymEntry({required this.gym, required this.pending});
+
+  final platform.WorkspaceMembershipResponse gym;
+  final bool pending;
+}
+
 /// The member's gyms and gym profile (M1). Every method throws [ApiException] on failure.
 ///
 /// Serves:
 /// - `JoinGymRepository` (#505): `join` is [join]. There is no preview step in the app yet, so [preview] is unused.
 ///   `requestStatus` waits for #268: the gym list has no membership status yet.
-/// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). The answer has no
-///   `membershipStatus` yet (doc-only until #267), so pending gyms (#268) cannot be shown. `switchTo` waits for
-///   the sign-in item (native refresh tokens).
+/// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). A pending gym is told by
+///   `membershipStatus` (#539), read from the raw answer by [myGymEntries], so it works before and after #539.
 /// - `LeaveGymRepository.leave` (#82) through [leave]. It always leaves the SESSION gym; the next gym comes from
 ///   [myGyms] afterwards. `currentGym` is a row of [myGyms].
 /// - `InviteRepository.myCode` (#83) through [inviteCode].
@@ -109,6 +116,34 @@ class GymsApi {
   Future<List<platform.WorkspaceMembershipResponse>> myGyms() => guard(
     () async => requirePayload((await _platform.authGetMyWorkspaces()).payload),
   );
+
+  /// [myGyms] with the membership status of each gym.
+  ///
+  /// Read by hand, not through the generated client, so it works before and after the answer types
+  /// `membershipStatus` (#539): the field is read from the raw JSON either way. A row without it is an
+  /// active membership.
+  Future<List<MyGymEntry>> myGymEntries() => guard(() async {
+    final response = await _dio.get<Object?>('/api/v1/Auth/my-workspaces');
+    final body = response.data;
+    final payload = body is Map ? body['payload'] : null;
+    if (payload is! List) {
+      throw const ApiException(kind: ApiFailureKind.unreadable);
+    }
+    try {
+      return [
+        for (final row in payload)
+          if (row is Map)
+            MyGymEntry(
+              gym: platform.WorkspaceMembershipResponse.fromJson(
+                row.cast<String, Object?>(),
+              ),
+              pending: '${row['membershipStatus']}'.toLowerCase() == 'pending',
+            ),
+      ];
+    } on Object {
+      throw const ApiException(kind: ApiFailureKind.unreadable);
+    }
+  });
 
   /// Leaves the session gym. [hideMyContent] hides the member's posts, comments and chat messages. 409
   /// `Workspace.SoleAdmin` for the gym's only admin.
