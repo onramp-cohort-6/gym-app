@@ -6242,6 +6242,100 @@
               }
             }
           }
+        },
+        {
+          "name": "Get Join Requests",
+          "description": "Needs checkin.manage (Admin, Manager, Front desk). Offset page; status Pending (default) or Rejected.",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/join-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "join-requests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                },
+                {
+                  "key": "status",
+                  "value": "Pending",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve Join",
+          "description": "Needs checkin.manage. Pending only: becomes Active. 404 Member.NotFound, 409 Member.NotPending.",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members/{{userId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members",
+                "{{userId}}",
+                "approve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reject Join",
+          "description": "Needs checkin.manage. Pending only: becomes Rejected. The reason (max 200) goes only into the notification, it is not stored. 404 Member.NotFound, 409 Member.NotPending.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members/{{userId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members",
+                "{{userId}}",
+                "reject"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Please ask at the front desk\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },

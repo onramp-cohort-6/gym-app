@@ -1098,7 +1098,7 @@ export interface paths {
             path?: never
             cookie?: never
         }
-        get: operations['GymAdmin_GetJoinRequests']
+        get: operations['GymJoinRequests_GetJoinRequests']
         put?: never
         post?: never
         delete?: never
@@ -1116,7 +1116,7 @@ export interface paths {
         }
         get?: never
         put?: never
-        post: operations['GymAdmin_ApproveJoin']
+        post: operations['GymJoinRequests_ApproveJoin']
         delete?: never
         options?: never
         head?: never
@@ -1132,7 +1132,7 @@ export interface paths {
         }
         get?: never
         put?: never
-        post: operations['GymAdmin_RejectJoin']
+        post: operations['GymJoinRequests_RejectJoin']
         delete?: never
         options?: never
         head?: never
@@ -2873,16 +2873,6 @@ export interface components {
             }
             code?: null | string
         }
-        BaseResponseOfGuid: {
-            /** Format: uuid */
-            payload?: string
-            status?: boolean
-            message?: null | string
-            errors?: null | {
-                [key: string]: string[]
-            }
-            code?: null | string
-        }
         BaseResponseOfGymDashboardDto: {
             payload?: null | components['schemas']['GymDashboardDto']
             status?: boolean
@@ -2931,6 +2921,15 @@ export interface components {
         }
         BaseResponseOfJoinCodeDto: {
             payload?: null | components['schemas']['JoinCodeDto']
+            status?: boolean
+            message?: null | string
+            errors?: null | {
+                [key: string]: string[]
+            }
+            code?: null | string
+        }
+        BaseResponseOfJoinGymResult: {
+            payload?: null | components['schemas']['JoinGymResult']
             status?: boolean
             message?: null | string
             errors?: null | {
@@ -4386,6 +4385,11 @@ export interface components {
         }
         JoinGymByCodeCommand: {
             code: string
+        }
+        JoinGymResult: {
+            /** Format: uuid */
+            gymId: string
+            status: components['schemas']['GymMemberStatus']
         }
         JoinPreviewDto: {
             gymName: string
@@ -5872,9 +5876,9 @@ export interface operations {
                     [name: string]: unknown
                 }
                 content: {
-                    'text/plain': components['schemas']['BaseResponseOfGuid']
-                    'application/json': components['schemas']['BaseResponseOfGuid']
-                    'text/json': components['schemas']['BaseResponseOfGuid']
+                    'text/plain': components['schemas']['BaseResponseOfJoinGymResult']
+                    'application/json': components['schemas']['BaseResponseOfJoinGymResult']
+                    'text/json': components['schemas']['BaseResponseOfJoinGymResult']
                 }
             }
         }
@@ -8050,7 +8054,7 @@ export interface operations {
             }
         }
     }
-    GymAdmin_GetJoinRequests: {
+    GymJoinRequests_GetJoinRequests: {
         parameters: {
             query?: {
                 page?: number
@@ -8076,7 +8080,7 @@ export interface operations {
             }
         }
     }
-    GymAdmin_ApproveJoin: {
+    GymJoinRequests_ApproveJoin: {
         parameters: {
             query?: never
             header?: never
@@ -8100,7 +8104,7 @@ export interface operations {
             }
         }
     }
-    GymAdmin_RejectJoin: {
+    GymJoinRequests_RejectJoin: {
         parameters: {
             query?: never
             header?: never
