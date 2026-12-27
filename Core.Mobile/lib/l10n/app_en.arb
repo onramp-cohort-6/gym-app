@@ -331,6 +331,7 @@
   "serviceMinutes": "{n} min",
   "serviceNoSessions": "No upcoming sessions.",
   "servicesEmptyTitle": "No services here yet",
+  "servicesShowMore": "Show more",
   "servicesEmptyMessage": "Nothing matches this filter.",
   "priceIncluded": "Included",
   "servicePayAtClub": "Pay at club",

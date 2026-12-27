@@ -2,11 +2,8 @@ import 'package:gymhive/features/services/services_models.dart';
 import 'package:gymhive/infrastructure/api/bookings_api.dart'
     show GymDate, GymTime;
 
-/// `GET /services`, `GET /services/{id}` and the withdraw and cancel calls (still stubs). The sessions are `SessionsRepository`; booking and My bookings are `BookingsRepository`.
+/// the withdraw and cancel calls (still stubs, #511). The services are `ServiceCatalogRepository`, the sessions `SessionsRepository`, booking and My bookings `BookingsRepository`.
 abstract interface class ServicesRepository {
-  Future<List<Service>> services();
-  Future<Service> service(String id);
-
   /// `POST /bookings/{id}/withdraw`: only while Requested.
   Future<void> withdraw(String bookingId);
 
@@ -210,7 +207,14 @@ class FakeServicesRepository implements ServicesRepository {
 
   Service _build(int index, {bool withNext = true}) {
     final entry = _catalog[index];
-    final next = _generate(index).where((s) => s.isBookable).firstOrNull;
+    final first = _generate(index).where((s) => s.isBookable).firstOrNull;
+    final next = first == null
+        ? null
+        : NextSession(
+            id: first.id,
+            startsAt: first.startsAt,
+            spotsLeft: first.spotsLeft,
+          );
     return Service(
       id: entry.id,
       name: entry.name,
@@ -226,13 +230,13 @@ class FakeServicesRepository implements ServicesRepository {
     );
   }
 
-  @override
+  /// The sample services; the services tests serve them.
   Future<List<Service>> services() async {
     await Future<void>.delayed(latency);
     return [for (var i = 0; i < _catalog.length; i++) _build(i)];
   }
 
-  @override
+  /// One sample service.
   Future<Service> service(String id) async {
     await Future<void>.delayed(latency);
     final index = _catalog.indexWhere((s) => s.id == id);

@@ -12,11 +12,19 @@ String _language(BuildContext context) =>
 String priceText(BuildContext context, Service service) {
   final price = service.price;
   if (price == null) return AppLocalizations.of(context).priceIncluded;
-  return NumberFormat.simpleCurrency(
-    locale: _language(context),
-    name: service.currency,
-    decimalDigits: price == price.roundToDouble() ? 0 : 2,
-  ).format(price);
+  final digits = price == price.roundToDouble() ? 0 : 2;
+  final currency = service.currency;
+  return (currency == null
+          ? NumberFormat.decimalPatternDigits(
+              locale: _language(context),
+              decimalDigits: digits,
+            )
+          : NumberFormat.simpleCurrency(
+              locale: _language(context),
+              name: currency,
+              decimalDigits: digits,
+            ))
+      .format(price);
 }
 
 String dayText(BuildContext context, DateTime date) =>

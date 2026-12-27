@@ -12,6 +12,7 @@ import 'package:gymhive/infrastructure/api/bookings_api.dart'
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_api.dart';
+import 'support/fake_service_catalog_repository.dart';
 
 Map<String, Object?> _row(
   String id, {
@@ -82,10 +83,11 @@ Future<void> _open(
   SessionsRepository sessions, {
   String language = 'en',
 }) async {
+  final services = FakeServicesRepository(latency: Duration.zero);
   final container = ProviderContainer(
     overrides: [
-      servicesRepositoryProvider.overrideWithValue(
-        FakeServicesRepository(latency: Duration.zero),
+      serviceCatalogRepositoryProvider.overrideWithValue(
+        FakeServiceCatalogRepository(services),
       ),
       sessionsRepositoryProvider.overrideWithValue(sessions),
     ],

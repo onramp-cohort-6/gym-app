@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/services/services_models.dart';
 import 'package:gymhive/features/services/bookings_repository.dart';
+import 'package:gymhive/features/services/service_catalog_repository.dart';
 import 'package:gymhive/features/services/services_repository.dart';
 import 'package:gymhive/features/services/sessions_repository.dart';
 import 'package:gymhive/infrastructure/api/bookings_api.dart'
     show bookingsApiProvider, newIdempotencyKey;
+import 'package:gymhive/infrastructure/api/gyms_api.dart' show gymsApiProvider;
 
 final servicesRepositoryProvider = Provider<ServicesRepository>(
   (ref) => FakeServicesRepository(),
@@ -24,17 +26,83 @@ final bookingsRepositoryProvider = Provider<BookingsRepository>(
 /// Whether withdraw and cancel request work. They show nothing and call nothing until #511 connects them.
 final bookingActionsAvailableProvider = Provider<bool>((ref) => false);
 
-final servicesProvider = FutureProvider.autoDispose<List<Service>>((ref) {
-  ref.watch(activeGymIdProvider);
-  return ref.watch(servicesRepositoryProvider).services();
-});
+final serviceCatalogRepositoryProvider = Provider<ServiceCatalogRepository>(
+  (ref) => RealServiceCatalogRepository(
+    ref.watch(bookingsApiProvider),
+    () async {
+      // The gym's currency is on the member's gym list. Without it prices show as plain numbers.
+      try {
+        final gymId = ref.read(activeGymIdProvider);
+        final gyms = await ref.read(gymsApiProvider).myGyms();
+        return gyms.where((g) => g.workspaceId == gymId).firstOrNull?.currency;
+      } on Object {
+        return null;
+      }
+    },
+  ),
+);
+
+/// The kind filter of the services list: null is all.
+final serviceKindFilterProvider =
+    NotifierProvider.autoDispose<ServiceKindFilter, ServiceKind?>(
+      ServiceKindFilter.new,
+    );
+
+class ServiceKindFilter extends Notifier<ServiceKind?> {
+  @override
+  ServiceKind? build() => null;
+
+  void select(ServiceKind? kind) => state = kind;
+}
+
+/// `GET /services` for one kind: the rows loaded so far and the cursor of the next page. Services belong to one gym,
+/// so a gym switch loads them again.
+final servicesProvider = AsyncNotifierProvider.autoDispose
+    .family<ServicesNotifier, ServicePage, ServiceKind?>(ServicesNotifier.new);
+
+class ServicesNotifier extends AsyncNotifier<ServicePage> {
+  ServicesNotifier(this.kind);
+
+  final ServiceKind? kind;
+  bool _isLoadingMore = false;
+
+  @override
+  Future<ServicePage> build() {
+    ref.watch(activeGymIdProvider);
+    return ref.watch(serviceCatalogRepositoryProvider).services(kind: kind);
+  }
+
+  /// Adds the next page. Does nothing while loading or on the last page.
+  Future<void> loadMore() async {
+    final current = state.value;
+    final cursor = current?.nextCursor;
+    if (current == null || cursor == null || _isLoadingMore) return;
+    _isLoadingMore = true;
+    try {
+      final page = await ref
+          .read(serviceCatalogRepositoryProvider)
+          .services(kind: kind, cursor: cursor);
+      if (!ref.mounted || !identical(state.value, current)) return;
+      state = AsyncData(
+        ServicePage(
+          items: [...current.items, ...page.items],
+          nextCursor: page.nextCursor,
+        ),
+      );
+    } on Object {
+      // Keep what is loaded. The button is still there to try again.
+    } finally {
+      _isLoadingMore = false;
+    }
+  }
+}
 
 final serviceProvider = FutureProvider.autoDispose.family<Service, String>((
   ref,
   id,
 ) {
   ref.watch(activeGymIdProvider);
-  return ref.watch(servicesRepositoryProvider).service(id);
+  return ref.watch(serviceCatalogRepositoryProvider).service(id);
 });
 
 final sessionsProvider = FutureProvider.autoDispose
