@@ -15,8 +15,17 @@ class ForgotPasswordPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final available = ref.watch(selfServiceAuthAvailableProvider);
     final state = ref.watch(forgotPasswordProvider);
     final notifier = ref.read(forgotPasswordProvider.notifier);
+
+    if (!available) {
+      return AuthLayout(
+        title: l10n.screenForgotPassword,
+        subtitle: l10n.forgotSubtitle,
+        children: [AuthComingSoon(onBack: () => context.pop())],
+      );
+    }
 
     if (state.status == ActionStatus.success) {
       final email = state.sentTo!;

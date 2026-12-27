@@ -157,6 +157,10 @@
   "authErrorUsernameTaken": "This username is taken. Try another one.",
   "authErrorResetUnavailable": "Password reset by email is not available right now.",
   "authErrorNetwork": "Could not reach the server. Check your connection and try again.",
+  "authErrorTwoFactor": "This account uses two-factor sign-in, which the app does not support yet. Sign in on the website for now.",
+  "authErrorPasswordChange": "You need to change your password before you can use the app. Do it on the website, then sign in again.",
+  "authErrorFailed": "Something went wrong. Try again in a moment.",
+  "authComingSoon": "This is not available in the app yet. For now, use the website.",
   "validationPasswordMin": "Use at least {min} characters.",
   "forgotSentMessage": "If an account exists for {email}, reset instructions have been sent.",
   "@validationPasswordMin": {
