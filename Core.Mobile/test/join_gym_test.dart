@@ -18,9 +18,11 @@ Future<ProviderContainer> pumpNoGym(
   String language = 'en',
   MembershipStatus status = MembershipStatus.none,
   JoinGymRepository? repository,
+  bool approvalCheck = true,
 }) async {
   final container = ProviderContainer(
     overrides: [
+      approvalCheckAvailableProvider.overrideWithValue(approvalCheck),
       joinGymRepositoryProvider.overrideWithValue(
         repository ?? FakeJoinGymRepository(latency: Duration.zero),
       ),
@@ -112,7 +114,7 @@ void main() {
     final repository = FakeJoinGymRepository(latency: Duration.zero);
     final container = await pumpNoGym(tester, repository: repository);
     await joinWith(tester, 'abc123');
-    expect(repository.joined, ['abc123']);
+    expect(repository.joined, ['ABC123']);
     expect(
       container.read(sessionProvider).membershipStatus,
       MembershipStatus.active,
@@ -175,6 +177,28 @@ void main() {
       find.text('Not approved yet. We will let you know.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the code is upper-cased and the allowed characters are named', (
+    tester,
+  ) async {
+    final repository = FakeJoinGymRepository(latency: Duration.zero);
+    await pumpNoGym(tester, repository: repository);
+    expect(
+      find.text('Letters A to Z, numbers 0 to 9 and hyphens.'),
+      findsOneWidget,
+    );
+    await joinWith(tester, 'abc123');
+    expect(repository.joined, ['ABC123']);
+  });
+
+  testWidgets('no status button while the status cannot be read', (
+    tester,
+  ) async {
+    await pumpNoGym(tester, approvalCheck: false);
+    await joinWith(tester, 'approve');
+    expect(find.text('WAITING FOR STAFF APPROVAL'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Check status'), findsNothing);
   });
 
   testWidgets('a member who has a gym keeps it while a second gym reviews', (

@@ -40,9 +40,13 @@ class _CodeFormState extends State<CodeForm> {
             label: l10n.fieldJoinCode,
             controller: _code,
             textInputAction: TextInputAction.done,
+            helperText: l10n.joinCodeHelp,
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9-]')),
               LengthLimitingTextInputFormatter(20),
+              TextInputFormatter.withFunction(
+                (_, value) => value.copyWith(text: value.text.toUpperCase()),
+              ),
             ],
             onSubmitted: (_) => _submit(),
             validator: (v) => (v == null || v.trim().isEmpty)

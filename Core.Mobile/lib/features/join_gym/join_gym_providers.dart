@@ -13,6 +13,9 @@ final joinGymRepositoryProvider = Provider<JoinGymRepository>(
   ),
 );
 
+/// Whether "Check status" can ask anything. Off until #268 gives the gym list a membership status.
+final approvalCheckAvailableProvider = Provider<bool>((ref) => false);
+
 /// `joined` is a member now and the app is in the gym; `pending` waits for staff approval.
 enum JoinStatus { idle, joining, joined, pending, failure }
 

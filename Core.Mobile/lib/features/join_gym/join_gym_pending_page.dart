@@ -89,7 +89,7 @@ class _JoinGymPendingPageState extends ConsumerState<JoinGymPendingPage> {
                   label: l10n.pendingJoinAnother,
                   onPressed: () => leaveRejectedRequest(ref),
                 )
-              else
+              else if (ref.watch(approvalCheckAvailableProvider))
                 AppButton(
                   label: l10n.pendingCheck,
                   variant: AppButtonVariant.secondary,

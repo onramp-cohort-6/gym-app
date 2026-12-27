@@ -183,6 +183,7 @@
   "joinErrorAlreadyMember": "You are already a member of this gym.",
   "joinErrorNetwork": "Could not reach the server. Check your connection and try again.",
   "joinSubmit": "Join gym",
+  "joinCodeHelp": "Letters A to Z, numbers 0 to 9 and hyphens.",
   "joinErrorNotAllowed": "This account cannot join a gym.",
   "joinErrorTooMany": "Too many tries. Wait a minute and try again.",
   "joinErrorNotOpened": "You joined the gym, but the app could not open it. Check your connection and try again.",
