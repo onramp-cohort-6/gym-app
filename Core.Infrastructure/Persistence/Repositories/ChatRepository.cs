@@ -155,20 +155,29 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
         if (conversationIds.Count == 0)
             return [];
 
-        var newest = dbContext.Messages.AsNoTracking()
-            .Where(m => conversationIds.Contains(m.ConversationId))
-            .Where(m => !dbContext.WorkspaceMemberships.Any(w =>
-                w.UserId == m.SenderUserId && w.WorkspaceId == m.WorkspaceId && w.ContentHiddenAt != null
-                                   && m.SentAt <= (w.LeftAt ?? w.ContentHiddenAt)))
-            .Where(m => m.Id == dbContext.Messages
-                .Where(x => x.ConversationId == m.ConversationId
-                            && !dbContext.WorkspaceMemberships.Any(w =>
-                                w.UserId == x.SenderUserId && w.WorkspaceId == x.WorkspaceId && w.ContentHiddenAt != null
-                                   && x.SentAt <= (w.LeftAt ?? w.ContentHiddenAt)))
-                .OrderByDescending(x => x.SentAt).ThenByDescending(x => x.Id)
-                .Select(x => x.Id).First());
+        // One top-1 read per conversation, newest visible first: the work follows the number of conversations asked for, never the
+        // number of messages in them (index ConversationId, SentAt).
+        var newestIds = await dbContext.Conversations.AsNoTracking()
+            .Where(c => conversationIds.Contains(c.Id))
+            .Select(c => new
+            {
+                ConversationId = c.Id,
+                MessageId = dbContext.Messages
+                    .Where(x => x.ConversationId == c.Id
+                                && !dbContext.WorkspaceMemberships.Any(w =>
+                                    w.UserId == x.SenderUserId && w.WorkspaceId == x.WorkspaceId && w.ContentHiddenAt != null
+                                    && x.SentAt <= (w.LeftAt ?? w.ContentHiddenAt)))
+                    .OrderByDescending(x => x.SentAt).ThenByDescending(x => x.Id)
+                    .Select(x => (Guid?)x.Id).FirstOrDefault(),
+            })
+            .Where(x => x.MessageId != null)
+            .ToListAsync(cancellationToken);
+        if (newestIds.Count == 0)
+            return [];
 
-        var rows = await newest
+        var wanted = newestIds.Select(x => x.MessageId!.Value).ToList();
+        var rows = await dbContext.Messages.AsNoTracking()
+            .Where(m => wanted.Contains(m.Id))
             .Join(dbContext.Users, m => m.SenderUserId, u => u.Id, (m, u) => new
             {
                 m.ConversationId,
