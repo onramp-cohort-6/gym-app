@@ -19,11 +19,15 @@ bool isGymWorkspace(WorkspaceMembershipResponse w) =>
     w.kind.value == _managedKind;
 
 /// A session that opened on a gym keeps that gym. One that opened on the Personal workspace (or on a gym that is
-/// suspended) goes to the first active gym alphabetically. Without an active gym there is none.
-GymChoice chooseGym(List<WorkspaceMembershipResponse> workspaces) {
+/// suspended) goes to the first active gym alphabetically. A gym the member has only asked to join (pending) is
+/// never chosen: the API refuses to switch into it. Without an active gym there is none.
+GymChoice chooseGym(List<MyGymEntry> entries) {
   final gyms = [
-    for (final w in workspaces)
-      if (w.kind.value == _managedKind && w.isWorkspaceActive) w,
+    for (final e in entries)
+      if (e.gym.kind.value == _managedKind &&
+          e.gym.isWorkspaceActive &&
+          !e.pending)
+        e.gym,
   ];
   if (gyms.isEmpty) return const GymChoice();
   for (final gym in gyms) {
