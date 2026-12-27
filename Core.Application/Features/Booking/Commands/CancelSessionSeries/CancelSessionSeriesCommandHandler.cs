@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
@@ -11,6 +12,7 @@ public sealed class CancelSessionSeriesCommandHandler(
     ICallerContextService callerContextService,
     ISessionRepository sessions,
     IGymNotifier notifier,
+    ILogger<CancelSessionSeriesCommandHandler> logger,
     IActivityLogService activityLogService) : IRequestHandler<CancelSessionSeriesCommand, Result<SeriesCancelledDto>>
 {
     public async Task<Result<SeriesCancelledDto>> Handle(CancelSessionSeriesCommand command, CancellationToken cancellationToken)
@@ -49,10 +51,10 @@ public sealed class CancelSessionSeriesCommandHandler(
         var members = bookings.Select(b => b.MemberUserId).Distinct().ToList();
         if (command.Request.NotifyMembers && members.Count > 0)
         {
-            await notifier.NotifyAsync(new GymNotification(
+            await notifier.TryAsync(new GymNotification(
                 caller.WorkspaceId, members, NotificationType.Warning, "Sessions cancelled",
                 string.IsNullOrWhiteSpace(command.Request.Reason) ? "A weekly class was cancelled." : command.Request.Reason.Trim(),
-                "SessionSeries", series.Id), cancellationToken);
+                "SessionSeries", series.Id), logger, $"Series {series.Id} cancel", cancellationToken);
         }
 
         return Result<SeriesCancelledDto>.Success(new SeriesCancelledDto(series.Id, done.Value.Count));

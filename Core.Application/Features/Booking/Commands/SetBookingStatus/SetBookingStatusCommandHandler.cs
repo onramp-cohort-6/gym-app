@@ -80,16 +80,9 @@ public sealed class SetBookingStatusCommandHandler(
         var message = Message(previous, target);
         if (message is { } text)
         {
-            // The move is already saved: a failing notifier must never turn it into an error for staff.
-            try
-            {
-                await notifier.NotifyAsync(new GymNotification(
-                    caller.WorkspaceId, [saved.MemberUserId], text.Type, text.Title, text.Body, "Booking", saved.Id), cancellationToken);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.LogError(ex, "Booking {BookingId} moved to {Status} but the member could not be notified", saved.Id, target);
-            }
+            await notifier.TryAsync(new GymNotification(
+                caller.WorkspaceId, [saved.MemberUserId], text.Type, text.Title, text.Body, "Booking", saved.Id),
+                logger, $"Booking {saved.Id} move to {target}", cancellationToken);
         }
 
         return Result<BookingDecisionDto>.Success(new BookingDecisionDto(saved.Id, command.Request.Status, saved.DecidedAt));

@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.GymTime;
 using Core.Application.Common.Interfaces;
@@ -18,6 +19,7 @@ public sealed class MoveSessionCommandHandler(
     ICoachRepository coaches,
     IGymTimeZoneProvider timeZones,
     IGymNotifier notifier,
+    ILogger<MoveSessionCommandHandler> logger,
     IActivityLogService activityLogService) : IRequestHandler<MoveSessionCommand, Result<StaffSessionDto>>
 {
     public async Task<Result<StaffSessionDto>> Handle(MoveSessionCommand command, CancellationToken cancellationToken)
@@ -92,9 +94,9 @@ public sealed class MoveSessionCommandHandler(
         var members = moved.Value!.Open.Select(b => b.MemberUserId).Distinct().ToList();
         if (request.NotifyMembers && members.Count > 0)
         {
-            await notifier.NotifyAsync(new GymNotification(
+            await notifier.TryAsync(new GymNotification(
                 caller.WorkspaceId, members, NotificationType.Info, "Session moved", "Your session has a new time.", "Session", current.Id),
-                cancellationToken);
+                logger, $"Session {current.Id} move", cancellationToken);
         }
 
         MemberRef? coach = null;

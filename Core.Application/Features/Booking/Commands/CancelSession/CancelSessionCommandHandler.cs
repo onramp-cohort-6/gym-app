@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
@@ -13,7 +14,8 @@ public sealed class CancelSessionCommandHandler(
     ICallerContextService callerContextService,
     ISessionRepository sessions,
     IGymNotifier notifier,
-    IActivityLogService activityLogService) : IRequestHandler<CancelSessionCommand, Result<SessionCancelledDto>>
+    IActivityLogService activityLogService,
+    ILogger<CancelSessionCommandHandler> logger) : IRequestHandler<CancelSessionCommand, Result<SessionCancelledDto>>
 {
     public async Task<Result<SessionCancelledDto>> Handle(CancelSessionCommand command, CancellationToken cancellationToken)
     {
@@ -51,10 +53,10 @@ public sealed class CancelSessionCommandHandler(
         var members = cancelled.Select(b => b.MemberUserId).Distinct().ToList();
         if (command.Request.NotifyMembers && members.Count > 0)
         {
-            await notifier.NotifyAsync(new GymNotification(
+            await notifier.TryAsync(new GymNotification(
                 caller.WorkspaceId, members, NotificationType.Warning, "Session cancelled",
                 string.IsNullOrWhiteSpace(command.Request.Reason) ? "Your session was cancelled." : command.Request.Reason.Trim(),
-                "Session", session.Id), cancellationToken);
+                "Session", session.Id), logger, $"Session {session.Id} cancel", cancellationToken);
         }
 
         return Result<SessionCancelledDto>.Success(new SessionCancelledDto(session.Id, SessionStatus.Cancelled, cancelled.Count));

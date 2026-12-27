@@ -433,6 +433,70 @@ public sealed class GymSessionsTests(PgContainerFixture pg) : IntegrationTestBas
         }
     }
 
+    /// <summary>A notifier that throws after the cancel was saved does not fail it: staff get success, the session and its booking stay cancelled.</summary>
+    [Fact]
+    public async Task A_failing_notifier_does_not_fail_or_undo_a_session_cancel()
+    {
+        var gym = await SeedGymAsync();
+        var session = (await CreateOkAsync(gym, Body(gym, NextMonday()))).Sessions[0];
+        var member = await SeedBookingAsync(gym, session.Id, BookingStatus.Approved);
+
+        await using (var ctx = AsUser(gym, gym.Manager))
+        {
+            ctx.Get<CapturingGymNotifier>().FailWith = new InvalidOperationException("delivery down");
+            var done = await ctx.Sender.Send(new CancelSessionCommand(session.Id, new(true, null)));
+            Assert.True(done.IsSuccess, done.IsSuccess ? "" : done.Error.Code);
+            Assert.Equal(1, done.Value!.BookingsCancelled);
+        }
+
+        await using var db = SeedDb();
+        Assert.Equal(SessionStatus.Cancelled, (await db.Sessions.IgnoreQueryFilters().SingleAsync(x => x.Id == session.Id)).Status);
+        Assert.Equal(BookingStatus.Cancelled, (await db.Bookings.IgnoreQueryFilters().SingleAsync(b => b.SessionId == session.Id)).Status);
+        Assert.NotEqual(Guid.Empty, member);
+    }
+
+    /// <summary>A notifier that throws after a series cancel was saved does not fail it: every session of the series stays cancelled.</summary>
+    [Fact]
+    public async Task A_failing_notifier_does_not_fail_or_undo_a_series_cancel()
+    {
+        var gym = await SeedGymAsync();
+        var created = await CreateOkAsync(gym, Body(gym, NextMonday(), until: NextMonday().AddDays(90)));
+        await SeedBookingAsync(gym, created.Sessions[0].Id, BookingStatus.Approved);
+
+        await using (var ctx = AsUser(gym, gym.Manager))
+        {
+            ctx.Get<CapturingGymNotifier>().FailWith = new InvalidOperationException("delivery down");
+            var done = await ctx.Sender.Send(new CancelSessionSeriesCommand(created.SeriesId!.Value, new(true, null)));
+            Assert.True(done.IsSuccess, done.IsSuccess ? "" : done.Error.Code);
+            Assert.Equal(4, done.Value!.SessionsCancelled);
+        }
+
+        await using var db = SeedDb();
+        Assert.All(await db.Sessions.IgnoreQueryFilters().Where(x => x.SeriesId == created.SeriesId).ToListAsync(), x => Assert.Equal(SessionStatus.Cancelled, x.Status));
+    }
+
+    /// <summary>A notifier that throws after a move was saved does not fail it: staff get the moved session and the new time stays stored.</summary>
+    [Fact]
+    public async Task A_failing_notifier_does_not_fail_or_undo_a_session_move()
+    {
+        var gym = await SeedGymAsync();
+        var date = NextMonday();
+        var session = (await CreateOkAsync(gym, Body(gym, date))).Sessions[0];
+        await SeedBookingAsync(gym, session.Id, BookingStatus.Approved);
+
+        await using (var ctx = AsUser(gym, gym.Manager))
+        {
+            ctx.Get<CapturingGymNotifier>().FailWith = new InvalidOperationException("delivery down");
+            var moved = await ctx.Sender.Send(new MoveSessionCommand(session.Id, new UpdateSessionRequest(date, new TimeOnly(16, 0), null, null, null, true)));
+            Assert.True(moved.IsSuccess, moved.IsSuccess ? "" : moved.Error.Code);
+            Assert.Equal(new TimeOnly(16, 0), moved.Value!.LocalStartTime);
+        }
+
+        await using var db = SeedDb();
+        var stored = await db.Sessions.IgnoreQueryFilters().SingleAsync(x => x.Id == session.Id);
+        Assert.Equal(GymTime.ToLocal(stored.StartsAt, Beirut).Time, new TimeOnly(16, 0));
+    }
+
     /// <summary>With gym.services off every session request answers Feature.Disabled.</summary>
     [Fact]
     public async Task Feature_off_refuses_every_request()
