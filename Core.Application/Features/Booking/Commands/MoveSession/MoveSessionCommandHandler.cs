@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.GymTime;
 using Core.Application.Common.Interfaces;
+using Core.Application.Common.Notifications;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Features.Booking.Contracts;
 using Core.Application.Features.Gyms.Contracts;

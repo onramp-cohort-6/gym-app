@@ -455,7 +455,7 @@ public sealed class GymSessionsTests(PgContainerFixture pg) : IntegrationTestBas
     {
         var gym = await SeedGymAsync();
         var session = (await CreateOkAsync(gym, Body(gym, NextMonday()))).Sessions[0];
-        var member = await SeedBookingAsync(gym, session.Id, BookingStatus.Approved);
+        await SeedBookingAsync(gym, session.Id, BookingStatus.Approved);
 
         await using (var ctx = AsUser(gym, gym.Manager))
         {
@@ -468,7 +468,6 @@ public sealed class GymSessionsTests(PgContainerFixture pg) : IntegrationTestBas
         await using var db = SeedDb();
         Assert.Equal(SessionStatus.Cancelled, (await db.Sessions.IgnoreQueryFilters().SingleAsync(x => x.Id == session.Id)).Status);
         Assert.Equal(BookingStatus.Cancelled, (await db.Bookings.IgnoreQueryFilters().SingleAsync(b => b.SessionId == session.Id)).Status);
-        Assert.NotEqual(Guid.Empty, member);
     }
 
     /// <summary>A notifier that throws after a series cancel was saved does not fail it: every session of the series stays cancelled.</summary>

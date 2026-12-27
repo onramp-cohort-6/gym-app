@@ -1,7 +1,7 @@
 using Core.Application.Common.Interfaces;
 using Microsoft.Extensions.Logging;
 
-namespace Core.Application.Features.Booking;
+namespace Core.Application.Common.Notifications;
 
 /// <summary>Sends a notice after a change was saved: a failure is logged and never turns the saved change into an error.</summary>
 internal static class SafeNotify
