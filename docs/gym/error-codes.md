@@ -37,6 +37,7 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `JoinRequests.StatusInvalid` | 422 | M1 | Staff | Status must be Pending or Rejected. | يجب أن تكون الحالة قيد الانتظار أو مرفوضة. |
 | `Member.NotActive` | 409 | M1 | Staff | This person is not an active member of the gym. | هذا الشخص ليس عضواً نشطاً في النادي. |
 | `Member.CannotRemove` | 403 | M1 | Staff | You cannot remove yourself, or a person of the same or a higher role. | لا يمكنك إزالة نفسك أو شخص بنفس دورك أو بدور أعلى. |
+| `Workspace.NotAMember` | 404 | M1 | Member | You are not a member of this gym. | أنت لست عضواً في هذا النادي. |
 | `Workspace.SoleAdmin` | 409 | M1 | Staff | This is the gym's only admin. Promote someone else first. | هذا هو المسؤول الوحيد في النادي. عيّن مسؤولاً آخر أولاً. |
 | `Gym.SettingsNotFound` | 404 | M4 | Staff | This gym has no settings yet. | لا توجد إعدادات لهذا النادي بعد. |
 | `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |

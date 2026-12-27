@@ -6335,6 +6335,41 @@
           }
         },
         {
+          "name": "Leave Gym",
+          "description": "Any Active member of the session gym. Becomes Left; the leave time and the hide choice are set once and never rewritten. 404 Workspace.NotAMember, Gym.NotFound, 409 Workspace.SoleAdmin, Coach.HasFutureSessions.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/leave",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "leave"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hideMyContent\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Lookup Members",
           "description": "Needs users.read, checkin.manage or payments.record. search 2+ characters, max 20 Active members.",
           "request": {
