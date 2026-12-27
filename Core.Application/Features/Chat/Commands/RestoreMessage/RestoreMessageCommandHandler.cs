@@ -30,17 +30,16 @@ public sealed class RestoreMessageCommandHandler(
             return Result<MessageModerationResultDto>.Failure(found.Error);
         var message = found.Value!;
 
-        if (message.Status == MessageStatus.Hidden)
+        var status = message.Status;
+        if (status == MessageStatus.Hidden && await chatRepository.RestoreHiddenAsync(message.Id, cancellationToken) is { } restored)
         {
-            message.Status = message.DeletedAt is null ? MessageStatus.Sent : MessageStatus.Deleted;
-            await chatRepository.SaveChangesAsync(cancellationToken);
-
+            status = restored;
             await activityLogService.LogAsync(
                 userId: caller.UserId, workspaceId: message.WorkspaceId, entityType: "Message", entityId: message.Id,
                 action: "Restored", metadata: ModerationLookup.Metadata(message, null), cancellationToken: cancellationToken);
-            await eventPublisher.MessageDeletedAsync(message.WorkspaceId, message.ConversationId, message.Id, message.Status, cancellationToken);
+            await eventPublisher.MessageDeletedAsync(message.WorkspaceId, message.ConversationId, message.Id, status, cancellationToken);
         }
 
-        return Result<MessageModerationResultDto>.Success(new MessageModerationResultDto(message.Id, ChatMapping.ToContract(message.Status)));
+        return Result<MessageModerationResultDto>.Success(new MessageModerationResultDto(message.Id, ChatMapping.ToContract(status)));
     }
 }

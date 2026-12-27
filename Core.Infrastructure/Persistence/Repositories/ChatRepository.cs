@@ -93,6 +93,32 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
     public Task<Message?> GetMessageByIdAsync(Guid messageId, CancellationToken cancellationToken = default)
         => dbContext.Messages.FirstOrDefaultAsync(m => m.Id == messageId, cancellationToken);
 
+    // One UPDATE each, so a restore and a sender delete landing together cannot overwrite each other from an earlier read:
+    // PostgreSQL applies the second one to the row the first one left.
+    public async Task<MessageStatus?> DeleteBySenderAsync(Guid messageId, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var changed = await dbContext.Messages
+            .Where(m => m.Id == messageId && m.DeletedAt == null && m.Status != MessageStatus.Deleted)
+            .ExecuteUpdateAsync(u => u
+                .SetProperty(m => m.DeletedAt, now)
+                .SetProperty(m => m.Status, m => m.Status == MessageStatus.Hidden ? MessageStatus.Hidden : MessageStatus.Deleted),
+                cancellationToken);
+        return changed == 0 ? null : await StatusAsync(messageId, cancellationToken);
+    }
+
+    public async Task<MessageStatus?> RestoreHiddenAsync(Guid messageId, CancellationToken cancellationToken = default)
+    {
+        var changed = await dbContext.Messages
+            .Where(m => m.Id == messageId && m.Status == MessageStatus.Hidden)
+            .ExecuteUpdateAsync(u => u
+                .SetProperty(m => m.Status, m => m.DeletedAt == null ? MessageStatus.Sent : MessageStatus.Deleted),
+                cancellationToken);
+        return changed == 0 ? null : await StatusAsync(messageId, cancellationToken);
+    }
+
+    private Task<MessageStatus> StatusAsync(Guid messageId, CancellationToken cancellationToken)
+        => dbContext.Messages.AsNoTracking().Where(m => m.Id == messageId).Select(m => m.Status).SingleAsync(cancellationToken);
+
     /// <summary>Unread cap per conversation and for the badge (the app shows 99+).</summary>
     private const int UnreadCap = 99;
 

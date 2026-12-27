@@ -57,6 +57,18 @@ public interface IChatRepository
     Task<Message?> GetMessageByIdAsync(Guid messageId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Records the sender's delete in one statement: <c>DeletedAt</c> is set, and the status becomes Deleted unless staff hid the
+    /// message (it then stays Hidden). Returns the stored status, or null when the delete was already recorded.
+    /// </summary>
+    Task<MessageStatus?> DeleteBySenderAsync(Guid messageId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Restores a Hidden message in one statement: to Deleted when its sender deleted it (<c>DeletedAt</c> set), else to Sent.
+    /// Returns the stored status, or null when the message was not Hidden.
+    /// </summary>
+    Task<MessageStatus?> RestoreHiddenAsync(Guid messageId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// The General channel as a list row for me (unread counted only after <paramref name="activeSince"/>, capped at 99), or null
     /// when I have no participant row yet.
     /// </summary>

@@ -134,6 +134,58 @@ public sealed class MessageModerationTests(PgContainerFixture pg) : IntegrationT
         Assert.Single(ctx.Get<CapturingChatEventPublisher>().Events);
     }
 
+    /// <summary>
+    /// A restore and a sender delete that both read the hidden message before either writes: whichever writes first, the
+    /// message ends Deleted, so the removed text never comes back.
+    /// </summary>
+    [Fact]
+    public async Task A_restore_and_a_sender_delete_at_the_same_moment_leave_the_message_deleted()
+    {
+        var (gym, general) = await SeedGymAsync();
+        var sender = await SeedPersonAsync(gym.Id, GymRoles.MemberId);
+        var staff = await SeedPersonAsync(gym.Id, GymRoles.ManagerId);
+        var messageId = await SendAsync(sender, gym.Id, general.Id, Secret);
+        await using (var ctx = As(staff.Id, staff.Email!, workspaceId: gym.Id))
+            await ctx.Sender.Send(new HideMessageCommand(messageId, "spam"));
+
+        // Hold the row so both commands read it as Hidden and then queue on their writes.
+        await using var holder = SeedDb();
+        await using var tx = await holder.Database.BeginTransactionAsync();
+        await holder.Database.ExecuteSqlAsync($"SELECT \"Id\" FROM \"Messages\" WHERE \"Id\" = {messageId} FOR UPDATE");
+
+        var restore = Task.Run(async () =>
+        {
+            await using var ctx = As(staff.Id, staff.Email!, workspaceId: gym.Id);
+            return (await ctx.Sender.Send(new RestoreMessageCommand(messageId))).IsSuccess;
+        });
+        var delete = Task.Run(async () =>
+        {
+            await using var ctx = As(sender.Id, sender.Email!, workspaceId: gym.Id);
+            return (await ctx.Sender.Send(new DeleteMessageCommand(general.Id, messageId))).IsSuccess;
+        });
+
+        await using (var watcher = SeedDb())
+        {
+            var queued = 0;
+            for (var i = 0; i < 150 && queued < 2; i++)
+            {
+                queued = await watcher.Database.SqlQuery<int>(
+                    $"SELECT count(*)::int AS \"Value\" FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query LIKE '%Messages%'").SingleAsync();
+                if (queued < 2) await Task.Delay(100);
+            }
+
+            Assert.Equal(2, queued);
+        }
+
+        await tx.CommitAsync();
+        Assert.True(await restore);
+        Assert.True(await delete);
+
+        Assert.Equal(MessageStatus.Deleted, await StoredStatusAsync(messageId));
+        var shown = await ReadAsync(staff, gym.Id, general.Id, messageId);
+        Assert.Equal((ContractMessageStatus.Deleted, ""), (shown.Status, shown.Body));
+    }
+
     /// <summary>A message the sender deleted stays Deleted on hide and on restore, and the answer carries the real status.</summary>
     [Fact]
     public async Task A_deleted_message_stays_deleted()
