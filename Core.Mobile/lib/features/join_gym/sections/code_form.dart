@@ -3,7 +3,7 @@ import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The join code field and the Find gym button.
+/// The join code field and the Join gym button.
 class CodeForm extends StatefulWidget {
   const CodeForm({required this.isLoading, required this.onSubmit, super.key});
 
@@ -51,7 +51,7 @@ class _CodeFormState extends State<CodeForm> {
           ),
           const SizedBox(height: AppSpacing.xl),
           AppButton(
-            label: l10n.joinFindGym,
+            label: l10n.joinSubmit,
             isLoading: widget.isLoading,
             onPressed: _submit,
           ),

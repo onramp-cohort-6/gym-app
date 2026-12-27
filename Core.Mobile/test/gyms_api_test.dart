@@ -46,17 +46,48 @@ void main() {
     final api = apiContainer(adapter).read(gymsApiProvider);
 
     final preview = await api.preview('ABCD2345');
-    final gymId = await api.join('ABCD2345');
+    final answer = await api.join('ABCD2345');
 
     final [first, second] = adapter.requests;
     expect(first.path, '/api/v1/gyms/join/preview');
     expect(jsonDecode(first.data as String), {'code': 'ABCD2345'});
     expect(second.path, '/api/v1/Gyms/join');
-    expect(jsonDecode(second.data as String), {'code': 'ABCD2345'});
+    expect(second.data, {'code': 'ABCD2345'});
     expect(preview.codeKind, JoinCodeKind.member);
     expect(preview.requiresApproval, isTrue);
-    expect(gymId, 'g-1');
+    expect(answer.gymId, 'g-1');
+    expect(answer.pending, isFalse);
   });
+
+  test(
+    'join reads both answers: a bare gym id and gym id with status',
+    () async {
+      Future<JoinAnswer> joinAnswering(Object payload) =>
+          apiContainer(okAdapter((_, _) => payload))
+              .read(gymsApiProvider)
+              .join('ABCD2345');
+
+      final pending = await joinAnswering({
+        'gymId': 'g-2',
+        'status': 'Pending',
+      });
+      final active = await joinAnswering({'gymId': 'g-3', 'status': 'Active'});
+
+      expect((pending.gymId, pending.pending), ('g-2', true));
+      expect((active.gymId, active.pending), ('g-3', false));
+      // A status the app does not know is never guessed.
+      await expectLater(
+        joinAnswering({'gymId': 'g-4', 'status': 'Other'}),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.kind,
+            'kind',
+            ApiFailureKind.unreadable,
+          ),
+        ),
+      );
+    },
+  );
 
   test('my gyms come from the starter my-workspaces route', () async {
     final adapter = okAdapter(
