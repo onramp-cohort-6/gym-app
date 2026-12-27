@@ -423,6 +423,10 @@ using (var scope = app.Services.CreateScope())
         scope.ServiceProvider.GetRequiredService<Core.Application.Common.Interfaces.Repositories.IFeatureSwitchRepository>());
 }
 
+// Demo world (S0.15B): only when Seed:DemoData=true AND Seed:DemoPassword is set, never in Production or under EF tooling.
+await Core.Infrastructure.Persistence.Demo.DemoDataStartup.RunIfEnabledAsync(
+    app.Services, app.Configuration, app.Environment.IsProduction(), app.Logger);
+
 // One Hangfire recurring job per enabled JobDefinition row (after the database exists and is seeded).
 await app.SyncJobSchedulesAsync();
 
