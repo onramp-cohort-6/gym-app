@@ -1,5 +1,6 @@
 using MediatR;
 using Core.Application.Common;
+using Core.Application.Common.Authorization;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Features.Auth.Queries.GetMyWorkspaces;
@@ -31,10 +32,14 @@ public sealed class GetUserWorkspacesQueryHandler(
 
         var memberships = await workspaceMembershipRepository.GetByUserIdAsync(request.UserId, cancellationToken);
 
+        // The flag is the TARGET person's access, not the admin's who is looking.
+        var granting = await DashboardAccess.RolesGrantingAsync(userRepository, memberships.Select(m => m.RoleId), cancellationToken);
+
         IReadOnlyList<WorkspaceMembershipResponse> response = memberships
             .Select(m => new WorkspaceMembershipResponse(
                 m.WorkspaceId, m.Workspace.Name, m.RoleId, m.Role.Name, m.Role.Level,
-                m.WorkspaceId == targetUser.LastWorkspaceId, m.Workspace.IsUsable, m.Workspace.Kind))
+                m.WorkspaceId == targetUser.LastWorkspaceId, m.Workspace.IsUsable, m.Workspace.Kind,
+                HasDashboardAccess: DashboardAccess.Has(targetUser.IsPlatformAdmin, m.Workspace.Kind, m.RoleId, granting)))
             .ToList();
 
         return Result<IReadOnlyList<WorkspaceMembershipResponse>>.Success(response);

@@ -11,7 +11,7 @@ namespace Core.Api.Controllers.Gym;
 
 using Core.Application.Common.Paging;
 
-/// <summary>M6 shop products (contract "M6 Gym shop"). Stubs.</summary>
+/// <summary>M6 shop products (contract "M6 Gym shop"). Stubs; creating and updating a product are real (<c>ShopItemsController</c>).</summary>
 [ApiController]
 [Route("api/v1/shop/items")]
 [Authorize]
@@ -33,26 +33,4 @@ public sealed class ShopItemsStubsController : ControllerBase
     [StubErrors("Shop.ItemNotFound")]
     [ProducesResponseType<BaseResponse<ShopItemDto>>(StatusCodes.Status200OK)]
     public ActionResult<BaseResponse<ShopItemDto>> GetItem(Guid id) => this.StubOk(ShopSamples.Find(id));
-
-    /// <summary>Create a product; the photo is an uploaded media asset.</summary>
-    [HttpPost]
-    [Stub]
-    [Authorize(Policy = PermissionCatalog.Policies.ShopManage)]
-    [StubErrors("Shop.CategoryNotFound", "Media.NotFound")]
-    [ProducesResponseType<BaseResponse<ShopItemDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<ShopItemDto>> Create([FromBody] SaveShopItemRequest request) =>
-        this.StubOk(FromRequest(Guid.Parse("6a1d0006-0002-4000-8000-0000000000ff"), request));
-
-    /// <summary>Update a product; it is switched off with isActive, never deleted.</summary>
-    [HttpPut("{id:guid}")]
-    [Stub]
-    [Authorize(Policy = PermissionCatalog.Policies.ShopManage)]
-    [StubErrors("Shop.ItemNotFound", "Shop.CategoryNotFound", "Media.NotFound")]
-    [ProducesResponseType<BaseResponse<ShopItemDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<ShopItemDto>> Update(Guid id, [FromBody] SaveShopItemRequest request) => this.StubOk(FromRequest(id, request));
-
-    private static ShopItemDto FromRequest(Guid id, SaveShopItemRequest r) =>
-        new(id, r.CategoryId, r.Name, r.MediaAssetId is null ? null : $"https://cdn.example.com/media/{r.MediaAssetId}.webp", r.Price, r.PointsPrice,
-            !r.TrackStock || r.StockQuantity > 0, r.IsActive, r.Description, r.TrackStock ? r.StockQuantity : null, r.MaxPerReservation,
-            r.ReservationValidHours, r.MemberMayCancel, r.MediaAssetId, r.TrackStock, r.StockQuantity);
 }
