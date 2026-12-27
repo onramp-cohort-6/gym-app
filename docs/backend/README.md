@@ -133,6 +133,7 @@ Open a pull request into `development`. Projects receive the fix after it reache
    | `Jwt__Key` | HMAC-SHA256 signing key — **≥ 32 UTF-8 bytes** (`openssl rand -base64 48`). `JwtOptionsValidator` via `ValidateOnStart` rejects a missing or short key in every environment, the committed dev key (`appsettings.Development.json`) outside Development, and the old shipped placeholder key everywhere |
    | `Jwt__Issuer` / `Jwt__Audience` | Must be non-empty — same startup validator |
    | `Seed__AdminEmail` / `Seed__AdminPassword` | First platform admin, seeded at startup only while no platform admin exists. Outside Development there is no fallback — without these, seeding is skipped (a warning is logged) and no one can log in |
+   | `Seed__DemoData` / `Seed__DemoPassword` | Demo world (three gyms, staff, members), off by default: it runs only when `Seed__DemoData` is `true` and a password meeting the password policy is set, never in Production. Set on the machine by hand, never in a file or a deploy config. The demo join codes are for demo data only |
    | `ConnectionStrings__CoreDb` | Your PostgreSQL database |
    | `Cors__AllowedOrigins__0…n` | Your frontend's exact origins — the refresh cookie is credentials-mode, so `*` is not an option |
    | `App__FrontendBaseUrl` | Base URL for links sent in emails (invite links today) |

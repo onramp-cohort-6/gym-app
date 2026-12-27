@@ -1,0 +1,23 @@
+# Staff move a booking to a new status (Approved, Rejected, Cancelled, Attended, NoShow). The allowed moves are in the contract table; anything else is 409 Booking.InvalidStatusMove. bookings.manage. Store a booking id as {{bookingId}}.
+meta {
+  name: Set Booking Status
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/api/v1/bookings/{{bookingId}}/status
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "status": "Approved",
+    "note": null
+  }
+}

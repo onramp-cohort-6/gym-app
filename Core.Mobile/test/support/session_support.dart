@@ -10,24 +10,37 @@ class MemoryRefreshStore implements RefreshTokenStore {
   String? value;
   final writes = <String>[];
 
+  /// Makes the next writes and clears fail, like a broken Keystore or Keychain.
+  bool failWrites = false;
+  bool failClears = false;
+
   @override
   Future<String?> read() async => value;
 
   @override
   Future<void> write(String refreshToken) async {
+    if (failWrites) throw StateError('secure storage failed');
     writes.add(refreshToken);
     value = refreshToken;
   }
 
   @override
-  Future<void> clear() async => value = null;
+  Future<void> clear() async {
+    if (failClears) throw StateError('secure storage failed');
+    value = null;
+  }
 }
 
 /// A JWT-shaped access token that ends at [expires]. Not signed: only the app reads the expiry.
-String fakeJwt(DateTime expires, [String tag = 'a']) {
+String fakeJwt(
+  DateTime expires, [
+  String tag = 'a',
+  String? workspaceId,
+  DateTime? issuedAt,
+]) {
   String part(Object json) =>
       base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
-  return '${part({'alg': 'none'})}.${part({'exp': expires.millisecondsSinceEpoch ~/ 1000, 'tag': tag})}.sig';
+  return '${part({'alg': 'none'})}.${part({'exp': expires.millisecondsSinceEpoch ~/ 1000, 'tag': tag, 'workspace_id': ?workspaceId, 'iat': ?(issuedAt == null ? null : issuedAt.millisecondsSinceEpoch ~/ 1000)})}.sig';
 }
 
 NativeSession sessionOf(String access, String refresh) =>

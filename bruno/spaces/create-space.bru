@@ -1,0 +1,28 @@
+# Creates a space with its hours. Name unique in the gym (409 Space.NameTaken), hours must not overlap on a day (422 Space.InvalidHours). services.manage. Store the id as {{spaceId}}.
+meta {
+  name: Create Space
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/spaces
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Studio A",
+    "concurrentSessions": 1,
+    "slotMinutes": 60,
+    "isActive": true,
+    "hours": [
+      { "dayOfWeek": "Monday", "opensAt": "06:00", "closesAt": "22:00" }
+    ]
+  }
+}
