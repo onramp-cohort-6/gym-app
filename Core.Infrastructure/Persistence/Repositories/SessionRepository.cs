@@ -109,6 +109,31 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<List<MemberSessionRow>> ListForMemberAsync(
+        Guid serviceId, DateTimeOffset from, DateTimeOffset to, Guid? coachUserId, Guid memberUserId, CancellationToken cancellationToken = default)
+    {
+        var sessions = dbContext.Sessions.AsNoTracking().Where(s => s.ServiceId == serviceId && s.StartsAt >= from && s.StartsAt < to);
+        if (coachUserId is not null)
+            sessions = sessions.Where(s => s.CoachUserId == coachUserId);
+
+        var booked = BookingStatusRules.HoldsPlace;
+        var mine = dbContext.Bookings.Where(b => b.MemberUserId == memberUserId
+            && (b.Status == BookingStatus.Requested || booked.Contains(b.Status)));
+        return await sessions.OrderBy(s => s.StartsAt).ThenBy(s => s.Id)
+            .Select(s => new MemberSessionRow(
+                new StaffSessionRow(
+                    s,
+                    dbContext.Users.Where(u => u.Id == s.CoachUserId).Select(u => u.FirstName).FirstOrDefault(),
+                    dbContext.Users.Where(u => u.Id == s.CoachUserId).Select(u => u.LastName).FirstOrDefault(),
+                    dbContext.Users.Where(u => u.Id == s.CoachUserId).Select(u => u.Username).FirstOrDefault(),
+                    dbContext.Users.Where(u => u.Id == s.CoachUserId).Select(u => u.ProfilePicUrl).FirstOrDefault(),
+                    dbContext.Spaces.Where(p => p.Id == s.SpaceId).Select(p => p.Name).FirstOrDefault(),
+                    dbContext.Bookings.Count(b => b.SessionId == s.Id && booked.Contains(b.Status))),
+                mine.Where(b => b.SessionId == s.Id).OrderByDescending(b => b.CreatedAt).Select(b => (Guid?)b.Id).FirstOrDefault(),
+                mine.Where(b => b.SessionId == s.Id).OrderByDescending(b => b.CreatedAt).Select(b => (BookingStatus?)b.Status).FirstOrDefault()))
+            .ToListAsync(cancellationToken);
+    }
+
     public Task<bool> HasOpenBookingAsync(Guid sessionId, Guid memberUserId, CancellationToken cancellationToken = default)
         => dbContext.Bookings.AsNoTracking().AnyAsync(b =>
             b.SessionId == sessionId && b.MemberUserId == memberUserId
@@ -132,6 +157,12 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
 
     public Task<bool> HasFutureSessionsAsCoachAsync(Guid coachUserId, DateTimeOffset now, CancellationToken cancellationToken = default)
         => dbContext.Sessions.AsNoTracking().AnyAsync(s => s.CoachUserId == coachUserId && s.Status == SessionStatus.Scheduled && s.StartsAt > now, cancellationToken);
+
+    public Task<Booking?> PeekBookingAsync(Guid id, CancellationToken cancellationToken = default)
+        => dbContext.Bookings.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
+
+    public Task<Booking?> GetBookingAsync(Guid id, CancellationToken cancellationToken = default)
+        => dbContext.Bookings.FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
 
     public void Add(Booking booking) => dbContext.Bookings.Add(booking);
 

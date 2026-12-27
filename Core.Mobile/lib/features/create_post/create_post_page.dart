@@ -57,6 +57,27 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
               isLoading: state.isPicking,
               onPressed: notifier.pickPhoto,
             ),
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: l10n.createPostChooseVideo,
+              icon: Symbols.video_library,
+              variant: AppButtonVariant.secondary,
+              isLoading: state.isCheckingVideo,
+              onPressed: notifier.pickVideo,
+            ),
+            if (state.videoNotice case final notice?) ...[
+              const SizedBox(height: AppSpacing.md),
+              AppBanner(
+                message: switch (notice) {
+                  VideoNotice.tooLong => l10n.createPostVideoTooLong,
+                  VideoNotice.comingSoon => l10n.createPostVideoSoon,
+                  VideoNotice.unreadable => l10n.createPostVideoUnreadable,
+                },
+                status: notice == VideoNotice.comingSoon
+                    ? AppStatus.neutral
+                    : AppStatus.error,
+              ),
+            ],
             if (state.isUnreadable) ...[
               const SizedBox(height: AppSpacing.md),
               AppBanner(
