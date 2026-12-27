@@ -14,7 +14,13 @@ public readonly record struct PageRequest(int Page, int PageSize)
     public const int MaxPageSize = 100;
 
     /// <summary>Rows to skip before this page.</summary>
-    public int Skip => (Page - 1) * PageSize;
+    public int Skip => SkipFor(Page, PageSize);
+
+    /// <summary>
+    /// Rows to skip before a 1-based page. Computed in <see cref="long"/> and clamped, so a huge page number never
+    /// overflows into a negative or an earlier offset: it just lands past the end.
+    /// </summary>
+    public static int SkipFor(int page, int pageSize) => (int)Math.Clamp((page - 1L) * pageSize, 0L, int.MaxValue);
 
     /// <summary>Normalises raw query-string values.</summary>
     public static PageRequest From(int page, int pageSize) =>

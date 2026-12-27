@@ -46,6 +46,16 @@ public sealed class AdminListPagingTests(PgContainerFixture pg) : IntegrationTes
         Assert.Equal(100, PageRequest.NormalizeSearch(new string('x', 500))!.Length);
     }
 
+    /// <summary>A huge page number gives an offset past the end, never a negative one or a wrap to an earlier page.</summary>
+    [Theory]
+    [InlineData(int.MaxValue, 1, int.MaxValue - 1)]
+    [InlineData(int.MaxValue, 100, int.MaxValue)]
+    [InlineData(42_949_674, 100, int.MaxValue)] // wraps to offset 4 in 32-bit arithmetic
+    public void PageRequest_skip_never_overflows(int page, int pageSize, int expectedSkip)
+    {
+        Assert.Equal(expectedSkip, PageRequest.From(page, pageSize).Skip);
+    }
+
     // ── Open invites ──────────────────────────────────────────────────────────
 
     /// <summary>Open invites come back page by page: right sizes, the total, no row twice, none missing, and an empty page past the end.</summary>
@@ -98,6 +108,22 @@ public sealed class AdminListPagingTests(PgContainerFixture pg) : IntegrationTes
 
         Assert.True(result.IsSuccess, result.Error?.Message);
         Assert.Equal(PageRequest.MaxPageSize, result.Value!.PageSize);
+    }
+
+    /// <summary>The largest page number on a real query answers an empty page with the right total.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(100)]
+    public async Task The_largest_page_number_is_an_empty_page_with_the_total(int pageSize)
+    {
+        var (adminId, workspaceId) = await SeedAdminWorkspaceAsync();
+
+        await using var ctx = As(adminId);
+        var result = await ctx.Sender.Send(new GetWorkspaceMembersQuery(workspaceId, int.MaxValue, pageSize));
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+        Assert.Empty(result.Value!.Items);
+        Assert.Equal(1, result.Value.TotalCount);
     }
 
     // ── API keys ──────────────────────────────────────────────────────────────
