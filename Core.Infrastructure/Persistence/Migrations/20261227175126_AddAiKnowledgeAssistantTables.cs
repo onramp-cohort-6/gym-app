@@ -8,7 +8,7 @@ using Pgvector;
 namespace Core.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261227110620_AddAiKnowledgeAssistantTables : Migration
+public partial class _20261227175126_AddAiKnowledgeAssistantTables : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

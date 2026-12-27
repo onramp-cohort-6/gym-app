@@ -1,0 +1,17 @@
+# Every space with its weekly hours (gym-local HH:mm). services.manage.
+meta {
+  name: Get Spaces
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/spaces
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+

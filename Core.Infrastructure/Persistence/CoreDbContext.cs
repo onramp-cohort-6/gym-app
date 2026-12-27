@@ -19,6 +19,7 @@ using Core.Domain.Moderation;
 using Core.Domain.Notifications;
 using Core.Domain.Points;
 using Core.Domain.Shop;
+using Core.Domain.Challenges;
 using Core.Domain.Social;
 using Core.Domain.Tickets;
 using Core.Domain.Webhooks;
@@ -116,6 +117,9 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<ShopCategory> ShopCategories => Set<ShopCategory>();
     public DbSet<ShopItem> ShopItems => Set<ShopItem>();
     public DbSet<ShopReservation> ShopReservations => Set<ShopReservation>();
+    public DbSet<Challenge> Challenges => Set<Challenge>();
+    public DbSet<ChallengeReward> ChallengeRewards => Set<ChallengeReward>();
+    public DbSet<ChallengeParticipant> ChallengeParticipants => Set<ChallengeParticipant>();
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<ConversationParticipant> ConversationParticipants => Set<ConversationParticipant>();
     public DbSet<Message> Messages => Set<Message>();
