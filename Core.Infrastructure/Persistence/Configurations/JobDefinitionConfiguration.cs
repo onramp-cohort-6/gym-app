@@ -92,6 +92,18 @@ public sealed class JobDefinitionConfiguration : IEntityTypeConfiguration<JobDef
                 IsEnabled = true,
                 LogRetentionDays = 30,
                 MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.MediaProcessingId,
+                Key = "MediaProcessing",
+                Name = "Media processing",
+                Description = "Validate and re-encode uploaded images, retry storage failures, and fail uploads that were never finished",
+                CronExpression = "* * * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 7,
+                MaxLogLinesPerRun = 5000
             });
     }
 }
