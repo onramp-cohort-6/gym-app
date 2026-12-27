@@ -122,6 +122,8 @@ public sealed class ShopQueriesTests(PgContainerFixture pg) : IntegrationTestBas
         var bar = await SeedItemAsync(gym, snacks.Id, "Protein bar", trackStock: true, stock: 4);
         var soldOut = await SeedItemAsync(gym, snacks.Id, "Rice cakes", trackStock: true, stock: 0);
         var hidden = await SeedItemAsync(gym, snacks.Id, "Old bar", active: false);
+        var seasonal = await SeedCategoryAsync(gym, "Seasonal", 3, active: false);
+        var dates = await SeedItemAsync(gym, seasonal.Id, "Dates box");
         await SeedItemAsync(other, otherCategory.Id, "Their shake");
         var member = await SeedUserAsync(gym, GymRoles.MemberId);
         var manager = await SeedUserAsync(gym, GymRoles.ManagerId);
@@ -133,13 +135,14 @@ public sealed class ShopQueriesTests(PgContainerFixture pg) : IntegrationTestBas
         await using var managerCtx = In(gym, manager);
         var staffSees = (await managerCtx.Sender.Send(new GetShopItemsQuery())).Value!;
 
-        Assert.Equal([chocolate.Id, bar.Id, soldOut.Id], all.Items.Select(i => i.Id));
-        Assert.Equal(3, all.TotalCount);
+        // A product in a switched-off category stays visible: only the product's own isActive hides it.
+        Assert.Equal([chocolate.Id, bar.Id, soldOut.Id, dates.Id], all.Items.Select(i => i.Id));
+        Assert.Equal(4, all.TotalCount);
         Assert.Equal((75, (int?)null), (all.Items[0].PointsPrice, all.Items[1].PointsPrice));
-        Assert.Equal([true, true, false], all.Items.Select(i => i.IsInStock));
+        Assert.Equal([true, true, false, true], all.Items.Select(i => i.IsInStock));
         Assert.Equal([bar.Id, soldOut.Id], snackRows.Items.Select(i => i.Id));
         Assert.Empty(nobody.Items);
-        Assert.Equal(new[] { chocolate.Id, hidden.Id, bar.Id, soldOut.Id }.Order(), staffSees.Items.Select(i => i.Id).Order());
+        Assert.Equal(new[] { chocolate.Id, hidden.Id, bar.Id, soldOut.Id, dates.Id }.Order(), staffSees.Items.Select(i => i.Id).Order());
         Assert.False(staffSees.Items.Single(i => i.Id == hidden.Id).IsActive);
     }
 

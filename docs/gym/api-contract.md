@@ -440,7 +440,7 @@ Feature key: `gym.shop`.
 
 Products and categories are switched off with isActive, never deleted, because old reservations point to them.
 
-A product's `photoUrl` is set only once its photo is `Ready` (the processing worker replaces the original); a photo that is `Uploaded` or `Processing` can already be saved on a product and shows as null until then. A sold-out product stays in the list with `isInStock: false`. A member never sees a switched-off product (404 `Shop.ItemNotFound` on its detail).
+A product's `photoUrl` is set only once its photo is `Ready` (the processing worker replaces the original); a photo that is `Uploaded` or `Processing` can already be saved on a product and shows as null until then. A sold-out product stays in the list with `isInStock: false`. A member never sees a switched-off product (404 `Shop.ItemNotFound` on its detail). Switching a category off does not hide its products: they stay visible while the product itself is active.
 
 ### M10 Notifications (F07)
 
