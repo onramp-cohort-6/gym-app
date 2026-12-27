@@ -128,6 +128,10 @@
       "value": ""
     },
     {
+      "key": "spaceId",
+      "value": ""
+    },
+    {
       "key": "seriesId",
       "value": ""
     }
@@ -6019,8 +6023,44 @@
       "name": "Gyms",
       "item": [
         {
+          "name": "Preview Join",
+          "description": "Any signed-in user (10 a minute per user, 60 a minute per address). Shows the gym behind a gym code without joining: gymName, logoUrl, address, description, codeKind, requiresApproval. Writes nothing. 404 Gym.InvalidJoinCode (the same answer for every code that cannot be used); 409 Gym.AlreadyMember (Active or Pending); 403 Gym.JoinNotAllowed (support session; an API key gets 401).",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{joinCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/join/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "join",
+                "preview"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
           "name": "Join Gym",
-          "description": "Any signed-in user (auth rate limit). Adds the caller to the gym as a Member and returns the gym id. 404 Gym.InvalidJoinCode (wrong, unknown or inactive code, or an unusable gym: all the same answer); 409 Gym.AlreadyMember; 403 Gym.JoinNotAllowed (API key or support session).",
+          "description": "Any signed-in user (5 a minute per user, 30 a minute per address). Adds the caller to the gym as a Member and returns the gym id. 404 Gym.InvalidJoinCode (wrong, unknown or inactive code, or an unusable gym: all the same answer); 409 Gym.AlreadyMember; 403 Gym.JoinNotAllowed (support session; an API key gets 401).",
           "request": {
             "method": "POST",
             "header": [
@@ -6142,6 +6182,64 @@
                 "{{userId}}"
               ],
               "query": []
+            }
+          }
+        },
+        {
+          "name": "Get Gym Settings",
+          "description": "Gym admin of the session workspace (handler-gated). A gym with no settings row yet answers the defaults. 403 Workspace.NotAdmin.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "settings"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Update Gym Settings",
+          "description": "Gym admin of the session workspace (handler-gated). Every field is required; a missing joinRequiresApproval is a 422 and changes nothing. 422 GymSettings.RadiusOutOfRange (radius 25 to 1000 m); 403 Workspace.NotAdmin.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "settings"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"1 Main St\",\n  \"phone\": \"+966500000000\",\n  \"description\": \"A friendly gym\",\n  \"latitude\": 24.7136,\n  \"longitude\": 46.6753,\n  \"checkInRadiusMeters\": 150,\n  \"bookingCancelWindowHours\": 12,\n  \"partnerRequestExpiryDays\": 7,\n  \"declineWaitDays\": 14,\n  \"joinRequiresApproval\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }
@@ -6367,6 +6465,100 @@
                 "{{timeOffId}}"
               ],
               "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Spaces",
+      "item": [
+        {
+          "name": "Get Spaces",
+          "description": "Every space with its weekly hours (gym-local HH:mm). services.manage; needs the gym.services feature.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/spaces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "spaces"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Create Space",
+          "description": "Creates a space with its hours. 409 Space.NameTaken, 422 Space.InvalidHours. services.manage; needs the gym.services feature. Store the id as {{spaceId}}.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/spaces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "spaces"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Studio A\",\n  \"concurrentSessions\": 1,\n  \"slotMinutes\": 60,\n  \"isActive\": true,\n  \"hours\": [\n    {\n      \"dayOfWeek\": \"Monday\",\n      \"opensAt\": \"06:00\",\n      \"closesAt\": \"22:00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Space",
+          "description": "Replaces a space and its whole set of hours. 404 Space.NotFound. services.manage; needs the gym.services feature.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/spaces/{{spaceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "spaces",
+                "{{spaceId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Studio A\",\n  \"concurrentSessions\": 1,\n  \"slotMinutes\": 60,\n  \"isActive\": true,\n  \"hours\": [\n    {\n      \"dayOfWeek\": \"Monday\",\n      \"opensAt\": \"06:00\",\n      \"closesAt\": \"22:00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }

@@ -1,0 +1,16 @@
+# Gym admin of the session workspace (handler-gated). A gym with no settings row yet answers the defaults. 403 Workspace.NotAdmin.
+meta {
+  name: Get Gym Settings
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/gyms/mine/settings
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

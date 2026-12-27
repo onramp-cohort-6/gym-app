@@ -7,6 +7,7 @@ using Core.Application.Features.Chat.Commands.DeleteMessage;
 using Core.Application.Features.Chat.Commands.MarkConversationRead;
 using Core.Application.Features.Chat.Contracts;
 using Core.Application.Features.Chat.Queries.GetConversations;
+using Core.Application.Features.Chat.Queries.GetMessages;
 using Core.Application.Features.Chat.Queries.GetUnreadCount;
 using Core.Domain.Chat;
 using Core.Domain.Gyms;
@@ -49,16 +50,29 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
         var id = Guid.NewGuid();
         var user = new User
         {
-            Id = id, Email = $"list-{Uid()}@test.local", PasswordHash = "x", IsActive = true, EmailVerified = true,
-            FirstName = first, LastName = "Member", LastWorkspaceId = gymId,
-            Mfa = new MfaSettings { UserId = id }, Notifications = new NotificationSettings { UserId = id },
+            Id = id,
+            Email = $"list-{Uid()}@test.local",
+            PasswordHash = "x",
+            IsActive = true,
+            EmailVerified = true,
+            FirstName = first,
+            LastName = "Member",
+            LastWorkspaceId = gymId,
+            Mfa = new MfaSettings { UserId = id },
+            Notifications = new NotificationSettings { UserId = id },
         };
         await using var db = SeedDb();
         db.Users.Add(user);
         db.WorkspaceMemberships.Add(new WorkspaceMembership
         {
-            Id = Guid.NewGuid(), UserId = id, WorkspaceId = gymId, RoleId = GymRoles.MemberId, Status = status,
-            IsActive = status == MembershipStatus.Active, JoinedAt = joinedAt ?? DateTimeOffset.UtcNow.AddDays(-30), ApprovedAt = approvedAt,
+            Id = Guid.NewGuid(),
+            UserId = id,
+            WorkspaceId = gymId,
+            RoleId = GymRoles.MemberId,
+            Status = status,
+            IsActive = status == MembershipStatus.Active,
+            JoinedAt = joinedAt ?? DateTimeOffset.UtcNow.AddDays(-30),
+            ApprovedAt = approvedAt,
         });
         await db.SaveChangesAsync();
         return user;
@@ -70,8 +84,12 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
     {
         var chat = new Conversation
         {
-            Id = Guid.NewGuid(), WorkspaceId = gymId, Type = ConversationType.Direct, Status = status,
-            DirectKey = Conversation.DirectKeyFor(me.Id, partner.Id), CreatedAt = createdAt,
+            Id = Guid.NewGuid(),
+            WorkspaceId = gymId,
+            Type = ConversationType.Direct,
+            Status = status,
+            DirectKey = Conversation.DirectKeyFor(me.Id, partner.Id),
+            CreatedAt = createdAt,
         };
         await using var db = SeedDb();
         db.Conversations.Add(chat);
@@ -87,8 +105,14 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
     {
         var message = new Message
         {
-            Id = Guid.NewGuid(), WorkspaceId = gymId, ConversationId = conversationId, SenderUserId = sender.Id,
-            Body = body, Status = status, SentAt = sentAt, DeletedAt = status == MessageStatus.Deleted ? sentAt : null,
+            Id = Guid.NewGuid(),
+            WorkspaceId = gymId,
+            ConversationId = conversationId,
+            SenderUserId = sender.Id,
+            Body = body,
+            Status = status,
+            SentAt = sentAt,
+            DeletedAt = status == MessageStatus.Deleted ? sentAt : null,
         };
         await using var db = SeedDb();
         db.Messages.Add(message);
@@ -260,13 +284,21 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
         {
             db.Messages.AddRange(Enumerable.Range(0, 120).Select(i => new Message
             {
-                Id = Guid.NewGuid(), WorkspaceId = gym.Id, ConversationId = general.Id, SenderUserId = talker.Id,
-                Body = $"m{i}", SentAt = start.AddSeconds(i),
+                Id = Guid.NewGuid(),
+                WorkspaceId = gym.Id,
+                ConversationId = general.Id,
+                SenderUserId = talker.Id,
+                Body = $"m{i}",
+                SentAt = start.AddSeconds(i),
             }));
             db.Messages.AddRange(Enumerable.Range(0, 5).Select(i => new Message
             {
-                Id = Guid.NewGuid(), WorkspaceId = gym.Id, ConversationId = direct.Id, SenderUserId = talker.Id,
-                Body = $"d{i}", SentAt = start.AddMinutes(i),
+                Id = Guid.NewGuid(),
+                WorkspaceId = gym.Id,
+                ConversationId = direct.Id,
+                SenderUserId = talker.Id,
+                Body = $"d{i}",
+                SentAt = start.AddMinutes(i),
             }));
             await db.SaveChangesAsync();
         }
@@ -432,5 +464,169 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
         Assert.Equal(7, seen.Count);
         Assert.Equal(all.Order(), seen.Order());
         Assert.Equal(seen.Count, seen.Distinct().Count());
+    }
+
+    /// <summary>
+    /// A muted chat keeps its own unread count in the list but leaves the total of the tab badge; unmuting brings it back.
+    /// </summary>
+    [Fact]
+    public async Task A_muted_chat_keeps_its_own_count_but_leaves_the_total()
+    {
+        var gym = await SeedGymAsync();
+        var me = await SeedMemberAsync(gym.Id);
+        var loud = await SeedMemberAsync(gym.Id, first: "Loud");
+        var quiet = await SeedMemberAsync(gym.Id, first: "Quiet");
+        var now = DateTimeOffset.UtcNow;
+        var loudChat = await SeedDirectAsync(gym.Id, me, loud, now.AddDays(-2));
+        var quietChat = await SeedDirectAsync(gym.Id, me, quiet, now.AddDays(-2));
+        for (var i = 0; i < 2; i++) await SeedMessageAsync(gym.Id, loudChat.Id, loud, $"loud {i}", now.AddMinutes(-30 + i));
+        for (var i = 0; i < 3; i++) await SeedMessageAsync(gym.Id, quietChat.Id, quiet, $"quiet {i}", now.AddMinutes(-20 + i));
+
+        async Task SetMutedAsync(bool muted)
+        {
+            await using var db = SeedDb();
+            await db.ConversationParticipants.IgnoreQueryFilters().Where(p => p.ConversationId == quietChat.Id && p.UserId == me.Id)
+                .ExecuteUpdateAsync(u => u.SetProperty(p => p.IsMuted, muted));
+        }
+
+        await SetMutedAsync(true);
+        var list = await ListAsync(me, gym.Id);
+        var muted = list.Items.Single(i => i.Id == quietChat.Id);
+        Assert.True(muted.IsMuted);
+        Assert.Equal(3, muted.UnreadCount);
+        Assert.Equal(2, list.Items.Single(i => i.Id == loudChat.Id).UnreadCount);
+        Assert.Equal(2, await UnreadAsync(me, gym.Id));
+
+        await SetMutedAsync(false);
+        Assert.Equal(5, await UnreadAsync(me, gym.Id));
+    }
+
+    /// <summary>
+    /// Leave with the content hidden, join again, send: what was sent before the member left stays hidden (list preview,
+    /// messages route, unread count) and what is sent after the re-join is visible. The cutoff is the leave time, so a later
+    /// change of the hide date on the old row (the staff side of the choice) cannot hide or show anything else.
+    /// </summary>
+    [Fact]
+    public async Task Only_messages_sent_before_the_leave_stay_hidden_after_a_re_join()
+    {
+        var gym = await SeedGymAsync();
+        var general = await SeedGeneralAsync(gym.Id);
+        var viewer = await SeedMemberAsync(gym.Id, first: "Viewer");
+        var other = await SeedMemberAsync(gym.Id, first: "Other");
+        var rejoiner = await SeedMemberAsync(gym.Id, first: "Rejoiner");
+        var now = DateTimeOffset.UtcNow;
+
+        await SeedMessageAsync(gym.Id, general.Id, other, "visible words", now.AddMinutes(-40));
+        await SeedMessageAsync(gym.Id, general.Id, rejoiner, Secret + " old", now.AddMinutes(-30));
+        var oldRow = await LeaveAsync(gym.Id, rejoiner, leftAt: now.AddMinutes(-25), hiddenAt: now.AddMinutes(-24));
+        await RejoinAsync(gym.Id, rejoiner, now.AddMinutes(-10));
+        await SeedMessageAsync(gym.Id, general.Id, rejoiner, "back again", now.AddMinutes(-5));
+
+        await AssertVisibleAsync(viewer, gym.Id, general.Id, ["visible words", "back again"], unread: 2);
+
+        // The staff choice is toggled much later on the old row: the cutoff stays the leave time.
+        await using (var db = SeedDb())
+            await db.WorkspaceMemberships.Where(m => m.Id == oldRow).ExecuteUpdateAsync(u => u.SetProperty(m => m.ContentHiddenAt, now));
+        await AssertVisibleAsync(viewer, gym.Id, general.Id, ["visible words", "back again"], unread: 2);
+    }
+
+    /// <summary>
+    /// Leaving twice: the first leave hid the content, the second keeps it. Messages from before the first leave stay hidden,
+    /// the ones from the second stint stay visible. When the second leave hides too, both stints are hidden.
+    /// </summary>
+    [Fact]
+    public async Task Leaving_twice_hides_each_stint_by_its_own_choice()
+    {
+        var gym = await SeedGymAsync();
+        var general = await SeedGeneralAsync(gym.Id);
+        var viewer = await SeedMemberAsync(gym.Id, first: "Viewer");
+        var twice = await SeedMemberAsync(gym.Id, first: "Twice");
+        var now = DateTimeOffset.UtcNow;
+
+        await SeedMessageAsync(gym.Id, general.Id, twice, "first stint", now.AddMinutes(-60));
+        await LeaveAsync(gym.Id, twice, leftAt: now.AddMinutes(-50), hiddenAt: now.AddMinutes(-49));
+        await RejoinAsync(gym.Id, twice, now.AddMinutes(-40));
+        await SeedMessageAsync(gym.Id, general.Id, twice, "second stint", now.AddMinutes(-30));
+        var secondRow = await LeaveAsync(gym.Id, twice, leftAt: now.AddMinutes(-20), hiddenAt: null);
+
+        await AssertVisibleAsync(viewer, gym.Id, general.Id, ["second stint"], unread: 1);
+
+        // The second leave hides as well: both stints are hidden.
+        await using (var db = SeedDb())
+            await db.WorkspaceMemberships.Where(m => m.Id == secondRow).ExecuteUpdateAsync(u => u.SetProperty(m => m.ContentHiddenAt, now.AddMinutes(-19)));
+        await AssertVisibleAsync(viewer, gym.Id, general.Id, [], unread: 0);
+    }
+
+    /// <summary>
+    /// Kept first, hidden second: the first stay was kept, the member joined again, sent, and left with the content hidden.
+    /// The second stay is hidden and the first stays visible (list preview, messages route, unread count); the same for the last-message preview.
+    /// </summary>
+    [Fact]
+    public async Task A_later_hide_does_not_hide_the_earlier_stay_that_was_kept()
+    {
+        var gym = await SeedGymAsync();
+        var general = await SeedGeneralAsync(gym.Id);
+        var viewer = await SeedMemberAsync(gym.Id, first: "Viewer");
+        var twice = await SeedMemberAsync(gym.Id, first: "Twice");
+        var now = DateTimeOffset.UtcNow;
+
+        await SeedMessageAsync(gym.Id, general.Id, twice, "first stint kept", now.AddMinutes(-60));
+        await LeaveAsync(gym.Id, twice, leftAt: now.AddMinutes(-50), hiddenAt: null);
+        await RejoinAsync(gym.Id, twice, now.AddMinutes(-40));
+        await SeedMessageAsync(gym.Id, general.Id, twice, Secret + " second", now.AddMinutes(-30));
+        await LeaveAsync(gym.Id, twice, leftAt: now.AddMinutes(-20), hiddenAt: now.AddMinutes(-19));
+
+        await AssertVisibleAsync(viewer, gym.Id, general.Id, ["first stint kept"], unread: 1);
+    }
+
+    /// <summary>The Active membership row of a user becomes a Left row at <paramref name="leftAt"/> (hidden at <paramref name="hiddenAt"/>, or kept when null).</summary>
+    private async Task<Guid> LeaveAsync(
+        Guid gymId, User user, DateTimeOffset leftAt, DateTimeOffset? hiddenAt)
+    {
+        await using var db = SeedDb();
+        var row = await db.WorkspaceMemberships
+            .Where(m => m.UserId == user.Id && m.WorkspaceId == gymId && m.Status == MembershipStatus.Active)
+            .OrderByDescending(m => m.JoinedAt).FirstAsync();
+        row.Status = MembershipStatus.Left;
+        row.IsActive = false;
+        row.LeftAt = leftAt;
+        row.ContentHiddenAt = hiddenAt;
+        await db.SaveChangesAsync();
+        return row.Id;
+    }
+
+    private async Task RejoinAsync(Guid gymId, User user, DateTimeOffset joinedAt)
+    {
+        await using var db = SeedDb();
+        db.WorkspaceMemberships.Add(new WorkspaceMembership
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            WorkspaceId = gymId,
+            RoleId = GymRoles.MemberId,
+            Status = MembershipStatus.Active,
+            IsActive = true,
+            JoinedAt = joinedAt,
+        });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>What the viewer sees of the channel: the text in the messages route and in the preview, and the unread count.</summary>
+    private async Task AssertVisibleAsync(User viewer, Guid gymId, Guid conversationId, string[] bodies, int unread)
+    {
+        var list = await ListAsync(viewer, gymId);
+        var item = Assert.Single(list.Items);
+        Assert.Equal(unread, item.UnreadCount);
+        Assert.Equal(unread, await UnreadAsync(viewer, gymId));
+
+        await using var ctx = As(viewer.Id, viewer.Email!, workspaceId: gymId);
+        var messages = await ctx.Sender.Send(new GetMessagesQuery(conversationId, null, null));
+        Assert.True(messages.IsSuccess, messages.Error.Code);
+        Assert.Equal(bodies.Order(), messages.Value!.Items.Select(i => i.Body).Order());
+        Assert.DoesNotContain(Secret, System.Text.Json.JsonSerializer.Serialize(messages.Value));
+        if (bodies.Length > 0)
+            Assert.Contains(item.LastMessage!.BodyPreview, bodies);
+        else
+            Assert.Null(item.LastMessage);
     }
 }

@@ -7854,11 +7854,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Booking.NotFound",
-          "Booking.WithdrawNotAllowed"
         ]
       }
     },
@@ -7905,11 +7900,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Booking.NotFound",
-          "Booking.CancelNotAllowed"
         ]
       }
     },
@@ -10878,7 +10868,7 @@
         "tags": [
           "M1 Identity and gyms"
         ],
-        "operationId": "GymAdmin_GetSettings",
+        "operationId": "GymSettings_GetSettings",
         "responses": {
           "200": {
             "description": "OK",
@@ -10905,14 +10895,13 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "put": {
         "tags": [
           "M1 Identity and gyms"
         ],
-        "operationId": "GymAdmin_UpdateSettings",
+        "operationId": "GymSettings_UpdateSettings",
         "requestBody": {
           "content": {
             "application/json": {
@@ -10959,10 +10948,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "GymSettings.RadiusOutOfRange"
         ]
       }
     },
@@ -11392,11 +11377,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Gym.InvalidJoinCode",
-          "Gym.AlreadyMember"
         ]
       }
     },
@@ -14848,11 +14828,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Service.NotFound",
-          "Session.RangeTooLong"
         ]
       }
     },
@@ -15874,8 +15849,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "post": {
         "tags": [
@@ -15928,10 +15902,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Space.InvalidHours"
         ]
       }
     },
@@ -15998,11 +15968,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Space.NotFound",
-          "Space.InvalidHours"
         ]
       }
     },
@@ -31806,7 +31771,10 @@
             "format": "int32"
           },
           "joinRequiresApproval": {
-            "type": "boolean"
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -32671,6 +32639,10 @@
               "null",
               "string"
             ]
+          },
+          "hasDashboardAccess": {
+            "type": "boolean",
+            "default": false
           }
         }
       }
