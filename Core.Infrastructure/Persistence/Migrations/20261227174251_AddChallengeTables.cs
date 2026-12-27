@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Core.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261227150332_AddChallengeTables : Migration
+public partial class _20261227174251_AddChallengeTables : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

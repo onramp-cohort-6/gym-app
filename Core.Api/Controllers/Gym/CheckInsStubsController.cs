@@ -13,7 +13,7 @@ namespace Core.Api.Controllers.Gym;
 
 using Core.Application.Common.Paging;
 
-/// <summary>M4 check-in (contract "M4 Check-in", feature key <c>gym.checkIn</c>). Stubs.</summary>
+/// <summary>M4 check-in (contract "M4 Check-in", feature key <c>gym.checkIn</c>). Stubs; <c>POST /check-ins</c> is real (<c>CheckInsController</c>).</summary>
 [ApiController]
 [Route("api/v1/check-ins")]
 [Authorize]
@@ -25,16 +25,6 @@ public sealed class CheckInsStubsController : ControllerBase
     [Stub]
     [ProducesResponseType<BaseResponse<CheckInStatusDto>>(StatusCodes.Status200OK)]
     public ActionResult<BaseResponse<CheckInStatusDto>> GetStatus() => this.StubOk(CheckInSamples.Status);
-
-    /// <summary>Check in with the gym QR and my location; returns points, the week and new badges. Idempotency-Key header. Any member.</summary>
-    [HttpPost]
-    [Stub]
-    [Idempotent]
-    [StubErrors("CheckIn.LocationDenied", "CheckIn.TooFar", "CheckIn.QrInvalid", "CheckIn.AlreadyToday")]
-    [ProducesResponseType<BaseResponse<CheckInResultDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<CheckInResultDto>> CheckIn(
-        [FromBody] CreateCheckInRequest request, [FromHeader(Name = "Idempotency-Key")] Guid? idempotencyKey) =>
-        this.StubOk(CheckInSamples.Accepted);
 
     /// <summary>Offset page of check-ins between two gym-local dates; filter by member, status and method.</summary>
     [HttpGet]

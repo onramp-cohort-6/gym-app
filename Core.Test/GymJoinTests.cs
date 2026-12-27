@@ -24,7 +24,7 @@ public sealed class GymJoinTests(PgContainerFixture pg) : IntegrationTestBase(pg
         return scope;
     }
 
-    private async Task<(Workspace Gym, string Code)> SeedGymAsync(bool active = true, string? timeZone = "Asia/Riyadh")
+    private async Task<(Workspace Gym, string Code)> SeedGymAsync(bool active = true, string? timeZone = "Asia/Riyadh", bool requiresApproval = false)
     {
         var gym = new Workspace { Id = Guid.NewGuid(), Name = $"gym-{Uid()}", TimeZone = timeZone, Kind = WorkspaceKind.Managed };
         var code = "T" + Guid.NewGuid().ToString("N")[..7].ToUpperInvariant();
@@ -41,7 +41,7 @@ public sealed class GymJoinTests(PgContainerFixture pg) : IntegrationTestBase(pg
         {
             db.GymSettings.Add(new GymSettings
             {
-                WorkspaceId = gym.Id, JoinCode = code, JoinCodeActive = active, CheckInQrToken = Guid.NewGuid().ToString("N"),
+                WorkspaceId = gym.Id, JoinCode = code, JoinCodeActive = active, JoinRequiresApproval = requiresApproval, CheckInQrToken = Guid.NewGuid().ToString("N"),
             });
             await db.SaveChangesAsync();
         }
@@ -74,7 +74,8 @@ public sealed class GymJoinTests(PgContainerFixture pg) : IntegrationTestBase(pg
         var result = await ctx.Sender.Send(new JoinGymByCodeCommand("  " + code.ToLowerInvariant() + " "));
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(gym.Id, result.Value);
+        Assert.Equal(gym.Id, result.Value!.GymId);
+        Assert.Equal(Core.Application.Features.Gyms.Contracts.GymMemberStatus.Active, result.Value.Status);
 
         await using var verify = SeedDb();
         var membership = await verify.WorkspaceMemberships.SingleAsync(m => m.UserId == user.Id && m.WorkspaceId == gym.Id);
@@ -225,5 +226,143 @@ public sealed class GymJoinTests(PgContainerFixture pg) : IntegrationTestBase(pg
 
         Assert.False(result.IsSuccess);
         Assert.Equal("Gym.TimeZoneRequired", result.Error.Code);
+    }
+
+    /// <summary>With approval on, a join creates a Pending, inactive membership with its own profile and answers status Pending.</summary>
+    [Fact]
+    public async Task Join_with_approval_on_creates_a_pending_membership()
+    {
+        var (gym, code) = await SeedGymAsync(requiresApproval: true);
+        var user = await SeedUserAsync();
+
+        await using var ctx = As(user.Id, user.Email!);
+        var result = await ctx.Sender.Send(new JoinGymByCodeCommand(code));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(Core.Application.Features.Gyms.Contracts.GymMemberStatus.Pending, result.Value!.Status);
+        await using var verify = SeedDb();
+        var membership = await verify.WorkspaceMemberships.SingleAsync(m => m.UserId == user.Id && m.WorkspaceId == gym.Id);
+        Assert.Equal(MembershipStatus.Pending, membership.Status);
+        Assert.False(membership.IsActive);
+        Assert.Null(membership.ApprovedAt);
+    }
+
+    /// <summary>A Rejected or Left person asking again gets a NEW row and the old row stays as history; an Active one is 409 Gym.AlreadyMember.</summary>
+    [Theory]
+    [InlineData(MembershipStatus.Rejected, true)]
+    [InlineData(MembershipStatus.Left, true)]
+    [InlineData(MembershipStatus.Active, false)]
+    public async Task Joining_again_after_history_makes_a_new_row(MembershipStatus old, bool allowed)
+    {
+        var (gym, code) = await SeedGymAsync(requiresApproval: true);
+        var user = await SeedUserAsync();
+        await using (var db = SeedDb())
+        {
+            db.WorkspaceMemberships.Add(new WorkspaceMembership
+            {
+                Id = Guid.NewGuid(), UserId = user.Id, WorkspaceId = gym.Id, RoleId = GymRoles.MemberId, Status = old,
+                IsActive = false, JoinedAt = DateTimeOffset.UtcNow.AddDays(-5),
+            });
+            await db.SaveChangesAsync();
+        }
+
+        await using var ctx = As(user.Id, user.Email!);
+        var result = await ctx.Sender.Send(new JoinGymByCodeCommand(code));
+
+        Assert.Equal(allowed, result.IsSuccess);
+        if (!allowed) Assert.Equal("Gym.AlreadyMember", result.Error.Code);
+        await using var verify = SeedDb();
+        var rows = await verify.WorkspaceMemberships.Where(m => m.UserId == user.Id && m.WorkspaceId == gym.Id).ToListAsync();
+        Assert.Equal(allowed ? 2 : 1, rows.Count);
+        Assert.Equal(1, rows.Count(m => m.Status is MembershipStatus.Pending or MembershipStatus.Active));
+    }
+
+    /// <summary>A person already waiting who joins again gets 200 Pending, the same row, the same request date, and no second log entry.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Joining_while_waiting_is_pending_again_and_changes_nothing(bool approvalStillOn)
+    {
+        var (gym, code) = await SeedGymAsync(requiresApproval: true);
+        var user = await SeedUserAsync();
+        await using (var first = As(user.Id, user.Email!))
+            Assert.True((await first.Sender.Send(new JoinGymByCodeCommand(code))).IsSuccess);
+        Guid rowId; DateTimeOffset joinedAt;
+        await using (var db = SeedDb())
+        {
+            var row = await db.WorkspaceMemberships.SingleAsync(m => m.UserId == user.Id && m.WorkspaceId == gym.Id);
+            rowId = row.Id; joinedAt = row.JoinedAt;
+        }
+        var logsBefore = await CountJoinLogsAsync(gym.Id);
+
+        if (!approvalStillOn)
+        {
+            var scope = Bypassed(out var release);
+            using (release)
+            await using (var db = TenantDb(scope))
+            {
+                (await db.GymSettings.SingleAsync(g => g.WorkspaceId == gym.Id)).JoinRequiresApproval = false;
+                await db.SaveChangesAsync();
+            }
+        }
+
+        await using var ctx = As(user.Id, user.Email!);
+        var again = await ctx.Sender.Send(new JoinGymByCodeCommand(code));
+
+        Assert.True(again.IsSuccess);
+        Assert.Equal(gym.Id, again.Value!.GymId);
+        Assert.Equal(Core.Application.Features.Gyms.Contracts.GymMemberStatus.Pending, again.Value.Status);
+        await using var verify = SeedDb();
+        var rows = await verify.WorkspaceMemberships.Where(m => m.UserId == user.Id && m.WorkspaceId == gym.Id).ToListAsync();
+        var only = Assert.Single(rows);
+        Assert.Equal(rowId, only.Id);
+        Assert.Equal(joinedAt, only.JoinedAt);
+        Assert.Equal(MembershipStatus.Pending, only.Status);
+        Assert.Equal(logsBefore, await CountJoinLogsAsync(gym.Id));
+    }
+
+    private async Task<int> CountJoinLogsAsync(Guid gymId)
+    {
+        await using var db = SeedDb();
+        return await db.ActivityLogs.CountAsync(a => a.EntityId == gymId && a.Action == "Joined");
+    }
+
+    /// <summary>Two joins at once, approval on: both get 200 Pending and one row exists.</summary>
+    [Fact]
+    public async Task Two_parallel_joins_with_approval_on_both_answer_pending()
+    {
+        var (gym, code) = await SeedGymAsync(requiresApproval: true);
+        var user = await SeedUserAsync();
+
+        var results = await Task.WhenAll(JoinOnceAsync(user, code), JoinOnceAsync(user, code), JoinOnceAsync(user, code));
+
+        Assert.All(results, r =>
+        {
+            Assert.True(r.IsSuccess);
+            Assert.Equal(Core.Application.Features.Gyms.Contracts.GymMemberStatus.Pending, r.Value!.Status);
+        });
+        await using var verify = SeedDb();
+        Assert.Equal(1, await verify.WorkspaceMemberships.CountAsync(m => m.UserId == user.Id && m.WorkspaceId == gym.Id));
+    }
+
+    /// <summary>Two joins at once, approval off: exactly one wins (Active), the others are 409 Gym.AlreadyMember, one row exists.</summary>
+    [Fact]
+    public async Task Two_parallel_joins_with_approval_off_have_one_winner()
+    {
+        var (gym, code) = await SeedGymAsync(requiresApproval: false);
+        var user = await SeedUserAsync();
+
+        var results = await Task.WhenAll(JoinOnceAsync(user, code), JoinOnceAsync(user, code), JoinOnceAsync(user, code));
+
+        Assert.Equal(1, results.Count(r => r.IsSuccess));
+        Assert.All(results.Where(r => !r.IsSuccess), r => Assert.Equal("Gym.AlreadyMember", r.Error.Code));
+        await using var verify = SeedDb();
+        Assert.Equal(1, await verify.WorkspaceMemberships.CountAsync(m => m.UserId == user.Id && m.WorkspaceId == gym.Id));
+    }
+
+    private async Task<Core.Application.Common.Result<Core.Application.Features.Gyms.Contracts.JoinGymResult>> JoinOnceAsync(User user, string code)
+    {
+        await using var ctx = As(user.Id, user.Email!);
+        return await ctx.Sender.Send(new JoinGymByCodeCommand(code));
     }
 }

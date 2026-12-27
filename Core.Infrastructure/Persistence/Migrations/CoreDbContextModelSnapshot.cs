@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227150332_AddChallengeTables";
+    public override string LastMigrationId => "20261227174251_AddChallengeTables";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4130,6 +4130,18 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         MaxLogLinesPerRun = 5000,
                         Name = "Domain outbox dispatch",
                         TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001970"),
+                        CronExpression = "* * * * *",
+                        Description = "Validate and re-encode uploaded images, retry storage failures, and fail uploads that were never finished",
+                        IsEnabled = true,
+                        Key = "MediaProcessing",
+                        LogRetentionDays = 7,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Media processing",
+                        TimeZoneId = "UTC"
                     });
             });
 
@@ -4261,6 +4273,9 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
+
+                b.Property<DateTimeOffset?>("LockedUntil")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("MimeType")
                     .IsRequired()
