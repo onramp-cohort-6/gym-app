@@ -60,7 +60,7 @@ Map<String, Object?> _comment(
   'likedByMe': false,
 };
 
-Map<String, Object?> _profile() => {
+Map<String, Object?> profile() => {
   'userId': 'u1',
   'firstName': 'Omar',
   'lastName': 'Khalil',
@@ -127,7 +127,7 @@ class _Server {
           ? _page([])
           : jsonBody(200, ok({'items': []}));
     }
-    if (path == '/api/v1/me/profile') return jsonBody(200, ok(_profile()));
+    if (path == '/api/v1/me/profile') return jsonBody(200, ok(profile()));
     if (path == '/api/v1/posts/p1' && r.method == 'GET') {
       return postMissing
           ? jsonBody(404, {'status': false, 'code': 'Post.NotFound'})
