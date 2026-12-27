@@ -104,6 +104,44 @@ public sealed class CloudflareFileStorageService(
         }
     }
 
+    public async Task<byte[]?> DownloadAsync(string objectKey, long maxBytes, CancellationToken cancellationToken = default)
+    {
+        var (client, settings) = await GetClientAsync(cancellationToken);
+        using var _ = client;
+        try
+        {
+            using var response = await client.GetObjectAsync(settings.BucketName, objectKey, cancellationToken);
+            using var content = new MemoryStream();
+            var chunk = new byte[81920];
+            int read;
+            while (content.Length <= maxBytes
+                && (read = await response.ResponseStream.ReadAsync(chunk.AsMemory(0, (int)Math.Min(chunk.Length, maxBytes + 1 - content.Length)), cancellationToken)) > 0)
+            {
+                content.Write(chunk, 0, read);
+            }
+            return content.ToArray();
+        }
+        catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+    }
+
+    public async Task UploadAsync(string objectKey, byte[] content, string contentType, CancellationToken cancellationToken = default)
+    {
+        var (client, settings) = await GetClientAsync(cancellationToken);
+        using var _ = client;
+        using var stream = new MemoryStream(content);
+        await client.PutObjectAsync(new PutObjectRequest
+        {
+            BucketName = settings.BucketName,
+            Key = objectKey,
+            InputStream = stream,
+            ContentType = contentType,
+            DisablePayloadSigning = true,
+        }, cancellationToken);
+    }
+
     public async Task DeleteObjectAsync(string objectKey, CancellationToken cancellationToken = default)
     {
         var (client, settings) = await GetClientAsync(cancellationToken);

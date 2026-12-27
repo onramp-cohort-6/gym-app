@@ -315,6 +315,9 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         services.AddScoped<TestNotificationOutboxScheduler>();
         services.Replace(ServiceDescriptor.Scoped<INotificationOutboxScheduler>(sp => sp.GetRequiredService<TestNotificationOutboxScheduler>()));
 
+        services.AddScoped<TestMediaProcessingScheduler>();
+        services.Replace(ServiceDescriptor.Scoped<IMediaProcessingScheduler>(sp => sp.GetRequiredService<TestMediaProcessingScheduler>()));
+
         // Chat events (M8.1-B): the SignalR publisher lives in Core.Api; tests record what would have been sent.
         services.AddScoped<CapturingChatEventPublisher>();
         services.Replace(ServiceDescriptor.Scoped<IChatEventPublisher>(sp => sp.GetRequiredService<CapturingChatEventPublisher>()));
