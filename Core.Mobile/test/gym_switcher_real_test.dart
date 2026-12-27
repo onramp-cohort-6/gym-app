@@ -112,6 +112,43 @@ void main() {
     expect([for (final g in gyms) g.isPendingApproval], [false, true, false]);
   });
 
+  /// The status is read from the raw JSON, not from the generated model, so it
+  /// does not matter whether the model types `membershipStatus` (#539) or keeps
+  /// it in `additionalProperties`: the same rows give the same answer.
+  test('the status is read from the raw answer, in any case', () async {
+    await build([
+      _gym('g1', 'Alpha', current: true, status: 'active'),
+      _gym('g2', 'Beta', status: 'pending'),
+      _gym('g3', 'Gamma', status: 'Pending'),
+    ]);
+    final gyms = await repository.myGyms();
+    expect([for (final g in gyms) g.isPendingApproval], [false, true, true]);
+  });
+
+  test('an unreadable answer is an error, not an empty list', () async {
+    await build([]);
+    adapter = FakeHttpAdapter((r) => jsonBody(200, ok({'not': 'a list'})));
+    final other = RealGymSwitcherRepository(
+      apiContainer(adapter).read(gymsApiProvider),
+      SessionApi(
+        AuthApi(
+          createApiDio(
+            baseUrl: 'http://api.test',
+            tokens: InMemoryTokenProvider(),
+            language: () => 'en',
+            adapter: adapter,
+          ),
+        ),
+        SessionTokens(
+          store: MemoryRefreshStore('r'),
+          refresh: (_) => throw StateError('unused'),
+          switchWorkspace: (_, _) => throw StateError('unused'),
+        ),
+      ),
+    );
+    expect(other.myGyms(), throwsA(isA<ApiException>()));
+  });
+
   test('switching calls switch-workspace', () async {
     await build([_gym('g1', 'Alpha', current: true), _gym('g2', 'Beta')]);
     await repository.switchTo('g2');

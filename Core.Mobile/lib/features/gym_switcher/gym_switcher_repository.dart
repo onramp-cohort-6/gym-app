@@ -22,18 +22,17 @@ class RealGymSwitcherRepository implements GymSwitcherRepository {
 
   @override
   Future<List<GymMembership>> myGyms() async => [
-    for (final w in await _gyms.myGyms())
-      if (isGymWorkspace(w))
+    for (final entry in await _gyms.myGymEntries())
+      if (isGymWorkspace(entry.gym))
         GymMembership(
-          workspaceId: w.workspaceId,
-          workspaceName: w.workspaceName,
-          roleName: w.roleName,
-          isCurrent: w.isCurrent,
-          isWorkspaceActive: w.isWorkspaceActive,
-          isPendingApproval:
-              w.additionalProperties['membershipStatus'] == 'Pending',
-          displayName: w.displayName,
-          logoUrl: w.logoUrl,
+          workspaceId: entry.gym.workspaceId,
+          workspaceName: entry.gym.workspaceName,
+          roleName: entry.gym.roleName,
+          isCurrent: entry.gym.isCurrent,
+          isWorkspaceActive: entry.gym.isWorkspaceActive,
+          isPendingApproval: entry.pending,
+          displayName: entry.gym.displayName,
+          logoUrl: entry.gym.logoUrl,
         ),
   ];
 
