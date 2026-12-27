@@ -79,7 +79,7 @@ public sealed class GymFeedTests(PgContainerFixture pg) : IntegrationTestBase(pg
         return gym;
     }
 
-    private async Task<User> SeedMemberAsync(Guid gymId, DateTimeOffset? contentHiddenAt = null)
+    private async Task<User> SeedMemberAsync(Guid gymId, DateTimeOffset? contentHiddenAt = null, DateTimeOffset? joinedAt = null)
     {
         var id = Guid.NewGuid();
         var user = new User
@@ -93,7 +93,7 @@ public sealed class GymFeedTests(PgContainerFixture pg) : IntegrationTestBase(pg
         db.WorkspaceMemberships.Add(new WorkspaceMembership
         {
             Id = Guid.NewGuid(), UserId = id, WorkspaceId = gymId, RoleId = GymRoles.MemberId, IsActive = true,
-            JoinedAt = DateTimeOffset.UtcNow.AddDays(-3), ContentHiddenAt = contentHiddenAt,
+            JoinedAt = joinedAt ?? Base.AddDays(-3), ContentHiddenAt = contentHiddenAt,
         });
         await db.SaveChangesAsync();
         return user;
@@ -253,7 +253,7 @@ public sealed class GymFeedTests(PgContainerFixture pg) : IntegrationTestBase(pg
     {
         var gym = await SeedGymAsync();
         var member = await SeedMemberAsync(gym.Id);
-        var gone = await SeedMemberAsync(gym.Id, contentHiddenAt: Base);
+        var gone = await SeedMemberAsync(gym.Id, contentHiddenAt: Base.AddDays(1));
         var shown = await SeedPostAsync(gym.Id, member.Id);
         foreach (var status in new[] { DomainStatus.Hidden, DomainStatus.Deleted, DomainStatus.Pending, DomainStatus.Expired })
             await SeedPostAsync(gym.Id, member.Id, status: status);
@@ -265,6 +265,30 @@ public sealed class GymFeedTests(PgContainerFixture pg) : IntegrationTestBase(pg
         var page = await FeedAsync(member, gym.Id, new PublicMediaStorage());
 
         Assert.Equal([shown.Id], page.Items.Select(p => p.Id));
+    }
+
+    /// <summary>After a re-join, the post from the hidden stay stays left out and the post from the new stay is listed.</summary>
+    [Fact]
+    public async Task A_rejoined_member_is_hidden_only_for_the_hidden_stay()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym.Id, joinedAt: Base);
+        await using (var db = SeedDb())
+        {
+            db.WorkspaceMemberships.Add(new WorkspaceMembership
+            {
+                Id = Guid.NewGuid(), UserId = member.Id, WorkspaceId = gym.Id, RoleId = GymRoles.MemberId,
+                Status = MembershipStatus.Left, IsActive = false,
+                JoinedAt = Base.AddDays(-10), LeftAt = Base.AddDays(-5), ContentHiddenAt = Base.AddDays(-5),
+            });
+            await db.SaveChangesAsync();
+        }
+        await SeedPostAsync(gym.Id, member.Id, Base.AddDays(-7));
+        var fromNewStay = await SeedPostAsync(gym.Id, member.Id, Base.AddMinutes(1));
+
+        var page = await FeedAsync(member, gym.Id, new PublicMediaStorage());
+
+        Assert.Equal([fromNewStay.Id], page.Items.Select(p => p.Id));
     }
 
     /// <summary>With the social feature off the route answers 403 Feature.Disabled.</summary>

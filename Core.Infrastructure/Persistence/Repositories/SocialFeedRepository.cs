@@ -13,7 +13,8 @@ public sealed class SocialFeedRepository(CoreDbContext dbContext) : ISocialFeedR
         var posts = dbContext.Posts.AsNoTracking()
             .Where(p => (p.Type == PostType.Post || p.Type == PostType.Reel) && p.Status == PostStatus.Published)
             .Where(p => !dbContext.WorkspaceMemberships.Any(w =>
-                w.UserId == p.AuthorUserId && w.WorkspaceId == p.WorkspaceId && w.ContentHiddenAt != null));
+                w.UserId == p.AuthorUserId && w.WorkspaceId == p.WorkspaceId && w.ContentHiddenAt != null
+                && p.CreatedAt >= w.JoinedAt && p.CreatedAt <= (w.LeftAt ?? w.ContentHiddenAt)));
         if (before is { } b)
             posts = posts.Where(p => p.CreatedAt < b.CreatedAt || (p.CreatedAt == b.CreatedAt && p.Id.CompareTo(b.Id) < 0));
 
