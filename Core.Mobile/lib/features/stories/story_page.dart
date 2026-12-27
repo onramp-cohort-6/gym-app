@@ -218,9 +218,11 @@ class _StoryPlayerState extends ConsumerState<_StoryPlayer>
 
   @override
   Widget build(BuildContext context) {
-    final chat = widget.isMine
-        ? null
-        : ref.watch(storyReplyChatProvider(widget.group.author.userId)).value;
+    // Not watching the chat also means the partnerships are never requested.
+    final canReply = !widget.isMine && ref.watch(storyRepliesEnabledProvider);
+    final chat = canReply
+        ? ref.watch(storyReplyChatProvider(widget.group.author.userId)).value
+        : null;
 
     return Scaffold(
       body: SafeArea(

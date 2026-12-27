@@ -29,6 +29,12 @@ final recordStoryViewProvider = Provider<void Function(String)>(
           ref.read(socialApiProvider).recordStoryView(storyId).ignore(),
 );
 
+/// Whether a training partner can reply to a story. Off until V2: the server
+/// refuses every story reply (#115). Build with `--dart-define=STORY_REPLIES=true`.
+final storyRepliesEnabledProvider = Provider<bool>(
+  (ref) => const bool.fromEnvironment('STORY_REPLIES'),
+);
+
 /// The direct chat with [userId] when they are a training partner now, else
 /// null. Only partners can get a reply to a story.
 final storyReplyChatProvider = FutureProvider.autoDispose

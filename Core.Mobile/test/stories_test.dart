@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
+import 'package:gymhive/features/stories/stories_providers.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -143,6 +144,7 @@ Future<FakeHttpAdapter> _open(
   WidgetTester tester,
   String storyId, {
   bool isPartner = true,
+  bool storyReplies = false,
   String language = 'en',
   Size size = const Size(400, 800),
 }) async {
@@ -154,6 +156,7 @@ Future<FakeHttpAdapter> _open(
   );
   final container = ProviderContainer(
     overrides: [
+      if (storyReplies) storyRepliesEnabledProvider.overrideWithValue(true),
       dioProvider.overrideWithValue(
         createApiDio(
           baseUrl: 'http://api.test',
@@ -226,7 +229,7 @@ void main() {
   testWidgets('a reply goes to the partner chat and names the story', (
     tester,
   ) async {
-    final adapter = await _open(tester, 's1');
+    final adapter = await _open(tester, 's1', storyReplies: true);
     await tester.enterText(find.byType(TextField), 'Nice lift');
     await _settle(tester);
     // Writing holds the story.
@@ -242,14 +245,26 @@ void main() {
     expect(find.text('Reply sent'), findsOneWidget);
   });
 
+  testWidgets('with replies off there is no reply bar and no lookup', (
+    tester,
+  ) async {
+    final adapter = await _open(tester, 's1');
+    expect(find.text('Caption s1'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(
+      adapter.requests.where((r) => r.path == '/api/v1/me/partnerships'),
+      isEmpty,
+    );
+  });
+
   testWidgets('no reply without a partnership', (tester) async {
-    await _open(tester, 's1', isPartner: false);
+    await _open(tester, 's1', isPartner: false, storyReplies: true);
     expect(find.text('Caption s1'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('the owner sees who viewed, and the story waits', (tester) async {
-    await _open(tester, 'm1');
+    await _open(tester, 'm1', storyReplies: true);
     expect(find.byType(TextField), findsNothing);
     await tester.tap(find.text('Viewers'));
     await _settle(tester);
@@ -277,6 +292,7 @@ void main() {
       await _open(
         tester,
         'long',
+        storyReplies: true,
         language: language,
         size: const Size(320, 640),
       );
