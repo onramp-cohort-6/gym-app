@@ -61,13 +61,8 @@ public sealed class SaveShopItemCommandHandler(
 
         await activityLogService.LogAsync(caller.UserId, caller.WorkspaceId, "ShopItem", item.Id, isNew ? "Created" : "Updated", null, cancellationToken);
 
-        var photoUrl = photo is null ? null : await mediaUrls.GetUrlAsync(photo, cancellationToken);
-        return Result<ShopItemDto>.Success(ToDto(item, photoUrl));
+        // A photo still being processed has no address yet: the worker replaces and deletes the original.
+        var urls = await mediaUrls.GetReadyUrlsAsync(photo is null ? [] : [photo], cancellationToken);
+        return Result<ShopItemDto>.Success(ShopMapping.ToDto(item, photo is not null && urls.TryGetValue(photo.Id, out var url) ? url : null));
     }
-
-    public static ShopItemDto ToDto(ShopItem item, string? photoUrl) => new(
-        item.Id, item.CategoryId, item.Name, photoUrl, item.Price, item.PointsPrice,
-        IsInStock: !item.TrackStock || item.StockQuantity > 0, item.IsActive, item.Description,
-        AvailableQuantity: item.TrackStock ? item.StockQuantity : null,
-        item.MaxPerReservation, item.ReservationValidHours, item.MemberMayCancel, item.MediaAssetId, item.TrackStock, item.StockQuantity);
 }

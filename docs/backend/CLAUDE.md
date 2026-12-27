@@ -534,6 +534,13 @@ Populated automatically by `AuditableEntityInterceptor` — never set manually.
 | Media | POST | `/api/v1/media/uploads` | authenticated; body `{ kind, mimeType, sizeBytes, width, height }`; returns `{ id, uploadUrl, headers, expiresAt }`; 409 `Media.StorageNotConfigured` unless storage is R2 |
 | Media | POST | `/api/v1/media/{id}/uploaded` | authenticated (owner only); verifies the stored object, returns `{ id, kind, status, failureReason, readyAt }` |
 | Media | GET | `/api/v1/media/{id}` | authenticated (owner only); same status body; another member's or gym's id is 404 `Media.NotFound` |
+| Shop | GET | `/api/v1/shop/categories` | authenticated (`gym.shop` feature); active categories with id and name, `shop.manage` also gets sortOrder, isActive and the switched-off ones |
+| Shop | POST | `/api/v1/shop/categories` | `shop.manage` (`gym.shop` feature); body `{ name, sortOrder }`; 409 `Shop.CategoryNameTaken` |
+| Shop | PUT | `/api/v1/shop/categories/{id}` | `shop.manage` (`gym.shop` feature); body `{ name, sortOrder, isActive }`; 404 `Shop.CategoryNotFound`, 409 `Shop.CategoryNameTaken` |
+| Shop | GET | `/api/v1/shop/items` | authenticated (`gym.shop` feature); offset page (`page`, `pageSize`), `categoryId?`; sold-out products are listed with `isInStock: false`; `shop.manage` also sees switched-off products; `photoUrl` only once the photo is `Ready` |
+| Shop | GET | `/api/v1/shop/items/{id}` | authenticated (`gym.shop` feature); a member gets no `mediaAssetId` or `stockQuantity`; 404 `Shop.ItemNotFound` (also a switched-off product for a member, or another gym's id) |
+| Shop | POST | `/api/v1/shop/items` | `shop.manage` (`gym.shop` feature); the photo is an uploaded media asset (`Uploaded`, `Processing` or `Ready`); 404 `Shop.CategoryNotFound`, 404 `Media.NotFound` |
+| Shop | PUT | `/api/v1/shop/items/{id}` | `shop.manage` (`gym.shop` feature); same body as create; 404 `Shop.ItemNotFound`, `Shop.CategoryNotFound`, `Media.NotFound` |
 | Coaches | GET | `/api/v1/coaches` | `services.manage` or `availability.manage` (handler-gated, `gym.services` feature) |
 | Coaches | GET, PUT | `/api/v1/coaches/{userId}/availability` | own hours with `availability.manage`, else `services.manage`; PUT replaces the weekly set |
 | Coaches | POST | `/api/v1/coaches/{userId}/time-off` | same as availability |
