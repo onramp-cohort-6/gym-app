@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:gymhive/features/services/services_models.dart';
+import 'package:gymhive/infrastructure/api/bookings_api.dart'
+    show GymDate, GymTime;
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -30,3 +32,14 @@ String kindText(AppLocalizations l10n, ServiceKind kind) => switch (kind) {
   ServiceKind.groupClass => l10n.serviceKindClass,
   ServiceKind.personal => l10n.serviceKindPersonal,
 };
+
+// A gym day and time of day are the gym's wall clock. The DateTime below only carries the calendar fields to the
+// formatter; it is never compared with, or converted to, a real instant.
+String gymDayText(BuildContext context, GymDate date) =>
+    dayText(context, DateTime(date.year, date.month, date.day));
+
+String gymTimeText(BuildContext context, GymTime time) =>
+    timeText(context, DateTime(2000, 1, 1, time.hour, time.minute));
+
+String gymDayAndTimeText(BuildContext context, GymDate date, GymTime time) =>
+    '${gymDayText(context, date)} · ${gymTimeText(context, time)}';

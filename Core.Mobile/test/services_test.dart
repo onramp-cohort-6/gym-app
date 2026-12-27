@@ -8,6 +8,8 @@ import 'package:gymhive/features/services/services_providers.dart';
 import 'package:gymhive/features/services/services_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_sessions_repository.dart';
+
 class _Empty extends FakeServicesRepository {
   _Empty() : super(latency: Duration.zero);
 
@@ -31,10 +33,17 @@ Future<void> open(
   ServicesRepository? repository,
   String language = 'en',
 }) async {
+  final fake =
+      repository ?? FakeServicesRepository(latency: Duration.zero, now: _now);
   final container = ProviderContainer(
     overrides: [
-      servicesRepositoryProvider.overrideWithValue(
-        repository ?? FakeServicesRepository(latency: Duration.zero, now: _now),
+      servicesRepositoryProvider.overrideWithValue(fake),
+      sessionsRepositoryProvider.overrideWithValue(
+        FakeSessionsRepository(
+          fake is FakeServicesRepository
+              ? fake
+              : FakeServicesRepository(latency: Duration.zero, now: _now),
+        ),
       ),
     ],
   );

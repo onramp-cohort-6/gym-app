@@ -1,3 +1,6 @@
+import 'package:gymhive/infrastructure/api/bookings_api.dart'
+    show GymDate, GymTime;
+
 /// A group class or a one-to-one session (stub `ServiceKind`).
 enum ServiceKind { groupClass, personal }
 
@@ -54,11 +57,14 @@ class Service {
   final ServiceSession? nextSession;
 }
 
-/// One bookable occurrence of a service (stub `ServiceSessionDto`). The time
-/// is the gym's wall-clock time.
+/// One bookable occurrence of a service (`ServiceSessionDto`). [date] and [time] are the gym's wall clock: they are
+/// shown as they are and never become a [DateTime]. [startsAt] is the real start (UTC), only for ordering and for
+/// telling that a session has started.
 class ServiceSession {
   const ServiceSession({
     required this.id,
+    required this.date,
+    required this.time,
     required this.startsAt,
     required this.capacity,
     required this.spotsLeft,
@@ -68,13 +74,15 @@ class ServiceSession {
   });
 
   final String id;
+  final GymDate date;
+  final GymTime time;
   final DateTime startsAt;
   final int capacity;
   final int spotsLeft;
   final Coach? coach;
   final String? spaceName;
 
-  /// Set when the member already has a booking for this session.
+  /// Set when the member already has an open booking for this session.
   final BookingStatus? myBookingStatus;
 
   bool get isFull => spotsLeft <= 0;
