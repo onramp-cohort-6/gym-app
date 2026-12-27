@@ -131,6 +131,38 @@ export interface paths {
         patch?: never
         trace?: never
     }
+    '/api/v1/me/points': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['MyPoints_GetPoints']
+        put?: never
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/me/points/transactions': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['MyPoints_GetTransactions']
+        put?: never
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
     '/api/v1/notifications/send': {
         parameters: {
             query?: never
@@ -1611,38 +1643,6 @@ export interface paths {
             cookie?: never
         }
         get: operations['MyPartnerships_Get']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/me/points': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['MyPoints_GetPoints']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/me/points/transactions': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['MyPoints_GetTransactions']
         put?: never
         post?: never
         delete?: never
@@ -6088,6 +6088,54 @@ export interface operations {
             }
         }
     }
+    MyPoints_GetPoints: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfPointsSummaryDto']
+                    'application/json': components['schemas']['BaseResponseOfPointsSummaryDto']
+                    'text/json': components['schemas']['BaseResponseOfPointsSummaryDto']
+                }
+            }
+        }
+    }
+    MyPoints_GetTransactions: {
+        parameters: {
+            query?: {
+                direction?: components['schemas']['PointDirection']
+                cursor?: string
+                take?: number
+            }
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfCursorPageOfPointTransactionDto']
+                    'application/json': components['schemas']['BaseResponseOfCursorPageOfPointTransactionDto']
+                    'text/json': components['schemas']['BaseResponseOfCursorPageOfPointTransactionDto']
+                }
+            }
+        }
+    }
     NotificationsAdmin_Send: {
         parameters: {
             query?: never
@@ -9092,54 +9140,6 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfListResponseOfPartnershipDto']
                     'application/json': components['schemas']['BaseResponseOfListResponseOfPartnershipDto']
                     'text/json': components['schemas']['BaseResponseOfListResponseOfPartnershipDto']
-                }
-            }
-        }
-    }
-    MyPoints_GetPoints: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfPointsSummaryDto']
-                    'application/json': components['schemas']['BaseResponseOfPointsSummaryDto']
-                    'text/json': components['schemas']['BaseResponseOfPointsSummaryDto']
-                }
-            }
-        }
-    }
-    MyPoints_GetTransactions: {
-        parameters: {
-            query?: {
-                direction?: components['schemas']['PointDirection']
-                cursor?: string
-                take?: number
-            }
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfCursorPageOfPointTransactionDto']
-                    'application/json': components['schemas']['BaseResponseOfCursorPageOfPointTransactionDto']
-                    'text/json': components['schemas']['BaseResponseOfCursorPageOfPointTransactionDto']
                 }
             }
         }
