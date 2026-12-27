@@ -14841,11 +14841,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Service.NotFound",
-          "Session.RangeTooLong"
         ]
       }
     },
@@ -32667,6 +32662,10 @@
               "null",
               "string"
             ]
+          },
+          "hasDashboardAccess": {
+            "type": "boolean",
+            "default": false
           }
         }
       }
