@@ -13,8 +13,6 @@ import 'package:gymhive/infrastructure/api/auth_api.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:gymhive/infrastructure/api/core/session_tokens.dart';
 import 'package:gymhive/infrastructure/api/gyms_api.dart';
-import 'package:gymhive/infrastructure/api/generated/platform/exports.dart'
-    as platform;
 
 import 'support/fake_auth_repository.dart';
 import 'support/fake_http.dart';
@@ -26,16 +24,19 @@ WorkspaceMembershipResponse ws(
   int kind = 1,
   bool current = false,
   bool active = true,
-}) => WorkspaceMembershipResponse(
-  workspaceId: id,
-  workspaceName: name,
-  roleId: 'r',
-  roleName: 'Member',
-  roleLevel: 10,
-  isCurrent: current,
-  isWorkspaceActive: active,
-  kind: platform.WorkspaceKind(kind),
-);
+}) => WorkspaceMembershipResponse.fromJson({
+  // Built from JSON, not the constructor: #539 adds a required membershipStatus to the model, and an unknown
+  // key is ignored before it, so this compiles and reads the same on both sides.
+  'workspaceId': id,
+  'workspaceName': name,
+  'roleId': 'r',
+  'roleName': 'Member',
+  'roleLevel': 10,
+  'isCurrent': current,
+  'isWorkspaceActive': active,
+  'kind': kind,
+  'membershipStatus': 'Active',
+});
 
 List<MyGymEntry> entries(
   List<WorkspaceMembershipResponse> list, {
