@@ -83,7 +83,7 @@ class RealAuthRepository implements AuthRepository {
   /// Puts the session in the right gym and says which.
   Future<AuthResult> _openGym() async {
     try {
-      final choice = chooseGym(await _gyms.myGyms());
+      final choice = chooseGym(await _gyms.myGymEntries());
       if (choice.switchTo) await _sessions.switchTo(choice.gymId!);
       return AuthResult(
         membershipStatus: choice.gymId == null
