@@ -31,16 +31,18 @@ public sealed class NotificationHub(
         var userId = Context.UserIdentifier;
         if (userId is not null)
         {
-            // The flag is re-read from the DB here, like the pipeline behaviour does per
-            // request — a flagged session gets the allow-listed calls and nothing else,
-            // including this hub.
-            if (Guid.TryParse(userId, out var id) &&
-                (await userRepository.GetByIdAsync(id, Context.ConnectionAborted))?.MustChangeCredentials == true)
+            // The user is re-read from the DB here, like the pipeline behaviour does per request: a deactivated or
+            // deleted account, or a session flagged to change its credentials (allow-listed calls only), gets no hub.
+            if (Guid.TryParse(userId, out var id))
             {
-                logger.LogInformation(
-                    "Notification hub connection refused — UserId={UserId} must change credentials", id);
-                Context.Abort();
-                return;
+                var user = await userRepository.GetByIdAsync(id, Context.ConnectionAborted);
+                if (user is null || user.IsDeleted || !user.IsActive || user.MustChangeCredentials)
+                {
+                    logger.LogInformation(
+                        "Notification hub connection refused — UserId={UserId} is not an active account or must change credentials", id);
+                    Context.Abort();
+                    return;
+                }
             }
 
             await Groups.AddToGroupAsync(Context.ConnectionId, $"user_{userId}");

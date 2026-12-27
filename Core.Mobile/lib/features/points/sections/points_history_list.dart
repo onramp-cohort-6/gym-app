@@ -35,7 +35,13 @@ class PointsHistoryList extends StatelessWidget {
     final today = DateUtils.dateOnly(now);
 
     String dayLabel(DateTime day) {
-      final daysAgo = today.difference(day).inDays;
+      // Calendar dates in UTC: local midnights are 23 hours apart across the
+      // spring clock change.
+      final daysAgo = DateTime.utc(
+        today.year,
+        today.month,
+        today.day,
+      ).difference(DateTime.utc(day.year, day.month, day.day)).inDays;
       if (daysAgo == 0) return l10n.today;
       if (daysAgo == 1) return l10n.yesterday;
       return dateFormat.format(day);

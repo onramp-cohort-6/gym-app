@@ -1,5 +1,5 @@
-# Any signed-in user (auth rate limit). Adds the caller to the gym as a Member and returns { gymId, status }: Pending while the gym requires approval, else Active. Joining again while Pending is 200 Pending (nothing changes).
-# 404 Gym.InvalidJoinCode (wrong, unknown or inactive code, or an unusable gym: all the same answer); 409 Gym.AlreadyMember (already Active); 403 Gym.JoinNotAllowed (API key or support session).
+# Any signed-in user (5 a minute per user, 30 a minute per address). Adds the caller to the gym as a Member and returns { gymId, status }: Pending while the gym requires approval, else Active. Joining again while Pending is 200 Pending (nothing changes).
+# 404 Gym.InvalidJoinCode (wrong, unknown or inactive code, or an unusable gym: all the same answer); 409 Gym.AlreadyMember (already Active); 403 Gym.JoinNotAllowed (support session; an API key gets 401).
 meta {
   name: Join Gym
   type: http
