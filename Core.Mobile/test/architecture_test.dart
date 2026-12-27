@@ -59,7 +59,8 @@ void main() {
                 file.readAsStringSync().contains('FakeBookingsRepository') ||
                 file.readAsStringSync().contains(
                   'FakeServiceCatalogRepository',
-                )))
+                ) ||
+                file.readAsStringSync().contains('FakeServicesRepository')))
           file.path,
     ];
 
