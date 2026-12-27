@@ -20,7 +20,12 @@ public sealed class MoveSessionCommandHandler(
     IGymNotifier notifier,
     IActivityLogService activityLogService) : IRequestHandler<MoveSessionCommand, Result<StaffSessionDto>>
 {
-    public async Task<Result<StaffSessionDto>> Handle(MoveSessionCommand command, CancellationToken cancellationToken)
+    private const string ChangedCode = "Session.ChangedMeanwhile";
+
+    public Task<Result<StaffSessionDto>> Handle(MoveSessionCommand command, CancellationToken cancellationToken)
+        => Run(command, 0, cancellationToken);
+
+    private async Task<Result<StaffSessionDto>> Run(MoveSessionCommand command, int attempt, CancellationToken cancellationToken)
     {
         var callerResult = await callerContextService.GetAsync(cancellationToken);
         if (!callerResult.IsSuccess)
@@ -60,6 +65,11 @@ public sealed class MoveSessionCommandHandler(
             if (locked is not null)
                 return Result<Moved>.Failure(locked);
 
+            // The coach and space that were locked came from before the lock. If another change replaced them meanwhile and this request
+            // does not name them, starting again with the new ones keeps that change instead of putting the old ones back.
+            if ((request.CoachUserId is null && current.CoachUserId != coachUserId) || (request.SpaceId is null && current.SpaceId != spaceId))
+                return Result<Moved>.Failure(Error.Conflict(ChangedCode, "The session was changed while it was being moved. Try again."));
+
             var check = await SessionRules.CheckAsync(
                 caller.WorkspaceId, service.RequiresCoach, coachUserId, spaceId, start.Value, start.Value + length,
                 zone.Value!, now, current.Id, coaches, sessions, cancellationToken);
@@ -81,6 +91,8 @@ public sealed class MoveSessionCommandHandler(
             await sessions.SaveChangesAsync(cancellationToken);
             return Result<Moved>.Success(new Moved(current, open, taken));
         }, cancellationToken);
+        if (!moved.IsSuccess && moved.Error.Code == ChangedCode && attempt < 2)
+            return await Run(command, attempt + 1, cancellationToken);
         if (!moved.IsSuccess)
             return Result<StaffSessionDto>.Failure(moved.Error);
 
