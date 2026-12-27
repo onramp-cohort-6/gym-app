@@ -1082,7 +1082,7 @@ export interface paths {
             path?: never
             cookie?: never
         }
-        get: operations['GymAdmin_Lookup']
+        get: operations['GymMemberLookup_Lookup']
         put?: never
         post?: never
         delete?: never
@@ -1133,6 +1133,22 @@ export interface paths {
         get?: never
         put?: never
         post: operations['GymJoinRequests_RejectJoin']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/gyms/mine/members/{userId}/remove': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put?: never
+        post: operations['GymJoinRequests_RemoveMember']
         delete?: never
         options?: never
         head?: never
@@ -2946,6 +2962,15 @@ export interface components {
             }
             code?: null | string
         }
+        BaseResponseOfMemberRemovedDto: {
+            payload?: null | components['schemas']['MemberRemovedDto']
+            status?: boolean
+            message?: null | string
+            errors?: null | {
+                [key: string]: string[]
+            }
+            code?: null | string
+        }
         BaseResponseOfJoinPreviewDto: {
             payload?: null | components['schemas']['JoinPreviewDto']
             status?: boolean
@@ -4620,6 +4645,13 @@ export interface components {
             /** Format: uuid */
             conversationId: null | string
         }
+        MemberRemovedDto: {
+            /** Format: uuid */
+            userId: string
+            status: components['schemas']['GymMemberStatus']
+            /** @description UTC timestamp, ddMMyyyy HH:mm:ss */
+            leftAt: string
+        }
         MemberRef: {
             /** Format: uuid */
             userId: string
@@ -5845,6 +5877,9 @@ export interface components {
         }
         WeeklyAvailabilityDto: {
             weekly: components['schemas']['AvailabilitySlotDto'][]
+        }
+        RemoveMemberRequest: {
+            hideContent: null | boolean
         }
     }
     responses: never
@@ -8030,7 +8065,7 @@ export interface operations {
             }
         }
     }
-    GymAdmin_Lookup: {
+    GymMemberLookup_Lookup: {
         parameters: {
             query?: {
                 search?: string
@@ -8130,6 +8165,38 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfJoinDecisionDto']
                     'application/json': components['schemas']['BaseResponseOfJoinDecisionDto']
                     'text/json': components['schemas']['BaseResponseOfJoinDecisionDto']
+                }
+            }
+        }
+    }
+    GymJoinRequests_RemoveMember: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                userId: string
+            }
+            cookie?: never
+        }
+        requestBody?: {
+            content: {
+                'application/json':
+                    null | components['schemas']['RemoveMemberRequest']
+                'text/json': null | components['schemas']['RemoveMemberRequest']
+                'application/*+json':
+                    null | components['schemas']['RemoveMemberRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfMemberRemovedDto']
+                    'application/json': components['schemas']['BaseResponseOfMemberRemovedDto']
+                    'text/json': components['schemas']['BaseResponseOfMemberRemovedDto']
                 }
             }
         }

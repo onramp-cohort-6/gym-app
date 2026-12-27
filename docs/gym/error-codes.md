@@ -35,9 +35,13 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Member.NotFound` | 404 | M1 | Staff | This person is not a member of this gym. | هذا الشخص ليس عضواً في هذا النادي. |
 | `Member.NotPending` | 409 | M1 | Staff | This join request was already decided. | تم البت في طلب الانضمام هذا بالفعل. |
 | `JoinRequests.StatusInvalid` | 422 | M1 | Staff | Status must be Pending or Rejected. | يجب أن تكون الحالة قيد الانتظار أو مرفوضة. |
+| `Member.NotActive` | 409 | M1 | Staff | This person is not an active member of the gym. | هذا الشخص ليس عضواً نشطاً في النادي. |
+| `Member.CannotRemove` | 403 | M1 | Staff | You cannot remove yourself, or a person of the same or a higher role. | لا يمكنك إزالة نفسك أو شخص بنفس دورك أو بدور أعلى. |
+| `Workspace.SoleAdmin` | 409 | M1 | Staff | This is the gym's only admin. Promote someone else first. | هذا هو المسؤول الوحيد في النادي. عيّن مسؤولاً آخر أولاً. |
 | `Gym.SettingsNotFound` | 404 | M4 | Staff | This gym has no settings yet. | لا توجد إعدادات لهذا النادي بعد. |
 | `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |
 | `Service.NotFound` | 404 | M3 | Member, staff | This service is not available. | هذه الخدمة غير متاحة. |
+| `Coach.HasFutureSessions` | 409 | M3 | Staff | This coach still has upcoming sessions. Change the coach or cancel the sessions first. | لا يمكن إزالة هذا المدرب لأن لديه جلسات قادمة. غيّر المدرب أو ألغِ الجلسات أولاً. |
 | `Booking.SessionFull` | 409 | M3 | Member, staff | This session is full. Pick another slot. | هذه الجلسة مكتملة. اختر وقتًا آخر. |
 | `Booking.AlreadyBooked` | 409 | M3 | Member | You already have a booking for this session. | لديك حجز لهذه الجلسة بالفعل. |
 | `Session.NotBookable` | 409 | M3 | Member | This session cannot be booked. | لا يمكن حجز هذه الجلسة. |
