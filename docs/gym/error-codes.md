@@ -59,6 +59,10 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `CheckIn.AlreadyToday` | 409 | M4 | Member | You already checked in today. One check-in a day earns points. | لقد سجّلت حضورك اليوم. تسجيل حضور واحد في اليوم يمنحك النقاط. |
 | `CheckIn.NotAllowed` | 403 | M4 | Member | Only a member can check in. | يمكن للأعضاء فقط تسجيل الحضور. |
 | `Challenge.NotActive` | 409 | M5 | Member | This challenge is not active. | هذا التحدي غير نشط. |
+| `Shop.CategoryNameTaken` | 409 | M6 | Staff | A category with this name already exists. | يوجد قسم بهذا الاسم بالفعل. |
+| `Shop.CategoryNotFound` | 404 | M6 | Staff | This category was not found. | لم يتم العثور على هذا القسم. |
+| `Shop.ItemNotFound` | 404 | M6 | Member, staff | This product was not found. | لم يتم العثور على هذا المنتج. |
+| `Media.NotFound` | 404 | M7 | Member, staff | This image was not found or is not ready. Upload it again. | لم يتم العثور على هذه الصورة أو أنها غير جاهزة. أعد رفعها. |
 | `Shop.OutOfStock` | 409 | M6 | Member | This item is out of stock. | نفدت كمية هذا المنتج. |
 | `Comment.ReplyTooDeep` | 422 | M7 | Member | You can't reply to a reply. Reply to the main comment. | لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي. |
 | `Partner.RequestPending` | 409 | M8 | Member | There is already a pending request with this member. | يوجد طلب معلّق مع هذا العضو. |
