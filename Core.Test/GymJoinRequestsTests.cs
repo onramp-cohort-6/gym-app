@@ -137,6 +137,26 @@ public sealed class GymJoinRequestsTests(PgContainerFixture pg) : IntegrationTes
         Assert.DoesNotContain(logged, m => m != null && m.ToString()!.Contains("secret reason text"));
     }
 
+    /// <summary>A notifier that throws after an approve or reject was saved does not fail it: staff get success and the decision stays.</summary>
+    [Fact]
+    public async Task A_failing_notifier_does_not_fail_a_saved_join_decision()
+    {
+        var gym = await SeedGymAsync();
+        var staff = await SeedMemberAsync(gym, GymRoles.FrontDeskId, MembershipStatus.Active);
+        var first = await SeedMemberAsync(gym, GymRoles.MemberId, MembershipStatus.Pending);
+        var second = await SeedMemberAsync(gym, GymRoles.MemberId, MembershipStatus.Pending);
+
+        await using var ctx = As(staff.Id, staff.Email!, workspaceId: gym);
+        ctx.Get<CapturingGymNotifier>().FailWith = new InvalidOperationException("delivery down");
+        var approved = await ctx.Sender.Send(new ApproveJoinCommand(first.Id));
+        var rejected = await ctx.Sender.Send(new RejectJoinCommand(second.Id, null));
+
+        Assert.True(approved.IsSuccess, approved.IsSuccess ? "" : approved.Error.Code);
+        Assert.True(rejected.IsSuccess, rejected.IsSuccess ? "" : rejected.Error.Code);
+        Assert.Equal(MembershipStatus.Active, (await MembershipAsync(gym, first.Id)).Status);
+        Assert.Equal(MembershipStatus.Rejected, (await MembershipAsync(gym, second.Id)).Status);
+    }
+
     /// <summary>A rejection notice must reach the person whose membership just became inactive: the notice opts in to inactive members, and carries the reason.</summary>
     [Fact]
     public async Task Reject_notice_is_sent_to_the_rejected_person_with_the_reason()
