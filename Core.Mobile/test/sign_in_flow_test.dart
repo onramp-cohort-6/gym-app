@@ -318,6 +318,23 @@ void main() {
       expect(store.value, 'refresh-1');
     });
 
+    test('restore keeps trying after a gateway or rate limit answer, not after a server error', () async {
+      for (final (status, failure) in [
+        (429, AuthFailure.network),
+        (503, AuthFailure.network),
+        (500, AuthFailure.failed),
+      ]) {
+        build((_) => emptyBody(status));
+        store.value = 'refresh-1';
+        expect(
+          await failureOf(repository.restore()),
+          failure,
+          reason: '$status',
+        );
+        expect(store.value, 'refresh-1', reason: '$status');
+      }
+    });
+
     test(
       'sign-out tells the server, then drops the token, even offline',
       () async {
@@ -389,6 +406,14 @@ void main() {
       expect(container.read(sessionProvider).starting, isFalse);
     });
 
+    test('a server error at start shows Welcome instead of retrying', () async {
+      final container = make(_Stored.failing());
+      container.listen(sessionLifecycleProvider, (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+      expect(container.read(sessionProvider).signedIn, isFalse);
+      expect(container.read(sessionProvider).starting, isFalse);
+    });
+
     test('losing the gym drops its data and picks a gym again', () async {
       final stored =
           _Stored(
@@ -451,14 +476,18 @@ void main() {
 }
 
 class _Stored extends FakeAuthRepository {
-  _Stored(this.result) : _offline = false, super(latency: Duration.zero);
+  _Stored(this.result) : _error = null, super(latency: Duration.zero);
   _Stored.offline()
     : result = null,
-      _offline = true,
+      _error = AuthFailure.network,
+      super(latency: Duration.zero);
+  _Stored.failing()
+    : result = null,
+      _error = AuthFailure.failed,
       super(latency: Duration.zero);
 
   final AuthResult? result;
-  final bool _offline;
+  final AuthFailure? _error;
   final _expired = StreamController<void>.broadcast();
 
   void expire() => _expired.add(null);
@@ -483,7 +512,7 @@ class _Stored extends FakeAuthRepository {
 
   @override
   Future<AuthResult?> restore() async {
-    if (_offline) throw const AuthException(AuthFailure.network);
+    if (_error != null) throw AuthException(_error);
     return result;
   }
 }
