@@ -169,6 +169,25 @@ public sealed class ShopQueriesTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.Equal((1, 100), (clamped.Page, clamped.PageSize));
     }
 
+    /// <summary>Two categories with the same sort order keep their products together: the list goes by category sort order, category name, then product name.</summary>
+    [Fact]
+    public async Task Items_stay_grouped_by_category_when_sort_orders_are_equal()
+    {
+        var gym = await SeedGymAsync();
+        var snacks = await SeedCategoryAsync(gym, "Snacks", 0);
+        var drinks = await SeedCategoryAsync(gym, "Drinks", 0);
+        await SeedItemAsync(gym, snacks.Id, "Dates");
+        await SeedItemAsync(gym, drinks.Id, "Cola");
+        await SeedItemAsync(gym, snacks.Id, "Bar");
+        await SeedItemAsync(gym, drinks.Id, "Apple juice");
+        var member = await SeedUserAsync(gym, GymRoles.MemberId);
+        await using var ctx = In(gym, member);
+
+        var list = (await ctx.Sender.Send(new GetShopItemsQuery(null, 1, 50))).Value!;
+
+        Assert.Equal(["Apple juice", "Cola", "Bar", "Dates"], list.Items.Select(i => i.Name));
+    }
+
     /// <summary>One product: a member gets the reservation settings and the quantity left but not the stored staff fields; an inactive product, an unknown id and another gym's product are 404 for a member, while a manager still opens the inactive one.</summary>
     [Fact]
     public async Task Item_detail_respects_role_and_gym()

@@ -15,7 +15,7 @@ public static class ShopMapping
     /// The full product. The stored fields only <c>shop.manage</c> edits (photo id, stock count) are left out unless
     /// <paramref name="forManager"/>; the available quantity is what a member may see.
     /// </summary>
-    public static ShopItemDto ToDto(ShopItem item, string? photoUrl, bool forManager = true) => new(
+    public static ShopItemDto ToDto(ShopItem item, string? photoUrl, bool forManager) => new(
         item.Id, item.CategoryId, item.Name, photoUrl, item.Price, item.PointsPrice, IsInStock(item), item.IsActive, item.Description,
         AvailableQuantity: item.TrackStock ? item.StockQuantity : null,
         item.MaxPerReservation, item.ReservationValidHours, item.MemberMayCancel,

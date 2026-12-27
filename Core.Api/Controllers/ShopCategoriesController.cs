@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Core.Api.Common.Mapping;
 using Core.Api.Common.Responses;
 using Core.Api.OpenApi;
+using Core.Application.Common.Paging;
 using Core.Application.Features.Shop.Commands.CreateShopCategory;
 using Core.Application.Features.Shop.Commands.UpdateShopCategory;
 using Core.Application.Features.Shop.Contracts;
@@ -11,8 +12,6 @@ using Core.Application.Features.Shop.Queries.GetShopCategories;
 using Core.Domain.Identity;
 
 namespace Core.Api.Controllers;
-
-using Core.Application.Common.Paging;
 
 /// <summary>M6 shop categories (contract "M6 Gym shop", feature key <c>gym.shop</c>). The list is open to any member; create and update need <c>shop.manage</c>.</summary>
 [ApiController]

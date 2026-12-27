@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Core.Api.Common.Mapping;
 using Core.Api.Common.Responses;
 using Core.Api.OpenApi;
+using Core.Application.Common.Paging;
 using Core.Application.Features.Shop.Commands.SaveShopItem;
 using Core.Application.Features.Shop.Contracts;
 using Core.Application.Features.Shop.Queries.GetShopItem;
@@ -11,8 +12,6 @@ using Core.Application.Features.Shop.Queries.GetShopItems;
 using Core.Domain.Identity;
 
 namespace Core.Api.Controllers;
-
-using Core.Application.Common.Paging;
 
 /// <summary>M6 shop products (contract "M6 Gym shop", feature key <c>gym.shop</c>). The list and detail are open to any member; create and update need <c>shop.manage</c>.</summary>
 [ApiController]
@@ -23,7 +22,7 @@ public sealed class ShopItemsController(IMediator mediator) : ControllerBase
 {
     /// <summary>Offset page of products, filter by category; shop.manage also sees inactive ones. Any member.</summary>
     [HttpGet]
-    [ProducesResponseType<BaseResponse<PagedResponse<ShopItemRowDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<BaseResponse<Core.Application.Common.Paging.PagedResponse<ShopItemRowDto>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetItems(
         [FromQuery] int page = 1, [FromQuery] int pageSize = PageRequest.DefaultPageSize, [FromQuery] Guid? categoryId = null,
         CancellationToken cancellationToken = default) =>

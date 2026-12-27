@@ -63,6 +63,6 @@ public sealed class SaveShopItemCommandHandler(
 
         // A photo still being processed has no address yet: the worker replaces and deletes the original.
         var urls = await mediaUrls.GetReadyUrlsAsync(photo is null ? [] : [photo], cancellationToken);
-        return Result<ShopItemDto>.Success(ShopMapping.ToDto(item, photo is not null && urls.TryGetValue(photo.Id, out var url) ? url : null));
+        return Result<ShopItemDto>.Success(ShopMapping.ToDto(item, photo is not null && urls.TryGetValue(photo.Id, out var url) ? url : null, forManager: true));
     }
 }

@@ -40,7 +40,7 @@ public sealed class ShopRepository(CoreDbContext dbContext) : IShopRepository
                 join category in dbContext.ShopCategories on item.CategoryId equals category.Id
                 join media in dbContext.MediaAssets on item.MediaAssetId equals media.Id into photos
                 from photo in photos.DefaultIfEmpty()
-                orderby category.SortOrder, item.Name, item.Id
+                orderby category.SortOrder, category.Name, category.Id, item.Name, item.Id
                 select new { item, photo })
             .Skip(page.Skip).Take(page.PageSize)
             .ToListAsync(cancellationToken);
