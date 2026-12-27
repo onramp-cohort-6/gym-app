@@ -53,6 +53,9 @@ public interface IChatRepository
     /// <summary>One message of the conversation (tracked), for the sender to delete.</summary>
     Task<Message?> GetMessageAsync(Guid conversationId, Guid messageId, CancellationToken cancellationToken = default);
 
+    /// <summary>One message of the session gym by id alone (tracked), for staff moderation; null when it is not in this gym.</summary>
+    Task<Message?> GetMessageByIdAsync(Guid messageId, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// The General channel as a list row for me (unread counted only after <paramref name="activeSince"/>, capped at 99), or null
     /// when I have no participant row yet.

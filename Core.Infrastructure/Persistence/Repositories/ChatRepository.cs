@@ -87,6 +87,9 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
     public Task<Message?> GetMessageAsync(Guid conversationId, Guid messageId, CancellationToken cancellationToken = default)
         => dbContext.Messages.FirstOrDefaultAsync(m => m.ConversationId == conversationId && m.Id == messageId, cancellationToken);
 
+    public Task<Message?> GetMessageByIdAsync(Guid messageId, CancellationToken cancellationToken = default)
+        => dbContext.Messages.FirstOrDefaultAsync(m => m.Id == messageId, cancellationToken);
+
     /// <summary>Unread cap per conversation and for the badge (the app shows 99+).</summary>
     private const int UnreadCap = 99;
 
