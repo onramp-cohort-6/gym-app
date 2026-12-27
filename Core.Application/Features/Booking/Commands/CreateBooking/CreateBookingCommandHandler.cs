@@ -57,6 +57,12 @@ public sealed class CreateBookingCommandHandler(
             var session = await sessions.GetSessionAsync(request.SessionId, cancellationToken);
             if (session is null)
                 return Result<(DomainBooking, Core.Domain.Bookings.Session, Core.Domain.Bookings.Service)>.Failure(SessionRules.NotFound);
+
+            // The membership is read again here and kept locked until the commit: staff removing this member at the same moment
+            // either run first (no booking) or wait for this one and then cancel it with the member's other future bookings.
+            if (!await memberships.IsActiveMemberLockedAsync(caller.WorkspaceId, caller.UserId, cancellationToken))
+                return Result<(DomainBooking, Core.Domain.Bookings.Session, Core.Domain.Bookings.Service)>.Failure(
+                    Error.Unauthorized("Auth.WorkspaceAccessRevoked", "You are no longer a member of this gym."));
             var service = await services.GetAsync(session.ServiceId, cancellationToken);
             if (service is null || !service.IsActive || session.Status != DomainSessionStatus.Scheduled || session.StartsAt <= now)
                 return Result<(DomainBooking, Core.Domain.Bookings.Session, Core.Domain.Bookings.Service)>.Failure(NotBookable);

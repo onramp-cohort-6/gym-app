@@ -18,13 +18,6 @@ using Core.Application.Common.Paging;
 [GymModule(GymModuleTag.M1)]
 public sealed class GymAdminStubsController : ControllerBase
 {
-    /// <summary>Find a member by name or member number (search min 2 chars, max 20 results). Needs users.read, checkin.manage or payments.record (checked by the handler).</summary>
-    [HttpGet("members/lookup")]
-    [Stub]
-    [ProducesResponseType<BaseResponse<ListResponse<MemberLookupDto>>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<ListResponse<MemberLookupDto>>> Lookup([FromQuery] string search) =>
-        this.StubOk(new ListResponse<MemberLookupDto>(GymAdminSamples.Lookup(search)));
-
     /// <summary>Dashboard tiles: members today, check-ins, bookings, overdue dues, open reports, comeback results.</summary>
     [HttpGet("dashboard")]
     [Stub]

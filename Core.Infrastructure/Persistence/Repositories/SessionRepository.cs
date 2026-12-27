@@ -118,6 +118,21 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
     public Task<int> CountTakenAsync(Guid sessionId, CancellationToken cancellationToken = default)
         => dbContext.Bookings.AsNoTracking().CountAsync(b => b.SessionId == sessionId && BookingStatusRules.HoldsPlace.Contains(b.Status), cancellationToken);
 
+    public Task<List<Guid>> ListFutureOpenBookingSessionIdsOfMemberAsync(Guid memberUserId, DateTimeOffset now, CancellationToken cancellationToken = default)
+        => dbContext.Bookings.AsNoTracking()
+            .Where(b => b.MemberUserId == memberUserId && OpenStatuses.Contains(b.Status))
+            .Join(dbContext.Sessions.Where(s => s.Status == SessionStatus.Scheduled && s.StartsAt > now), b => b.SessionId, s => s.Id, (b, s) => s.Id)
+            .Distinct().ToListAsync(cancellationToken);
+
+    public Task<List<Booking>> ListFutureOpenBookingsOfMemberAsync(Guid memberUserId, DateTimeOffset now, CancellationToken cancellationToken = default)
+        => dbContext.Bookings
+            .Where(b => b.MemberUserId == memberUserId && OpenStatuses.Contains(b.Status)
+                && dbContext.Sessions.Any(s => s.Id == b.SessionId && s.Status == SessionStatus.Scheduled && s.StartsAt > now))
+            .ToListAsync(cancellationToken);
+
+    public Task<bool> HasFutureSessionsAsCoachAsync(Guid coachUserId, DateTimeOffset now, CancellationToken cancellationToken = default)
+        => dbContext.Sessions.AsNoTracking().AnyAsync(s => s.CoachUserId == coachUserId && s.Status == SessionStatus.Scheduled && s.StartsAt > now, cancellationToken);
+
     public void Add(Booking booking) => dbContext.Bookings.Add(booking);
 
     public void Add(Session session) => dbContext.Sessions.Add(session);
