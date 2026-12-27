@@ -2,6 +2,7 @@ using MediatR;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Features.Gyms.Contracts;
 using Core.Application.Features.Auth.Queries.GetMyWorkspaces;
 
 namespace Core.Application.Features.Auth.Queries.GetUserWorkspaces;
@@ -34,7 +35,8 @@ public sealed class GetUserWorkspacesQueryHandler(
         IReadOnlyList<WorkspaceMembershipResponse> response = memberships
             .Select(m => new WorkspaceMembershipResponse(
                 m.WorkspaceId, m.Workspace.Name, m.RoleId, m.Role.Name, m.Role.Level,
-                m.WorkspaceId == targetUser.LastWorkspaceId, m.Workspace.IsUsable, m.Workspace.Kind))
+                m.WorkspaceId == targetUser.LastWorkspaceId, m.Workspace.IsUsable, m.Workspace.Kind,
+                GymMemberStatus.Active))
             .ToList();
 
         return Result<IReadOnlyList<WorkspaceMembershipResponse>>.Success(response);

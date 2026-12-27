@@ -41,12 +41,12 @@ void main() {
               'codeKind': 'Member',
               'requiresApproval': true,
             }
-          : 'g-1',
+          : {'gymId': 'g-1', 'status': 'Pending'},
     );
     final api = apiContainer(adapter).read(gymsApiProvider);
 
     final preview = await api.preview('ABCD2345');
-    final gymId = await api.join('ABCD2345');
+    final joined = await api.join('ABCD2345');
 
     final [first, second] = adapter.requests;
     expect(first.path, '/api/v1/gyms/join/preview');
@@ -55,7 +55,18 @@ void main() {
     expect(jsonDecode(second.data as String), {'code': 'ABCD2345'});
     expect(preview.codeKind, JoinCodeKind.member);
     expect(preview.requiresApproval, isTrue);
-    expect(gymId, 'g-1');
+    expect(joined.gymId, 'g-1');
+    expect(joined.status, GymMemberStatus.pending);
+    expect(joined.isPendingApproval, isTrue);
+  });
+
+  test('a join that needs no approval answers Active', () async {
+    final adapter = okAdapter((_, _) => {'gymId': 'g-2', 'status': 'Active'});
+
+    final joined = await apiContainer(adapter).read(gymsApiProvider).join('X');
+
+    expect(joined.gymId, 'g-2');
+    expect(joined.isPendingApproval, isFalse);
   });
 
   test('my gyms come from the starter my-workspaces route', () async {
@@ -74,6 +85,18 @@ void main() {
           'logoUrl': null,
           'timeZone': 'Asia/Beirut',
           'currency': 'USD',
+          'membershipStatus': 'Active',
+        },
+        {
+          'workspaceId': 'g-2',
+          'workspaceName': 'Waiting Gym',
+          'roleId': 'r-1',
+          'roleName': 'Member',
+          'roleLevel': 4,
+          'isCurrent': false,
+          'isWorkspaceActive': true,
+          'kind': 1,
+          'membershipStatus': 'Pending',
         },
       ],
     );
@@ -81,8 +104,11 @@ void main() {
     final gyms = await apiContainer(adapter).read(gymsApiProvider).myGyms();
 
     expect(adapter.requests.single.path, '/api/v1/Auth/my-workspaces');
-    expect(gyms.single.isCurrent, isTrue);
-    expect(gyms.single.displayName, 'Harbor');
+    expect(gyms.first.isCurrent, isTrue);
+    expect(gyms.first.displayName, 'Harbor');
+    expect(gyms.first.isPendingApproval, isFalse);
+    expect(gyms.last.isPendingApproval, isTrue);
+    expect(gyms.last.isCurrent, isFalse);
   });
 
   test('leave sends the hide choice and reads the time', () async {

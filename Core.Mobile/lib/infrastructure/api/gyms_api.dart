@@ -22,10 +22,15 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
         ExperienceLevelUnknown,
         ExperienceLevelValue,
         Gender,
+        GymMemberStatus,
+        GymMemberStatusKnown,
+        GymMemberStatusUnknown,
+        GymMemberStatusValue,
         JoinCodeKind,
         JoinCodeKindKnown,
         JoinCodeKindUnknown,
         JoinCodeKindValue,
+        JoinGymResult,
         JoinPreviewDto,
         LeaveGymDto,
         LevelDto,
@@ -39,11 +44,11 @@ export 'package:gymhive/infrastructure/api/generated/platform/exports.dart'
 /// The member's gyms and gym profile (M1). Every method throws [ApiException] on failure.
 ///
 /// Serves:
-/// - `JoinGymRepository` (#71): `preview` is [preview], `join` is [join]. `requestStatus` waits for #267: the
-///   join answer carries no `status` yet, so a pending join cannot be told apart from an active one.
-/// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). The answer has no
-///   `membershipStatus` yet (doc-only until #267), so pending gyms (#268) cannot be shown. `switchTo` waits for
-///   the sign-in item (native refresh tokens).
+/// - `JoinGymRepository` (#71): `preview` is [preview], `join` is [join], which answers `{ gymId, status }`
+///   ([JoinGymResult.isPendingApproval] tells a waiting request from a joined gym). `requestStatus` still has no route.
+/// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). Every row has a
+///   `membershipStatus`: a gym whose request still waits is `Pending` ([MyGymRow.isPendingApproval], #268) and
+///   cannot be entered. `switchTo` waits for the sign-in item (native refresh tokens).
 /// - `LeaveGymRepository.leave` (#82) through [leave]. It always leaves the SESSION gym; the next gym comes from
 ///   [myGyms] afterwards. `currentGym` is a row of [myGyms].
 /// - `InviteRepository.myCode` (#83) through [inviteCode].
@@ -65,15 +70,17 @@ class GymsApi {
     ),
   );
 
-  /// Joins with a gym code or a member invite code. Answers the gym (workspace) id. 404
-  /// `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed`.
-  Future<String> join(String code) => guard(
+  /// Joins with a gym code or a member invite code. Answers the gym (workspace) id and where the membership
+  /// stands: Pending while the gym needs approval, else Active. 404 `Gym.InvalidJoinCode`, 409
+  /// `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed`.
+  Future<JoinGymResult> join(String code) => guard(
     () async => requirePayload(
       (await _gym.gymsJoin(body: JoinGymByCodeCommand(code: code))).payload,
     ),
   );
 
-  /// Every gym the member belongs to, the session gym marked `isCurrent`.
+  /// Every gym the member belongs to or waits to join, the session gym marked `isCurrent`. A gym whose request
+  /// is still Pending is listed too; it cannot be entered.
   Future<List<platform.WorkspaceMembershipResponse>> myGyms() => guard(
     () async => requirePayload((await _platform.authGetMyWorkspaces()).payload),
   );
@@ -167,4 +174,15 @@ extension LeaveGymDtoDates on LeaveGymDto {
 extension MyProfileDtoFields on MyProfileDto {
   GymDate? get dateOfBirthDate =>
       dateOfBirth == null ? null : GymDate.parse(dateOfBirth!);
+}
+
+extension JoinGymResultStatus on JoinGymResult {
+  /// Staff have not approved the join request yet: the gym cannot be entered.
+  bool get isPendingApproval => status == GymMemberStatus.pending;
+}
+
+extension MyGymRow on platform.WorkspaceMembershipResponse {
+  /// Staff have not approved the join request yet: the gym cannot be entered or switched to.
+  bool get isPendingApproval =>
+      membershipStatus == platform.GymMemberStatus.pending;
 }

@@ -76,6 +76,8 @@ export interface WorkspaceMembership {
     logoUrl?: string | null
     timeZone?: string | null
     currency?: string | null
+    /** `Pending` while a gym that needs approval has not decided the member's join request yet; `Active` otherwise. */
+    membershipStatus?: 'Pending' | 'Active'
 }
 
 /** Matches `WorkspaceSettingsResponse` (`GetWorkspaceSettingsQuery.cs`) — the session workspace's branding. */
@@ -132,11 +134,19 @@ export async function apiDeleteMyWorkspaceLogo() {
     return handleResponse<ApiResponse<null>>(raw)
 }
 
+/**
+ * The gyms and workspaces the signed-in person can enter. The route also lists a gym whose join request still waits
+ * (`membershipStatus` Pending, for the member app); the staff site cannot enter it, so it is left out here.
+ */
 export async function apiGetMyWorkspaces() {
     const raw = await apiClient.get<WorkspaceMembership[]>(
         endpointConfig.myWorkspaces,
     )
-    return handleResponse<ApiResponse<WorkspaceMembership[]>>(raw)
+    const result = handleResponse<ApiResponse<WorkspaceMembership[]>>(raw)
+    return {
+        ...result,
+        data: result.data?.filter((w) => w.membershipStatus !== 'Pending'),
+    }
 }
 
 /**
