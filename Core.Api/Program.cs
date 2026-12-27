@@ -21,6 +21,7 @@ using Core.Api.Hubs;
 using Core.Api.Jobs;
 using Core.Api.Middleware;
 using Core.Api.OpenApi;
+using Core.Api.RateLimiting;
 using Core.Api.Services;
 using Core.Api.Spa;
 using Core.Api.Stubs;
@@ -72,6 +73,7 @@ builder.Services.AddScoped<INotificationPusher, SignalRNotificationPusher>();
 builder.Services.AddScoped<ISessionRevocationSignal, SignalRSessionRevocationSignal>();
 builder.Services.AddSingleton<GymGroupConnections>();
 builder.Services.AddScoped<IChatEventPublisher, SignalRChatEventPublisher>();
+builder.Services.AddScoped<IMediaEventPublisher, SignalRMediaEventPublisher>();
 builder.Services.AddScoped<IGymGroupEviction, SignalRGymGroupEviction>();
 
 // Background jobs: Hangfire (PostgreSQL storage + server) and the SignalR publisher that overrides the
@@ -239,6 +241,7 @@ builder.Services.AddRateLimiter(options =>
         }));
 
     options.AddApiKeyRateLimit(builder.Configuration);
+    options.AddJoinRateLimits();
 
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 });
@@ -327,7 +330,6 @@ if (!app.Environment.IsDevelopment())
 
 app.UseMiddleware<SecurityHeadersMiddleware>(spa.Enabled);
 app.UseCors();
-app.UseRateLimiter();
 
 // Generates or forwards X-Correlation-Id and pushes it to Serilog LogContext
 app.UseMiddleware<CorrelationIdMiddleware>();
@@ -352,6 +354,10 @@ app.UseHttpsRedirection();
 app.UseClientFiles(spa);
 app.UseLocalUploads(); // FileStorage:Provider=Local only: serves BasePath at BaseUrl, .webp only (Spa/LocalUploadsHosting.cs)
 app.UseAuthentication();
+
+// After authentication: the join limits count signed-in callers per user. The other policies are per client address
+// and do not read the user, so moving the limiter here changes only where a 429 sits in the pipeline.
+app.UseRateLimiter();
 
 // Runs after auth — pushes UserId and WorkspaceId from JWT claims into Serilog LogContext
 app.UseMiddleware<UserContextEnrichmentMiddleware>();
@@ -422,6 +428,10 @@ using (var scope = app.Services.CreateScope())
     await Core.Infrastructure.Persistence.DatabaseSeeder.SeedFeatureDefaultsAsync(
         scope.ServiceProvider.GetRequiredService<Core.Application.Common.Interfaces.Repositories.IFeatureSwitchRepository>());
 }
+
+// Demo world (S0.15B): only when Seed:DemoData=true AND Seed:DemoPassword is set, never in Production or under EF tooling.
+await Core.Infrastructure.Persistence.Demo.DemoDataStartup.RunIfEnabledAsync(
+    app.Services, app.Configuration, app.Environment.IsProduction(), app.Logger);
 
 // One Hangfire recurring job per enabled JobDefinition row (after the database exists and is seeded).
 await app.SyncJobSchedulesAsync();

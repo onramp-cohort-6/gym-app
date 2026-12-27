@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Core.Application.Features.Media.Processing;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Options;
 using Core.Application.Common.Interfaces.Notifications;
@@ -42,19 +43,28 @@ public static class DependencyInjection
         services.AddScoped<IGymRepository, GymRepository>();
         services.AddScoped<ICoachRepository, CoachRepository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
+        services.AddScoped<IBookingQueryRepository, BookingQueryRepository>();
         services.AddScoped<IMyBookingQueryRepository, MyBookingQueryRepository>();
         services.AddScoped<IGymMemberQueryRepository, GymMemberQueryRepository>();
         services.AddScoped<IMemberProfileRepository, MemberProfileRepository>();
         services.AddScoped<IGymServiceRepository, GymServiceRepository>();
+        services.AddScoped<ICheckInRepository, CheckInRepository>();
+        services.AddScoped<ISpaceRepository, SpaceRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
         // Defaults for hosts without SignalR; Core.Api's Program.cs replaces them with the hub versions.
         services.AddScoped<IChatEventPublisher, NullChatEventPublisher>();
         services.AddScoped<IGymGroupEviction, NullGymGroupEviction>();
+        services.AddScoped<IShopRepository, ShopRepository>();
+        services.AddScoped<IMediaUrlResolver, MediaUrlResolver>();
         services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();
         services.AddScoped<IGymTimeZoneProvider, GymTimeZoneProvider>();
         services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
         services.AddScoped<ISocialFeedRepository, SocialFeedRepository>();
+        services.AddScoped<IMediaProcessor, MediaProcessor>();
+        services.AddScoped<IMediaProcessingScheduler, HangfireMediaProcessingScheduler>();
+        services.AddScoped<MediaProcessingJobs>();
+        services.AddScoped<IMediaEventPublisher, NullMediaEventPublisher>();
         services.Configure<MediaOptions>(configuration.GetSection(MediaOptions.SectionName));
         services.AddScoped<IFeatureSwitchRepository, FeatureSwitchRepository>();
 

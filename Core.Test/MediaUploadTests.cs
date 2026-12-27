@@ -36,6 +36,12 @@ public sealed class MediaUploadTests(PgContainerFixture pg) : IntegrationTestBas
         public Task<Func<string, string>?> GetPublicUrlBuilderAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<Func<string, string>?>(key => $"https://r2.test/{key}");
 
+        public Task<byte[]?> DownloadAsync(string objectKey, long maxBytes, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task UploadAsync(string objectKey, byte[] content, string contentType, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
         public Task DeleteObjectAsync(string objectKey, CancellationToken cancellationToken = default)
         {
             Deleted.Add(objectKey);
@@ -71,7 +77,7 @@ public sealed class MediaUploadTests(PgContainerFixture pg) : IntegrationTestBas
         new(ctx.Get<ICallerContextService>(), storage, ctx.Get<IMediaAssetRepository>(), Options.Create(new MediaOptions()));
 
     private static MarkMediaUploadedCommandHandler Mark(TestContext ctx, FakeMediaStorage storage) =>
-        new(ctx.Get<ICallerContextService>(), storage, ctx.Get<IMediaAssetRepository>());
+        new(ctx.Get<ICallerContextService>(), storage, ctx.Get<IMediaAssetRepository>(), ctx.Get<IMediaProcessingScheduler>());
 
     private static GetMediaStatusQueryHandler Status(TestContext ctx) =>
         new(ctx.Get<ICallerContextService>(), ctx.Get<IMediaAssetRepository>());

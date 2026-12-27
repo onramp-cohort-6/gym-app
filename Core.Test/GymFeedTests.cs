@@ -41,6 +41,12 @@ public sealed class GymFeedTests(PgContainerFixture pg) : IntegrationTestBase(pg
 
         public Task<StoredObjectInfo?> HeadAsync(string objectKey, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
+        public Task<byte[]?> DownloadAsync(string objectKey, long maxBytes, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task UploadAsync(string objectKey, byte[] content, string contentType, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
         public Task DeleteObjectAsync(string objectKey, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 

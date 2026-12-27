@@ -19,6 +19,12 @@ public sealed class UnavailableMediaStorage : IMediaStorage
     public Task<Func<string, string>?> GetPublicUrlBuilderAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult<Func<string, string>?>(null);
 
+    public Task<byte[]?> DownloadAsync(string objectKey, long maxBytes, CancellationToken cancellationToken = default) =>
+        throw new InvalidOperationException("Media storage requires FileStorage:Provider=Cloudflare.");
+
+    public Task UploadAsync(string objectKey, byte[] content, string contentType, CancellationToken cancellationToken = default) =>
+        throw new InvalidOperationException("Media storage requires FileStorage:Provider=Cloudflare.");
+
     public Task DeleteObjectAsync(string objectKey, CancellationToken cancellationToken = default) =>
         throw new InvalidOperationException("Media storage requires FileStorage:Provider=Cloudflare.");
 }

@@ -26,6 +26,15 @@ public interface IMediaStorage
     /// </summary>
     Task<Func<string, string>?> GetPublicUrlBuilderAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The object's bytes, or null when it does not exist. At most <paramref name="maxBytes"/> + 1 bytes are read, so a longer
+    /// result means the object is too large (the presigned URL can overwrite it after the HEAD check).
+    /// </summary>
+    Task<byte[]?> DownloadAsync(string objectKey, long maxBytes, CancellationToken cancellationToken = default);
+
+    /// <summary>Writes an object from the server side.</summary>
+    Task UploadAsync(string objectKey, byte[] content, string contentType, CancellationToken cancellationToken = default);
+
     /// <summary>Deletes the object; an already missing object is not an error.</summary>
     Task DeleteObjectAsync(string objectKey, CancellationToken cancellationToken = default);
 }
