@@ -47,7 +47,8 @@ internal static class JoinDecisions
             : string.IsNullOrWhiteSpace(reason) ? "Your request to join the gym was not approved." : $"Your request to join the gym was not approved: {reason.Trim()}";
         await notifier.TryAsync(new GymNotification(
             caller.WorkspaceId, [userId], approved ? NotificationType.Success : NotificationType.Info,
-            approved ? "Welcome to the gym" : "Join request update", body, "Gym", caller.WorkspaceId), logger, "Join decision", cancellationToken);
+            approved ? "Welcome to the gym" : "Join request update", body, "Gym", caller.WorkspaceId,
+            IncludeInactiveMembers: true), logger, "Join decision", cancellationToken);
 
         return Result<JoinDecisionDto>.Success(new JoinDecisionDto(userId, GymMemberMapping.ToContract(newStatus), now));
     }

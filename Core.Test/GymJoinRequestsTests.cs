@@ -157,6 +157,23 @@ public sealed class GymJoinRequestsTests(PgContainerFixture pg) : IntegrationTes
         Assert.Equal(MembershipStatus.Rejected, (await MembershipAsync(gym, second.Id)).Status);
     }
 
+    /// <summary>A rejection notice must reach the person whose membership just became inactive: the notice opts in to inactive members, and carries the reason.</summary>
+    [Fact]
+    public async Task Reject_notice_is_sent_to_the_rejected_person_with_the_reason()
+    {
+        var gym = await SeedGymAsync();
+        var staff = await SeedMemberAsync(gym, GymRoles.FrontDeskId, MembershipStatus.Active);
+        var pending = await SeedMemberAsync(gym, GymRoles.MemberId, MembershipStatus.Pending);
+
+        await using var ctx = As(staff.Id, staff.Email!, workspaceId: gym);
+        Assert.True((await ctx.Sender.Send(new RejectJoinCommand(pending.Id, "Not this month"))).IsSuccess);
+
+        var sent = Assert.Single(ctx.Get<CapturingGymNotifier>().Sent);
+        Assert.Equal([pending.Id], sent.UserIds);
+        Assert.True(sent.IncludeInactiveMembers);
+        Assert.Contains("Not this month", sent.Body);
+    }
+
     /// <summary>A user with no membership here, or one who only belongs to another gym, is 404 Member.NotFound and nothing changes there.</summary>
     [Fact]
     public async Task Another_gyms_request_is_not_found()

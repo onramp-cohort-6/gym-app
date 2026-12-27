@@ -30,7 +30,7 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
 /// Social feed (M7). Every method throws [ApiException] on failure.
 ///
 /// Serves #99 (home feed and story row), #101 (post detail and comments), #102 (likes)
-/// and #106 (reels viewer).
+/// #106 (reels viewer) and #107 (story viewer).
 class SocialApi {
   SocialApi(this._client);
 
@@ -144,11 +144,23 @@ class SocialApi {
             : await _client.commentsUnlike(id: id);
         return requirePayload(response.payload);
       });
+
+  /// Records that the member saw a story. Asking twice counts once, and the
+  /// author's own views are not counted.
+  Future<void> recordStoryView(String storyId) async {
+    await guard(() => _client.storiesRecordView(id: storyId));
+  }
 }
 
 final socialApiProvider = Provider<SocialApi>(
   (ref) => SocialApi(ref.watch(gymApiProvider).m7SocialFeed),
 );
+
+/// When the story was posted and when it goes away, as UTC [DateTime]s.
+extension StoryDates on StoryDto {
+  DateTime get createdAtUtc => parseApiTimestamp(createdAt);
+  DateTime get expiresAtUtc => parseApiTimestamp(expiresAt);
+}
 
 /// When the post was made, as a UTC [DateTime].
 extension PostDates on PostDto {
