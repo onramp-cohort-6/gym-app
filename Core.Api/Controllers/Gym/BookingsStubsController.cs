@@ -18,25 +18,6 @@ using Core.Application.Common.Paging;
 [GymModule(GymModuleTag.M3)]
 public sealed class BookingsStubsController : ControllerBase
 {
-    /// <summary>Withdraw my request; only while it is Requested. Own booking only (checked by the handler).</summary>
-    [HttpPost("{id:guid}/withdraw")]
-    [Stub]
-    [StubErrors("Booking.NotFound", "Booking.WithdrawNotAllowed")]
-    [ProducesResponseType<BaseResponse<BookingStateDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<BookingStateDto>> Withdraw(Guid id) => this.StubOk(new BookingStateDto(id, BookingStatus.Withdrawn));
-
-    /// <summary>Cancel my booking: Cancelled outside BookingCancelWindowHours, otherwise CancelRequested for staff. Own booking only.</summary>
-    [HttpPost("{id:guid}/cancel")]
-    [Stub]
-    [StubErrors("Booking.NotFound", "Booking.CancelNotAllowed")]
-    [ProducesResponseType<BaseResponse<BookingStateDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<BookingStateDto>> Cancel(Guid id)
-    {
-        var starts = BookingSamples.Booking(id).StartsAt;
-        var status = starts - GymSamples.Now > TimeSpan.FromHours(12) ? BookingStatus.Cancelled : BookingStatus.CancelRequested;
-        return this.StubOk(new BookingStateDto(id, status));
-    }
-
     /// <summary>Offset page of bookings; filter by status, gym-local dates, service, session, member and search.</summary>
     [HttpGet]
     [Stub]

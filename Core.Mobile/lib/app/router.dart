@@ -52,6 +52,7 @@ import 'package:gymhive/features/partners/partners_page.dart';
 import 'package:gymhive/features/staff_shortcuts/staff_shortcuts_page.dart';
 import 'package:gymhive/features/partners/train_together_sheet.dart';
 import 'package:gymhive/features/post_detail/post_detail_page.dart';
+import 'package:gymhive/features/reels/reels_page.dart';
 import 'package:gymhive/features/profile/edit_profile_page.dart';
 import 'package:gymhive/features/profile/privacy_page.dart';
 import 'package:gymhive/features/points/points_history_page.dart';
@@ -204,6 +205,12 @@ abstract final class AppRoutes {
   static const mediaUpload = '/create/upload';
   static const reelPattern = '/reels/:postId';
   static String reel(String postId) => _fill(reelPattern, {'postId': postId});
+  static const reelCommentsPattern = '/reels/:postId/comments';
+
+  /// The post detail page over the reels viewer. [post] is inside the tab
+  /// shell, which cannot be pushed over a full-screen page.
+  static String reelComments(String postId) =>
+      _fill(reelCommentsPattern, {'postId': postId});
   static const storyPattern = '/stories/:postId';
   static String story(String postId) => _fill(storyPattern, {'postId': postId});
   static const storyViewersPattern = '/stories/:postId/viewers';
@@ -728,7 +735,23 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      top(AppRoutes.reelPattern, AppScreen.reels, idParam: 'postId'),
+      GoRoute(
+        path: AppRoutes.reelPattern,
+        // Covers the nested page too.
+        redirect: (context, state) =>
+            ref.read(featureSwitchesProvider).isEnabled(FeatureKeys.social)
+            ? null
+            : AppRoutes.home,
+        builder: (context, state) =>
+            ReelsPage(postId: state.pathParameters['postId']!),
+        routes: [
+          GoRoute(
+            path: 'comments',
+            builder: (context, state) =>
+                PostDetailPage(postId: state.pathParameters['postId']!),
+          ),
+        ],
+      ),
       top(
         AppRoutes.storyPattern,
         AppScreen.story,

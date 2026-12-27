@@ -1,0 +1,24 @@
+# Any signed-in user (10 a minute per user, 60 a minute per address). Shows the gym behind a gym code without joining; writes nothing.
+# Answers gymName, logoUrl, address, description, codeKind, requiresApproval.
+# 404 Gym.InvalidJoinCode (the same answer for every code that cannot be used); 409 Gym.AlreadyMember (Active or Pending); 403 Gym.JoinNotAllowed (support session; an API key gets 401).
+meta {
+  name: Preview Join
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/gyms/join/preview
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "code": "{{joinCode}}"
+  }
+}

@@ -29,7 +29,8 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
 
 /// Social feed (M7). Every method throws [ApiException] on failure.
 ///
-/// Serves #99 (home feed and story row), #101 (post detail and comments) and #102 (likes).
+/// Serves #99 (home feed and story row), #101 (post detail and comments), #102 (likes)
+/// and #106 (reels viewer).
 class SocialApi {
   SocialApi(this._client);
 
@@ -40,6 +41,15 @@ class SocialApi {
       guard(() async {
         final result = requirePayload(
           (await _client.feedGetFeed(cursor: cursor, take: take)).payload,
+        );
+        return CursorPage(items: result.items, nextCursor: result.nextCursor);
+      });
+
+  /// The reels of the active gym, newest first.
+  Future<CursorPage<PostDto>> reels({String? cursor, int? take}) =>
+      guard(() async {
+        final result = requirePayload(
+          (await _client.reelsGetReels(cursor: cursor, take: take)).payload,
         );
         return CursorPage(items: result.items, nextCursor: result.nextCursor);
       });
