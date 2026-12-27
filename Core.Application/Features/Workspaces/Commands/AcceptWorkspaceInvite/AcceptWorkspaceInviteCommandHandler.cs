@@ -1,3 +1,4 @@
+using Core.Application.Common.Authorization;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common;
@@ -39,7 +40,7 @@ public sealed class AcceptWorkspaceInviteCommandHandler(
         if (existingUser is not null)
         {
             var existingMembership = await workspaceMembershipRepository.GetAsync(existingUser.Id, invite.WorkspaceId, cancellationToken);
-            if (existingMembership is not null)
+            if (CurrentMembership.Blocks(existingMembership))
             {
                 return Result<Guid>.Failure(Error.Conflict("Workspace.AlreadyMember", "You're already a member of this workspace."));
             }

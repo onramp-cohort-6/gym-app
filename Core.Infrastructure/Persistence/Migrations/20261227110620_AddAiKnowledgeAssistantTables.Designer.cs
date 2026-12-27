@@ -15,8 +15,8 @@ using Pgvector;
 namespace Core.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(CoreDbContext))]
-[Migration("20261226212933_AddAiKnowledgeAssistantTables")]
-partial class _20261226212933_AddAiKnowledgeAssistantTables
+[Migration("20261227110620_AddAiKnowledgeAssistantTables")]
+partial class _20261227110620_AddAiKnowledgeAssistantTables
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -2032,6 +2032,11 @@ partial class _20261226212933_AddAiKnowledgeAssistantTables
                 b.Property<string>("Address")
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
+
+                b.Property<int>("BookingCancelWindowHours")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(12);
 
                 b.Property<string>("CheckInQrToken")
                     .IsRequired()

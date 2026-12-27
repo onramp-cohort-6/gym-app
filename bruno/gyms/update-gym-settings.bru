@@ -1,0 +1,32 @@
+# Gym admin of the session workspace (handler-gated). Every field is required; a missing joinRequiresApproval is a 422 and changes nothing.
+# 422 GymSettings.RadiusOutOfRange (radius 25 to 1000 m); 403 Workspace.NotAdmin.
+meta {
+  name: Update Gym Settings
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/v1/gyms/mine/settings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "address": "1 Main St",
+    "phone": "+966500000000",
+    "description": "A friendly gym",
+    "latitude": 24.7136,
+    "longitude": 46.6753,
+    "checkInRadiusMeters": 150,
+    "bookingCancelWindowHours": 12,
+    "partnerRequestExpiryDays": 7,
+    "declineWaitDays": 14,
+    "joinRequiresApproval": true
+  }
+}

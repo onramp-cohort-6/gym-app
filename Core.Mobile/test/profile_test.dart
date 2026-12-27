@@ -6,7 +6,6 @@ import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/profile/profile_models.dart';
 import 'package:gymhive/features/profile/profile_providers.dart';
 import 'package:gymhive/features/profile/profile_repository.dart';
-import 'package:gymhive/features/profile/profile_validators.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _Failing extends FakeProfileRepository {
@@ -14,6 +13,20 @@ class _Failing extends FakeProfileRepository {
 
   @override
   Future<MyProfile> myProfile() => throw StateError('offline');
+}
+
+class _Saved extends FakeProfileRepository {
+  _Saved(this.dateOfBirth) : super(latency: Duration.zero);
+
+  final String dateOfBirth;
+  ProfileUpdate? saved;
+
+  @override
+  Future<MyProfile> myProfile() async =>
+      (await super.myProfile()).copyWith(dateOfBirth: dateOfBirth);
+
+  @override
+  Future<void> updateProfile(ProfileUpdate update) async => saved = update;
 }
 
 Future<void> openRoute(
@@ -44,17 +57,6 @@ Future<void> openRoute(
 }
 
 void main() {
-  group('date of birth', () {
-    test('accepts a real past date', () {
-      expect(isValidDateOfBirth('15061990'), isTrue);
-    });
-    test('refuses nonsense', () {
-      expect(isValidDateOfBirth('31022000'), isFalse);
-      expect(isValidDateOfBirth('1506199'), isFalse);
-      expect(isValidDateOfBirth('15062999'), isFalse);
-    });
-  });
-
   group('profile tab', () {
     testWidgets('shows the member, the streaks and the shortcuts', (
       tester,
@@ -102,15 +104,6 @@ void main() {
       expect(find.text('EDIT PROFILE'), findsOneWidget);
     });
 
-    testWidgets('a bad date of birth is refused', (tester) async {
-      await openRoute(tester, AppRoutes.editProfile);
-      await tester.enterText(find.byType(TextFormField).at(4), '31022000');
-      await tester.ensureVisible(find.text('Save changes'));
-      await tester.tap(find.text('Save changes'));
-      await tester.pumpAndSettle();
-      expect(find.text('Enter a real date as DDMMYYYY.'), findsOneWidget);
-    });
-
     testWidgets('saving shows the new name on the profile', (tester) async {
       await openRoute(tester, AppRoutes.profile);
       await tester.tap(find.text('Edit profile'));
@@ -142,6 +135,87 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('EDIT PROFILE'), findsOneWidget);
+    });
+  });
+
+  group('date of birth', () {
+    final field = find.widgetWithText(TextFormField, '8 April 1999');
+
+    Future<void> tapField(WidgetTester tester, Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> save(WidgetTester tester, String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    DatePickerDialog dialog(WidgetTester tester) =>
+        tester.widget(find.byType(DatePickerDialog));
+
+    testWidgets('opens on the years with the saved date and no keyboard', (
+      tester,
+    ) async {
+      await openRoute(
+        tester,
+        AppRoutes.editProfile,
+        repository: _Saved('08041999'),
+      );
+      await tapField(tester, field);
+      expect(dialog(tester).initialDate, DateTime(1999, 4, 8));
+      expect(dialog(tester).firstDate, DateTime(1901));
+      expect(dialog(tester).lastDate, DateUtils.dateOnly(DateTime.now()));
+      expect(find.byType(YearPicker), findsOneWidget);
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
+    testWidgets('a picked date is shown and saved as ddMMyyyy', (tester) async {
+      final repository = _Saved('08041999');
+      await openRoute(tester, AppRoutes.editProfile, repository: repository);
+      await tapField(tester, field);
+      await tester.tap(find.text('2000'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('15'));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.text('15 April 2000'), findsOneWidget);
+      await save(tester, 'Save changes');
+      expect(repository.saved?.dateOfBirth, '15042000');
+    });
+
+    testWidgets('clearing it saves no date and opens no picker', (
+      tester,
+    ) async {
+      final repository = _Saved('08041999');
+      await openRoute(tester, AppRoutes.editProfile, repository: repository);
+      await tapField(tester, find.byTooltip('Clear date of birth'));
+      expect(find.byType(DatePickerDialog), findsNothing);
+      expect(find.text('8 April 1999'), findsNothing);
+      expect(find.byTooltip('Clear date of birth'), findsNothing);
+      await save(tester, 'Save changes');
+      expect(repository.saved, isNotNull);
+      expect(repository.saved?.dateOfBirth, isNull);
+    });
+
+    testWidgets('Arabic shows digits 0-9 in the field and the picker', (
+      tester,
+    ) async {
+      await openRoute(
+        tester,
+        AppRoutes.editProfile,
+        repository: _Saved('08041999'),
+        language: 'ar',
+      );
+      await tapField(
+        tester,
+        find.widgetWithText(TextFormField, '8 أبريل 1999'),
+      );
+      expect(find.text('1999'), findsOneWidget);
+      expect(find.textContaining(RegExp('[٠-٩]')), findsNothing);
+      expect(tester.takeException(), isNull);
     });
   });
 
