@@ -17,6 +17,8 @@ Map<String, Object?> _gym(String name, {required bool current}) => {
   'isCurrent': current,
   'isWorkspaceActive': true,
   'kind': 1,
+  // Required by the API after #539; an unknown key is ignored before it.
+  'membershipStatus': 'Active',
   'displayName': null,
   'logoUrl': null,
   'timeZone': null,
