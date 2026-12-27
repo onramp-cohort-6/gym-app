@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/infrastructure/api/auth_api.dart';
@@ -18,6 +20,7 @@ void main() {
   late int refreshCalls;
   late Future<NativeSession> Function() onRefresh;
   late String accepted;
+  late Future<NativeSession> Function() onSwitch;
 
   setUp(() {
     now = DateTime.now().toUtc();
@@ -31,8 +34,9 @@ void main() {
         refreshCalls++;
         return onRefresh();
       },
-      switchWorkspace: (_, _) async => throw StateError('not used'),
+      switchWorkspace: (_, _) => onSwitch(),
     );
+    onSwitch = () async => throw StateError('not used');
     addTearDown(tokens.dispose);
     // The API takes only the token it expects; any other bearer token is a 401.
     adapter = FakeHttpAdapter(
@@ -222,5 +226,31 @@ void main() {
       everyElement('Bearer $old'),
     );
     expect(refreshCalls, 1);
+  });
+
+  test('a request waiting while a gym switch finishes is never sent', () async {
+    await tokens.start(
+      sessionOf(
+        fakeJwt(now.add(const Duration(seconds: 20)), 'old', 'gym-a'),
+        'refresh-0',
+      ),
+    );
+    final gate = Completer<NativeSession>();
+    onSwitch = () => gate.future;
+    accepted = fakeJwt(now.add(const Duration(minutes: 15)), 'new', 'gym-b');
+    final switched = tokens.switchTo('gym-b');
+    await Future<void>.delayed(Duration.zero);
+
+    final waiting = expectLater(
+      dio.get<Object?>('/api/v1/a'),
+      throwsA(isA<DioException>()),
+    );
+    // Let the request reach the token step before the switch finishes.
+    await pumpEventQueue();
+    gate.complete(sessionOf(accepted, 'refresh-2'));
+    await switched;
+    await waiting;
+
+    expect(adapter.requests, isEmpty);
   });
 }

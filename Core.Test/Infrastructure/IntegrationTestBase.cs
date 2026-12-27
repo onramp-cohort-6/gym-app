@@ -322,7 +322,7 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         services.AddScoped<CapturingChatEventPublisher>();
         services.Replace(ServiceDescriptor.Scoped<IChatEventPublisher>(sp => sp.GetRequiredService<CapturingChatEventPublisher>()));
 
-        // Gym notices (until M10.1-B delivers them) are recorded so tests can see who would be told.
+        // Gym notices are recorded by a fake so other features' tests can see who would be told; GymNotifierTests uses the real notifier.
         services.AddScoped<CapturingGymNotifier>();
         services.Replace(ServiceDescriptor.Scoped<IGymNotifier>(sp => sp.GetRequiredService<CapturingGymNotifier>()));
 

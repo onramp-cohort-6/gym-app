@@ -65,7 +65,9 @@ public sealed class NotificationQueryRepository(CoreDbContext dbContext, ILogger
                     un.ReadAt,
                     un.IsArchived,
                     un.DeliveredAt,
-                    un.Notification.ExpiresAt))
+                    un.Notification.ExpiresAt,
+                    un.Notification.EntityType,
+                    un.Notification.EntityId))
                 .ToListAsync(cancellationToken);
 
             return (items, totalCount, unreadCount);

@@ -137,6 +137,23 @@ public sealed class GymJoinRequestsTests(PgContainerFixture pg) : IntegrationTes
         Assert.DoesNotContain(logged, m => m != null && m.ToString()!.Contains("secret reason text"));
     }
 
+    /// <summary>A rejection notice must reach the person whose membership just became inactive: the notice opts in to inactive members, and carries the reason.</summary>
+    [Fact]
+    public async Task Reject_notice_is_sent_to_the_rejected_person_with_the_reason()
+    {
+        var gym = await SeedGymAsync();
+        var staff = await SeedMemberAsync(gym, GymRoles.FrontDeskId, MembershipStatus.Active);
+        var pending = await SeedMemberAsync(gym, GymRoles.MemberId, MembershipStatus.Pending);
+
+        await using var ctx = As(staff.Id, staff.Email!, workspaceId: gym);
+        Assert.True((await ctx.Sender.Send(new RejectJoinCommand(pending.Id, "Not this month"))).IsSuccess);
+
+        var sent = Assert.Single(ctx.Get<CapturingGymNotifier>().Sent);
+        Assert.Equal([pending.Id], sent.UserIds);
+        Assert.True(sent.IncludeInactiveMembers);
+        Assert.Contains("Not this month", sent.Body);
+    }
+
     /// <summary>A user with no membership here, or one who only belongs to another gym, is 404 Member.NotFound and nothing changes there.</summary>
     [Fact]
     public async Task Another_gyms_request_is_not_found()
@@ -214,9 +231,12 @@ public sealed class GymJoinRequestsTests(PgContainerFixture pg) : IntegrationTes
             () => client.PostAsJsonAsync("/api/v1/media/uploads", new { kind = "Image", mimeType = "image/jpeg", sizeBytes = 1000, width = 100, height = 100 }),
             () => client.GetAsync($"/api/v1/media/{Guid.NewGuid()}"),
             () => client.GetAsync("/api/v1/me/invite-code"),
-            // Feed, booking and chat: the real routes that need no staff permission.
+            // Feed, booking, shop and chat: the real routes that need no staff permission. Check-in and points are still stubs.
             () => client.GetAsync("/api/v1/feed"),
             () => client.GetAsync("/api/v1/coaches"),
+            () => client.GetAsync("/api/v1/shop/categories"),
+            () => client.GetAsync("/api/v1/shop/items"),
+            () => client.GetAsync($"/api/v1/shop/items/{Guid.NewGuid()}"),
             () => client.GetAsync($"/api/v1/conversations/{Guid.NewGuid()}"),
             () => client.GetAsync($"/api/v1/conversations/{Guid.NewGuid()}/messages"),
             () => client.PostAsJsonAsync($"/api/v1/conversations/{Guid.NewGuid()}/messages", new { body = "hi" }),
