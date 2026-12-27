@@ -3,15 +3,10 @@ import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/services/services_models.dart';
 import 'package:gymhive/features/services/bookings_repository.dart';
 import 'package:gymhive/features/services/service_catalog_repository.dart';
-import 'package:gymhive/features/services/services_repository.dart';
 import 'package:gymhive/features/services/sessions_repository.dart';
 import 'package:gymhive/infrastructure/api/bookings_api.dart'
     show bookingsApiProvider, newIdempotencyKey;
 import 'package:gymhive/infrastructure/api/gyms_api.dart' show gymsApiProvider;
-
-final servicesRepositoryProvider = Provider<ServicesRepository>(
-  (ref) => FakeServicesRepository(),
-);
 
 // Services, their slots and the bookings belong to one gym: each provider
 // watches [activeGymIdProvider], so a gym switch reloads them.
@@ -22,9 +17,6 @@ final sessionsRepositoryProvider = Provider<SessionsRepository>(
 final bookingsRepositoryProvider = Provider<BookingsRepository>(
   (ref) => RealBookingsRepository(ref.watch(bookingsApiProvider)),
 );
-
-/// Whether withdraw and cancel request work. They show nothing and call nothing until #511 connects them.
-final bookingActionsAvailableProvider = Provider<bool>((ref) => false);
 
 final serviceCatalogRepositoryProvider = Provider<ServiceCatalogRepository>(
   (ref) => RealServiceCatalogRepository(
@@ -211,24 +203,41 @@ class MyBookingsNotifier extends AsyncNotifier<BookingPage> {
   }
 }
 
-/// Withdraws a requested booking or asks to cancel an approved one. True when
-/// it worked; the lists are read again either way, since the server decides.
-Future<bool> changeBooking(
+/// What a withdraw or cancel did, for the message the member sees.
+enum BookingActionResult {
+  withdrawn,
+  cancelled,
+  cancelRequested,
+  refused,
+  network,
+}
+
+/// Withdraws a requested booking or cancels an approved one. The lists are read again either way, since the server
+/// decides: a cancel inside the cancel window only asks staff ([BookingActionResult.cancelRequested]).
+Future<BookingActionResult> changeBooking(
   WidgetRef ref,
   MyBooking booking, {
   required bool withdraw,
 }) async {
-  final repository = ref.read(servicesRepositoryProvider);
+  final repository = ref.read(bookingsRepositoryProvider);
   try {
     if (withdraw) {
       await repository.withdraw(booking.id);
-    } else {
-      await repository.requestCancel(booking.id);
+      return BookingActionResult.withdrawn;
     }
-    return true;
+    return switch (await repository.requestCancel(booking.id)) {
+      CancelOutcome.cancelled => BookingActionResult.cancelled,
+      CancelOutcome.cancelRequested => BookingActionResult.cancelRequested,
+    };
+  } on BookingActionException catch (error) {
+    return error.failure == BookingActionFailure.network
+        ? BookingActionResult.network
+        : BookingActionResult.refused;
   } on Object {
-    return false;
+    return BookingActionResult.refused;
   } finally {
     ref.invalidate(myBookingsProvider);
+    // A withdrawn or cancelled booking frees a place.
+    ref.invalidate(sessionsProvider);
   }
 }

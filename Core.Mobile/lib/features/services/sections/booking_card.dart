@@ -33,16 +33,15 @@ AppStatus bookingStatusColor(BookingStatus status) => switch (status) {
 class BookingCard extends StatelessWidget {
   const BookingCard({
     required this.booking,
-    this.onWithdraw,
-    this.onRequestCancel,
+    required this.onWithdraw,
+    required this.onRequestCancel,
     super.key,
   });
 
   final MyBooking booking;
 
-  /// Null while withdraw is not connected: the button is not shown.
-  final VoidCallback? onWithdraw;
-  final VoidCallback? onRequestCancel;
+  final VoidCallback onWithdraw;
+  final VoidCallback onRequestCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +76,7 @@ class BookingCard extends StatelessWidget {
             gymDayAndTimeText(context, booking.date, booking.time),
             style: textTheme.bodySmall,
           ),
-          if (booking.canWithdraw && onWithdraw != null) ...[
+          if (booking.canWithdraw) ...[
             const SizedBox(height: AppSpacing.md),
             AppButton(
               label: l10n.bookingWithdraw,
@@ -85,7 +84,7 @@ class BookingCard extends StatelessWidget {
               onPressed: onWithdraw,
             ),
           ],
-          if (booking.canCancel && onRequestCancel != null) ...[
+          if (booking.canCancel) ...[
             const SizedBox(height: AppSpacing.md),
             AppButton(
               label: l10n.bookingRequestCancel,

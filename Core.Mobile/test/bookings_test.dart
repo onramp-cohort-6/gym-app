@@ -96,6 +96,13 @@ class _Recording implements BookingsRepository {
   @override
   Future<BookingPage> myBookings(MyBookingView view, {String? cursor}) async =>
       const BookingPage(items: []);
+
+  @override
+  Future<void> withdraw(String bookingId) => throw UnimplementedError();
+
+  @override
+  Future<CancelOutcome> requestCancel(String bookingId) =>
+      throw UnimplementedError();
 }
 
 class _Pages implements BookingsRepository {
@@ -126,6 +133,21 @@ class _Pages implements BookingsRepository {
     return cursor == null
         ? BookingPage(items: [_row('Spin first')], nextCursor: 'next-1')
         : BookingPage(items: [_row('Yoga second')]);
+  }
+
+  @override
+  Future<void> withdraw(String bookingId) => throw UnimplementedError();
+
+  /// What the next cancel answers, and how it fails (null = it works).
+  CancelOutcome outcome = CancelOutcome.cancelRequested;
+  BookingActionFailure? fail;
+  final cancelled = <String>[];
+
+  @override
+  Future<CancelOutcome> requestCancel(String bookingId) async {
+    if (fail != null) throw BookingActionException(fail!);
+    cancelled.add(bookingId);
+    return outcome;
   }
 }
 
@@ -220,6 +242,55 @@ void main() {
     });
   });
 
+  group('the real withdraw and cancel', () {
+    test('withdraw posts to the booking', () async {
+      final (repository, adapter) = _real(
+        (_) => jsonBody(200, ok({'id': 'b-1', 'status': 'Withdrawn'})),
+      );
+      await repository.withdraw('b-1');
+      expect(adapter.requests.single.path, '/api/v1/bookings/b-1/withdraw');
+    });
+
+    test('a cancel tells Cancelled from CancelRequested', () async {
+      for (final (status, expected) in [
+        ('Cancelled', CancelOutcome.cancelled),
+        ('CancelRequested', CancelOutcome.cancelRequested),
+      ]) {
+        final (repository, adapter) = _real(
+          (_) => jsonBody(200, ok({'id': 'b-1', 'status': status})),
+        );
+        expect(await repository.requestCancel('b-1'), expected);
+        expect(adapter.requests.single.path, '/api/v1/bookings/b-1/cancel');
+      }
+    });
+
+    test('refusals are not allowed', () async {
+      for (final code in [
+        'Booking.NotFound',
+        'Booking.WithdrawNotAllowed',
+        'Booking.CancelNotAllowed',
+      ]) {
+        final (repository, _) = _real((_) => _refused(409, code));
+        await expectLater(
+          repository.withdraw('b-1'),
+          throwsA(
+            isA<BookingActionException>().having(
+              (e) => e.failure,
+              'failure',
+              BookingActionFailure.notAllowed,
+            ),
+          ),
+          reason: code,
+        );
+        await expectLater(
+          repository.requestCancel('b-1'),
+          throwsA(isA<BookingActionException>()),
+          reason: code,
+        );
+      }
+    });
+  });
+
   group('the Idempotency-Key', () {
     ProviderContainer container(_Recording repository) {
       final c = ProviderContainer(
@@ -279,14 +350,61 @@ void main() {
       expect(find.text('Show more'), findsNothing);
     });
 
-    testWidgets(
-      'withdraw and cancel are not offered until they are connected',
-      (tester) async {
-        await _openBookings(tester, _Pages());
-        expect(find.text('Approved'), findsOneWidget);
-        expect(find.text('Request cancellation'), findsNothing);
-        expect(find.text('Withdraw request'), findsNothing);
-      },
-    );
+    Future<void> cancelFirst(WidgetTester tester) async {
+      await tester.tap(find.text('Request cancellation'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Request cancellation').last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('withdraw and cancel are offered on the real list', (
+      tester,
+    ) async {
+      await _openBookings(tester, _Pages());
+      expect(find.text('Request cancellation'), findsOneWidget);
+    });
+
+    testWidgets('a cancel outside the window says the booking is cancelled', (
+      tester,
+    ) async {
+      final repository = _Pages()..outcome = CancelOutcome.cancelled;
+      await _openBookings(tester, repository);
+      await cancelFirst(tester);
+      expect(find.text('Booking cancelled.'), findsOneWidget);
+      expect(find.text('Cancellation requested.'), findsNothing);
+      expect(repository.cancelled, ['Spin first']);
+    });
+
+    testWidgets('a cancel inside the window says staff still decide', (
+      tester,
+    ) async {
+      await _openBookings(tester, _Pages());
+      await cancelFirst(tester);
+      expect(find.text('Cancellation requested.'), findsOneWidget);
+      expect(find.text('Booking cancelled.'), findsNothing);
+    });
+
+    testWidgets('a refused cancel shows the refresh message', (tester) async {
+      final repository = _Pages()..fail = BookingActionFailure.notAllowed;
+      await _openBookings(tester, repository);
+      await cancelFirst(tester);
+      expect(
+        find.text('That is no longer possible. The list was refreshed.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a lost connection shows the connection message', (
+      tester,
+    ) async {
+      final repository = _Pages()..fail = BookingActionFailure.network;
+      await _openBookings(tester, repository);
+      await cancelFirst(tester);
+      expect(
+        find.text('That is no longer possible. The list was refreshed.'),
+        findsNothing,
+      );
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
   });
 }

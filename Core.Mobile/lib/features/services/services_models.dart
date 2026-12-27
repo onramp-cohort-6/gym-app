@@ -200,6 +200,9 @@ class MyBooking {
   );
 }
 
+/// What a cancel did: outside the cancel window the booking is cancelled at once, inside it staff must decide.
+enum CancelOutcome { cancelled, cancelRequested }
+
 enum BookingActionFailure { notAllowed, network }
 
 class BookingActionException implements Exception {

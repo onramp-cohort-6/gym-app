@@ -1,5 +1,7 @@
 import 'package:gymhive/features/services/services_models.dart';
-import 'package:gymhive/features/services/services_repository.dart';
+
+import 'fake_services_repository.dart';
+
 import 'package:gymhive/features/services/sessions_repository.dart';
 
 /// Stands in for the API in tests only: serves the sample sessions of [FakeServicesRepository], so a booked or full

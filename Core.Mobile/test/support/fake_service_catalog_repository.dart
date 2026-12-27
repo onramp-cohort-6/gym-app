@@ -1,6 +1,7 @@
 import 'package:gymhive/features/services/service_catalog_repository.dart';
 import 'package:gymhive/features/services/services_models.dart';
-import 'package:gymhive/features/services/services_repository.dart';
+
+import 'fake_services_repository.dart';
 
 /// Stands in for the API in tests only: serves the sample services of [FakeServicesRepository] in one page.
 class FakeServiceCatalogRepository implements ServiceCatalogRepository {

@@ -408,9 +408,10 @@
   "bookingWithdrawTitle": "Withdraw this request?",
   "bookingWithdrawMessage": "The gym's staff will no longer review it. You can book again later.",
   "bookingCancelTitle": "Request cancellation?",
-  "bookingCancelMessage": "The gym's staff will review your cancellation request. Your booking stays approved until they confirm.",
+  "bookingCancelMessage": "Outside the cancellation window your booking is cancelled at once. Inside it, the gym's staff review your request and the booking stays approved until they confirm.",
   "bookingWithdrawn": "Request withdrawn.",
   "bookingCancelRequested": "Cancellation requested.",
+  "bookingCancelled": "Booking cancelled.",
   "bookingActionError": "That is no longer possible. The list was refreshed.",
   "@bookingWithCoach": {
     "placeholders": {
