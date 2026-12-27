@@ -56,6 +56,7 @@ void main() {
             file.path.endsWith('.dart') &&
             const [
               'FakeAuthRepository',
+              'FakeChannelRepository',
               'FakeChatsRepository',
             ].any(file.readAsStringSync().contains))
           file.path,

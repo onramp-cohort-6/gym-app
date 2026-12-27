@@ -77,26 +77,51 @@ class GeneralChannelPage extends ConsumerWidget {
                       message: l10n.chatEmptyMessage,
                     )
                   // Newest at the bottom: the list starts at its end.
-                  : ListView(
-                      reverse: true,
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        vertical: AppSpacing.md,
-                      ),
-                      children: [
-                        for (final m in value.messages.reversed)
-                          MessageBubble(
-                            message: m,
-                            onDelete: m.isMine ? () => delete(m) : null,
-                            onReport: m.isMine
-                                ? null
-                                : () => context.push(
-                                    AppRoutes.reportContent(
-                                      type: 'message',
-                                      targetId: m.id,
+                  : RefreshIndicator(
+                      onRefresh: notifier.refresh,
+                      child: ListView(
+                        reverse: true,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          vertical: AppSpacing.md,
+                        ),
+                        children: [
+                          for (final m in value.messages.reversed)
+                            MessageBubble(
+                              message: m,
+                              onDelete: m.isMine ? () => delete(m) : null,
+                              onReport: m.isMine
+                                  ? null
+                                  : () => context.push(
+                                      AppRoutes.reportContent(
+                                        type: 'message',
+                                        targetId: m.id,
+                                      ),
                                     ),
-                                  ),
-                          ),
-                      ],
+                            ),
+                          if (value.nextCursor != null)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.all(
+                                AppSpacing.md,
+                              ),
+                              child: AppButton(
+                                label: l10n.chatLoadOlder,
+                                variant: AppButtonVariant.secondary,
+                                isLoading: value.isLoadingOlder,
+                                onPressed: () async {
+                                  final ok = await notifier.loadOlder();
+                                  if (!ok && context.mounted) {
+                                    showAppSnackBar(
+                                      context,
+                                      l10n.chatLoadOlderError,
+                                      status: AppStatus.error,
+                                    );
+                                  }
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
             ),
             Composer(onSend: send),
