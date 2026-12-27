@@ -170,4 +170,29 @@ void main() {
     expect(second, accepted);
     expect(refreshCalls, 1);
   });
+
+  test('a 401 whose renewal lands in another gym is not sent there', () async {
+    final old = fakeJwt(
+      now.add(const Duration(minutes: 10)),
+      'revoked',
+      'gym-a',
+    );
+    await tokens.start(sessionOf(old, 'refresh-0'));
+    accepted = fakeJwt(now.add(const Duration(minutes: 15)), 'new', 'gym-b');
+    onRefresh = () async => sessionOf(accepted, 'refresh-1');
+    final lost = <String?>[];
+    final sub = tokens.gymLost.listen(lost.add);
+
+    await expectLater(
+      dio.get<Object?>('/api/v1/x'),
+      throwsA(isA<DioException>()),
+    );
+    await Future<void>.delayed(Duration.zero);
+    await sub.cancel();
+
+    // One request went out (gym A, refused); nothing went out in gym B.
+    expect(adapter.requests, hasLength(1));
+    expect(refreshCalls, 1);
+    expect(lost, ['gym-b']);
+  });
 }

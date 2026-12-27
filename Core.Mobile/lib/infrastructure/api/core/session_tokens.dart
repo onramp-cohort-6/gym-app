@@ -56,21 +56,42 @@ abstract interface class RefreshableTokenProvider implements TokenProvider {
   Future<bool> refreshAfterRejection(String? rejected);
 }
 
-/// The expiry (`exp`) of a JWT, or null when it cannot be read. The signature is not checked: the server does that.
-DateTime? accessTokenExpiry(String token) {
+/// The claims of a JWT, or null when it cannot be read. The signature is not checked: the server does that.
+Map<String, Object?>? accessTokenClaims(String token) {
   try {
     final parts = token.split('.');
     if (parts.length != 3) return null;
     final claims = jsonDecode(
       utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
     );
-    final exp = claims is Map ? claims['exp'] : null;
-    return exp is int
-        ? DateTime.fromMillisecondsSinceEpoch(exp * 1000, isUtc: true)
-        : null;
+    return claims is Map ? claims.cast<String, Object?>() : null;
   } on Object {
     return null;
   }
+}
+
+DateTime? _seconds(Object? value) => value is int
+    ? DateTime.fromMillisecondsSinceEpoch(value * 1000, isUtc: true)
+    : null;
+
+/// The expiry (`exp`) of a JWT, or null when it cannot be read.
+DateTime? accessTokenExpiry(String token) =>
+    _seconds(accessTokenClaims(token)?['exp']);
+
+/// The gym (`workspace_id`) a JWT is for, or null when it has none.
+String? accessTokenWorkspace(String token) {
+  final id = accessTokenClaims(token)?['workspace_id'];
+  return id is String && id.isNotEmpty ? id : null;
+}
+
+/// How long a JWT lives (`exp` minus `iat`), or null when either is missing. Both come from the server clock, so
+/// the difference is right even when the phone's clock is not.
+Duration? accessTokenLifetime(String token) {
+  final claims = accessTokenClaims(token);
+  final exp = _seconds(claims?['exp']);
+  final iat = _seconds(claims?['iat']);
+  if (exp == null || iat == null || !exp.isAfter(iat)) return null;
+  return exp.difference(iat);
 }
 
 /// The session's tokens. The access token lives in memory; the refresh token also goes to the [RefreshTokenStore].
@@ -79,6 +100,11 @@ DateTime? accessTokenExpiry(String token) {
 /// - Any number of requests that need a renewal at the same time cause ONE refresh call.
 /// - Refreshing and switching gym run one at a time in one queue, because each call replaces the refresh token and
 ///   the server treats a replay of the old one as theft and ends every session of the member.
+/// - The expiry is worked out on the phone's own clock from the token's lifetime, so a wrong phone clock does not
+///   cause a refresh on every request.
+/// - A refresh (not a gym switch) that lands in another gym than before means the member lost the gym: the new
+///   tokens are kept, the request is NOT sent there, and [gymLost] fires so the app drops the gym's data and
+///   picks a gym again.
 /// - A refresh the API refuses (401) ends the session: [expired] fires and the tokens are gone. A refresh that
 ///   cannot be sent (no network, timeout, 5xx, 429) keeps the session.
 class SessionTokens implements RefreshableTokenProvider {
@@ -98,13 +124,21 @@ class SessionTokens implements RefreshableTokenProvider {
   final DateTime Function() _now;
 
   final _expired = StreamController<void>.broadcast();
+  final _gymLost = StreamController<String?>.broadcast();
   String? _access;
+  DateTime? _accessExpiry;
+  String? _workspaceId;
   String? _refresh;
   Future<void>? _refreshing;
   Future<void> _queue = Future<void>.value();
 
   /// Fires when the API refused the refresh token: the member must sign in again.
   Stream<void> get expired => _expired.stream;
+
+  /// Fires when a renewal (not a switch) moved the session to another gym, the member's own gym having been lost
+  /// (removed, or the gym suspended). Carries the gym the API put the session in (null when it has none). The
+  /// request that triggered it is not sent again.
+  Stream<String?> get gymLost => _gymLost.stream;
 
   bool get hasSession => _refresh != null;
 
@@ -148,11 +182,13 @@ class SessionTokens implements RefreshableTokenProvider {
       return _access;
     }
     final token = _access!;
-    final expiry = accessTokenExpiry(token);
+    final expiry = _accessExpiry;
     if (expiry == null || expiry.isAfter(_now().add(leeway))) return token;
     try {
       await _refreshShared();
-    } on ApiException {
+    } on ApiException catch (error) {
+      // The session moved to another gym: nothing is sent, with either token.
+      if (error.code == _gymLostCode) rethrow;
       // The API refused the refresh: the session is over, so nothing is sent with the old token.
       if (_refresh == null) return null;
       // Not sent: use the token while it still lives, else the request itself fails as offline.
@@ -166,7 +202,13 @@ class SessionTokens implements RefreshableTokenProvider {
   Future<bool> refreshAfterRejection(String? rejected) async {
     // Another request already renewed it while this one was on its way.
     if (_access != null && _access != rejected) return true;
-    await _refreshShared();
+    try {
+      await _refreshShared();
+    } on ApiException catch (error) {
+      // The renewal put the session in another gym: the request is not sent again.
+      if (error.code == _gymLostCode) return false;
+      rethrow;
+    }
     return _access != null;
   }
 
@@ -177,8 +219,22 @@ class SessionTokens implements RefreshableTokenProvider {
   Future<void> _refreshNow() async {
     final token = _refresh;
     if (token == null) return;
+    final before = _workspaceId;
     await _guarded(() async => _apply(await refresh(token)));
+    final after = _workspaceId;
+    // Outside the guarded call: the refresh worked, so this must not end the session.
+    if (before != null && after != before) {
+      _gymLost.add(after);
+      throw const ApiException(
+        kind: ApiFailureKind.response,
+        status: 401,
+        code: _gymLostCode,
+      );
+    }
   }
+
+  /// The API's own code for a member who lost the gym of the session.
+  static const _gymLostCode = 'Auth.WorkspaceAccessRevoked';
 
   /// Runs a call that replaces the tokens. A 401 ends the session; anything else is left to the caller.
   Future<void> _guarded(Future<void> Function() call) async {
@@ -194,16 +250,33 @@ class SessionTokens implements RefreshableTokenProvider {
   }
 
   Future<void> _apply(NativeSession session) async {
-    // Stored first: if the app dies now, the next start holds the token the server expects.
-    await store.write(session.refreshToken);
+    // Memory first: the new refresh token must be the one used next, even if saving it fails. Sending the old one
+    // again would look like theft to the server and end every session of the member.
     _refresh = session.refreshToken;
     _access = session.accessToken;
+    _workspaceId = accessTokenWorkspace(session.accessToken);
+    final lifetime = accessTokenLifetime(session.accessToken);
+    // Without iat, fall back to exp against the phone's clock.
+    _accessExpiry = lifetime != null
+        ? _now().add(lifetime)
+        : accessTokenExpiry(session.accessToken);
+    try {
+      await store.write(session.refreshToken);
+    } on Object {
+      // Secure storage failed: the session goes on in memory; the next start asks for a sign-in if it is lost.
+    }
   }
 
   Future<void> _forget() async {
     _access = null;
+    _accessExpiry = null;
+    _workspaceId = null;
     _refresh = null;
-    await store.clear();
+    try {
+      await store.clear();
+    } on Object {
+      // Nothing more to do: the session is over in memory, and `expired` still fires.
+    }
   }
 
   Future<T> _enqueue<T>(Future<T> Function() job) {
@@ -212,5 +285,8 @@ class SessionTokens implements RefreshableTokenProvider {
     return run;
   }
 
-  void dispose() => unawaited(_expired.close());
+  void dispose() {
+    unawaited(_expired.close());
+    unawaited(_gymLost.close());
+  }
 }

@@ -15,6 +15,13 @@ class FakeAuthRepository implements AuthRepository {
   Stream<void> get sessionExpired => const Stream.empty();
 
   @override
+  Stream<void> get gymLost => const Stream.empty();
+
+  @override
+  Future<AuthResult> reopenGym() async =>
+      const AuthResult(membershipStatus: MembershipStatus.active, gymId: 'g1');
+
+  @override
   Future<AuthResult?> restore() async => null;
 
   @override
