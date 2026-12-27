@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { useAuth } from '@/auth'
 import { extractUserFromJwt } from '@/auth/sessionScope'
 import { switchWorkspaceSession } from '@/auth/switchWorkspaceSession'
-import { GYM_ROLE_ID, WORKSPACE_KIND } from '@/domain/constants'
+import { WORKSPACE_KIND } from '@/domain/constants'
 import { hasDashboardAccess } from '@/hooks/useDashboardAccess'
 import { apiGetMyWorkspaces } from '@/infrastructure/api/workspaceApi'
 import type { WorkspaceMembership } from '@/infrastructure/api/workspaceApi'
@@ -16,10 +16,10 @@ import type {
 const gymName = (w: WorkspaceMembership) => w.displayName || w.workspaceName
 
 /**
- * The gyms worth offering to a session that has no dashboard access in its current gym: usable, not the current
- * one, not a Personal workspace (a self-registered member is Admin of their own), and a role other than the default
- * Member (compared by id, never by name). Most senior role first. A custom role can still lack dashboard access:
- * that is only known after switching, so it is checked then.
+ * The gyms worth offering to a session that has no dashboard access in its current gym: usable (never a suspended
+ * gym), not the current one, not a Personal workspace (a self-registered member is Admin of their own), and a gym where
+ * the server says the person has dashboard access (`hasDashboardAccess`). Most senior role first. The token's
+ * permissions are still read after a switch, as a safety net.
  */
 function pickCandidates(workspaces: WorkspaceMembership[]) {
     return workspaces
@@ -28,7 +28,7 @@ function pickCandidates(workspaces: WorkspaceMembership[]) {
                 w.isWorkspaceActive &&
                 !w.isCurrent &&
                 w.kind !== WORKSPACE_KIND.personal &&
-                w.roleId !== GYM_ROLE_ID.member,
+                w.hasDashboardAccess,
         )
         .sort(
             (a, b) =>
