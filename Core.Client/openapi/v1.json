@@ -14839,11 +14839,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Service.NotFound",
-          "Session.RangeTooLong"
         ]
       }
     },
