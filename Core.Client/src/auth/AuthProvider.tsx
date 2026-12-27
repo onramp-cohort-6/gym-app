@@ -19,6 +19,7 @@ import {
     UnauthorizedError,
     NetworkError,
     TooManyRequestsError,
+    ApiError,
 } from '@/core'
 import { onWorkspaceSessionEvent } from '@/infrastructure/http/client/ApiClient'
 import toast from '@/kit/ui/toast'
@@ -370,7 +371,20 @@ function AuthProvider({ children }: AuthProviderProps) {
         return typeof errors === 'string' && errors ? errors : undefined
     }
 
+    // Refusals with a fixed meaning are shown in the user's language; the server's text is English.
+    const signInErrorKeys: Record<string, string> = {
+        'Auth.AccountDeactivated': 'signIn.accountDeactivated',
+        'Auth.WorkspaceDeactivated': 'signIn.workspaceDeactivated',
+        'Auth.NoUsableWorkspace': 'signIn.noWorkspace',
+    }
+
     const signInFailure = (errors: unknown, google: boolean) => {
+        if (errors instanceof ApiError && errors.code) {
+            const key = signInErrorKeys[errors.code]
+            if (key) {
+                return { status: 'failed' as const, message: i18n.t(key) }
+            }
+        }
         if (errors instanceof UnauthorizedError) {
             // A rejected login is the response itself, not a dead
             // session — never sign out or redirect from here. Branch on
@@ -386,24 +400,20 @@ function AuthProvider({ children }: AuthProviderProps) {
         if (errors instanceof NetworkError) {
             return {
                 status: 'failed' as const,
-                message:
-                    'Unable to connect. Please check your connection and try again.',
+                message: i18n.t('signIn.connectionError'),
             }
         }
         if (errors instanceof TooManyRequestsError) {
             return {
                 status: 'failed' as const,
-                message:
-                    'Too many attempts — please wait a minute before trying again.',
+                message: i18n.t('signIn.tooManyAttempts'),
             }
         }
         return {
             status: 'failed' as const,
             message:
                 errorText(errors) ||
-                (google
-                    ? 'Unable to sign in with Google'
-                    : 'Unable to sign in'),
+                i18n.t(google ? 'signIn.googleFailed' : 'signIn.failed'),
         }
     }
 
@@ -411,7 +421,7 @@ function AuthProvider({ children }: AuthProviderProps) {
         try {
             const resp = await apiSignIn(values)
             if (!resp.data) {
-                return { status: 'failed', message: 'Unable to sign in' }
+                return { status: 'failed', message: i18n.t('signIn.failed') }
             }
             return finishSignIn(resp.data, values.identifier)
         } catch (errors) {
@@ -428,7 +438,7 @@ function AuthProvider({ children }: AuthProviderProps) {
             if (!resp.data) {
                 return {
                     status: 'failed',
-                    message: 'Unable to sign in with Google',
+                    message: i18n.t('signIn.googleFailed'),
                 }
             }
             return finishSignIn(resp.data, undefined)
