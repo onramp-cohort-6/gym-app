@@ -18,6 +18,8 @@ internal static class SpaceFields
     {
         if (hours is null)
             return InvalidHours("Hours are required (an empty list means no limit).");
+        if (hours.Any(h => h is null))
+            return InvalidHours("A block of hours is empty.");
         if (hours.Count > MaxHoursBlocks)
             return InvalidHours($"At most {MaxHoursBlocks} blocks of hours.");
         if (hours.Any(h => !Enum.IsDefined(h.DayOfWeek)))
@@ -49,7 +51,12 @@ internal static class SpaceFields
     public static List<SpaceHours> NewHours(Space space, IEnumerable<SpaceHoursDto> hours) =>
         hours.Select(h => new SpaceHours
         {
-            Id = Guid.NewGuid(), WorkspaceId = space.WorkspaceId, SpaceId = space.Id, DayOfWeek = h.DayOfWeek, OpensAt = h.OpensAt, ClosesAt = h.ClosesAt,
+            Id = Guid.NewGuid(),
+            WorkspaceId = space.WorkspaceId,
+            SpaceId = space.Id,
+            DayOfWeek = h.DayOfWeek,
+            OpensAt = h.OpensAt,
+            ClosesAt = h.ClosesAt,
         }).ToList();
 
     public static SpaceDto ToDto(Space space, IEnumerable<SpaceHours> hours) =>

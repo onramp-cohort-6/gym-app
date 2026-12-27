@@ -31,6 +31,11 @@ public sealed class SpaceRepository(CoreDbContext dbContext) : ISpaceRepository
                 var key = $"space-hours:{space.WorkspaceId}:{space.Id}";
                 await dbContext.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", cancellationToken);
 
+                // An existing space was read before the lock and EF would write only what changed from that read, so two saves could
+                // leave a mix of both. Writing every field inside the lock makes the space exactly one of the two requests.
+                if (dbContext.Entry(space).State != EntityState.Added)
+                    dbContext.Entry(space).State = EntityState.Modified;
+
                 await dbContext.SpaceHours.Where(h => h.SpaceId == space.Id).ExecuteDeleteAsync(cancellationToken);
                 dbContext.SpaceHours.AddRange(hours);
                 await dbContext.SaveChangesAsync(cancellationToken);

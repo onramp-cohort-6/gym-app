@@ -190,6 +190,16 @@ public sealed class GymSpacesTests(PgContainerFixture pg) : IntegrationTestBase(
         Assert.True((await CreateAsync(gym, new SaveSpaceRequest("Open", 1, null, true, []))).IsSuccess);
     }
 
+    /// <summary>A null block inside hours is 422 Space.InvalidHours, not a server error.</summary>
+    [Fact]
+    public async Task A_null_block_in_hours_is_Space_InvalidHours()
+    {
+        var gym = await SeedGymAsync();
+
+        Assert.Equal("Space.InvalidHours", (await CreateAsync(gym, new SaveSpaceRequest("Studio A", 1, null, true, [null!]))).Error.Code);
+        Assert.Empty(await ListAsync(gym));
+    }
+
     /// <summary>A blank name, 0 or too many concurrent sessions and a slot under 5 minutes are 422 Validation.Failed.</summary>
     [Fact]
     public async Task Bad_fields_are_refused_with_Validation_Failed()
@@ -232,23 +242,27 @@ public sealed class GymSpacesTests(PgContainerFixture pg) : IntegrationTestBase(
         }
     }
 
-    /// <summary>Two updates of one space's hours at the same moment: both succeed and exactly one whole set of hours is left, never a mix or a duplicate.</summary>
+    /// <summary>Two updates of one space at the same moment: both succeed and the space is exactly one of the two requests (fields and hours), never a mix.</summary>
     [Fact]
-    public async Task Parallel_updates_leave_one_whole_set_of_hours()
+    public async Task Parallel_updates_leave_one_whole_space()
     {
         var gym = await SeedGymAsync();
-        var space = await CreateOkAsync(gym, Body(hours: [Block(DayOfWeek.Monday, 6, 22), Block(DayOfWeek.Tuesday, 6, 22)]));
+        var space = await CreateOkAsync(gym, Body(concurrent: 1, slot: 60, hours: [Block(DayOfWeek.Monday, 6, 22), Block(DayOfWeek.Tuesday, 6, 22)]));
 
-        for (var round = 0; round < 5; round++)
+        for (var round = 0; round < 8; round++)
         {
-            var one = Body("Studio A", hours: [Block(DayOfWeek.Wednesday, 6, 12), Block(DayOfWeek.Thursday, 6, 12), Block(DayOfWeek.Friday, 6, 12)]);
-            var two = Body("Studio A", hours: [Block(DayOfWeek.Saturday, 8, 10), Block(DayOfWeek.Sunday, 8, 10)]);
+            var one = Body("Studio A", 3, 60, true, Block(DayOfWeek.Wednesday, 6, 12), Block(DayOfWeek.Thursday, 6, 12), Block(DayOfWeek.Friday, 6, 12));
+            var two = Body("Studio A", 1, 30, true, Block(DayOfWeek.Saturday, 8, 10), Block(DayOfWeek.Sunday, 8, 10));
+            await UpdateAsync(gym, space.Id, Body("Studio A", 1, 60, true, Block(DayOfWeek.Monday, 6, 22)));
 
             var results = await Task.WhenAll(Task.Run(() => UpdateAsync(gym, space.Id, one)), Task.Run(() => UpdateAsync(gym, space.Id, two)));
 
             Assert.All(results, r => Assert.True(r.IsSuccess, r.IsSuccess ? "" : r.Error.Code));
-            var stored = (await ListAsync(gym)).Single().Hours.Select(h => h.DayOfWeek).Order().ToList();
-            Assert.True(stored.SequenceEqual([DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday]) || stored.SequenceEqual([DayOfWeek.Sunday, DayOfWeek.Saturday]), string.Join(",", stored));
+            var stored = Assert.Single(await ListAsync(gym));
+            var days = stored.Hours.Select(h => h.DayOfWeek).Order().ToList();
+            var isOne = days.SequenceEqual([DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday]) && stored is { ConcurrentSessions: 3, SlotMinutes: 60 };
+            var isTwo = days.SequenceEqual([DayOfWeek.Sunday, DayOfWeek.Saturday]) && stored is { ConcurrentSessions: 1, SlotMinutes: 30 };
+            Assert.True(isOne || isTwo, $"{stored.ConcurrentSessions}/{stored.SlotMinutes} {string.Join(",", days)}");
         }
     }
 
