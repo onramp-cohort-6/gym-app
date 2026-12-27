@@ -331,6 +331,8 @@
   "leftSwitch": "تبديل النادي",
   "leftJoin": "الانضمام إلى نادٍ",
   "leftNowIn": "أنت الآن في {gym}.",
+  "leftSwitchFailed": "لقد غادرت النادي، لكن تعذّر فتح {gym} الآن.",
+  "leftSwitchRetry": "حاول مرة أخرى",
   "screenInviteCode": "ادعُ صديقًا",
   "inviteTitle": "ادعُ صديقًا إلى {gym}",
   "inviteIntro": "شارك رمزك الشخصي. يدخله صديقك في شاشة الانضمام إلى نادٍ.",

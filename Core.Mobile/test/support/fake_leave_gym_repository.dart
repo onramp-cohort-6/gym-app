@@ -28,6 +28,12 @@ class FakeLeaveGymRepository implements LeaveGymRepository {
   /// The gym id of the last [leave] call.
   String? lastWorkspaceId;
 
+  /// The gym ids [switchTo] was asked for.
+  final switched = <String>[];
+
+  @override
+  Future<void> switchTo(String workspaceId) async => switched.add(workspaceId);
+
   @override
   Future<LeaveGymInfo> currentGym(String workspaceId) async {
     await Future<void>.delayed(latency);

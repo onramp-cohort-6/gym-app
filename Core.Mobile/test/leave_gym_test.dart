@@ -71,6 +71,36 @@ class _Refusing extends FakeLeaveGymRepository {
   );
 }
 
+/// The leave works but moving to the next gym fails, until [heal] is set.
+class _SwitchFailing extends FakeLeaveGymRepository {
+  _SwitchFailing() : super(latency: Duration.zero);
+  bool heal = false;
+
+  @override
+  Future<NextGym?> leave({
+    required String workspaceId,
+    required bool hideContent,
+  }) async {
+    final next = await super.leave(
+      workspaceId: workspaceId,
+      hideContent: hideContent,
+    );
+    return next == null
+        ? null
+        : NextGym(
+            workspaceId: next.workspaceId,
+            name: next.name,
+            switched: false,
+          );
+  }
+
+  @override
+  Future<void> switchTo(String workspaceId) async {
+    if (!heal) throw StateError('offline');
+    await super.switchTo(workspaceId);
+  }
+}
+
 void main() {
   FakeLeaveGymRepository fake() =>
       FakeLeaveGymRepository(latency: Duration.zero);
@@ -153,6 +183,35 @@ void main() {
     expect(find.text('SWITCH GYM'), findsOneWidget);
     expect(find.text('Demo Gym One'), findsNothing);
     expect(find.text('Demo Gym Two (Harbor)'), findsOneWidget);
+  });
+
+  testWidgets('a failed switch after leaving is not a failed leave', (
+    tester,
+  ) async {
+    final repository = _SwitchFailing();
+    final container = await openLeave(tester, repository: repository);
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave').last);
+    await tester.pumpAndSettle();
+    // The leave is reported as done, with the retry, and no leave error.
+    expect(find.text('Could not leave the gym. Try again.'), findsNothing);
+    expect(
+      find.text(
+        'You left the gym, but we could not open Demo Gym Two (Harbor) yet.',
+      ),
+      findsOneWidget,
+    );
+    expect(container.read(activeGymIdProvider), 'g1');
+    // Retrying while it still fails changes nothing; once it works, it lands.
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(container.read(activeGymIdProvider), 'g1');
+    repository.heal = true;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(container.read(activeGymIdProvider), 'g2');
+    expect(find.text('You are now in Demo Gym Two (Harbor).'), findsOneWidget);
   });
 
   testWidgets('the page names the active gym and leaving it lands elsewhere', (

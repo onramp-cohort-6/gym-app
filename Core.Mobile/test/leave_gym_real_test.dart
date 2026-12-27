@@ -40,6 +40,7 @@ void main() {
     List<Map<String, Object?>>? gyms,
     int leaveStatus = 200,
     String? leaveCode,
+    bool switchFails = false,
   }) async {
     adapter = FakeHttpAdapter((r) {
       if (r.path == '/api/v1/Auth/my-workspaces') {
@@ -63,6 +64,9 @@ void main() {
                 ok({'leftAt': '21122026 09:00:00', 'contentHidden': true}),
               )
             : jsonBody(leaveStatus, {'status': false, 'code': leaveCode});
+      }
+      if (switchFails && r.path.endsWith('/switch-workspace')) {
+        return jsonBody(500, {'status': false, 'code': 'Server.Error'});
       }
       return jsonBody(
         200,
@@ -121,6 +125,16 @@ void main() {
     final leave = adapter.requests[1];
     expect(leave.method, 'POST');
     expect(leave.data.toString(), contains('hideMyContent'));
+  });
+
+  /// The leave is done once the server answered: a failed switch afterwards
+  /// is reported as a pending switch, never as a failed leave.
+  test('a failed switch after the leave is not a failed leave', () async {
+    await build(switchFails: true);
+    final next = await repository.leave(workspaceId: 'g-1', hideContent: false);
+    expect(next!.workspaceId, 'g-a');
+    expect(next.switched, isFalse);
+    expect(paths(), contains('/api/v1/gyms/mine/leave'));
   });
 
   test('with no other gym nothing is switched', () async {

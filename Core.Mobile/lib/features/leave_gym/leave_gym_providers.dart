@@ -62,6 +62,21 @@ class LeaveGymNotifier extends Notifier<LeaveStatus> {
   @override
   LeaveStatus build() => LeaveStatus.idle;
 
+  /// Tries again to move the session to the next gym after a failed switch.
+  Future<void> retrySwitch() async {
+    final next = ref.read(leaveNextGymProvider);
+    if (next == null || next.switched) return;
+    try {
+      await ref.read(leaveGymRepositoryProvider).switchTo(next.workspaceId);
+    } on Object {
+      return;
+    }
+    ref
+        .read(leaveNextGymProvider.notifier)
+        .set(NextGym(workspaceId: next.workspaceId, name: next.name));
+    ref.read(activeGymIdProvider.notifier).set(next.workspaceId);
+  }
+
   /// Leaves the active gym and updates the session: the gym is forgotten
   /// (nothing of it opens any more), and the session moves to the other
   /// active gym, or, with none left, to no gym at all (the router then sends
@@ -87,7 +102,10 @@ class LeaveGymNotifier extends Notifier<LeaveStatus> {
       // The state is set before the session changes: with no gym left the
       // router leaves this page.
       state = LeaveStatus.left;
-      ref.read(activeGymIdProvider.notifier).set(next?.workspaceId);
+      // When the switch failed the member still left; the page offers a retry.
+      if (next == null || next.switched) {
+        ref.read(activeGymIdProvider.notifier).set(next?.workspaceId);
+      }
       if (next == null) {
         ref
             .read(sessionProvider.notifier)

@@ -18,6 +18,9 @@ abstract interface class LeaveGymRepository {
     required String workspaceId,
     required bool hideContent,
   });
+
+  /// Moves the session to [workspaceId] (the retry after a failed switch).
+  Future<void> switchTo(String workspaceId);
 }
 
 /// Leaving over the API. The leave always acts on the SESSION gym, so the
@@ -57,10 +60,18 @@ class RealLeaveGymRepository implements LeaveGymRepository {
     await _gyms.leave(hideMyContent: hideContent);
     final nextId = next.gymId;
     if (nextId == null) return null;
-    await _session.switchTo(nextId);
     final gym = others.firstWhere((w) => w.workspaceId == nextId);
+    // The leave is done. A failed switch must not turn it into a failure.
+    try {
+      await _session.switchTo(nextId);
+    } on Object {
+      return NextGym(workspaceId: nextId, name: _name(gym), switched: false);
+    }
     return NextGym(workspaceId: nextId, name: _name(gym));
   }
+
+  @override
+  Future<void> switchTo(String workspaceId) => _session.switchTo(workspaceId);
 
   /// `chooseGym` keeps the session's own gym; here that gym is the one being
   /// left, so every candidate is judged by name alone.

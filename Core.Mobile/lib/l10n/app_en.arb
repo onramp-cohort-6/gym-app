@@ -476,6 +476,15 @@
       }
     }
   },
+  "leftSwitchFailed": "You left the gym, but we could not open {gym} yet.",
+  "@leftSwitchFailed": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "leftSwitchRetry": "Try again",
   "screenInviteCode": "Invite a friend",
   "inviteTitle": "Invite a friend to {gym}",
   "inviteIntro": "Share your personal code. Your friend enters it on the Join a gym screen.",
