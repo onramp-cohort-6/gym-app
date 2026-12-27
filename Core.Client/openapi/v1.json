@@ -24203,6 +24203,13 @@
           "height": {
             "type": "integer",
             "format": "int32"
+          },
+          "durationSeconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },

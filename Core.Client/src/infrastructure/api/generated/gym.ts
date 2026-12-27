@@ -4055,6 +4055,8 @@ export interface components {
             width: number
             /** Format: int32 */
             height: number
+            /** Format: int32 */
+            durationSeconds?: null | number
         }
         CreateMembershipPlanRequest: {
             name: string
