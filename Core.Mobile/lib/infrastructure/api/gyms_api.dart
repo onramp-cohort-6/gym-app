@@ -41,9 +41,8 @@ export 'package:gymhive/infrastructure/api/generated/platform/exports.dart'
 /// Serves:
 /// - `JoinGymRepository` (#71): `preview` is [preview], `join` is [join]. `requestStatus` waits for #267: the
 ///   join answer carries no `status` yet, so a pending join cannot be told apart from an active one.
-/// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). The answer has no
-///   `membershipStatus` yet (doc-only until #267), so pending gyms (#268) cannot be shown. `switchTo` waits for
-///   the sign-in item (native refresh tokens).
+/// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). A pending gym is told by
+///   `membershipStatus` (#539), read from `additionalProperties` until the client is regenerated with it.
 /// - `LeaveGymRepository.leave` (#82) through [leave]. It always leaves the SESSION gym; the next gym comes from
 ///   [myGyms] afterwards. `currentGym` is a row of [myGyms].
 /// - `InviteRepository.myCode` (#83) through [inviteCode].

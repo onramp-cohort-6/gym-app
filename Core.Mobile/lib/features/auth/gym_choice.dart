@@ -14,6 +14,10 @@ class GymChoice {
 /// The API's `kind` value of a gym (a Managed workspace). A Personal workspace is 0.
 const _managedKind = 1;
 
+/// True for a gym; false for the member's Personal workspace.
+bool isGymWorkspace(WorkspaceMembershipResponse w) =>
+    w.kind.value == _managedKind;
+
 /// A session that opened on a gym keeps that gym. One that opened on the Personal workspace (or on a gym that is
 /// suspended) goes to the first active gym alphabetically. Without an active gym there is none.
 GymChoice chooseGym(List<WorkspaceMembershipResponse> workspaces) {

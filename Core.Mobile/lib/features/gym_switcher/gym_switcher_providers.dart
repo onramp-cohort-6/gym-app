@@ -2,9 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_models.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_repository.dart';
+import 'package:gymhive/infrastructure/api/auth_api.dart'
+    show sessionApiProvider;
+import 'package:gymhive/infrastructure/api/gyms_api.dart' show gymsApiProvider;
 
 final gymSwitcherRepositoryProvider = Provider<GymSwitcherRepository>(
-  (ref) => FakeGymSwitcherRepository(),
+  (ref) => RealGymSwitcherRepository(
+    ref.watch(gymsApiProvider),
+    ref.watch(sessionApiProvider),
+  ),
 );
 
 /// The gyms the member belongs to. Read again after every switch. The current
