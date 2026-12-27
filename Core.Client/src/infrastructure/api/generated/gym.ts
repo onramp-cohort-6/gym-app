@@ -4787,6 +4787,9 @@ export interface components {
             deliveredAt: string
             /** @description UTC timestamp, ddMMyyyy HH:mm:ss */
             expiresAt: null | string
+            entityType?: null | string
+            /** Format: uuid */
+            entityId?: null | string
         }
         NotificationPageResponse: {
             items: components['schemas']['NotificationInboxRow'][]

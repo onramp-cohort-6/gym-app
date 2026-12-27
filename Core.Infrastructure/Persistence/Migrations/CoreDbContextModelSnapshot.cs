@@ -4537,6 +4537,13 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("CreatedByUserId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("EntityId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("EntityType")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
                 b.Property<DateTimeOffset?>("ExpiresAt")
                     .HasColumnType("timestamp with time zone");
 

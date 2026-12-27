@@ -88,7 +88,7 @@ public sealed class MoveSessionCommandHandler(
         await activityLogService.LogAsync(caller.UserId, caller.WorkspaceId, "Session", current.Id, "Moved",
             cancellationToken: cancellationToken);
 
-        // Until M10.1-B (#174) the notifier only logs: members are not really told yet.
+        // The notifier (M10.1-B) writes the in-app row and sends the push; call it after the save.
         var members = moved.Value!.Open.Select(b => b.MemberUserId).Distinct().ToList();
         if (request.NotifyMembers && members.Count > 0)
         {

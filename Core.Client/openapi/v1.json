@@ -27480,6 +27480,19 @@
               "string"
             ],
             "description": "UTC timestamp, ddMMyyyy HH:mm:ss"
+          },
+          "entityType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "entityId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
