@@ -231,6 +231,21 @@ public sealed class GymServicesTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.Null(second.NextCursor);
     }
 
+    /// <summary>A date filter on the first or last possible date answers an empty page, not a 500.</summary>
+    [Theory]
+    [InlineData(1, 1, 1)]
+    [InlineData(9999, 12, 31)]
+    public async Task Date_filter_accepts_extreme_dates(int year, int month, int day)
+    {
+        var gym = await SeedGymAsync();
+        var manager = await SeedUserAsync(gym.Id, GymRoles.ManagerId);
+        await CreateAsync(manager, gym.Id, Body());
+
+        var page = await ListAsync(manager, gym.Id, new GetServicesQuery(Date: new DateOnly(year, month, day)));
+
+        Assert.Empty(page.Items);
+    }
+
     /// <summary>Over HTTP a member is refused on create and update (403) and may read; a manager may create.</summary>
     [Theory]
     [InlineData("Manager", HttpStatusCode.OK)]

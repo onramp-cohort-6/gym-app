@@ -25,6 +25,7 @@ class WorkspaceMembershipResponse {
     this.logoUrl,
     this.timeZone,
     this.currency,
+    this.hasDashboardAccess = false,
     this.additionalProperties = const {},
   });
 
@@ -76,6 +77,14 @@ class WorkspaceMembershipResponse {
   @JsonKey(includeIfNull: false)
   final String? currency;
 
+  @JsonKey(
+    disallowNullValue: true,
+    readValue: WorkspaceMembershipResponse._presentValue,
+    fromJson: WorkspaceMembershipResponse._read_hasDashboardAccess,
+    toJson: WorkspaceMembershipResponse._write_hasDashboardAccess,
+  )
+  final bool hasDashboardAccess;
+
   static const _knownKeys = <String>{
     "workspaceId",
     "workspaceName",
@@ -89,6 +98,7 @@ class WorkspaceMembershipResponse {
     "logoUrl",
     "timeZone",
     "currency",
+    "hasDashboardAccess",
   };
 
   @JsonKey(
@@ -106,6 +116,16 @@ class WorkspaceMembershipResponse {
       WorkspaceKind.fromJson(value);
 
   static Object? _write_kind(WorkspaceKind value) => value.toJson();
+
+  static bool _read_hasDashboardAccess(Object value) {
+    final data = (value as ({Object? value})).value;
+    return data as bool;
+  }
+
+  static Object? _write_hasDashboardAccess(bool value) => value;
+
+  static Object? _presentValue(Map<Object?, Object?> json, String key) =>
+      json.containsKey(key) ? (value: json[key]) : null;
 
   static Object? _extras(Map<Object?, Object?> map, String _) => {
     for (final entry in map.entries)
