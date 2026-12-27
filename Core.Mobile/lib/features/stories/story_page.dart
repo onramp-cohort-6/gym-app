@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gymhive/app/api_error_messages.dart';
 import 'package:gymhive/app/router.dart';
+import 'package:gymhive/features/stories/sections/story_reply_bar.dart';
 import 'package:gymhive/features/stories/sections/story_view.dart';
 import 'package:gymhive/features/stories/stories_providers.dart';
+import 'package:gymhive/infrastructure/api/chat_api.dart';
 import 'package:gymhive/infrastructure/api/social_api.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -12,8 +14,8 @@ import 'package:material_ui/material_ui.dart';
 void _close(BuildContext context) =>
     context.canPop() ? context.pop() : context.go(AppRoutes.home);
 
-/// The stories of one author, starting at [storyId]. Stories have no likes,
-/// comments or view count.
+/// The stories of one author, starting at [storyId]. The owner can see who
+/// viewed; stories have no likes or comments.
 class StoryPage extends ConsumerWidget {
   const StoryPage({required this.storyId, super.key});
 
@@ -74,7 +76,7 @@ class StoryPage extends ConsumerWidget {
 }
 
 /// Moves through the stories by itself. It waits while the member holds the
-/// picture or has another page on top.
+/// picture, writes a reply, or has another page or sheet on top.
 class _StoryPlayer extends ConsumerStatefulWidget {
   const _StoryPlayer({
     required this.group,
@@ -96,12 +98,15 @@ class _StoryPlayerState extends ConsumerState<_StoryPlayer>
   static const _duration = Duration(seconds: 5);
 
   late final AnimationController _progress;
+  final _reply = TextEditingController();
+  final _replyFocus = FocusNode();
   final _viewed = <String>{};
   late int _index = widget.initialIndex;
 
   /// The picture is on screen, or there is none to wait for.
   bool _ready = false;
   bool _held = false;
+  bool _sending = false;
 
   StoryDto get _story => widget.group.stories[_index];
 
@@ -112,6 +117,7 @@ class _StoryPlayerState extends ConsumerState<_StoryPlayer>
       ..addStatusListener((status) {
         if (status == AnimationStatus.completed) _next();
       });
+    _replyFocus.addListener(_sync);
     _show();
   }
 
@@ -124,6 +130,8 @@ class _StoryPlayerState extends ConsumerState<_StoryPlayer>
   @override
   void dispose() {
     _progress.dispose();
+    _reply.dispose();
+    _replyFocus.dispose();
     super.dispose();
   }
 
@@ -142,6 +150,7 @@ class _StoryPlayerState extends ConsumerState<_StoryPlayer>
     final canRun =
         _ready &&
         !_held &&
+        !_replyFocus.hasFocus &&
         (ModalRoute.of(context)?.isCurrent ?? true) &&
         // A screen reader user moves on when ready.
         !MediaQuery.accessibleNavigationOf(context);
@@ -155,6 +164,7 @@ class _StoryPlayerState extends ConsumerState<_StoryPlayer>
   void _go(int index) {
     setState(() {
       _index = index;
+      _reply.clear();
       _show();
     });
     _sync();
@@ -181,8 +191,37 @@ class _StoryPlayerState extends ConsumerState<_StoryPlayer>
     _sync();
   }
 
+  Future<void> _send(String conversationId) async {
+    final body = _reply.text.trim();
+    if (body.isEmpty || _sending) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _sending = true);
+    try {
+      await ref
+          .read(chatApiProvider)
+          .send(conversationId, body, replyToStoryId: _story.id);
+      if (!mounted) return;
+      _reply.clear();
+      _replyFocus.unfocus();
+      showAppSnackBar(context, l10n.storyReplySent, status: AppStatus.success);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      showAppSnackBar(
+        context,
+        apiErrorMessage(l10n, error),
+        status: AppStatus.error,
+      );
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final chat = widget.isMine
+        ? null
+        : ref.watch(storyReplyChatProvider(widget.group.author.userId)).value;
+
     return Scaffold(
       body: SafeArea(
         child: StoryView(
@@ -200,6 +239,20 @@ class _StoryPlayerState extends ConsumerState<_StoryPlayer>
               ? null
               : () => context.push(
                   AppRoutes.reportContent(type: 'story', targetId: _story.id),
+                ),
+          isReplying: MediaQuery.viewInsetsOf(context).bottom > 0,
+          footer: widget.isMine
+              ? StoryViewersButton(
+                  onPressed: () =>
+                      context.push(AppRoutes.storyViewers(_story.id)),
+                )
+              : chat == null
+              ? null
+              : StoryReplyBar(
+                  controller: _reply,
+                  focusNode: _replyFocus,
+                  isSending: _sending,
+                  onSend: () => _send(chat),
                 ),
         ),
       ),

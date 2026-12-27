@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
+import 'package:gymhive/features/stories/stories_models.dart';
 import 'package:gymhive/infrastructure/api/gyms_api.dart';
+import 'package:gymhive/infrastructure/api/partners_api.dart';
 import 'package:gymhive/infrastructure/api/social_api.dart';
 
 /// The active stories of the gym, grouped by author.
@@ -26,3 +28,63 @@ final recordStoryViewProvider = Provider<void Function(String)>(
       (storyId) =>
           ref.read(socialApiProvider).recordStoryView(storyId).ignore(),
 );
+
+/// The direct chat with [userId] when they are a training partner now, else
+/// null. Only partners can get a reply to a story.
+final storyReplyChatProvider = FutureProvider.autoDispose
+    .family<String?, String>((ref, userId) async {
+      ref.watch(activeGymIdProvider);
+      final partnerships = await ref.read(partnersApiProvider).partnerships();
+      for (final partnership in partnerships) {
+        if (partnership.partner.userId == userId &&
+            partnership.endedAt == null) {
+          return partnership.conversationId;
+        }
+      }
+      return null;
+    }, retry: (_, _) => null);
+
+/// Who saw one of the member's own stories, a page at a time.
+final storyViewersProvider = AsyncNotifierProvider.autoDispose
+    .family<StoryViewersNotifier, StoryViewersState, String>(
+      StoryViewersNotifier.new,
+      retry: (_, _) => null,
+    );
+
+class StoryViewersNotifier extends AsyncNotifier<StoryViewersState> {
+  StoryViewersNotifier(this.storyId);
+
+  final String storyId;
+
+  @override
+  Future<StoryViewersState> build() async {
+    ref.watch(activeGymIdProvider);
+    final page = await ref.read(socialApiProvider).storyViewers(storyId);
+    return StoryViewersState(viewers: page.items, nextCursor: page.nextCursor);
+  }
+
+  Future<void> loadMore() async {
+    final current = state.value;
+    if (current == null ||
+        current.nextCursor == null ||
+        current.isLoadingMore) {
+      return;
+    }
+    state = AsyncData(current.copyWith(isLoadingMore: true));
+    try {
+      final page = await ref
+          .read(socialApiProvider)
+          .storyViewers(storyId, cursor: current.nextCursor);
+      if (!ref.mounted) return;
+      state = AsyncData(
+        StoryViewersState(
+          viewers: [...current.viewers, ...page.items],
+          nextCursor: page.nextCursor,
+        ),
+      );
+    } on ApiException {
+      if (!ref.mounted) return;
+      state = AsyncData(current.copyWith(loadMoreFailed: true));
+    }
+  }
+}
