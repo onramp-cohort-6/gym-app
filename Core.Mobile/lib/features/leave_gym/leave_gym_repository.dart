@@ -53,14 +53,18 @@ class RealLeaveGymRepository implements LeaveGymRepository {
     // The other gyms are read first: once the membership ends, the session
     // gym no longer answers.
     final others = [
-      for (final w in await _gyms.myGyms())
-        if (w.workspaceId != workspaceId) w,
+      for (final e in await _gyms.myGymEntries())
+        if (e.gym.workspaceId != workspaceId) e,
     ];
-    final next = chooseGym([for (final w in others) _asNotCurrent(w)]);
+    // A gym the member only asked to join is never the next gym (the API refuses to switch into it).
+    final next = chooseGym([
+      for (final e in others)
+        MyGymEntry(gym: _asNotCurrent(e.gym), pending: e.pending),
+    ]);
     await _gyms.leave(hideMyContent: hideContent);
     final nextId = next.gymId;
     if (nextId == null) return null;
-    final gym = others.firstWhere((w) => w.workspaceId == nextId);
+    final gym = others.firstWhere((e) => e.gym.workspaceId == nextId).gym;
     // The leave is done. A failed switch must not turn it into a failure.
     try {
       await _session.switchTo(nextId);
@@ -75,17 +79,11 @@ class RealLeaveGymRepository implements LeaveGymRepository {
 
   /// `chooseGym` keeps the session's own gym; here that gym is the one being
   /// left, so every candidate is judged by name alone.
+  ///
+  /// Copied through JSON, not the constructor: #539 adds a required `membershipStatus`, and the JSON copy carries
+  /// whatever fields the model has, so it compiles and behaves the same before and after it.
   static WorkspaceMembershipResponse _asNotCurrent(
     WorkspaceMembershipResponse w,
-  ) => WorkspaceMembershipResponse(
-    workspaceId: w.workspaceId,
-    workspaceName: w.workspaceName,
-    roleId: w.roleId,
-    roleName: w.roleName,
-    roleLevel: w.roleLevel,
-    isCurrent: false,
-    isWorkspaceActive: w.isWorkspaceActive,
-    kind: w.kind,
-    displayName: w.displayName,
-  );
+  ) =>
+      WorkspaceMembershipResponse.fromJson({...w.toJson(), 'isCurrent': false});
 }

@@ -25,6 +25,8 @@ Map<String, Object?> _gym(
   'isCurrent': current,
   'isWorkspaceActive': true,
   'kind': kind,
+  // Required by the API after #539; an unknown key is ignored before it.
+  'membershipStatus': 'Active',
   'displayName': null,
   'logoUrl': null,
   'timeZone': null,
@@ -110,6 +112,30 @@ void main() {
   test('the page gets the gym name from the member gyms', () async {
     await build();
     expect((await repository.currentGym('g-1')).gymName, 'Harbor');
+  });
+
+  test('a pending gym is never the next gym', () async {
+    await build(
+      gyms: [
+        {..._gym('g-a', 'Alpha Gym'), 'membershipStatus': 'Pending'},
+        _gym('g-b', 'Zeta Gym'),
+        _gym('g-1', 'Harbor', current: true),
+      ],
+    );
+    final next = await repository.leave(workspaceId: 'g-1', hideContent: true);
+    expect(next?.workspaceId, 'g-b');
+  });
+
+  test('when the only other gym is pending the member goes to join', () async {
+    await build(
+      gyms: [
+        {..._gym('g-a', 'Alpha Gym'), 'membershipStatus': 'Pending'},
+        _gym('g-1', 'Harbor', current: true),
+      ],
+    );
+    final next = await repository.leave(workspaceId: 'g-1', hideContent: true);
+    expect(next, isNull);
+    expect(paths().where((p) => p.endsWith('/switch-workspace')), isEmpty);
   });
 
   test('leaving reads the others first, leaves, then switches', () async {
