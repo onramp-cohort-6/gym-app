@@ -54,6 +54,10 @@ public static class DemoBookingSeeder
             return new DemoSeedResult(0, 0);
         }
 
+        var timeZone = zone.Value!;
+        // Read before anything is added: no demo class yet means this gym's booking data was never seeded.
+        var classId = DemoIds.For("service:forge:hiit");
+        var firstRun = !await db.Services.AnyAsync(s => s.Id == classId, cancellationToken);
         var created = 0;
         var existing = 0;
 
@@ -108,10 +112,10 @@ public static class DemoBookingSeeder
             DurationMinutes = 60, DefaultCapacity = 1, RequiresCoach = true, RequiresApproval = true,
         });
 
-        // Staff replace the whole weekly set when they edit it, so hours are added only to a coach who has none.
+        // Hours are added on the first run only, and only to a coach who has none: staff may clear the week on purpose.
         var weekly = await db.CoachAvailability.Where(a => a.WorkspaceId == gymId && a.CoachUserId == coachId)
             .ToListAsync(cancellationToken);
-        if (weekly.Count == 0)
+        if (firstRun && weekly.Count == 0)
         {
             foreach (var day in Enum.GetValues<DayOfWeek>())
                 weekly.Add(new CoachAvailability
@@ -127,10 +131,17 @@ public static class DemoBookingSeeder
             existing += weekly.Count;
         }
 
-        var today = GymTime.Today(now, zone.Value);
+        var today = GymTime.Today(now, timeZone);
         var timeOff = await db.CoachTimeOff.Where(t => t.WorkspaceId == gymId && t.CoachUserId == coachId && t.EndsAt > now)
             .ToListAsync(cancellationToken);
         var sessions = await db.Sessions.Where(s => s.WorkspaceId == gymId && s.EndsAt > now).ToListAsync(cancellationToken);
+
+        // Ids already taken, whatever their time: staff can move a seeded session to an earlier day that is now over.
+        var plannedIds = Enumerable.Range(0, Days)
+            .SelectMany(offset => Slots.Select(slot => SessionId(slot.Slot, today.AddDays(offset))))
+            .ToList();
+        var takenIds = (await db.Sessions.Where(s => plannedIds.Contains(s.Id)).Select(s => s.Id).ToListAsync(cancellationToken))
+            .ToHashSet();
 
         // Members who book: not member 1 (the demo member, who books live) and only while they are still members.
         var bookers = Enumerable.Range(3, 10).Select(n => UserId(DemoIds.MemberEmail(gym, n))).ToList();
@@ -146,17 +157,17 @@ public static class DemoBookingSeeder
             foreach (var (slot, start, isClass) in Slots)
             {
                 var service = isClass ? hiit : training;
-                var id = DemoIds.For($"session:forge:{slot}:{date:yyyy-MM-dd}");
-                if (sessions.Any(s => s.Id == id))
+                var id = SessionId(slot, date);
+                if (takenIds.Contains(id))
                 {
                     existing++;
                     continue;
                 }
 
-                var startsAt = GymTime.ToUtcLenient(date, start, zone.Value);
+                var startsAt = GymTime.ToUtcLenient(date, start, timeZone);
                 var endsAt = startsAt.AddMinutes(service.DurationMinutes);
                 if (startsAt <= now || !service.IsActive
-                    || CoachScheduleRule.Check(startsAt, endsAt, zone.Value, weekly, timeOff) != CoachScheduleStatus.Ok)
+                    || CoachScheduleRule.Check(startsAt, endsAt, timeZone, weekly, timeOff) != CoachScheduleStatus.Ok)
                     continue;
 
                 var overlapping = sessions
@@ -212,4 +223,6 @@ public static class DemoBookingSeeder
         logger.LogInformation("Demo bookings: {Created} rows added.", created);
         return new DemoSeedResult(created, existing);
     }
+
+    private static Guid SessionId(string slot, DateOnly date) => DemoIds.For($"session:forge:{slot}:{date:yyyy-MM-dd}");
 }
