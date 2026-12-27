@@ -457,12 +457,57 @@ public sealed class DemoDataSeedTests(PgContainerFixture pg) : IntegrationTestBa
 
         var (later, laterBookings) = await BookingDataAsync(fresh);
         var added = later.Where(s => sessions.All(o => o.Id != s.Id)).ToList();
-        Assert.Equal(6, added.Count); // Monday 11 and Tuesday 12 January, three each
+        Assert.Equal(6, added.Count); // the two new days after the 14-day window, three each
         Assert.All(added, s => Assert.True(s.StartsAt > sessions.Last().StartsAt));
         Assert.All(laterBookings.Where(b => bookings.All(o => o.Id != b.Id)), b => Assert.Contains(added, s => s.Id == b.SessionId));
         Assert.Equal(SessionStatus.Cancelled, later.Single(s => s.Id == cancelled).Status);
         await using var check = fresh.Open();
         Assert.Equal(6, await check.CoachAvailability.IgnoreQueryFilters().CountAsync());
+    }
+
+    /// <summary>
+    /// Staff move a seeded session to an earlier day. A start after that day has passed, while the original date is still
+    /// ahead, does not add the same id again.
+    /// </summary>
+    [Fact]
+    public async Task Booking_seed_leaves_a_session_moved_to_a_day_that_has_passed()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        await RunBookingSeedAsync(fresh, Monday);
+        var (sessions, _) = await BookingDataAsync(fresh);
+        var moved = sessions.First(s => s.StartsAt > Monday.AddDays(5));
+        var startsAt = Monday.AddDays(1).AddHours(-5); // Tuesday morning
+        await using (var db = fresh.Open())
+        {
+            await db.Sessions.IgnoreQueryFilters().Where(s => s.Id == moved.Id).ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.StartsAt, startsAt)
+                .SetProperty(x => x.EndsAt, startsAt.AddHours(1)));
+        }
+
+        await RunBookingSeedAsync(fresh, Monday.AddDays(2));
+
+        var (later, _) = await BookingDataAsync(fresh);
+        Assert.Equal(startsAt, later.Single(s => s.Id == moved.Id).StartsAt);
+    }
+
+    /// <summary>Coach hours staff cleared stay cleared, and no session is added for a coach without hours.</summary>
+    [Fact]
+    public async Task Booking_seed_does_not_put_back_hours_staff_cleared()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        await RunBookingSeedAsync(fresh, Monday);
+        var (sessions, _) = await BookingDataAsync(fresh);
+        await using (var db = fresh.Open())
+            await db.CoachAvailability.IgnoreQueryFilters().ExecuteDeleteAsync();
+
+        var again = await RunBookingSeedAsync(fresh, Monday.AddDays(2));
+
+        Assert.Equal(0, again.Created);
+        Assert.Equal(sessions.Count, (await BookingDataAsync(fresh)).Sessions.Count);
+        await using var check = fresh.Open();
+        Assert.Equal(0, await check.CoachAvailability.IgnoreQueryFilters().CountAsync());
     }
 
     /// <summary>A session staff already made for the coach is not doubled by a demo session at the same time.</summary>
