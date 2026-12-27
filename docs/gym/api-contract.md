@@ -261,8 +261,10 @@ The General channel reuses the `/conversations/{id}` routes of the M8 Direct cha
 | GET | `/conversations/unread-count` | member | | total (for the tab badge) | |
 
 Server behaviour (M8.2-B): General is on the first page only (made on first use), never when `type=Direct`, and does not count in `take` (default 20, at most 50; a missing, zero or negative value gives 20 and a larger one 50, the same as the messages route; a bad cursor is 422 `Validation.Failed`). Direct chats follow by last activity (last message, else creation). A chat whose partnership ended stays listed with `isReadOnly` true and its history; only a chat I left is hidden. `unreadCount` counts Sent messages of others after my last read and after the day I became an active member (approval date, else join date), at most 99 per chat and 99 for `total` (the app shows 99+); deleted, hidden and own messages never count. `bodyPreview` is the first 80 characters and empty for a deleted or hidden message.
-| POST | `/moderation/messages/{id}/hide` | `moderation.manage` | reason | id, status (Hidden) | 404 `Message.NotFound`, 422 `Message.NotModeratable` (General only; direct messages go through report cases) |
-| POST | `/moderation/messages/{id}/restore` | `moderation.manage` | | id, status (Sent) | 404 `Message.NotFound` |
+| POST | `/moderation/messages/{id}/hide` | `moderation.manage` | reason (required, at most 1000 characters) | id, status (Hidden; Deleted when the sender already deleted it) | 404 `Message.NotFound`, 422 `Message.NotModeratable` (General only; direct messages go through report cases), 422 `Validation.Failed` |
+| POST | `/moderation/messages/{id}/restore` | `moderation.manage` | | id, status (Sent; Deleted when the sender deleted it) | 404 `Message.NotFound` |
+
+Server behaviour (M8.7-B): a message of another gym is 404 `Message.NotFound`. Hide and restore are idempotent: hiding a Hidden message, or restoring one that is not Hidden, changes nothing, sends no event and answers the real status. Decision: a message the sender deleted stays `Deleted` on hide and on restore, so a restore can never bring back text the sender removed. A real change sends `message.deleted` with the new status (Hidden or Sent) to the gym group, and the activity log gets `Message` `Hidden` or `Restored` with the staff user, the conversation id and the reason (never the message text). The reason is not stored on the message.
 
 The staff moderation page reads `GET /conversations/{generalId}/messages`, so it needs no list route of its own.
 
