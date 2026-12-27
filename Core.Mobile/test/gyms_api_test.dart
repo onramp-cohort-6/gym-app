@@ -197,4 +197,34 @@ void main() {
       ),
     );
   });
+
+  test(
+    'my gym entries tell a pending gym, with or without the status',
+    () async {
+      Map<String, Object?> row(String id, {String? status}) => {
+        'workspaceId': id,
+        'workspaceName': id,
+        'roleId': 'r-1',
+        'roleName': 'Member',
+        'roleLevel': 4,
+        'isCurrent': false,
+        'isWorkspaceActive': true,
+        'kind': 1,
+        'membershipStatus': ?status,
+      };
+      final adapter = okAdapter(
+        (_, _) => [
+          row('g-1'),
+          row('g-2', status: 'Pending'),
+          row('g-3', status: 'active'),
+        ],
+      );
+
+      final entries = await apiContainer(adapter)
+          .read(gymsApiProvider)
+          .myGymEntries();
+
+      expect([for (final e in entries) e.pending], [false, true, false]);
+    },
+  );
 }

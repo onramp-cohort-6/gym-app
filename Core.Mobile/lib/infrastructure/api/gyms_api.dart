@@ -104,9 +104,11 @@ class GymsApi {
         for (final row in payload)
           if (row is Map)
             MyGymEntry(
-              gym: platform.WorkspaceMembershipResponse.fromJson(
-                row.cast<String, Object?>(),
-              ),
+              // A row without a status is an active membership, whether or not the model requires one (#539).
+              gym: platform.WorkspaceMembershipResponse.fromJson({
+                'membershipStatus': 'Active',
+                ...row.cast<String, Object?>(),
+              }),
               pending: '${row['membershipStatus']}'.toLowerCase() == 'pending',
             ),
       ];
