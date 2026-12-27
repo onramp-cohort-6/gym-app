@@ -211,8 +211,8 @@ Feature key: `gym.services`.
 | POST | `/services` | `services.manage` | name, kind, description, durationMinutes, defaultCapacity, requiresCoach, requiresApproval, price?, isActive | The new service | |
 | PUT | `/services/{id}` | `services.manage` | Same as create. A service is switched off with isActive, never deleted | The updated service | 404 `Service.NotFound` |
 | GET | `/spaces` | `services.manage` | | items[]: id, name, concurrentSessions, slotMinutes, isActive, hours[] (dayOfWeek, opensAt, closesAt) | |
-| POST | `/spaces` | `services.manage` | name, concurrentSessions, slotMinutes?, isActive, hours[] | The new space | 422 `Space.InvalidHours` |
-| PUT | `/spaces/{id}` | `services.manage` | Same as create. hours replaces the whole set | The updated space | 404 `Space.NotFound`, 422 `Space.InvalidHours` |
+| POST | `/spaces` | `services.manage` | name, concurrentSessions, slotMinutes?, isActive, hours[] | The new space | 422 `Space.InvalidHours`, 409 `Space.NameTaken` |
+| PUT | `/spaces/{id}` | `services.manage` | Same as create. hours replaces the whole set | The updated space | 404 `Space.NotFound`, 422 `Space.InvalidHours`, 409 `Space.NameTaken` |
 | GET | `/coaches` | `services.manage` or `availability.manage` | | items[]: userId, displayName, avatarUrl. A coach is an active member with the Coach role; ordered by name | 403 `Availability.NotAllowed` |
 | GET | `/coaches/{userId}/availability` | `availability.manage` (own hours), else `services.manage` | | weekly[] (dayOfWeek, startTime, endTime), timeOff[] (id, startsAt, endsAt, reason) | 404 `Member.NotFound`, 403 `Availability.NotAllowed` |
 | PUT | `/coaches/{userId}/availability` | same | weekly[]. Replaces the set | weekly[] | 404 `Member.NotFound`, 403 `Availability.NotAllowed`, 422 `Availability.InvalidRange`, 422 `Availability.Overlap` |
@@ -224,9 +224,16 @@ Feature key: `gym.services`.
 | POST | `/sessions/{id}/cancel` | `services.manage` | notifyMembers (bool), reason? | id, status (Cancelled), bookingsCancelled | 404 `Session.NotFound`, 409 `Session.AlreadyCancelled` |
 | POST | `/session-series/{id}/cancel` | `services.manage` | notifyMembers, reason? | seriesId, sessionsCancelled | 404 `Series.NotFound` |
 
+**Spaces** (M3.2-B, #204; `GET`, `POST`, `PUT /spaces/{id}` are real):
+
+- `GET /spaces` lists every space of the gym by name, switched-off ones included. There is no delete: a space is switched off with `isActive: false` and then refuses new sessions (404 `Space.NotFound`); sessions already in it stay.
+- `name` is trimmed, 1 to 100 characters, unique in the gym (409 `Space.NameTaken`, also when two saves race). `concurrentSessions` is 1 to 100; `slotMinutes` is empty (any length) or 5 to 1440. These are 422 `Validation.Failed`.
+- `hours` replaces the whole set in one transaction (saves of one space run in turn). Each block opens before it closes (gym-local `HH:mm`), at most 14 blocks, and blocks of one weekday must not overlap (touching is fine); otherwise 422 `Space.InvalidHours`. An empty list is allowed. The list returns hours ordered by weekday (Sunday first) then opening time.
+- Opening hours and `slotMinutes` are stored and returned only. Creating or moving a session does NOT check them yet; the only space rule on a session is `concurrentSessions` (409 `Session.SpaceBusy`).
+
 **Sessions** (M3.4-B, #178; `GET`, `POST`, `PUT /sessions/{id}`, `POST /sessions/{id}/cancel`, `POST /session-series/{id}/cancel` are real; `/services/{id}/sessions` stays a stub):
 
-- A session is `startsAt` + the service's duration. `spaceId` is optional and checked against real spaces only (spaces are still a stub, so a stub space id is 404 `Space.NotFound`); a space holds `concurrentSessions` overlapping sessions. A coach has one session at a time.
+- A session is `startsAt` + the service's duration. `spaceId` is optional and must be an active space of this gym (else 404 `Space.NotFound`); a space holds `concurrentSessions` overlapping sessions. A coach has one session at a time.
 - `repeatUntil` makes a weekly series: sessions for the same weekday on 4 consecutive weeks (fewer when `repeatUntil` is earlier). If any week fails a rule nothing is created. A job that adds more weeks is not built.
 - Create and move lock the coach and the space (advisory lock, one transaction), so two requests for the same coach cannot both pass the busy check. Move keeps the session length; a null coach, space or capacity keeps the current one; capacity cannot go below the places taken.
 - Cancel marks the session and every open booking `Cancelled`. `notifyMembers` calls `IGymNotifier`; until M10.1-B (#174) that only logs, so members are NOT told yet.
