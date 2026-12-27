@@ -16,6 +16,12 @@ class AccountSecurityPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
+    if (!ref.watch(settingsAvailableProvider)) {
+      return Scaffold(
+        appBar: AppTopBar(title: l10n.screenAccountSecurity),
+        body: const AppStateView.comingSoon(),
+      );
+    }
     final account = ref.watch(accountProvider);
     final sessions = ref.watch(sessionsProvider);
     final password = ref.watch(changePasswordProvider);

@@ -60,4 +60,39 @@ void main() {
 
     expect(offenders, isEmpty);
   });
+
+  test('a release build cannot reach a fake or sample repository', () {
+    // Repositories that an open PR connects to the API. Each PR removes its
+    // own name from this list.
+    const connectedByOpenPr = {
+      'FakeJoinGymRepository',
+      'FakeProfileRepository',
+      'FakeChatsRepository',
+      'FakeChannelRepository',
+      'FakeInviteRepository',
+      'FakeLeaveGymRepository',
+      'FakeGymSwitcherRepository',
+      'FakeServicesRepository',
+    };
+    final use = RegExp(r'\b((?:Fake|Sample)[A-Za-z]*Repository)\(');
+    final offenders = <String>[];
+    for (final file in Directory('lib').listSync(recursive: true)) {
+      if (file is! File || !file.path.endsWith('.dart')) continue;
+      final text = file.readAsStringSync();
+      for (final match in use.allMatches(text)) {
+        final name = match.group(1)!;
+        // The file that declares the class is not a use of it.
+        if (text.contains('class $name') || connectedByOpenPr.contains(name)) {
+          continue;
+        }
+        // Every other use must be behind kDebugMode (directly or through a
+        // provider that reads it), so a release build shows coming soon.
+        if (!text.contains('kDebugMode')) {
+          offenders.add('${file.path}: $name');
+        }
+      }
+    }
+
+    expect(offenders, isEmpty);
+  });
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/push/push_registration.dart';
@@ -6,9 +7,16 @@ import 'package:gymhive/features/settings/settings_models.dart';
 import 'package:gymhive/features/settings/settings_repository.dart';
 import 'package:gymhive/infrastructure/api/auth_api.dart';
 
-final settingsRepositoryProvider = Provider<SettingsRepository>(
-  (ref) => FakeSettingsRepository(),
-);
+/// Whether account settings has a data source. There is no real one yet
+/// (#507), so a release build shows coming soon and sends nothing.
+final settingsAvailableProvider = Provider<bool>((ref) => kDebugMode);
+
+final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
+  if (!ref.watch(settingsAvailableProvider)) {
+    throw StateError('No account settings data source.');
+  }
+  return FakeSettingsRepository();
+});
 
 final accountProvider = FutureProvider.autoDispose<AccountInfo>(
   (ref) => ref.watch(settingsRepositoryProvider).account(),
