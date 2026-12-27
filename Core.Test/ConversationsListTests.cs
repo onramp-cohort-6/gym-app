@@ -50,16 +50,29 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
         var id = Guid.NewGuid();
         var user = new User
         {
-            Id = id, Email = $"list-{Uid()}@test.local", PasswordHash = "x", IsActive = true, EmailVerified = true,
-            FirstName = first, LastName = "Member", LastWorkspaceId = gymId,
-            Mfa = new MfaSettings { UserId = id }, Notifications = new NotificationSettings { UserId = id },
+            Id = id,
+            Email = $"list-{Uid()}@test.local",
+            PasswordHash = "x",
+            IsActive = true,
+            EmailVerified = true,
+            FirstName = first,
+            LastName = "Member",
+            LastWorkspaceId = gymId,
+            Mfa = new MfaSettings { UserId = id },
+            Notifications = new NotificationSettings { UserId = id },
         };
         await using var db = SeedDb();
         db.Users.Add(user);
         db.WorkspaceMemberships.Add(new WorkspaceMembership
         {
-            Id = Guid.NewGuid(), UserId = id, WorkspaceId = gymId, RoleId = GymRoles.MemberId, Status = status,
-            IsActive = status == MembershipStatus.Active, JoinedAt = joinedAt ?? DateTimeOffset.UtcNow.AddDays(-30), ApprovedAt = approvedAt,
+            Id = Guid.NewGuid(),
+            UserId = id,
+            WorkspaceId = gymId,
+            RoleId = GymRoles.MemberId,
+            Status = status,
+            IsActive = status == MembershipStatus.Active,
+            JoinedAt = joinedAt ?? DateTimeOffset.UtcNow.AddDays(-30),
+            ApprovedAt = approvedAt,
         });
         await db.SaveChangesAsync();
         return user;
@@ -71,8 +84,12 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
     {
         var chat = new Conversation
         {
-            Id = Guid.NewGuid(), WorkspaceId = gymId, Type = ConversationType.Direct, Status = status,
-            DirectKey = Conversation.DirectKeyFor(me.Id, partner.Id), CreatedAt = createdAt,
+            Id = Guid.NewGuid(),
+            WorkspaceId = gymId,
+            Type = ConversationType.Direct,
+            Status = status,
+            DirectKey = Conversation.DirectKeyFor(me.Id, partner.Id),
+            CreatedAt = createdAt,
         };
         await using var db = SeedDb();
         db.Conversations.Add(chat);
@@ -88,8 +105,14 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
     {
         var message = new Message
         {
-            Id = Guid.NewGuid(), WorkspaceId = gymId, ConversationId = conversationId, SenderUserId = sender.Id,
-            Body = body, Status = status, SentAt = sentAt, DeletedAt = status == MessageStatus.Deleted ? sentAt : null,
+            Id = Guid.NewGuid(),
+            WorkspaceId = gymId,
+            ConversationId = conversationId,
+            SenderUserId = sender.Id,
+            Body = body,
+            Status = status,
+            SentAt = sentAt,
+            DeletedAt = status == MessageStatus.Deleted ? sentAt : null,
         };
         await using var db = SeedDb();
         db.Messages.Add(message);
@@ -261,13 +284,21 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
         {
             db.Messages.AddRange(Enumerable.Range(0, 120).Select(i => new Message
             {
-                Id = Guid.NewGuid(), WorkspaceId = gym.Id, ConversationId = general.Id, SenderUserId = talker.Id,
-                Body = $"m{i}", SentAt = start.AddSeconds(i),
+                Id = Guid.NewGuid(),
+                WorkspaceId = gym.Id,
+                ConversationId = general.Id,
+                SenderUserId = talker.Id,
+                Body = $"m{i}",
+                SentAt = start.AddSeconds(i),
             }));
             db.Messages.AddRange(Enumerable.Range(0, 5).Select(i => new Message
             {
-                Id = Guid.NewGuid(), WorkspaceId = gym.Id, ConversationId = direct.Id, SenderUserId = talker.Id,
-                Body = $"d{i}", SentAt = start.AddMinutes(i),
+                Id = Guid.NewGuid(),
+                WorkspaceId = gym.Id,
+                ConversationId = direct.Id,
+                SenderUserId = talker.Id,
+                Body = $"d{i}",
+                SentAt = start.AddMinutes(i),
             }));
             await db.SaveChangesAsync();
         }
@@ -526,6 +557,28 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
         await AssertVisibleAsync(viewer, gym.Id, general.Id, [], unread: 0);
     }
 
+    /// <summary>
+    /// Kept first, hidden second: the first stay was kept, the member joined again, sent, and left with the content hidden.
+    /// The second stay is hidden and the first stays visible (list preview, messages route, unread count); the same for the last-message preview.
+    /// </summary>
+    [Fact]
+    public async Task A_later_hide_does_not_hide_the_earlier_stay_that_was_kept()
+    {
+        var gym = await SeedGymAsync();
+        var general = await SeedGeneralAsync(gym.Id);
+        var viewer = await SeedMemberAsync(gym.Id, first: "Viewer");
+        var twice = await SeedMemberAsync(gym.Id, first: "Twice");
+        var now = DateTimeOffset.UtcNow;
+
+        await SeedMessageAsync(gym.Id, general.Id, twice, "first stint kept", now.AddMinutes(-60));
+        await LeaveAsync(gym.Id, twice, leftAt: now.AddMinutes(-50), hiddenAt: null);
+        await RejoinAsync(gym.Id, twice, now.AddMinutes(-40));
+        await SeedMessageAsync(gym.Id, general.Id, twice, Secret + " second", now.AddMinutes(-30));
+        await LeaveAsync(gym.Id, twice, leftAt: now.AddMinutes(-20), hiddenAt: now.AddMinutes(-19));
+
+        await AssertVisibleAsync(viewer, gym.Id, general.Id, ["first stint kept"], unread: 1);
+    }
+
     /// <summary>The Active membership row of a user becomes a Left row at <paramref name="leftAt"/> (hidden at <paramref name="hiddenAt"/>, or kept when null).</summary>
     private async Task<Guid> LeaveAsync(
         Guid gymId, User user, DateTimeOffset leftAt, DateTimeOffset? hiddenAt)
@@ -547,8 +600,13 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
         await using var db = SeedDb();
         db.WorkspaceMemberships.Add(new WorkspaceMembership
         {
-            Id = Guid.NewGuid(), UserId = user.Id, WorkspaceId = gymId, RoleId = GymRoles.MemberId,
-            Status = MembershipStatus.Active, IsActive = true, JoinedAt = joinedAt,
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            WorkspaceId = gymId,
+            RoleId = GymRoles.MemberId,
+            Status = MembershipStatus.Active,
+            IsActive = true,
+            JoinedAt = joinedAt,
         });
         await db.SaveChangesAsync();
     }
