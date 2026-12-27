@@ -17,6 +17,9 @@ internal sealed class HubTestClient : IAsyncDisposable
     private readonly CancellationTokenSource _cts = new();
     private Task _reader = Task.CompletedTask;
 
+    /// <summary>Completes when the connection has closed (the hub aborted it, or the test is over).</summary>
+    public Task Closed => _reader;
+
     public static async Task<HubTestClient> ConnectAsync(Uri apiBase, string accessToken)
     {
         var client = new HubTestClient();

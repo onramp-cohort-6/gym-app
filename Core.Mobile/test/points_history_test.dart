@@ -31,6 +31,23 @@ void main() {
       }
     });
 
+    test(
+      'the newest rows fall on the viewer\'s local today, at any hour',
+      () async {
+        // Just after local midnight: the UTC date may still be yesterday.
+        final clock = DateTime(2026, 12, 27, 0, 55);
+        final page = await SamplePointsRepository(
+          latency: Duration.zero,
+          clock: () => clock,
+        ).getTransactions();
+        final newest = page.items.first.occurredAt.toLocal();
+        expect(
+          DateTime(newest.year, newest.month, newest.day),
+          DateTime(2026, 12, 27),
+        );
+      },
+    );
+
     test('filter earned and spent rows', () async {
       final repository = sample();
       final earned = await repository.getTransactions(

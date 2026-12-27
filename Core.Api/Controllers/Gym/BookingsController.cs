@@ -2,8 +2,10 @@ using Core.Api.Common.Mapping;
 using Core.Api.Common.Responses;
 using Core.Api.Idempotency;
 using Core.Api.OpenApi;
+using Core.Application.Features.Booking.Commands.CancelBooking;
 using Core.Application.Features.Booking.Commands.CreateBooking;
 using Core.Application.Features.Booking.Commands.SetBookingStatus;
+using Core.Application.Features.Booking.Commands.WithdrawBooking;
 using Core.Application.Features.Booking.Contracts;
 using Core.Application.Features.Booking.Queries.GetBookings;
 using Core.Domain.Identity;
@@ -15,7 +17,7 @@ namespace Core.Api.Controllers.Gym;
 
 using Core.Application.Common.Paging;
 
-/// <summary>M3 bookings: a member asks for a place (contract "M3 Services and booking"). Staff list and move bookings; withdraw and cancel are still stubs.</summary>
+/// <summary>M3 bookings: a member asks for a place (contract "M3 Services and booking"). Members withdraw and cancel their own; staff list and move bookings.</summary>
 [ApiController]
 [Route("api/v1/bookings")]
 [Authorize]
@@ -48,4 +50,16 @@ public sealed class BookingsController(IMediator mediator) : ControllerBase
         [FromQuery] Guid? sessionId = null, [FromQuery] Guid? userId = null, [FromQuery] string? search = null,
         CancellationToken cancellationToken = default) =>
         this.ToActionResult(await mediator.Send(new GetBookingsQuery(page, pageSize, status, from, to, serviceId, sessionId, userId, search), cancellationToken));
+
+    /// <summary>Withdraw my request; only while it is Requested and the session has not started. Own booking only.</summary>
+    [HttpPost("{id:guid}/withdraw")]
+    [ProducesResponseType<BaseResponse<BookingStateDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Withdraw(Guid id, CancellationToken cancellationToken) =>
+        this.ToActionResult(await mediator.Send(new WithdrawBookingCommand(id), cancellationToken));
+
+    /// <summary>Cancel my booking: Cancelled outside BookingCancelWindowHours, otherwise CancelRequested for staff. Own booking only.</summary>
+    [HttpPost("{id:guid}/cancel")]
+    [ProducesResponseType<BaseResponse<BookingStateDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken) =>
+        this.ToActionResult(await mediator.Send(new CancelBookingCommand(id), cancellationToken));
 }

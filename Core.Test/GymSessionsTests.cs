@@ -386,6 +386,22 @@ public sealed class GymSessionsTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.Equal("Session.RangeTooLong", (await ctx.Sender.Send(new GetSessionsQuery(date, date.AddDays(31)))).Error.Code);
     }
 
+    /// <summary>The first and last possible dates answer an empty list, not a 500.</summary>
+    [Theory]
+    [InlineData(1, 1, 1)]
+    [InlineData(9999, 12, 31)]
+    public async Task Staff_list_accepts_extreme_dates(int year, int month, int day)
+    {
+        var gym = await SeedGymAsync();
+        var date = new DateOnly(year, month, day);
+        await using var ctx = AsUser(gym, gym.Manager);
+
+        var result = await ctx.Sender.Send(new GetSessionsQuery(date, date));
+
+        Assert.True(result.IsSuccess);
+        Assert.Empty(result.Value!.Items);
+    }
+
     /// <summary>
     /// Attended holds a place like Approved and CancelRequested (check-in may mark it before the class starts): lowering the
     /// capacity below the three together is refused, the staff list counts them, and a Requested booking holds nothing.
