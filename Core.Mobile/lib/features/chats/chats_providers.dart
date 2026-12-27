@@ -1,23 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
+import 'package:gymhive/app/feature_switches.dart';
 import 'package:gymhive/features/chats/chats_models.dart';
+import 'package:gymhive/features/chats/chats_real_repositories.dart';
 import 'package:gymhive/features/chats/chats_repository.dart';
+import 'package:gymhive/infrastructure/api/chat_api.dart' show chatApiProvider;
 
-/// What the fake chat repositories share (the mute value). One per gym.
-final chatStoreProvider = Provider<FakeChatStore>((ref) {
-  ref.watch(activeGymIdProvider);
-  return FakeChatStore();
-});
-
-/// The chats of the active gym: the fake keeps one set of chats per gym, so a
-/// gym switch gets a new repository (the real API reads the session gym).
+/// The chats of the active gym. The API reads the session gym; a gym switch
+/// rebuilds the list (see [conversationsProvider]).
 final chatsRepositoryProvider = Provider<ChatsRepository>(
-  // No delay: the tab badge loads this at app start, on every screen.
-  (ref) => FakeChatsRepository(
-    latency: Duration.zero,
-    gymId: ref.watch(activeGymIdProvider),
-    store: ref.watch(chatStoreProvider),
-  ),
+  (ref) => RealChatsRepository(ref.watch(chatApiProvider)),
 );
 
 /// The member's conversations in the active gym. Read again after a
@@ -26,15 +18,25 @@ final chatsRepositoryProvider = Provider<ChatsRepository>(
 final conversationsProvider =
     FutureProvider.autoDispose<List<ConversationSummary>>((ref) {
       ref.watch(activeGymIdProvider);
+      // With chat off for the gym nothing is asked.
+      final switches = ref.watch(featureSwitchesProvider);
+      if (!switches.isEnabled(FeatureKeys.chat)) return const [];
       return ref.watch(chatsRepositoryProvider).conversations();
-    });
+    }, retry: (_, _) => null);
 
-/// Unread messages in all conversations, for the badge on the Chats tab.
-/// Muted conversations do not count. 0 while the list is loading or failed.
-final totalUnreadProvider = Provider.autoDispose<int>((ref) {
-  final list = ref.watch(conversationsProvider).value ?? const [];
-  return list.fold(0, (sum, c) => c.isMuted ? sum : sum + c.unreadCount);
-});
+/// The badge number from `GET /conversations/unread-count`. It is read after
+/// the list, so every reload of the list (a send, a mute, a read) refreshes it.
+/// 0 while loading or when it failed.
+final totalUnreadProvider = Provider.autoDispose<int>(
+  (ref) => ref.watch(_unreadCountProvider).value ?? 0,
+);
+
+final _unreadCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  final list = await ref.watch(conversationsProvider.future);
+  // Chat off for the gym: the list is empty and nothing more is asked.
+  if (list.isEmpty) return 0;
+  return ref.watch(chatsRepositoryProvider).unreadCount();
+}, retry: (_, _) => null);
 
 final chatFilterProvider =
     NotifierProvider.autoDispose<ChatFilterNotifier, ChatFilter>(
