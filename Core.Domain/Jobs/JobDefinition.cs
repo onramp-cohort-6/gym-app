@@ -22,6 +22,9 @@ public sealed class JobDefinition : Entity
     /// <summary>Runs due domain events (OutboxEvents) through their registered handlers, retries with backoff, and purges old processed ones.</summary>
     public static readonly Guid DomainOutboxDispatchId = Guid.Parse("00000000-0000-0000-0000-000000001960");
 
+    /// <summary>Validates and re-encodes uploaded images to Ready, and fails abandoned uploads.</summary>
+    public static readonly Guid MediaProcessingId = Guid.Parse("00000000-0000-0000-0000-000000001970");
+
     public string Key { get; set; } = null!;
     public string Name { get; set; } = null!;
     public string Description { get; set; } = null!;

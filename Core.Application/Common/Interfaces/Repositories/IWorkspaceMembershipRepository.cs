@@ -71,4 +71,21 @@ public interface IWorkspaceMembershipRepository
     void Add(WorkspaceMembership membership);
     void Remove(WorkspaceMembership membership);
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Saves a membership added in this request. False when the partial unique index (one Pending or Active row per user
+    /// and workspace) refused it because another request got there first; nothing was stored then.
+    /// </summary>
+    Task<bool> TrySaveNewMembershipAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Decides a join request in one conditional update: only a Pending row of this user in this workspace changes, so two
+    /// decisions at once cannot both win. Returns the rows changed (0 or 1).
+    /// </summary>
+    Task<int> DecideJoinAsync(
+        Guid workspaceId, Guid userId, MembershipStatus newStatus, Guid decidedByUserId, DateTimeOffset now,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>True when the user has any membership row, in any status, in the workspace.</summary>
+    Task<bool> HasAnyAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default);
 }
