@@ -1,0 +1,22 @@
+# Staff list of the gym's bookings, offset page (page, pageSize up to 100). Filters: status, from and to (gym-local dates ddMMyyyy, inclusive, on the session start), serviceId, sessionId, userId, search (member name or username). Requested bookings of sessions not started come first, oldest request first. bookings.manage.
+meta {
+  name: Get Bookings
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/bookings?status=Requested&page=1&pageSize=50
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  status: Requested
+  page: 1
+  pageSize: 50
+}

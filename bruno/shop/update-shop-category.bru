@@ -1,0 +1,25 @@
+# Renames, reorders or switches off a category (isActive false); a category is never deleted. shop.manage; needs the gym.shop feature.
+# 404 Shop.CategoryNotFound, 409 Shop.CategoryNameTaken.
+meta {
+  name: Update Shop Category
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/v1/shop/categories/{{shopCategoryId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Drinks",
+    "sortOrder": 1,
+    "isActive": true
+  }
+}

@@ -1,0 +1,24 @@
+# Adds a category to the gym's shop. The name is unique within the gym. shop.manage; needs the gym.shop feature. Store the returned id as {{shopCategoryId}}.
+# 409 Shop.CategoryNameTaken.
+meta {
+  name: Create Shop Category
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/shop/categories
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Drinks",
+    "sortOrder": 1
+  }
+}
