@@ -5,10 +5,13 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/gym_switcher/gym_switcher_providers.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_models.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_providers.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_repository.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_gym_switcher_repository.dart';
 
 class _Failing extends FakeLeaveGymRepository {
   _Failing({this.failInfo = false, this.failLeave = false})
@@ -36,7 +39,12 @@ Future<ProviderContainer> openLeave(
   String activeGym = 'g1',
 }) async {
   final container = ProviderContainer(
-    overrides: [leaveGymRepositoryProvider.overrideWithValue(repository)],
+    overrides: [
+      leaveGymRepositoryProvider.overrideWithValue(repository),
+      gymSwitcherRepositoryProvider.overrideWithValue(
+        FakeGymSwitcherRepository(latency: Duration.zero),
+      ),
+    ],
   );
   container.read(activeGymIdProvider.notifier).set(activeGym);
   addTearDown(container.dispose);

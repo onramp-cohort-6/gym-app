@@ -10,6 +10,8 @@ import 'package:gymhive/features/gym_switcher/gym_switcher_providers.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_gym_switcher_repository.dart';
+
 class _Failing extends FakeGymSwitcherRepository {
   _Failing({this.failList = false, this.failSwitch = false})
     : super(latency: Duration.zero);
