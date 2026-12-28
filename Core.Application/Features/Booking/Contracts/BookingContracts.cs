@@ -46,8 +46,11 @@ public enum MyBookingView
 /// <summary>A coach as a service shows them. <see cref="Title"/> is free text such as "Head coach".</summary>
 public sealed record CoachRef(Guid UserId, string DisplayName, string? AvatarUrl, string? Title);
 
-/// <summary>The next bookable session of a service.</summary>
-public sealed record NextSessionDto(Guid Id, DateTimeOffset StartsAt, int SpotsLeft);
+/// <summary>
+/// The next bookable session of a service. <see cref="LocalDate"/> and <see cref="LocalStartTime"/> are the gym's wall clock,
+/// null only for a gym without a usable time zone.
+/// </summary>
+public sealed record NextSessionDto(Guid Id, DateTimeOffset StartsAt, DateOnly? LocalDate, TimeOnly? LocalStartTime, int SpotsLeft);
 
 /// <summary>
 /// One row of <c>GET /services</c>. <see cref="Price"/> null means "Included".

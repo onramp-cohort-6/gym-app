@@ -18,7 +18,7 @@ internal static class GymDeparture
 
     /// <summary>
     /// Ends the Active membership of <paramref name="userId"/> and returns the time it ended. Future bookings follow the move rules:
-    /// Requested becomes Rejected, Approved and CancelRequested become Cancelled; past bookings do not change. The session rows are
+    /// Requested becomes Rejected, Approved and CancelRequested (and an Attended marked by an early check-in) become Cancelled; past bookings do not change. The session rows are
     /// locked first, in sorted order, like cancelling a series. A booking made while the locks were being taken is found after the
     /// status change and the whole transaction runs again with that session locked too.
     /// </summary>

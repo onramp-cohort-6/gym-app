@@ -29,8 +29,9 @@ public sealed class JoinGymByCodeCommandHandler(
         if (caller.IsApiKey || caller.IsSupportSession)
             return Result<JoinGymResult>.Failure(Error.Forbidden("Gym.JoinNotAllowed", "This credential cannot join a gym."));
 
-        var settings = await gymRepository.GetByJoinCodeAsync(JoinCodes.Normalize(request.Code), cancellationToken);
-        if (settings is null || !settings.JoinCodeActive)
+        var target = await gymRepository.FindJoinTargetAsync(JoinCodes.Normalize(request.Code), cancellationToken);
+        // A gym that switched code joining off refuses member codes too.
+        if (target?.Settings is not { JoinCodeActive: true } settings)
             return Result<JoinGymResult>.Failure(InvalidCode);
 
         var workspace = await workspaceRepository.GetByIdAsync(settings.WorkspaceId, cancellationToken);
@@ -61,6 +62,7 @@ public sealed class JoinGymByCodeCommandHandler(
             Status = pending ? MembershipStatus.Pending : MembershipStatus.Active,
             IsActive = !pending,
             JoinedAt = now,
+            ReferredByUserId = target.ReferrerUserId,
         };
         workspaceMembershipRepository.Add(membership);
 

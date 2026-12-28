@@ -5,12 +5,11 @@ import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/join_gym/join_gym_models.dart';
 import 'package:gymhive/features/join_gym/join_gym_providers.dart';
 import 'package:gymhive/features/join_gym/sections/code_form.dart';
-import 'package:gymhive/features/join_gym/sections/gym_preview_card.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Join a gym with its code: enter the code, see the gym, confirm.
+/// Join a gym with its code: enter the code and join. There is no preview step yet (#170).
 class JoinGymPage extends ConsumerWidget {
   const JoinGymPage({super.key});
 
@@ -34,8 +33,6 @@ class JoinGymPage extends ConsumerWidget {
       }
     });
 
-    final preview = state.preview;
-    final showPreview = preview != null && state.status != JoinStatus.failure;
     return Scaffold(
       appBar: AppTopBar(title: l10n.screenJoinGym),
       body: SafeArea(
@@ -57,26 +54,19 @@ class JoinGymPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
               ],
-              if (showPreview)
-                GymPreviewCard(
-                  preview: preview,
-                  isJoining: state.status == JoinStatus.joining,
-                  onConfirm: notifier.confirm,
-                  onUseAnotherCode: notifier.reset,
+              if (state.failure == JoinFailure.notOpened)
+                AppButton(
+                  label: l10n.joinOpenGym,
+                  isLoading: state.isBusy,
+                  onPressed: notifier.openJoinedGym,
                 )
               else
-                CodeForm(
-                  isLoading: state.status == JoinStatus.finding,
-                  onSubmit: notifier.findGym,
-                ),
-              if (state.failure != null && preview != null) ...[
-                const SizedBox(height: AppSpacing.lg),
-                AppButton(
-                  label: l10n.joinUseAnotherCode,
-                  variant: AppButtonVariant.secondary,
-                  onPressed: notifier.reset,
-                ),
-              ],
+                CodeForm(isLoading: state.isBusy, onSubmit: notifier.join),
+              const SizedBox(height: AppSpacing.md),
+              TextButton(
+                onPressed: () => context.push(AppRoutes.directory),
+                child: Text(l10n.screenBrowseGyms),
+              ),
             ],
           ),
         ),
@@ -90,4 +80,8 @@ String _failureMessage(AppLocalizations l10n, JoinFailure failure) =>
       JoinFailure.invalidCode => l10n.joinErrorInvalidCode,
       JoinFailure.alreadyMember => l10n.joinErrorAlreadyMember,
       JoinFailure.network => l10n.joinErrorNetwork,
+      JoinFailure.notAllowed => l10n.joinErrorNotAllowed,
+      JoinFailure.tooManyTries => l10n.joinErrorTooMany,
+      JoinFailure.notOpened => l10n.joinErrorNotOpened,
+      JoinFailure.failed => l10n.joinErrorFailed,
     };

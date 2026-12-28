@@ -48,14 +48,14 @@ public sealed class KnowledgeChunkConfiguration : IEntityTypeConfiguration<Knowl
         builder.Property(x => x.Content).IsRequired();
         builder.Property(x => x.EmbeddingModel).HasMaxLength(100).IsRequired();
 
-        // No size and no HNSW index yet: both need the embedding model (#154) and come with #182.
-        builder.Property(x => x.Embedding).HasColumnType("vector").IsRequired().HasConversion(
+        builder.Property(x => x.Embedding).HasColumnType($"vector({KnowledgeChunk.EmbeddingDimensions})").IsRequired().HasConversion(
             v => new Vector(v),
             v => v.ToArray(),
             new ValueComparer<float[]>(
                 (a, b) => a!.SequenceEqual(b!),
                 v => v.Aggregate(0, (hash, x) => HashCode.Combine(hash, x)),
                 v => v.ToArray()));
+        builder.HasIndex(x => x.Embedding).HasMethod("hnsw").HasOperators("vector_cosine_ops");
 
         // Content is English or Arabic, so the 'simple' configuration: no stemming, no stop words.
         builder.Property<NpgsqlTsVector>("SearchText")

@@ -41,12 +41,22 @@ class GymSwitcherPage extends ConsumerWidget {
       body: SafeArea(
         top: false,
         child: switch (gyms) {
-          AsyncData(:final value) when value.isEmpty => AppStateView.empty(
-            title: l10n.switcherEmptyTitle,
-            message: l10n.switcherEmptyMessage,
-            icon: Symbols.fitness_center,
-            actionLabel: l10n.switcherJoinAnother,
-            onAction: () => context.push(AppRoutes.joinGym),
+          AsyncData(:final value) when value.isEmpty => Column(
+            children: [
+              Expanded(
+                child: AppStateView.empty(
+                  title: l10n.switcherEmptyTitle,
+                  message: l10n.switcherEmptyMessage,
+                  icon: Symbols.fitness_center,
+                  actionLabel: l10n.switcherJoinAnother,
+                  onAction: () => context.push(AppRoutes.joinGym),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsetsDirectional.all(AppSpacing.lg),
+                child: _BrowseGymsButton(),
+              ),
+            ],
           ),
           AsyncData(:final value) => ListView(
             padding: const EdgeInsetsDirectional.symmetric(
@@ -83,6 +93,10 @@ class GymSwitcherPage extends ConsumerWidget {
                   onPressed: () => context.push(AppRoutes.joinGym),
                 ),
               ),
+              const Padding(
+                padding: EdgeInsetsDirectional.all(AppSpacing.lg),
+                child: _BrowseGymsButton(),
+              ),
             ],
           ),
           AsyncError() => AppStateView.error(
@@ -93,6 +107,19 @@ class GymSwitcherPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Opens the public gym directory.
+class _BrowseGymsButton extends StatelessWidget {
+  const _BrowseGymsButton();
+
+  @override
+  Widget build(BuildContext context) => AppButton(
+    label: AppLocalizations.of(context).screenBrowseGyms,
+    icon: Symbols.search,
+    variant: AppButtonVariant.secondary,
+    onPressed: () => context.push(AppRoutes.directory),
+  );
 }
 
 class _LoadingList extends StatelessWidget {

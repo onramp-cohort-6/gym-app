@@ -46,6 +46,24 @@ class AuthApi {
     throw const ApiException(kind: ApiFailureKind.unreadable);
   });
 
+  /// `POST /auth/register`: creates the account. No session comes back: sign in afterwards. 403
+  /// `Auth.SignUpClosed`, 409 `Auth.EmailAlreadyExists` or `Username.Taken`, 422 field errors.
+  Future<void> register({
+    required String email,
+    required String password,
+    required String firstName,
+    required String lastName,
+    required String username,
+  }) => guard(
+    () => _post('/api/v1/Auth/register', {
+      'email': email,
+      'password': password,
+      'firstName': firstName,
+      'lastName': lastName,
+      'username': username,
+    }),
+  );
+
   /// `POST /auth/logout`: ends this session on the server.
   Future<void> logout(String refreshToken) =>
       guard(() => _post('/api/v1/Auth/logout', {'refreshToken': refreshToken}));
@@ -137,7 +155,7 @@ final sessionTokensProvider = Provider<SessionTokens>((ref) {
   return tokens;
 });
 
-/// Sign-in, restore, gym switch and sign-out over [AuthApi] and the session's tokens. The auth feature reads this, never
+/// Sign-up, sign-in, restore, gym switch and sign-out over [AuthApi] and the session's tokens. The auth feature reads this, never
 /// `core/`.
 class SessionApi {
   SessionApi(this._api, this._tokens);
@@ -151,6 +169,21 @@ class SessionApi {
   /// Fires when a renewal moved the session to another gym because the member lost theirs (see
   /// `SessionTokens.gymLost`). The request that met it is not sent again.
   Stream<void> get gymLost => _tokens.gymLost;
+
+  /// Creates an account, without a session.
+  Future<void> register({
+    required String email,
+    required String password,
+    required String firstName,
+    required String lastName,
+    required String username,
+  }) => _api.register(
+    email: email,
+    password: password,
+    firstName: firstName,
+    lastName: lastName,
+    username: username,
+  );
 
   /// Signs in. A two-factor account, or one that must change its password first, gets no session here.
   Future<SignInOutcome> signIn(String identifier, String password) async {
