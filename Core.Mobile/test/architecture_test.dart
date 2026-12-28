@@ -56,6 +56,7 @@ void main() {
             file.path.endsWith('.dart') &&
             const [
               'FakeAuthRepository',
+              'FakeChatsRepository',
               'FakeProfileRepository',
               'FakeJoinGymRepository',
               'FakeSessionsRepository',
@@ -86,10 +87,7 @@ void main() {
     // Repositories that an open PR connects to the API. Each PR removes its
     // own name from this list.
     const connectedByOpenPr = {
-      'FakeProfileRepository',
-      'FakeChatsRepository',
       'FakeChannelRepository',
-      'FakeLeaveGymRepository',
       'FakeGymSwitcherRepository',
     };
     final use = RegExp(r'\b((?:Fake|Sample)[A-Za-z]*Repository)\(');

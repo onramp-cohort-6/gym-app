@@ -15,10 +15,7 @@ final channelRepositoryProvider = Provider<ChannelRepository>((ref) {
   // One channel per gym: a gym switch gets a new repository, so the channel
   // of the gym that was left is dropped and loaded again.
   ref.watch(activeGymIdProvider);
-  return FakeChannelRepository(
-    echoAfter: const Duration(seconds: 1),
-    store: ref.watch(chatStoreProvider),
-  );
+  return FakeChannelRepository(echoAfter: const Duration(seconds: 1));
 });
 
 final channelProvider =

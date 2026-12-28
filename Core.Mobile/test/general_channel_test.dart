@@ -6,9 +6,10 @@ import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/chats/channel_providers.dart';
 import 'package:gymhive/features/chats/channel_repository.dart';
 import 'package:gymhive/features/chats/chats_providers.dart';
-import 'package:gymhive/features/chats/chats_repository.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_chat_repositories.dart';
 
 Future<ProviderContainer> openChannel(
   WidgetTester tester,
@@ -19,7 +20,9 @@ Future<ProviderContainer> openChannel(
   final container = ProviderContainer(
     overrides: [
       channelRepositoryProvider.overrideWithValue(repository),
-      if (store != null) chatStoreProvider.overrideWithValue(store),
+      chatsRepositoryProvider.overrideWithValue(
+        FakeChatsRepository(latency: Duration.zero, store: store),
+      ),
     ],
   );
   addTearDown(container.dispose);
@@ -135,7 +138,7 @@ void main() {
     final store = FakeChatStore();
     await openChannel(
       tester,
-      FakeChannelRepository(store: store),
+      FakeChannelRepository(muted: store.muted),
       store: store,
     );
     await tester.tap(find.byTooltip('Mute channel'));
@@ -160,7 +163,11 @@ void main() {
   ) async {
     final store = FakeChatStore()..muted.add('general');
     final container = ProviderContainer(
-      overrides: [chatStoreProvider.overrideWithValue(store)],
+      overrides: [
+        chatsRepositoryProvider.overrideWithValue(
+          FakeChatsRepository(latency: Duration.zero, store: store),
+        ),
+      ],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(

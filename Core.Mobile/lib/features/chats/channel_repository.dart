@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:gymhive/features/chats/chats_models.dart';
-import 'package:gymhive/features/chats/chats_repository.dart';
 
 /// The channel calls. There is no chat endpoint in the S0.1 stubs yet; the
 /// shapes follow `Conversations`, `Messages` and `ConversationParticipants`
@@ -30,14 +29,14 @@ class FakeChannelRepository implements ChannelRepository {
     this.echoAfter,
     DateTime? now,
     this.failSend = false,
-    FakeChatStore? store,
-  }) : store = store ?? FakeChatStore(),
+    Set<String>? muted,
+  }) : mutedIds = muted ?? {},
        _messages = _sample(now ?? DateTime.now());
 
   final Duration latency;
 
-  /// Shared with [FakeChatsRepository]: the mute value lives here once.
-  final FakeChatStore store;
+  /// The ids of muted conversations; a test shares it with the chats fake.
+  final Set<String> mutedIds;
   final Duration? echoAfter;
   final bool failSend;
   final List<ChatMessage> _messages;
@@ -77,7 +76,7 @@ class FakeChannelRepository implements ChannelRepository {
     await Future<void>.delayed(latency);
     return ChannelState(
       messages: List.of(_messages),
-      isMuted: store.muted.contains(conversationId),
+      isMuted: mutedIds.contains(conversationId),
       lastReadAt: _messages[1].sentAt,
     );
   }
@@ -127,9 +126,9 @@ class FakeChannelRepository implements ChannelRepository {
   Future<void> setMuted(String conversationId, {required bool muted}) async {
     await Future<void>.delayed(latency);
     if (muted) {
-      store.muted.add(conversationId);
+      mutedIds.add(conversationId);
     } else {
-      store.muted.remove(conversationId);
+      mutedIds.remove(conversationId);
     }
   }
 
