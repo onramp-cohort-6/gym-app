@@ -1414,6 +1414,7 @@ erDiagram
     uuid WorkspaceId FK
     uuid ConversationId FK
     uuid RequestedByUserId FK
+    uuid QuestionMessageId FK "nullable, the member's escalated message"
     varchar Reason "LowConfidence or UserAsked"
     varchar Status "Open, Answered, Closed"
     uuid AssignedToUserId FK "nullable, staff"
@@ -1489,6 +1490,7 @@ erDiagram
   AssistantConversations ||--o{ EscalationRequests : "escalated as"
   Users ||--o{ EscalationRequests : "staff answers"
   AssistantMessages |o--o| EscalationRequests : "staff answer"
+  AssistantMessages |o--o{ EscalationRequests : "question"
   Users ||--o| MemberProfileVectors : "profile vector"
   Users ||--o{ BuddySuggestions : "gets"
   Users ||--o{ BuddySuggestions : "suggested as"
