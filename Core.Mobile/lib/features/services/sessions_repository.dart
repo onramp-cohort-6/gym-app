@@ -35,7 +35,7 @@ class RealSessionsRepository implements SessionsRepository {
         if (row.status == api.SessionStatus.scheduled &&
             row.startsAtUtc.isAfter(now.toUtc()))
           _session(row),
-    ];
+    ]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
   }
 
   ServiceSession _session(api.ServiceSessionDto row) => ServiceSession(
