@@ -18,6 +18,7 @@ import {
     setUnauthorizedRedirect,
     UnauthorizedError,
     NetworkError,
+    ParseError,
     TooManyRequestsError,
     ApiError,
 } from '@/core'
@@ -397,7 +398,8 @@ function AuthProvider({ children }: AuthProviderProps) {
                         : errors.message,
             }
         }
-        if (errors instanceof NetworkError) {
+        // A ParseError is a non-JSON answer: a proxy's 500 or 502 while the API is down.
+        if (errors instanceof NetworkError || errors instanceof ParseError) {
             return {
                 status: 'failed' as const,
                 message: i18n.t('signIn.connectionError'),
@@ -409,10 +411,13 @@ function AuthProvider({ children }: AuthProviderProps) {
                 message: i18n.t('signIn.tooManyAttempts'),
             }
         }
+        // Only the server's own refusals have a text worth showing.
+        const serverText =
+            errors instanceof ApiError ? errorText(errors) : undefined
         return {
             status: 'failed' as const,
             message:
-                errorText(errors) ||
+                serverText ||
                 i18n.t(google ? 'signIn.googleFailed' : 'signIn.failed'),
         }
     }
