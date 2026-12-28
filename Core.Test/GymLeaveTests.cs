@@ -137,6 +137,12 @@ public sealed class GymLeaveTests(PgContainerFixture pg) : IntegrationTestBase(p
         Assert.False(row.IsActive);
         Assert.NotNull(row.LeftAt);
         Assert.Equal(row.LeftAt, row.ContentHiddenAt);
+        Assert.True(row.HideRequestedByMember);
+        Assert.False(row.HideRequestedByGym);
+        await using (var db = SeedDb())
+            // The WorkspaceMembership/Left pair is what sends the member.left webhook.
+            Assert.True(await db.ActivityLogs.AsNoTracking()
+                .AnyAsync(a => a.EntityType == "WorkspaceMembership" && a.Action == "Left" && a.EntityId == row.Id));
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/v1/me/profile")).StatusCode);
     }
 

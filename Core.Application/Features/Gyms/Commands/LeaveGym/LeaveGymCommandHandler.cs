@@ -37,17 +37,26 @@ public sealed class LeaveGymCommandHandler(
         if (!ended.IsSuccess)
             return Result<LeaveGymDto>.Failure(ended.Error.Code == "Member.NotActive" ? notAMember : ended.Error);
 
-        // After the save, and never able to undo it: a failing side effect is only logged.
+        // After the save, and never able to undo it: each side effect is guarded on its own and none follows the request's token.
+        // The audit row is written first; its pair also sends the member.left webhook.
         try
         {
-            await gymGroupEviction.EvictAsync(caller.UserId, caller.WorkspaceId, cancellationToken);
             await activityLog.LogAsync(
-                userId: caller.UserId, workspaceId: caller.WorkspaceId, entityType: "Gym", entityId: caller.WorkspaceId,
-                action: "MemberLeft", metadata: $"{{\"hideContent\":{(request.HideMyContent ? "true" : "false")}}}", cancellationToken: cancellationToken);
+                userId: caller.UserId, workspaceId: caller.WorkspaceId, entityType: "WorkspaceMembership", entityId: own.Id,
+                action: "Left", metadata: $"{{\"hideContent\":{(request.HideMyContent ? "true" : "false")}}}", cancellationToken: CancellationToken.None);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex)
         {
-            logger.LogError(ex, "Side effects of leaving a gym failed after the save. WorkspaceId={WorkspaceId} UserId={UserId}", caller.WorkspaceId, caller.UserId);
+            logger.LogError(ex, "A member left but the activity log failed. WorkspaceId={WorkspaceId} UserId={UserId}", caller.WorkspaceId, caller.UserId);
+        }
+
+        try
+        {
+            await gymGroupEviction.EvictAsync(caller.UserId, caller.WorkspaceId, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "A member left but stayed in the live gym group. WorkspaceId={WorkspaceId} UserId={UserId}", caller.WorkspaceId, caller.UserId);
         }
 
         return Result<LeaveGymDto>.Success(new LeaveGymDto(ended.Value, request.HideMyContent));
