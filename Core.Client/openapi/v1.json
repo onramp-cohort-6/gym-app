@@ -3970,6 +3970,100 @@
         ]
       }
     },
+    "/api/v1/me/points": {
+      "get": {
+        "tags": [
+          "M4 Check-in, points, badges, leaderboards"
+        ],
+        "operationId": "MyPoints_GetPoints",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPointsSummaryDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPointsSummaryDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPointsSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/me/points/transactions": {
+      "get": {
+        "tags": [
+          "M4 Check-in, points, badges, leaderboards"
+        ],
+        "operationId": "MyPoints_GetTransactions",
+        "parameters": [
+          {
+            "name": "direction",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/PointDirection"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfCursorPageOfPointTransactionDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfCursorPageOfPointTransactionDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfCursorPageOfPointTransactionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/notifications/send": {
       "post": {
         "tags": [
@@ -4857,6 +4951,24 @@
           },
           "required": true
         },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/public/contact": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "operationId": "PublicContact_Get",
         "responses": {
           "200": {
             "description": "OK"
@@ -12312,11 +12424,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Workspace.NotAMember",
-          "Workspace.SoleAdmin"
         ]
       }
     },
@@ -13370,11 +13477,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Message.NotFound",
-          "Message.NotModeratable"
         ]
       }
     },
@@ -13421,10 +13523,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Message.NotFound"
         ]
       }
     },
@@ -13751,102 +13849,6 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BaseResponseOfListResponseOfPartnershipDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true
-      }
-    },
-    "/api/v1/me/points": {
-      "get": {
-        "tags": [
-          "M4 Check-in, points, badges, leaderboards"
-        ],
-        "operationId": "MyPoints_GetPoints",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPointsSummaryDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPointsSummaryDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPointsSummaryDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true
-      }
-    },
-    "/api/v1/me/points/transactions": {
-      "get": {
-        "tags": [
-          "M4 Check-in, points, badges, leaderboards"
-        ],
-        "operationId": "MyPoints_GetTransactions",
-        "parameters": [
-          {
-            "name": "direction",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/PointDirection"
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "take",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfCursorPageOfPointTransactionDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfCursorPageOfPointTransactionDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfCursorPageOfPointTransactionDto"
                 }
               }
             }
@@ -14895,8 +14897,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/posts/{id}": {
@@ -25206,6 +25207,13 @@
           "height": {
             "type": "integer",
             "format": "int32"
+          },
+          "durationSeconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -28731,6 +28739,8 @@
         "required": [
           "id",
           "startsAt",
+          "localDate",
+          "localStartTime",
           "spotsLeft"
         ],
         "type": "object",
@@ -28743,6 +28753,22 @@
             "pattern": "^\\d{8} \\d{2}:\\d{2}:\\d{2}$",
             "type": "string",
             "description": "UTC timestamp, ddMMyyyy HH:mm:ss"
+          },
+          "localDate": {
+            "pattern": "^\\d{8}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gym-local date, ddMMyyyy"
+          },
+          "localStartTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gym-local time of day, HH:mm"
           },
           "spotsLeft": {
             "type": "integer",
@@ -34106,7 +34132,8 @@
           "roleLevel",
           "isCurrent",
           "isWorkspaceActive",
-          "kind"
+          "kind",
+          "membershipStatus"
         ],
         "type": "object",
         "properties": {
@@ -34136,6 +34163,9 @@
           },
           "kind": {
             "$ref": "#/components/schemas/WorkspaceKind"
+          },
+          "membershipStatus": {
+            "$ref": "#/components/schemas/GymMemberStatus"
           },
           "displayName": {
             "type": [

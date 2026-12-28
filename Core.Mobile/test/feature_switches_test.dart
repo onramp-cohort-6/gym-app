@@ -4,10 +4,13 @@ import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/feature_switches.dart';
 import 'package:gymhive/app/router.dart';
+import 'package:gymhive/features/profile/profile_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/api_container.dart';
 import 'support/fake_http.dart';
+
+import 'support/fake_profile_repository.dart';
 
 /// `GET /me/policy` with every app feature on except [off].
 Map<String, Object?> policy({Set<String> off = const {}}) => {
@@ -105,7 +108,14 @@ void main() {
   });
 
   testWidgets('with the shop on, it opens', (tester) async {
-    final container = apiContainer(policyAdapter(policy));
+    final container = apiContainer(
+      policyAdapter(policy),
+      overrides: [
+        profileRepositoryProvider.overrideWithValue(
+          FakeProfileRepository(latency: Duration.zero),
+        ),
+      ],
+    );
     await openAt(tester, container, AppRoutes.explore);
     final router = container.read(routerProvider)..go(AppRoutes.shop);
     await tester.pumpAndSettle();

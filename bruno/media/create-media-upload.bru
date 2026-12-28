@@ -1,6 +1,7 @@
-# Starts a direct image upload to R2: PUT the file to uploadUrl with exactly the returned headers, then call Mark Media Uploaded. Store the returned id as {{mediaId}}.
-# kind Image (Video is not available; kind and status are sent as names). mimeType image/jpeg, image/png or image/webp; at most 5 MB, 1080 x 1440.
-# 409 Media.StorageNotConfigured unless FileStorage:Provider is Cloudflare; 422 Media.KindNotSupported.
+# Starts a direct image or video upload to R2: PUT the file to uploadUrl with exactly the returned headers, then call Mark Media Uploaded. Store the returned id as {{mediaId}}.
+# kind Image or Video (kind and status are sent as names). Image: image/jpeg, image/png or image/webp; at most 5 MB, 1080 x 1440. Video: video/mp4 or video/quicktime (H.264); at most 100 MB, 1080 x 1920, and durationSeconds is required (max 60).
+# 409 Media.StorageNotConfigured unless FileStorage:Provider is Cloudflare; 422 Media.VideoTooLong.
+# Video body: {"kind": "Video", "mimeType": "video/mp4", "sizeBytes": 10485760, "width": 1080, "height": 1920, "durationSeconds": 30}
 meta {
   name: Create Media Upload
   type: http

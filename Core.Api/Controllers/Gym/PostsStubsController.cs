@@ -16,14 +16,6 @@ namespace Core.Api.Controllers.Gym;
 [GymModule(GymModuleTag.M7)]
 public sealed class PostsStubsController : ControllerBase
 {
-    /// <summary>Create a Post, Reel or Story with caption and mediaAssetId; Pending until the media is Ready. Any member.</summary>
-    [HttpPost]
-    [Stub]
-    [ProducesResponseType<BaseResponse<PostDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<PostDto>> Create([FromBody] CreatePostRequest request) =>
-        this.StubOk(new PostDto(Guid.Parse("6a1d0007-0001-4000-8000-0000000000ff"), request.Type, GymSamples.Layla.Ref, request.Caption, request.MediaAssetId,
-            null, null, null, null, PostStatus.Pending, GymSamples.Now, request.Type == PostType.Story ? GymSamples.Now.AddHours(24) : null, 0, 0, 0, false));
-
     /// <summary>One post with my like flag. Any member.</summary>
     [HttpGet("{id:guid}")]
     [Stub]

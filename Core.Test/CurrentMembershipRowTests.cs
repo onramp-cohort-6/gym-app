@@ -105,7 +105,7 @@ public sealed class CurrentMembershipRowTests(PgContainerFixture pg) : Integrati
     [Fact]
     public async Task Repository_lookup_and_member_detail_use_the_same_row_as_the_rule()
     {
-        var s = await SeedAsync();
+        var s = await SeedAsync(WorkspaceKind.Managed);
         var (user, _, currentId) = await SeedRejoinedAsync(s, MembershipStatus.Rejected);
 
         await using var db = SeedDb();

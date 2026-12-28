@@ -282,7 +282,7 @@ public sealed class ChatHubTests(PgContainerFixture pg) : IntegrationTestBase(pg
         Assert.False(await JoinedGymGroupAsync(api, member, gymId));
     }
 
-    /// <summary>A deactivated platform admin is refused too: the hub checks the real person in the token (also the one behind a support session), whatever the role.</summary>
+    /// <summary>A deactivated platform admin is refused too: the hub checks the person in the token, whatever the role.</summary>
     [Fact]
     public async Task A_deactivated_platform_admin_is_refused_on_connect()
     {
