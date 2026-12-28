@@ -5,7 +5,7 @@ import 'package:json_annotation/json_annotation.dart';
 import '../../m11_ai/models/experience_level.dart';
 import '../../m11_ai/models/preferred_time_slot.dart';
 import '../../m4_check_in_points_badges_leaderboards/models/earned_badge_dto.dart';
-import 'level_dto.dart';
+import '../../m4_check_in_points_badges_leaderboards/models/level_dto.dart';
 
 part 'member_profile_dto.g.dart';
 

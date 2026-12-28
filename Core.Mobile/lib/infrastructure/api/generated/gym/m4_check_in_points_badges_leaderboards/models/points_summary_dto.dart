@@ -2,8 +2,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import '../../m1_identity_and_gyms/models/level_dto.dart';
 import 'active_double_window_dto.dart';
+import 'level_dto.dart';
 import 'week_bonus_dto.dart';
 
 part 'points_summary_dto.g.dart';

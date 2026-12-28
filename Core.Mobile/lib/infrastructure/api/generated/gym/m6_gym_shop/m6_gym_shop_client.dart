@@ -49,49 +49,6 @@ class M6GymShopClient {
 
   final Dio _transport;
 
-  Future<models.BaseResponseOfCursorPageOfMyReservationDto>
-  myShopReservationsGet({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    models.ReservationView? view,
-    String? cursor,
-    int? take,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/me/shop-reservations",
-      options: _options,
-      queryParameters: <String, Object?>{
-        if (view != null) "view": view.toJson(),
-        if (cursor != null) "cursor": cursor,
-        if (take != null) "take": take,
-      },
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfCursorPageOfMyReservationDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
   Future<models.BaseResponseOfListResponseOfShopCategoryDto>
   shopCategoriesGetCategories({
     Map<String, Object?> extra = const {
@@ -379,6 +336,49 @@ class M6GymShopClient {
       cancelToken: cancelToken,
     );
     return models.BaseResponseOfShopItemDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfCursorPageOfMyReservationDto>
+  myShopReservationsGet({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    models.ReservationView? view,
+    String? cursor,
+    int? take,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/me/shop-reservations",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (view != null) "view": view.toJson(),
+        if (cursor != null) "cursor": cursor,
+        if (take != null) "take": take,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfCursorPageOfMyReservationDto.fromJson(
       response.data as Map<String, Object?>,
     );
   }

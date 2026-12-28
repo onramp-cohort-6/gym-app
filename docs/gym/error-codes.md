@@ -40,6 +40,19 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Workspace.NotAMember` | 404 | M1 | Member | You are not a member of this gym. | أنت لست عضواً في هذا النادي. |
 | `Member.RemoveBusy` | 409 | M1 | Member, staff | The member is changing bookings right now. Try again. | يقوم العضو بتعديل حجوزاته الآن. حاول مرة أخرى. |
 | `Workspace.SoleAdmin` | 409 | M1 | Staff | This is the gym's only admin. Promote someone else first. | هذا هو المسؤول الوحيد في النادي. عيّن مسؤولاً آخر أولاً. |
+| `Directory.GymNotFound` | 404 | M1 | Member, visitor | This gym is not in the directory. | هذا النادي غير موجود في دليل الأندية. |
+| `Listing.Incomplete` | 422 | M1 | Staff | Add the city, street address and map location before listing the gym. | أضف المدينة والعنوان والموقع على الخريطة قبل إدراج النادي في الدليل. |
+| `Listing.CityNotAllowed` | 422 | M1 | Staff | Choose a city from the list. | اختر مدينة من القائمة. |
+| `Listing.AmenityNotAllowed` | 422 | M1 | Staff | Choose amenities from the list. | اختر المرافق من القائمة. |
+| `Listing.InvalidHours` | 422 | M1 | Staff | Each opening range must end after it starts, at most 3 a day, without overlaps. | يجب أن تنتهي كل فترة عمل بعد وقت بدايتها، بحد أقصى 3 فترات في اليوم ومن دون تداخل. |
+| `JoinRequest.EmailNotVerified` | 403 | M1 | Member | Verify your email before sending a request. | تحقّق من بريدك الإلكتروني قبل إرسال الطلب. |
+| `JoinRequest.Unavailable` | 403 | M1 | Member | You can't send a request to this gym right now. | لا يمكنك إرسال طلب إلى هذا النادي حالياً. |
+| `JoinRequest.TooSoon` | 409 | M1 | Member | You can ask this gym again 7 days after it declined your request. | يمكنك إرسال طلب جديد إلى هذا النادي بعد 7 أيام من رفض طلبك. |
+| `JoinRequest.TooManyOpen` | 409 | M1 | Member | You already have 3 waiting requests. Cancel one before sending another. | لديك 3 طلبات قيد الانتظار. ألغِ أحدها قبل إرسال طلب جديد. |
+| `JoinRequest.RateLimited` | 429 | M1 | Member | Too many requests. Try again later. | طلبات كثيرة جداً. حاول مرة أخرى لاحقاً. |
+| `JoinRequest.NotFound` | 404 | M1 | Member | This request was not found. | لم يتم العثور على هذا الطلب. |
+| `JoinRequest.NotPending` | 409 | M1 | Member | This request is no longer waiting. | لم يعد هذا الطلب قيد الانتظار. |
+| `Block.ActiveMember` | 409 | M1 | Staff | This person is an active member. Remove them before blocking. | هذا الشخص عضو نشط. أزِله من النادي قبل حظره. |
 | `Gym.SettingsNotFound` | 404 | M4 | Staff | This gym has no settings yet. | لا توجد إعدادات لهذا النادي بعد. |
 | `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |
 | `Service.NotFound` | 404 | M3 | Member, staff | This service is not available. | هذه الخدمة غير متاحة. |
