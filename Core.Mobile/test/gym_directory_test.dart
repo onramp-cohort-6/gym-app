@@ -10,7 +10,7 @@ import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_models.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_providers.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_repository.dart';
-import 'package:gymhive/features/gym_switcher/gym_switcher_repository.dart';
+import 'package:gymhive/features/gym_switcher/gym_switcher_providers.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:material_ui/material_ui.dart';
 
