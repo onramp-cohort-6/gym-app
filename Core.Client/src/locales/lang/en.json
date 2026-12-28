@@ -1754,5 +1754,28 @@
             "caseNotFound": "Some selected cases no longer exist. The list was refreshed.",
             "caseNotPending": "Some selected cases are no longer waiting for approval. The list was refreshed."
         }
+    },
+    "download": {
+        "title": "GYMHIVE",
+        "about": "Connect with your local gym community, join monthly challenges, check in at the front desk, and book sessions in one place.",
+        "highlights": {
+            "booking": "Book sessions",
+            "challenges": "Challenges and points",
+            "checkIn": "Check-in",
+            "community": "Gym community"
+        },
+        "button": "Download for Android",
+        "androidOnly": "For Android phones only, not iPhone.",
+        "scan": "Scan with your phone",
+        "stepsTitle": "How to install",
+        "steps": {
+            "download": "Tap “Download for Android” and wait for the download to finish.",
+            "open": "Open gymhive.apk from the notification or the Downloads folder.",
+            "allow": "If asked, allow your browser to install unknown apps.",
+            "install": "Tap “Install”. If Play Protect warns you, choose “Install anyway”."
+        },
+        "ownerTitle": "Are you a gym owner? Contact us",
+        "whatsApp": "Message us on WhatsApp",
+        "whatsAppMessage": "Hello, I own a gym and I would like to know more about GYMHIVE."
     }
 }
