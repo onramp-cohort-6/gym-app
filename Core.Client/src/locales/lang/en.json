@@ -1264,7 +1264,25 @@
             "back": "Back",
             "notPending": "This request was already handled.",
             "failed": "Could not save the decision. Try again.",
-            "loadFailed": "Could not load the join requests."
+            "loadFailed": "Could not load the join requests.",
+            "blocked": "Blocked",
+            "blockedAt": "Blocked on",
+            "blockedBy": "Blocked by",
+            "blockedLoadFailed": "Could not load the blocked people.",
+            "block": {
+                "action": "Block",
+                "title": "Block this person?",
+                "message": "{{name}} will not be able to ask to join this gym or join it with a code. A waiting request is rejected. They are not told about the block.",
+                "done": "{{name}} is now blocked.",
+                "activeMember": "This person is already a member. Remove them from the gym first.",
+                "notFound": "This person could not be found."
+            },
+            "unblock": {
+                "action": "Unblock",
+                "title": "Unblock this person?",
+                "message": "{{name}} can ask to join the gym again. A rejected request does not come back.",
+                "done": "{{name}} is no longer blocked."
+            }
         },
         "members": {
             "title": "Members",
