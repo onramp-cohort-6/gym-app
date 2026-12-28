@@ -11465,44 +11465,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
-      }
-    },
-    "/api/v1/gyms/mine/dashboard": {
-      "get": {
-        "tags": [
-          "M1 Identity and gyms"
-        ],
-        "operationId": "GymAdmin_GetDashboard",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGymDashboardDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGymDashboardDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGymDashboardDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/gyms/mine/blocks": {
@@ -11691,6 +11654,41 @@
           }
         ],
         "x-stub": true
+      }
+    },
+    "/api/v1/gyms/mine/dashboard": {
+      "get": {
+        "tags": [
+          "M1 Identity and gyms"
+        ],
+        "operationId": "GymDashboard_GetDashboard",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfGymDashboardDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfGymDashboardDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfGymDashboardDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       }
     },
     "/api/v1/gyms/join/preview": {

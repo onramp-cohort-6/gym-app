@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One story: progress, author, picture and caption.
+/// One story: progress, author, picture, caption and [footer].
 class StoryView extends StatelessWidget {
   const StoryView({
     required this.author,
@@ -19,6 +19,8 @@ class StoryView extends StatelessWidget {
     required this.onHold,
     required this.onReady,
     this.onReport,
+    this.footer,
+    this.isReplying = false,
     super.key,
   });
 
@@ -37,6 +39,10 @@ class StoryView extends StatelessWidget {
 
   /// Null on the member's own story.
   final VoidCallback? onReport;
+  final Widget? footer;
+
+  /// The keyboard is up: the times and caption make room for [footer].
+  final bool isReplying;
 
   @override
   Widget build(BuildContext context) {
@@ -104,12 +110,13 @@ class StoryView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(author.displayName, style: textTheme.titleMedium),
-                    Text(
-                      _times(context, l10n),
-                      style: textTheme.bodySmall!.tabular.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                    if (!isReplying)
+                      Text(
+                        _times(context, l10n),
+                        style: textTheme.bodySmall!.tabular.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -170,7 +177,7 @@ class StoryView extends StatelessWidget {
             ],
           ),
         ),
-        if (caption.isNotEmpty)
+        if (!isReplying && caption.isNotEmpty)
           ConstrainedBox(
             constraints: BoxConstraints(
               maxHeight: MediaQuery.sizeOf(context).height / 5,
@@ -182,6 +189,11 @@ class StoryView extends StatelessWidget {
               ),
               child: Text(caption, style: textTheme.bodyLarge),
             ),
+          ),
+        if (footer != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.all(AppSpacing.page),
+            child: footer,
           ),
       ],
     );

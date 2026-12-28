@@ -17,17 +17,24 @@ infisical run --env=dev -- sh -c 'OpenRouter__ApiKey="$OpenRouter__ApiKey_Ali" \
 models (`openai/gpt-4o-mini`, `openai/text-embedding-3-small`). It exits with 1 when the embedding call or the export
 fails.
 
-## Findings (2026-12-24)
+## Findings (2026-12-24, embeddings 2026-12-27)
 
 - Langfuse takes OTLP over HTTP (`/api/public/otel/v1/traces`, Basic auth with the two keys), not gRPC.
 - `UseOpenTelemetry` of Microsoft.Extensions.AI gives the model and the token counts. The cost does not come with it:
   OpenRouter returns `usage.cost`, which the OpenAI types do not expose, so a pipeline policy reads it and sets
   `gen_ai.usage.cost`.
-- Read back: a `GENERATION` with `usageDetails` (input 27, output 20, reasoning 279) and `costDetails.total`.
-  The model was a free one, so the cost is 0.
+- Read back: each call is one observation (`GENERATION` for chat, `EMBEDDING` for embeddings) with `usageDetails` and
+  `costDetails.total`, and no error.
 - Langfuse Cloud removed its v3 read API. Read with `GET /api/public/v2/observations?traceId=...`.
-- **Not confirmed: embeddings.** The account has no credits (HTTP 402 on paid models), and both free embedding models
-  answered HTTP 400 "DEGRADED function cannot be invoked". The call is traced, as an error. So the vector size for
-  the HNSW index is still open.
+- Embeddings work through OpenRouter (2026-12-27, two short sentences, English and Arabic, in each run; chat model
+  `openai/gpt-4o-mini`):
+
+  | Embedding model | Vector size | Embedding tokens | Embedding cost (USD) | Chat tokens in / out | Chat cost (USD) |
+  |---|---|---|---|---|---|
+  | `openai/text-embedding-3-small` | 1536 | 36 | 0.00000072 | 18 / 21 | 0.0000153 |
+  | `baai/bge-m3` | 1024 | 24 | 0.00000024 | 18 / 20 | 0.0000147 |
+
+- A pgvector HNSW index on the `vector` type takes at most 2000 dimensions. Both sizes fit. The final model is chosen
+  in #182.
 - `EnableSensitiveData` sends the prompt and the answer to Langfuse. Here they are fixed test sentences. The product
   must decide that on purpose.
