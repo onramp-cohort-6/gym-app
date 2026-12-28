@@ -4796,6 +4796,10 @@ export interface components {
             id: string
             /** @description UTC timestamp, ddMMyyyy HH:mm:ss */
             startsAt: string
+            /** @description Gym-local date, ddMMyyyy */
+            localDate: null | string
+            /** @description Gym-local time of day, HH:mm */
+            localStartTime: null | string
             /** Format: int32 */
             spotsLeft: number
         }

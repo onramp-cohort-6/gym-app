@@ -80,7 +80,7 @@ public static class BookingSamples
     private static NextSessionDto? NextSession(Timetable t)
     {
         var next = Generate(t, Today.AddDays(1), Today.AddDays(7)).FirstOrDefault();
-        return next is null ? null : new NextSessionDto(next.Id, next.StartsAt, next.SpotsLeft);
+        return next is null ? null : new NextSessionDto(next.Id, next.StartsAt, next.LocalDate, next.LocalStartTime, next.SpotsLeft);
     }
 
     private static IEnumerable<StaffSessionDto> Generate(Timetable t, DateOnly from, DateOnly to)
