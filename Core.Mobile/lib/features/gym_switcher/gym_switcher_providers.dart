@@ -44,6 +44,9 @@ class SwitchingGymNotifier extends Notifier<String?> {
   /// reloaded for the new one.
   Future<bool> switchTo(String workspaceId) async {
     if (state != null) return false;
+    // The page may close while the call runs. The session still moves, so the
+    // app has to follow it.
+    final alive = ref.keepAlive();
     state = workspaceId;
     try {
       await ref.read(gymSwitcherRepositoryProvider).switchTo(workspaceId);
@@ -54,6 +57,7 @@ class SwitchingGymNotifier extends Notifier<String?> {
       return false;
     } finally {
       state = null;
+      alive.close();
     }
   }
 }

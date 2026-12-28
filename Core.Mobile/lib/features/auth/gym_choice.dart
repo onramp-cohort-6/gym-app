@@ -24,10 +24,7 @@ bool isGymWorkspace(WorkspaceMembershipResponse w) =>
 GymChoice chooseGym(List<MyGymEntry> entries) {
   final gyms = [
     for (final e in entries)
-      if (e.gym.kind.value == _managedKind &&
-          e.gym.isWorkspaceActive &&
-          !e.pending)
-        e.gym,
+      if (isGymWorkspace(e.gym) && e.gym.isWorkspaceActive && !e.pending) e.gym,
   ];
   if (gyms.isEmpty) return const GymChoice();
   for (final gym in gyms) {
