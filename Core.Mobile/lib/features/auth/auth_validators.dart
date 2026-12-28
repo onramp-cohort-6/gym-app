@@ -1,8 +1,5 @@
+import 'package:gymhive/app/password_rules.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
-
-/// Shortest password the app asks for before the API has the last word.
-/// The real rules come from the API's PasswordPolicy (12 by default).
-const passwordMinLength = 12;
 
 String? requiredField(AppLocalizations l10n, String? value) =>
     (value == null || value.trim().isEmpty) ? l10n.validationRequired : null;
@@ -20,4 +17,12 @@ String? passwordField(AppLocalizations l10n, String? value) {
   return value!.length >= passwordMinLength
       ? null
       : l10n.validationPasswordMin(passwordMinLength);
+}
+
+/// The API's username rule: 3 to 50 letters, digits, dots, underscores or hyphens.
+String? usernameField(AppLocalizations l10n, String? value) {
+  final missing = requiredField(l10n, value);
+  if (missing != null) return missing;
+  final ok = RegExp(r'^[A-Za-z0-9._-]{3,50}$').hasMatch(value!.trim());
+  return ok ? null : l10n.authErrorUsernameInvalid;
 }

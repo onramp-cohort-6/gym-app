@@ -1,13 +1,16 @@
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.GymTime;
 using Core.Application.Common.Interfaces;
+using Core.Application.Common.Notifications;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Features.Booking.Contracts;
 using Core.Application.Features.Gyms.Contracts;
 using Core.Domain.Bookings;
 using Core.Domain.Notifications;
 using DomainBooking = Core.Domain.Bookings.Booking;
+using DomainBookingStatus = Core.Domain.Bookings.BookingStatus;
 
 namespace Core.Application.Features.Booking.Commands.MoveSession;
 
@@ -18,9 +21,15 @@ public sealed class MoveSessionCommandHandler(
     ICoachRepository coaches,
     IGymTimeZoneProvider timeZones,
     IGymNotifier notifier,
+    ILogger<MoveSessionCommandHandler> logger,
     IActivityLogService activityLogService) : IRequestHandler<MoveSessionCommand, Result<StaffSessionDto>>
 {
-    public async Task<Result<StaffSessionDto>> Handle(MoveSessionCommand command, CancellationToken cancellationToken)
+    private const string ChangedCode = "Session.ChangedMeanwhile";
+
+    public Task<Result<StaffSessionDto>> Handle(MoveSessionCommand command, CancellationToken cancellationToken)
+        => Run(command, 0, cancellationToken);
+
+    private async Task<Result<StaffSessionDto>> Run(MoveSessionCommand command, int attempt, CancellationToken cancellationToken)
     {
         var callerResult = await callerContextService.GetAsync(cancellationToken);
         if (!callerResult.IsSuccess)
@@ -60,6 +69,11 @@ public sealed class MoveSessionCommandHandler(
             if (locked is not null)
                 return Result<Moved>.Failure(locked);
 
+            // The coach and space that were locked came from before the lock. If another change replaced them meanwhile and this request
+            // does not name them, starting again with the new ones keeps that change instead of putting the old ones back.
+            if ((request.CoachUserId is null && current.CoachUserId != coachUserId) || (request.SpaceId is null && current.SpaceId != spaceId))
+                return Result<Moved>.Failure(Error.Conflict(ChangedCode, "The session was changed while it was being moved. Try again."));
+
             var check = await SessionRules.CheckAsync(
                 caller.WorkspaceId, service.RequiresCoach, coachUserId, spaceId, start.Value, start.Value + length,
                 zone.Value!, now, current.Id, coaches, sessions, cancellationToken);
@@ -73,6 +87,16 @@ public sealed class MoveSessionCommandHandler(
                 return Result<Moved>.Failure(Error.Conflict(
                     "Session.CapacityBelowBooked", "The capacity is lower than the places already taken."));
 
+            // A check-in proves attendance for its own day only: a booking marked early goes back when the session changes day.
+            if (GymTime.ToLocal(current.StartsAt, zone.Value!).Date != request.LocalDate)
+            {
+                foreach (var booking in open.Where(b => b.Status == DomainBookingStatus.Attended))
+                {
+                    booking.Status = DomainBookingStatus.Approved;
+                    booking.CheckInId = null;
+                }
+            }
+
             current.StartsAt = start.Value;
             current.EndsAt = start.Value + length;
             current.CoachUserId = coachUserId;
@@ -81,6 +105,8 @@ public sealed class MoveSessionCommandHandler(
             await sessions.SaveChangesAsync(cancellationToken);
             return Result<Moved>.Success(new Moved(current, open, taken));
         }, cancellationToken);
+        if (!moved.IsSuccess && moved.Error.Code == ChangedCode && attempt < 2)
+            return await Run(command, attempt + 1, cancellationToken);
         if (!moved.IsSuccess)
             return Result<StaffSessionDto>.Failure(moved.Error);
 
@@ -92,9 +118,9 @@ public sealed class MoveSessionCommandHandler(
         var members = moved.Value!.Open.Select(b => b.MemberUserId).Distinct().ToList();
         if (request.NotifyMembers && members.Count > 0)
         {
-            await notifier.NotifyAsync(new GymNotification(
+            await notifier.TryAsync(new GymNotification(
                 caller.WorkspaceId, members, NotificationType.Info, "Session moved", "Your session has a new time.", "Session", current.Id),
-                cancellationToken);
+                logger, $"Session {current.Id} move", cancellationToken);
         }
 
         MemberRef? coach = null;

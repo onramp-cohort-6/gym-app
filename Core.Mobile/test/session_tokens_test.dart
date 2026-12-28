@@ -480,6 +480,26 @@ void main() {
       await waiting;
     });
 
+    test(
+      'it is cancelled when the app was opened offline and had no token yet',
+      () async {
+        store.value = 'stored';
+        onRefresh = (_) async => throw offline;
+        await expectLater(tokens.restore(), throwsA(isA<ApiException>()));
+        onRefresh = (_) async => sessionOf(inGym('gym-b', 'r'), 'refresh-2');
+        final gate = Completer<NativeSession>();
+        onSwitch = (_, _) => gate.future;
+        final switched = tokens.switchTo('gym-b');
+        await pumpEventQueue();
+
+        final waiting = expectLater(tokens.accessToken(), cancelled);
+        gate.complete(sessionOf(inGym('gym-b', 'sw'), 'refresh-1'));
+
+        await switched;
+        await waiting;
+      },
+    );
+
     test('a request made after the switch gets the new gym token', () async {
       final (gate, switched) = await switchInFlight();
       gate.complete(sessionOf(inGym('gym-b', 'sw'), 'refresh-1'));

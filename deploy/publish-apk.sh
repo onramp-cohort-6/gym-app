@@ -6,8 +6,8 @@
 #   deploy/publish-apk.sh --page-only rebuild and upload the page only; the APK already built must be the public one
 #
 # Sign in once with `npx wrangler login` (in your browser). No token or key belongs in this file.
-# The APK is signed with this computer's Android debug key: publish from the same computer (or with the
-# same ~/.android/debug.keystore), otherwise phones refuse to update the installed app.
+# The APK is signed with the release key (see Core.Mobile/android/app/build.gradle.kts). For a tagged release use
+# deploy/deploy-latest.sh: it also sets the version, and phones refuse an APK older than the installed one.
 set -euo pipefail
 
 API_BASE_URL=https://gymhive-uat.yasserbr.dev
@@ -51,6 +51,9 @@ if [ "$page_only" = false ]; then
   # Android's release lint needs JDK 21 or newer; the build still targets Java 17.
   jdk=${APK_JAVA_HOME:-$(ls -d "$HOME"/development/jdk-2[1-9]* 2>/dev/null | tail -n 1 || true)}
   [ -x "$jdk/bin/java" ] || die "no JDK 21+ found; set APK_JAVA_HOME"
+
+  signing=${GYMHIVE_SIGNING_PROPERTIES:-$HOME/secrets/gymhive/key.properties}
+  [ -f "$signing" ] || die "no signing file at $signing: the APK would be unsigned"
 
   say "Building the release APK for $API_BASE_URL"
   (

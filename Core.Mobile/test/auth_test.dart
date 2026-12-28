@@ -5,6 +5,9 @@ import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/auth/auth_providers.dart';
 import 'package:gymhive/features/auth/auth_repository.dart';
+
+import 'support/fake_auth_repository.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Pumps the app signed out, with an instant fake repository.
@@ -12,9 +15,13 @@ Future<ProviderContainer> pumpSignedOut(
   WidgetTester tester, {
   String language = 'en',
   AuthRepository repository = const FakeAuthRepository(latency: Duration.zero),
+  bool selfService = true,
 }) async {
   final container = ProviderContainer(
-    overrides: [authRepositoryProvider.overrideWithValue(repository)],
+    overrides: [
+      authRepositoryProvider.overrideWithValue(repository),
+      selfServiceAuthAvailableProvider.overrideWithValue(selfService),
+    ],
   );
   addTearDown(container.dispose);
   container.read(localeProvider.notifier).select(Locale(language));
@@ -130,6 +137,21 @@ void main() {
         TextDirection.rtl,
       );
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('forgot password is not built yet', () {
+    testWidgets('it shows the coming-soon notice and offers a way back', (
+      tester,
+    ) async {
+      await pumpSignedOut(tester, selfService: false);
+      await tapText(tester, 'Sign in');
+      await tapText(tester, 'Forgot password?');
+      expect(
+        find.textContaining('not available in the app yet'),
+        findsOneWidget,
+      );
+      expect(find.byType(TextFormField), findsNothing);
     });
   });
 

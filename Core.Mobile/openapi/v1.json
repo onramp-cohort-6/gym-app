@@ -2825,17 +2825,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGuid"
+                  "$ref": "#/components/schemas/BaseResponseOfJoinGymResult"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGuid"
+                  "$ref": "#/components/schemas/BaseResponseOfJoinGymResult"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGuid"
+                  "$ref": "#/components/schemas/BaseResponseOfJoinGymResult"
                 }
               }
             }
@@ -11103,7 +11103,7 @@
         "tags": [
           "M1 Identity and gyms"
         ],
-        "operationId": "GymAdmin_Lookup",
+        "operationId": "GymMemberLookup_Lookup",
         "parameters": [
           {
             "name": "search",
@@ -11139,8 +11139,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/gyms/mine/join-requests": {
@@ -11328,6 +11327,92 @@
         ]
       }
     },
+    "/api/v1/gyms/mine/members/{userId}/remove": {
+      "post": {
+        "tags": [
+          "M1 Identity and gyms"
+        ],
+        "operationId": "GymJoinRequests_RemoveMember",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RemoveMemberRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RemoveMemberRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RemoveMemberRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfMemberRemovedDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfMemberRemovedDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfMemberRemovedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/gyms/mine/members/{userId}": {
       "get": {
         "tags": [
@@ -11407,8 +11492,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/gyms/mine/check-in-qr": {
@@ -11631,11 +11715,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Workspace.NotAMember",
-          "Workspace.SoleAdmin"
         ]
       }
     },
@@ -12601,11 +12680,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Message.NotFound",
-          "Message.NotModeratable"
         ]
       }
     },
@@ -12652,10 +12726,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Message.NotFound"
         ]
       }
     },
@@ -16860,7 +16930,7 @@
               }
             }
           },
-          "payload": { }
+          "payload": {}
         }
       },
       "ApproveComebackCasesRequest": {
@@ -19092,42 +19162,6 @@
           }
         }
       },
-      "BaseResponseOfGuid": {
-        "type": "object",
-        "properties": {
-          "payload": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "status": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "errors": {
-            "type": [
-              "null",
-              "object"
-            ],
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "code": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
       "BaseResponseOfGymDashboardDto": {
         "type": "object",
         "properties": {
@@ -19456,6 +19490,48 @@
           }
         }
       },
+      "BaseResponseOfJoinGymResult": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JoinGymResult"
+              }
+            ]
+          },
+          "status": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "BaseResponseOfJoinDecisionDto": {
         "type": "object",
         "properties": {
@@ -19466,6 +19542,48 @@
               },
               {
                 "$ref": "#/components/schemas/JoinDecisionDto"
+              }
+            ]
+          },
+          "status": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BaseResponseOfMemberRemovedDto": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MemberRemovedDto"
               }
             ]
           },
@@ -24360,6 +24478,13 @@
           "height": {
             "type": "integer",
             "format": "int32"
+          },
+          "durationSeconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -24781,7 +24906,7 @@
         "properties": {
           "items": {
             "type": "array",
-            "items": { }
+            "items": {}
           },
           "nextCursor": {
             "type": [
@@ -25954,6 +26079,22 @@
           }
         }
       },
+      "JoinGymResult": {
+        "required": [
+          "gymId",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "gymId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GymMemberStatus"
+          }
+        }
+      },
       "JoinPreviewDto": {
         "required": [
           "gymName",
@@ -26920,6 +27061,28 @@
           }
         }
       },
+      "MemberRemovedDto": {
+        "required": [
+          "userId",
+          "status",
+          "leftAt"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GymMemberStatus"
+          },
+          "leftAt": {
+            "pattern": "^\\d{8} \\d{2}:\\d{2}:\\d{2}$",
+            "type": "string",
+            "description": "UTC timestamp, ddMMyyyy HH:mm:ss"
+          }
+        }
+      },
       "MemberRef": {
         "required": [
           "userId",
@@ -27521,6 +27684,8 @@
         "required": [
           "id",
           "startsAt",
+          "localDate",
+          "localStartTime",
           "spotsLeft"
         ],
         "type": "object",
@@ -27533,6 +27698,22 @@
             "pattern": "^\\d{8} \\d{2}:\\d{2}:\\d{2}$",
             "type": "string",
             "description": "UTC timestamp, ddMMyyyy HH:mm:ss"
+          },
+          "localDate": {
+            "pattern": "^\\d{8}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gym-local date, ddMMyyyy"
+          },
+          "localStartTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gym-local time of day, HH:mm"
           },
           "spotsLeft": {
             "type": "integer",
@@ -27705,7 +27886,7 @@
         "properties": {
           "items": {
             "type": "array",
-            "items": { }
+            "items": {}
           },
           "page": {
             "type": "integer"
@@ -32701,7 +32882,8 @@
           "roleLevel",
           "isCurrent",
           "isWorkspaceActive",
-          "kind"
+          "kind",
+          "membershipStatus"
         ],
         "type": "object",
         "properties": {
@@ -32732,6 +32914,9 @@
           "kind": {
             "$ref": "#/components/schemas/WorkspaceKind"
           },
+          "membershipStatus": {
+            "$ref": "#/components/schemas/GymMemberStatus"
+          },
           "displayName": {
             "type": [
               "null",
@@ -32759,6 +32944,20 @@
           "hasDashboardAccess": {
             "type": "boolean",
             "default": false
+          }
+        }
+      },
+      "RemoveMemberRequest": {
+        "required": [
+          "hideContent"
+        ],
+        "type": "object",
+        "properties": {
+          "hideContent": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       }

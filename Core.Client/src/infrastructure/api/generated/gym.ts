@@ -131,6 +131,38 @@ export interface paths {
         patch?: never
         trace?: never
     }
+    '/api/v1/me/points': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['MyPoints_GetPoints']
+        put?: never
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/me/points/transactions': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['MyPoints_GetTransactions']
+        put?: never
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
     '/api/v1/notifications/send': {
         parameters: {
             query?: never
@@ -1155,14 +1187,14 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/gyms/mine/members/lookup': {
+    '/api/v1/gyms/mine/join-code': {
         parameters: {
             query?: never
             header?: never
             path?: never
             cookie?: never
         }
-        get: operations['GymAdmin_Lookup']
+        get: operations['GymCheckInSetup_GetJoinCode']
         put?: never
         post?: never
         delete?: never
@@ -1178,23 +1210,7 @@ export interface paths {
             path?: never
             cookie?: never
         }
-        get: operations['GymAdmin_GetDashboard']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/gyms/mine/join-code': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['GymCheckInSetup_GetJoinCode']
+        get: operations['GymDashboard_GetDashboard']
         put?: never
         post?: never
         delete?: never
@@ -1261,6 +1277,38 @@ export interface paths {
         get?: never
         put?: never
         post: operations['GymJoinRequests_RejectJoin']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/gyms/mine/members/{userId}/remove': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put?: never
+        post: operations['GymJoinRequests_RemoveMember']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/gyms/mine/members/lookup': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['GymMemberLookup_Lookup']
+        put?: never
+        post?: never
         delete?: never
         options?: never
         head?: never
@@ -1611,38 +1659,6 @@ export interface paths {
             cookie?: never
         }
         get: operations['MyPartnerships_Get']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/me/points': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['MyPoints_GetPoints']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/me/points/transactions': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['MyPoints_GetTransactions']
         put?: never
         post?: never
         delete?: never
@@ -3186,6 +3202,15 @@ export interface components {
             }
             code?: null | string
         }
+        BaseResponseOfMemberRemovedDto: {
+            payload?: null | components['schemas']['MemberRemovedDto']
+            status?: boolean
+            message?: null | string
+            errors?: null | {
+                [key: string]: string[]
+            }
+            code?: null | string
+        }
         BaseResponseOfMembershipPlanDto: {
             payload?: null | components['schemas']['MembershipPlanDto']
             status?: boolean
@@ -4055,6 +4080,8 @@ export interface components {
             width: number
             /** Format: int32 */
             height: number
+            /** Format: int32 */
+            durationSeconds?: null | number
         }
         CreateMembershipPlanRequest: {
             name: string
@@ -4626,6 +4653,13 @@ export interface components {
             displayName: string
             avatarUrl: null | string
         }
+        MemberRemovedDto: {
+            /** Format: uuid */
+            userId: string
+            status: components['schemas']['GymMemberStatus']
+            /** @description UTC timestamp, ddMMyyyy HH:mm:ss */
+            leftAt: string
+        }
         MembershipPlanDto: {
             /** Format: uuid */
             id: string
@@ -4764,6 +4798,10 @@ export interface components {
             id: string
             /** @description UTC timestamp, ddMMyyyy HH:mm:ss */
             startsAt: string
+            /** @description Gym-local date, ddMMyyyy */
+            localDate: null | string
+            /** @description Gym-local time of day, HH:mm */
+            localStartTime: null | string
             /** Format: int32 */
             spotsLeft: number
         }
@@ -5224,6 +5262,9 @@ export interface components {
         }
         RejectJoinRequest: {
             reason: null | string
+        }
+        RemoveMemberRequest: {
+            hideContent: null | boolean
         }
         ReplyToStoryDto: {
             /** Format: uuid */
@@ -6084,6 +6125,54 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfMediaStatusDto']
                     'application/json': components['schemas']['BaseResponseOfMediaStatusDto']
                     'text/json': components['schemas']['BaseResponseOfMediaStatusDto']
+                }
+            }
+        }
+    }
+    MyPoints_GetPoints: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfPointsSummaryDto']
+                    'application/json': components['schemas']['BaseResponseOfPointsSummaryDto']
+                    'text/json': components['schemas']['BaseResponseOfPointsSummaryDto']
+                }
+            }
+        }
+    }
+    MyPoints_GetTransactions: {
+        parameters: {
+            query?: {
+                direction?: components['schemas']['PointDirection']
+                cursor?: string
+                take?: number
+            }
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfCursorPageOfPointTransactionDto']
+                    'application/json': components['schemas']['BaseResponseOfCursorPageOfPointTransactionDto']
+                    'text/json': components['schemas']['BaseResponseOfCursorPageOfPointTransactionDto']
                 }
             }
         }
@@ -8215,52 +8304,6 @@ export interface operations {
             }
         }
     }
-    GymAdmin_Lookup: {
-        parameters: {
-            query?: {
-                search?: string
-            }
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfListResponseOfMemberLookupDto']
-                    'application/json': components['schemas']['BaseResponseOfListResponseOfMemberLookupDto']
-                    'text/json': components['schemas']['BaseResponseOfListResponseOfMemberLookupDto']
-                }
-            }
-        }
-    }
-    GymAdmin_GetDashboard: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfGymDashboardDto']
-                    'application/json': components['schemas']['BaseResponseOfGymDashboardDto']
-                    'text/json': components['schemas']['BaseResponseOfGymDashboardDto']
-                }
-            }
-        }
-    }
     GymCheckInSetup_GetJoinCode: {
         parameters: {
             query?: never
@@ -8279,6 +8322,28 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfJoinCodeDto']
                     'application/json': components['schemas']['BaseResponseOfJoinCodeDto']
                     'text/json': components['schemas']['BaseResponseOfJoinCodeDto']
+                }
+            }
+        }
+    }
+    GymDashboard_GetDashboard: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfGymDashboardDto']
+                    'application/json': components['schemas']['BaseResponseOfGymDashboardDto']
+                    'text/json': components['schemas']['BaseResponseOfGymDashboardDto']
                 }
             }
         }
@@ -8387,6 +8452,62 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfJoinDecisionDto']
                     'application/json': components['schemas']['BaseResponseOfJoinDecisionDto']
                     'text/json': components['schemas']['BaseResponseOfJoinDecisionDto']
+                }
+            }
+        }
+    }
+    GymJoinRequests_RemoveMember: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                userId: string
+            }
+            cookie?: never
+        }
+        requestBody?: {
+            content: {
+                'application/json':
+                    null | components['schemas']['RemoveMemberRequest']
+                'text/json': null | components['schemas']['RemoveMemberRequest']
+                'application/*+json':
+                    null | components['schemas']['RemoveMemberRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfMemberRemovedDto']
+                    'application/json': components['schemas']['BaseResponseOfMemberRemovedDto']
+                    'text/json': components['schemas']['BaseResponseOfMemberRemovedDto']
+                }
+            }
+        }
+    }
+    GymMemberLookup_Lookup: {
+        parameters: {
+            query?: {
+                search?: string
+            }
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfListResponseOfMemberLookupDto']
+                    'application/json': components['schemas']['BaseResponseOfListResponseOfMemberLookupDto']
+                    'text/json': components['schemas']['BaseResponseOfListResponseOfMemberLookupDto']
                 }
             }
         }
@@ -9092,54 +9213,6 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfListResponseOfPartnershipDto']
                     'application/json': components['schemas']['BaseResponseOfListResponseOfPartnershipDto']
                     'text/json': components['schemas']['BaseResponseOfListResponseOfPartnershipDto']
-                }
-            }
-        }
-    }
-    MyPoints_GetPoints: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfPointsSummaryDto']
-                    'application/json': components['schemas']['BaseResponseOfPointsSummaryDto']
-                    'text/json': components['schemas']['BaseResponseOfPointsSummaryDto']
-                }
-            }
-        }
-    }
-    MyPoints_GetTransactions: {
-        parameters: {
-            query?: {
-                direction?: components['schemas']['PointDirection']
-                cursor?: string
-                take?: number
-            }
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfCursorPageOfPointTransactionDto']
-                    'application/json': components['schemas']['BaseResponseOfCursorPageOfPointTransactionDto']
-                    'text/json': components['schemas']['BaseResponseOfCursorPageOfPointTransactionDto']
                 }
             }
         }
