@@ -1,3 +1,4 @@
+using Core.Domain.Ai;
 using Core.Domain.Gyms;
 using Core.Domain.Points;
 
@@ -43,6 +44,8 @@ public interface IGymRepository
     void Add(MemberProfile profile);
 
     void Add(PointRule rule);
+
+    void Add(KnowledgeDocument document);
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
