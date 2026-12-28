@@ -34,6 +34,10 @@ public sealed class GymSettingsConfiguration : IEntityTypeConfiguration<GymSetti
         builder.Property(x => x.DailyPointCap).IsRequired().HasDefaultValue(GymSettings.DefaultDailyPointCap);
         builder.Property(x => x.BookingCancelWindowHours).IsRequired().HasDefaultValue(GymSettings.DefaultBookingCancelWindowHours);
         builder.Property(x => x.NextReservationNumber).IsRequired().HasDefaultValue(1);
+        builder.Property(x => x.IsListed).IsRequired().HasDefaultValue(false);
+        builder.Property(x => x.City).HasMaxLength(50);
+        builder.Property(x => x.Area).HasMaxLength(100);
+        builder.Property(x => x.ShowPhone).IsRequired().HasDefaultValue(false);
     }
 }
 

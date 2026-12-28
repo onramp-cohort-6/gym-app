@@ -12150,8 +12150,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "put": {
         "tags": [
@@ -12204,13 +12203,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Listing.Incomplete",
-          "Listing.CityNotAllowed",
-          "Listing.AmenityNotAllowed",
-          "Listing.InvalidHours"
         ]
       }
     },
