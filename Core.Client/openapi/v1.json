@@ -11302,44 +11302,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
-      }
-    },
-    "/api/v1/gyms/mine/dashboard": {
-      "get": {
-        "tags": [
-          "M1 Identity and gyms"
-        ],
-        "operationId": "GymAdmin_GetDashboard",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGymDashboardDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGymDashboardDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGymDashboardDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/gyms/mine/join-code": {
@@ -11376,6 +11339,41 @@
           }
         ],
         "x-stub": true
+      }
+    },
+    "/api/v1/gyms/mine/dashboard": {
+      "get": {
+        "tags": [
+          "M1 Identity and gyms"
+        ],
+        "operationId": "GymDashboard_GetDashboard",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfGymDashboardDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfGymDashboardDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfGymDashboardDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       }
     },
     "/api/v1/gyms/join/preview": {
@@ -11911,11 +11909,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Workspace.NotAMember",
-          "Workspace.SoleAdmin"
         ]
       }
     },
@@ -12969,11 +12962,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Message.NotFound",
-          "Message.NotModeratable"
         ]
       }
     },
@@ -13020,10 +13008,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Message.NotFound"
         ]
       }
     },
@@ -32751,7 +32735,8 @@
           "roleLevel",
           "isCurrent",
           "isWorkspaceActive",
-          "kind"
+          "kind",
+          "membershipStatus"
         ],
         "type": "object",
         "properties": {
@@ -32781,6 +32766,9 @@
           },
           "kind": {
             "$ref": "#/components/schemas/WorkspaceKind"
+          },
+          "membershipStatus": {
+            "$ref": "#/components/schemas/GymMemberStatus"
           },
           "displayName": {
             "type": [

@@ -4460,6 +4460,35 @@
       ]
     },
     {
+      "name": "Public",
+      "item": [
+        {
+          "name": "Get Public Contact",
+          "description": "Public, no auth. WhatsApp number (digits) and email of this installation for the download page; null when not set.",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/contact",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "contact"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Settings",
       "item": [
         {
@@ -6383,6 +6412,41 @@
           }
         },
         {
+          "name": "Leave Gym",
+          "description": "Any Active member of the session gym. Becomes Left; the leave time and the hide choice are set once and never rewritten. 404 Workspace.NotAMember, Gym.NotFound, 409 Workspace.SoleAdmin, Coach.HasFutureSessions.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/leave",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "leave"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hideMyContent\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Lookup Members",
           "description": "Needs users.read, checkin.manage or payments.record. search 2+ characters, max 20 Active members.",
           "request": {
@@ -6406,6 +6470,64 @@
                   "key": "search",
                   "value": "ali"
                 }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hide Message",
+          "description": "Needs moderation.manage and the gym.chat feature. Hides a General channel message (removed by staff). A message the sender deleted stays Deleted. 404 Message.NotFound, 422 Message.NotModeratable.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/messages/{{messageId}}/hide",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "messages",
+                "{{messageId}}",
+                "hide"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Off-topic link\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Restore Message",
+          "description": "Needs moderation.manage and the gym.chat feature. Shows a hidden General channel message again. 404 Message.NotFound.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/messages/{{messageId}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "messages",
+                "{{messageId}}",
+                "restore"
               ]
             }
           }

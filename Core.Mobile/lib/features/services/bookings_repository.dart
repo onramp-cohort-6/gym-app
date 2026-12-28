@@ -1,7 +1,7 @@
 import 'package:gymhive/features/services/services_models.dart';
 import 'package:gymhive/infrastructure/api/bookings_api.dart' as api;
 
-/// `POST /bookings` and `GET /me/bookings`. The app uses [RealBookingsRepository]; the fake lives in the tests.
+/// `POST /bookings`, `GET /me/bookings`, withdraw and cancel. The app uses [RealBookingsRepository]; the fake lives in the tests.
 abstract interface class BookingsRepository {
   /// Books a session. [idempotencyKey] is made once per tap on Book and sent again when that same request is
   /// retried, so the API books at most once. Throws [BookingException].
@@ -13,6 +13,13 @@ abstract interface class BookingsRepository {
 
   /// One page of the member's bookings in [view]; pass the previous page's cursor for the next one.
   Future<BookingPage> myBookings(MyBookingView view, {String? cursor});
+
+  /// `POST /bookings/{id}/withdraw`: only while Requested. Throws [BookingActionException].
+  Future<void> withdraw(String bookingId);
+
+  /// `POST /bookings/{id}/cancel`: cancels at once outside the cancel window, otherwise asks staff. Throws
+  /// [BookingActionException].
+  Future<CancelOutcome> requestCancel(String bookingId);
 }
 
 class RealBookingsRepository implements BookingsRepository {
@@ -53,6 +60,32 @@ class RealBookingsRepository implements BookingsRepository {
     );
   }
 
+  @override
+  Future<void> withdraw(String bookingId) async {
+    try {
+      await _api.withdraw(bookingId);
+    } on api.ApiException catch (error) {
+      throw BookingActionException(_actionFailure(error));
+    }
+  }
+
+  @override
+  Future<CancelOutcome> requestCancel(String bookingId) async {
+    try {
+      final state = await _api.requestCancel(bookingId);
+      return _status(state.status) == BookingStatus.cancelled
+          ? CancelOutcome.cancelled
+          : CancelOutcome.cancelRequested;
+    } on api.ApiException catch (error) {
+      throw BookingActionException(_actionFailure(error));
+    }
+  }
+
+  BookingActionFailure _actionFailure(api.ApiException error) =>
+      error.kind == api.ApiFailureKind.network
+      ? BookingActionFailure.network
+      : BookingActionFailure.notAllowed;
+
   MyBooking _booking(api.MyBookingDto row) => MyBooking(
     id: row.id,
     status: _status(row.status),
@@ -76,7 +109,7 @@ class RealBookingsRepository implements BookingsRepository {
     MyBookingView.history => api.MyBookingView.history,
   };
 
-  /// A status this app does not know reads as the one the member cannot act on.
+  /// A status this app does not know gets a neutral label. What the member may do comes from the server's flags.
   BookingStatus _status(api.BookingStatus status) => switch (status) {
     api.BookingStatusKnown(:final value) => switch (value) {
       api.BookingStatusValue.requested => BookingStatus.requested,
@@ -88,7 +121,7 @@ class RealBookingsRepository implements BookingsRepository {
       api.BookingStatusValue.attended => BookingStatus.attended,
       api.BookingStatusValue.noShow => BookingStatus.noShow,
     },
-    api.BookingStatusUnknown() => BookingStatus.noShow,
+    api.BookingStatusUnknown() => BookingStatus.unknown,
   };
 
   BookingFailure _failure(api.ApiException error) {
@@ -97,6 +130,8 @@ class RealBookingsRepository implements BookingsRepository {
       'Booking.SessionFull' => BookingFailure.sessionFull,
       'Booking.AlreadyBooked' => BookingFailure.alreadyBooked,
       'Session.NotBookable' || 'Session.NotFound' => BookingFailure.notBookable,
+      'Booking.NotAllowed' => BookingFailure.notAllowed,
+      'Idempotency.InProgress' => BookingFailure.inProgress,
       _ => BookingFailure.other,
     };
   }

@@ -1155,22 +1155,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/gyms/mine/dashboard': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['GymAdmin_GetDashboard']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/gyms/mine/join-code': {
         parameters: {
             query?: never
@@ -1179,6 +1163,22 @@ export interface paths {
             cookie?: never
         }
         get: operations['GymCheckInSetup_GetJoinCode']
+        put?: never
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/gyms/mine/dashboard': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['GymDashboard_GetDashboard']
         put?: never
         post?: never
         delete?: never
@@ -8254,28 +8254,6 @@ export interface operations {
             }
         }
     }
-    GymAdmin_GetDashboard: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfGymDashboardDto']
-                    'application/json': components['schemas']['BaseResponseOfGymDashboardDto']
-                    'text/json': components['schemas']['BaseResponseOfGymDashboardDto']
-                }
-            }
-        }
-    }
     GymCheckInSetup_GetJoinCode: {
         parameters: {
             query?: never
@@ -8294,6 +8272,28 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfJoinCodeDto']
                     'application/json': components['schemas']['BaseResponseOfJoinCodeDto']
                     'text/json': components['schemas']['BaseResponseOfJoinCodeDto']
+                }
+            }
+        }
+    }
+    GymDashboard_GetDashboard: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfGymDashboardDto']
+                    'application/json': components['schemas']['BaseResponseOfGymDashboardDto']
+                    'text/json': components['schemas']['BaseResponseOfGymDashboardDto']
                 }
             }
         }

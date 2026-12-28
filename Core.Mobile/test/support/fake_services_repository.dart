@@ -2,25 +2,20 @@ import 'package:gymhive/features/services/services_models.dart';
 import 'package:gymhive/infrastructure/api/bookings_api.dart'
     show GymDate, GymTime;
 
-/// the withdraw and cancel calls (still stubs, #511). The services are `ServiceCatalogRepository`, the sessions `SessionsRepository`, booking and My bookings `BookingsRepository`.
-abstract interface class ServicesRepository {
-  /// `POST /bookings/{id}/withdraw`: only while Requested.
-  Future<void> withdraw(String bookingId);
-
-  /// `POST /bookings/{id}/cancel`: asks staff to cancel an approved booking.
-  Future<void> requestCancel(String bookingId);
-}
-
-/// Stands in for the API. Three services: a class that needs approval, a
+/// Stands in for the API in tests only: the sample data behind the other fakes in this folder. Three services: a class that needs approval, a
 /// personal training service that needs approval, and a free class that does
 /// not. A note of `fail` makes the booking call fail with no connection.
-class FakeServicesRepository implements ServicesRepository {
+class FakeServicesRepository {
   FakeServicesRepository({
     this.latency = const Duration(milliseconds: 600),
+    this.cancelsOutright = false,
     DateTime? now,
   }) : _now = now ?? DateTime.now();
 
   final Duration latency;
+
+  /// True when a cancel is outside the cancel window: the booking is Cancelled at once, not CancelRequested.
+  final bool cancelsOutright;
   final DateTime _now;
 
   static GymDate _dateOf(DateTime d) => GymDate(d.year, d.month, d.day);
@@ -337,7 +332,6 @@ class FakeServicesRepository implements ServicesRepository {
     _bookings[_bookings.indexOf(booking)] = booking.withStatus(status);
   }
 
-  @override
   Future<void> withdraw(String bookingId) async {
     await Future<void>.delayed(latency);
     final booking = _find(bookingId);
@@ -347,13 +341,18 @@ class FakeServicesRepository implements ServicesRepository {
     _set(booking, BookingStatus.withdrawn);
   }
 
-  @override
-  Future<void> requestCancel(String bookingId) async {
+  Future<CancelOutcome> requestCancel(String bookingId) async {
     await Future<void>.delayed(latency);
     final booking = _find(bookingId);
     if (!booking.canCancel) {
       throw const BookingActionException(BookingActionFailure.notAllowed);
     }
-    _set(booking, BookingStatus.cancelRequested);
+    _set(
+      booking,
+      cancelsOutright ? BookingStatus.cancelled : BookingStatus.cancelRequested,
+    );
+    return cancelsOutright
+        ? CancelOutcome.cancelled
+        : CancelOutcome.cancelRequested;
   }
 }

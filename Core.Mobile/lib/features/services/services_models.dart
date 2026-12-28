@@ -4,7 +4,7 @@ import 'package:gymhive/infrastructure/api/bookings_api.dart'
 /// A group class or a one-to-one session (stub `ServiceKind`).
 enum ServiceKind { groupClass, personal }
 
-/// The eight booking statuses of the API (stub `BookingStatus`).
+/// The eight booking statuses of the API (stub `BookingStatus`), and [unknown] for one a newer server sends.
 enum BookingStatus {
   requested,
   approved,
@@ -14,6 +14,7 @@ enum BookingStatus {
   cancelled,
   attended,
   noShow,
+  unknown,
 }
 
 class Coach {
@@ -136,7 +137,15 @@ class BookingCreated {
   final GymTime time;
 }
 
-enum BookingFailure { sessionFull, alreadyBooked, notBookable, network, other }
+enum BookingFailure {
+  sessionFull,
+  alreadyBooked,
+  notBookable,
+  notAllowed,
+  inProgress,
+  network,
+  other,
+}
 
 class BookingException implements Exception {
   const BookingException(this.failure);
@@ -203,6 +212,9 @@ class MyBooking {
     canCancel: next == BookingStatus.approved,
   );
 }
+
+/// What a cancel did: outside the cancel window the booking is cancelled at once, inside it staff must decide.
+enum CancelOutcome { cancelled, cancelRequested }
 
 enum BookingActionFailure { notAllowed, network }
 

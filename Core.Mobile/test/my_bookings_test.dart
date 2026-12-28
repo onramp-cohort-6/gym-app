@@ -3,11 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
+import 'package:gymhive/features/services/sections/booking_card.dart';
+import 'package:gymhive/features/services/services_format.dart';
 import 'package:gymhive/features/services/services_providers.dart';
-import 'package:gymhive/features/services/services_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_bookings_repository.dart';
+import 'support/fake_services_repository.dart';
 
 final _now = DateTime(2030, 1, 1, 5);
 
@@ -20,7 +22,7 @@ class _Failing extends FakeServicesRepository {
 
 Future<void> openBookings(
   WidgetTester tester, {
-  ServicesRepository? repository,
+  FakeServicesRepository? repository,
   String language = 'en',
   String route = AppRoutes.bookings,
 }) async {
@@ -28,16 +30,9 @@ Future<void> openBookings(
       repository ?? FakeServicesRepository(latency: Duration.zero, now: _now);
   final container = ProviderContainer(
     overrides: [
-      servicesRepositoryProvider.overrideWithValue(fake),
       bookingsRepositoryProvider.overrideWithValue(
-        FakeBookingsRepository(
-          fake is FakeServicesRepository
-              ? fake
-              : FakeServicesRepository(latency: Duration.zero, now: _now),
-        ),
+        FakeBookingsRepository(fake),
       ),
-      // Withdraw and cancel are connected by #511; these tests run them on the fake.
-      bookingActionsAvailableProvider.overrideWithValue(true),
     ],
   );
   addTearDown(container.dispose);
@@ -65,6 +60,28 @@ void main() {
     expect(find.text('Approved'), findsOneWidget);
     expect(find.text('Request cancellation'), findsOneWidget);
     expect(find.text('Withdraw request'), findsNothing);
+  });
+
+  testWidgets('a booking card is read as one label, apart from its action', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await openBookings(tester);
+    final booking = tester
+        .widget<BookingCard>(find.byType(BookingCard))
+        .booking;
+    final time = gymDayAndTimeText(
+      tester.element(find.byType(BookingCard)),
+      booking.date,
+      booking.time,
+    );
+    final label = tester.getSemantics(find.text('Approved')).label;
+    expect(label, contains(booking.serviceName));
+    expect(label, contains('Coach ${booking.coachName!}'));
+    expect(label, contains(time));
+    expect(label, contains('Approved'));
+    expect(label, isNot(contains('Request cancellation')));
+    semantics.dispose();
   });
 
   testWidgets('pending shows Requested with Withdraw and no cancel', (

@@ -5,7 +5,6 @@ import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/services/services_models.dart';
 import 'package:gymhive/features/services/services_providers.dart';
-import 'package:gymhive/features/services/services_repository.dart';
 import 'package:gymhive/features/services/sessions_repository.dart';
 import 'package:gymhive/infrastructure/api/bookings_api.dart'
     show GymDate, GymTime, bookingsApiProvider;
@@ -13,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_api.dart';
 import 'support/fake_service_catalog_repository.dart';
+import 'support/fake_services_repository.dart';
 
 Map<String, Object?> _row(
   String id, {
@@ -114,6 +114,18 @@ void main() {
       // A day early, because the gym's day can be a day behind the phone's; 14 days ahead.
       expect(request.queryParameters, {'from': '21122026', 'to': '05012027'});
     });
+
+    test(
+      'lists the sessions soonest first, whatever order they come in',
+      () async {
+        final (repository, _) = _real([
+          _row('later', startsAt: '23122026 15:00:00', date: '23122026'),
+          _row('sooner'),
+        ]);
+        final sessions = await repository.sessions('s-1');
+        expect([for (final s in sessions) s.id], ['sooner', 'later']);
+      },
+    );
 
     test('keeps the gym-local day and time as they are', () async {
       final (repository, _) = _real([_row('x-1', myBookingStatus: 'Approved')]);

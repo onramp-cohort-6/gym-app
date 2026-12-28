@@ -2,6 +2,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'gym_member_status.dart';
 import 'workspace_kind.dart';
 
 part 'workspace_membership_response.g.dart';
@@ -21,6 +22,7 @@ class WorkspaceMembershipResponse {
     required this.isCurrent,
     required this.isWorkspaceActive,
     required this.kind,
+    required this.membershipStatus,
     this.displayName,
     this.logoUrl,
     this.timeZone,
@@ -65,6 +67,14 @@ class WorkspaceMembershipResponse {
   )
   final WorkspaceKind kind;
 
+  @JsonKey(
+    required: true,
+    disallowNullValue: true,
+    fromJson: WorkspaceMembershipResponse._read_membershipStatus,
+    toJson: WorkspaceMembershipResponse._write_membershipStatus,
+  )
+  final GymMemberStatus membershipStatus;
+
   @JsonKey(includeIfNull: false)
   final String? displayName;
 
@@ -94,6 +104,7 @@ class WorkspaceMembershipResponse {
     "isCurrent",
     "isWorkspaceActive",
     "kind",
+    "membershipStatus",
     "displayName",
     "logoUrl",
     "timeZone",
@@ -116,6 +127,12 @@ class WorkspaceMembershipResponse {
       WorkspaceKind.fromJson(value);
 
   static Object? _write_kind(WorkspaceKind value) => value.toJson();
+
+  static GymMemberStatus _read_membershipStatus(Object? value) =>
+      GymMemberStatus.fromJson(value);
+
+  static Object? _write_membershipStatus(GymMemberStatus value) =>
+      value.toJson();
 
   static bool _read_hasDashboardAccess(Object value) {
     final data = (value as ({Object? value})).value;
