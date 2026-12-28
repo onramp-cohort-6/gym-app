@@ -104,6 +104,18 @@ public sealed class JobDefinitionConfiguration : IEntityTypeConfiguration<JobDef
                 IsEnabled = true,
                 LogRetentionDays = 7,
                 MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.ComebackScanId,
+                Key = "ComebackScan",
+                Name = "Comeback scan",
+                Description = "Find members who stopped coming, using each gym's Comeback rules, and add them to the list staff approve",
+                CronExpression = "0 3 * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 30,
+                MaxLogLinesPerRun = 5000
             });
     }
 }
