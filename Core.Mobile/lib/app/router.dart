@@ -30,6 +30,8 @@ import 'package:gymhive/features/check_in/check_in_result_page.dart';
 import 'package:gymhive/features/create_post/create_post_page.dart';
 import 'package:gymhive/features/create_post/media_upload_page.dart';
 import 'package:gymhive/features/explore/explore_page.dart';
+import 'package:gymhive/features/gym_directory/gym_directory_page.dart';
+import 'package:gymhive/features/gym_directory/gym_profile_page.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_page.dart';
 import 'package:gymhive/features/home/home_page.dart';
 import 'package:gymhive/features/invite/invite_page.dart';
@@ -199,6 +201,12 @@ abstract final class AppRoutes {
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const forgotPassword = '/forgot-password';
+
+  /// The public gym directory. It needs no account (see [sessionRedirect]).
+  static const directory = '/directory';
+  static const directoryGymPattern = '/directory/:gymId';
+  static String directoryGym(String gymId) =>
+      _fill(directoryGymPattern, {'gymId': gymId});
   static const joinGym = '/join-gym';
   static const joinGymPending = '/join-gym/pending';
   static const gymSwitcher = '/gym-switcher';
@@ -266,6 +274,11 @@ abstract final class AppDeepLinks {
 @visibleForTesting
 String? sessionRedirect(SessionState session, String path) {
   if (path == AppRoutes.gallery) return null;
+  // The gym directory is public: open to anyone, with or without a gym.
+  if (path == AppRoutes.directory ||
+      path.startsWith('${AppRoutes.directory}/')) {
+    return null;
+  }
   final isAuthPath = AppRoutes._authPaths.contains(path);
 
   if (!session.signedIn) return isAuthPath ? null : AppRoutes.welcome;
@@ -694,6 +707,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.directory,
+        builder: (context, state) => const GymDirectoryPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.directoryGymPattern,
+        builder: (context, state) =>
+            GymProfilePage(gymId: state.pathParameters['gymId']!),
       ),
       GoRoute(
         path: AppRoutes.joinGym,

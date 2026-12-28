@@ -77,6 +77,13 @@ class JoinGymPage extends ConsumerWidget {
                   onPressed: notifier.reset,
                 ),
               ],
+              if (!showPreview) ...[
+                const SizedBox(height: AppSpacing.md),
+                TextButton(
+                  onPressed: () => context.push(AppRoutes.directory),
+                  child: Text(l10n.screenBrowseGyms),
+                ),
+              ],
             ],
           ),
         ),
