@@ -19,7 +19,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227175126_AddAiKnowledgeAssistantTables";
+    public override string LastMigrationId => "20261228092140_SizeKnowledgeEmbeddings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -846,7 +846,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Vector>("Embedding")
                     .IsRequired()
-                    .HasColumnType("vector");
+                    .HasColumnType("vector(1024)");
 
                 b.Property<string>("EmbeddingModel")
                     .IsRequired()
@@ -866,9 +866,14 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                var index = b.HasIndex("SearchText");
+                var index = b.HasIndex("Embedding");
 
-                NpgsqlIndexBuilderExtensions.HasMethod(index, "GIN");
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hnsw");
+                NpgsqlIndexBuilderExtensions.HasOperators(index, new[] { "vector_cosine_ops" });
+
+                var index0 = b.HasIndex("SearchText");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index0, "GIN");
 
                 b.HasIndex("WorkspaceId");
 

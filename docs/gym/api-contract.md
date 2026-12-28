@@ -242,6 +242,7 @@ Feature key: `gym.services`.
 **Services** (M3.1-B, #176; `GET /services`, `GET /services/{id}`, `POST`, `PUT` are real; `/services/{id}/sessions` is real since M3.4-E, #519):
 
 - No table links a service to a coach or a space, so both come from the service's upcoming `Scheduled` sessions: `coaches[]` is every coach of them (soonest first, `title` null until one is stored), `spaceName` is the space of the next one. A service without upcoming sessions has `coaches: []`, `spaceName: null`, `nextSession: null`.
+- `nextSession` carries `startsAt` (UTC) and `localDate` / `localStartTime`, the gym's wall clock. Show the local pair; do not convert `startsAt` to the phone's zone. Both are null only for a gym without a usable time zone.
 - `nextSession.spotsLeft` = capacity minus the places held (bookings `Approved`, `CancelRequested` or `Attended`), never below 0.
 - The list is newest first. `date` keeps the services with a session that has not started yet on that gym-local day, and `nextSession` is then the first of that day (422 `Gym.TimeZoneRequired` when the gym has no time zone).
 - An inactive service is 404 `Service.NotFound` without `services.manage`, like another gym's id.
@@ -404,8 +405,8 @@ Feature key: `gym.checkIn`.
 
 | Method | Route | Who | Request | Response | Errors |
 |---|---|---|---|---|---|
-| GET | `/me/points` | member | | balance, lifetimePoints, level (number, name, minLifetimePoints), nextLevel (same fields, null at the top), pointsToNextLevel, streakWeeks, bestStreakWeeks (`MemberPoints.BestStreakWeeks`, ER v4.2; the profile's streak card reads it here), weekVisits, weekTarget, weekDays[], weekBonuses[] (visits, points), activeDoubleWindow (name, endsAt, multiplier) | |
-| GET | `/me/points/transactions` | member | Cursor page; direction? (earned, spent) | id, occurredAt, points, reason, title, detail, originalPoints? (the amount before the daily cap cut it, null otherwise), multiplier? (2 inside a double-points window, null otherwise); ER v4.2 `PointTransactions` | |
+| GET | `/me/points` | member | | balance, lifetimePoints, level (number, name, minLifetimePoints), nextLevel (same fields, null at the top), pointsToNextLevel, streakWeeks, bestStreakWeeks (`MemberPoints.BestStreakWeeks`, ER v4.2; the profile's streak card reads it here), weekVisits, weekTarget, weekDays[], weekBonuses[] (visits, points), activeDoubleWindow (name, endsAt, multiplier) | 500 `Points.LevelsMissing` |
+| GET | `/me/points/transactions` | member | Cursor page; direction? (earned, spent) | id, occurredAt, points, reason, title, detail, originalPoints? (the amount before the daily cap cut it, null otherwise), multiplier? (2 inside a double-points window, null otherwise); ER v4.2 `PointTransactions` | 422 `Cursor.Invalid` |
 | GET | `/leaderboards` | member | period (month, all) | periodStart, periodEnd, entries[] (top 10: rank, userId, displayName, avatarUrl, levelName, points), me (rank, points, isHidden) | |
 | GET | `/point-rules` | `points.rules.manage` | | items[]: code, points, isEnabled | |
 | PUT | `/point-rules/{code}` | `points.rules.manage` | points, isEnabled | The updated rule | 404 `PointRule.NotFound` |

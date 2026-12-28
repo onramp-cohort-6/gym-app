@@ -18,6 +18,7 @@ class CreateMediaUploadCommand {
     required this.sizeBytes,
     required this.width,
     required this.height,
+    this.durationSeconds,
     this.additionalProperties = const {},
   });
 
@@ -59,12 +60,20 @@ class CreateMediaUploadCommand {
   )
   final int height;
 
+  @JsonKey(
+    includeIfNull: false,
+    fromJson: CreateMediaUploadCommand._read_durationSeconds,
+    toJson: CreateMediaUploadCommand._write_durationSeconds,
+  )
+  final int? durationSeconds;
+
   static const _knownKeys = <String>{
     "kind",
     "mimeType",
     "sizeBytes",
     "width",
     "height",
+    "durationSeconds",
   };
 
   @JsonKey(
@@ -89,6 +98,10 @@ class CreateMediaUploadCommand {
   static int _read_height(Object? value) => value as int;
 
   static Object? _write_height(int value) => value;
+
+  static int? _read_durationSeconds(Object? value) => value as int?;
+
+  static Object? _write_durationSeconds(int? value) => value;
 
   static Object? _extras(Map<Object?, Object?> map, String _) => {
     for (final entry in map.entries)

@@ -59,17 +59,21 @@ class Service {
   final NextSession? nextSession;
 }
 
-/// The next session of a service on the list (`NextSessionDto`). The API gives only the real start (UTC), so it is
-/// shown in the phone's time zone.
+/// The next session of a service on the list (`NextSessionDto`). [date] and [time] are the gym's wall clock and are
+/// shown as they are; both are null only for a gym without a time zone, then [startsAt] (UTC) is shown in the phone's.
 class NextSession {
   const NextSession({
     required this.id,
     required this.startsAt,
     required this.spotsLeft,
+    this.date,
+    this.time,
   });
 
   final String id;
   final DateTime startsAt;
+  final GymDate? date;
+  final GymTime? time;
   final int spotsLeft;
 }
 
