@@ -56,6 +56,7 @@ void main() {
             file.path.endsWith('.dart') &&
             const [
               'FakeAuthRepository',
+              'FakeProfileRepository',
               'FakeJoinGymRepository',
               'FakeSessionsRepository',
               'FakeBookingsRepository',

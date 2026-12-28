@@ -250,7 +250,7 @@
   "prefPush": "Push notifications",
   "prefPushHelper": "Bookings, partner requests, messages and club announcements.",
   "prefInApp": "In-app activity alerts",
-  "prefInAppHelper": "Likes, comments, badges and reservation reminders.",
+  "prefInAppHelper": "Likes, comments, new posts, badges and challenge results.",
   "preferencesSave": "Save preferences",
   "preferencesSaved": "Preferences saved.",
   "preferencesSaveError": "Could not save your preferences. Try again.",
