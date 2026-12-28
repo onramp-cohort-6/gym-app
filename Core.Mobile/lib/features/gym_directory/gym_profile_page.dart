@@ -112,9 +112,6 @@ class _JoinRequest extends ConsumerWidget {
         onCreateAccount: () => open(AppRoutes.signUp),
       );
     }
-    final repository = ref.watch(joinRequestRepositoryProvider);
-    if (repository == null) return const JoinRequestComingSoon();
-
     void openRequests() => context.push(AppRoutes.joinRequests);
     final send = ref.watch(sendJoinRequestProvider(gymId));
     final notifier = ref.read(sendJoinRequestProvider(gymId).notifier);

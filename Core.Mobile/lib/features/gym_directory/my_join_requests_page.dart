@@ -18,23 +18,15 @@ class MyJoinRequestsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final repository = ref.watch(joinRequestRepositoryProvider);
     return Scaffold(
       appBar: AppTopBar(title: l10n.screenJoinRequests),
-      body: SafeArea(
-        top: false,
-        child: repository == null
-            ? const AppStateView.comingSoon()
-            : _Requests(showSampleBanner: repository.usesSampleData),
-      ),
+      body: const SafeArea(top: false, child: _Requests()),
     );
   }
 }
 
 class _Requests extends ConsumerWidget {
-  const _Requests({required this.showSampleBanner});
-
-  final bool showSampleBanner;
+  const _Requests();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,7 +45,7 @@ class _Requests extends ConsumerWidget {
       if (!confirmed || !context.mounted) return;
       final failure = await ref
           .read(cancellingRequestsProvider.notifier)
-          .cancel(request.id);
+          .cancel(request);
       if (!context.mounted) return;
       showAppSnackBar(
         context,
@@ -74,10 +66,6 @@ class _Requests extends ConsumerWidget {
       AsyncData(:final value) => ListView(
         padding: const EdgeInsetsDirectional.all(AppSpacing.page),
         children: [
-          if (showSampleBanner) ...[
-            AppBanner(message: l10n.sampleDataMessage),
-            const SizedBox(height: AppSpacing.md),
-          ],
           for (final request in value) ...[
             JoinRequestCard(
               request: request,

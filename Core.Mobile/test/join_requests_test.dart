@@ -11,11 +11,18 @@ import 'package:gymhive/features/gym_directory/gym_directory_providers.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_repository.dart';
 import 'package:gymhive/features/gym_directory/join_requests_providers.dart';
 import 'package:gymhive/features/gym_directory/join_requests_repository.dart';
+import 'package:gymhive/features/gym_switcher/gym_switcher_models.dart';
+import 'package:gymhive/features/gym_switcher/gym_switcher_providers.dart';
+import 'package:gymhive/features/join_gym/join_gym_providers.dart';
+import 'package:gymhive/features/join_gym/join_gym_repository.dart';
 import 'package:gymhive/infrastructure/api/account_api.dart';
+import 'package:gymhive/infrastructure/api/notifications_api.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_auth_repository.dart';
+import 'support/fake_gym_switcher_repository.dart';
+import 'support/fake_join_request_repository.dart';
 
 const _signedOut = SessionState(
   signedIn: false,
@@ -68,9 +75,81 @@ class _Account implements AccountApi {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Counts how often the switcher's list is read.
+class _Gyms extends FakeGymSwitcherRepository {
+  _Gyms() : super(latency: Duration.zero);
+
+  int reads = 0;
+
+  @override
+  Future<List<GymMembership>> myGyms() {
+    reads++;
+    return super.myGyms();
+  }
+}
+
+/// The inbox with what staff decided about two requests.
+class _Inbox implements NotificationsApi {
+  _Inbox(this.reason);
+
+  final String reason;
+
+  @override
+  Future<NotificationPageResponse> inbox({
+    InboxFilter filter = InboxFilter.all,
+    NotificationType? type,
+    int? page,
+    int? pageSize,
+  }) async => NotificationPageResponse.fromJson({
+    'items': [
+      _notice(
+        'a',
+        'Join request update',
+        'Your request to join the gym was not approved: $reason',
+        0,
+      ),
+      _notice(
+        'b',
+        'Welcome to the gym',
+        'Your request to join the gym was approved.',
+        1,
+      ),
+    ],
+    'totalCount': 2,
+    'unreadCount': 0,
+    'page': 1,
+    'pageSize': 20,
+    'totalPages': 1,
+  });
+
+  static Map<String, Object?> _notice(
+    String id,
+    String title,
+    String body,
+    int type,
+  ) => {
+    'id': id,
+    'notificationId': 'n-$id',
+    'title': title,
+    'body': body,
+    'type': type,
+    'icon': null,
+    'link': null,
+    'metadata': null,
+    'isRead': true,
+    'readAt': null,
+    'isArchived': false,
+    'deliveredAt': '20122026 19:30:00',
+    'expiresAt': null,
+  };
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
-  required JoinRequestRepository? requests,
+  required JoinRequestRepository requests,
   SessionState session = _noGym,
   String? location,
   String language = 'en',
@@ -344,18 +423,6 @@ void main() {
     );
   });
 
-  testWidgets('without a data source both places say coming soon', (
-    tester,
-  ) async {
-    final container = await _pump(tester, requests: null, location: _profile);
-    expect(find.byType(AppStateView), findsOneWidget);
-    expect(_button('Request to join'), findsNothing);
-
-    container.read(routerProvider).go(AppRoutes.joinRequests);
-    await tester.pumpAndSettle();
-    expect(find.byType(AppStateView), findsOneWidget);
-  });
-
   testWidgets('in Arabic', (tester) async {
     await _pump(
       tester,
@@ -384,5 +451,139 @@ void main() {
     );
     await _tap(tester, find.text('My requests'));
     expect(find.text('No waiting requests'), findsOneWidget);
+  });
+
+  testWidgets('cancelling the awaited code join leaves the waiting screen', (
+    tester,
+  ) async {
+    final requests = FakeJoinRequestRepository(
+      latency: Duration.zero,
+      requests: [FakeJoinRequestRepository.sampleCodeRequest],
+    );
+    final container = await _pump(
+      tester,
+      requests: requests,
+      overrides: [
+        joinGymRepositoryProvider.overrideWithValue(
+          const FakeJoinGymRepository(latency: Duration.zero),
+        ),
+      ],
+    );
+    await tester.enterText(find.byType(TextFormField), 'APPROVE');
+    await _tap(tester, _button('Find gym'));
+    await _tap(tester, _button('Request to join'));
+    expect(_path(container), AppRoutes.joinGymPending);
+    expect(container.read(pendingGymProvider)?.gymId, 'g4');
+
+    await _tap(tester, find.text('My requests'));
+    await _tap(tester, _button('Cancel request'));
+    await _tap(tester, find.text('Cancel request').last);
+    expect(container.read(pendingGymProvider), isNull);
+    expect(
+      container.read(sessionProvider).membershipStatus,
+      MembershipStatus.none,
+    );
+
+    await _back(tester);
+    expect(_path(container), AppRoutes.joinGym);
+  });
+
+  testWidgets('cancelling another gym keeps the waiting screen', (
+    tester,
+  ) async {
+    final requests = FakeJoinRequestRepository(
+      latency: Duration.zero,
+      requests: [FakeJoinRequestRepository.sampleCodeRequest],
+    );
+    final container = await _pump(
+      tester,
+      requests: requests,
+      session: const SessionState(
+        signedIn: true,
+        membershipStatus: MembershipStatus.pending,
+      ),
+    );
+    container
+        .read(pendingGymProvider.notifier)
+        .set(const PendingGym(gymId: 'other', name: 'Other Gym'));
+    await _tap(tester, find.text('My requests'));
+    await _tap(tester, _button('Cancel request'));
+    await _tap(tester, find.text('Cancel request').last);
+
+    expect(container.read(pendingGymProvider)?.gymId, 'other');
+    expect(
+      container.read(sessionProvider).membershipStatus,
+      MembershipStatus.pending,
+    );
+  });
+
+  testWidgets('the switcher is read again after a send and a cancel', (
+    tester,
+  ) async {
+    final gyms = _Gyms();
+    final container = await _pump(
+      tester,
+      requests: _empty(),
+      session: const SessionState(
+        signedIn: true,
+        membershipStatus: MembershipStatus.active,
+      ),
+      overrides: [gymSwitcherRepositoryProvider.overrideWithValue(gyms)],
+    );
+    // Kept alive, as the switcher page is under a page opened from it.
+    final subscription = container.listen(myGymsProvider, (_, _) {});
+    addTearDown(subscription.close);
+    await tester.pumpAndSettle();
+    expect(gyms.reads, 1);
+
+    container.read(routerProvider).go(_profile);
+    await tester.pumpAndSettle();
+    await _tap(tester, _button('Request to join'));
+    expect(gyms.reads, 2);
+
+    await _tap(tester, _button('My requests'));
+    await _tap(tester, _button('Cancel request'));
+    await _tap(tester, find.text('Cancel request').last);
+    expect(gyms.reads, 3);
+  });
+
+  group('a member with no gym reads what staff decided', () {
+    // The longest reason staff can write (200 characters).
+    final reason =
+        'The class is full this month. ' * 6 + 'Come in January.....';
+
+    for (final status in [MembershipStatus.none, MembershipStatus.pending]) {
+      for (final (language, link) in [
+        ('en', 'Notifications'),
+        ('ar', 'الإشعارات'),
+      ]) {
+        testWidgets('${status.name}, $language', (tester) async {
+          final container = await _pump(
+            tester,
+            requests: _empty(),
+            session: SessionState(signedIn: true, membershipStatus: status),
+            language: language,
+            overrides: [
+              notificationsApiProvider.overrideWithValue(_Inbox(reason)),
+            ],
+          );
+          tester.view.physicalSize = const Size(320, 900);
+          await _tap(tester, find.text(link));
+          expect(_path(container), AppRoutes.notices);
+          expect(find.text('Join request update'), findsOneWidget);
+          final body = find.text(
+            'Your request to join the gym was not approved: $reason',
+          );
+          expect(body, findsOneWidget);
+          expect(tester.widget<Text>(body).maxLines, isNull);
+          expect(find.text('Welcome to the gym'), findsOneWidget);
+          expect(
+            find.text('Your request to join the gym was approved.'),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
   });
 }

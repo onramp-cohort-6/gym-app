@@ -55,7 +55,8 @@ void main() {
         if (file is File &&
             file.path.endsWith('.dart') &&
             (file.readAsStringSync().contains('FakeAuthRepository') ||
-                file.readAsStringSync().contains('FakeGymSwitcherRepository')))
+                file.readAsStringSync().contains('FakeGymSwitcherRepository') ||
+                file.readAsStringSync().contains('FakeJoinRequestRepository')))
           file.path,
     ];
 

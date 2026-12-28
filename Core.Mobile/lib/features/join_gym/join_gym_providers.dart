@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
+import 'package:gymhive/app/pending_gym_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/join_gym/join_gym_models.dart';
 import 'package:gymhive/features/join_gym/join_gym_repository.dart';
+
+export 'package:gymhive/app/pending_gym_provider.dart';
 
 final joinGymRepositoryProvider = Provider<JoinGymRepository>(
   (ref) => const FakeJoinGymRepository(),
@@ -107,35 +110,6 @@ class JoinGymNotifier extends Notifier<JoinState> {
 
   /// Back to the code field.
   void reset() => state = const JoinState.idle();
-}
-
-/// The gym whose approval the member is waiting for.
-class PendingGym {
-  const PendingGym({
-    required this.gymId,
-    required this.name,
-    this.logoUrl,
-    this.isRejected = false,
-  });
-
-  /// The gym id `POST /gyms/join` answered.
-  final String gymId;
-  final String name;
-  final String? logoUrl;
-
-  /// Staff declined the request.
-  final bool isRejected;
-}
-
-final pendingGymProvider = NotifierProvider<PendingGymNotifier, PendingGym?>(
-  PendingGymNotifier.new,
-);
-
-class PendingGymNotifier extends Notifier<PendingGym?> {
-  @override
-  PendingGym? build() => null;
-
-  void set(PendingGym? gym) => state = gym;
 }
 
 /// Asks what staff decided. Approved: the session becomes active. Rejected:

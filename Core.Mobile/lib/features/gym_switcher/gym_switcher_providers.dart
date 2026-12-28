@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
+import 'package:gymhive/app/memberships_changed_provider.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_models.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_repository.dart';
 import 'package:gymhive/infrastructure/api/auth_api.dart'
@@ -21,6 +22,8 @@ final myGymsProvider = FutureProvider.autoDispose<List<GymMembership>>((
 ) async {
   final activeId = ref.watch(activeGymIdProvider);
   final left = ref.watch(leftGymIdsProvider);
+  // A join request sent or cancelled changes which gyms wait.
+  ref.watch(membershipsChangedProvider);
   final gyms = await ref.watch(gymSwitcherRepositoryProvider).myGyms();
   return [
     for (final gym in gyms)
