@@ -1,7 +1,9 @@
 import 'package:gymhive/features/settings/settings_models.dart';
+import 'package:gymhive/infrastructure/api/account_api.dart';
 
 /// The account calls: `GET /account/profile`, `POST /users/me/change-password`,
-/// `GET /account/sessions`, `DELETE /account/sessions/{sessionId}`.
+/// `GET /account/sessions`, `DELETE /account/sessions/{sessionId}`. The app uses
+/// [RealSettingsRepository]; the fake lives in the tests.
 abstract interface class SettingsRepository {
   Future<AccountInfo> account();
 
@@ -17,48 +19,21 @@ abstract interface class SettingsRepository {
   Future<void> revokeSession(String sessionId);
 }
 
-/// Stands in for the API. The current password `wrong-password` is refused;
-/// anything else is accepted.
-class FakeSettingsRepository implements SettingsRepository {
-  FakeSettingsRepository({
-    this.latency = const Duration(milliseconds: 600),
-    DateTime? now,
-  }) : _sessions = [
-         SessionInfo(
-           sessionId: 's1',
-           createdAt: (now ?? DateTime.now()).subtract(
-             const Duration(minutes: 5),
-           ),
-           isCurrent: true,
-           userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 9)',
-         ),
-         SessionInfo(
-           sessionId: 's2',
-           createdAt: (now ?? DateTime.now()).subtract(const Duration(days: 2)),
-           isCurrent: false,
-           userAgent: 'Mozilla/5.0 (Linux; Android 14; Tablet)',
-         ),
-         SessionInfo(
-           sessionId: 's3',
-           createdAt: (now ?? DateTime.now()).subtract(const Duration(days: 9)),
-           isCurrent: false,
-           isSuspicious: true,
-           userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-         ),
-       ];
+/// The account over the API.
+class RealSettingsRepository implements SettingsRepository {
+  RealSettingsRepository(this._account);
 
-  final Duration latency;
-  List<SessionInfo> _sessions;
-
-  /// The password of the last successful change, so tests can check it.
-  String? lastNewPassword;
+  final AccountApi _account;
 
   @override
   Future<AccountInfo> account() async {
-    await Future<void>.delayed(latency);
-    return const AccountInfo(
-      email: 'alex.kareem@example.com',
-      username: 'alexkareem',
+    final dto = await _account.profile();
+    return AccountInfo(
+      email: dto.email ?? '',
+      name: [
+        dto.firstName,
+        dto.lastName,
+      ].map((part) => part.trim()).where((part) => part.isNotEmpty).join(' '),
     );
   }
 
@@ -67,25 +42,59 @@ class FakeSettingsRepository implements SettingsRepository {
     required String currentPassword,
     required String newPassword,
   }) async {
-    await Future<void>.delayed(latency);
-    if (currentPassword == 'wrong-password') {
-      throw const PasswordException(PasswordFailure.wrongCurrent);
+    try {
+      await _account.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+    } on ApiException catch (error) {
+      if (error.kind == ApiFailureKind.network) {
+        throw const PasswordException(PasswordFailure.offline);
+      }
+      if (error.code == 'Auth.InvalidCredentials') {
+        throw const PasswordException(PasswordFailure.wrongCurrent);
+      }
+      final rules = _brokenRules(error);
+      throw PasswordException(
+        rules.isEmpty ? PasswordFailure.unknown : PasswordFailure.refused,
+        rules: rules,
+      );
     }
-    lastNewPassword = newPassword;
   }
 
   @override
   Future<List<SessionInfo>> sessions() async {
-    await Future<void>.delayed(latency);
-    return List.unmodifiable(_sessions);
+    final sessions = await _account.sessions();
+    return [
+      for (final s in sessions)
+        SessionInfo(
+          sessionId: s.sessionId,
+          createdAt: s.createdAtUtc.toLocal(),
+          isCurrent: s.isCurrentSession,
+          userAgent: s.userAgent,
+          isSuspicious: s.isSuspicious,
+        ),
+    ];
   }
 
   @override
-  Future<void> revokeSession(String sessionId) async {
-    await Future<void>.delayed(latency);
-    _sessions = [
-      for (final s in _sessions)
-        if (s.sessionId != sessionId) s,
-    ];
-  }
+  Future<void> revokeSession(String sessionId) =>
+      _account.revokeSession(sessionId);
+
+  static const _rules = {
+    'Password.TooShort': PasswordRule.tooShort,
+    'Password.TooLong': PasswordRule.tooLong,
+    'Password.NoUppercase': PasswordRule.uppercase,
+    'Password.NoLowercase': PasswordRule.lowercase,
+    'Password.NoDigit': PasswordRule.digit,
+    'Password.NoSpecial': PasswordRule.special,
+    'Auth.PasswordUnchanged': PasswordRule.unchanged,
+  };
+
+  /// Each field message of the server starts with its code (`Password.NoDigit: ...`). Only the code is read: the
+  /// text is English.
+  static Set<PasswordRule> _brokenRules(ApiException error) => {
+    for (final messages in error.fieldErrors.values)
+      for (final message in messages) ?_rules[message.split(':').first.trim()],
+  };
 }
