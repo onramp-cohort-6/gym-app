@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>GYMHIVE — تحميل التطبيق | Download</title>
+  <meta name="theme-color" content="#191f28">
+  <meta name="description" content="GYMHIVE: book sessions, check in, join challenges and stay close to your gym.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2 58 17v30L32 62 6 47V17Z' fill='%23ea0142'/%3E%3C/svg%3E">
+  <style>
+    /* Colours, radii and fonts of the mobile app (Core.Mobile/lib/kit/theme). The app is dark only. */
+    @font-face { font-family: "Barlow Condensed"; font-weight: 800; font-display: swap; src: url("fonts/BarlowCondensed-ExtraBold.ttf"); }
+    @font-face { font-family: "Plex Arabic"; font-weight: 400; font-display: swap; src: url("fonts/IBMPlexSansArabic-Regular.ttf"); }
+    @font-face { font-family: "Plex Arabic"; font-weight: 600; font-display: swap; src: url("fonts/IBMPlexSansArabic-SemiBold.ttf"); }
+    :root { color-scheme: dark; --bg: #191f28; --surface: #222a35; --elevated: #2c3542; --text: #fff; --muted: #a5afbd; --primary: #ea0142; --accent: #ff527b; --border: #343d49; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 1.5rem 1rem; background: var(--bg); color: var(--text); font: 1rem/1.65 "Plex Arabic", system-ui, sans-serif; }
+    main { max-width: 27rem; margin: 0 auto; text-align: center; }
+    section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+    header { margin-bottom: 1.25rem; }
+    header svg { width: 4.5rem; height: 4.5rem; }
+    h1, h2 { font-family: "Barlow Condensed", "Plex Arabic", sans-serif; font-weight: 800; line-height: 1.2; }
+    h1 { margin: .5rem 0 0; font-size: 2.75rem; letter-spacing: .04em; }
+    h2 { margin: 0 0 .75rem; font-size: 1.4rem; }
+    [lang="ar"] h2, h2:lang(ar) { font-family: "Plex Arabic", sans-serif; font-weight: 600; font-size: 1.15rem; }
+    p { margin: .5rem 0; }
+    ul { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+    ul li span { display: block; }
+    ul li { background: var(--elevated); border-radius: 8px; padding: .6rem; font-weight: 600; font-size: .95rem; }
+    ul li span + span { color: var(--muted); font-weight: 400; font-size: .85rem; }
+    ol { text-align: start; padding-inline-start: 1.25rem; margin: 0; }
+    .button { display: flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .75rem; margin-top: .6rem; border: 1px solid transparent; border-radius: 8px; background: var(--primary); color: #fff; font-weight: 600; text-decoration: none; }
+    .button.secondary { background: transparent; border-color: var(--border); }
+    .button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .qr { width: 12rem; max-width: 100%; margin: 1.25rem auto 0; background: #fff; padding: .6rem; border-radius: 12px; }
+    .qr svg { display: block; width: 100%; height: auto; }
+    .muted { color: var(--muted); font-size: .9rem; }
+    .owner { border-color: var(--primary); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2 58 17v30L32 62 6 47V17Z" fill="#ea0142"/><g fill="#fff"><rect x="20" y="29" width="24" height="6"/><rect x="15" y="21" width="7" height="22" rx="2"/><rect x="42" y="21" width="7" height="22" rx="2"/><rect x="11" y="26" width="4" height="12" rx="1.5"/><rect x="49" y="26" width="4" height="12" rx="1.5"/></g></svg>
+    <h1 lang="en" dir="ltr">GYMHIVE</h1>
+    <p>ناديك في تطبيق واحد<br><span class="muted" dir="ltr" lang="en">Your gym, in one app</span></p>
+  </header>
+  <section>
+    <p>تواصل مع مجتمع ناديك، وانضم إلى تحديات الشهر، وسجّل حضورك عند الاستقبال، واحجز جلساتك في مكان واحد.</p>
+    <p class="muted" dir="ltr" lang="en">Connect with your local gym community, join monthly challenges, check in at the front desk, and book sessions in one place.</p>
+    <ul>
+      <li><span>حجز الجلسات</span><span lang="en" dir="ltr">Book sessions</span></li>
+      <li><span>التحديات والنقاط</span><span lang="en" dir="ltr">Challenges &amp; points</span></li>
+      <li><span>تسجيل الحضور</span><span lang="en" dir="ltr">Check-in</span></li>
+      <li><span>مجتمع النادي</span><span lang="en" dir="ltr">Gym community</span></li>
+    </ul>
+  </section>
+  <section>
+    <a class="button" href="gymhive.apk" download>تحميل لأندرويد · Download for Android</a>
+    <p class="muted"><span dir="ltr">{{SIZE_MB}} MB · Android 7.0+ · {{BUILD_DATE}}</span><br>تاريخ الإصدار · Build date</p>
+    <div class="qr" role="img" aria-label="QR code: https://downloads.yasserbr.dev/gymhive.apk">{{QR}}</div>
+    <p class="muted">امسح الرمز بهاتفك · Scan with your phone</p>
+  </section>
+  <section>
+    <h2>طريقة التثبيت</h2>
+    <ol>
+      <li>اضغط «تحميل لأندرويد» وانتظر انتهاء التنزيل.</li>
+      <li>افتح الملف <span dir="ltr">gymhive.apk</span> من الإشعارات أو من مجلد التنزيلات.</li>
+      <li>إذا طُلب منك، اسمح للمتصفح بتثبيت التطبيقات من مصادر غير معروفة.</li>
+      <li>اضغط «تثبيت». إذا ظهر تحذير Play Protect، اختر «التثبيت على أي حال».</li>
+    </ol>
+  </section>
+  <section dir="ltr" lang="en">
+    <h2>How to install</h2>
+    <ol>
+      <li>Tap “Download for Android” and wait for the download to finish.</li>
+      <li>Open <b>gymhive.apk</b> from the notification or the Downloads folder.</li>
+      <li>If asked, allow your browser to install unknown apps.</li>
+      <li>Tap “Install”. If Play Protect warns you, choose “Install anyway”.</li>
+    </ol>
+  </section>
+  <section class="owner">
+    <h2 lang="ar">هل تملك نادياً رياضياً؟</h2>
+    <h2 lang="en" dir="ltr">Are you a gym owner?</h2>
+    <p class="muted">تواصل معنا · Contact us</p>
+    <a class="button" dir="ltr" href="https://wa.me/{{WHATSAPP_DIGITS}}?text=Hello%2C%20I%20own%20a%20gym%20and%20I%27d%20like%20to%20know%20more%20about%20GYMHIVE." target="_blank" rel="noopener">WhatsApp&nbsp;{{WHATSAPP_LABEL}}</a>
+    <!--email_off-->
+    <a class="button secondary" href="mailto:{{EMAIL}}?subject=GYMHIVE%20for%20my%20gym"><span dir="ltr">{{EMAIL}}</span></a>
+    <!--/email_off-->
+  </section>
+  <p class="muted">لأجهزة أندرويد فقط، وليس للآيفون<br><span dir="ltr">Android only, not for iPhone</span></p>
+</main>
+</body>
+</html>

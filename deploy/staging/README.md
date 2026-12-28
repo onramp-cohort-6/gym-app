@@ -32,3 +32,16 @@ IMAGE_MIGRATOR=ghcr.io/onramp-cohort-6/gym-app-migrator:tree-<hash> \
 
 The packages are private: log in first (`docker login ghcr.io`) with a `read:packages` token, or pass
 `GHCR_USER` and `GHCR_TOKEN`.
+
+## Android app download
+
+`deploy/publish-apk.sh` builds the release APK against this stack and publishes it with a landing page to
+the public R2 bucket `gymhive-downloads` (never a media bucket):
+`https://downloads.yasserbr.dev/index.html` and `/gymhive.apk`.
+
+Needs `fvm`, the Android SDK, a JDK 21 or newer (`APK_JAVA_HOME` if it is not under `~/development`),
+Node, and `npx wrangler login` once. The APK is signed with the computer's Android debug key, so publish
+from one computer and keep a copy of `~/.android/debug.keystore`.
+
+The page's contact buttons need `CONTACT_WHATSAPP` (for example `+961 00 000 000`) and `CONTACT_EMAIL`, set in
+the environment or in `~/secrets/gymhive/contact.env`. Neither belongs in Git.
