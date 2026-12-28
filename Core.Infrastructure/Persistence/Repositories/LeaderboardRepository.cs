@@ -63,11 +63,13 @@ public sealed class LeaderboardRepository(CoreDbContext dbContext) : ILeaderboar
         return new LeaderboardStanding(ahead + 1, points, false);
     }
 
-    /// <summary>Ranked members with their points in the window: members only, active, not opted out, more than 0 points.</summary>
+    /// <summary>Ranked members with their points in the window: members only, active (membership and account), not opted out, more than 0 points.</summary>
     private IQueryable<Scored> Ranked(Guid workspaceId, LeaderboardWindow window)
     {
         var eligible = dbContext.WorkspaceMemberships.AsNoTracking()
             .Where(m => m.WorkspaceId == workspaceId && m.Status == MembershipStatus.Active && m.IsActive && m.RoleId == GymRoles.MemberId)
+            // Deleting or deactivating an account leaves the membership Active, so the account itself is checked too.
+            .Where(m => m.User.IsActive && !m.User.IsDeleted)
             .Where(m => !dbContext.MemberProfiles.Any(p => p.WorkspaceMembershipId == m.Id && !p.ShowOnLeaderboard))
             .Select(m => m.UserId);
 

@@ -1,4 +1,9 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Core.Application.Common.GymTime;
+using Core.Application.Common.Interfaces;
+using Core.Infrastructure.Caching;
 using Core.Application.Features.Points.Contracts;
 using Core.Application.Features.Points.Queries.GetLeaderboard;
 using Core.Domain.Gyms;
@@ -16,7 +21,7 @@ namespace Core.Test;
 /// is the gym-local month and counts earned points only, and every number stays inside the caller's gym.
 /// </summary>
 [Collection("Integration")]
-public sealed class LeaderboardTests(PgContainerFixture pg) : IntegrationTestBase(pg)
+public sealed class LeaderboardTests(PgContainerFixture pg, RedisFixture redis) : IntegrationTestBase(pg), IClassFixture<RedisFixture>
 {
     private async Task<Guid> SeedGymAsync(string zone = "Asia/Beirut")
     {
@@ -159,5 +164,53 @@ public sealed class LeaderboardTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.Empty(board.Entries);
         Assert.Equal(new LeaderboardMeDto(null, 0, false), board.Me);
         Assert.Equal(new LeaderboardMeDto(null, 500, true), (await ReadAsync(gym, coach, LeaderboardPeriod.Month)).Me);
+    }
+
+    /// <summary>A deleted or deactivated account keeps an Active membership, but never shows on the board (name and photo included), and the people below move up.</summary>
+    [Fact]
+    public async Task Deleted_and_deactivated_accounts_are_not_ranked()
+    {
+        var gym = await SeedGymAsync();
+        var ana = await SeedMemberAsync(gym, "Ana", 900);
+        var gone = await SeedMemberAsync(gym, "Gone", 800);
+        var off = await SeedMemberAsync(gym, "Off", 700);
+        var cy = await SeedMemberAsync(gym, "Cy", 500);
+        await using (var db = SeedDb())
+        {
+            await db.Users.Where(u => u.Id == gone.Id).ExecuteUpdateAsync(u => u.SetProperty(x => x.IsDeleted, true));
+            await db.Users.Where(u => u.Id == off.Id).ExecuteUpdateAsync(u => u.SetProperty(x => x.IsActive, false));
+        }
+
+        var all = await ReadAsync(gym, cy, LeaderboardPeriod.All);
+
+        Assert.Equal([ana.Id, cy.Id], all.Entries.Select(e => e.UserId));
+        Assert.Equal(new LeaderboardMeDto(2, 500, false), all.Me);
+    }
+
+    /// <summary>With a real Redis: the second read of the top 10 comes from the cache (a row added behind its back is not seen), and an earn through the ledger clears it at once.</summary>
+    [Fact]
+    public async Task Cached_top_ten_is_cleared_by_an_earn()
+    {
+        using var cache = new RedisAuthCache(
+            Options.Create(new RedisCacheOptions { ConnectionString = redis.ConnectionString, KeyPrefix = Uid(), TtlSeconds = 60 }),
+            NullLogger<RedisAuthCache>.Instance);
+        AuthCacheOverride = cache;
+        var gym = await SeedGymAsync();
+        await SeedMemberAsync(gym, "Ana", 900);
+        var cy = await SeedMemberAsync(gym, "Cy", 500);
+
+        Assert.Equal(2, (await ReadAsync(gym, cy, LeaderboardPeriod.All)).Entries.Count);
+
+        await SeedMemberAsync(gym, "Dee", 700); // written straight to the database: only a cleared cache can show it
+        Assert.Equal(2, (await ReadAsync(gym, cy, LeaderboardPeriod.All)).Entries.Count);
+
+        await using (var ctx = As(cy.Id, cy.Email!, workspaceId: gym))
+        {
+            var earned = await ctx.Get<IPointsLedger>().EarnAsync(new PointsEarnRequest(
+                gym, cy.Id, 5, PointReason.StaffAward, Guid.NewGuid().ToString(), DateTimeOffset.UtcNow, new DateOnly(2026, 12, 27), CountsTowardCap: false));
+            Assert.True(earned.IsSuccess);
+        }
+
+        Assert.Equal(3, (await ReadAsync(gym, cy, LeaderboardPeriod.All)).Entries.Count);
     }
 }

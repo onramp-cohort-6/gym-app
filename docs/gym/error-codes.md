@@ -36,7 +36,7 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Member.NotPending` | 409 | M1 | Staff | This join request was already decided. | تم البت في طلب الانضمام هذا بالفعل. |
 | `JoinRequests.StatusInvalid` | 422 | M1 | Staff | Status must be Pending or Rejected. | يجب أن تكون الحالة قيد الانتظار أو مرفوضة. |
 | `Gym.SettingsNotFound` | 404 | M4 | Staff | This gym has no settings yet. | لا توجد إعدادات لهذا النادي بعد. |
-| `Gym.TimeZoneRequired` | 422 | M4 | Member | This gym has no time zone yet, so the monthly leaderboard cannot be shown. Ask the gym to set one. | لم يحدد هذا النادي منطقة زمنية بعد، لذلك لا يمكن عرض لوحة الصدارة الشهرية. اطلب من النادي تحديدها. |
+| `Gym.TimeZoneRequired` | 422 | M4 | Member | This gym has no time zone yet, so this cannot be shown. Ask the gym to set one. | لم يحدد هذا النادي منطقة زمنية بعد، لذلك لا يمكن عرض هذا. اطلب من النادي تحديدها. |
 | `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |
 | `Service.NotFound` | 404 | M3 | Member, staff | This service is not available. | هذه الخدمة غير متاحة. |
 | `Booking.SessionFull` | 409 | M3 | Member, staff | This session is full. Pick another slot. | هذه الجلسة مكتملة. اختر وقتًا آخر. |
