@@ -443,4 +443,93 @@ void main() {
       expect(lost, 0);
     });
   });
+
+  group('a gym switch while a request waits for its token', () {
+    String inGym(String gym, String tag, [Duration? lives]) =>
+        fakeJwt(now.add(lives ?? const Duration(minutes: 15)), tag, gym);
+
+    final cancelled = throwsA(
+      isA<ApiException>().having((e) => e.kind, 'kind', ApiFailureKind.client),
+    );
+
+    /// A session in gym A whose token needs a renewal, with a switch to [to] held at the API.
+    Future<(Completer<NativeSession>, Future<void>)> switchInFlight({
+      String to = 'gym-b',
+    }) async {
+      await tokens.start(
+        sessionOf(
+          inGym('gym-a', 'old', const Duration(seconds: 30)),
+          'refresh-0',
+        ),
+      );
+      final gate = Completer<NativeSession>();
+      onSwitch = (_, _) => gate.future;
+      onRefresh = (_) async => sessionOf(inGym(to, 'renewed'), 'refresh-2');
+      final switched = tokens.switchTo(to);
+      await Future<void>.delayed(Duration.zero);
+      return (gate, switched);
+    }
+
+    test('it is cancelled, not given the new gym token', () async {
+      final (gate, switched) = await switchInFlight();
+
+      final waiting = expectLater(tokens.accessToken(), cancelled);
+      gate.complete(sessionOf(inGym('gym-b', 'sw'), 'refresh-1'));
+
+      await switched;
+      await waiting;
+    });
+
+    test(
+      'it is cancelled when the app was opened offline and had no token yet',
+      () async {
+        store.value = 'stored';
+        onRefresh = (_) async => throw offline;
+        await expectLater(tokens.restore(), throwsA(isA<ApiException>()));
+        onRefresh = (_) async => sessionOf(inGym('gym-b', 'r'), 'refresh-2');
+        final gate = Completer<NativeSession>();
+        onSwitch = (_, _) => gate.future;
+        final switched = tokens.switchTo('gym-b');
+        await pumpEventQueue();
+
+        final waiting = expectLater(tokens.accessToken(), cancelled);
+        gate.complete(sessionOf(inGym('gym-b', 'sw'), 'refresh-1'));
+
+        await switched;
+        await waiting;
+      },
+    );
+
+    test('a request made after the switch gets the new gym token', () async {
+      final (gate, switched) = await switchInFlight();
+      gate.complete(sessionOf(inGym('gym-b', 'sw'), 'refresh-1'));
+      await switched;
+
+      final token = await tokens.accessToken();
+
+      expect(accessTokenWorkspace(token!), 'gym-b');
+    });
+
+    test('a switch to the same gym does not cancel it', () async {
+      final (gate, switched) = await switchInFlight(to: 'gym-a');
+
+      final waiting = tokens.accessToken();
+      gate.complete(sessionOf(inGym('gym-a', 'sw'), 'refresh-1'));
+      await switched;
+
+      expect(accessTokenWorkspace((await waiting)!), 'gym-a');
+    });
+
+    test('a switch that fails does not cancel it', () async {
+      final (gate, switched) = await switchInFlight();
+      onRefresh = (_) async => sessionOf(inGym('gym-a', 'n'), 'refresh-1');
+
+      final waiting = tokens.accessToken();
+      final failed = expectLater(switched, throwsA(isA<ApiException>()));
+      gate.completeError(offline);
+      await failed;
+
+      expect(accessTokenWorkspace((await waiting)!), 'gym-a');
+    });
+  });
 }

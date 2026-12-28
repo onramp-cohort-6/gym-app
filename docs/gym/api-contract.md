@@ -237,7 +237,7 @@ Feature key: `gym.services`.
 - A session is `startsAt` + the service's duration. `spaceId` is optional and must be an active space of this gym (else 404 `Space.NotFound`); a space holds `concurrentSessions` overlapping sessions. A coach has one session at a time.
 - `repeatUntil` makes a weekly series: sessions for the same weekday on 4 consecutive weeks (fewer when `repeatUntil` is earlier). If any week fails a rule nothing is created. A job that adds more weeks is not built.
 - Create and move lock the coach and the space (advisory lock, one transaction), so two requests for the same coach cannot both pass the busy check. Move keeps the session length; a null coach, space or capacity keeps the current one; capacity cannot go below the places taken.
-- Cancel marks the session and every open booking `Cancelled`. `notifyMembers` calls `IGymNotifier`; until M10.1-B (#174) that only logs, so members are NOT told yet.
+- Cancel marks the session and every open booking `Cancelled`. `notifyMembers` calls `IGymNotifier` (M10.1-B): each member gets an in-app notification and a push, following their two switches in that gym.
 
 **Services** (M3.1-B, #176; `GET /services`, `GET /services/{id}`, `POST`, `PUT` are real; `/services/{id}/sessions` is real since M3.4-E, #519):
 
@@ -253,7 +253,7 @@ Feature key: `gym.services`.
 - Both take the session row lock first (like booking and approving) and read the booking again under it, so two cancels of one booking, or a cancel and an approval, run in turn.
 - Withdraw: only a `Requested` booking whose session is `Scheduled` and has not started, else 409 `Booking.WithdrawNotAllowed`. The booking becomes `Withdrawn` and the member can ask again.
 - Cancel: only an `Approved` booking (a Requested one is withdrawn instead) whose session is `Scheduled` and has not started, else 409 `Booking.CancelNotAllowed`. More than `BookingCancelWindowHours` before the start (the gym setting, 12 when the gym has no settings row) it becomes `Cancelled` at once and the place is free; at or inside the window it becomes `CancelRequested`, still holds its place, and staff decide with `PUT /bookings/{id}/status`. A second cancel of a `CancelRequested` booking is 409.
-- Staff are not notified of a cancel request yet (`IGymNotifier` only logs until M10.1-B, #174); they find it in the bookings list.
+- Staff are not notified of a cancel request yet (the notice to staff is not built); they find it in the bookings list.
 - Both are activity-logged (`Booking` / `Withdrawn`, `Cancelled`, `CancelRequested`). Neither uses the Idempotency-Key: a repeat is a 409.
 
 `GET /services/{id}/sessions` (M3.4-E, #519), any member, `gym.services`:
@@ -279,7 +279,7 @@ Attendance has no route of its own: the server marks a booking Attended when the
 | Attended | NoShow | after the start only (correction) | frees the place |
 | NoShow | Attended | after the start only (correction) | needs a free place |
 
-Rejected, Withdrawn and Cancelled are final. A place is held by Approved, CancelRequested and Attended. A move that needs a free place answers 409 `Session.NotBookable` when the session is not Scheduled (or a Requested booking is approved after the start), and 409 `Booking.SessionFull` only when the session is really full. Every move stores `decidedBy`, `decidedAt` and the trimmed `note` (at most 500 characters, 422 otherwise). Approval, rejection and a cancel by staff call `IGymNotifier`; until M10.1-B (#174) that only logs, so members are NOT told yet. The route takes no `Idempotency-Key`: repeating a move is 409 `Booking.InvalidStatusMove`.
+Rejected, Withdrawn and Cancelled are final. A place is held by Approved, CancelRequested and Attended. A move that needs a free place answers 409 `Session.NotBookable` when the session is not Scheduled (or a Requested booking is approved after the start), and 409 `Booking.SessionFull` only when the session is really full. Every move stores `decidedBy`, `decidedAt` and the trimmed `note` (at most 500 characters, 422 otherwise). Approval, rejection and a cancel by staff call `IGymNotifier` (M10.1-B): the member gets an in-app notification and a push, following their two switches in that gym. A person whose join request was rejected is told too (the notice opts in to people with an inactive membership row). The route takes no `Idempotency-Key`: repeating a move is 409 `Booking.InvalidStatusMove`.
 
 ### M8 General channel and chats list (F22)
 
@@ -440,6 +440,8 @@ Feature key: `gym.shop`.
 | POST | `/shop/reservations/{id}/fulfil` | `shop.fulfil` | | id, status (Collected), collectedAt | 404 `Shop.ReservationNotFound`, 409 `Shop.ReservationNotOpen` |
 
 Products and categories are switched off with isActive, never deleted, because old reservations point to them.
+
+A product's `photoUrl` is set only once its photo is `Ready` (the processing worker replaces the original); a photo that is `Uploaded` or `Processing` can already be saved on a product and shows as null until then. A sold-out product stays in the list with `isInStock: false`. A member never sees a switched-off product (404 `Shop.ItemNotFound` on its detail). Switching a category off does not hide its products: they stay visible while the product itself is active.
 
 ### M10 Notifications (F07)
 

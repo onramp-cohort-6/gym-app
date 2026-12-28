@@ -16,10 +16,10 @@ public enum MediaStatus
     /// <summary>The client said it finished and the stored object matches what was declared (checked with a HEAD request).</summary>
     Uploaded = 2,
 
-    /// <summary>A worker is validating and re-encoding the file. Not set by this slice yet.</summary>
+    /// <summary>A worker is validating and re-encoding the file.</summary>
     Processing = 3,
 
-    /// <summary>Safe to show. Set only by the processing worker (not built yet).</summary>
+    /// <summary>Safe to show. Set only by the processing worker.</summary>
     Ready = 4,
 
     /// <summary>Rejected (wrong type, too large, never uploaded); the reason is in <see cref="MediaAsset.FailureReason"/>.</summary>
@@ -53,6 +53,9 @@ public sealed class MediaAsset : AuditableEntity, IGymScoped
     public int? DurationSeconds { get; set; }
     public string? MultipartUploadId { get; set; }
     public int AttemptCount { get; set; }
+
+    /// <summary>No worker may claim the asset before this: the lease of a running attempt, or the wait before a retry.</summary>
+    public DateTimeOffset? LockedUntil { get; set; }
     public string? FailureReason { get; set; }
     public DateTimeOffset? ReadyAt { get; set; }
 }

@@ -84,6 +84,7 @@ final _screens = <(String, SessionState)>[
   (AppRoutes.coachPlan('cp1'), _active),
   (AppRoutes.coachBookingsFor('cp1'), _active),
   (AppRoutes.reel('p1'), _active),
+  (AppRoutes.story('s1'), _active),
   (AppRoutes.reportContent(type: 'post', targetId: 'p1'), _active),
   (AppRoutes.notifications, _active),
   (AppRoutes.leaderboard, _active),
