@@ -38,6 +38,9 @@ import 'models/base_response_of_list_response_of_member_lookup_dto.dart'
 import 'models/base_response_of_member_profile_dto.dart'
     as models
     show BaseResponseOfMemberProfileDto;
+import 'models/base_response_of_member_removed_dto.dart'
+    as models
+    show BaseResponseOfMemberRemovedDto;
 import 'models/base_response_of_my_profile_dto.dart'
     as models
     show BaseResponseOfMyProfileDto;
@@ -60,6 +63,7 @@ import 'models/join_gym_by_code_command.dart'
 import 'models/join_preview_request.dart' as models show JoinPreviewRequest;
 import 'models/leave_gym_request.dart' as models show LeaveGymRequest;
 import 'models/reject_join_request.dart' as models show RejectJoinRequest;
+import 'models/remove_member_request.dart' as models show RemoveMemberRequest;
 import 'models/set_content_hidden_request.dart'
     as models
     show SetContentHiddenRequest;
@@ -277,7 +281,8 @@ class M1IdentityAndGymsClient {
     );
   }
 
-  Future<models.BaseResponseOfListResponseOfMemberLookupDto> gymAdminLookup({
+  Future<models.BaseResponseOfListResponseOfMemberLookupDto>
+  gymMemberLookupLookup({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"Bearer": []},
@@ -436,6 +441,53 @@ class M1IdentityAndGymsClient {
       cancelToken: cancelToken,
     );
     return models.BaseResponseOfJoinDecisionDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfMemberRemovedDto> gymJoinRequestsRemoveMember({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+    models.RemoveMemberRequest? body,
+    bool sendNullBody = false,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/members/" + Uri.encodeComponent(userId) + "/remove",
+      options: _options,
+      data: body == null && !sendNullBody ? null : convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfMemberRemovedDto.fromJson(
       response.data as Map<String, Object?>,
     );
   }

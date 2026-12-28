@@ -48,4 +48,16 @@ void main() {
 
     expect(offenders, isEmpty);
   });
+
+  test('the app never uses the fake auth repository (tests only)', () {
+    final offenders = [
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File &&
+            file.path.endsWith('.dart') &&
+            file.readAsStringSync().contains('FakeAuthRepository'))
+          file.path,
+    ];
+
+    expect(offenders, isEmpty);
+  });
 }

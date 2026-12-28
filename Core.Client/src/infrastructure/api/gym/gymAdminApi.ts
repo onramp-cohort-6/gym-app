@@ -17,6 +17,7 @@ export type MemberLookupDto = GymSchema<'MemberLookupDto'>
 export type MemberProfileDto = GymSchema<'MemberProfileDto'>
 export type JoinRequestRowDto = GymSchema<'JoinRequestRowDto'>
 export type JoinDecisionDto = GymSchema<'JoinDecisionDto'>
+export type MemberRemovedDto = GymSchema<'MemberRemovedDto'>
 export type ContentHiddenDto = GymSchema<'ContentHiddenDto'>
 export type GymDashboardDto = GymSchema<'GymDashboardDto'>
 export type JoinCodeDto = GymSchema<'JoinCodeDto'>
@@ -111,5 +112,15 @@ export function apiRejectJoinRequest(
     return call('post', '/api/v1/gyms/mine/members/{userId}/reject', {
         params: { userId },
         body: { reason },
+    })
+}
+
+export function apiRemoveGymMember(
+    userId: string,
+    hideContent = false,
+): Promise<MemberRemovedDto> {
+    return call('post', '/api/v1/gyms/mine/members/{userId}/remove', {
+        params: { userId },
+        body: { hideContent },
     })
 }

@@ -60,6 +60,9 @@ public sealed class MediaProcessingTests(PgContainerFixture pg) : IntegrationTes
             return Task.CompletedTask;
         }
 
+        public Task<Func<string, string>?> GetPublicUrlBuilderAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<Func<string, string>?>(null);
+
         public Task DeleteObjectAsync(string objectKey, CancellationToken cancellationToken = default)
         {
             Objects.TryRemove(objectKey, out _);
