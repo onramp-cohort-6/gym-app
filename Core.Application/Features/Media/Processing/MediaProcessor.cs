@@ -12,6 +12,7 @@ public sealed class MediaProcessor(
     IMediaAssetRepository repository,
     IMediaStorage storage,
     IImageProcessor imageProcessor,
+    IVideoProcessor videoProcessor,
     IMediaEventPublisher publisher,
     ITenantScope tenantScope,
     IOptions<MediaOptions> options,
@@ -20,6 +21,8 @@ public sealed class MediaProcessor(
     private const int BatchSize = 50;
     private const string BypassReason = "media processing job";
     private const string NotProcessed = "The file could not be processed. Please upload it again.";
+    private const string Missing = "The uploaded file is missing.";
+    private const string TooLarge = "The file is too large.";
 
     private enum Outcome { Skipped, Ready, Failed, Retrying }
 
@@ -54,7 +57,9 @@ public sealed class MediaProcessor(
     private async Task<Outcome> ProcessOneAsync(Guid id, CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
-        var asset = await repository.TryClaimAsync(id, now, now.AddSeconds(_options.ProcessingLeaseSeconds), cancellationToken);
+        var lease = now.AddSeconds(_options.ProcessingLeaseSeconds);
+        var videoLease = lease.AddSeconds(MediaOptions.VideoToolRuns * _options.VideoToolTimeoutSeconds);
+        var asset = await repository.TryClaimAsync(id, now, lease, videoLease, cancellationToken);
         if (asset is null)
             return Outcome.Skipped;
 
@@ -62,42 +67,126 @@ public sealed class MediaProcessor(
         if (asset.AttemptCount > _options.ProcessingMaxAttempts)
             return await FailAsync(asset, NotProcessed, cancellationToken);
 
+        // Objects written by this attempt, removed again if it does not end in Ready.
+        var written = new List<string>();
         try
         {
-            var content = await storage.DownloadAsync(asset.ObjectKey, _options.MaxImageBytes, cancellationToken);
-            if (content is null)
-                return await FailAsync(asset, "The uploaded file is missing.", cancellationToken);
-            if (content.Length > _options.MaxImageBytes)
-                return await FailAsync(asset, "The file is too large.", cancellationToken);
-
-            var processed = imageProcessor.ProcessMedia(content, asset.MimeType, _options.MaxImageWidth, _options.MaxImageHeight);
-            if (!processed.IsSuccess)
-                return await FailAsync(asset, processed.Error.Message, cancellationToken);
-
-            var image = processed.Value!;
-            // A new key the client has no URL for, different on every attempt.
-            var key = $"media/{asset.WorkspaceId:N}/{asset.Id:N}-{Guid.NewGuid():N}.webp";
-            await storage.UploadAsync(key, image.Content, image.ContentType, cancellationToken);
-
-            if (!await repository.TryCompleteAsync(asset.Id, asset.AttemptCount, key, image, DateTimeOffset.UtcNow, cancellationToken))
-            {
-                await DeleteQuietlyAsync(key, cancellationToken);
-                return Outcome.Skipped;
-            }
-
-            await DeleteQuietlyAsync(asset.ObjectKey, cancellationToken);
-            await publisher.MediaReadyAsync(asset.OwnerUserId, asset.Id, MediaStatus.Ready, null, cancellationToken);
-            return Outcome.Ready;
+            return asset.Kind == MediaKind.Video
+                ? await ProcessVideoAsync(asset, written, cancellationToken)
+                : await ProcessImageAsync(asset, written, cancellationToken);
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
             logger.LogWarning(ex, "Media processing attempt {Attempt} failed for {MediaAssetId}", asset.AttemptCount, asset.Id);
+            // What was written goes only once the row confirms this attempt still owns it: if the save of Ready did
+            // reach the database before the error, these are the live files.
+            var outcome = Outcome.Retrying;
+            bool owned;
             if (asset.AttemptCount >= _options.ProcessingMaxAttempts)
-                return await FailAsync(asset, NotProcessed, cancellationToken);
+            {
+                outcome = await FailAsync(asset, NotProcessed, cancellationToken);
+                owned = outcome == Outcome.Failed;
+            }
+            else
+            {
+                owned = await repository.TryReleaseAsync(asset.Id, asset.AttemptCount,
+                    DateTimeOffset.UtcNow.AddSeconds(_options.RetryDelaySeconds), cancellationToken);
+            }
 
-            await repository.TryReleaseAsync(asset.Id, asset.AttemptCount,
-                DateTimeOffset.UtcNow.AddSeconds(_options.RetryDelaySeconds), cancellationToken);
-            return Outcome.Retrying;
+            if (owned)
+                foreach (var key in written)
+                    await DeleteQuietlyAsync(key, cancellationToken);
+            return outcome;
+        }
+    }
+
+    private async Task<Outcome> ProcessImageAsync(MediaAsset asset, List<string> written, CancellationToken cancellationToken)
+    {
+        var content = await storage.DownloadAsync(asset.ObjectKey, _options.MaxImageBytes, cancellationToken);
+        if (content is null)
+            return await FailAsync(asset, Missing, cancellationToken);
+        if (content.Length > _options.MaxImageBytes)
+            return await FailAsync(asset, TooLarge, cancellationToken);
+
+        var processed = imageProcessor.ProcessMedia(content, asset.MimeType, _options.MaxImageWidth, _options.MaxImageHeight);
+        if (!processed.IsSuccess)
+            return await FailAsync(asset, processed.Error.Message, cancellationToken);
+
+        var image = processed.Value!;
+        var key = NewKey(asset, ".webp");
+        written.Add(key);
+        await storage.UploadAsync(key, image.Content, image.ContentType, cancellationToken);
+
+        return await CompleteAsync(asset,
+            new CompletedMedia(key, image.ContentType, image.Content.Length, image.Width, image.Height), written, cancellationToken);
+    }
+
+    /// <summary>A video is never held in memory: it goes from storage to a temporary folder and back.</summary>
+    private async Task<Outcome> ProcessVideoAsync(MediaAsset asset, List<string> written, CancellationToken cancellationToken)
+    {
+        var folder = Directory.CreateTempSubdirectory("media-").FullName;
+        try
+        {
+            var input = Path.Combine(folder, "input");
+            if (!await storage.DownloadToFileAsync(asset.ObjectKey, input, _options.MaxVideoBytes, cancellationToken))
+                return await FailAsync(asset, Missing, cancellationToken);
+            if (new FileInfo(input).Length > _options.MaxVideoBytes)
+                return await FailAsync(asset, TooLarge, cancellationToken);
+
+            var processed = await videoProcessor.ProcessAsync(input, folder, cancellationToken);
+            if (!processed.IsSuccess)
+            {
+                // The app tells "too long" apart from the other reasons by its code.
+                var error = processed.Error;
+                return await FailAsync(asset, error.Code == "Media.VideoTooLong" ? error.Code : error.Message, cancellationToken);
+            }
+
+            var video = processed.Value!;
+            var key = NewKey(asset, ".mp4");
+            var thumbnailKey = NewKey(asset, ".webp");
+            var size = new FileInfo(video.VideoPath).Length;
+            written.Add(key);
+            await storage.UploadFileAsync(key, video.VideoPath, "video/mp4", cancellationToken);
+            written.Add(thumbnailKey);
+            await storage.UploadAsync(thumbnailKey, video.Thumbnail, "image/webp", cancellationToken);
+
+            return await CompleteAsync(asset,
+                new CompletedMedia(key, "video/mp4", size, video.Width, video.Height, thumbnailKey, video.DurationSeconds),
+                written, cancellationToken);
+        }
+        finally
+        {
+            DeleteFolderQuietly(folder);
+        }
+    }
+
+    // A new key the client has no URL for, different on every attempt.
+    private static string NewKey(MediaAsset asset, string extension) =>
+        $"media/{asset.WorkspaceId:N}/{asset.Id:N}-{Guid.NewGuid():N}{extension}";
+
+    private async Task<Outcome> CompleteAsync(MediaAsset asset, CompletedMedia media, List<string> written, CancellationToken cancellationToken)
+    {
+        if (!await repository.TryCompleteAsync(asset.Id, asset.AttemptCount, media, DateTimeOffset.UtcNow, cancellationToken))
+        {
+            foreach (var key in written)
+                await DeleteQuietlyAsync(key, cancellationToken);
+            return Outcome.Skipped;
+        }
+
+        await DeleteQuietlyAsync(asset.ObjectKey, cancellationToken);
+        await publisher.MediaReadyAsync(asset.OwnerUserId, asset.Id, MediaStatus.Ready, null, cancellationToken);
+        return Outcome.Ready;
+    }
+
+    private void DeleteFolderQuietly(string folder)
+    {
+        try
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Media work folder {Folder} could not be deleted", folder);
         }
     }
 
