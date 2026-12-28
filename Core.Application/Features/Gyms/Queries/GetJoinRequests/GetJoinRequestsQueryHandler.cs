@@ -26,7 +26,7 @@ public sealed class GetJoinRequestsQueryHandler(
 
         var rows = items.Select(r => new JoinRequestRowDto(
             r.UserId, GymMemberMapping.DisplayName(r.FirstName, r.LastName, r.Username), r.AvatarUrl, r.RequestedAt,
-            GymMemberMapping.ToContract(r.Status), NullIfBlank(r.ReferredByName), r.DecidedAt, NullIfBlank(r.DecidedByName), IsBlocked: false)).ToList();
+            GymMemberMapping.ToContract(r.Status), NullIfBlank(r.ReferredByName), r.DecidedAt, NullIfBlank(r.DecidedByName), r.IsBlocked)).ToList();
         return Result<PagedResponse<JoinRequestRowDto>>.Success(PagedResponse<JoinRequestRowDto>.Create(rows, page, total));
     }
 

@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228043341_AddJoinSource";
+    public override string LastMigrationId => "20261228045000_AddGymBlocks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1813,6 +1813,27 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("WorkspaceId", "Code");
 
                 b.ToTable("GymAmenities");
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("BlockedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("BlockedByUserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("WorkspaceId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("GymBlocks");
             });
 
         modelBuilder.Entity("Core.Domain.Gyms.GymOpeningHours", b =>
@@ -6377,6 +6398,21 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Core.Domain.Gyms.GymAmenity", b =>
             {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.HasOne("Core.Domain.Identity.Workspace", null)
                     .WithMany()
                     .HasForeignKey("WorkspaceId")

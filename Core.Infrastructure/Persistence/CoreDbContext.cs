@@ -99,6 +99,7 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<MemberProfile> MemberProfiles => Set<MemberProfile>();
     public DbSet<GymOpeningHours> GymOpeningHours => Set<GymOpeningHours>();
     public DbSet<GymAmenity> GymAmenities => Set<GymAmenity>();
+    public DbSet<GymBlock> GymBlocks => Set<GymBlock>();
     public DbSet<Space> Spaces => Set<Space>();
     public DbSet<SpaceHours> SpaceHours => Set<SpaceHours>();
     public DbSet<Service> Services => Set<Service>();

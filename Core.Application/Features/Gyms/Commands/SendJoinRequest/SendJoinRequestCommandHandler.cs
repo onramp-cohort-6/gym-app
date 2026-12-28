@@ -12,6 +12,7 @@ public sealed class SendJoinRequestCommandHandler(
     IGymDirectoryRepository directory,
     IGymRepository gymRepository,
     IWorkspaceMembershipRepository memberships,
+    IGymBlockRepository blocks,
     IActivityLogService activityLog) : IRequestHandler<SendJoinRequestCommand, Result<MyJoinRequestDto>>
 {
     private static readonly Error AlreadyMember = Error.Conflict("Gym.AlreadyMember", "You already have a membership in this gym.");
@@ -33,23 +34,51 @@ public sealed class SendJoinRequestCommandHandler(
         if (gym is null)
             return Result<MyJoinRequestDto>.Failure(Error.NotFound("Directory.GymNotFound", "Gym not found."));
 
-        var existing = await memberships.GetAsync(caller.UserId, gym.GymId, cancellationToken);
-        if (existing is { Status: MembershipStatus.Active })
-            return Result<MyJoinRequestDto>.Failure(AlreadyMember);
-        if (existing is { Status: MembershipStatus.Pending })
-            return Waiting(existing, gym);
+        // One transaction under the person's lock and the person-in-this-gym lock: the limits count and insert in turn for
+        // parallel requests to different gyms, and a block cannot slip between its check and the new row.
+        var outcome = await blocks.RunExclusiveAsync<(WorkspaceMembership Row, bool Created)>(
+            gym.GymId, caller.UserId, lockUserRequests: true,
+            () => RequestAsync(caller.UserId, gym.GymId, cancellationToken), cancellationToken);
+        if (!outcome.IsSuccess)
+            return Result<MyJoinRequestDto>.Failure(outcome.Error);
 
-        // M1.23-C (#611) adds its checks here, in this order: hourly limit, 7-day wait, cap of 3, block.
+        var (membership, created) = outcome.Value;
+        if (created)
+            await NewGymMembership.LogAsync(activityLog, membership, cancellationToken);
 
-        var (membership, created) = await NewGymMembership.CreateAsync(
-            memberships, gymRepository, activityLog,
-            caller.UserId, gym.GymId, pending: true, JoinSource.Directory, cancellationToken);
-        if (!created && membership is not { Status: MembershipStatus.Pending })
-            return Result<MyJoinRequestDto>.Failure(AlreadyMember);
-
-        return Waiting(membership!, gym);
+        return Result<MyJoinRequestDto>.Success(JoinRequestMapping.ToDto(membership, gym.Name, gym.LogoUrl));
     }
 
-    private static Result<MyJoinRequestDto> Waiting(WorkspaceMembership membership, DirectoryGymDto gym) =>
-        Result<MyJoinRequestDto>.Success(JoinRequestMapping.ToDto(membership, gym.Name, gym.LogoUrl));
+    private async Task<Result<(WorkspaceMembership, bool)>> RequestAsync(Guid userId, Guid gymId, CancellationToken cancellationToken)
+    {
+        static Result<(WorkspaceMembership, bool)> Refuse(Error error) => Result<(WorkspaceMembership, bool)>.Failure(error);
+
+        var existing = await memberships.GetAsync(userId, gymId, cancellationToken);
+        if (existing is { Status: MembershipStatus.Active })
+            return Refuse(AlreadyMember);
+        if (existing is { Status: MembershipStatus.Pending })
+            return Result<(WorkspaceMembership, bool)>.Success((existing, false));
+
+        // The order is part of the contract: a blocked person gets the same answers as anyone else until the last check.
+        var now = DateTimeOffset.UtcNow;
+        var counts = await memberships.GetDirectoryRequestCountsAsync(
+            userId, gymId, now - JoinRequestLimits.RateWindow, now - JoinRequestLimits.RejectionWait, cancellationToken);
+        if (counts.Recent >= JoinRequestLimits.MaxPerWindow)
+            return Refuse(Error.TooManyRequests("JoinRequest.RateLimited", "Too many requests. Try again later."));
+        if (counts.RejectedRecently)
+            return Refuse(Error.Conflict("JoinRequest.TooSoon", "You can ask this gym again 7 days after it declined your request."));
+        if (counts.Waiting >= JoinRequestLimits.MaxWaiting)
+            return Refuse(Error.Conflict("JoinRequest.TooManyOpen", "You already have 3 waiting requests. Cancel one before sending another."));
+        // Says nothing about a block.
+        if (await blocks.IsBlockedAsync(gymId, userId, cancellationToken))
+            return Refuse(Error.Forbidden("JoinRequest.Unavailable", "You can't send a request to this gym right now."));
+
+        var (membership, created) = await NewGymMembership.CreateAsync(
+            memberships, gymRepository, userId, gymId, pending: true, JoinSource.Directory, cancellationToken);
+        // Only a path without this lock (a staff add, an invite) can have won here.
+        if (!created && membership is not { Status: MembershipStatus.Pending })
+            return Refuse(AlreadyMember);
+
+        return Result<(WorkspaceMembership, bool)>.Success((membership!, created));
+    }
 }

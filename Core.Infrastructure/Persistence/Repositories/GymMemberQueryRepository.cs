@@ -70,7 +70,8 @@ public sealed class GymMemberQueryRepository(
                     m.UserId, m.User.FirstName, m.User.LastName, m.User.Username, m.User.ProfilePicUrl, m.JoinedAt, m.Status,
                     dbContext.Users.Where(u => u.Id == m.ReferredByUserId).Select(u => ((u.FirstName ?? "") + " " + (u.LastName ?? "")).Trim()).FirstOrDefault(),
                     m.ApprovedAt,
-                    dbContext.Users.Where(u => u.Id == m.ApprovedByUserId).Select(u => ((u.FirstName ?? "") + " " + (u.LastName ?? "")).Trim()).FirstOrDefault()))
+                    dbContext.Users.Where(u => u.Id == m.ApprovedByUserId).Select(u => ((u.FirstName ?? "") + " " + (u.LastName ?? "")).Trim()).FirstOrDefault(),
+                    dbContext.GymBlocks.Any(b => b.WorkspaceId == m.WorkspaceId && b.UserId == m.UserId)))
                 .ToListAsync(cancellationToken);
             return (items, total);
         }

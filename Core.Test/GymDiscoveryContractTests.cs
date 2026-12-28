@@ -6,7 +6,7 @@ using Xunit;
 namespace Core.Test;
 
 /// <summary>
-/// The gym discovery contract (M1.21-A) as the generated clients read it, and which of its stubs need no account.
+/// The gym discovery contract (M1.21-A) as the generated clients read it, and which of its routes need no account.
 /// Read through the real <c>Core.Api</c> host.
 /// </summary>
 [Collection("Integration")]
@@ -14,29 +14,16 @@ public sealed class GymDiscoveryContractTests(PgContainerFixture fixture) : Inte
 {
     private readonly string _connectionString = fixture.ConnectionString;
 
-    /// <summary>Every discovery route still to be built is in the document, marked as a stub and tagged M1.</summary>
-    [Theory]
-    [InlineData("/api/v1/gyms/mine/blocks", "get")]
-    [InlineData("/api/v1/gyms/mine/blocks/{userId}", "put")]
-    [InlineData("/api/v1/gyms/mine/blocks/{userId}", "delete")]
-    public async Task Discovery_routes_are_m1_stubs(string path, string method)
-    {
-        await using var api = await ApiHost.StartAsync(_connectionString, [("Swagger__Enabled", "true")]);
-        using var doc = JsonDocument.Parse(await api.Client.GetStringAsync("/openapi/v1.json"));
-
-        var operation = doc.RootElement.GetProperty("paths").GetProperty(path).GetProperty(method);
-
-        Assert.True(operation.GetProperty("x-stub").GetBoolean());
-        Assert.Equal(["M1 Identity and gyms"], operation.GetProperty("tags").EnumerateArray().Select(t => t.GetString()!).ToArray());
-    }
-
-    /// <summary>The join request, listing and directory routes are built: in the document, tagged M1 and no longer marked as stubs.</summary>
+    /// <summary>The discovery routes are built: in the document, tagged M1 and no longer marked as stubs.</summary>
     [Theory]
     [InlineData("/api/v1/me/join-requests", "get")]
     [InlineData("/api/v1/me/join-requests", "post")]
     [InlineData("/api/v1/me/join-requests/{id}", "delete")]
     [InlineData("/api/v1/gyms/mine/listing", "get")]
     [InlineData("/api/v1/gyms/mine/listing", "put")]
+    [InlineData("/api/v1/gyms/mine/blocks", "get")]
+    [InlineData("/api/v1/gyms/mine/blocks/{userId}", "put")]
+    [InlineData("/api/v1/gyms/mine/blocks/{userId}", "delete")]
     [InlineData("/api/v1/directory/options", "get")]
     [InlineData("/api/v1/directory/gyms", "get")]
     [InlineData("/api/v1/directory/gyms/{gymId}", "get")]
