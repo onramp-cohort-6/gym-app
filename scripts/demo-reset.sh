@@ -5,6 +5,7 @@
 # Usage:
 #   Seed__DemoPassword=... scripts/demo-reset.sh          # asks you to type the database name
 #   Seed__DemoPassword=... scripts/demo-reset.sh --yes    # no question
+#   --any-container  allow a DEV_DB_CONTAINER other than gym-app-postgres
 #
 # It only reaches a PostgreSQL container on this machine: the one run-starter.sh creates (start it first).
 # Stop the API before running it. Back up first if you want to keep anything:
@@ -22,11 +23,14 @@ API_PORT="${DEMO_RESET_API_PORT:-5199}"
 fail() { echo "$1" >&2; exit 1; }
 
 YES=false
-case "${1:-}" in
-  "") ;;
-  --yes) YES=true ;;
-  *) fail "Usage: demo-reset.sh [--yes]" ;;
-esac
+ANY_CONTAINER=false
+for arg in "$@"; do
+  case "$arg" in
+    --yes) YES=true ;;
+    --any-container) ANY_CONTAINER=true ;;
+    *) fail "Usage: demo-reset.sh [--yes] [--any-container]" ;;
+  esac
+done
 
 command -v dotnet >/dev/null 2>&1 || export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}" PATH="$HOME/.dotnet:$PATH"
 export PATH="$PATH:$HOME/.dotnet/tools"
@@ -35,14 +39,46 @@ dotnet ef --version >/dev/null 2>&1 || fail "dotnet-ef is missing: dotnet tool i
 
 # Checked before anything is dropped, so a missing password never leaves an empty database behind.
 [ -n "${Seed__DemoPassword:-}" ] || fail "Set Seed__DemoPassword (it must meet the password policy). Nothing was touched."
-[ "${#Seed__DemoPassword}" -ge 12 ] || fail "Seed__DemoPassword is shorter than 12 characters. Nothing was touched."
+# The same PasswordPolicy:* rules the seed applies (appsettings.json, overridden by PasswordPolicy__* variables).
+policy() {
+  local var="PasswordPolicy__$1" value
+  value="${!var:-}"
+  [ -n "$value" ] || value="$(sed -n '/"PasswordPolicy"/,/}/s/.*"'"$1"'"[^:]*:[[:space:]]*\([A-Za-z0-9]*\).*/\1/p' "$ROOT/Core.Api/appsettings.json")"
+  [ -n "$value" ] || fail "Cannot read PasswordPolicy:$1. Nothing was touched."
+  echo "${value,,}"
+}
+has() ( LC_ALL=C; [[ "$Seed__DemoPassword" =~ $1 ]] )
+require() { # rule name, character class, wording
+  [ "$(policy "$1")" != true ] || has "$2" || fail "Seed__DemoPassword needs $3. Nothing was touched."
+}
+MIN_LENGTH="$(policy MinLength)"
+[ "${#Seed__DemoPassword}" -ge "$MIN_LENGTH" ] || fail "Seed__DemoPassword is shorter than $MIN_LENGTH characters. Nothing was touched."
+[ "${#Seed__DemoPassword}" -le 256 ] || fail "Seed__DemoPassword is longer than 256 characters. Nothing was touched."
+require RequireUppercase '[A-Z]' "an uppercase letter"
+require RequireLowercase '[a-z]' "a lowercase letter"
+require RequireDigit '[0-9]' "a digit"
+require RequireSpecialChar '[^a-zA-Z0-9]' "a special character"
 [[ "$DB_NAME" =~ ^[A-Za-z0-9_-]+$ && "$DB_NAME" != postgres ]] || fail "Refusing database name '$DB_NAME'."
+[ "$CONTAINER" = gym-app-postgres ] || [ "$ANY_CONTAINER" = true ] \
+  || fail "Refusing container '$CONTAINER'. Pass --any-container if it really is a throwaway dev database. Nothing was touched."
+# 'localhost' only means the container's host when Docker itself runs on this machine.
+DOCKER_ENDPOINT="${DOCKER_HOST:-$(docker context inspect --format '{{.Endpoints.docker.Host}}')}"
+[[ "$DOCKER_ENDPOINT" == unix://* || "$DOCKER_ENDPOINT" == npipe://* ]] \
+  || fail "Docker points at '$DOCKER_ENDPOINT', not at this machine. Nothing was touched."
 docker exec "$CONTAINER" pg_isready -U postgres >/dev/null 2>&1 \
   || fail "Postgres container '$CONTAINER' is not running. Start it (run-starter.sh, or: docker start $CONTAINER)."
+# The drop goes through the container, the migrations and the seed through the port: both must be one server.
+PUBLISHED="$(docker port "$CONTAINER" 5432/tcp 2>/dev/null || true)"
+grep -qxE "(0\.0\.0\.0|127\.0\.0\.1):${DB_PORT}" <<<"$PUBLISHED" \
+  || fail "Container '$CONTAINER' does not publish PostgreSQL on port $DB_PORT (published: ${PUBLISHED:-nothing}). Set DEV_DB_PORT to its port. Nothing was touched."
 # A running API would keep cached rows and run jobs against the database while it is rebuilt.
 for port in 7125 5121 "$API_PORT"; do
   if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then fail "Port $port is in use. Stop the API first."; fi
 done
+# Also an API on another port. Matches one built from a checkout on this machine, not one inside a container.
+if command -v pgrep >/dev/null 2>&1 && pgrep -f '/Core\.Api/bin/.*/Core\.Api(\.dll)?( |$)' >/dev/null; then
+  fail "A Core.Api process is running. Stop the API first."
+fi
 
 if [ "$YES" != true ]; then
   echo "This DELETES the database '$DB_NAME' in container '$CONTAINER' and seeds the demo data again."
@@ -50,7 +86,7 @@ if [ "$YES" != true ]; then
   [ "$confirm" = "$DB_NAME" ] || fail "Confirmation text did not match - aborted, nothing was touched."
 fi
 
-export ConnectionStrings__CoreDb="Host=localhost;Port=${DB_PORT};Database=${DB_NAME};Username=postgres;Password=${DB_PASSWORD}"
+export ConnectionStrings__CoreDb="Host=127.0.0.1;Port=${DB_PORT};Database=${DB_NAME};Username=postgres;Password=${DB_PASSWORD}"
 export ASPNETCORE_ENVIRONMENT=Development
 export Seed__DemoData=true
 
