@@ -53,6 +53,9 @@ public interface IShopRepository
     /// <summary>The gym's next reservation number, taken with one atomic UPDATE (the row stays locked until the transaction ends). Null when the gym has no settings row.</summary>
     Task<int?> TakeNextReservationNumberAsync(Guid workspaceId, CancellationToken cancellationToken = default);
 
+    /// <summary>A reservation by id (read-only), or null. Used to recognise a transaction that committed but whose reply was lost, so a retry does not take stock twice.</summary>
+    Task<ShopReservation?> GetReservationAsync(Guid id, CancellationToken cancellationToken = default);
+
     void Add(ShopCategory category);
 
     void Add(ShopReservation reservation);

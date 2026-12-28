@@ -75,6 +75,8 @@ public sealed class ShopRepository(CoreDbContext dbContext) : IShopRepository
         var strategy = dbContext.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () =>
         {
+            // A retried attempt must not see the objects the failed one added (two tracked rows with one Id make EF throw).
+            dbContext.ChangeTracker.Clear();
             await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
             var result = await work();
             if (result.IsSuccess)
@@ -107,6 +109,9 @@ public sealed class ShopRepository(CoreDbContext dbContext) : IShopRepository
             .Where(g => g.WorkspaceId == workspaceId).Select(g => g.NextReservationNumber).SingleAsync(cancellationToken);
         return next - 1;
     }
+
+    public Task<ShopReservation?> GetReservationAsync(Guid id, CancellationToken cancellationToken = default) =>
+        dbContext.ShopReservations.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
 
     public void Add(ShopReservation reservation) => dbContext.ShopReservations.Add(reservation);
 

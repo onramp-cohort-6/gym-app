@@ -38,6 +38,9 @@ public interface IGymRepository
     void Add(PointRule rule);
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Saves a new settings row; false (and the row is dropped from the context) when a parallel request created the gym's row first.</summary>
+    Task<bool> TrySaveNewSettingsAsync(GymSettings settings, CancellationToken cancellationToken = default);
 }
 
 /// <summary>One member's notification switches in one gym.</summary>

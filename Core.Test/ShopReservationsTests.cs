@@ -238,4 +238,21 @@ public sealed class ShopReservationsTests(PgContainerFixture pg) : IntegrationTe
 
         Assert.Equal("R-0001", (await ReserveAsync(gym, member, item.Id, 1, PayWith.Counter)).Value!.ReservationNumber);
     }
+
+    /// <summary>A gym with no settings row: two first reservations at the same moment both succeed and get different numbers (the loser of the insert reads the winner's row).</summary>
+    [Fact]
+    public async Task Two_first_reservations_in_a_gym_without_settings_both_succeed()
+    {
+        var gym = await SeedGymAsync();
+        await using (var db = SeedDb())
+            await db.GymSettings.IgnoreQueryFilters().Where(g => g.WorkspaceId == gym).ExecuteDeleteAsync();
+        var a = await SeedMemberAsync(gym);
+        var b = await SeedMemberAsync(gym);
+        var item = await SeedItemAsync(gym, stock: 5);
+
+        var results = await Task.WhenAll(ReserveAsync(gym, a, item.Id, 1, PayWith.Counter), ReserveAsync(gym, b, item.Id, 1, PayWith.Counter));
+
+        Assert.All(results, r => Assert.True(r.IsSuccess, r.IsSuccess ? null : r.Error.Code));
+        Assert.Equal(2, results.Select(r => r.Value!.ReservationNumber).Distinct().Count());
+    }
 }
