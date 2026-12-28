@@ -6,6 +6,7 @@ using Core.Api.Common.Responses;
 using Core.Api.OpenApi;
 using Core.Application.Features.Gyms.Commands.ApproveJoin;
 using Core.Application.Features.Gyms.Commands.RejectJoin;
+using Core.Application.Features.Gyms.Commands.RemoveGymMember;
 using Core.Application.Features.Gyms.Contracts;
 using Core.Application.Features.Gyms.Queries.GetJoinRequests;
 using Core.Domain.Identity;
@@ -47,6 +48,15 @@ public sealed class GymJoinRequestsController(IMediator mediator) : ControllerBa
     public async Task<IActionResult> RejectJoin(Guid userId, [FromBody] RejectJoinRequest request, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new RejectJoinCommand(userId, request.Reason), cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    /// <summary>Remove an Active member: the membership becomes Left and access ends on the next request. Future bookings are released.</summary>
+    [HttpPost("members/{userId:guid}/remove")]
+    [ProducesResponseType<BaseResponse<MemberRemovedDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> RemoveMember(Guid userId, [FromBody] RemoveMemberRequest? request, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new RemoveGymMemberCommand(userId, request?.HideContent ?? false), cancellationToken);
         return this.ToActionResult(result);
     }
 }

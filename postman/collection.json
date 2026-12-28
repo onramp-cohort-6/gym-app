@@ -6344,6 +6344,71 @@
               }
             }
           }
+        },
+        {
+          "name": "Remove Member",
+          "description": "Needs checkin.manage. Active only: becomes Left; future bookings are released. 404 Member.NotFound, 403 Member.CannotRemove, 409 Member.NotActive, Workspace.SoleAdmin, Coach.HasFutureSessions.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members/{{userId}}/remove",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members",
+                "{{userId}}",
+                "remove"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hideContent\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Lookup Members",
+          "description": "Needs users.read, checkin.manage or payments.record. search 2+ characters, max 20 Active members.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members/lookup?search=ali",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "ali"
+                }
+              ]
+            }
+          }
         }
       ]
     },
