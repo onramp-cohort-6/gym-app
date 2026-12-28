@@ -629,6 +629,7 @@ Populated automatically by `AuditableEntityInterceptor` — never set manually.
 | Changelog | POST | `/api/v1/changelog/{releaseId}/entries` | `changelog.write` |
 | Changelog | DELETE | `/api/v1/changelog/{releaseId}/entries/{entryId}` | `changelog.write` |
 | Settings | GET | `/api/v1/settings` | public |
+| PublicContact | GET | `/api/v1/public/contact` | public; `{ whatsApp, email }` from `Contact:*`, null when not set |
 | Settings | PUT | `/api/v1/settings` | platform-admin only (handler-gated); body `{ requireEmailVerification, mfaFeatureEnabled, forceEmailVerificationAtSignIn? }` |
 | Integrations | GET | `/api/v1/integrations` | platform-admin only (handler-gated) |
 | Integrations | PUT | `/api/v1/integrations/{id}` | platform-admin only (handler-gated) |
@@ -695,6 +696,7 @@ Add new service registrations to the relevant `DependencyInjection.cs`, never di
 | `Jwt:Issuer` / `Jwt:Audience` | Token issuer and audience |
 | `Jwt:ExpiresInMinutes` | Access token TTL (default 15) |
 | `Jwt:SupportSessionMinutes` | Support-session access token TTL (default 30, clamped 1-120; never refreshed) |
+| `Contact:WhatsApp` / `Contact:Email` | Contact details shown on the public `/download` page (env `Contact__WhatsApp`, `Contact__Email`); empty hides that button |
 | `Cors:AllowedOrigins` | Array of allowed frontend origins |
 | `RateLimiting:Auth:PermitLimit` | Max requests per window (default 10) — partitioned per client IP; covers login, register, refresh, reset and verify-email |
 | `RateLimiting:Auth:WindowSeconds` | Window size in seconds (default 60) |

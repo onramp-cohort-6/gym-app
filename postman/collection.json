@@ -4460,6 +4460,35 @@
       ]
     },
     {
+      "name": "Public",
+      "item": [
+        {
+          "name": "Get Public Contact",
+          "description": "Public, no auth. WhatsApp number (digits) and email of this installation for the download page; null when not set.",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/contact",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "contact"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Settings",
       "item": [
         {

@@ -59,6 +59,9 @@ services:
       Cors__AllowedOrigins__1: ${CORS_EXTRA_ORIGIN:-http://localhost:5173}
       # Used to build the links in emails (verify, reset, invite).
       App__FrontendBaseUrl: ${PUBLIC_URL}
+      # Shown on the public download page (/download). Empty hides that button.
+      Contact__WhatsApp: ${CONTACT_WHATSAPP:-}
+      Contact__Email: ${CONTACT_EMAIL:-}
       ForwardedHeaders__Enabled: "true"
       Seed__AdminEmail: ${SEED_ADMIN_EMAIL:-}
       Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-}
