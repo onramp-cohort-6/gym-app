@@ -462,6 +462,8 @@
   "leaveConfirmKeep": "Your membership ends. Your posts, comments and chat messages stay visible.",
   "leaveConfirmHide": "Your membership ends. We will ask to hide your posts, comments and chat messages from other members. Nothing is deleted.",
   "leaveError": "Could not leave the gym. Try again.",
+  "leaveErrorSoleAdmin": "You are the only admin of this gym. Make someone else an admin before you leave.",
+  "leaveErrorCoachSessions": "You still have upcoming sessions as a coach. Change the coach or cancel the sessions first.",
   "leftTitle": "You left {gym}",
   "leftMessage": "Your GYMHIVE account is still active.",
   "leftSwitch": "Switch gym",
@@ -502,6 +504,15 @@
       }
     }
   },
+  "leftSwitchFailed": "You left the gym, but we could not open {gym} yet.",
+  "@leftSwitchFailed": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "leftSwitchRetry": "Try again",
   "screenInviteCode": "Invite a friend",
   "inviteTitle": "Invite a friend to {gym}",
   "inviteIntro": "Share your personal code with a friend. Joining with it is coming later.",
