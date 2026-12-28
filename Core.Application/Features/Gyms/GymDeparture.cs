@@ -35,7 +35,7 @@ internal static class GymDeparture
                 if (await sessions.HasFutureSessionsAsCoachAsync(userId, now, cancellationToken))
                     return Result<DateTimeOffset>.Failure(CoachHasFutureSessions);
 
-                var ended = await memberships.EndActiveMembershipAsync(workspaceId, userId, now, hideContent, cancellationToken);
+                var ended = await memberships.EndActiveMembershipAsync(workspaceId, userId, now, hideContent, byMember: actorUserId == userId, cancellationToken);
                 if (ended == MembershipEndResult.NotActive)
                     return Result<DateTimeOffset>.Failure(Error.Conflict("Member.NotActive", "This person is not an active member of the gym."));
                 if (ended == MembershipEndResult.LastAdmin)

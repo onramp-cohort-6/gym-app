@@ -102,12 +102,12 @@ public interface IWorkspaceMembershipRepository
     Task<bool> HasAnyAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Ends the Active membership of the gym (Status Left, IsActive false, LeftAt, optionally ContentHiddenAt) in one conditional
-    /// update, so two parallel removals end it once. A gym lock keeps two removals from taking the last two Admins together. Call it
+    /// Ends the Active membership of the gym (Status Left, IsActive false, LeftAt, optionally ContentHiddenAt and who asked for it) in one
+    /// conditional update, so two parallel removals end it once. A gym lock keeps two removals from taking the last two Admins together. Call it
     /// inside a transaction (<c>ISessionRepository.RunExclusiveAsync</c>); it saves at once.
     /// </summary>
     Task<MembershipEndResult> EndActiveMembershipAsync(
-        Guid workspaceId, Guid userId, DateTimeOffset now, bool hideContent, CancellationToken cancellationToken = default);
+        Guid workspaceId, Guid userId, DateTimeOffset now, bool hideContent, bool byMember, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// True when the person is still an Active member of the gym, and keeps the row locked against an end of the membership until

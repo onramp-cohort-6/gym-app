@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Notifications;
 using Core.Application.Features.Gyms.Contracts;
 using Core.Domain.Notifications;
 
@@ -45,21 +46,31 @@ public sealed class RemoveGymMemberCommandHandler(
         if (!ended.IsSuccess)
             return Result<MemberRemovedDto>.Failure(ended.Error);
 
-        // After the save, and never able to undo it: the person is already removed, so a failing side effect is only logged.
+        // After the save, and never able to undo it: the person is already removed, so each side effect is guarded on its own
+        // and none of them follows the request's token. The audit row is written first; its pair also sends the member.removed webhook.
         try
         {
-            await gymGroupEviction.EvictAsync(request.UserId, caller.WorkspaceId, cancellationToken);
             await activityLog.LogAsync(
-                userId: caller.UserId, workspaceId: caller.WorkspaceId, entityType: "Gym", entityId: caller.WorkspaceId,
-                action: "MemberRemoved", metadata: $"{{\"memberId\":\"{request.UserId}\"}}", cancellationToken: cancellationToken);
-            await notifier.NotifyAsync(new GymNotification(
-                caller.WorkspaceId, [request.UserId], NotificationType.Info, "Removed from the gym",
-                "You were removed from the gym.", "Gym", caller.WorkspaceId), cancellationToken);
+                userId: caller.UserId, workspaceId: caller.WorkspaceId, entityType: "WorkspaceMembership", entityId: target.Id,
+                action: "Removed", metadata: $"{{\"memberId\":\"{request.UserId}\"}}", cancellationToken: CancellationToken.None);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex)
         {
-            logger.LogError(ex, "Side effects of removing a member failed after the save. WorkspaceId={WorkspaceId} UserId={UserId}", caller.WorkspaceId, request.UserId);
+            logger.LogError(ex, "A member was removed but the activity log failed. WorkspaceId={WorkspaceId} UserId={UserId}", caller.WorkspaceId, request.UserId);
         }
+
+        try
+        {
+            await gymGroupEviction.EvictAsync(request.UserId, caller.WorkspaceId, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "A member was removed but stayed in the live gym group. WorkspaceId={WorkspaceId} UserId={UserId}", caller.WorkspaceId, request.UserId);
+        }
+
+        await notifier.TryAsync(new GymNotification(
+            caller.WorkspaceId, [request.UserId], NotificationType.Info, "Removed from the gym",
+            "You were removed from the gym.", "Gym", caller.WorkspaceId), logger, "Removing a member", CancellationToken.None);
 
         return Result<MemberRemovedDto>.Success(new MemberRemovedDto(request.UserId, GymMemberStatus.Left, ended.Value));
     }

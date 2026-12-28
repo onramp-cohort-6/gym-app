@@ -10,6 +10,14 @@ export 'package:gymhive/infrastructure/api/core/api_result.dart'
 export 'package:gymhive/infrastructure/api/core/session_tokens.dart'
     show NativeSession;
 
+/// A sign-in that needs a second step: the account has two-factor sign-in. There is no second-step screen yet.
+class TwoFactorRequired {
+  const TwoFactorRequired();
+}
+
+/// What a sign-in came to.
+enum SignInOutcome { signedIn, twoFactorRequired, passwordChangeRequired }
+
 /// The auth routes in native mode (`X-Client: native`: the refresh token travels in the body, never a cookie).
 /// Every method throws [ApiException] on failure.
 ///
@@ -19,6 +27,28 @@ class AuthApi {
   AuthApi(this._dio);
 
   final Dio _dio;
+
+  /// `POST /auth/login`. [identifier] is an email, a username or a confirmed phone number. Answers a
+  /// [NativeSession], or [TwoFactorRequired] for an account with two-factor sign-in. 401 `Auth.InvalidCredentials`,
+  /// 403 `Auth.AccountDeactivated`.
+  Future<Object> login({
+    required String identifier,
+    required String password,
+  }) => guard(() async {
+    final payload = await _post('/api/v1/Auth/login', {
+      'identifier': identifier,
+      'password': password,
+    });
+    if (payload['accessToken'] is String) return _session(payload);
+    if (payload['mfaChallengeToken'] is String) {
+      return const TwoFactorRequired();
+    }
+    throw const ApiException(kind: ApiFailureKind.unreadable);
+  });
+
+  /// `POST /auth/logout`: ends this session on the server.
+  Future<void> logout(String refreshToken) =>
+      guard(() => _post('/api/v1/Auth/logout', {'refreshToken': refreshToken}));
 
   /// `POST /auth/refresh`: a new pair; the old refresh token stops working.
   Future<NativeSession> refresh(String refreshToken) => guard(
@@ -106,3 +136,56 @@ final sessionTokensProvider = Provider<SessionTokens>((ref) {
   ref.onDispose(tokens.dispose);
   return tokens;
 });
+
+/// Sign-in, restore, gym switch and sign-out over [AuthApi] and the session's tokens. The auth feature reads this, never
+/// `core/`.
+class SessionApi {
+  SessionApi(this._api, this._tokens);
+
+  final AuthApi _api;
+  final SessionTokens _tokens;
+
+  /// Fires when the API refused the refresh token: the member must sign in again.
+  Stream<void> get expired => _tokens.expired;
+
+  /// Fires when a renewal moved the session to another gym because the member lost theirs (see
+  /// `SessionTokens.gymLost`). The request that met it is not sent again.
+  Stream<void> get gymLost => _tokens.gymLost;
+
+  /// Signs in. A two-factor account, or one that must change its password first, gets no session here.
+  Future<SignInOutcome> signIn(String identifier, String password) async {
+    final result = await _api.login(identifier: identifier, password: password);
+    if (result is! NativeSession) return SignInOutcome.twoFactorRequired;
+    if (result.mustChangeCredentials || result.mustChangePassword) {
+      // Every other call would be refused, so do not keep the session.
+      await _api.logout(result.refreshToken).catchError((Object _) {});
+      return SignInOutcome.passwordChangeRequired;
+    }
+    await _tokens.start(result);
+    return SignInOutcome.signedIn;
+  }
+
+  /// Opens the session kept from the last run. False when there is none or the API refused it; throws
+  /// [ApiException] when it could not be tried (no network).
+  Future<bool> restore() => _tokens.restore();
+
+  /// Moves the session to another gym; waits for a running refresh.
+  Future<void> switchTo(String workspaceId) => _tokens.switchTo(workspaceId);
+
+  /// Ends the session here, and on the server when it can be reached.
+  Future<void> signOut() async {
+    final token = _tokens.refreshTokenForLogout;
+    if (token == null) return;
+    try {
+      await _api.logout(token);
+    } on ApiException {
+      // Offline: the token is dropped here anyway.
+    }
+    await _tokens.clear();
+  }
+}
+
+final sessionApiProvider = Provider<SessionApi>(
+  (ref) =>
+      SessionApi(ref.watch(authApiProvider), ref.watch(sessionTokensProvider)),
+);

@@ -1,0 +1,16 @@
+# Active categories of the gym's shop in display order (id and name). shop.manage also gets sortOrder, isActive and the switched-off ones. Any member; needs the gym.shop feature.
+meta {
+  name: Get Shop Categories
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/shop/categories
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

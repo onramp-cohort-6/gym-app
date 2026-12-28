@@ -105,6 +105,8 @@ Duration? accessTokenLifetime(String token) {
 /// - A refresh (not a gym switch) that lands in another gym than before means the member lost the gym: the new
 ///   tokens are kept, the request is NOT sent there, and [gymLost] fires so the app drops the gym's data and
 ///   picks a gym again.
+/// - A request still waiting for its token when a gym switch finishes was made for the gym before: it is
+///   cancelled, never sent with the new gym's token.
 /// - A refresh the API refuses (401) ends the session: [expired] fires and the tokens are gone. A refresh that
 ///   cannot be sent (no network, timeout, 5xx, 429) keeps the session.
 class SessionTokens implements RefreshableTokenProvider {
@@ -129,6 +131,9 @@ class SessionTokens implements RefreshableTokenProvider {
   DateTime? _accessExpiry;
   String? _workspaceId;
   String? _refresh;
+
+  /// How many switches have moved the session to another gym.
+  int _gymSwitches = 0;
   Future<void>? _refreshing;
   Future<void> _queue = Future<void>.value();
 
@@ -168,15 +173,37 @@ class SessionTokens implements RefreshableTokenProvider {
     if (token == null) {
       throw const ApiException(kind: ApiFailureKind.client);
     }
+    final before = _workspaceId;
     await _guarded(
       () async => _apply(await switchWorkspace(token, workspaceId)),
     );
+    // An unknown gym counts as another one. Counted inside the queue, so a request waiting behind this switch
+    // sees it.
+    if (before == null || _workspaceId != before) _gymSwitches++;
   });
 
+  /// Throws [ApiException] (`client`) when a gym switch finished while the request waited, so it is not sent.
   @override
   Future<String?> accessToken() async {
-    final token = _access;
-    if (token == null) return null;
+    final switches = _gymSwitches;
+    final token = await _currentToken();
+    if (_gymSwitches != switches) {
+      throw const ApiException(
+        kind: ApiFailureKind.client,
+        message: 'Cancelled: the gym was switched while the request waited.',
+      );
+    }
+    return token;
+  }
+
+  Future<String?> _currentToken() async {
+    if (_access == null) {
+      // Signed out, or opened offline: only the refresh token is known, so ask for an access token now.
+      if (_refresh == null) return null;
+      await _refreshShared();
+      return _access;
+    }
+    final token = _access!;
     final expiry = _accessExpiry;
     if (expiry == null || expiry.isAfter(_now().add(leeway))) return token;
     try {
