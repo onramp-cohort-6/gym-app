@@ -1,3 +1,4 @@
+import 'package:gymhive/app/password_rules.dart';
 import 'package:gymhive/features/settings/settings_models.dart';
 import 'package:gymhive/infrastructure/api/account_api.dart';
 
@@ -54,7 +55,7 @@ class RealSettingsRepository implements SettingsRepository {
       if (error.code == 'Auth.InvalidCredentials') {
         throw const PasswordException(PasswordFailure.wrongCurrent);
       }
-      final rules = _brokenRules(error);
+      final rules = brokenPasswordRules(error.fieldErrors);
       throw PasswordException(
         rules.isEmpty ? PasswordFailure.unknown : PasswordFailure.refused,
         rules: rules,
@@ -80,21 +81,4 @@ class RealSettingsRepository implements SettingsRepository {
   @override
   Future<void> revokeSession(String sessionId) =>
       _account.revokeSession(sessionId);
-
-  static const _rules = {
-    'Password.TooShort': PasswordRule.tooShort,
-    'Password.TooLong': PasswordRule.tooLong,
-    'Password.NoUppercase': PasswordRule.uppercase,
-    'Password.NoLowercase': PasswordRule.lowercase,
-    'Password.NoDigit': PasswordRule.digit,
-    'Password.NoSpecial': PasswordRule.special,
-    'Auth.PasswordUnchanged': PasswordRule.unchanged,
-  };
-
-  /// Each field message of the server starts with its code (`Password.NoDigit: ...`). Only the code is read: the
-  /// text is English.
-  static Set<PasswordRule> _brokenRules(ApiException error) => {
-    for (final messages in error.fieldErrors.values)
-      for (final message in messages) ?_rules[message.split(':').first.trim()],
-  };
 }

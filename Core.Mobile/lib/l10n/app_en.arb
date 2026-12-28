@@ -168,6 +168,20 @@
   "authErrorPasswordChange": "You need to change your password before you can use the app. Do it on the website, then sign in again.",
   "authErrorFailed": "Something went wrong. Try again in a moment.",
   "authComingSoon": "This is not available in the app yet. For now, use the website.",
+  "authErrorUsernameReserved": "This username is reserved. Choose another one.",
+  "authErrorUsernameInvalid": "Use 3 to 50 English letters, digits, dots, underscores or hyphens.",
+  "authErrorSignUpClosed": "Sign-up is closed at the moment.",
+  "authErrorAccountCreated": "Your account was created, but we could not sign you in. Sign in with your email and password.",
+  "authErrorEmailVerification": "Verify your email before you use the app. Sign in on the website to do it, then sign in here.",
+  "authErrorTooMany": "Too many attempts. Wait a minute and try again.",
+  "passwordPolicyHint": "At least {min} characters, with an uppercase letter, a lowercase letter, a number and a symbol.",
+  "@passwordPolicyHint": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
   "validationPasswordMin": "Use at least {min} characters.",
   "forgotSentMessage": "If an account exists for {email}, reset instructions have been sent.",
   "@validationPasswordMin": {
