@@ -29,6 +29,9 @@ Date: 2026-12-19. Version 4.2 (P.5: invite codes, notification switches, comebac
 |---|---|---|
 | 1 | AssistantGrants | Gym scoped (has WorkspaceId) |
 | 1 | FeatureSwitches | Polymorphic (ScopeId = platform, gym or membership) |
+| 1 | GymAmenities | Gym scoped (has WorkspaceId) |
+| 1 | GymBlocks | Gym scoped (has WorkspaceId) |
+| 1 | GymOpeningHours | Gym scoped (has WorkspaceId) |
 | 1 | GymPolicies | Gym scoped (has WorkspaceId) |
 | 1 | GymSettings | Gym scoped (has WorkspaceId) |
 | 1 | IdempotencyRecords | Gym explicit: UserId + WorkspaceId from the token, not auto-filtered |
@@ -235,7 +238,7 @@ erDiagram
 ```
 
 ## Module 1 - Identity, gyms, roles
-Starter tables plus NEW: GymSettings, GymPolicies, MemberProfiles, extra membership columns. PushDevices, Workspace.TimeZone and Workspace.LogoUrl already exist in the starter.
+Starter tables plus NEW: GymSettings, GymPolicies, MemberProfiles, extra membership columns, and for gym discovery (M1.21, not built yet) GymOpeningHours, GymAmenities and GymBlocks. PushDevices, Workspace.TimeZone and Workspace.LogoUrl already exist in the starter.
 
 ```mermaid
 erDiagram
@@ -283,6 +286,30 @@ erDiagram
     int BookingCancelWindowHours "v4.2, default 12, member cancels freely until this many hours before"
     int NextReservationNumber "v4.2, default 1, taken with one atomic UPDATE per reservation"
     bool JoinRequiresApproval "v4.2, default true"
+    bool IsListed "M1.21, default false, shown in the public directory"
+    varchar City "M1.21, nullable, a code of the fixed city list"
+    varchar Area "M1.21, nullable, free text, max 100"
+    bool ShowPhone "M1.21, default false, Phone is public only when true"
+  }
+
+  GymOpeningHours {
+    uuid Id PK "M1.21"
+    uuid WorkspaceId FK
+    int DayOfWeek
+    time OpensAt "gym-local"
+    time ClosesAt "gym-local, after OpensAt"
+  }
+
+  GymAmenities {
+    uuid WorkspaceId PK, FK "M1.21"
+    varchar Code PK "a code of the fixed amenity list"
+  }
+
+  GymBlocks {
+    uuid WorkspaceId PK, FK "M1.21"
+    uuid UserId PK, FK "the blocked person, cascade"
+    uuid BlockedByUserId "no FK, staff who blocked"
+    tstz BlockedAt
   }
 
   GymPolicies {
@@ -298,7 +325,8 @@ erDiagram
     uuid UserId FK "cascade"
     uuid WorkspaceId FK "cascade"
     uuid RoleId FK "restrict"
-    varchar Status "v4.2, Pending, Active, Rejected, Left; IsActive is true only when Active"
+    varchar Status "v4.2, Pending, Active, Rejected, Left; M1.21 adds Cancelled; IsActive is true only when Active"
+    varchar JoinSource "M1.21, Code or Directory, default Code"
     uuid ApprovedByUserId "v4.2, nullable, no FK, staff who approved or rejected"
     tstz ApprovedAt "v4.2, nullable, when it was approved or rejected"
     bool IsActive "false after leaving"
@@ -397,6 +425,10 @@ erDiagram
   Roles ||--o{ RolePermissions : has
   Permissions ||--o{ RolePermissions : "granted in"
   Workspaces ||--|| GymSettings : "configured by"
+  Workspaces ||--o{ GymOpeningHours : "open at"
+  Workspaces ||--o{ GymAmenities : offers
+  Workspaces ||--o{ GymBlocks : blocks
+  Users ||--o{ GymBlocks : "blocked in"
   Workspaces ||--|| GymPolicies : "governed by"
   WorkspaceMemberships ||--|| MemberProfiles : "described by"
   Workspaces ||--o{ WorkspaceInvites : issues
@@ -1542,6 +1574,13 @@ erDiagram
    - **Roles (P.4).** Roles are fixed in V1: the starter Admin (level 1) and the seeded gym roles Manager, Coach, Front desk and Member. No custom roles in V1.
    - **`GymPolicies` (P.4).** The table stays (it is built). V1 reads only `AdminsCanManageRoles` (default off, used by the role management guard); the member visibility switches are not used in V1.
    - **`DateOfBirth` (P.4).** The API treats it as a date (`ddMMyyyy`, `DateOnly`). The starter column `Users.DateOfBirth` stays `ddMMyyyy` text, so the starter is not changed.
+
+## Gym discovery (M1.21, 2026-12-28, not built yet)
+1. **Listing** is four columns on `GymSettings` (`IsListed`, `City`, `Area`, `ShowPhone`). Address, description, phone and map location are the existing columns; the name and logo stay on `Workspace`.
+2. **Opening hours and amenities** are gym-wide: `GymOpeningHours` (several ranges per day, not derived from `SpaceHours`) and `GymAmenities`. The city and amenity lists live in code (`DirectoryCatalog`), not in tables.
+3. **Memberships.** `Status` adds `Cancelled` (the person withdrew a pending request; the row stays as history) and the new `JoinSource` column tells a directory request from a code join, for the request limits.
+4. **Blocks.** `GymBlocks` has one row per gym and person. It stops directory requests and code joins.
+5. The public directory reads across gyms, so it uses `ITenantScope.Bypass` with an explicit projection to the public fields.
 
 ## Still unknown (verify)
 - VPS size and domain.

@@ -62,7 +62,7 @@ permission (the platform admin keeps theirs). Routes that check the kind themsel
 | GET | `/gyms/mine/members` | `users.read` | Offset page; `search`, `status` (Pending, Active, Rejected, Left; ER v4.2 `WorkspaceMemberships.Status`), `role`. Row: name, avatar, role, points, last visit, subscription status. Default `status` is Active; `search` matches name, username and member number; ordered by name. Subscription status stays null until the membership tables (M2) exist; last visit is the newest accepted check-in |
 | GET | `/gyms/mine/members/{userId}` | `users.read` | Profile, points, level, last visit, current subscription, open dues (subscription null and dues empty until the membership tables (M2) exist). Any status; a user with no membership in this gym is 404 `Member.NotFound` |
 | GET | `/gyms/mine/members/lookup` | `users.read`, `checkin.manage` or `payments.record` | `search` (min 2 chars, else 422 `Validation.Failed`; wildcards are literal), max 20 results, Active members of this gym only, ordered by name. Returns only id, name, photo and member number, so Front desk can find a member without `users.read`. A person with none of the three permissions gets 403 |
-| GET | `/gyms/mine/join-requests` | `checkin.manage` | Join approval (ER v4.2, built in M1.17-C): with `GymSettings.JoinRequiresApproval` on, a join waits here. Offset page; `status` (Pending, Rejected; default Pending). Row: userId, displayName, avatarUrl, requestedAt, status, referredByName? (the member whose invite code was used), decidedAt?, decidedByName?. Its own route with `checkin.manage` (Admin, Manager, Front desk), because Front desk has no `users.read` for the members list 422 `JoinRequests.StatusInvalid` when `status` is Active or Left |
+| GET | `/gyms/mine/join-requests` | `checkin.manage` | Join approval (ER v4.2, built in M1.17-C): with `GymSettings.JoinRequiresApproval` on, a join waits here. Offset page; `status` (Pending, Rejected; default Pending). Row: userId, displayName, avatarUrl, requestedAt, status, referredByName? (the member whose invite code was used), decidedAt?, decidedByName?, isBlocked (M1.21-A, see "M1 Gym discovery"; false until blocking is built). Its own route with `checkin.manage` (Admin, Manager, Front desk), because Front desk has no `users.read` for the members list 422 `JoinRequests.StatusInvalid` when `status` is Active or Left |
 | POST | `/gyms/mine/members/{userId}/approve` | `checkin.manage` | Approves a Pending join: status Active, sets `ApprovedByUserId` and `ApprovedAt`. Returns userId, status, decidedAt. 404 `Member.NotFound`, 409 `Member.NotPending` |
 | POST | `/gyms/mine/members/{userId}/reject` | `checkin.manage` | reason? (max 200). Rejects a Pending join: status Rejected, sets `ApprovedByUserId` and `ApprovedAt`. The reason goes only into the member's notification; it is not stored (no ER column). A rejected user may ask again. Returns userId, status, decidedAt. 404 `Member.NotFound`, 409 `Member.NotPending` |
 | POST | `/gyms/mine/members/{userId}/remove` | `checkin.manage` | Body `{ hideContent? }` (default false; true also sets `ContentHiddenAt` once). Ends an Active membership: status Left, `LeftAt` set, access ends on the next request, the person leaves the gym's chat group. Returns userId, status, leftAt. Who may: a role with a higher level number than the person, an Admin for another Admin, the platform admin; never yourself (403 `Member.CannotRemove`). 404 `Member.NotFound` (also another gym's person), 409 `Member.NotActive` (Pending, Rejected, Left), 409 `Workspace.SoleAdmin` (the last Admin), 409 `Coach.HasFutureSessions` (the person coaches a Scheduled session that has not started; sessions only, availability and time off do not count), 409 `Member.RemoveBusy` (their bookings kept changing; try again). Future bookings in the same transaction: Requested becomes Rejected, Approved and CancelRequested become Cancelled; past bookings do not change; the places are free again. Shop reservations, points and check-ins are not changed. The person can join again with the code: a new row, the Left row stays as history. Sends the `member.removed` webhook. Known limit: a person whose only workspace is this gym cannot sign in afterwards, so cannot join again with the code |
@@ -193,6 +193,70 @@ Feature key: none.
 The four `/me` routes above (M1.5-B) answer 404 `Gym.NotFound` in a Personal workspace and 404 `Member.NotFound` without a membership of one's own (support session).  `pushEnabled` and `inAppEnabled` are saved per gym (M10.0-B) and default to `true`; M10.3-B enforces them when notifications are sent. `levelName` is the first level until M4.0-B. `memberNumber` is null until something assigns it.
 
 Explore has no route of its own. Each card reads its own feature (`/challenges`, `/leaderboards`, `/services`, `/partners/search`, `/shop/items`, the assistant). A card is hidden when its key is missing from `features` in the existing `GET /me/policy`. The gym switcher uses the two existing routes above. The dashboard no-access screen needs no new route.
+
+### M1 Gym discovery (F02)
+
+Feature key: none. M1.21-A (#603) is this contract and its stubs; #604 to #615 build it.
+
+**Fixed lists.** City and amenities are codes from one backend catalog, `Core.Domain/Gyms/DirectoryCatalog.cs`, served with both names by `GET /directory/options`. Cities: `Beirut`, `Tripoli`, `Sidon`, `Tyre`, `Jounieh`, `Byblos`, `Zahle`, `Baalbek`, `Nabatieh`, `Aley`. Amenities: `Parking`, `Showers`, `Lockers`, `Pool`, `Sauna`, `SteamRoom`, `Cafe`, `Wifi`, `WomenOnlyArea`. Area is free text. A code is never renamed; a client shows a code it does not know as it is.
+
+**Public fields.** Without an account a person sees only: gym id, name (display name, else name), logo, description, city, area, street address, map location (`latitude`, `longitude`: the gym's check-in point), gym-wide opening hours, amenities, and phone only when the gym turned "show phone" on (off by default). Everything else is private, including member data and counts, the join code, the QR token and a hidden phone. The DTOs are `DirectoryOptionsDto` (`cities[]`, `amenities[]` of `{ code, nameEn, nameAr }`), `DirectoryGymRowDto` (`gymId`, `name`, `logoUrl?`, `city`, `area?`) and `DirectoryGymDto` (`gymId`, `name`, `logoUrl?`, `description?`, `city`, `area?`, `address`, `latitude`, `longitude`, `openingHours[]`, `amenities[]`, `phone?`).
+
+**In the directory** means: the gym turned listing on, it is usable (a Managed workspace, active and not suspended), and city, address, latitude and longitude are all set. Any other id is 404 `Directory.GymNotFound`, the same for an unknown, unlisted or suspended gym.
+
+#### Public directory (anonymous)
+
+No token needed; a token that is sent changes nothing. The only anonymous gym routes. Rate limited to 60 requests a minute per client address over the three routes together (429).
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/directory/options` | public | | `DirectoryOptionsDto` | |
+| GET | `/directory/gyms` | public | Offset page; `search?` (max 100; part of the name, the area or the city name in either language), `city?` (a city code, exact), `area?` (max 100, part of the area). All filters must match; matching ignores case; an unknown city code gives an empty page | `DirectoryGymRowDto` page, ordered by name, then id | |
+| GET | `/directory/gyms/{gymId}` | public | | `DirectoryGymDto` | 404 `Directory.GymNotFound` |
+
+#### Listing settings
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/gyms/mine/listing` | gym admin | | `GymListingDto`: `isListed`, `name`, `logoUrl?`, `description?`, `city?`, `area?`, `address?`, `latitude?`, `longitude?`, `phone?`, `showPhone`, `openingHours[]`, `amenities[]` | 403 `Workspace.NotAdmin`, 403 `Gym.NotAGym` |
+| PUT | `/gyms/mine/listing` | gym admin | `UpdateGymListingRequest`: `isListed`, `description?`, `city?`, `area?`, `address?`, `latitude?`, `longitude?`, `showPhone`, `openingHours[]`, `amenities[]` | `GymListingDto` | 403 `Workspace.NotAdmin`, 403 `Gym.NotAGym`, 422 `Listing.Incomplete`, 422 `Listing.CityNotAllowed`, 422 `Listing.AmenityNotAllowed`, 422 `Listing.InvalidHours` |
+
+- PUT replaces the listing. A missing `isListed`, `showPhone`, `openingHours` or `amenities` is 422 `Validation.Failed` and changes nothing. An empty optional field clears it; an empty array clears the hours or amenities.
+- `name`, `logoUrl` and `phone` are read only here: `/workspaces/mine/settings`, `/workspaces/mine/logo` and `/gyms/mine/settings` change them. `description`, `address`, `latitude` and `longitude` are the same `GymSettings` columns as in `/gyms/mine/settings`, whose request does not change. Moving the map location moves the check-in point.
+- Listing is off by default. Turning it on needs city, address, latitude and longitude (422 `Listing.Incomplete`, with the missing fields in `errors`). Clearing one of them later through `/gyms/mine/settings` takes the gym out of the directory until it is filled in again.
+- Limits: `description` as in gym settings, `area` max 100, `address` as in gym settings, latitude -90 to 90, longitude -180 to 180.
+- `openingHours[]`: `{ dayOfWeek, opensAt, closesAt }`, `dayOfWeek` by name, times gym-local `HH:mm`. `opensAt` is before `closesAt` (nothing runs past midnight; open all day is `00:00` to `23:59`), at most 3 ranges a day, ranges of one day do not overlap (422 `Listing.InvalidHours`). A day without a range is closed; no ranges at all means the gym did not give its hours. These are the gym's hours; space hours are separate and unchanged.
+- `amenities[]`: codes from the list above, duplicates are dropped (422 `Listing.AmenityNotAllowed`). `city`: a code from the list (422 `Listing.CityNotAllowed`).
+
+#### Join requests
+
+A request from the directory ends in the same place as a join by code: a `WorkspaceMemberships` row with status `Pending`, decided on the Join requests tab.
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| POST | `/me/join-requests` | signed in, verified email | `SendJoinRequestRequest`: `gymId` | `MyJoinRequestDto`: `id`, `gymId`, `gymName`, `logoUrl?`, `source` (`Directory`, `Code`), `requestedAt` | 403 `JoinRequest.EmailNotVerified`, 404 `Directory.GymNotFound`, 409 `Gym.AlreadyMember`, 409 `JoinRequest.TooSoon`, 409 `JoinRequest.TooManyOpen`, 429 `JoinRequest.RateLimited`, 403 `JoinRequest.Unavailable`, 403 `Gym.JoinNotAllowed` |
+| GET | `/me/join-requests` | signed in | | `items[]`: `MyJoinRequestDto`, pending only, newest first | |
+| DELETE | `/me/join-requests/{id}` | signed in | | | 404 `JoinRequest.NotFound`, 409 `JoinRequest.NotPending` |
+
+- A directory request always creates a `Pending` membership, even when `JoinRequiresApproval` is off. The verified email is checked on the account itself, whatever the starter verification gate says; an account without an email cannot send. An API key or a support session is refused.
+- One waiting request per gym: sending again, also after a code join, returns the waiting one unchanged (no new row, no notification).
+- GET lists every pending join of the caller, from the directory and from a code. DELETE cancels either: the membership becomes `Cancelled`, the row stays as history, and the person may ask again. Another person's id is 404. A request that was already approved, rejected or cancelled is 409 `JoinRequest.NotPending`; against a concurrent approve exactly one wins.
+- Limits, for directory requests only (never for code joins): at most 5 new requests per user in any hour, cancelled ones included (429); a 7-day wait after any rejection by that gym (409 `JoinRequest.TooSoon`); at most 3 waiting directory requests across all gyms (409 `JoinRequest.TooManyOpen`; waiting code joins do not count).
+- The handler checks in this order: credential, verified email, gym listed, already a member, waiting request (returned), hourly limit, 7-day wait, cap of 3, block.
+- Staff with `checkin.manage` in that gym are notified once for each new pending join, from the directory or a code (#612).
+
+#### Blocking
+
+| Method | Route | Who | Request | Response | Errors |
+|---|---|---|---|---|---|
+| GET | `/gyms/mine/blocks` | `checkin.manage` | Offset page | `BlockedPersonDto`: `userId`, `displayName`, `avatarUrl?`, `blockedAt`, `blockedByName?`; newest first | 403 `Gym.NotAGym` |
+| PUT | `/gyms/mine/blocks/{userId}` | `checkin.manage` | | | 404 `Member.NotFound`, 409 `Block.ActiveMember`, 403 `Gym.NotAGym` |
+| DELETE | `/gyms/mine/blocks/{userId}` | `checkin.manage` | | | 403 `Gym.NotAGym` |
+
+- A block is per gym. PUT and DELETE are toggles: repeating changes nothing. Only a person with a membership row in this gym (any status) can be blocked, else 404. An Active member is 409 `Block.ActiveMember`: remove them first.
+- Blocking rejects the person's pending request, from the directory or a code, with the normal rejection notice and no mention of a block. Unblocking does not bring it back.
+- A blocked person cannot send a directory request (403 `JoinRequest.Unavailable`, a neutral answer) and cannot join or preview with a code (404 `Gym.InvalidJoinCode`, the same as a wrong code). They are never told, and they still see the public profile.
+- To block from the Join requests tab the dashboard uses the row's `userId`; `JoinRequestRowDto.isBlocked` says whether that person is already blocked.
 
 ### M3 Services and booking (F06)
 
