@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:gymhive/features/points/points_models.dart';
 import 'package:gymhive/features/points/points_repository.dart';
 
@@ -67,7 +66,7 @@ class SamplePointsRepository implements PointsRepository {
   List<PointsTransaction> _transactions() {
     // Local days and hours: the history groups rows by the viewer's local date, so a UTC "today" lands on
     // yesterday for a viewer ahead of UTC just after midnight.
-    final today = DateUtils.dateOnly(_clock());
+    final today = _dateOnly(_clock());
     return [
       for (var week = 0; week < 4; week++)
         for (final (days, hour, points, reason, title, detail) in _week)
@@ -129,3 +128,5 @@ class SamplePointsRepository implements PointsRepository {
     );
   }
 }
+
+DateTime _dateOnly(DateTime at) => DateTime(at.year, at.month, at.day);

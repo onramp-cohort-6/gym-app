@@ -11909,11 +11909,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Workspace.NotAMember",
-          "Workspace.SoleAdmin"
         ]
       }
     },
@@ -12967,11 +12962,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Message.NotFound",
-          "Message.NotModeratable"
         ]
       }
     },
@@ -13018,10 +13008,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Message.NotFound"
         ]
       }
     },
@@ -32731,7 +32717,8 @@
           "roleLevel",
           "isCurrent",
           "isWorkspaceActive",
-          "kind"
+          "kind",
+          "membershipStatus"
         ],
         "type": "object",
         "properties": {
@@ -32761,6 +32748,9 @@
           },
           "kind": {
             "$ref": "#/components/schemas/WorkspaceKind"
+          },
+          "membershipStatus": {
+            "$ref": "#/components/schemas/GymMemberStatus"
           },
           "displayName": {
             "type": [

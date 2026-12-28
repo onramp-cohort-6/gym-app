@@ -31,7 +31,7 @@ public sealed class GetWorkspacesQueryHandler(
         {
             // A3 (architect decision 2): everyone else gets the workspaces they hold an
             // active membership in — not a 403; the Users page uses this for its filter.
-            var memberships = await workspaceMembershipRepository.ListMyWorkspacesAsync(caller.UserId, cancellationToken);
+            var memberships = await workspaceMembershipRepository.ListMyWorkspacesAsync(caller.UserId, cancellationToken: cancellationToken);
             var ownWorkspaceIds = memberships.Select(m => m.WorkspaceId).Distinct().ToList();
             (workspaces, totalCount) = await workspaceRepository.GetPagedAsync(ownWorkspaceIds, search, page, cancellationToken);
         }
