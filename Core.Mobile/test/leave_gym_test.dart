@@ -5,10 +5,13 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/join_gym/join_gym_providers.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_models.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_providers.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_repository.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_join_gym_repository.dart';
 
 class _Failing extends FakeLeaveGymRepository {
   _Failing({this.failInfo = false, this.failLeave = false})
@@ -36,7 +39,12 @@ Future<ProviderContainer> openLeave(
   String activeGym = 'g1',
 }) async {
   final container = ProviderContainer(
-    overrides: [leaveGymRepositoryProvider.overrideWithValue(repository)],
+    overrides: [
+      leaveGymRepositoryProvider.overrideWithValue(repository),
+      joinGymRepositoryProvider.overrideWithValue(
+        FakeJoinGymRepository(latency: Duration.zero),
+      ),
+    ],
   );
   container.read(activeGymIdProvider.notifier).set(activeGym);
   addTearDown(container.dispose);
@@ -178,9 +186,7 @@ void main() {
     // Joining sets the active gym again (the fakes are not linked: the leave
     // fake is told about the new membership).
     await tester.enterText(find.byType(TextFormField), 'abc123');
-    await tester.tap(find.widgetWithText(FilledButton, 'Find gym'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Confirm and join gym'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Join gym'));
     await tester.pumpAndSettle();
     repository.memberOf.add('g2');
     expect(container.read(activeGymIdProvider), 'g2');

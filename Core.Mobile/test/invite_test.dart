@@ -10,6 +10,7 @@ import 'package:gymhive/features/invite/invite_repository.dart';
 import 'package:gymhive/features/profile/profile_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_invite_repository.dart';
 import 'support/fake_profile_repository.dart';
 
 class _Failing extends FakeInviteRepository {
@@ -65,16 +66,27 @@ void main() {
     expect(find.text('ALEX7K2P'), findsOneWidget);
   });
 
-  testWidgets('shows the code and the approval note, not the points note', (
-    tester,
-  ) async {
-    await openInvite(tester);
-    expect(find.text('Invite a friend to Demo Gym One'), findsOneWidget);
-    expect(find.text('ALEX7K2P'), findsOneWidget);
-    expect(find.textContaining('still needs staff approval'), findsOneWidget);
-    // Referral points are deferred to T3 (see #263).
-    expect(find.textContaining('earn points after'), findsNothing);
-  });
+  testWidgets(
+    'shows the code and the coming-later notes, not the points note',
+    (tester) async {
+      await openInvite(tester);
+      expect(find.text('Invite a friend to Demo Gym One'), findsOneWidget);
+      expect(find.text('ALEX7K2P'), findsOneWidget);
+      expect(
+        find.textContaining('Joining with it is coming later'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Joining with a member code is coming later'),
+        findsOneWidget,
+      );
+      // Nothing promises that the friend can enter the code on Join a gym.
+      expect(find.textContaining('Join a gym screen'), findsNothing);
+      expect(find.textContaining('staff approval'), findsNothing);
+      // Referral points are deferred to T3 (see #263).
+      expect(find.textContaining('earn points after'), findsNothing);
+    },
+  );
 
   testWidgets('Copy code puts the code on the clipboard', (tester) async {
     String? copied;

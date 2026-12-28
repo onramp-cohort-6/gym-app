@@ -18,12 +18,11 @@ class ServicesPage extends ConsumerStatefulWidget {
 }
 
 class _ServicesPageState extends ConsumerState<ServicesPage> {
-  ServiceKind? _kind;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final services = ref.watch(servicesProvider);
+    final kind = ref.watch(serviceKindFilterProvider);
+    final services = ref.watch(servicesProvider(kind));
     return Scaffold(
       appBar: AppTopBar(
         title: l10n.screenServices,
@@ -46,32 +45,33 @@ class _ServicesPageState extends ConsumerState<ServicesPage> {
                 children: [
                   AppFilterChip(
                     label: l10n.filterAll,
-                    isSelected: _kind == null,
-                    onSelected: (_) => setState(() => _kind = null),
+                    isSelected: kind == null,
+                    onSelected: (_) => ref
+                        .read(serviceKindFilterProvider.notifier)
+                        .select(null),
                   ),
                   AppFilterChip(
                     label: l10n.serviceKindClass,
-                    isSelected: _kind == ServiceKind.groupClass,
-                    onSelected: (_) =>
-                        setState(() => _kind = ServiceKind.groupClass),
+                    isSelected: kind == ServiceKind.groupClass,
+                    onSelected: (_) => ref
+                        .read(serviceKindFilterProvider.notifier)
+                        .select(ServiceKind.groupClass),
                   ),
                   AppFilterChip(
                     label: l10n.serviceKindPersonal,
-                    isSelected: _kind == ServiceKind.personal,
-                    onSelected: (_) =>
-                        setState(() => _kind = ServiceKind.personal),
+                    isSelected: kind == ServiceKind.personal,
+                    onSelected: (_) => ref
+                        .read(serviceKindFilterProvider.notifier)
+                        .select(ServiceKind.personal),
                   ),
                 ],
               ),
             ),
             Expanded(
               child: switch (services) {
-                AsyncData(:final value) => _list(context, [
-                  for (final s in value)
-                    if (_kind == null || s.kind == _kind) s,
-                ]),
+                AsyncData(:final value) => _list(context, value, kind),
                 AsyncError() => AppStateView.error(
-                  onRetry: () => ref.invalidate(servicesProvider),
+                  onRetry: () => ref.invalidate(servicesProvider(kind)),
                 ),
                 _ => ListView(
                   children: const [AppSkeletonCard(), AppSkeletonCard()],
@@ -84,8 +84,9 @@ class _ServicesPageState extends ConsumerState<ServicesPage> {
     );
   }
 
-  Widget _list(BuildContext context, List<Service> items) {
+  Widget _list(BuildContext context, ServicePage page, ServiceKind? kind) {
     final l10n = AppLocalizations.of(context);
+    final items = page.items;
     if (items.isEmpty) {
       return AppStateView.empty(
         icon: Symbols.fitness_center,
@@ -100,12 +101,18 @@ class _ServicesPageState extends ConsumerState<ServicesPage> {
         AppSpacing.lg,
         AppSpacing.lg,
       ),
-      itemCount: items.length,
+      itemCount: items.length + (page.nextCursor == null ? 0 : 1),
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (context, i) => ServiceCard(
-        service: items[i],
-        onTap: () => context.push(AppRoutes.service(items[i].id)),
-      ),
+      itemBuilder: (context, i) => i == items.length
+          ? AppButton(
+              label: l10n.servicesShowMore,
+              variant: AppButtonVariant.secondary,
+              onPressed: ref.read(servicesProvider(kind).notifier).loadMore,
+            )
+          : ServiceCard(
+              service: items[i],
+              onTap: () => context.push(AppRoutes.service(items[i].id)),
+            ),
     );
   }
 }

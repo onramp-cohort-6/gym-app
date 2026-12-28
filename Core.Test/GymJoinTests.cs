@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Core.Application.Features.Gyms.Commands.JoinGymByCode;
 using Core.Application.Features.Gyms.Commands.RegenerateJoinCode;
+using Core.Application.Features.Gyms.Contracts;
+using Core.Application.Features.Gyms.Queries.PreviewJoin;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Infrastructure.Persistence;
@@ -61,6 +63,98 @@ public sealed class GymJoinTests(PgContainerFixture pg) : IntegrationTestBase(pg
         db.Users.Add(user);
         await db.SaveChangesAsync();
         return user;
+    }
+
+    private async Task<(User Member, string Code)> SeedInviterAsync(
+        Workspace gym, MembershipStatus status = MembershipStatus.Active, bool userActive = true)
+    {
+        var inviter = await SeedUserAsync();
+        var code = "M" + Guid.NewGuid().ToString("N")[..9].ToUpperInvariant();
+        var membership = new WorkspaceMembership
+        {
+            Id = Guid.NewGuid(), UserId = inviter.Id, WorkspaceId = gym.Id, RoleId = GymRoles.MemberId, Status = status,
+            IsActive = status == MembershipStatus.Active, JoinedAt = DateTimeOffset.UtcNow,
+        };
+        await using (var db = SeedDb())
+        {
+            db.WorkspaceMemberships.Add(membership);
+            if (!userActive)
+                (await db.Users.SingleAsync(u => u.Id == inviter.Id)).IsActive = false;
+            await db.SaveChangesAsync();
+        }
+
+        var scope = Bypassed(out var release);
+        using (release)
+        await using (var db = TenantDb(scope))
+        {
+            db.MemberProfiles.Add(new MemberProfile { WorkspaceMembershipId = membership.Id, WorkspaceId = gym.Id, InviteCode = code });
+            await db.SaveChangesAsync();
+        }
+
+        return (inviter, code);
+    }
+
+    private async Task<WorkspaceMembership> MembershipOfAsync(Guid userId, Guid gymId)
+    {
+        await using var db = SeedDb();
+        return await db.WorkspaceMemberships.AsNoTracking().SingleAsync(m => m.UserId == userId && m.WorkspaceId == gymId);
+    }
+
+    /// <summary>A member's invite code joins that member's gym, in any letter case, and stores who invited.</summary>
+    [Theory]
+    [InlineData(false, MembershipStatus.Active)]
+    [InlineData(true, MembershipStatus.Pending)]
+    public async Task Join_with_a_member_code_stores_the_referrer(bool requiresApproval, MembershipStatus expected)
+    {
+        var (gym, gymCode) = await SeedGymAsync(requiresApproval: requiresApproval);
+        var (inviter, code) = await SeedInviterAsync(gym);
+        var user = await SeedUserAsync();
+        var other = await SeedUserAsync();
+
+        await using (var ctx = As(user.Id, user.Email!))
+            Assert.True((await ctx.Sender.Send(new JoinGymByCodeCommand($" {code.ToLowerInvariant()} "))).IsSuccess);
+        await using (var ctx = As(other.Id, other.Email!))
+            Assert.True((await ctx.Sender.Send(new JoinGymByCodeCommand(gymCode))).IsSuccess);
+
+        var joined = await MembershipOfAsync(user.Id, gym.Id);
+        Assert.Equal((expected, (Guid?)inviter.Id), (joined.Status, joined.ReferredByUserId));
+        Assert.Null((await MembershipOfAsync(other.Id, gym.Id)).ReferredByUserId);
+    }
+
+    /// <summary>The code of a member who left, waits for approval or is deactivated, or of a gym with code joining off, is the same 404.</summary>
+    [Theory]
+    [InlineData(MembershipStatus.Left, true, true)]
+    [InlineData(MembershipStatus.Pending, true, true)]
+    [InlineData(MembershipStatus.Active, false, true)]
+    [InlineData(MembershipStatus.Active, true, false)]
+    public async Task An_unusable_member_code_gives_the_generic_error(MembershipStatus status, bool userActive, bool codesOn)
+    {
+        var (gym, _) = await SeedGymAsync(active: codesOn);
+        var (_, code) = await SeedInviterAsync(gym, status, userActive);
+        var user = await SeedUserAsync();
+
+        await using var ctx = As(user.Id, user.Email!);
+        var result = await ctx.Sender.Send(new JoinGymByCodeCommand(code));
+
+        Assert.Equal("Gym.InvalidJoinCode", result.Error.Code);
+    }
+
+    /// <summary>The preview says a code is a member's, and a member cannot join again with their own code.</summary>
+    [Fact]
+    public async Task Preview_names_a_member_code_and_own_code_is_a_conflict()
+    {
+        var (gym, _) = await SeedGymAsync();
+        var (inviter, code) = await SeedInviterAsync(gym);
+        var user = await SeedUserAsync();
+
+        await using (var ctx = As(user.Id, user.Email!))
+        {
+            var preview = await ctx.Sender.Send(new PreviewJoinQuery(code));
+            Assert.Equal(JoinCodeKind.Member, preview.Value!.CodeKind);
+        }
+
+        await using (var ctx = As(inviter.Id, inviter.Email!))
+            Assert.Equal("Gym.AlreadyMember", (await ctx.Sender.Send(new JoinGymByCodeCommand(code))).Error.Code);
     }
 
     /// <summary>A valid code adds an active membership (with a profile carrying the gym id) and the code is accepted in any letter case.</summary>

@@ -11,6 +11,7 @@ the same URL** (`/` is the app, `/api/v1` the API).
 | `deploy.sh` | On the server: pull, back up, migrate, start, smoke test, restore on failure. |
 | `smoke.sh` | Health, public settings, sign-in, own permissions, sign-out. Runs by hand too. |
 | `.env.example` | Every value a stack needs. Copy to `.env` on the server; never commit it. |
+| `../deploy-latest.sh` | On your PC: deploy a release to the server, then publish its Android app. |
 | `../edge/` | The Caddy that owns ports 80 and 443 and routes each host name to its stack. |
 
 Images come from CI: `ghcr.io/onramp-cohort-6/gym-app` and `gym-app-migrator`, tagged
@@ -32,3 +33,30 @@ IMAGE_MIGRATOR=ghcr.io/onramp-cohort-6/gym-app-migrator:tree-<hash> \
 
 The packages are private: log in first (`docker login ghcr.io`) with a `read:packages` token, or pass
 `GHCR_USER` and `GHCR_TOKEN`.
+
+## Backups
+
+`deploy.sh` dumps the database to `<stack>/backups/` before every deploy. It keeps the backup taken before the
+last successful deploy of a new version, however many runs fail after it, and 5 others.
+
+## One command from a PC
+
+`deploy/deploy-latest.sh [tag] [--dry-run]` deploys a `vX.Y.Z` or `vX.Y.Z-rc.N` tag (default: the highest). It
+copies that tag's stack files to `<stack>/incoming-manual/` and runs its `deploy.sh`, which shares its lock with
+the CI deploy. Only when that succeeds, it builds the signed APK from the tag (or reuses the one already uploaded)
+and uploads `gymhive-<tag>.apk` and `gymhive.apk` to the `gymhive-downloads` bucket. It refuses an unknown tag, a
+working tree with uncommitted files and missing images, and on a failure prints how to roll back. Run it from a
+clean clone or worktree.
+
+It needs Docker, `curl` 8, `fvm`, the Android SDK, a JDK 21, and these files in `~/secrets/gymhive/`
+(`chmod 700` the folder, `chmod 600` the files; `KEY=value` lines):
+
+| File | Keys |
+|---|---|
+| `deploy.env` | `SERVER` (SSH name). Optional: `STACK_DIR`, `API_BASE_URL`, `DOWNLOADS_URL`, `IMAGES`, `NEIGHBOUR_HEALTH_URLS` (space separated; the gym is stopped if one fails after the deploy) |
+| `r2.env` | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`: an R2 token with object read and write on `gymhive-downloads` only |
+| `key.properties` | `storeFile`, `storePassword`, `keyAlias`, `keyPassword` of the release key (the keystore beside it) |
+| `smoke.env` | `SMOKE_EMAIL`, `SMOKE_PASSWORD`; left out, you are asked |
+| `ghcr.env` | Only if the server is not logged in to GHCR: `GHCR_USER`, `GHCR_TOKEN` (`read:packages`) |
+
+Keep a copy of the keystore somewhere safe: without it, installed apps cannot be updated.
