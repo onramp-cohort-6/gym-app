@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Paging;
 using Core.Domain.Chat;
@@ -65,4 +66,49 @@ public sealed class PartnerRepository(CoreDbContext dbContext) : IPartnerReposit
                 || (r.Status == TrainTogetherStatus.Declined && r.RequesterUserId == callerUserId && userIds.Contains(r.TargetUserId)))
             .Select(r => new PartnerRequestLink(r.RequesterUserId, r.TargetUserId, r.Status, r.ExpiresAt, r.RespondedAt))
             .ToListAsync(cancellationToken);
+
+    public Task<PartnerTargetRow?> GetTargetAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default)
+        => (from m in dbContext.WorkspaceMemberships.AsNoTracking()
+            join p in dbContext.MemberProfiles.AsNoTracking() on m.Id equals p.WorkspaceMembershipId into profiles
+            from p in profiles.DefaultIfEmpty()
+            where m.WorkspaceId == workspaceId && m.UserId == userId && m.Status == MembershipStatus.Active && m.IsActive
+                  && m.User.IsActive && !m.User.IsDeleted
+            select new PartnerTargetRow(m.UserId, p != null && p.LookingForPartner))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<bool> HasActivePartnershipAsync(Guid userId, Guid otherUserId, CancellationToken cancellationToken = default)
+    {
+        var (a, b) = Partnership.OrderedPair(userId, otherUserId);
+        return dbContext.Partnerships.AsNoTracking()
+            .AnyAsync(p => p.UserAId == a && p.UserBId == b && p.Status == PartnershipState.Active, cancellationToken);
+    }
+
+    public Task<List<TrainTogetherRequest>> GetPendingBetweenAsync(Guid userId, Guid otherUserId, CancellationToken cancellationToken = default)
+        => dbContext.TrainTogetherRequests
+            .Where(r => r.Status == TrainTogetherStatus.Pending
+                        && ((r.RequesterUserId == userId && r.TargetUserId == otherUserId)
+                            || (r.RequesterUserId == otherUserId && r.TargetUserId == userId)))
+            .ToListAsync(cancellationToken);
+
+    public async Task<DateTimeOffset?> GetLastDeclinedAtAsync(Guid requesterUserId, Guid targetUserId, CancellationToken cancellationToken = default)
+        => await dbContext.TrainTogetherRequests.AsNoTracking()
+            .Where(r => r.RequesterUserId == requesterUserId && r.TargetUserId == targetUserId && r.Status == TrainTogetherStatus.Declined)
+            .MaxAsync(r => r.RespondedAt, cancellationToken);
+
+    public void Add(TrainTogetherRequest request) => dbContext.TrainTogetherRequests.Add(request);
+
+    public async Task<bool> TrySaveRequestAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            foreach (var entry in dbContext.ChangeTracker.Entries<TrainTogetherRequest>().Where(e => e.State == EntityState.Added))
+                entry.State = EntityState.Detached;
+            return false;
+        }
+    }
 }

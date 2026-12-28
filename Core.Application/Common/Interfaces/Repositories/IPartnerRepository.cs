@@ -15,6 +15,9 @@ public sealed record PartnerCandidateRow(
     string? PreferredTimes,
     DateTimeOffset JoinedAt);
 
+/// <summary>A member of the gym as a request target: <see cref="LookingForPartner"/> is their own switch.</summary>
+public sealed record PartnerTargetRow(Guid UserId, bool LookingForPartner);
+
 /// <summary>What the search needs to know about a request between the caller and a listed member.</summary>
 public sealed record PartnerRequestLink(
     Guid RequesterUserId, Guid TargetUserId, TrainTogetherStatus Status, DateTimeOffset ExpiresAt, DateTimeOffset? RespondedAt);
@@ -32,4 +35,20 @@ public interface IPartnerRepository
 
     /// <summary>Open requests between the caller and these members (either direction) and the requests the caller sent that were declined.</summary>
     Task<List<PartnerRequestLink>> GetLinksAsync(Guid callerUserId, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default);
+
+    /// <summary>The target as an ACTIVE member of the gym, or null.</summary>
+    Task<PartnerTargetRow?> GetTargetAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default);
+
+    Task<bool> HasActivePartnershipAsync(Guid userId, Guid otherUserId, CancellationToken cancellationToken = default);
+
+    /// <summary>Tracked Pending requests between the two people in either direction (an expired one is still listed).</summary>
+    Task<List<TrainTogetherRequest>> GetPendingBetweenAsync(Guid userId, Guid otherUserId, CancellationToken cancellationToken = default);
+
+    /// <summary>When the newest request <paramref name="requesterUserId"/> sent to <paramref name="targetUserId"/> was declined, or null.</summary>
+    Task<DateTimeOffset?> GetLastDeclinedAtAsync(Guid requesterUserId, Guid targetUserId, CancellationToken cancellationToken = default);
+
+    void Add(TrainTogetherRequest request);
+
+    /// <summary>Saves; false when the open-pair unique index says the same request is already pending (a parallel send won).</summary>
+    Task<bool> TrySaveRequestAsync(CancellationToken cancellationToken = default);
 }
