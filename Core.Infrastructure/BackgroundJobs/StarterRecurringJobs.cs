@@ -1,4 +1,5 @@
 using Core.Application.Features.Auth.Commands.RunMfaResetCompletion;
+using Core.Application.Features.Comeback.Commands;
 using Core.Application.Features.Jobs.Commands.RunJobRunLogRetention;
 using Core.Application.Features.Jobs.Commands.RunSampleHeartbeat;
 using Core.Application.Features.Media.Commands.RunMediaProcessing;
@@ -50,6 +51,13 @@ public sealed class StarterRecurringJobs(IJobRunner runner, ISender sender)
         runner.ExecuteAsync(JobDefinition.MediaProcessingId, async ct =>
         {
             var result = await sender.Send(new RunMediaProcessingCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
+    public Task RunComebackScanAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.ComebackScanId, async ct =>
+        {
+            var result = await sender.Send(new RunComebackScanCommand(), ct);
             if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
         }, runId, cancellationToken);
 
