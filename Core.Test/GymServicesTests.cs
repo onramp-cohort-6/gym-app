@@ -206,6 +206,8 @@ public sealed class GymServicesTests(PgContainerFixture pg) : IntegrationTestBas
             Assert.Equal(7, detail.NextSession.SpotsLeft); // Approved, CancelRequested and Attended hold a place
             Assert.Equal("Studio A", detail.SpaceName);
             Assert.Equal(["Sami", "Lina"], detail.Coaches.Select(c => c.DisplayName).ToArray());
+            var local = Core.Application.Common.GymTime.GymTime.ToLocal(first.StartsAt, TimeZoneInfo.FindSystemTimeZoneById("Asia/Beirut"));
+            Assert.Equal((local.Date, local.Time.ToString("HH:mm")), (detail.NextSession.LocalDate!.Value, detail.NextSession.LocalStartTime!.Value.ToString("HH:mm")));
         }
 
         var zone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Beirut");
@@ -213,6 +215,17 @@ public sealed class GymServicesTests(PgContainerFixture pg) : IntegrationTestBas
         var onDay = Assert.Single((await ListAsync(members[0], gym.Id, new GetServicesQuery(Date: day))).Items);
         Assert.Equal(boxing.Id, onDay.Id);
         Assert.Equal(second.Id, onDay.NextSession!.Id);
+        Assert.Equal(day, onDay.NextSession.LocalDate);
+
+        // A gym without a time zone still lists its services; only the gym-local pair stays empty.
+        await using (var db = SeedDb())
+        {
+            (await db.Workspaces.SingleAsync(w => w.Id == gym.Id)).TimeZone = null;
+            await db.SaveChangesAsync();
+        }
+
+        var withoutZone = (await ListAsync(members[0], gym.Id)).Items.Single(s => s.Id == boxing.Id).NextSession!;
+        Assert.Equal((first.Id, (DateOnly?)null, (TimeOnly?)null), (withoutZone.Id, withoutZone.LocalDate, withoutZone.LocalStartTime));
     }
 
     /// <summary>The cursor walks every service once, newest first.</summary>

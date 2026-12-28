@@ -242,6 +242,7 @@ Feature key: `gym.services`.
 **Services** (M3.1-B, #176; `GET /services`, `GET /services/{id}`, `POST`, `PUT` are real; `/services/{id}/sessions` is real since M3.4-E, #519):
 
 - No table links a service to a coach or a space, so both come from the service's upcoming `Scheduled` sessions: `coaches[]` is every coach of them (soonest first, `title` null until one is stored), `spaceName` is the space of the next one. A service without upcoming sessions has `coaches: []`, `spaceName: null`, `nextSession: null`.
+- `nextSession` carries `startsAt` (UTC) and `localDate` / `localStartTime`, the gym's wall clock. Show the local pair; do not convert `startsAt` to the phone's zone. Both are null only for a gym without a usable time zone.
 - `nextSession.spotsLeft` = capacity minus the places held (bookings `Approved`, `CancelRequested` or `Attended`), never below 0.
 - The list is newest first. `date` keeps the services with a session that has not started yet on that gym-local day, and `nextSession` is then the first of that day (422 `Gym.TimeZoneRequired` when the gym has no time zone).
 - An inactive service is 404 `Service.NotFound` without `services.manage`, like another gym's id.

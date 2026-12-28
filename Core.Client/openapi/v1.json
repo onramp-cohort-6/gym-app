@@ -27523,6 +27523,8 @@
         "required": [
           "id",
           "startsAt",
+          "localDate",
+          "localStartTime",
           "spotsLeft"
         ],
         "type": "object",
@@ -27535,6 +27537,22 @@
             "pattern": "^\\d{8} \\d{2}:\\d{2}:\\d{2}$",
             "type": "string",
             "description": "UTC timestamp, ddMMyyyy HH:mm:ss"
+          },
+          "localDate": {
+            "pattern": "^\\d{8}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gym-local date, ddMMyyyy"
+          },
+          "localStartTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gym-local time of day, HH:mm"
           },
           "spotsLeft": {
             "type": "integer",
