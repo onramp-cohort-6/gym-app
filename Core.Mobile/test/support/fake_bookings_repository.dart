@@ -1,6 +1,7 @@
 import 'package:gymhive/features/services/bookings_repository.dart';
 import 'package:gymhive/features/services/services_models.dart';
-import 'package:gymhive/features/services/services_repository.dart';
+
+import 'fake_services_repository.dart';
 
 /// Stands in for the API in tests only: serves the sample bookings of [FakeServicesRepository] in one page, and
 /// records the Idempotency-Key of every booking call.
@@ -25,4 +26,11 @@ class FakeBookingsRepository implements BookingsRepository {
   @override
   Future<BookingPage> myBookings(MyBookingView view, {String? cursor}) async =>
       BookingPage(items: await _services.myBookings(view));
+
+  @override
+  Future<void> withdraw(String bookingId) => _services.withdraw(bookingId);
+
+  @override
+  Future<CancelOutcome> requestCancel(String bookingId) =>
+      _services.requestCancel(bookingId);
 }

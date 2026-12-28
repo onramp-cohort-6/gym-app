@@ -35,15 +35,26 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
       isDestructive: true,
     );
     if (!confirmed || !mounted) return;
-    final ok = await changeBooking(ref, booking, withdraw: withdraw);
+    final result = await changeBooking(ref, booking, withdraw: withdraw);
     if (!mounted) return;
-    showAppSnackBar(
-      context,
-      ok
-          ? (withdraw ? l10n.bookingWithdrawn : l10n.bookingCancelRequested)
-          : l10n.bookingActionError,
-      status: ok ? AppStatus.success : AppStatus.error,
-    );
+    final (message, status) = switch (result) {
+      BookingActionResult.withdrawn => (
+        l10n.bookingWithdrawn,
+        AppStatus.success,
+      ),
+      BookingActionResult.cancelled => (
+        l10n.bookingCancelled,
+        AppStatus.success,
+      ),
+      // Inside the cancel window: staff still have to decide.
+      BookingActionResult.cancelRequested => (
+        l10n.bookingCancelRequested,
+        AppStatus.success,
+      ),
+      BookingActionResult.refused => (l10n.bookingActionError, AppStatus.error),
+      BookingActionResult.network => (l10n.bookErrorNetwork, AppStatus.error),
+    };
+    showAppSnackBar(context, message, status: status);
   }
 
   Future<void> _loadMore() async {
@@ -62,7 +73,6 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bookings = ref.watch(myBookingsProvider(_view));
-    final canChange = ref.watch(bookingActionsAvailableProvider);
     return Scaffold(
       appBar: AppTopBar(title: l10n.screenMyBookings),
       body: SafeArea(
@@ -109,12 +119,9 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                       for (final booking in value.items) ...[
                         BookingCard(
                           booking: booking,
-                          onWithdraw: canChange
-                              ? () => _change(booking, withdraw: true)
-                              : null,
-                          onRequestCancel: canChange
-                              ? () => _change(booking, withdraw: false)
-                              : null,
+                          onWithdraw: () => _change(booking, withdraw: true),
+                          onRequestCancel: () =>
+                              _change(booking, withdraw: false),
                         ),
                         const SizedBox(height: AppSpacing.md),
                       ],

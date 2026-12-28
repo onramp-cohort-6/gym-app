@@ -5,7 +5,6 @@ import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/services/services_models.dart';
 import 'package:gymhive/features/services/services_providers.dart';
-import 'package:gymhive/features/services/services_repository.dart';
 import 'package:gymhive/features/services/sessions_repository.dart';
 import 'package:gymhive/infrastructure/api/bookings_api.dart'
     show GymDate, GymTime, bookingsApiProvider;
@@ -13,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_api.dart';
 import 'support/fake_service_catalog_repository.dart';
+import 'support/fake_services_repository.dart';
 
 Map<String, Object?> _row(
   String id, {
