@@ -41,8 +41,14 @@ Future<void> _restore(Ref ref, AuthRepository repository) async {
       if (!ref.mounted) return;
       result == null ? _signedOut(ref) : _signedIn(ref, result);
       return;
-    } on Object {
+    } on Object catch (error) {
       if (!ref.mounted) return;
+      // Anything that a retry will not fix (a server error, an unreadable answer) ends here, on Welcome. The stored
+      // token is kept, so the next start tries it again.
+      if (_failureOf(error) != AuthFailure.network || error is! AuthException) {
+        _signedOut(ref);
+        return;
+      }
       // No network: the member stays signed in and everything reads again when it is back.
       ref
           .read(sessionProvider.notifier)

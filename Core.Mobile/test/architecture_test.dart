@@ -49,7 +49,7 @@ void main() {
     expect(offenders, isEmpty);
   });
 
-  test('the app never uses the fake auth repository (tests only)', () {
+  test('the app never uses a fake repository (tests only)', () {
     final offenders = [
       for (final file in Directory('lib').listSync(recursive: true))
         if (file is File &&
@@ -58,7 +58,25 @@ void main() {
               'FakeAuthRepository',
               'FakeChannelRepository',
               'FakeChatsRepository',
+              'FakeJoinGymRepository',
+              'FakeSessionsRepository',
+              'FakeBookingsRepository',
+              'FakeServiceCatalogRepository',
+              'FakeServicesRepository',
+              'FakeInviteRepository',
             ].any(file.readAsStringSync().contains))
+          file.path,
+    ];
+
+    expect(offenders, isEmpty);
+  });
+
+  test('the app never uses the fake settings repository (tests only)', () {
+    final offenders = [
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File &&
+            file.path.endsWith('.dart') &&
+            file.readAsStringSync().contains('FakeSettingsRepository'))
           file.path,
     ];
 

@@ -11,6 +11,22 @@ public sealed class MediaUrlResolver(IAppIntegrationSettingsProvider settingsPro
 
     public async Task<string?> GetUrlAsync(MediaAsset asset, CancellationToken cancellationToken = default)
     {
+        var baseUrl = await GetBaseUrlAsync(cancellationToken);
+        return baseUrl is null ? null : $"{baseUrl}/{asset.ObjectKey}";
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, string>> GetReadyUrlsAsync(IEnumerable<MediaAsset> assets, CancellationToken cancellationToken = default)
+    {
+        var ready = assets.Where(a => a.Status == MediaStatus.Ready).DistinctBy(a => a.Id).ToList();
+        if (ready.Count == 0)
+            return new Dictionary<Guid, string>();
+
+        var baseUrl = await GetBaseUrlAsync(cancellationToken);
+        return baseUrl is null ? new Dictionary<Guid, string>() : ready.ToDictionary(a => a.Id, a => $"{baseUrl}/{a.ObjectKey}");
+    }
+
+    private async Task<string?> GetBaseUrlAsync(CancellationToken cancellationToken)
+    {
         var credential = await settingsProvider.GetAsync(IntegrationCode, cancellationToken);
         if (string.IsNullOrWhiteSpace(credential?.SettingsJson))
             return null;
@@ -21,7 +37,7 @@ public sealed class MediaUrlResolver(IAppIntegrationSettingsProvider settingsPro
             if (string.Equals(property.Name, "publicBaseUrl", StringComparison.OrdinalIgnoreCase)
                 && property.Value.ValueKind == JsonValueKind.String
                 && !string.IsNullOrWhiteSpace(property.Value.GetString()))
-                return $"{property.Value.GetString()!.TrimEnd('/')}/{asset.ObjectKey}";
+                return property.Value.GetString()!.TrimEnd('/');
         }
 
         return null;

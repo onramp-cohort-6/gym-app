@@ -6,9 +6,11 @@ import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/chats/chats_providers.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
+import 'package:gymhive/infrastructure/api/realtime_api.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_http.dart';
+import 'support/fake_hub.dart';
 
 Map<String, Object?> _row(
   String id,
@@ -17,6 +19,7 @@ Map<String, Object?> _row(
   String? partner,
   int unread = 0,
   bool muted = false,
+  String status = 'Sent',
 }) => {
   'id': id,
   'type': type,
@@ -26,8 +29,8 @@ Map<String, Object?> _row(
       : {'userId': 'u-$id', 'displayName': partner, 'avatarUrl': null},
   'lastMessage': {
     'senderName': 'Someone',
-    'bodyPreview': 'See you at six',
-    'status': 'Sent',
+    'bodyPreview': status == 'Sent' ? 'See you at six' : '',
+    'status': status,
     'sentAt': '21122026 09:00:00',
   },
   'unreadCount': unread,
@@ -42,6 +45,8 @@ Future<(FakeHttpAdapter, ProviderContainer)> _open(
   String locale = 'en',
   FeatureSwitches switches = const FeatureSwitches(),
   bool failList = false,
+  FakeHub? hub,
+  String lastStatus = 'Sent',
 }) async {
   final adapter = FakeHttpAdapter((r) {
     if (r.path == '/api/v1/conversations/unread-count') {
@@ -57,7 +62,13 @@ Future<(FakeHttpAdapter, ProviderContainer)> _open(
               ? [_row('d2', 'Direct', partner: 'Nadia Khoury', muted: true)]
               : [
                   _row('g', 'General', name: 'General', unread: 2),
-                  _row('d1', 'Direct', partner: 'Marcus Vance', unread: 5),
+                  _row(
+                    'd1',
+                    'Direct',
+                    partner: 'Marcus Vance',
+                    unread: 5,
+                    status: lastStatus,
+                  ),
                 ],
           'nextCursor': second ? null : 'next',
         }),
@@ -76,9 +87,12 @@ Future<(FakeHttpAdapter, ProviderContainer)> _open(
         ),
       ),
       featureSwitchesProvider.overrideWithValue(switches),
+      if (hub != null) openHubProvider.overrideWithValue(hub.open),
     ],
   );
   addTearDown(container.dispose);
+  // Connected, as after sign-in.
+  if (hub != null) container.read(realtimeClientProvider).start();
   container.read(localeProvider.notifier).select(Locale(locale));
   await tester.pumpWidget(
     UncontrolledProviderScope(container: container, child: const GymhiveApp()),
@@ -135,6 +149,36 @@ void main() {
       adapter.requests.map((r) => '${r.method} ${r.path}'),
       contains('PUT /api/v1/conversations/d1/read'),
     );
+  });
+
+  for (final type in [
+    RealtimeEventType.messageCreated,
+    RealtimeEventType.messageDeleted,
+    RealtimeEventType.conversationRead,
+    RealtimeEventType.refresh,
+  ]) {
+    testWidgets('${type.name} reads the list and the badge again', (
+      tester,
+    ) async {
+      final hub = FakeHub();
+      final (adapter, container) = await _open(tester, hub: hub);
+      adapter.requests.clear();
+      hub.send(type);
+      await tester.pumpAndSettle();
+      expect(
+        adapter.requests.map((r) => r.path),
+        containsAll([
+          '/api/v1/conversations',
+          '/api/v1/conversations/unread-count',
+        ]),
+      );
+      container.read(realtimeClientProvider).stop();
+    });
+  }
+
+  testWidgets('a deleted last message says so', (tester) async {
+    await _open(tester, lastStatus: 'Deleted');
+    expect(find.text('This message was deleted.'), findsOneWidget);
   });
 
   testWidgets('the Arabic list is right-to-left and does not overflow', (

@@ -5,6 +5,7 @@ import 'package:gymhive/features/chats/chats_models.dart';
 import 'package:gymhive/features/chats/chats_real_repositories.dart';
 import 'package:gymhive/features/chats/chats_repository.dart';
 import 'package:gymhive/infrastructure/api/chat_api.dart' show chatApiProvider;
+import 'package:gymhive/infrastructure/api/realtime_api.dart';
 
 /// The chats of the active gym. The API reads the session gym; a gym switch
 /// rebuilds the list (see [conversationsProvider]).
@@ -12,15 +13,26 @@ final chatsRepositoryProvider = Provider<ChatsRepository>(
   (ref) => RealChatsRepository(ref.watch(chatApiProvider)),
 );
 
+const _changesTheList = {
+  RealtimeEventType.messageCreated,
+  RealtimeEventType.messageDeleted,
+  RealtimeEventType.conversationRead,
+  RealtimeEventType.refresh,
+};
+
 /// The member's conversations in the active gym. Read again after a
-/// conversation is opened and after a gym switch, which drops the list of the
-/// gym that was left.
+/// conversation is opened, when a live event says a chat changed and after a gym
+/// switch, which drops the list of the gym that was left.
 final conversationsProvider =
     FutureProvider.autoDispose<List<ConversationSummary>>((ref) {
       ref.watch(activeGymIdProvider);
       // With chat off for the gym nothing is asked.
       final switches = ref.watch(featureSwitchesProvider);
       if (!switches.isEnabled(FeatureKeys.chat)) return const [];
+      final live = ref.watch(realtimeClientProvider).events.listen((event) {
+        if (_changesTheList.contains(event.type)) ref.invalidateSelf();
+      });
+      ref.onDispose(live.cancel);
       return ref.watch(chatsRepositoryProvider).conversations();
     }, retry: (_, _) => null);
 

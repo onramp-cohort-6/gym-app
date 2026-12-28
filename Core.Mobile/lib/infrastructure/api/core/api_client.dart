@@ -1,7 +1,8 @@
 import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kReleaseMode;
 import 'package:flutter/widgets.dart' show basicLocaleListResolution;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/locale_provider.dart';
@@ -31,6 +32,10 @@ String checkApiBaseUrl(String url, {bool release = kReleaseMode}) {
   }
   return url;
 }
+
+/// The `User-Agent` of every API call. The server keeps it on the session.
+String appUserAgent(TargetPlatform platform) =>
+    'GYMHIVE (${platform == TargetPlatform.iOS ? 'iPhone' : 'Android'})';
 
 /// Gives the access token sent as `Authorization: Bearer`.
 abstract interface class TokenProvider {
@@ -128,6 +133,8 @@ class _HeadersInterceptor extends Interceptor {
         options.headers['Authorization'] = 'Bearer $token';
       }
       options.headers['Accept-Language'] = _language();
+      // Dart's own user agent names no device, so the signed-in devices list could not name this phone.
+      options.headers['User-Agent'] = appUserAgent(defaultTargetPlatform);
       handler.next(options);
     } on Object catch (error, stackTrace) {
       // The request never left the app: no network for a renewal, or the token could not be read.

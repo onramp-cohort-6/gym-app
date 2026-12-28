@@ -12,6 +12,7 @@ class ConversationSummary {
     required this.unreadCount,
     this.lastMessage,
     this.lastMessageAt,
+    this.isLastMessageDeleted = false,
     this.isMuted = false,
     this.isReadOnly = false,
   });
@@ -24,6 +25,9 @@ class ConversationSummary {
   final int unreadCount;
   final String? lastMessage;
   final DateTime? lastMessageAt;
+
+  /// The last message was deleted or hidden, so there is no text to preview.
+  final bool isLastMessageDeleted;
   final bool isMuted;
 
   /// A partnership ended: history stays, sending is off.
@@ -37,6 +41,7 @@ class ConversationSummary {
         unreadCount: unreadCount ?? this.unreadCount,
         lastMessage: lastMessage,
         lastMessageAt: lastMessageAt,
+        isLastMessageDeleted: isLastMessageDeleted,
         isMuted: isMuted ?? this.isMuted,
         isReadOnly: isReadOnly,
       );
