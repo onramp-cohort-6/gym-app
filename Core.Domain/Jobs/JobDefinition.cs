@@ -25,6 +25,9 @@ public sealed class JobDefinition : Entity
     /// <summary>Validates and re-encodes uploaded images to Ready, and fails abandoned uploads.</summary>
     public static readonly Guid MediaProcessingId = Guid.Parse("00000000-0000-0000-0000-000000001970");
 
+    /// <summary>Daily: finds the members who stopped coming (Comeback rules).</summary>
+    public static readonly Guid ComebackScanId = Guid.Parse("00000000-0000-0000-0000-000000001980");
+
     public string Key { get; set; } = null!;
     public string Name { get; set; } = null!;
     public string Description { get; set; } = null!;

@@ -337,6 +337,8 @@ The daily scan is a job on the Jobs page and has no route. A member sees only th
 
 There is no campaign table: a campaign is the set of cases approved together, and `StudyGroup` is set at approval, so the column is nullable until then.
 
+**Rules, cases and the daily scan** (M10.5-B, #230). All routes are 403 `Gym.NotAGym` outside a gym and 403 `Feature.Disabled` while `gym.comeback` is off. `Comeback.InvalidRule`: name 1 to 100, message 1 to 1000, inactiveDays 1 to 365, minStreakWeeks 1 to 52, lookbackDays 1 to 730, cooldownDays 0 to 730, holdoutPercent 0 to 100. The `ComebackScan` job (daily, 03:00 UTC, "today" is each gym's own date) makes a `PendingApproval` case for an active member (the gym's Member role) whose newest accepted check-in is `inactiveDays` or more old and who reached `minStreakWeeks` (the points streak definition) in the `lookbackDays` before it. It skips a member with an open case (PendingApproval, Approved, Sent, Tracking) or with a case detected within `cooldownDays`. When several enabled rules match, the one with the longest `inactiveDays` wins. A case still waiting for approval whose member checks in again becomes `Returned` at the next scan.
+
 ### M11 Assistant and escalations (F08)
 
 Feature key: `gym.ai.assistant`. Switching it off is the kill switch.

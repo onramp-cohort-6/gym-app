@@ -9521,8 +9521,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "post": {
         "tags": [
@@ -9575,10 +9574,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Comeback.InvalidRule"
         ]
       }
     },
@@ -9645,11 +9640,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Comeback.RuleNotFound",
-          "Comeback.InvalidRule"
         ]
       }
     },
@@ -9720,8 +9710,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/comeback/cases/approve": {
