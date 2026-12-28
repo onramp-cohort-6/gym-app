@@ -85,34 +85,49 @@ void main() {
     // Repositories that an open PR connects to the API. Each PR removes its
     // own name from this list.
     const connectedByOpenPr = {
-      'FakeJoinGymRepository',
       'FakeProfileRepository',
       'FakeChatsRepository',
       'FakeChannelRepository',
-      'FakeInviteRepository',
       'FakeLeaveGymRepository',
       'FakeGymSwitcherRepository',
-      'FakeServicesRepository',
     };
     final use = RegExp(r'\b((?:Fake|Sample)[A-Za-z]*Repository)\(');
+    final used = <String>{};
     final offenders = <String>[];
     for (final file in Directory('lib').listSync(recursive: true)) {
       if (file is! File || !file.path.endsWith('.dart')) continue;
-      final text = file.readAsStringSync();
-      for (final match in use.allMatches(text)) {
-        final name = match.group(1)!;
-        // The file that declares the class is not a use of it.
-        if (text.contains('class $name') || connectedByOpenPr.contains(name)) {
-          continue;
-        }
-        // Every other use must be behind kDebugMode (directly or through a
-        // provider that reads it), so a release build shows coming soon.
-        if (!text.contains('kDebugMode')) {
-          offenders.add('${file.path}: $name');
+      final text = file.readAsStringSync().replaceAll(RegExp(r'//.*'), '');
+      // One entry for each top-level declaration.
+      final declarations = text.split(RegExp(r'\n(?=[A-Za-z@])'));
+      // The names of the providers in this file that read kDebugMode.
+      final debugOnly = [
+        for (final declaration in declarations)
+          if (declaration.contains('kDebugMode'))
+            ?RegExp(r'^final (\w+)').firstMatch(declaration)?.group(1),
+      ];
+      for (final declaration in declarations) {
+        for (final match in use.allMatches(declaration)) {
+          final name = match.group(1)!;
+          // The file that declares the class is not a use of it.
+          if (text.contains('class $name')) continue;
+          used.add(name);
+          // Every other use must be behind kDebugMode, in its own provider
+          // or through one it watches, so a release build shows coming soon.
+          final guarded =
+              declaration.contains('kDebugMode') ||
+              debugOnly.any((p) => declaration.contains('ref.watch($p)'));
+          if (!guarded && !connectedByOpenPr.contains(name)) {
+            offenders.add('${file.path}: $name');
+          }
         }
       }
     }
 
     expect(offenders, isEmpty);
+    expect(
+      connectedByOpenPr.difference(used),
+      isEmpty,
+      reason: 'the app no longer uses these, so take them off the list',
+    );
   });
 }

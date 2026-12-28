@@ -10,7 +10,6 @@ import 'package:gymhive/app/router.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/assistant/assistant_providers.dart';
 import 'package:gymhive/features/report/report_providers.dart';
-import 'package:gymhive/features/settings/settings_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What a release build does with the screens that have no real server yet:
@@ -40,7 +39,6 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         reportAvailableProvider.overrideWithValue(false),
-        settingsAvailableProvider.overrideWithValue(false),
         assistantAvailableProvider.overrideWithValue(false),
       ],
     );
@@ -59,7 +57,6 @@ void main() {
 
   final routes = {
     'report content': AppRoutes.reportContent(type: 'post', targetId: 'p1'),
-    'account settings': AppRoutes.security,
     'assistant': AppRoutes.assistant,
     'assistant sources': AppRoutes.assistantSources('c1', messageId: 'm1'),
     'ask staff': AppRoutes.assistantEscalation('c1', messageId: 'm1'),

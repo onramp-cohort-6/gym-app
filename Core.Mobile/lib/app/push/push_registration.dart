@@ -103,7 +103,7 @@ class PushRegistration {
     if (devices == null) return;
     stopListening();
     try {
-      await _removeThisPhone().timeout(signOutWait);
+      await _removeThisPhone(devices).timeout(signOutWait);
     } on Object catch (error) {
       debugPrint('Push device not removed: ${error.runtimeType}');
     }
@@ -114,7 +114,7 @@ class PushRegistration {
     }
   }
 
-  Future<void> _removeThisPhone() async {
+  Future<void> _removeThisPhone(PushDevicesRepository devices) async {
     await _registering;
     final token = await tokens.token();
     if (token == null) return;
