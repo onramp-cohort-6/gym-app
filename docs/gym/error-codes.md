@@ -52,6 +52,7 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `JoinRequest.NotFound` | 404 | M1 | Member | This request was not found. | لم يتم العثور على هذا الطلب. |
 | `JoinRequest.NotPending` | 409 | M1 | Member | This request is no longer waiting. | لم يعد هذا الطلب قيد الانتظار. |
 | `Block.ActiveMember` | 409 | M1 | Staff | This person is an active member. Remove them before blocking. | هذا الشخص عضو نشط. أزِله من النادي قبل حظره. |
+| `Block.NotAllowed` | 403 | M1 | Staff | You cannot block or unblock a person of the same or a higher role. | لا يمكنك حظر شخص له دور مماثل أو أعلى من دورك أو رفع الحظر عنه. |
 | `Gym.SettingsNotFound` | 404 | M4 | Staff | This gym has no settings yet. | لا توجد إعدادات لهذا النادي بعد. |
 | `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |
 | `Service.NotFound` | 404 | M3 | Member, staff | This service is not available. | هذه الخدمة غير متاحة. |
