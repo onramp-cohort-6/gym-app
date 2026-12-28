@@ -1,0 +1,16 @@
+# Needs checkin.manage. Pending only: becomes Active. 404 Member.NotFound, 409 Member.NotPending.
+meta {
+  name: Approve Join
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/gyms/mine/members/{{userId}}/approve
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

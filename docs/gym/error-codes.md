@@ -32,6 +32,9 @@ One example per module to start. Each owner adds their codes in their own ticket
 |---|---|---|---|---|---|
 | `Gym.InvalidJoinCode` | 404 | M1 | Member | Invalid or inactive join code. Ask your gym's front desk for an updated join code. | رمز الانضمام غير صالح أو غير مفعّل. اطلب من مكتب الاستقبال في ناديك رمزًا محدّثًا. |
 | `Gym.NotAGym` | 403 | M1 | Staff | This workspace is not a gym. | هذه المساحة ليست نادياً. |
+| `Member.NotFound` | 404 | M1 | Staff | This person is not a member of this gym. | هذا الشخص ليس عضواً في هذا النادي. |
+| `Member.NotPending` | 409 | M1 | Staff | This join request was already decided. | تم البت في طلب الانضمام هذا بالفعل. |
+| `JoinRequests.StatusInvalid` | 422 | M1 | Staff | Status must be Pending or Rejected. | يجب أن تكون الحالة قيد الانتظار أو مرفوضة. |
 | `Gym.SettingsNotFound` | 404 | M4 | Staff | This gym has no settings yet. | لا توجد إعدادات لهذا النادي بعد. |
 | `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |
 | `Service.NotFound` | 404 | M3 | Member, staff | This service is not available. | هذه الخدمة غير متاحة. |
@@ -39,13 +42,25 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Booking.AlreadyBooked` | 409 | M3 | Member | You already have a booking for this session. | لديك حجز لهذه الجلسة بالفعل. |
 | `Session.NotBookable` | 409 | M3 | Member | This session cannot be booked. | لا يمكن حجز هذه الجلسة. |
 | `Booking.NotAllowed` | 403 | M3 | Member | Only a member can book a session. | يمكن للأعضاء فقط حجز جلسة. |
+| `Booking.InvalidStatusMove` | 409 | M3 | Staff | This booking cannot be moved to that status. | لا يمكن نقل هذا الحجز إلى هذه الحالة. |
 | `Availability.NotAllowed` | 403 | M3 | Staff | You can't manage this coach's availability. | لا يمكنك إدارة أوقات دوام هذا المدرب. |
 | `Availability.InvalidRange` | 422 | M3 | Staff | Each block must end after it starts. | يجب أن تنتهي كل فترة بعد وقت بدايتها. |
 | `Availability.Overlap` | 422 | M3 | Staff | Blocks on the same day must not overlap. | يجب ألا تتداخل الفترات في اليوم نفسه. |
 | `TimeOff.InvalidRange` | 422 | M3 | Staff | Time off must end after it starts. | يجب أن تنتهي الإجازة بعد وقت بدايتها. |
 | `TimeOff.NotFound` | 404 | M3 | Staff | Time off not found. | لم يتم العثور على الإجازة. |
 | `CheckIn.TooFar` | 422 | M4 | Member | You seem to be outside the gym's check-in area. Move closer to the entrance and scan again. | يبدو أنك خارج منطقة تسجيل الحضور في النادي. اقترب من المدخل ثم امسح الرمز مرة أخرى. |
+| `CheckIn.QrInvalid` | 422 | M4 | Member | This is not your gym's current check-in code. Scan the QR code at the front desk. | هذا ليس رمز تسجيل الحضور الحالي لناديك. امسح رمز QR الموجود عند مكتب الاستقبال. |
+| `CheckIn.LocationDenied` | 422 | M4 | Member | We need your location to confirm you are at the gym. No points were added. | نحتاج إلى موقعك لنتأكد من وجودك في النادي. لم تتم إضافة أي نقاط. |
+| `CheckIn.AlreadyToday` | 409 | M4 | Member | You already checked in today. One check-in a day earns points. | لقد سجّلت حضورك اليوم. تسجيل حضور واحد في اليوم يمنحك النقاط. |
+| `CheckIn.NotAllowed` | 403 | M4 | Member | Only a member can check in. | يمكن للأعضاء فقط تسجيل الحضور. |
+| `Points.InsufficientBalance` | 409 | M4 | Member, staff | You don't have enough points for this. | ليس لديك نقاط كافية لهذا الإجراء. |
+| `Points.InvalidAmount` | 422 | M4 | Staff | The number of points must be more than 0. | يجب أن يكون عدد النقاط أكبر من صفر. |
+| `Points.IdempotencyKeyReused` | 409 | M4 | Staff | This request key was already used for something else. | تم استخدام مفتاح الطلب هذا لطلب آخر. |
 | `Challenge.NotActive` | 409 | M5 | Member | This challenge is not active. | هذا التحدي غير نشط. |
+| `Shop.CategoryNameTaken` | 409 | M6 | Staff | A category with this name already exists. | يوجد قسم بهذا الاسم بالفعل. |
+| `Shop.CategoryNotFound` | 404 | M6 | Staff | This category was not found. | لم يتم العثور على هذا القسم. |
+| `Shop.ItemNotFound` | 404 | M6 | Member, staff | This product was not found. | لم يتم العثور على هذا المنتج. |
+| `Media.NotFound` | 404 | M7 | Member, staff | This image was not found or is not ready. Upload it again. | لم يتم العثور على هذه الصورة أو أنها غير جاهزة. أعد رفعها. |
 | `Shop.OutOfStock` | 409 | M6 | Member | This item is out of stock. | نفدت كمية هذا المنتج. |
 | `Comment.ReplyTooDeep` | 422 | M7 | Member | You can't reply to a reply. Reply to the main comment. | لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي. |
 | `Partner.RequestPending` | 409 | M8 | Member | There is already a pending request with this member. | يوجد طلب معلّق مع هذا العضو. |

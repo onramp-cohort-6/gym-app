@@ -16,4 +16,15 @@ public sealed class MediaOptions
 
     /// <summary>How long the presigned URL works.</summary>
     public int UploadUrlMinutes { get; init; } = 15;
+
+    /// <summary>A Pending upload older than this is abandoned: the object is deleted and the asset fails.</summary>
+    public int PendingExpiryHours { get; init; } = 24;
+
+    public int ProcessingMaxAttempts { get; init; } = 5;
+
+    /// <summary>How long one worker owns an asset; after that a crashed worker's asset is picked up again.</summary>
+    public int ProcessingLeaseSeconds { get; init; } = 300;
+
+    /// <summary>Wait after a storage error before the next attempt.</summary>
+    public int RetryDelaySeconds { get; init; } = 60;
 }

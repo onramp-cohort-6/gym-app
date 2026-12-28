@@ -1,11 +1,98 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/auth/auth_models.dart';
 import 'package:gymhive/features/auth/auth_repository.dart';
+import 'package:gymhive/infrastructure/api/auth_api.dart';
+import 'package:gymhive/infrastructure/api/gyms_api.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => const FakeAuthRepository(),
+  (ref) => RealAuthRepository(
+    ref.watch(sessionApiProvider),
+    ref.watch(gymsApiProvider),
+  ),
 );
+
+/// Whether sign-up and forgot password work. They show "coming soon" and call nothing until PR 2 of #498.
+final selfServiceAuthAvailableProvider = Provider<bool>((ref) => false);
+
+/// How long the app waits before it looks for the stored session again after a start without network.
+const restoreRetryAfter = Duration(seconds: 15);
+
+/// Keeps the session following the stored one: finds it when the app opens (and again every
+/// [restoreRetryAfter] while there is no network, staying signed in meanwhile), and ends it when the API refuses it.
+final sessionLifecycleProvider = Provider<void>((ref) {
+  final repository = ref.read(authRepositoryProvider);
+  final expired = repository.sessionExpired.listen((_) => _signedOut(ref));
+  ref.onDispose(expired.cancel);
+  final lost = repository.gymLost.listen(
+    (_) => unawaited(_reopenGym(ref, repository)),
+  );
+  ref.onDispose(lost.cancel);
+  if (ref.read(sessionProvider).starting) unawaited(_restore(ref, repository));
+});
+
+Future<void> _restore(Ref ref, AuthRepository repository) async {
+  while (ref.mounted) {
+    try {
+      final result = await repository.restore();
+      if (!ref.mounted) return;
+      result == null ? _signedOut(ref) : _signedIn(ref, result);
+      return;
+    } on Object catch (error) {
+      if (!ref.mounted) return;
+      // Anything that a retry will not fix (a server error, an unreadable answer) ends here, on Welcome. The stored
+      // token is kept, so the next start tries it again.
+      if (_failureOf(error) != AuthFailure.network || error is! AuthException) {
+        _signedOut(ref);
+        return;
+      }
+      // No network: the member stays signed in and everything reads again when it is back.
+      ref
+          .read(sessionProvider.notifier)
+          .set(
+            const SessionState(
+              signedIn: true,
+              membershipStatus: MembershipStatus.active,
+            ),
+          );
+      await Future<void>.delayed(restoreRetryAfter);
+    }
+  }
+}
+
+/// The member lost the gym of the session and the API moved it elsewhere: drop the old gym's data right away (every
+/// gym provider watches the active gym), then choose a gym again like sign-in does. Without network it tries again.
+Future<void> _reopenGym(Ref ref, AuthRepository repository) async {
+  ref.read(activeGymIdProvider.notifier).set(null);
+  while (ref.mounted) {
+    try {
+      final result = await repository.reopenGym();
+      if (!ref.mounted) return;
+      _signedIn(ref, result);
+      return;
+    } on Object {
+      if (!ref.mounted) return;
+      await Future<void>.delayed(restoreRetryAfter);
+    }
+  }
+}
+
+void _signedIn(Ref ref, AuthResult result) {
+  ref.read(activeGymIdProvider.notifier).set(result.gymId);
+  ref
+      .read(sessionProvider.notifier)
+      .set(
+        SessionState(signedIn: true, membershipStatus: result.membershipStatus),
+      );
+}
+
+void _signedOut(Ref ref) {
+  ref.read(activeGymIdProvider.notifier).set(null);
+  ref.read(sessionProvider.notifier).set(SessionState.signedOut);
+}
 
 enum ActionStatus { idle, loading, success, failure }
 
@@ -41,6 +128,7 @@ class SignInNotifier extends Notifier<ActionState> {
     try {
       final result = await ref.read(authRepositoryProvider).signIn(request);
       state = const ActionState(ActionStatus.success);
+      ref.read(activeGymIdProvider.notifier).set(result.gymId);
       ref
           .read(sessionProvider.notifier)
           .set(

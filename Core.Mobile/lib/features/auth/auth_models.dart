@@ -7,6 +7,15 @@ enum AuthFailure {
   usernameTaken,
   resetUnavailable,
   network,
+
+  /// The account has two-factor sign-in, which the app cannot finish yet.
+  twoFactorRequired,
+
+  /// The account must change its password (or its first credentials) before it can be used.
+  passwordChangeRequired,
+
+  /// Any other refusal or server error.
+  failed,
 }
 
 /// Thrown by an [AuthRepository]; never leaves the auth feature.
@@ -43,6 +52,9 @@ class SignUpRequest {
 
 /// What a successful sign-in or registration tells the router.
 class AuthResult {
-  const AuthResult({required this.membershipStatus});
+  const AuthResult({required this.membershipStatus, this.gymId});
   final MembershipStatus membershipStatus;
+
+  /// The gym the session is in; null when the member has none.
+  final String? gymId;
 }
