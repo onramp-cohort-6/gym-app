@@ -217,7 +217,7 @@ Rules: nobody edits `generated/` (regenerate instead). Features import the thin 
 
 ## Download page
 
-`/download` (`features/download/`) is public and also opens when signed in (`PublicRoute` exempts it; its route is outside `authRoute`, so it has no sign-in frame). The APK link is `configs/download.config.ts` (object storage, never this server). WhatsApp and email come from `GET /public/contact` at run time; an empty value hides its button. No phone number or address belongs in Git.
+`/download` (`features/download/`) is public and also opens when signed in (`PublicRoute` exempts it; its route is outside `authRoute`, so it has no sign-in frame). The APK link is `configs/download.config.ts` (object storage, never this server; its host, `downloads.yasserbr.dev`, is hard-coded there, so change it if the APK moves to another domain). WhatsApp and email come from `GET /public/contact` at run time; an empty value hides its button. No phone number or address belongs in Git.
 
 ## Adding a New Page
 
