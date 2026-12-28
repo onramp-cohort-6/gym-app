@@ -1,0 +1,16 @@
+# One product with description, availableQuantity and the reservation settings. A switched-off product is visible only to shop.manage. Any member; needs the gym.shop feature. 404 Shop.ItemNotFound.
+meta {
+  name: Get Shop Item
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/shop/items/{{shopItemId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

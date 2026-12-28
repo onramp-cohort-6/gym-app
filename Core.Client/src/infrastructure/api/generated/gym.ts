@@ -1155,22 +1155,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/gyms/mine/members/lookup': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['GymAdmin_Lookup']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/gyms/mine/join-code': {
         parameters: {
             query?: never
@@ -1261,6 +1245,38 @@ export interface paths {
         get?: never
         put?: never
         post: operations['GymJoinRequests_RejectJoin']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/gyms/mine/members/{userId}/remove': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put?: never
+        post: operations['GymJoinRequests_RemoveMember']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/gyms/mine/members/lookup': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['GymMemberLookup_Lookup']
+        put?: never
+        post?: never
         delete?: never
         options?: never
         head?: never
@@ -3186,6 +3202,15 @@ export interface components {
             }
             code?: null | string
         }
+        BaseResponseOfMemberRemovedDto: {
+            payload?: null | components['schemas']['MemberRemovedDto']
+            status?: boolean
+            message?: null | string
+            errors?: null | {
+                [key: string]: string[]
+            }
+            code?: null | string
+        }
         BaseResponseOfMembershipPlanDto: {
             payload?: null | components['schemas']['MembershipPlanDto']
             status?: boolean
@@ -4626,6 +4651,13 @@ export interface components {
             displayName: string
             avatarUrl: null | string
         }
+        MemberRemovedDto: {
+            /** Format: uuid */
+            userId: string
+            status: components['schemas']['GymMemberStatus']
+            /** @description UTC timestamp, ddMMyyyy HH:mm:ss */
+            leftAt: string
+        }
         MembershipPlanDto: {
             /** Format: uuid */
             id: string
@@ -5224,6 +5256,9 @@ export interface components {
         }
         RejectJoinRequest: {
             reason: null | string
+        }
+        RemoveMemberRequest: {
+            hideContent: null | boolean
         }
         ReplyToStoryDto: {
             /** Format: uuid */
@@ -8215,30 +8250,6 @@ export interface operations {
             }
         }
     }
-    GymAdmin_Lookup: {
-        parameters: {
-            query?: {
-                search?: string
-            }
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfListResponseOfMemberLookupDto']
-                    'application/json': components['schemas']['BaseResponseOfListResponseOfMemberLookupDto']
-                    'text/json': components['schemas']['BaseResponseOfListResponseOfMemberLookupDto']
-                }
-            }
-        }
-    }
     GymCheckInSetup_GetJoinCode: {
         parameters: {
             query?: never
@@ -8387,6 +8398,62 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfJoinDecisionDto']
                     'application/json': components['schemas']['BaseResponseOfJoinDecisionDto']
                     'text/json': components['schemas']['BaseResponseOfJoinDecisionDto']
+                }
+            }
+        }
+    }
+    GymJoinRequests_RemoveMember: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                userId: string
+            }
+            cookie?: never
+        }
+        requestBody?: {
+            content: {
+                'application/json':
+                    null | components['schemas']['RemoveMemberRequest']
+                'text/json': null | components['schemas']['RemoveMemberRequest']
+                'application/*+json':
+                    null | components['schemas']['RemoveMemberRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfMemberRemovedDto']
+                    'application/json': components['schemas']['BaseResponseOfMemberRemovedDto']
+                    'text/json': components['schemas']['BaseResponseOfMemberRemovedDto']
+                }
+            }
+        }
+    }
+    GymMemberLookup_Lookup: {
+        parameters: {
+            query?: {
+                search?: string
+            }
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfListResponseOfMemberLookupDto']
+                    'application/json': components['schemas']['BaseResponseOfListResponseOfMemberLookupDto']
+                    'text/json': components['schemas']['BaseResponseOfListResponseOfMemberLookupDto']
                 }
             }
         }

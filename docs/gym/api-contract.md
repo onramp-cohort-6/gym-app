@@ -61,10 +61,11 @@ permission (the platform admin keeps theirs). Routes that check the kind themsel
 | POST | `/gyms/mine/join-code/regenerate` | gym admin | Existing |
 | GET | `/gyms/mine/members` | `users.read` | Offset page; `search`, `status` (Pending, Active, Rejected, Left; ER v4.2 `WorkspaceMemberships.Status`), `role`. Row: name, avatar, role, points, last visit, subscription status. Default `status` is Active; `search` matches name, username and member number; ordered by name. Subscription status stays null until the membership tables (M2) exist; last visit is the newest accepted check-in |
 | GET | `/gyms/mine/members/{userId}` | `users.read` | Profile, points, level, last visit, current subscription, open dues (subscription null and dues empty until the membership tables (M2) exist). Any status; a user with no membership in this gym is 404 `Member.NotFound` |
-| GET | `/gyms/mine/members/lookup` | `users.read`, `checkin.manage` or `payments.record` | `search` (min 2 chars), max 20 results. Returns only id, name, photo and member number, so Front desk can find a member without `users.read` |
+| GET | `/gyms/mine/members/lookup` | `users.read`, `checkin.manage` or `payments.record` | `search` (min 2 chars, else 422 `Validation.Failed`; wildcards are literal), max 20 results, Active members of this gym only, ordered by name. Returns only id, name, photo and member number, so Front desk can find a member without `users.read`. A person with none of the three permissions gets 403 |
 | GET | `/gyms/mine/join-requests` | `checkin.manage` | Join approval (ER v4.2, built in M1.17-C): with `GymSettings.JoinRequiresApproval` on, a join waits here. Offset page; `status` (Pending, Rejected; default Pending). Row: userId, displayName, avatarUrl, requestedAt, status, referredByName? (the member whose invite code was used), decidedAt?, decidedByName?. Its own route with `checkin.manage` (Admin, Manager, Front desk), because Front desk has no `users.read` for the members list 422 `JoinRequests.StatusInvalid` when `status` is Active or Left |
 | POST | `/gyms/mine/members/{userId}/approve` | `checkin.manage` | Approves a Pending join: status Active, sets `ApprovedByUserId` and `ApprovedAt`. Returns userId, status, decidedAt. 404 `Member.NotFound`, 409 `Member.NotPending` |
 | POST | `/gyms/mine/members/{userId}/reject` | `checkin.manage` | reason? (max 200). Rejects a Pending join: status Rejected, sets `ApprovedByUserId` and `ApprovedAt`. The reason goes only into the member's notification; it is not stored (no ER column). A rejected user may ask again. Returns userId, status, decidedAt. 404 `Member.NotFound`, 409 `Member.NotPending` |
+| POST | `/gyms/mine/members/{userId}/remove` | `checkin.manage` | Body `{ hideContent? }` (default false; true also sets `ContentHiddenAt` once). Ends an Active membership: status Left, `LeftAt` set, access ends on the next request, the person leaves the gym's chat group. Returns userId, status, leftAt. Who may: a role with a higher level number than the person, an Admin for another Admin, the platform admin; never yourself (403 `Member.CannotRemove`). 404 `Member.NotFound` (also another gym's person), 409 `Member.NotActive` (Pending, Rejected, Left), 409 `Workspace.SoleAdmin` (the last Admin), 409 `Coach.HasFutureSessions` (the person coaches a Scheduled session that has not started; sessions only, availability and time off do not count), 409 `Member.RemoveBusy` (their bookings kept changing; try again). Future bookings in the same transaction: Requested becomes Rejected, Approved and CancelRequested become Cancelled; past bookings do not change; the places are free again. Shop reservations, points and check-ins are not changed. The person can join again with the code: a new row, the Left row stays as history. Sends the `member.removed` webhook. Known limit: a person whose only workspace is this gym cannot sign in afterwards, so cannot join again with the code |
 | GET | `/gyms/mine/dashboard` | `dashboard.access` | Tiles: members today, check-ins, bookings, overdue dues, open reports, comeback results |
 
 `DailyPointCap` is stored on `GymSettings` (default 300 points per member per gym-local day, ER v4.2) but is treated as a constant in V1: it is not in GET/PUT `/gyms/mine/settings` and no route changes it. A later version may make it editable.
@@ -110,7 +111,7 @@ Staff invites, roles and per-gym feature switches use the existing workspace mem
 
 | Method | Route | Who | Notes |
 |---|---|---|---|
-| GET | `/feed` | member | Cursor page of Posts and Reels, newest first, only `Published` with `Ready` media |
+| GET | `/feed` | member | Cursor page of Posts and Reels, newest first, only `Published` with `Ready` media; not the posts a member made during a stay whose gym content is hidden (posts from another stay, such as after a re-join, show) |
 | GET | `/reels` | member | Cursor page of Reels |
 | GET | `/stories` | member | Active stories grouped by author, unseen first |
 | POST | `/posts` | member | `type` (`Post`, `Reel`, `Story`), `caption`, `mediaAssetId`. `Pending` until media is `Ready` |
@@ -439,6 +440,8 @@ Feature key: `gym.shop`.
 | POST | `/shop/reservations/{id}/fulfil` | `shop.fulfil` | | id, status (Collected), collectedAt | 404 `Shop.ReservationNotFound`, 409 `Shop.ReservationNotOpen` |
 
 Products and categories are switched off with isActive, never deleted, because old reservations point to them.
+
+A product's `photoUrl` is set only once its photo is `Ready` (the processing worker replaces the original); a photo that is `Uploaded` or `Processing` can already be saved on a product and shows as null until then. A sold-out product stays in the list with `isInStock: false`. A member never sees a switched-off product (404 `Shop.ItemNotFound` on its detail). Switching a category off does not hide its products: they stay visible while the product itself is active.
 
 ### M10 Notifications (F07)
 
