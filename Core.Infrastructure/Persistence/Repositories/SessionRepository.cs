@@ -83,7 +83,28 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
             && s.StartsAt < endsAt && s.EndsAt > startsAt, cancellationToken);
 
     public Task<List<Booking>> ListOpenBookingsAsync(IReadOnlyCollection<Guid> sessionIds, CancellationToken cancellationToken = default)
-        => dbContext.Bookings.Where(b => sessionIds.Contains(b.SessionId) && OpenStatuses.Contains(b.Status)).ToListAsync(cancellationToken);
+    {
+        var now = DateTimeOffset.UtcNow;
+        return dbContext.Bookings
+            .Where(b => sessionIds.Contains(b.SessionId) && (OpenStatuses.Contains(b.Status)
+                || (b.Status == BookingStatus.Attended && dbContext.Sessions.Any(s => s.Id == b.SessionId && s.StartsAt > now))))
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<List<Guid>> ListAttendanceSessionIdsAsync(Guid memberUserId, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken = default)
+        => AttendanceBookings(memberUserId)
+            .Join(dbContext.Sessions.Where(s => s.Status != SessionStatus.Cancelled && s.StartsAt >= from && s.StartsAt < to),
+                b => b.SessionId, s => s.Id, (b, s) => s.Id)
+            .Distinct().ToListAsync(cancellationToken);
+
+    public Task<List<Booking>> ListAttendanceBookingsAsync(Guid memberUserId, IReadOnlyCollection<Guid> sessionIds, CancellationToken cancellationToken = default)
+        => AttendanceBookings(memberUserId)
+            .Where(b => sessionIds.Contains(b.SessionId) && dbContext.Sessions.Any(s => s.Id == b.SessionId && s.Status != SessionStatus.Cancelled))
+            .ToListAsync(cancellationToken);
+
+    private IQueryable<Booking> AttendanceBookings(Guid memberUserId)
+        => dbContext.Bookings.Where(b => b.MemberUserId == memberUserId
+            && (b.Status == BookingStatus.Approved || (b.Status == BookingStatus.NoShow && b.DecidedByUserId == null)));
 
     public Task<List<Session>> ListFutureOfSeriesAsync(Guid seriesId, DateTimeOffset now, CancellationToken cancellationToken = default)
         => dbContext.Sessions.Where(s => s.SeriesId == seriesId && s.Status == SessionStatus.Scheduled && s.StartsAt > now)
@@ -152,13 +173,13 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
 
     public Task<List<Guid>> ListFutureOpenBookingSessionIdsOfMemberAsync(Guid memberUserId, DateTimeOffset now, CancellationToken cancellationToken = default)
         => dbContext.Bookings.AsNoTracking()
-            .Where(b => b.MemberUserId == memberUserId && OpenStatuses.Contains(b.Status))
+            .Where(b => b.MemberUserId == memberUserId && (OpenStatuses.Contains(b.Status) || b.Status == BookingStatus.Attended))
             .Join(dbContext.Sessions.Where(s => s.Status == SessionStatus.Scheduled && s.StartsAt > now), b => b.SessionId, s => s.Id, (b, s) => s.Id)
             .Distinct().ToListAsync(cancellationToken);
 
     public Task<List<Booking>> ListFutureOpenBookingsOfMemberAsync(Guid memberUserId, DateTimeOffset now, CancellationToken cancellationToken = default)
         => dbContext.Bookings
-            .Where(b => b.MemberUserId == memberUserId && OpenStatuses.Contains(b.Status)
+            .Where(b => b.MemberUserId == memberUserId && (OpenStatuses.Contains(b.Status) || b.Status == BookingStatus.Attended)
                 && dbContext.Sessions.Any(s => s.Id == b.SessionId && s.Status == SessionStatus.Scheduled && s.StartsAt > now))
             .ToListAsync(cancellationToken);
 
