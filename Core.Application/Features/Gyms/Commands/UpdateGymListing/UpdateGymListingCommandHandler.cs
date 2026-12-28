@@ -38,6 +38,13 @@ public sealed class UpdateGymListingCommandHandler(
         if (city is not null && !DirectoryCatalog.Cities.Any(c => c.Code == city))
             return Result<GymListingDto>.Failure(Error.Validation("Listing.CityNotAllowed", "Choose a city from the list."));
 
+        var openingHours = body.OpeningHours!; // the validator refused null
+        var amenityCodes = body.Amenities!; // the validator refused null
+        if (GymListingRules.CheckAmenities(amenityCodes) is { } unknownAmenity)
+            return Result<GymListingDto>.Failure(unknownAmenity);
+        if (GymListingRules.CheckHours(openingHours) is { } invalidHours)
+            return Result<GymListingDto>.Failure(invalidHours);
+
         if (isListed)
         {
             var missing = new Dictionary<string, string[]>();
@@ -69,7 +76,17 @@ public sealed class UpdateGymListingCommandHandler(
         settings.Latitude = body.Latitude;
         settings.Longitude = body.Longitude;
 
-        await gymRepository.SaveChangesAsync(cancellationToken);
+        var hours = openingHours.Select(x => new GymOpeningHours
+        {
+            Id = Guid.NewGuid(),
+            WorkspaceId = caller.WorkspaceId,
+            DayOfWeek = x.DayOfWeek,
+            OpensAt = x.OpensAt,
+            ClosesAt = x.ClosesAt,
+        }).ToList();
+        var amenities = amenityCodes.Distinct().Select(x => new GymAmenity { WorkspaceId = caller.WorkspaceId, Code = x }).ToList();
+
+        await gymRepository.SaveListingAsync(settings, hours, amenities, cancellationToken);
 
         await activityLogService.LogAsync(
             userId: caller.UserId,
@@ -80,7 +97,7 @@ public sealed class UpdateGymListingCommandHandler(
             metadata: System.Text.Json.JsonSerializer.Serialize(new { isListed, showPhone = settings.ShowPhone }),
             cancellationToken: cancellationToken);
 
-        return Result<GymListingDto>.Success(GymListingMapping.ToDto(workspace, settings));
+        return Result<GymListingDto>.Success(GymListingMapping.ToDto(workspace, settings, hours, amenities.Select(a => a.Code).ToList()));
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

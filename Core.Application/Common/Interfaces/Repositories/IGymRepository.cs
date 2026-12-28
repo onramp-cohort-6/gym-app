@@ -39,6 +39,19 @@ public interface IGymRepository
     Task<IReadOnlyDictionary<Guid, MemberNotificationSwitches>> GetNotificationSwitchesAsync(
         Guid workspaceId, IReadOnlyCollection<Guid> userIds, bool includeInactive = false, CancellationToken cancellationToken = default);
 
+    /// <summary>The gym-wide opening hours of one gym (read-only). Subject to the tenancy filter: only the session gym is visible.</summary>
+    Task<IReadOnlyList<GymOpeningHours>> GetOpeningHoursAsync(Guid workspaceId, CancellationToken cancellationToken = default);
+
+    /// <summary>The amenity codes one gym picked (read-only). Subject to the tenancy filter: only the session gym is visible.</summary>
+    Task<IReadOnlyList<string>> GetAmenityCodesAsync(Guid workspaceId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Saves the listing columns of <paramref name="settings"/> (tracked or newly added) and replaces the gym's opening
+    /// hours and amenities, all in one transaction and one save of a gym at a time, so two saves never mix.
+    /// </summary>
+    Task SaveListingAsync(GymSettings settings, IReadOnlyList<GymOpeningHours> hours, IReadOnlyList<GymAmenity> amenities,
+        CancellationToken cancellationToken = default);
+
     void Add(GymSettings settings);
 
     void Add(MemberProfile profile);

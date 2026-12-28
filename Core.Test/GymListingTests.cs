@@ -233,10 +233,7 @@ public sealed class GymListingTests(PgContainerFixture pg) : IntegrationTestBase
         Assert.Null((await ReadAsync(gym.Id))!.City);
     }
 
-    /// <summary>
-    /// A missing flag or list is refused, and so are opening hours and amenities while they have no storage:
-    /// nothing is saved, so no data is silently dropped.
-    /// </summary>
+    /// <summary>A missing flag or list and an invalid field are refused, and nothing is saved.</summary>
     [Fact]
     public async Task Invalid_bodies_are_refused_and_change_nothing()
     {
@@ -248,8 +245,6 @@ public sealed class GymListingTests(PgContainerFixture pg) : IntegrationTestBase
             Request(showPhone: null),
             Request() with { OpeningHours = null },
             Request() with { Amenities = null },
-            Request(hours: [new GymOpeningHoursDto(DayOfWeek.Monday, new TimeOnly(6, 0), new TimeOnly(22, 0))]),
-            Request(amenities: ["Pool"]),
             Request(area: new string('a', 101)),
             Request(longitude: null),
             Request(latitude: 91m),
@@ -265,6 +260,186 @@ public sealed class GymListingTests(PgContainerFixture pg) : IntegrationTestBase
         var row = (await ReadAsync(gym.Id))!;
         Assert.False(row.IsListed);
         Assert.Null(row.City);
+    }
+
+    private static GymOpeningHoursDto Range(DayOfWeek day, int opens, int closes) =>
+        new(day, new TimeOnly(opens, 0), new TimeOnly(closes, 0));
+
+    private Task<List<GymOpeningHours>> ReadHoursAsync(Guid gymId) => WithDbAsync(db =>
+        db.GymOpeningHours.AsNoTracking().Where(h => h.WorkspaceId == gymId).ToListAsync());
+
+    private Task<List<string>> ReadAmenitiesAsync(Guid gymId) => WithDbAsync(db =>
+        db.GymAmenities.AsNoTracking().Where(a => a.WorkspaceId == gymId).Select(a => a.Code).ToListAsync());
+
+    /// <summary>
+    /// Hours and amenities are stored for the gym and read back ordered (hours by weekday then opening time, amenities
+    /// in the order of the fixed list, duplicates dropped). Ranges may touch, and a day may run 00:00 to 23:59.
+    /// </summary>
+    [Fact]
+    public async Task Hours_and_amenities_are_stored_and_read_back()
+    {
+        var gym = await SeedGymAsync();
+        var admin = await SeedMemberAsync(gym, AdminRoleId);
+        GymOpeningHoursDto[] hours =
+        [
+            Range(DayOfWeek.Monday, 16, 22),
+            Range(DayOfWeek.Monday, 6, 12),
+            Range(DayOfWeek.Monday, 12, 14),
+            new(DayOfWeek.Sunday, new TimeOnly(0, 0), new TimeOnly(23, 59)),
+        ];
+
+        await using var ctx = As(admin.Id, admin.Email!, workspaceId: gym.Id);
+        var saved = await ctx.Sender.Send(new UpdateGymListingCommand(Request(hours: hours, amenities: ["Wifi", "Parking", "Wifi"])));
+        Assert.True(saved.IsSuccess, saved.IsSuccess ? "" : saved.Error.Code + ": " + saved.Error.Message);
+        var read = (await ctx.Sender.Send(new GetGymListingQuery())).Value!;
+
+        GymOpeningHoursDto[] expected = [hours[3], hours[1], hours[2], hours[0]];
+        Assert.Equal(expected, saved.Value!.OpeningHours);
+        Assert.Equal(expected, read.OpeningHours);
+        Assert.Equal(["Parking", "Wifi"], saved.Value.Amenities);
+        Assert.Equal(["Parking", "Wifi"], read.Amenities);
+        Assert.Equal(4, (await ReadHoursAsync(gym.Id)).Count);
+        Assert.Equal(2, (await ReadAmenitiesAsync(gym.Id)).Count);
+    }
+
+    /// <summary>A save replaces the whole set, and empty arrays clear it.</summary>
+    [Fact]
+    public async Task A_save_replaces_hours_and_amenities()
+    {
+        var gym = await SeedGymAsync();
+        var admin = await SeedMemberAsync(gym, AdminRoleId);
+
+        // One scope per save, as one request has.
+        async Task<GymListingDto> SaveAsync(UpdateGymListingRequest request)
+        {
+            await using var ctx = As(admin.Id, admin.Email!, workspaceId: gym.Id);
+            var result = await ctx.Sender.Send(new UpdateGymListingCommand(request));
+            Assert.True(result.IsSuccess, result.IsSuccess ? "" : result.Error.Code + ": " + result.Error.Message);
+            return result.Value!;
+        }
+
+        await SaveAsync(Request(hours: [Range(DayOfWeek.Monday, 6, 22)], amenities: ["Pool", "Sauna"]));
+        var replaced = await SaveAsync(Request(hours: [Range(DayOfWeek.Friday, 8, 20)], amenities: ["Sauna", "Cafe"]));
+
+        Assert.Equal([Range(DayOfWeek.Friday, 8, 20)], replaced.OpeningHours);
+        Assert.Equal(["Sauna", "Cafe"], replaced.Amenities);
+
+        await SaveAsync(Request());
+        Assert.Empty(await ReadHoursAsync(gym.Id));
+        Assert.Empty(await ReadAmenitiesAsync(gym.Id));
+    }
+
+    /// <summary>
+    /// An invalid range is 422 Listing.InvalidHours: it closes at or before it opens, overlaps another range of the day,
+    /// is a fourth range on one day, has no real weekday or is null. The stored listing is left as it was.
+    /// </summary>
+    [Theory]
+    [InlineData("ends before start")]
+    [InlineData("empty")]
+    [InlineData("overlap")]
+    [InlineData("four a day")]
+    [InlineData("unknown day")]
+    [InlineData("null entry")]
+    public async Task Invalid_hours_are_refused(string reason)
+    {
+        var gym = await SeedGymAsync();
+        var admin = await SeedMemberAsync(gym, AdminRoleId);
+        GymOpeningHoursDto[] hours = reason switch
+        {
+            "ends before start" => [Range(DayOfWeek.Monday, 22, 6)],
+            "empty" => [Range(DayOfWeek.Monday, 6, 6)],
+            "overlap" => [Range(DayOfWeek.Monday, 6, 12), Range(DayOfWeek.Monday, 11, 14)],
+            "four a day" => [Range(DayOfWeek.Monday, 1, 2), Range(DayOfWeek.Monday, 3, 4), Range(DayOfWeek.Monday, 5, 6), Range(DayOfWeek.Monday, 7, 8)],
+            "unknown day" => [Range((DayOfWeek)7, 6, 12)],
+            _ => [null!],
+        };
+
+        await using var ctx = As(admin.Id, admin.Email!, workspaceId: gym.Id);
+        Assert.True((await ctx.Sender.Send(new UpdateGymListingCommand(Request(hours: [Range(DayOfWeek.Tuesday, 6, 22)])))).IsSuccess);
+        var result = await ctx.Sender.Send(new UpdateGymListingCommand(Request(city: "Tyre", hours: hours)));
+
+        Assert.Equal("Listing.InvalidHours", result.Error.Code);
+        Assert.Equal(ErrorType.Validation, result.Error.Type);
+        Assert.Equal(DayOfWeek.Tuesday, Assert.Single(await ReadHoursAsync(gym.Id)).DayOfWeek);
+        Assert.Equal("Beirut", (await ReadAsync(gym.Id))!.City);
+    }
+
+    /// <summary>An amenity that is not a code of the fixed list is 422 Listing.AmenityNotAllowed and nothing changes.</summary>
+    [Theory]
+    [InlineData("Helipad")]
+    [InlineData("pool")]
+    [InlineData("")]
+    [InlineData(null)]
+    public async Task Amenities_must_be_from_the_list(string? code)
+    {
+        var gym = await SeedGymAsync();
+        var admin = await SeedMemberAsync(gym, AdminRoleId);
+
+        await using var ctx = As(admin.Id, admin.Email!, workspaceId: gym.Id);
+        var result = await ctx.Sender.Send(new UpdateGymListingCommand(Request(amenities: ["Pool", code!])));
+
+        Assert.Equal("Listing.AmenityNotAllowed", result.Error.Code);
+        Assert.Equal(ErrorType.Validation, result.Error.Type);
+        Assert.Empty(await ReadAmenitiesAsync(gym.Id));
+        Assert.Null((await ReadAsync(gym.Id))!.City);
+    }
+
+    /// <summary>
+    /// Hours and amenities are gym scoped: one gym's save neither reads nor deletes another's, and a query without that
+    /// gym in the session sees none of them.
+    /// </summary>
+    [Fact]
+    public async Task Hours_and_amenities_are_tenant_isolated()
+    {
+        var first = await SeedGymAsync();
+        var second = await SeedGymAsync();
+        var firstAdmin = await SeedMemberAsync(first, AdminRoleId);
+        var secondAdmin = await SeedMemberAsync(second, AdminRoleId);
+
+        await using (var ctx = As(firstAdmin.Id, firstAdmin.Email!, workspaceId: first.Id))
+            Assert.True((await ctx.Sender.Send(new UpdateGymListingCommand(
+                Request(hours: [Range(DayOfWeek.Monday, 6, 22)], amenities: ["Pool"])))).IsSuccess);
+
+        await using (var ctx = As(secondAdmin.Id, secondAdmin.Email!, workspaceId: second.Id))
+        {
+            var read = (await ctx.Sender.Send(new GetGymListingQuery())).Value!;
+            Assert.Empty(read.OpeningHours);
+            Assert.Empty(read.Amenities);
+            Assert.True((await ctx.Sender.Send(new UpdateGymListingCommand(Request()))).IsSuccess);
+        }
+
+        Assert.Single(await ReadHoursAsync(first.Id));
+        Assert.Single(await ReadAmenitiesAsync(first.Id));
+
+        var scope = new TenantScope(NullLogger<TenantScope>.Instance);
+        await using var db = new CoreDbContext(new DbContextOptionsBuilder<CoreDbContext>().UseNpgsql(pg.ConnectionString).Options, scope);
+        Assert.Empty(await db.GymOpeningHours.ToListAsync());
+        Assert.Empty(await db.GymAmenities.ToListAsync());
+        scope.UseWorkspace(second.Id);
+        Assert.Empty(await db.GymOpeningHours.ToListAsync());
+        Assert.Empty(await db.GymAmenities.ToListAsync());
+    }
+
+    /// <summary>Two saves at once leave the hours and amenities of exactly one of them.</summary>
+    [Fact]
+    public async Task Concurrent_saves_do_not_mix()
+    {
+        var gym = await SeedGymAsync();
+        var admin = await SeedMemberAsync(gym, AdminRoleId);
+
+        for (var round = 0; round < 5; round++)
+        {
+            await using var one = As(admin.Id, admin.Email!, workspaceId: gym.Id);
+            await using var two = As(admin.Id, admin.Email!, workspaceId: gym.Id);
+            var results = await Task.WhenAll(
+                one.Sender.Send(new UpdateGymListingCommand(Request(hours: [Range(DayOfWeek.Monday, 6, 22)], amenities: ["Pool", "Cafe"]))),
+                two.Sender.Send(new UpdateGymListingCommand(Request(hours: [Range(DayOfWeek.Friday, 8, 20)], amenities: ["Pool", "Wifi"]))));
+            Assert.All(results, r => Assert.True(r.IsSuccess));
+
+            var day = Assert.Single(await ReadHoursAsync(gym.Id)).DayOfWeek;
+            var expected = day == DayOfWeek.Monday ? new[] { "Cafe", "Pool" } : ["Pool", "Wifi"];
+            Assert.Equal(expected, (await ReadAmenitiesAsync(gym.Id)).Order(StringComparer.Ordinal));
+        }
     }
 
     /// <summary>Members and staff other than the gym admin can neither read nor change the listing.</summary>

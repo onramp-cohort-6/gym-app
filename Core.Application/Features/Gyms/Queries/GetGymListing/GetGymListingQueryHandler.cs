@@ -30,6 +30,8 @@ public sealed class GetGymListingQueryHandler(
             return Result<GymListingDto>.Failure(guard.Error);
 
         var settings = await gymRepository.GetSettingsAsync(caller.WorkspaceId, cancellationToken) ?? new GymSettings();
-        return Result<GymListingDto>.Success(GymListingMapping.ToDto(workspace, settings));
+        var hours = await gymRepository.GetOpeningHoursAsync(caller.WorkspaceId, cancellationToken);
+        var amenities = await gymRepository.GetAmenityCodesAsync(caller.WorkspaceId, cancellationToken);
+        return Result<GymListingDto>.Success(GymListingMapping.ToDto(workspace, settings, hours, amenities));
     }
 }

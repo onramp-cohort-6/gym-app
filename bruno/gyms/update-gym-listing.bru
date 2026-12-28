@@ -1,5 +1,6 @@
-# Gym admin of the session workspace (handler-gated). Replaces the listing; openingHours and amenities must be empty until M1.21-C.
-# 422 Listing.Incomplete (listing needs city, address and map location), 422 Listing.CityNotAllowed; 403 Workspace.NotAdmin, 403 Gym.NotAGym.
+# Gym admin of the session workspace (handler-gated). Replaces the listing; openingHours and amenities replace the stored sets.
+# 422 Listing.Incomplete (listing needs city, address and map location), 422 Listing.CityNotAllowed, 422 Listing.AmenityNotAllowed,
+# 422 Listing.InvalidHours (gym-local HH:mm, at most 3 ranges a day, no overlaps); 403 Workspace.NotAdmin, 403 Gym.NotAGym.
 meta {
   name: Update Gym Listing
   type: http
@@ -26,7 +27,9 @@ body:json {
     "latitude": 33.8938,
     "longitude": 35.5018,
     "showPhone": false,
-    "openingHours": [],
-    "amenities": []
+    "openingHours": [
+      { "dayOfWeek": "Monday", "opensAt": "06:00", "closesAt": "22:00" }
+    ],
+    "amenities": ["Parking", "Showers"]
   }
 }

@@ -2180,6 +2180,47 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("FeatureSwitches");
             });
 
+        modelBuilder.Entity("Core.Domain.Gyms.GymAmenity", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Code")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.HasKey("WorkspaceId", "Code");
+
+                b.ToTable("GymAmenities");
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymOpeningHours", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<TimeOnly>("ClosesAt")
+                    .HasColumnType("time without time zone");
+
+                b.Property<int>("DayOfWeek")
+                    .HasColumnType("integer");
+
+                b.Property<TimeOnly>("OpensAt")
+                    .HasColumnType("time without time zone");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId", "DayOfWeek");
+
+                b.ToTable("GymOpeningHours", t =>
+                    {
+                        t.HasCheckConstraint("CK_GymOpeningHours_Times", "\"ClosesAt\" > \"OpensAt\"");
+                    });
+            });
+
         modelBuilder.Entity("Core.Domain.Gyms.GymPolicies", b =>
             {
                 b.Property<Guid>("WorkspaceId")
@@ -6835,6 +6876,24 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymAmenity", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymOpeningHours", b =>
+            {
                 b.HasOne("Core.Domain.Identity.Workspace", null)
                     .WithMany()
                     .HasForeignKey("WorkspaceId")
