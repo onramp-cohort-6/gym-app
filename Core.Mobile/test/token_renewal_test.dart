@@ -79,6 +79,33 @@ void main() {
     expect(adapter.requests, hasLength(2));
   });
 
+  test(
+    'a wrong verification code is sent once: a resend would use a second guess',
+    () async {
+      final wrong = FakeHttpAdapter(
+        (request) => jsonBody(401, {
+          'status': false,
+          'code': 'Auth.InvalidVerificationCode',
+        }),
+      );
+      await tokens.start(sessionOf(accepted, 'refresh-0'));
+      final api = createApiDio(
+        baseUrl: 'http://api.test',
+        tokens: tokens,
+        language: () => 'en',
+        adapter: wrong,
+      );
+
+      await expectLater(
+        api.post<Object?>('/api/v1/x'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(wrong.requests, hasLength(1));
+      expect(refreshCalls, 0);
+    },
+  );
+
   test('a request that is refused again after the renewal fails and is not sent a third time', () async {
     accepted = 'a-token-nobody-has';
     onRefresh = () async => sessionOf('another-token', 'refresh-1');

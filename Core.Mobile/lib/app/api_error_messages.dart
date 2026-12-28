@@ -10,6 +10,22 @@ String apiErrorMessage(AppLocalizations l10n, Object error) {
   if (error.kind == ApiFailureKind.network) return l10n.offlineMessage;
   return switch (error.code) {
     'Gym.InvalidJoinCode' => l10n.joinErrorInvalidCode,
+    'Gym.AlreadyMember' => l10n.joinErrorAlreadyMember,
+    'Gym.JoinNotAllowed' => l10n.apiErrorJoinNotAllowed,
+    'Directory.GymNotFound' => l10n.directoryGymNotFoundMessage,
+    'JoinRequest.EmailNotVerified' => l10n.apiErrorJoinEmailNotVerified,
+    'JoinRequest.Unavailable' => l10n.apiErrorJoinUnavailable,
+    'JoinRequest.TooSoon' => l10n.apiErrorJoinTooSoon,
+    'JoinRequest.TooManyOpen' => l10n.apiErrorJoinTooManyOpen,
+    'JoinRequest.RateLimited' => l10n.apiErrorJoinRateLimited,
+    'JoinRequest.NotFound' => l10n.apiErrorJoinNotFound,
+    'JoinRequest.NotPending' => l10n.apiErrorJoinNotPending,
+    'Auth.InvalidVerificationCode' => l10n.apiErrorVerificationCode,
+    'Email.ResendTooSoon' => l10n.apiErrorResendTooSoon,
+    'Email.TooManyCodes' => l10n.apiErrorTooManyCodes,
+    'Email.SendFailed' => l10n.apiErrorEmailSendFailed,
+    'Email.NotSet' => l10n.apiErrorEmailNotSet,
+    'Feature.Disabled' => l10n.apiErrorFeatureDisabled,
     'Booking.SessionFull' => l10n.bookErrorFull,
     'CheckIn.TooFar' => l10n.checkInTooFarMessage,
     'Challenge.NotActive' => l10n.apiErrorChallengeNotActive,
@@ -28,3 +44,7 @@ String apiErrorMessage(AppLocalizations l10n, Object error) {
 /// The API refused the call because too many were made (429).
 bool isTooManyRequests(Object error) =>
     error is ApiException && error.status == 429;
+
+/// Sending a join request needs a verified email.
+bool isEmailNotVerified(Object error) =>
+    error is ApiException && error.code == 'JoinRequest.EmailNotVerified';

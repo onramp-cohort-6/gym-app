@@ -67,6 +67,10 @@ class JoinGymPage extends ConsumerWidget {
                 onPressed: () => context.push(AppRoutes.directory),
                 child: Text(l10n.screenBrowseGyms),
               ),
+              TextButton(
+                onPressed: () => context.push(AppRoutes.joinRequests),
+                child: Text(l10n.screenJoinRequests),
+              ),
             ],
           ),
         ),

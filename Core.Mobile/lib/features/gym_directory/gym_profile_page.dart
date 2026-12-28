@@ -1,9 +1,15 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gymhive/app/api_error_messages.dart';
+import 'package:gymhive/app/router.dart';
+import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/app/sign_in_return_provider.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_models.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_providers.dart';
+import 'package:gymhive/features/gym_directory/join_requests_providers.dart';
 import 'package:gymhive/features/gym_directory/sections/gym_profile_view.dart';
+import 'package:gymhive/features/gym_directory/sections/join_request_section.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -11,8 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// One gym's public profile, with or without an account.
 ///
-/// Sending a join request (#614) belongs under [GymProfileView], as its own
-/// section of this feature.
+/// Under the profile: asking to join, which needs an account.
 class GymProfilePage extends ConsumerWidget {
   const GymProfilePage({required this.gymId, super.key});
 
@@ -71,6 +76,7 @@ class GymProfilePage extends ConsumerWidget {
                     onCopyPhone: (text) =>
                         copy(text, l10n.directoryPhoneCopied),
                   ),
+                  _JoinRequest(gymId: gymId),
                 ],
               ),
             ),
@@ -78,5 +84,65 @@ class GymProfilePage extends ConsumerWidget {
         },
       ),
     );
+  }
+}
+
+class _JoinRequest extends ConsumerWidget {
+  const _JoinRequest({required this.gymId});
+
+  final String gymId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      JoinRequestSection(view: _view(context, ref));
+
+  JoinRequestView _view(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    if (!ref.watch(sessionProvider.select((session) => session.signedIn))) {
+      // Signing in comes back here; backing out forgets that.
+      Future<void> open(String path) async {
+        final back = ref.read(signInReturnProvider)
+          ..path = AppRoutes.directoryGym(gymId);
+        await context.push<void>(path);
+        back.path = null;
+      }
+
+      return JoinRequestSignedOut(
+        onSignIn: () => open(AppRoutes.signIn),
+        onCreateAccount: () => open(AppRoutes.signUp),
+      );
+    }
+    final repository = ref.watch(joinRequestRepositoryProvider);
+    if (repository == null) return const JoinRequestComingSoon();
+
+    void openRequests() => context.push(AppRoutes.joinRequests);
+    final send = ref.watch(sendJoinRequestProvider(gymId));
+    final notifier = ref.read(sendJoinRequestProvider(gymId).notifier);
+    switch (ref.watch(myJoinRequestsProvider)) {
+      case AsyncError(:final error):
+        return JoinRequestLoadFailed(
+          message: apiErrorMessage(l10n, error),
+          onRetry: () => ref.invalidate(myJoinRequestsProvider),
+        );
+      case AsyncData(:final value):
+        if (value.any((request) => request.gymId == gymId)) {
+          return JoinRequestWaiting(onOpenRequests: openRequests);
+        }
+        final error = send.error;
+        return JoinRequestReady(
+          isSending: send.isSending,
+          onSend: notifier.send,
+          onOpenRequests: openRequests,
+          errorMessage: error == null ? null : apiErrorMessage(l10n, error),
+          onVerifyEmail: error != null && isEmailNotVerified(error)
+              ? () async {
+                  await context.push<void>(AppRoutes.verifyEmail);
+                  if (context.mounted) notifier.clear();
+                }
+              : null,
+        );
+      default:
+        return const JoinRequestLoading();
+    }
   }
 }
