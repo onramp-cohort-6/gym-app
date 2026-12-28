@@ -62,6 +62,7 @@ import 'package:gymhive/features/shop/product_page.dart';
 import 'package:gymhive/features/shop/reservations_page.dart';
 import 'package:gymhive/features/shop/reserve_page.dart';
 import 'package:gymhive/features/shop/shop_page.dart';
+import 'package:gymhive/features/stories/story_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -312,13 +313,6 @@ final routerProvider = Provider<GoRouter>((ref) {
   // Tells the router to run the redirect again when the session changes.
   final sessionChanged = ValueNotifier<int>(0);
   ref.listen(sessionProvider, (_, _) => sessionChanged.value++);
-
-  GoRoute top(
-    String path,
-    AppScreen screen, {
-    String? idParam,
-    List<RouteBase> routes = const [],
-  }) => _placeholder('', path, screen, idParam: idParam, routes: routes);
 
   final router = GoRouter(
     initialLocation: AppRoutes.home,
@@ -752,18 +746,21 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      top(
-        AppRoutes.storyPattern,
-        AppScreen.story,
+      GoRoute(
+        path: AppRoutes.storyPattern,
+        redirect: (context, state) =>
+            ref.read(featureSwitchesProvider).isEnabled(FeatureKeys.social)
+            ? null
+            : AppRoutes.home,
+        builder: (context, state) =>
+            StoryPage(storyId: state.pathParameters['postId']!),
+      ),
+      // Outside the story route, so no story plays underneath it.
+      _placeholder(
+        '',
+        AppRoutes.storyViewersPattern,
+        AppScreen.storyViewers,
         idParam: 'postId',
-        routes: [
-          _placeholder(
-            AppRoutes.storyPattern,
-            AppRoutes.storyViewersPattern,
-            AppScreen.storyViewers,
-            idParam: 'postId',
-          ),
-        ],
       ),
       GoRoute(
         path: AppRoutes.report,

@@ -1,0 +1,22 @@
+# Offset page of products (page, pageSize up to 100), by category order then name; categoryId keeps one category. A sold-out product is listed with isInStock false. photoUrl is set only once the photo is ready. shop.manage also sees the switched-off products. Any member; needs the gym.shop feature.
+meta {
+  name: Get Shop Items
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/shop/items?categoryId={{shopCategoryId}}&page=1&pageSize=50
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  categoryId: {{shopCategoryId}}
+  page: 1
+  pageSize: 50
+}

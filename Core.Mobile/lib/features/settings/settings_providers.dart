@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/push/push_registration.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/settings/settings_models.dart';
 import 'package:gymhive/features/settings/settings_repository.dart';
+import 'package:gymhive/infrastructure/api/auth_api.dart';
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => FakeSettingsRepository(),
@@ -62,12 +64,7 @@ class ChangePasswordNotifier extends Notifier<PasswordStatus> {
 /// member.
 Future<void> signOut(WidgetRef ref) async {
   await ref.read(pushRegistrationProvider).unregister();
-  ref
-      .read(sessionProvider.notifier)
-      .set(
-        const SessionState(
-          signedIn: false,
-          membershipStatus: MembershipStatus.none,
-        ),
-      );
+  await ref.read(sessionApiProvider).signOut();
+  ref.read(activeGymIdProvider.notifier).set(null);
+  ref.read(sessionProvider.notifier).set(SessionState.signedOut);
 }

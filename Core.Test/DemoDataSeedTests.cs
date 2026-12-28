@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using Core.Application.Common.Interfaces;
+using Core.Domain.Bookings;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Infrastructure.Identity;
@@ -381,6 +382,189 @@ public sealed class DemoDataSeedTests(PgContainerFixture pg) : IntegrationTestBa
         await using var db = fresh.Open();
         var users = await db.Users.CountAsync(u => u.Email!.EndsWith("@demo.gymapp.test"));
         Assert.Equal(69, users);
+    }
+
+    private static readonly DateTimeOffset Monday = new(2026, 12, 28, 10, 0, 0, TimeSpan.Zero); // 12:00 in Beirut
+
+    private static async Task<DemoSeedResult> RunBookingSeedAsync(FreshDb fresh, DateTimeOffset now)
+    {
+        var scope = new TenantScope(Microsoft.Extensions.Logging.Abstractions.NullLogger<TenantScope>.Instance);
+        await using var db = fresh.Open(scope);
+        return await DemoBookingSeeder.RunAsync(db, scope, now, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+    }
+
+    private static async Task<(List<Session> Sessions, List<Booking> Bookings)> BookingDataAsync(FreshDb fresh)
+    {
+        await using var db = fresh.Open();
+        return (await db.Sessions.IgnoreQueryFilters().AsNoTracking().OrderBy(s => s.StartsAt).ToListAsync(),
+            await db.Bookings.IgnoreQueryFilters().AsNoTracking().ToListAsync());
+    }
+
+    /// <summary>Iron Forge gets a space, a class, a personal service, coach hours, 14 days of sessions and some bookings.</summary>
+    [Fact]
+    public async Task Booking_seed_fills_iron_forge_and_leaves_places_free()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        await RunBookingSeedAsync(fresh, Monday);
+
+        await using var db = fresh.Open();
+        var forge = DemoIds.GymId(DemoIds.Gyms[0]);
+        var services = await db.Services.IgnoreQueryFilters().ToListAsync();
+        Assert.Equal([ServiceKind.Class, ServiceKind.Personal], services.Select(s => s.Kind).OrderBy(k => k));
+        Assert.All(services, s => Assert.Equal(forge, s.WorkspaceId));
+        Assert.Equal(forge, (await db.Spaces.IgnoreQueryFilters().SingleAsync()).WorkspaceId);
+        Assert.Equal(7, await db.CoachAvailability.IgnoreQueryFilters().CountAsync());
+
+        var (sessions, bookings) = await BookingDataAsync(fresh);
+        Assert.Equal(14 * 3 - 1, sessions.Count); // today's 10:00 has passed
+        Assert.All(sessions, s => Assert.True(s.StartsAt > Monday));
+        // One coach and one room: no two sessions overlap.
+        Assert.All(sessions.Zip(sessions.Skip(1)), pair => Assert.True(pair.First.EndsAt <= pair.Second.StartsAt));
+
+        Assert.Contains(bookings, b => b.Status == BookingStatus.Approved);
+        Assert.Contains(bookings, b => b.Status == BookingStatus.Requested);
+        var demoMember = DemoIds.For($"user:{DemoIds.DemoMemberEmail}");
+        Assert.DoesNotContain(bookings, b => b.MemberUserId == demoMember);
+        Assert.All(sessions, s => Assert.True(
+            bookings.Count(b => b.SessionId == s.Id && b.Status == BookingStatus.Approved) <= s.Capacity));
+    }
+
+    /// <summary>A second run adds nothing; a run two days later adds only the two new days and keeps what staff changed.</summary>
+    [Fact]
+    public async Task Booking_seed_runs_again_and_on_a_later_day_without_duplicates()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        var first = await RunBookingSeedAsync(fresh, Monday);
+        var (sessions, bookings) = await BookingDataAsync(fresh);
+
+        var second = await RunBookingSeedAsync(fresh, Monday);
+
+        Assert.True(first.Created > 40);
+        Assert.Equal(0, second.Created);
+
+        // Staff cancel one session and change the coach's hours before the next start.
+        var cancelled = sessions.Last().Id;
+        await using (var db = fresh.Open())
+        {
+            await db.Sessions.IgnoreQueryFilters().Where(s => s.Id == cancelled)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, SessionStatus.Cancelled));
+            await db.CoachAvailability.IgnoreQueryFilters().Where(a => a.DayOfWeek == DayOfWeek.Sunday).ExecuteDeleteAsync();
+        }
+
+        await RunBookingSeedAsync(fresh, Monday.AddDays(2));
+
+        var (later, laterBookings) = await BookingDataAsync(fresh);
+        var added = later.Where(s => sessions.All(o => o.Id != s.Id)).ToList();
+        Assert.Equal(6, added.Count); // the two new days after the 14-day window, three each
+        Assert.All(added, s => Assert.True(s.StartsAt > sessions.Last().StartsAt));
+        Assert.All(laterBookings.Where(b => bookings.All(o => o.Id != b.Id)), b => Assert.Contains(added, s => s.Id == b.SessionId));
+        Assert.Equal(SessionStatus.Cancelled, later.Single(s => s.Id == cancelled).Status);
+        await using var check = fresh.Open();
+        Assert.Equal(6, await check.CoachAvailability.IgnoreQueryFilters().CountAsync());
+    }
+
+    /// <summary>
+    /// Staff move a seeded session to an earlier day. A start after that day has passed, while the original date is still
+    /// ahead, does not add the same id again.
+    /// </summary>
+    [Fact]
+    public async Task Booking_seed_leaves_a_session_moved_to_a_day_that_has_passed()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        await RunBookingSeedAsync(fresh, Monday);
+        var (sessions, _) = await BookingDataAsync(fresh);
+        var moved = sessions.First(s => s.StartsAt > Monday.AddDays(5));
+        var startsAt = Monday.AddDays(1).AddHours(-5); // Tuesday morning
+        await using (var db = fresh.Open())
+        {
+            await db.Sessions.IgnoreQueryFilters().Where(s => s.Id == moved.Id).ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.StartsAt, startsAt)
+                .SetProperty(x => x.EndsAt, startsAt.AddHours(1)));
+        }
+
+        await RunBookingSeedAsync(fresh, Monday.AddDays(2));
+
+        var (later, _) = await BookingDataAsync(fresh);
+        Assert.Equal(startsAt, later.Single(s => s.Id == moved.Id).StartsAt);
+    }
+
+    /// <summary>Coach hours staff cleared stay cleared, and no session is added for a coach without hours.</summary>
+    [Fact]
+    public async Task Booking_seed_does_not_put_back_hours_staff_cleared()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        await RunBookingSeedAsync(fresh, Monday);
+        var (sessions, _) = await BookingDataAsync(fresh);
+        await using (var db = fresh.Open())
+            await db.CoachAvailability.IgnoreQueryFilters().ExecuteDeleteAsync();
+
+        var again = await RunBookingSeedAsync(fresh, Monday.AddDays(2));
+
+        Assert.Equal(0, again.Created);
+        Assert.Equal(sessions.Count, (await BookingDataAsync(fresh)).Sessions.Count);
+        await using var check = fresh.Open();
+        Assert.Equal(0, await check.CoachAvailability.IgnoreQueryFilters().CountAsync());
+    }
+
+    /// <summary>A session staff already made for the coach is not doubled by a demo session at the same time.</summary>
+    [Fact]
+    public async Task Booking_seed_skips_a_time_the_coach_already_has()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        await RunBookingSeedAsync(fresh, Monday);
+        var (sessions, _) = await BookingDataAsync(fresh);
+        var taken = sessions[0];
+
+        // The same hour, held by a session with another id (as if staff had made it first).
+        await using (var db = fresh.Open())
+        {
+            await db.Bookings.IgnoreQueryFilters().Where(b => b.SessionId == taken.Id).ExecuteDeleteAsync();
+            await db.Sessions.IgnoreQueryFilters().Where(s => s.Id == taken.Id).ExecuteDeleteAsync();
+            db.Sessions.Add(new Session
+            {
+                Id = Guid.NewGuid(), WorkspaceId = taken.WorkspaceId, ServiceId = taken.ServiceId, CoachUserId = taken.CoachUserId,
+                StartsAt = taken.StartsAt.AddMinutes(30), EndsAt = taken.EndsAt.AddMinutes(30), Capacity = 1,
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var again = await RunBookingSeedAsync(fresh, Monday);
+
+        Assert.Equal(0, again.Created);
+        Assert.DoesNotContain((await BookingDataAsync(fresh)).Sessions, s => s.Id == taken.Id);
+    }
+
+    /// <summary>After startup the demo member can book a free place through the real API.</summary>
+    [Fact]
+    public async Task The_demo_member_can_book_a_seeded_session()
+    {
+        await using var fresh = await FreshDbAsync();
+        var password = NewPassword();
+        await using var api = await ApiHost.StartAsync(fresh.ConnectionString,
+            ("ASPNETCORE_ENVIRONMENT", "Staging"), ("Seed__DemoData", "true"), ("Seed__DemoPassword", password));
+
+        var login = await api.Client.PostAsync("/api/v1/auth/login",
+            new StringContent(JsonSerializer.Serialize(new { identifier = DemoIds.DemoMemberEmail, password }), Encoding.UTF8, "application/json"));
+        using var loginBody = JsonDocument.Parse(await login.Content.ReadAsStringAsync());
+        var token = loginBody.RootElement.GetProperty("payload").GetProperty("accessToken").GetString();
+
+        var (sessions, _) = await BookingDataAsync(fresh);
+        var session = sessions.First(s => s.Capacity > 1 && s.StartsAt > DateTimeOffset.UtcNow.AddMinutes(5));
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/bookings")
+        {
+            Content = new StringContent(JsonSerializer.Serialize(new { sessionId = session.Id }), Encoding.UTF8, "application/json"),
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var response = await api.Client.SendAsync(request);
+
+        var text = await response.Content.ReadAsStringAsync();
+        Assert.True(response.IsSuccessStatusCode, $"{(int)response.StatusCode} {text}");
+        Assert.Contains("Approved", text);
     }
 
     private sealed class CapturingLogger : ILogger
