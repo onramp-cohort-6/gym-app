@@ -14,13 +14,9 @@ public sealed class UpdateGymListingCommandValidator : AbstractValidator<UpdateG
             RuleFor(x => x.Listing.IsListed).NotNull().WithMessage("isListed is required (true or false).");
             RuleFor(x => x.Listing.ShowPhone).NotNull().WithMessage("showPhone is required (true or false).");
 
-            // Refused, never dropped: hours and amenities get their storage in M1.21-C (#605), which replaces these rules.
-            RuleFor(x => x.Listing.OpeningHours)
-                .NotNull().WithMessage("openingHours is required.")
-                .Must(v => v is null || v.Count == 0).WithMessage("Opening hours cannot be saved yet; send an empty array.");
-            RuleFor(x => x.Listing.Amenities)
-                .NotNull().WithMessage("amenities is required.")
-                .Must(v => v is null || v.Count == 0).WithMessage("Amenities cannot be saved yet; send an empty array.");
+            // The values are checked by the handler, which answers Listing.InvalidHours and Listing.AmenityNotAllowed.
+            RuleFor(x => x.Listing.OpeningHours).NotNull().WithMessage("openingHours is required.");
+            RuleFor(x => x.Listing.Amenities).NotNull().WithMessage("amenities is required.");
 
             // The same limits as gym settings, which edits the same columns.
             RuleFor(x => x.Listing.Description).MaximumLength(2000);

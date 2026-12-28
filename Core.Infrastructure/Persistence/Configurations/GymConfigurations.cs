@@ -41,6 +41,29 @@ public sealed class GymSettingsConfiguration : IEntityTypeConfiguration<GymSetti
     }
 }
 
+public sealed class GymOpeningHoursConfiguration : IEntityTypeConfiguration<GymOpeningHours>
+{
+    public void Configure(EntityTypeBuilder<GymOpeningHours> builder)
+    {
+        builder.ToTable("GymOpeningHours", t => t.HasCheckConstraint("CK_GymOpeningHours_Times", "\"ClosesAt\" > \"OpensAt\""));
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.HasOne<Workspace>().WithMany().HasForeignKey(x => x.WorkspaceId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(x => new { x.WorkspaceId, x.DayOfWeek });
+    }
+}
+
+public sealed class GymAmenityConfiguration : IEntityTypeConfiguration<GymAmenity>
+{
+    public void Configure(EntityTypeBuilder<GymAmenity> builder)
+    {
+        builder.ToTable("GymAmenities");
+        builder.HasKey(x => new { x.WorkspaceId, x.Code });
+        builder.Property(x => x.Code).HasMaxLength(GymAmenity.CodeMaxLength);
+        builder.HasOne<Workspace>().WithMany().HasForeignKey(x => x.WorkspaceId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 public sealed class GymPoliciesConfiguration : IEntityTypeConfiguration<GymPolicies>
 {
     public void Configure(EntityTypeBuilder<GymPolicies> builder)

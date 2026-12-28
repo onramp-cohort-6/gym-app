@@ -16,6 +16,12 @@ public sealed class GymRepository(CoreDbContext dbContext, ITenantScope tenantSc
         return await dbContext.GymSettings.AsNoTracking().FirstOrDefaultAsync(s => s.JoinCode == joinCode, cancellationToken);
     }
 
+    private static readonly string[] ListingProperties =
+    [
+        nameof(GymSettings.IsListed), nameof(GymSettings.City), nameof(GymSettings.Area), nameof(GymSettings.ShowPhone),
+        nameof(GymSettings.Description), nameof(GymSettings.Address), nameof(GymSettings.Latitude), nameof(GymSettings.Longitude),
+    ];
+
     public async Task<IReadOnlyDictionary<Guid, MemberNotificationSwitches>> GetNotificationSwitchesAsync(
         Guid workspaceId, IReadOnlyCollection<Guid> userIds, bool includeInactive = false, CancellationToken cancellationToken = default)
     {
@@ -40,6 +46,42 @@ public sealed class GymRepository(CoreDbContext dbContext, ITenantScope tenantSc
 
     public Task<GymPolicies?> GetPoliciesAsync(Guid workspaceId, CancellationToken cancellationToken = default)
         => dbContext.GymPolicies.AsNoTracking().FirstOrDefaultAsync(p => p.WorkspaceId == workspaceId, cancellationToken);
+
+    public async Task<IReadOnlyList<GymOpeningHours>> GetOpeningHoursAsync(Guid workspaceId, CancellationToken cancellationToken = default)
+        => await dbContext.GymOpeningHours.AsNoTracking().Where(h => h.WorkspaceId == workspaceId).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<string>> GetAmenityCodesAsync(Guid workspaceId, CancellationToken cancellationToken = default)
+        => await dbContext.GymAmenities.AsNoTracking().Where(a => a.WorkspaceId == workspaceId).Select(a => a.Code).ToListAsync(cancellationToken);
+
+    public async Task SaveListingAsync(GymSettings settings, IReadOnlyList<GymOpeningHours> hours, IReadOnlyList<GymAmenity> amenities,
+        CancellationToken cancellationToken = default)
+    {
+        // Retrying execution strategies refuse a user transaction unless it runs inside the strategy.
+        var strategy = dbContext.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+            // Two saves of one gym would both delete the old rows and both insert the new ones.
+            var key = $"gym-listing:{settings.WorkspaceId}";
+            await dbContext.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", cancellationToken);
+
+            // The settings row was read before the lock and EF would write only what changed from that read, so two saves could
+            // leave a mix of both. Only the listing columns are forced: the rest of the row belongs to other routes.
+            var entry = dbContext.Entry(settings);
+            if (entry.State != EntityState.Added)
+            {
+                foreach (var property in ListingProperties)
+                    entry.Property(property).IsModified = true;
+            }
+
+            await dbContext.GymOpeningHours.Where(h => h.WorkspaceId == settings.WorkspaceId).ExecuteDeleteAsync(cancellationToken);
+            await dbContext.GymAmenities.Where(a => a.WorkspaceId == settings.WorkspaceId).ExecuteDeleteAsync(cancellationToken);
+            dbContext.GymOpeningHours.AddRange(hours);
+            dbContext.GymAmenities.AddRange(amenities);
+            await dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        });
+    }
 
     public void Add(GymSettings settings) => dbContext.GymSettings.Add(settings);
 

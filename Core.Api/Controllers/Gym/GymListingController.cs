@@ -28,8 +28,9 @@ public sealed class GymListingController(IMediator mediator) : ControllerBase
 
     /// <summary>
     /// Replace the listing. Listing needs city, address and map location (422 <c>Listing.Incomplete</c>); the city is a
-    /// code of the fixed list (422 <c>Listing.CityNotAllowed</c>). Opening hours and amenities cannot be saved yet:
-    /// send empty arrays. Gym admin.
+    /// code of the fixed list (422 <c>Listing.CityNotAllowed</c>), as is each amenity (422
+    /// <c>Listing.AmenityNotAllowed</c>). Opening hours are gym-local, at most 3 ranges a day that end after they start
+    /// and do not overlap (422 <c>Listing.InvalidHours</c>); both arrays replace what is stored. Gym admin.
     /// </summary>
     [HttpPut]
     [ProducesResponseType<BaseResponse<GymListingDto>>(StatusCodes.Status200OK)]
