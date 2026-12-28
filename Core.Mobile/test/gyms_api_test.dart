@@ -41,12 +41,12 @@ void main() {
               'codeKind': 'Member',
               'requiresApproval': true,
             }
-          : 'g-1',
+          : {'gymId': 'g-1', 'status': 'Pending'},
     );
     final api = apiContainer(adapter).read(gymsApiProvider);
 
     final preview = await api.preview('ABCD2345');
-    final gymId = await api.join('ABCD2345');
+    final joined = await api.join('ABCD2345');
 
     final [first, second] = adapter.requests;
     expect(first.path, '/api/v1/gyms/join/preview');
@@ -55,7 +55,8 @@ void main() {
     expect(jsonDecode(second.data as String), {'code': 'ABCD2345'});
     expect(preview.codeKind, JoinCodeKind.member);
     expect(preview.requiresApproval, isTrue);
-    expect(gymId, 'g-1');
+    expect(joined.gymId, 'g-1');
+    expect(joined.status, GymMemberStatus.pending);
   });
 
   test('my gyms come from the starter my-workspaces route', () async {

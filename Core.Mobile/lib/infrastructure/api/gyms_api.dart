@@ -23,10 +23,15 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
         ExperienceLevelUnknown,
         ExperienceLevelValue,
         Gender,
+        GymMemberStatus,
+        GymMemberStatusKnown,
+        GymMemberStatusUnknown,
+        GymMemberStatusValue,
         JoinCodeKind,
         JoinCodeKindKnown,
         JoinCodeKindUnknown,
         JoinCodeKindValue,
+        JoinGymResult,
         JoinPreviewDto,
         LeaveGymDto,
         LevelDto,
@@ -48,8 +53,8 @@ class MyGymEntry {
 /// The member's gyms and gym profile (M1). Every method throws [ApiException] on failure.
 ///
 /// Serves:
-/// - `JoinGymRepository` (#71): `preview` is [preview], `join` is [join]. `requestStatus` waits for #267: the
-///   join answer carries no `status` yet, so a pending join cannot be told apart from an active one.
+/// - `JoinGymRepository` (#71): `preview` is [preview], `join` is [join], which answers `{ gymId, status }`
+///   ([JoinGymResult]). `requestStatus` still has no route.
 /// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). A pending gym is told by
 ///   `membershipStatus` (#539), read from the raw answer by [myGymEntries], so it works before and after #539.
 /// - `LeaveGymRepository.leave` (#82) through [leave]. It always leaves the SESSION gym; the next gym comes from
@@ -74,9 +79,10 @@ class GymsApi {
     ),
   );
 
-  /// Joins with a gym code or a member invite code. Answers the gym (workspace) id. 404
-  /// `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed`.
-  Future<String> join(String code) => guard(
+  /// Joins with a gym code or a member invite code. Answers the gym (workspace) id and where the membership
+  /// stands: Pending while the gym needs approval, else Active. 404 `Gym.InvalidJoinCode`, 409
+  /// `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed`.
+  Future<JoinGymResult> join(String code) => guard(
     () async => requirePayload(
       (await _gym.gymsJoin(body: JoinGymByCodeCommand(code: code))).payload,
     ),
