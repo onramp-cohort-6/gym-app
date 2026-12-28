@@ -6,12 +6,13 @@ using Core.Api.Common.Responses;
 using Core.Api.OpenApi;
 using Core.Application.Common.Paging;
 using Core.Application.Features.Social.Commands.DeleteComment;
+using Core.Application.Features.Social.Commands.SetCommentLike;
 using Core.Application.Features.Social.Contracts;
 using Core.Application.Features.Social.Queries.GetCommentReplies;
 
 namespace Core.Api.Controllers.Gym;
 
-/// <summary>M7 comments (feature <c>gym.social</c>): replies and delete. Likes are still stubs.</summary>
+/// <summary>M7 comments (feature <c>gym.social</c>): replies, delete and likes.</summary>
 [ApiController]
 [Route("api/v1/comments")]
 [Authorize]
@@ -30,4 +31,16 @@ public sealed class CommentsController(IMediator mediator) : ControllerBase
     [ProducesResponseType<BaseResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken = default) =>
         this.ToActionResult(await mediator.Send(new DeleteCommentCommand(id), cancellationToken));
+
+    /// <summary>Like a comment or reply; idempotent. Any member.</summary>
+    [HttpPut("{id:guid}/like")]
+    [ProducesResponseType<BaseResponse<LikeStateDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Like(Guid id, CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await mediator.Send(new SetCommentLikeCommand(id, true), cancellationToken));
+
+    /// <summary>Remove my like from a comment; idempotent. Any member.</summary>
+    [HttpDelete("{id:guid}/like")]
+    [ProducesResponseType<BaseResponse<LikeStateDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Unlike(Guid id, CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await mediator.Send(new SetCommentLikeCommand(id, false), cancellationToken));
 }

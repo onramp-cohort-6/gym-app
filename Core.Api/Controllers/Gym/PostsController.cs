@@ -7,6 +7,7 @@ using Core.Api.OpenApi;
 using Core.Application.Common.Paging;
 using Core.Application.Features.Social.Commands.AddComment;
 using Core.Application.Features.Social.Commands.CreatePost;
+using Core.Application.Features.Social.Commands.SetPostLike;
 using Core.Application.Features.Social.Contracts;
 using Core.Application.Features.Social.Queries.GetPostComments;
 
@@ -37,4 +38,16 @@ public sealed class PostsController(IMediator mediator) : ControllerBase
     [ProducesResponseType<BaseResponse<CommentDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> AddComment(Guid id, [FromBody] CreateCommentRequest request, CancellationToken cancellationToken = default) =>
         this.ToActionResult(await mediator.Send(new AddCommentCommand(id, request), cancellationToken));
+
+    /// <summary>Like a post; idempotent. Stories cannot be liked (409 Post.StoryNotLikeable). Any member.</summary>
+    [HttpPut("{id:guid}/like")]
+    [ProducesResponseType<BaseResponse<LikeStateDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Like(Guid id, CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await mediator.Send(new SetPostLikeCommand(id, true), cancellationToken));
+
+    /// <summary>Remove my like; idempotent. Stories cannot be liked (409 Post.StoryNotLikeable). Any member.</summary>
+    [HttpDelete("{id:guid}/like")]
+    [ProducesResponseType<BaseResponse<LikeStateDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Unlike(Guid id, CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await mediator.Send(new SetPostLikeCommand(id, false), cancellationToken));
 }
