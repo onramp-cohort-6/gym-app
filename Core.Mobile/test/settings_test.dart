@@ -10,6 +10,8 @@ import 'package:gymhive/features/settings/settings_repository.dart';
 import 'package:gymhive/features/settings/settings_validators.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_settings_repository.dart';
+
 final _now = DateTime(2030, 1, 10, 12);
 
 class _Failing extends FakeSettingsRepository {
@@ -25,6 +27,19 @@ class _Failing extends FakeSettingsRepository {
   @override
   Future<void> revokeSession(String sessionId) =>
       failRevoke ? throw StateError('offline') : super.revokeSession(sessionId);
+}
+
+class _Refusing extends FakeSettingsRepository {
+  _Refusing() : super(latency: Duration.zero, now: _now);
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => throw const PasswordException(
+    PasswordFailure.refused,
+    rules: {PasswordRule.special, PasswordRule.uppercase},
+  );
 }
 
 Future<ProviderContainer> openAt(
@@ -138,7 +153,7 @@ void main() {
     testWidgets('shows the account and the sessions', (tester) async {
       await openAt(tester, AppRoutes.security);
       expect(find.text('alex.kareem@example.com'), findsOneWidget);
-      expect(find.text('@alexkareem'), findsOneWidget);
+      expect(find.text('Alex Kareem'), findsOneWidget);
       await reveal(tester, find.text('This device'));
       expect(find.text('This device'), findsOneWidget);
       expect(find.text('Active now'), findsOneWidget);
@@ -219,6 +234,21 @@ void main() {
       await tester.enterText(fields.at(2), 'new-password-5678');
       await tapVisible(tester, find.text('Update password'));
       expect(find.text('Your current password is not right.'), findsOneWidget);
+    });
+
+    testWidgets('a password the server refuses lists its rules', (
+      tester,
+    ) async {
+      await openAt(tester, AppRoutes.security, repository: _Refusing());
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'old-password-1234');
+      await tester.enterText(fields.at(1), 'new-password-5678');
+      await tester.enterText(fields.at(2), 'new-password-5678');
+      await tapVisible(tester, find.text('Update password'));
+      expect(
+        find.text('Add an uppercase letter.\nAdd a symbol, such as ! or #.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a valid change shows the success message', (tester) async {

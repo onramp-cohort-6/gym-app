@@ -14,7 +14,6 @@ import 'package:gymhive/features/gym_directory/join_requests_repository.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_models.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_providers.dart';
 import 'package:gymhive/features/join_gym/join_gym_providers.dart';
-import 'package:gymhive/features/join_gym/join_gym_repository.dart';
 import 'package:gymhive/infrastructure/api/account_api.dart';
 import 'package:gymhive/infrastructure/api/notifications_api.dart';
 import 'package:gymhive/kit/kit.dart';
@@ -22,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_auth_repository.dart';
 import 'support/fake_gym_switcher_repository.dart';
+import 'support/fake_join_gym_repository.dart';
 import 'support/fake_join_request_repository.dart';
 
 const _signedOut = SessionState(
@@ -465,13 +465,12 @@ void main() {
       requests: requests,
       overrides: [
         joinGymRepositoryProvider.overrideWithValue(
-          const FakeJoinGymRepository(latency: Duration.zero),
+          FakeJoinGymRepository(latency: Duration.zero),
         ),
       ],
     );
     await tester.enterText(find.byType(TextFormField), 'APPROVE');
-    await _tap(tester, _button('Find gym'));
-    await _tap(tester, _button('Request to join'));
+    await _tap(tester, _button('Join gym'));
     expect(_path(container), AppRoutes.joinGymPending);
     expect(container.read(pendingGymProvider)?.gymId, 'g4');
 

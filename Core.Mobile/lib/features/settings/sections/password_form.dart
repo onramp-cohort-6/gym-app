@@ -9,6 +9,7 @@ class PasswordForm extends StatefulWidget {
     required this.isSaving,
     required this.onSubmit,
     this.currentPasswordError,
+    this.newPasswordError,
     super.key,
   });
 
@@ -16,6 +17,9 @@ class PasswordForm extends StatefulWidget {
 
   /// Shown under the current password when the API refused it.
   final String? currentPasswordError;
+
+  /// Shown under the new password when the API's policy refused it.
+  final String? newPasswordError;
   final void Function(String current, String next) onSubmit;
 
   @override
@@ -67,6 +71,7 @@ class _PasswordFormState extends State<PasswordForm> {
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.newPassword],
             helperText: l10n.validationPasswordMin(newPasswordMinLength),
+            errorText: widget.newPasswordError,
             validator: (v) => newPasswordField(l10n, v, current: _current.text),
           ),
           gap,

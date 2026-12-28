@@ -4,31 +4,37 @@ import 'package:gymhive/app/pending_gym_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/join_gym/join_gym_models.dart';
 import 'package:gymhive/features/join_gym/join_gym_repository.dart';
+import 'package:gymhive/infrastructure/api/auth_api.dart';
+import 'package:gymhive/infrastructure/api/gyms_api.dart';
 
 export 'package:gymhive/app/pending_gym_provider.dart';
 
 final joinGymRepositoryProvider = Provider<JoinGymRepository>(
-  (ref) => const FakeJoinGymRepository(),
+  (ref) => RealJoinGymRepository(
+    ref.watch(gymsApiProvider),
+    ref.watch(sessionApiProvider),
+  ),
 );
 
-/// `joined` is a member now; `pending` waits for staff approval.
-enum JoinStatus { idle, finding, found, joining, joined, pending, failure }
+/// Whether "Check status" can ask anything. Off until #268 gives the gym list a membership status.
+final approvalCheckAvailableProvider = Provider<bool>((ref) => false);
 
-/// Where the join screen stands. [preview] is set from `found` on.
+/// `joined` is a member now and the app is in the gym; `pending` waits for staff approval.
+enum JoinStatus { idle, joining, joined, pending, failure }
+
+/// Where the join screen stands.
 class JoinState {
-  const JoinState(this.status, {this.preview, this.failure, this.code});
+  const JoinState(this.status, {this.failure, this.gymId});
 
   const JoinState.idle() : this(JoinStatus.idle);
 
   final JoinStatus status;
-  final JoinPreview? preview;
   final JoinFailure? failure;
 
-  /// The code that found [preview]; the join call sends the same one.
-  final String? code;
+  /// The gym the member joined but the session could not move to ([JoinFailure.notOpened]).
+  final String? gymId;
 
-  bool get isBusy =>
-      status == JoinStatus.finding || status == JoinStatus.joining;
+  bool get isBusy => status == JoinStatus.joining;
 }
 
 JoinFailure _failureOf(Object error) =>
@@ -43,69 +49,77 @@ class JoinGymNotifier extends Notifier<JoinState> {
   @override
   JoinState build() => const JoinState.idle();
 
-  Future<void> findGym(String code) async {
-    state = const JoinState(JoinStatus.finding);
-    try {
-      final preview = await ref.read(joinGymRepositoryProvider).preview(code);
-      state = JoinState(JoinStatus.found, preview: preview, code: code);
-    } on Object catch (error) {
-      state = JoinState(JoinStatus.failure, failure: _failureOf(error));
-    }
-  }
-
-  Future<void> confirm() async {
-    final preview = state.preview;
-    final code = state.code;
-    if (preview == null || code == null) return;
-    state = JoinState(JoinStatus.joining, preview: preview, code: code);
+  Future<void> join(String code) async {
+    if (state.isBusy) return;
+    state = const JoinState(JoinStatus.joining);
     // A member who already has a gym keeps it while a second gym reviews the
     // request: only a member with no gym waits on the waiting screen.
     final hadGym = ref.read(sessionProvider).hasGym;
     try {
       final result = await ref.read(joinGymRepositoryProvider).join(code);
-      final isPending = result.outcome == JoinOutcome.pendingApproval;
-      state = JoinState(
-        isPending ? JoinStatus.pending : JoinStatus.joined,
-        preview: preview,
-        code: code,
-      );
-      if (isPending) {
-        ref
-            .read(pendingGymProvider.notifier)
-            .set(
-              PendingGym(
-                gymId: result.gymId,
-                name: preview.gymName,
-                logoUrl: preview.logoUrl,
-              ),
-            );
+      if (result.outcome == JoinOutcome.pendingApproval) {
+        _pending(result, hadGym: hadGym);
+      } else if (result.opened) {
+        _opened(result.gymId);
       } else {
-        // The gym is the member's again if they had left it, and it becomes
-        // the active one when the member had no gym (a member who has one
-        // keeps it until they switch).
-        ref.read(leftGymIdsProvider.notifier).remove(result.gymId);
-        if (!hadGym) ref.read(activeGymIdProvider.notifier).set(result.gymId);
+        // In the gym, but the session did not move: offer to open it again. Nothing about the session changes.
+        state = JoinState(
+          JoinStatus.failure,
+          failure: JoinFailure.notOpened,
+          gymId: result.gymId,
+        );
       }
-      if (!(isPending && hadGym)) {
-        ref
-            .read(sessionProvider.notifier)
-            .set(
-              SessionState(
-                signedIn: true,
-                membershipStatus: isPending
-                    ? MembershipStatus.pending
-                    : MembershipStatus.active,
-              ),
-            );
-      }
+    } on Object catch (error) {
+      state = JoinState(JoinStatus.failure, failure: _failureOf(error));
+    }
+  }
+
+  /// Moves the session to a gym that was joined but not opened.
+  Future<void> openJoinedGym() async {
+    final gymId = state.gymId;
+    if (gymId == null || state.isBusy) return;
+    state = const JoinState(JoinStatus.joining);
+    try {
+      await ref.read(joinGymRepositoryProvider).openGym(gymId);
+      _opened(gymId);
     } on Object catch (error) {
       state = JoinState(
         JoinStatus.failure,
-        preview: preview,
-        code: code,
         failure: _failureOf(error),
+        gymId: gymId,
       );
     }
+  }
+
+  void _pending(JoinResult result, {required bool hadGym}) {
+    state = const JoinState(JoinStatus.pending);
+    ref.read(pendingGymProvider.notifier).set(PendingGym(gymId: result.gymId));
+    // The session is not moved: a member with no gym goes to the waiting screen, one with a gym stays in it.
+    if (!hadGym) {
+      ref
+          .read(sessionProvider.notifier)
+          .set(
+            const SessionState(
+              signedIn: true,
+              membershipStatus: MembershipStatus.pending,
+            ),
+          );
+    }
+  }
+
+  void _opened(String gymId) {
+    state = const JoinState(JoinStatus.joined);
+    // The gym is the member's again if they had left it, and the session is in it now.
+    ref.read(leftGymIdsProvider.notifier).remove(gymId);
+    ref.read(activeGymIdProvider.notifier).set(gymId);
+    ref
+        .read(sessionProvider.notifier)
+        .set(
+          const SessionState(
+            signedIn: true,
+            membershipStatus: MembershipStatus.active,
+          ),
+        );
   }
 
   /// Back to the code field.

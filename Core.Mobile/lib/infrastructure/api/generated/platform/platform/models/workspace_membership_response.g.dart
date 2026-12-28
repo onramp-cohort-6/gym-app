@@ -20,6 +20,7 @@ WorkspaceMembershipResponse _$WorkspaceMembershipResponseFromJson(
       'isCurrent',
       'isWorkspaceActive',
       'kind',
+      'membershipStatus',
     ],
     disallowNullValues: const [
       'workspaceId',
@@ -29,6 +30,7 @@ WorkspaceMembershipResponse _$WorkspaceMembershipResponseFromJson(
       'roleLevel',
       'isCurrent',
       'isWorkspaceActive',
+      'membershipStatus',
       'hasDashboardAccess',
     ],
   );
@@ -41,6 +43,9 @@ WorkspaceMembershipResponse _$WorkspaceMembershipResponseFromJson(
     isCurrent: json['isCurrent'] as bool,
     isWorkspaceActive: json['isWorkspaceActive'] as bool,
     kind: WorkspaceMembershipResponse._read_kind(json['kind']),
+    membershipStatus: WorkspaceMembershipResponse._read_membershipStatus(
+      json['membershipStatus'],
+    ),
     displayName: json['displayName'] as String?,
     logoUrl: json['logoUrl'] as String?,
     timeZone: json['timeZone'] as String?,
@@ -78,6 +83,9 @@ Map<String, dynamic> _$WorkspaceMembershipResponseToJson(
   'isCurrent': instance.isCurrent,
   'isWorkspaceActive': instance.isWorkspaceActive,
   'kind': WorkspaceMembershipResponse._write_kind(instance.kind),
+  'membershipStatus': ?WorkspaceMembershipResponse._write_membershipStatus(
+    instance.membershipStatus,
+  ),
   'displayName': ?instance.displayName,
   'logoUrl': ?instance.logoUrl,
   'timeZone': ?instance.timeZone,

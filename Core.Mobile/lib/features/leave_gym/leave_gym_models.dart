@@ -19,8 +19,16 @@ class LeaveGymException implements Exception {
 /// The gym the session lands in after leaving, when the member has another
 /// active one. The server picks it, like it does at sign-in.
 class NextGym {
-  const NextGym({required this.workspaceId, required this.name});
+  const NextGym({
+    required this.workspaceId,
+    required this.name,
+    this.switched = true,
+  });
 
   final String workspaceId;
   final String name;
+
+  /// False when the leave worked but moving the session to this gym failed:
+  /// the member has left, and the switch can be tried again.
+  final bool switched;
 }

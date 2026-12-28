@@ -5,14 +5,16 @@ import 'package:gymhive/app/session_provider.dart';
 class PendingGym {
   const PendingGym({
     required this.gymId,
-    required this.name,
+    this.name,
     this.logoUrl,
     this.isRejected = false,
   });
 
   /// The gym id `POST /gyms/join` answered.
   final String gymId;
-  final String name;
+
+  /// The join answer has no name and the app has no preview step, so this is null until the gym list shows it.
+  final String? name;
   final String? logoUrl;
 
   /// Staff declined the request.

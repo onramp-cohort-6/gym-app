@@ -44,13 +44,14 @@ class ProfilePage extends ConsumerWidget {
                 profile: value,
                 onEdit: () => context.push(AppRoutes.editProfile),
               ),
-              Padding(
-                padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
-                child: StreakCard(
-                  current: value.currentStreakWeeks,
-                  best: value.bestStreakWeeks,
+              if ((value.currentStreakWeeks, value.bestStreakWeeks) case (
+                final current?,
+                final best?,
+              ))
+                Padding(
+                  padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
+                  child: StreakCard(current: current, best: best),
                 ),
-              ),
               _Shortcut(
                 icon: Symbols.history,
                 title: l10n.screenPointsHistory,

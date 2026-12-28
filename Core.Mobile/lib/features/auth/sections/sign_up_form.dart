@@ -1,3 +1,4 @@
+import 'package:gymhive/app/password_rules.dart';
 import 'package:gymhive/features/auth/auth_models.dart';
 import 'package:gymhive/features/auth/auth_validators.dart';
 import 'package:gymhive/kit/kit.dart';
@@ -86,7 +87,7 @@ class _SignUpFormState extends State<SignUpForm> {
             controller: _username,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.newUsername],
-            validator: (v) => requiredField(l10n, v),
+            validator: (v) => usernameField(l10n, v),
           ),
           gap,
           AppTextField(
@@ -95,7 +96,7 @@ class _SignUpFormState extends State<SignUpForm> {
             isPassword: true,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.newPassword],
-            helperText: l10n.validationPasswordMin(passwordMinLength),
+            helperText: l10n.passwordPolicyHint(passwordMinLength),
             validator: (v) => passwordField(l10n, v),
           ),
           const SizedBox(height: AppSpacing.xl),

@@ -28,5 +28,5 @@ public static class DashboardAccess
 
     /// <summary>The flag for one membership. <paramref name="isPlatformAdmin"/> is the PERSON the list is about, never the caller.</summary>
     public static bool Has(bool isPlatformAdmin, WorkspaceKind kind, Guid roleId, ISet<Guid> rolesGranting) =>
-        isPlatformAdmin || (kind == WorkspaceKind.Managed && rolesGranting.Contains(roleId));
+        isPlatformAdmin || (Workspace.IsGymKind(kind) && rolesGranting.Contains(roleId));
 }

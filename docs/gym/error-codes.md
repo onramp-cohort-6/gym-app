@@ -37,7 +37,8 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `JoinRequests.StatusInvalid` | 422 | M1 | Staff | Status must be Pending or Rejected. | يجب أن تكون الحالة قيد الانتظار أو مرفوضة. |
 | `Member.NotActive` | 409 | M1 | Staff | This person is not an active member of the gym. | هذا الشخص ليس عضواً نشطاً في النادي. |
 | `Member.CannotRemove` | 403 | M1 | Staff | You cannot remove yourself, or a person of the same or a higher role. | لا يمكنك إزالة نفسك أو شخص بنفس دورك أو بدور أعلى. |
-| `Member.RemoveBusy` | 409 | M1 | Staff | The member is changing bookings right now. Try again. | يقوم العضو بتعديل حجوزاته الآن. حاول مرة أخرى. |
+| `Workspace.NotAMember` | 404 | M1 | Member | You are not a member of this gym. | أنت لست عضواً في هذا النادي. |
+| `Member.RemoveBusy` | 409 | M1 | Member, staff | The member is changing bookings right now. Try again. | يقوم العضو بتعديل حجوزاته الآن. حاول مرة أخرى. |
 | `Workspace.SoleAdmin` | 409 | M1 | Staff | This is the gym's only admin. Promote someone else first. | هذا هو المسؤول الوحيد في النادي. عيّن مسؤولاً آخر أولاً. |
 | `Directory.GymNotFound` | 404 | M1 | Member, visitor | This gym is not in the directory. | هذا النادي غير موجود في دليل الأندية. |
 | `Listing.Incomplete` | 422 | M1 | Staff | Add the city, street address and map location before listing the gym. | أضف المدينة والعنوان والموقع على الخريطة قبل إدراج النادي في الدليل. |
@@ -79,6 +80,8 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Points.InsufficientBalance` | 409 | M4 | Member, staff | You don't have enough points for this. | ليس لديك نقاط كافية لهذا الإجراء. |
 | `Points.InvalidAmount` | 422 | M4 | Staff | The number of points must be more than 0. | يجب أن يكون عدد النقاط أكبر من صفر. |
 | `Points.IdempotencyKeyReused` | 409 | M4 | Staff | This request key was already used for something else. | تم استخدام مفتاح الطلب هذا لطلب آخر. |
+| `Cursor.Invalid` | 422 | M4 | Developer | The cursor is not valid. Start again from the first page. | المؤشر غير صالح. ابدأ من الصفحة الأولى. |
+| `Points.LevelsMissing` | 500 | M4 | Developer | The levels are not set up. | لم يتم إعداد المستويات. |
 | `Challenge.NotActive` | 409 | M5 | Member | This challenge is not active. | هذا التحدي غير نشط. |
 | `Shop.CategoryNameTaken` | 409 | M6 | Staff | A category with this name already exists. | يوجد قسم بهذا الاسم بالفعل. |
 | `Shop.CategoryNotFound` | 404 | M6 | Staff | This category was not found. | لم يتم العثور على هذا القسم. |
@@ -86,6 +89,8 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Media.NotFound` | 404 | M7 | Member, staff | This image was not found or is not ready. Upload it again. | لم يتم العثور على هذه الصورة أو أنها غير جاهزة. أعد رفعها. |
 | `Shop.OutOfStock` | 409 | M6 | Member | This item is out of stock. | نفدت كمية هذا المنتج. |
 | `Comment.ReplyTooDeep` | 422 | M7 | Member | You can't reply to a reply. Reply to the main comment. | لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي. |
+| `Message.NotFound` | 404 | M8 | Member, staff | This message was not found. | لم يتم العثور على هذه الرسالة. |
+| `Message.NotModeratable` | 422 | M8 | Staff | Only a General channel message can be removed here. Direct messages go through reports. | يمكن إزالة رسائل القناة العامة فقط من هنا. أما الرسائل الخاصة فتتم عبر البلاغات. |
 | `Partner.RequestPending` | 409 | M8 | Member | There is already a pending request with this member. | يوجد طلب معلّق مع هذا العضو. |
 | `Report.AlreadyReported` | 409 | M9 | Member | You already reported this. | لقد أبلغت عن هذا من قبل. |
 | `Comeback.CaseNotPending` | 409 | M10 | Staff | This case was already handled. | تمت معالجة هذه الحالة من قبل. |

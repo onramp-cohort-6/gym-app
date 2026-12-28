@@ -8,6 +8,7 @@ export 'platform/models/base_response_of_my_policy_response.dart';
 export 'platform/models/change_password_command.dart';
 export 'platform/models/gender.dart';
 export 'platform/models/get_my_profile_response.dart';
+export 'platform/models/gym_member_status.dart';
 export 'platform/models/mfa_channel_retiring_dto.dart';
 export 'platform/models/my_policy_response.dart';
 export 'platform/models/session_response.dart';
