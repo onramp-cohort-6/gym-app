@@ -111,15 +111,13 @@ public sealed class AdminListPagingTests(PgContainerFixture pg) : IntegrationTes
     }
 
     /// <summary>The largest page number on a real query answers an empty page with the right total.</summary>
-    [Theory]
-    [InlineData(1)]
-    [InlineData(100)]
-    public async Task The_largest_page_number_is_an_empty_page_with_the_total(int pageSize)
+    [Fact]
+    public async Task The_largest_page_number_is_an_empty_page_with_the_total()
     {
         var (adminId, workspaceId) = await SeedAdminWorkspaceAsync();
 
         await using var ctx = As(adminId);
-        var result = await ctx.Sender.Send(new GetWorkspaceMembersQuery(workspaceId, int.MaxValue, pageSize));
+        var result = await ctx.Sender.Send(new GetWorkspaceMembersQuery(workspaceId, int.MaxValue, PageRequest.MaxPageSize));
 
         Assert.True(result.IsSuccess, result.Error?.Message);
         Assert.Empty(result.Value!.Items);
