@@ -6,10 +6,15 @@
 # publishes them, and only after the other three jobs passed, so a published image
 # means a tested tree. No path filters: every tree on stage needs an image.
 #
+# A push to stage also runs the mobile checks (mobile.yml), and when everything passed, job "rc" gives the
+# commit and both images the next vX.Y.Z-rc.N tag (.github/scripts/release-version.sh). main.yml turns it into
+# the release.
+#
 # A push to stage then deploys those same images to the stage server (job
 # "deploy"). Off unless the REPOSITORY variable STAGING_DEPLOY_ENABLED is "true"
-# (a job-level "if" cannot read environment variables). Setup and the list of
-# secrets: deploy/staging/CHECKLIST.md.
+# (a job-level "if" cannot read environment variables). It is also skipped while a
+# STAGING_* secret is missing (job "deploy-check"). Setup and the list of secrets:
+# deploy/staging/CHECKLIST.md.
 #
 # Nothing runs on push to development.
 # =============================================================================
@@ -60,10 +65,74 @@ jobs:
     with:
       publish: true
 
-  deploy:
-    name: Deploy stage
+  mobile:
+    name: Mobile
+    if: ${{ github.event_name == 'push' }}
+    uses: ./.github/workflows/mobile.yml
+
+  rc:
+    name: Release candidate tag
+    if: ${{ github.event_name == 'push' }}
+    needs: [backend, client, quickstart, mobile, docker-publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Images first: if tagging Git fails, running again computes the same number.
+      - name: Tag the images and the commit
+        run: |
+          tag=$(bash .github/scripts/release-version.sh rc)
+          tree=$(git rev-parse 'HEAD^{tree}')
+          for image in "ghcr.io/${GITHUB_REPOSITORY}" "ghcr.io/${GITHUB_REPOSITORY}-migrator"; do
+            docker buildx imagetools create --tag "$image:$tag" "$image:tree-$tree"
+          done
+          if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          echo "Release candidate: $tag" >> "$GITHUB_STEP_SUMMARY"
+
+  # Secrets cannot be read in a job-level "if", so this job reads them and says whether a deploy can run.
+  deploy-check:
+    name: Deploy settings
     if: ${{ github.event_name == 'push' && vars.STAGING_DEPLOY_ENABLED == 'true' }}
     needs: [docker-publish]
+    runs-on: ubuntu-latest
+    environment: staging
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Are all STAGING_ secrets set?
+        id: check
+        env:
+          ALL_SET: >-
+            ${{ secrets.STAGING_HOST != '' && secrets.STAGING_USER != '' && secrets.STAGING_SSH_KEY != ''
+            && secrets.STAGING_SSH_FINGERPRINT != '' && secrets.STAGING_SMOKE_EMAIL != ''
+            && secrets.STAGING_SMOKE_PASSWORD != '' }}
+        run: |
+          echo "ready=$ALL_SET" >> "$GITHUB_OUTPUT"
+          if [ "$ALL_SET" != true ]; then
+            echo "::notice::Deploy skipped: not every STAGING_ secret is set (deploy/staging/CHECKLIST.md)."
+          fi
+
+  deploy:
+    name: Deploy stage
+    if: ${{ needs.deploy-check.outputs.ready == 'true' }}
+    needs: [docker-publish, deploy-check]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: staging

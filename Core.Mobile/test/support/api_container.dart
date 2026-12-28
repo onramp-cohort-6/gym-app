@@ -1,13 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 
 import 'fake_http.dart';
 
 /// A container whose API files talk to [adapter] instead of the network. Disposed after the test.
-ProviderContainer apiContainer(FakeHttpAdapter adapter) {
+ProviderContainer apiContainer(
+  FakeHttpAdapter adapter, {
+  List<Override> overrides = const [],
+}) {
   final container = ProviderContainer(
     overrides: [
+      ...overrides,
       dioProvider.overrideWithValue(
         createApiDio(
           baseUrl: 'http://api.test',

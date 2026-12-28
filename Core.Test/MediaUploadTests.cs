@@ -14,7 +14,7 @@ using Xunit;
 namespace Core.Test;
 
 /// <summary>
-/// Direct image upload: the API issues a presigned URL and records a Pending asset, the client uploads to R2 itself, and
+/// Direct image and video upload: the API issues a presigned URL and records a Pending asset, the client uploads to R2 itself, and
 /// "uploaded" is accepted only when the stored object matches what was declared. The object store is a fake here (nothing is sent to R2).
 /// Only the owner can see or finish an asset, and it never crosses gyms.
 /// </summary>
@@ -37,6 +37,12 @@ public sealed class MediaUploadTests(PgContainerFixture pg) : IntegrationTestBas
             Task.FromResult<Func<string, string>?>(key => $"https://r2.test/{key}");
 
         public Task<byte[]?> DownloadAsync(string objectKey, long maxBytes, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<bool> DownloadToFileAsync(string objectKey, string filePath, long maxBytes, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task UploadFileAsync(string objectKey, string filePath, string contentType, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task UploadAsync(string objectKey, byte[] content, string contentType, CancellationToken cancellationToken = default) =>
@@ -128,20 +134,60 @@ public sealed class MediaUploadTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.True(validator.Validate(Declare(1000, "image/png", 1080, 1440)).IsValid);
     }
 
-    /// <summary>Video is not part of this slice, and without R2 (the Local provider) nothing is created.</summary>
+    private static CreateMediaUploadCommand DeclareVideo(int? seconds = 30, long size = 1000, string type = "video/mp4", int w = 1080, int h = 1920) =>
+        new(MediaKind.Video, type, size, w, h, seconds);
+
+    /// <summary>Video limits: MP4 or QuickTime, up to 100 MB and 1080x1920, with a duration. Image limits are unchanged.</summary>
+    [Theory]
+    [InlineData("video/webm", 1000, 1080, 1920, 30)]
+    [InlineData("image/jpeg", 1000, 1080, 1920, 30)]
+    [InlineData("video/mp4", 104_857_601, 1080, 1920, 30)]
+    [InlineData("video/mp4", 1000, 1081, 1920, 30)]
+    [InlineData("video/mp4", 1000, 1080, 1921, 30)]
+    [InlineData("video/mp4", 1000, 1080, 1920, 0)]
+    [InlineData("video/mp4", 1000, 1080, 1920, null)]
+    public void Video_values_over_the_limits_are_invalid(string type, long size, int width, int height, int? seconds)
+    {
+        var validator = new CreateMediaUploadCommandValidator(Options.Create(new MediaOptions()));
+
+        Assert.False(validator.Validate(DeclareVideo(seconds, size, type, width, height)).IsValid);
+        Assert.True(validator.Validate(DeclareVideo(60, 104_857_600, "video/quicktime")).IsValid);
+    }
+
+    /// <summary>A declared duration over 60 seconds is Media.VideoTooLong, and without R2 (the Local provider) nothing is created.</summary>
     [Fact]
-    public async Task Video_and_missing_r2_are_refused_and_store_nothing()
+    public async Task A_long_video_and_missing_r2_are_refused_and_store_nothing()
     {
         var (gym, member) = await SeedMemberAsync();
         await using var ctx = As(member.Id, member.Email!, workspaceId: gym.Id);
 
-        var video = await Create(ctx, new FakeMediaStorage()).Handle(new CreateMediaUploadCommand(MediaKind.Video, "video/mp4", 1000, 1080, 1920), default);
+        var tooLong = await Create(ctx, new FakeMediaStorage()).Handle(DeclareVideo(61), default);
         var noR2 = await Create(ctx, new FakeMediaStorage { IsAvailable = false }).Handle(Declare(), default);
 
-        Assert.Equal("Media.KindNotSupported", video.Error.Code);
+        Assert.Equal("Media.VideoTooLong", tooLong.Error.Code);
         Assert.Equal("Media.StorageNotConfigured", noR2.Error.Code);
         await using var db = SeedDb();
         Assert.False(await db.MediaAssets.IgnoreQueryFilters().AnyAsync(a => a.OwnerUserId == member.Id));
+    }
+
+    /// <summary>A 60 second video creates a Pending video asset with its duration; a member of another gym cannot read it.</summary>
+    [Fact]
+    public async Task A_video_asset_is_stored_and_hidden_from_another_gym()
+    {
+        var (gym, owner) = await SeedMemberAsync();
+        var (otherGym, outsider) = await SeedMemberAsync();
+        Guid id;
+        await using (var ctx = As(owner.Id, owner.Email!, workspaceId: gym.Id))
+            id = (await Create(ctx, new FakeMediaStorage()).Handle(DeclareVideo(60, type: "video/quicktime"), default)).Value!.Id;
+
+        await using (var db = SeedDb())
+        {
+            var asset = await db.MediaAssets.IgnoreQueryFilters().SingleAsync(a => a.Id == id);
+            Assert.Equal((MediaKind.Video, MediaStatus.Pending, 60), (asset.Kind, asset.Status, asset.DurationSeconds));
+            Assert.EndsWith(".mov", asset.ObjectKey);
+        }
+        await using var other = As(outsider.Id, outsider.Email!, workspaceId: otherGym.Id);
+        Assert.Equal("Media.NotFound", (await Status(other).Handle(new GetMediaStatusQuery(id), default)).Error.Code);
     }
 
     /// <summary>Marking uploaded before the file exists is a conflict and leaves the asset Pending.</summary>

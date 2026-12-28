@@ -1,12 +1,20 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/assistant/assistant_models.dart';
 import 'package:gymhive/features/assistant/assistant_repository.dart';
 
+/// Whether the assistant has a data source. There is no real one yet (#517), so
+/// a release build shows coming soon and sends nothing.
+final assistantAvailableProvider = Provider<bool>((ref) => kDebugMode);
+
 /// The assistant answers from the active gym's documents: a gym switch gets a
 /// new repository, so the conversations of the gym that was left are dropped.
 final assistantRepositoryProvider = Provider<AssistantRepository>((ref) {
   ref.watch(activeGymIdProvider);
+  if (!ref.watch(assistantAvailableProvider)) {
+    throw StateError('No assistant data source.');
+  }
   // No delay in the fake: screens that open it must not leave timers behind.
   return FakeAssistantRepository(latency: Duration.zero);
 });

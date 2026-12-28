@@ -4,11 +4,13 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/chats/channel_providers.dart';
-import 'package:gymhive/features/chats/channel_repository.dart';
+import 'package:gymhive/features/chats/chats_providers.dart';
 import 'package:gymhive/features/report/report_models.dart';
 import 'package:gymhive/features/report/report_providers.dart';
 import 'package:gymhive/features/report/report_repository.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_chat_repositories.dart';
 
 Future<ProviderContainer> openReport(
   WidgetTester tester,
@@ -139,6 +141,9 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         channelRepositoryProvider.overrideWithValue(FakeChannelRepository()),
+        chatsRepositoryProvider.overrideWithValue(
+          FakeChatsRepository(latency: Duration.zero),
+        ),
         reportRepositoryProvider.overrideWithValue(
           FakeReportRepository(latency: Duration.zero),
         ),
