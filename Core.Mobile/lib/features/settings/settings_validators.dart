@@ -1,26 +1,10 @@
-import 'package:gymhive/features/settings/settings_models.dart';
+import 'package:gymhive/app/password_rules.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 
-/// The server's refusal of a new password, one line per broken rule.
-String passwordRulesText(AppLocalizations l10n, Set<PasswordRule> rules) => [
-  for (final rule in PasswordRule.values)
-    if (rules.contains(rule))
-      switch (rule) {
-        PasswordRule.tooShort => l10n.validationPasswordMin(
-          newPasswordMinLength,
-        ),
-        PasswordRule.tooLong => l10n.passwordTooLong,
-        PasswordRule.uppercase => l10n.passwordNeedsUppercase,
-        PasswordRule.lowercase => l10n.passwordNeedsLowercase,
-        PasswordRule.digit => l10n.passwordNeedsDigit,
-        PasswordRule.special => l10n.passwordNeedsSpecial,
-        PasswordRule.unchanged => l10n.passwordUnchanged,
-      },
-].join('\n');
+export 'package:gymhive/app/password_rules.dart' show passwordRulesText;
 
-/// Shortest password the app asks for before the API has the last word.
-/// The real rules come from the API's PasswordPolicy (12 by default).
-const newPasswordMinLength = 12;
+/// The shortest new password the form accepts.
+const newPasswordMinLength = passwordMinLength;
 
 String? currentPasswordField(AppLocalizations l10n, String? value) =>
     (value == null || value.isEmpty) ? l10n.validationRequired : null;
