@@ -11,10 +11,7 @@ abstract interface class ProfileRepository {
 }
 
 /// The profile over the API. The streak comes from the points summary; when that cannot be read (the points feature
-/// is off, or no network for it) the streak shows 0 and the profile still opens.
-///
-/// Only the two switches the server saves are sent. `pushEnabled` and `inAppEnabled` are accepted by the API but not
-/// stored (M10.0-B), so they are never sent and the page shows them as coming soon.
+/// is off or not built yet, or no network for it) there is no streak and the profile still opens.
 class RealProfileRepository implements ProfileRepository {
   RealProfileRepository(this._gyms, this._points);
 
@@ -38,14 +35,14 @@ class RealProfileRepository implements ProfileRepository {
   @override
   Future<MyProfile> myProfile() async {
     final dto = await _gyms.profile();
-    var current = 0;
-    var best = 0;
+    int? current;
+    int? best;
     try {
       final summary = await _points.summary();
       current = summary.streakWeeks;
       best = summary.bestStreakWeeks;
     } on api.ApiException {
-      // The streak is a bonus on this page, not a reason to hide the profile.
+      // The streak is a bonus on this page, not a reason to hide the profile. It stays unknown, never 0.
     }
     return MyProfile(
       firstName: dto.firstName,
@@ -56,7 +53,7 @@ class RealProfileRepository implements ProfileRepository {
       goals: dto.goals,
       experience: _experience(dto.experienceLevel),
       preferredTimes: [for (final s in dto.preferredTimes) _slot(s)],
-      dateOfBirth: _dateOfBirth(dto.dateOfBirth),
+      dateOfBirth: dto.dateOfBirth,
       gender: switch (dto.gender?.value) {
         _male => Gender.male,
         _female => Gender.female,
@@ -109,6 +106,8 @@ class RealProfileRepository implements ProfileRepository {
     await _gyms.updatePreferences(
       lookingForPartner: preferences.lookingForPartner,
       showOnLeaderboard: preferences.showOnLeaderboard,
+      pushEnabled: preferences.pushEnabled,
+      inAppEnabled: preferences.inAppEnabled,
     );
   }
 
@@ -128,12 +127,5 @@ class RealProfileRepository implements ProfileRepository {
       fromHour: api.GymTime.parse(slot.from).hour,
       toHour: api.GymTime.parse(slot.to).hour,
     );
-  }
-
-  /// `ddMMyyyy`. The website's `yyyy-MM-dd` is read too (the API keeps whichever shape an unchanged date had).
-  String? _dateOfBirth(String? value) {
-    if (value == null) return null;
-    final iso = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(value);
-    return iso == null ? value : '${iso[3]}${iso[2]}${iso[1]}';
   }
 }

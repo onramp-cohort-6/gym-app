@@ -31,6 +31,34 @@ class _Saved extends FakeProfileRepository {
   Future<void> updateProfile(ProfileUpdate update) async => saved = update;
 }
 
+class _NoStreak extends FakeProfileRepository {
+  _NoStreak() : super(latency: Duration.zero);
+
+  @override
+  Future<MyProfile> myProfile() async => const MyProfile(
+    firstName: 'Alex',
+    lastName: 'Kareem',
+    username: 'alex.lifts',
+    levelName: 'Level 4',
+    currentStreakWeeks: null,
+    bestStreakWeeks: null,
+    lookingForPartner: false,
+    showOnLeaderboard: true,
+    pushEnabled: true,
+    inAppEnabled: true,
+  );
+}
+
+class _Recorded extends FakeProfileRepository {
+  _Recorded() : super(latency: Duration.zero);
+
+  Preferences? saved;
+
+  @override
+  Future<void> updatePreferences(Preferences preferences) async =>
+      saved = preferences;
+}
+
 Future<void> openRoute(
   WidgetTester tester,
   String route, {
@@ -76,6 +104,16 @@ void main() {
         scrollable: find.byType(Scrollable).last,
       );
       expect(find.text('Privacy and preferences'), findsOneWidget);
+    });
+
+    testWidgets('no streak card when the streak cannot be read', (
+      tester,
+    ) async {
+      await openRoute(tester, AppRoutes.profile, repository: _NoStreak());
+      expect(find.text('Alex Kareem'), findsOneWidget);
+      expect(find.text('Current streak'), findsNothing);
+      expect(find.text('Best streak'), findsNothing);
+      expect(find.text('0 weeks'), findsNothing);
     });
 
     testWidgets('a failed load shows the error view', (tester) async {
@@ -230,6 +268,23 @@ void main() {
       expect(find.text('Show me on the leaderboard'), findsOneWidget);
       expect(find.text('Push notifications'), findsOneWidget);
       expect(find.textContaining('Direct messages'), findsNothing);
+    });
+
+    testWidgets('the notification switches can be turned off and are saved', (
+      tester,
+    ) async {
+      final repository = _Recorded();
+      await openRoute(tester, AppRoutes.privacy, repository: repository);
+      for (final title in ['Push notifications', 'In-app activity alerts']) {
+        await tester.ensureVisible(find.text(title));
+        await tester.tap(find.text(title));
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(find.text('Save preferences'));
+      await tester.tap(find.text('Save preferences'));
+      await tester.pumpAndSettle();
+      expect(repository.saved?.pushEnabled, isFalse);
+      expect(repository.saved?.inAppEnabled, isFalse);
     });
 
     testWidgets('saving a switch persists it', (tester) async {

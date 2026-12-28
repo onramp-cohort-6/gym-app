@@ -3,8 +3,7 @@ import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The preference switches and the Save button. The two notification switches are not saved by the server yet, so
-/// they are shown disabled.
+/// The preference switches and the Save button.
 class PreferencesForm extends StatefulWidget {
   const PreferencesForm({
     required this.initial,
@@ -24,8 +23,8 @@ class PreferencesForm extends StatefulWidget {
 class _PreferencesFormState extends State<PreferencesForm> {
   late bool _leaderboard = widget.initial.showOnLeaderboard;
   late bool _partner = widget.initial.lookingForPartner;
-  late final bool _push = widget.initial.pushEnabled;
-  late final bool _inApp = widget.initial.inAppEnabled;
+  late bool _push = widget.initial.pushEnabled;
+  late bool _inApp = widget.initial.inAppEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -60,8 +59,18 @@ class _PreferencesFormState extends State<PreferencesForm> {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(l10n.prefNotifications, style: textTheme.titleSmall),
-        row(l10n.prefPush, l10n.prefComingSoonHelper, _push, null),
-        row(l10n.prefInApp, l10n.prefComingSoonHelper, _inApp, null),
+        row(
+          l10n.prefPush,
+          l10n.prefPushHelper,
+          _push,
+          (v) => setState(() => _push = v),
+        ),
+        row(
+          l10n.prefInApp,
+          l10n.prefInAppHelper,
+          _inApp,
+          (v) => setState(() => _inApp = v),
+        ),
         const SizedBox(height: AppSpacing.lg),
         AppButton(
           label: l10n.preferencesSave,

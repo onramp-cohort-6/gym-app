@@ -23,7 +23,7 @@ const _profile = {
   'preferredTimes': [
     {'day': 'Wednesday', 'from': '06:00', 'to': '10:00'},
   ],
-  'dateOfBirth': '1995-03-05',
+  'dateOfBirth': '05031995',
   'gender': 1,
   'levelName': 'Level 4',
   'lookingForPartner': true,
@@ -90,7 +90,7 @@ void main() {
     build(pointsFail: true);
     final profile = await repository.myProfile();
     expect(profile.firstName, 'Layla');
-    expect((profile.currentStreakWeeks, profile.bestStreakWeeks), (0, 0));
+    expect((profile.currentStreakWeeks, profile.bestStreakWeeks), (null, null));
   });
 
   test('saving sends the wire formats', () async {
@@ -118,7 +118,7 @@ void main() {
     expect(body['bio'], isNull);
   });
 
-  test('only the two switches the server saves are sent', () async {
+  test('all four switches are sent', () async {
     build();
     await repository.updatePreferences(
       const Preferences(
@@ -133,8 +133,8 @@ void main() {
     final body = _body(request.data);
     expect(body['lookingForPartner'], false);
     expect(body['showOnLeaderboard'], true);
-    expect(body['pushEnabled'], isNull);
-    expect(body['inAppEnabled'], isNull);
+    expect(body['pushEnabled'], false);
+    expect(body['inAppEnabled'], false);
   });
 }
 
