@@ -4,7 +4,7 @@ import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The label of each of the eight statuses.
+/// The label of each status.
 String bookingStatusLabel(AppLocalizations l10n, BookingStatus status) =>
     switch (status) {
       BookingStatus.requested => l10n.bookingStatusRequested,
@@ -15,6 +15,7 @@ String bookingStatusLabel(AppLocalizations l10n, BookingStatus status) =>
       BookingStatus.cancelled => l10n.bookingStatusCancelled,
       BookingStatus.attended => l10n.bookingStatusAttended,
       BookingStatus.noShow => l10n.bookingStatusNoShow,
+      BookingStatus.unknown => l10n.bookingStatusUnknown,
     };
 
 /// The chip colour. The label always says the status too, so colour is never
@@ -25,7 +26,7 @@ AppStatus bookingStatusColor(BookingStatus status) => switch (status) {
   BookingStatus.rejected ||
   BookingStatus.cancelled ||
   BookingStatus.noShow => AppStatus.error,
-  BookingStatus.withdrawn => AppStatus.neutral,
+  BookingStatus.withdrawn || BookingStatus.unknown => AppStatus.neutral,
 };
 
 /// One booking: service, status chip, coach, time and the one action that is
@@ -51,30 +52,38 @@ class BookingCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  kindText(l10n, booking.kind),
-                  style: textTheme.labelMedium,
+          // Read as one label: service, status, coach and gym time. The action stays its own button.
+          MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        kindText(l10n, booking.kind),
+                        style: textTheme.labelMedium,
+                      ),
+                    ),
+                    AppStatusBadge(
+                      label: bookingStatusLabel(l10n, booking.status),
+                      status: bookingStatusColor(booking.status),
+                    ),
+                  ],
                 ),
-              ),
-              AppStatusBadge(
-                label: bookingStatusLabel(l10n, booking.status),
-                status: bookingStatusColor(booking.status),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(booking.serviceName, style: textTheme.titleMedium),
-          if (booking.coachName != null)
-            Text(
-              l10n.bookingWithCoach(booking.coachName!),
-              style: textTheme.bodySmall,
+                const SizedBox(height: AppSpacing.xs),
+                Text(booking.serviceName, style: textTheme.titleMedium),
+                if (booking.coachName != null)
+                  Text(
+                    l10n.bookingWithCoach(booking.coachName!),
+                    style: textTheme.bodySmall,
+                  ),
+                Text(
+                  gymDayAndTimeText(context, booking.date, booking.time),
+                  style: textTheme.bodySmall,
+                ),
+              ],
             ),
-          Text(
-            gymDayAndTimeText(context, booking.date, booking.time),
-            style: textTheme.bodySmall,
           ),
           if (booking.canWithdraw) ...[
             const SizedBox(height: AppSpacing.md),

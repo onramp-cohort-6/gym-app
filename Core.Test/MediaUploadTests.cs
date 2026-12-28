@@ -33,6 +33,9 @@ public sealed class MediaUploadTests(PgContainerFixture pg) : IntegrationTestBas
         public Task<StoredObjectInfo?> HeadAsync(string objectKey, CancellationToken cancellationToken = default) =>
             Task.FromResult(Objects.GetValueOrDefault(objectKey));
 
+        public Task<Func<string, string>?> GetPublicUrlBuilderAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<Func<string, string>?>(key => $"https://r2.test/{key}");
+
         public Task<byte[]?> DownloadAsync(string objectKey, long maxBytes, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 

@@ -112,10 +112,6 @@ public static class BookingSamples
             .OrderBy(s => s.StartsAt)];
     }
 
-    public static ServiceSessionDto ForMember(StaffSessionDto s) =>
-        new(s.Id, s.StartsAt, s.EndsAt, s.LocalDate, s.LocalStartTime, s.Coach, s.SpaceName, s.Capacity, s.SpotsLeft, s.Status,
-            s.MyBookingId, s.MyBookingStatus);
-
     /// <summary>Finds a generated session by id; an unknown id falls back to tomorrow's first session.</summary>
     public static StaffSessionDto Session(Guid id)
     {

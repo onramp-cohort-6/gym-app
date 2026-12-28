@@ -11,8 +11,8 @@ namespace Core.Test;
 
 /// <summary>
 /// M1.4-B over real HTTP (see <see cref="ApiHost"/>): the <c>dashboard.access</c> policy refuses a Member with 403 and lets a
-/// staff role through. The only endpoint behind it today is <c>GET /gyms/mine/dashboard</c>, still a contract stub, so the
-/// host runs with stubs on and a staff caller gets the sample dashboard; the test pins the permission check, not the numbers.
+/// staff role through. The only endpoint behind it today is <c>GET /gyms/mine/dashboard</c>; the test pins the permission
+/// check, the numbers are covered by <see cref="GymDashboardTests"/>.
 /// </summary>
 [Collection("Integration")]
 public sealed class DashboardAccessHttpTests(PgContainerFixture pg) : IntegrationTestBase(pg)
@@ -53,7 +53,7 @@ public sealed class DashboardAccessHttpTests(PgContainerFixture pg) : Integratio
     [Fact]
     public async Task A_member_gets_403_from_the_dashboard()
     {
-        await using var api = await ApiHost.StartAsync(pg.ConnectionString, ("Stubs__Enabled", "true"));
+        await using var api = await ApiHost.StartAsync(pg.ConnectionString);
 
         Assert.Equal(HttpStatusCode.Forbidden, await GetDashboardAsync(api, await TokenForAsync(GymRoles.MemberId)));
         Assert.Equal(HttpStatusCode.Unauthorized, await GetDashboardAsync(api, null));
@@ -74,7 +74,7 @@ public sealed class DashboardAccessHttpTests(PgContainerFixture pg) : Integratio
             "manager" => GymRoles.ManagerId,
             _ => AdminRoleId,
         };
-        await using var api = await ApiHost.StartAsync(pg.ConnectionString, ("Stubs__Enabled", "true"));
+        await using var api = await ApiHost.StartAsync(pg.ConnectionString);
 
         Assert.Equal(HttpStatusCode.OK, await GetDashboardAsync(api, await TokenForAsync(roleId)));
     }
