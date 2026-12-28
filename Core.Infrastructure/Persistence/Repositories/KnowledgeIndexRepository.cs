@@ -1,10 +1,12 @@
 using Core.Application.Features.Ai.Knowledge;
 using Core.Domain.Ai;
 using Microsoft.EntityFrameworkCore;
+using Pgvector;
+using Core.Application.Common.Interfaces;
 
 namespace Core.Infrastructure.Persistence.Repositories;
 
-public sealed class KnowledgeIndexRepository(CoreDbContext dbContext) : IKnowledgeIndexRepository
+public sealed class KnowledgeIndexRepository(CoreDbContext dbContext, ITenantScope tenant) : IKnowledgeIndexRepository
 {
     public Task<KnowledgeDocument?> FindAsync(Guid documentId, CancellationToken cancellationToken = default) =>
         dbContext.KnowledgeDocuments.AsNoTracking().FirstOrDefaultAsync(d => d.Id == documentId, cancellationToken);
@@ -57,6 +59,36 @@ public sealed class KnowledgeIndexRepository(CoreDbContext dbContext) : IKnowled
             .ExecuteUpdateAsync(s => s
                 .SetProperty(d => d.Status, status)
                 .SetProperty(d => d.ContentHash, (string?)null), cancellationToken);
+
+    public async Task<IReadOnlyList<KnowledgeMatch>> SearchAsync(
+        float[] queryVector, string query, string model, int limit, CancellationToken cancellationToken = default)
+    {
+        // Raw SQL does not get the global query filter, so the gym is filtered here.
+        if (tenant.WorkspaceId is not { } gymId)
+            return [];
+
+        var vector = new Vector(queryVector);
+        var indexed = nameof(KnowledgeStatus.Indexed);
+
+        // Exact over this gym's chunks: a filtered HNSW scan can come back short when other gyms fill the index.
+        // Words are OR-ed, as a question never holds every word of the answer. ts_rank flag 32 keeps it below 1.
+        return await dbContext.Database.SqlQuery<KnowledgeMatch>($"""
+            SELECT m."ChunkId", m."DocumentId", m."Title", m."ChunkIndex", m."Content", m."VectorScore", m."TextScore",
+                   {KnowledgeSearch.VectorWeight} * m."VectorScore" + {KnowledgeSearch.TextWeight} * m."TextScore" AS "Score"
+            FROM (
+                SELECT c."Id" AS "ChunkId", c."DocumentId", d."Title", c."ChunkIndex", c."Content",
+                       1 - (c."Embedding" <=> {vector}) AS "VectorScore",
+                       ts_rank(c."SearchText", q.words, 32)::double precision AS "TextScore"
+                FROM "KnowledgeChunks" c
+                JOIN "KnowledgeDocuments" d ON d."Id" = c."DocumentId"
+                CROSS JOIN (SELECT replace(plainto_tsquery('simple', {query})::text, ' & ', ' | ')::tsquery AS words) q
+                WHERE c."WorkspaceId" = {gymId} AND d."WorkspaceId" = {gymId}
+                  AND d."Status" = {indexed} AND c."EmbeddingModel" = {model}
+            ) m
+            ORDER BY "Score" DESC, m."ChunkId"
+            LIMIT {limit}
+            """).ToListAsync(cancellationToken);
+    }
 
     public async Task AddUsageAsync(AiUsageLog usage, CancellationToken cancellationToken = default)
     {
