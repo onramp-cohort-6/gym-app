@@ -190,4 +190,42 @@ public sealed class GymMembersListTests(PgContainerFixture pg) : IntegrationTest
         Assert.False(foreign.IsSuccess);
         Assert.Equal("Member.NotFound", foreign.Error.Code);
     }
+
+    private async Task<(Workspace Workspace, User Admin)> SeedPersonalAsync()
+    {
+        var personal = new Workspace { Id = Guid.NewGuid(), Name = $"home-{Uid()}", Kind = WorkspaceKind.Personal };
+        await using (var seed = SeedDb())
+        {
+            seed.Workspaces.Add(personal);
+            await seed.SaveChangesAsync();
+        }
+
+        return (personal, await AddMemberAsync(personal, "Pia", "Personal", AdminRoleId));
+    }
+
+    /// <summary>The members list is refused in a Personal workspace, even to its admin.</summary>
+    [Fact]
+    public async Task List_is_refused_in_a_personal_workspace()
+    {
+        var (personal, admin) = await SeedPersonalAsync();
+        await using var ctx = As(admin.Id, admin.Email!, workspaceId: personal.Id);
+
+        var result = await ctx.Sender.Send(new GetGymMembersQuery(1, 50, null, null, null));
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal("Gym.NotAGym", result.Error.Code);
+    }
+
+    /// <summary>The member page is refused in a Personal workspace, even to its admin.</summary>
+    [Fact]
+    public async Task Member_page_is_refused_in_a_personal_workspace()
+    {
+        var (personal, admin) = await SeedPersonalAsync();
+        await using var ctx = As(admin.Id, admin.Email!, workspaceId: personal.Id);
+
+        var result = await ctx.Sender.Send(new GetGymMemberQuery(admin.Id));
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal("Gym.NotAGym", result.Error.Code);
+    }
 }

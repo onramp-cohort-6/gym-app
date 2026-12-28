@@ -4,6 +4,18 @@ using Core.Domain.Identity;
 
 namespace Core.Application.Common.Interfaces.Repositories;
 
+/// <summary>How <see cref="IWorkspaceMembershipRepository.EndActiveMembershipAsync"/> ended.</summary>
+public enum MembershipEndResult
+{
+    Ended,
+
+    /// <summary>The person has no Active row in the gym (already left, never active, or removed by someone else a moment ago).</summary>
+    NotActive,
+
+    /// <summary>The row is the gym's last active Admin.</summary>
+    LastAdmin,
+}
+
 public interface IWorkspaceMembershipRepository
 {
     /// <summary>All active memberships for a user, with Workspace and Role loaded — powers the
@@ -15,7 +27,10 @@ public interface IWorkspaceMembershipRepository
     /// The same memberships as <see cref="GetByUserIdAsync"/> (by workspace name, then workspace id) as one slim
     /// no-tracking projection: only the columns the workspace switcher shows, no entity graph. Powers <c>GetMyWorkspacesQuery</c>.
     /// </summary>
-    Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, CancellationToken cancellationToken = default);
+    /// <param name="userId">The person.</param>
+    /// <param name="includePending">Also the gyms where the join request still waits for staff (Status Pending). Only the member's own switcher asks for them; every other caller sees active memberships only.</param>
+    /// <param name="cancellationToken">Cancellation.</param>
+    Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, bool includePending = false, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The specific membership a switch-workspace call is verifying against. When the user also has old Rejected or
@@ -88,4 +103,18 @@ public interface IWorkspaceMembershipRepository
 
     /// <summary>True when the user has any membership row, in any status, in the workspace.</summary>
     Task<bool> HasAnyAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Ends the Active membership of the gym (Status Left, IsActive false, LeftAt, optionally ContentHiddenAt and who asked for it) in one
+    /// conditional update, so two parallel removals end it once. A gym lock keeps two removals from taking the last two Admins together. Call it
+    /// inside a transaction (<c>ISessionRepository.RunExclusiveAsync</c>); it saves at once.
+    /// </summary>
+    Task<MembershipEndResult> EndActiveMembershipAsync(
+        Guid workspaceId, Guid userId, DateTimeOffset now, bool hideContent, bool byMember, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// True when the person is still an Active member of the gym, and keeps the row locked against an end of the membership until
+    /// the transaction ends (<c>FOR SHARE</c>). Booking calls it inside the session lock, so a removal and a booking cannot both win.
+    /// </summary>
+    Task<bool> IsActiveMemberLockedAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default);
 }

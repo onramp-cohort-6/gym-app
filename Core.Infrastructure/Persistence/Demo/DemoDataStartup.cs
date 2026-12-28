@@ -67,8 +67,10 @@ public static class DemoDataStartup
         var db = scope.ServiceProvider.GetRequiredService<CoreDbContext>();
         var tenant = scope.ServiceProvider.GetRequiredService<ITenantScope>();
         var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-        var result = await DemoDataSeeder.RunAsync(db, tenant, hasher, configuration[PasswordKey]!, DateTimeOffset.UtcNow, logger, cancellationToken);
+        var now = DateTimeOffset.UtcNow;
+        var result = await DemoDataSeeder.RunAsync(db, tenant, hasher, configuration[PasswordKey]!, now, logger, cancellationToken);
         logger.LogInformation("Demo data ready: {Created} rows created, {Existing} already there.", result.Created, result.AlreadyThere);
+        await DemoBookingSeeder.RunAsync(db, tenant, now, logger, cancellationToken);
         return true;
     }
 

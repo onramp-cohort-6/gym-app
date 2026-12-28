@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart' show RequestOptions, ResponseBody;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'package:gymhive/features/services/services_providers.dart';
 import 'package:gymhive/infrastructure/api/bookings_api.dart'
     show GymDate, GymTime, bookingsApiProvider;
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
+import 'package:gymhive/kit/kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_http.dart';
@@ -99,6 +102,12 @@ class _Recording implements BookingsRepository {
 }
 
 class _Pages implements BookingsRepository {
+  _Pages({this.failNextPage = false, this.holdNextPage});
+
+  final bool failNextPage;
+
+  /// The next page is answered only once this completes.
+  final Completer<void>? holdNextPage;
   final cursors = <String?>[];
 
   @override
@@ -123,6 +132,10 @@ class _Pages implements BookingsRepository {
   @override
   Future<BookingPage> myBookings(MyBookingView view, {String? cursor}) async {
     cursors.add(cursor);
+    if (cursor != null) await holdNextPage?.future;
+    if (cursor != null && failNextPage) {
+      throw const BookingException(BookingFailure.network);
+    }
     return cursor == null
         ? BookingPage(items: [_row('Spin first')], nextCursor: 'next-1')
         : BookingPage(items: [_row('Yoga second')]);
@@ -176,7 +189,9 @@ void main() {
         (409, 'Booking.AlreadyBooked', BookingFailure.alreadyBooked),
         (409, 'Session.NotBookable', BookingFailure.notBookable),
         (404, 'Session.NotFound', BookingFailure.notBookable),
-        (403, 'Booking.NotAllowed', BookingFailure.other),
+        (403, 'Booking.NotAllowed', BookingFailure.notAllowed),
+        (409, 'Idempotency.InProgress', BookingFailure.inProgress),
+        (409, 'Idempotency.KeyReused', BookingFailure.other),
       ]) {
         final (repository, _) = _real((_) => _refused(status, code));
         await expectLater(
@@ -256,6 +271,63 @@ void main() {
   });
 
   group('My bookings', () {
+    testWidgets('pull to refresh reads the first page again', (tester) async {
+      final repository = _Pages();
+      await _openBookings(tester, repository);
+      await tester.fling(find.text('Spin first'), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+      expect(repository.cursors, [null, null]);
+    });
+
+    testWidgets('says so when the next page cannot be read', (tester) async {
+      await _openBookings(tester, _Pages(failNextPage: true));
+      await tester.scrollUntilVisible(
+        find.text('Show more'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.tap(find.text('Show more'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Could not load more bookings. Try again.'),
+        findsOneWidget,
+      );
+      expect(find.text('Spin first'), findsOneWidget);
+    });
+
+    testWidgets('Show more shows that the next page is loading', (
+      tester,
+    ) async {
+      final answer = Completer<void>();
+      final repository = _Pages(holdNextPage: answer);
+      await _openBookings(tester, repository);
+      await tester.scrollUntilVisible(
+        find.text('Show more'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(find.byType(AppSpinner), findsNothing);
+      await tester.tap(find.text('Show more'));
+      await tester.pump();
+      expect(find.byType(AppSpinner), findsOneWidget);
+      await tester.tap(find.text('Show more'));
+      expect(repository.cursors, [null, 'next-1']);
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(AppSpinner), findsNothing);
+      expect(find.text('Yoga second'), findsOneWidget);
+    });
+
     testWidgets('shows more when there is a next page', (tester) async {
       final repository = _Pages();
       await _openBookings(tester, repository);
