@@ -30,7 +30,10 @@ public interface IWorkspaceMembershipRepository
     /// The same memberships as <see cref="GetByUserIdAsync"/> (by workspace name, then workspace id) as one slim
     /// no-tracking projection: only the columns the workspace switcher shows, no entity graph. Powers <c>GetMyWorkspacesQuery</c>.
     /// </summary>
-    Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, CancellationToken cancellationToken = default);
+    /// <param name="userId">The person.</param>
+    /// <param name="includePending">Also the gyms where the join request still waits for staff (Status Pending). Only the member's own switcher asks for them; every other caller sees active memberships only.</param>
+    /// <param name="cancellationToken">Cancellation.</param>
+    Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, bool includePending = false, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The specific membership a switch-workspace call is verifying against. When the user also has old Rejected or

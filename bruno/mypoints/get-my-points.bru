@@ -1,0 +1,16 @@
+# The member's points card: balance, lifetime points, level and next level, streak and best streak, this week's visits and bonuses, the double-points window running now. Any member.
+# 500 Points.LevelsMissing when the levels are not set up.
+meta {
+  name: Get My Points
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/me/points
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

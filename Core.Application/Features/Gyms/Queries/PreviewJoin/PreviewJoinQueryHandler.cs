@@ -28,8 +28,8 @@ public sealed class PreviewJoinQueryHandler(
         if (caller.IsApiKey || caller.IsSupportSession)
             return Result<JoinPreviewDto>.Failure(Error.Forbidden("Gym.JoinNotAllowed", "This credential cannot join a gym."));
 
-        var settings = await gymRepository.GetByJoinCodeAsync(JoinCodes.Normalize(request.Code), cancellationToken);
-        if (settings is null || !settings.JoinCodeActive)
+        var target = await gymRepository.FindJoinTargetAsync(JoinCodes.Normalize(request.Code), cancellationToken);
+        if (target?.Settings is not { JoinCodeActive: true } settings)
             return Result<JoinPreviewDto>.Failure(InvalidCode);
 
         var workspace = await workspaceRepository.GetByIdAsync(settings.WorkspaceId, cancellationToken);
@@ -47,6 +47,6 @@ public sealed class PreviewJoinQueryHandler(
 
         var name = string.IsNullOrWhiteSpace(workspace.DisplayName) ? workspace.Name : workspace.DisplayName;
         return Result<JoinPreviewDto>.Success(new JoinPreviewDto(
-            name, workspace.LogoUrl, settings.Address, settings.Description, JoinCodeKind.Gym, settings.JoinRequiresApproval));
+            name, workspace.LogoUrl, settings.Address, settings.Description, target.ReferrerUserId is null ? JoinCodeKind.Gym : JoinCodeKind.Member, settings.JoinRequiresApproval));
     }
 }

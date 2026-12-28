@@ -74,7 +74,7 @@ public sealed class SendJoinRequestCommandHandler(
             return Refuse(Error.Forbidden("JoinRequest.Unavailable", "You can't send a request to this gym right now."));
 
         var (membership, created) = await NewGymMembership.CreateAsync(
-            memberships, gymRepository, userId, gymId, pending: true, JoinSource.Directory, cancellationToken);
+            memberships, gymRepository, userId, gymId, pending: true, JoinSource.Directory, null, cancellationToken);
         // Only a path without this lock (a staff add, an invite) can have won here.
         if (!created && membership is not { Status: MembershipStatus.Pending })
             return Refuse(AlreadyMember);

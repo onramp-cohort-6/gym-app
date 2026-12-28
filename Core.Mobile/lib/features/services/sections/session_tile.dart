@@ -29,7 +29,7 @@ class SessionTile extends StatelessWidget {
         ? AppStatusBadge(label: l10n.sessionFull, status: AppStatus.error)
         : AppStatusBadge(label: l10n.serviceSpotsLeft(session.spotsLeft));
     return AppListTile(
-      title: dayAndTimeText(context, session.startsAt),
+      title: gymDayAndTimeText(context, session.date, session.time),
       subtitle: [?session.spaceName, ?session.coach?.name].join(' · '),
       leading: Icon(
         isSelected
