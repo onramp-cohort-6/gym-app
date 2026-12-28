@@ -214,6 +214,9 @@ No token needed; a token that is sent changes nothing. The only anonymous gym ro
 | GET | `/directory/gyms` | public | Offset page; `search?` (max 100; part of the name, the area or the city name in either language), `city?` (a city code, exact), `area?` (max 100, part of the area). All filters must match; matching ignores case; an unknown city code gives an empty page | `DirectoryGymRowDto` page, ordered by name, then id | |
 | GET | `/directory/gyms/{gymId}` | public | | `DirectoryGymDto` | 404 `Directory.GymNotFound` |
 
+- Built (M1.22-B). `page` and `pageSize` as in every offset page (default 50, clamped to 100). `search` or `area` over 100 characters, or with a NUL character, is 422 `Validation.Failed`; a blank one is no filter. `%`, `_` and `\` are searched for literally. Search matches the name shown (display name, else name), never the other one.
+- Over the limit is 429. The client address is the real one only behind the proxy with `ForwardedHeaders:Enabled`.
+
 #### Listing settings
 
 | Method | Route | Who | Request | Response | Errors |

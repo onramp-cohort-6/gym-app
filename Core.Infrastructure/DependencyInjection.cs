@@ -43,6 +43,7 @@ public static class DependencyInjection
         services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
         services.AddScoped<IWorkspaceMembershipRepository, WorkspaceMembershipRepository>();
         services.AddScoped<IGymRepository, GymRepository>();
+        services.AddScoped<IGymDirectoryRepository, GymDirectoryRepository>();
         services.AddScoped<ICoachRepository, CoachRepository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
         services.AddScoped<IBookingQueryRepository, BookingQueryRepository>();

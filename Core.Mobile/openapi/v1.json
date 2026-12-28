@@ -11047,8 +11047,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/directory/gyms": {
@@ -11124,8 +11123,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/directory/gyms/{gymId}": {
@@ -11171,10 +11169,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Directory.GymNotFound"
         ]
       }
     },
