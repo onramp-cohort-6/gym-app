@@ -56,6 +56,7 @@ void main() {
             file.path.endsWith('.dart') &&
             const [
               'FakeAuthRepository',
+              'FakeGymSwitcherRepository',
               'FakeChannelRepository',
               'FakeChatsRepository',
               'FakeProfileRepository',
@@ -87,9 +88,7 @@ void main() {
   test('a release build cannot reach a fake or sample repository', () {
     // Repositories that an open PR connects to the API. Each PR removes its
     // own name from this list.
-    const connectedByOpenPr = {
-      'FakeGymSwitcherRepository',
-    };
+    const connectedByOpenPr = <String>{};
     final use = RegExp(r'\b((?:Fake|Sample)[A-Za-z]*Repository)\(');
     final used = <String>{};
     final offenders = <String>[];

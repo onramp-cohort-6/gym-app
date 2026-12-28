@@ -7,6 +7,7 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/gym_switcher/gym_switcher_providers.dart';
 import 'package:gymhive/features/join_gym/join_gym_providers.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_models.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_providers.dart';
@@ -15,6 +16,7 @@ import 'package:gymhive/infrastructure/api/gyms_api.dart'
     show ApiException, ApiFailureKind;
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_gym_switcher_repository.dart';
 import 'support/fake_leave_gym_repository.dart';
 import 'support/fake_join_gym_repository.dart';
 
@@ -46,6 +48,9 @@ Future<ProviderContainer> openLeave(
   final container = ProviderContainer(
     overrides: [
       leaveGymRepositoryProvider.overrideWithValue(repository),
+      gymSwitcherRepositoryProvider.overrideWithValue(
+        FakeGymSwitcherRepository(latency: Duration.zero),
+      ),
       joinGymRepositoryProvider.overrideWithValue(
         FakeJoinGymRepository(latency: Duration.zero),
       ),
