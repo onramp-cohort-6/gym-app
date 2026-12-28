@@ -10,6 +10,11 @@
 #   docker compose -f docker-compose.staging.yml --env-file .env --env-file release.env ps
 #
 # Images are the ones CI publishes on a push to stage, tagged tree-<git tree hash>. Nothing is built here.
+#
+# Memory limits come from use measured on the server, which also runs another production app: peaks after a first
+# deploy were API 257 MiB, database 142 MiB, Redis 8 MiB. Measure again (docker stats) after real use.
+# Checked on a throwaway machine, not the server: pg_dump and pg_restore of a 1.4 GB test database finish inside
+# the db limit, and the migrator peaks at about 230 MiB applying every migration to an empty database.
 
 name: gym-${STACK_NAME:?set STACK_NAME in .env (stage or demo)}
 
@@ -17,6 +22,7 @@ services:
 
   db:
     image: pgvector/pgvector:0.8.7-pg17-trixie
+    mem_limit: 256m
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-starter}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
@@ -33,13 +39,15 @@ services:
   # Cache only: no persistence, bounded memory, password-protected, not published to the host.
   redis:
     image: redis:7-alpine
-    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    mem_limit: 96m
     restart: unless-stopped
 
   # Applies every pending EF Core migration, then exits. deploy.sh runs it on its own, and starts the
   # new API only if it succeeded.
   migrate:
     image: ${IMAGE_MIGRATOR:?set IMAGE_MIGRATOR (deploy.sh writes it to release.env)}
+    mem_limit: 384m
     command:
       - --connection
       - Host=db;Port=5432;Database=${POSTGRES_DB:-starter};Username=${POSTGRES_USER:-starter};Password=${POSTGRES_PASSWORD}
@@ -50,6 +58,7 @@ services:
 
   api:
     image: ${IMAGE_API:?set IMAGE_API (deploy.sh writes it to release.env)}
+    mem_limit: 384m
     environment:
       ASPNETCORE_ENVIRONMENT: Staging
       ConnectionStrings__CoreDb: Host=db;Port=5432;Database=${POSTGRES_DB:-starter};Username=${POSTGRES_USER:-starter};Password=${POSTGRES_PASSWORD}
