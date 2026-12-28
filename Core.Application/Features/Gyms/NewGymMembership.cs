@@ -23,6 +23,7 @@ internal static class NewGymMembership
         Guid workspaceId,
         bool pending,
         JoinSource source,
+        Guid? referredByUserId,
         CancellationToken cancellationToken)
     {
         var membership = new WorkspaceMembership
@@ -35,6 +36,7 @@ internal static class NewGymMembership
             JoinSource = source,
             IsActive = !pending,
             JoinedAt = DateTimeOffset.UtcNow,
+            ReferredByUserId = referredByUserId,
         };
         memberships.Add(membership);
 

@@ -34,6 +34,9 @@ const endpointConfig = {
     // App settings (feature-flag-ish flags read on boot — GET /settings)
     appSettings: '/settings',
 
+    // Public contact details for the download page
+    publicContact: '/public/contact',
+
     // What the signed-in user can use right now (capabilities + MFA channels) — GET /me/policy
     mePolicy: '/me/policy',
 

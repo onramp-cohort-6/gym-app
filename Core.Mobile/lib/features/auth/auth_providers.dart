@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
+import 'package:gymhive/app/password_rules.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/auth/auth_models.dart';
 import 'package:gymhive/features/auth/auth_repository.dart';
@@ -15,7 +16,7 @@ final authRepositoryProvider = Provider<AuthRepository>(
   ),
 );
 
-/// Whether sign-up and forgot password work. They show "coming soon" and call nothing until PR 2 of #498.
+/// Whether forgot password works. It shows "coming soon" and calls nothing until M1.1-M7.
 final selfServiceAuthAvailableProvider = Provider<bool>((ref) => false);
 
 /// How long the app waits before it looks for the stored session again after a start without network.
@@ -98,12 +99,20 @@ enum ActionStatus { idle, loading, success, failure }
 
 /// Where a form action stands: not started, running, done or failed.
 class ActionState {
-  const ActionState(this.status, {this.failure, this.sentTo});
+  const ActionState(
+    this.status, {
+    this.failure,
+    this.passwordRules = const {},
+    this.sentTo,
+  });
 
   const ActionState.idle() : this(ActionStatus.idle);
 
   final ActionStatus status;
   final AuthFailure? failure;
+
+  /// The password rules a refused sign-up broke.
+  final Set<PasswordRule> passwordRules;
 
   /// The email a reset was sent to (forgot password only).
   final String? sentTo;
@@ -113,6 +122,9 @@ class ActionState {
 
 AuthFailure _failureOf(Object error) =>
     error is AuthException ? error.failure : AuthFailure.network;
+
+Set<PasswordRule> _rulesOf(Object error) =>
+    error is AuthException ? error.passwordRules : const {};
 
 final signInProvider =
     NotifierProvider.autoDispose<SignInNotifier, ActionState>(
@@ -156,17 +168,16 @@ class SignUpNotifier extends Notifier<ActionState> {
     state = const ActionState(ActionStatus.loading);
     try {
       final result = await ref.read(authRepositoryProvider).signUp(request);
+      if (!ref.mounted) return;
       state = const ActionState(ActionStatus.success);
-      ref
-          .read(sessionProvider.notifier)
-          .set(
-            SessionState(
-              signedIn: true,
-              membershipStatus: result.membershipStatus,
-            ),
-          );
+      _signedIn(ref, result);
     } on Object catch (error) {
-      state = ActionState(ActionStatus.failure, failure: _failureOf(error));
+      if (!ref.mounted) return;
+      state = ActionState(
+        ActionStatus.failure,
+        failure: _failureOf(error),
+        passwordRules: _rulesOf(error),
+      );
     }
   }
 }
