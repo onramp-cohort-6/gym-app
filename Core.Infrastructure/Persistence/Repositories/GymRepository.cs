@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Domain.Gyms;
+using Core.Domain.Identity;
 using Core.Domain.Points;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -14,6 +15,29 @@ public sealed class GymRepository(CoreDbContext dbContext, ITenantScope tenantSc
     {
         using var bypass = tenantScope.Bypass(JoinLookupReason);
         return await dbContext.GymSettings.AsNoTracking().FirstOrDefaultAsync(s => s.JoinCode == joinCode, cancellationToken);
+    }
+
+    public async Task<JoinTarget?> FindJoinTargetAsync(string code, CancellationToken cancellationToken = default)
+    {
+        if (code.Length != MemberProfile.InviteCodeLength)
+            return await GetByJoinCodeAsync(code, cancellationToken) is { } gym ? new JoinTarget(gym, null) : null;
+
+        using var bypass = tenantScope.Bypass(JoinLookupReason);
+        var referrer = await (
+                from profile in dbContext.MemberProfiles
+                join membership in dbContext.WorkspaceMemberships on profile.WorkspaceMembershipId equals membership.Id
+                join user in dbContext.Users on membership.UserId equals user.Id
+                where profile.InviteCode == code && membership.Status == MembershipStatus.Active && membership.IsActive
+                      && user.IsActive && !user.IsDeleted
+                select new { membership.WorkspaceId, membership.UserId })
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+        if (referrer is null)
+            return null;
+
+        var settings = await dbContext.GymSettings.AsNoTracking()
+            .FirstOrDefaultAsync(s => s.WorkspaceId == referrer.WorkspaceId, cancellationToken);
+        return settings is null ? null : new JoinTarget(settings, referrer.UserId);
     }
 
     public async Task<IReadOnlyDictionary<Guid, MemberNotificationSwitches>> GetNotificationSwitchesAsync(
