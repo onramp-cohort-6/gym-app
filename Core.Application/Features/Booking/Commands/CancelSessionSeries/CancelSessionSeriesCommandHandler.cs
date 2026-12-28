@@ -32,6 +32,8 @@ public sealed class CancelSessionSeriesCommandHandler(
         var ids = await sessions.ListFutureSessionIdsOfSeriesAsync(series.Id, now, cancellationToken);
         var done = await sessions.RunExclusiveAsync(caller.WorkspaceId, null, null, ids, async () =>
         {
+            // Waits for the series job, so a session it is adding is cancelled too.
+            await sessions.LockSeriesAsync(series.Id, cancellationToken);
             var tracked = await sessions.GetSeriesAsync(series.Id, cancellationToken);
             if (tracked is null)
                 return Result<(int Count, List<Core.Domain.Bookings.Booking> Bookings)>.Failure(Error.NotFound("Series.NotFound", "Series not found."));

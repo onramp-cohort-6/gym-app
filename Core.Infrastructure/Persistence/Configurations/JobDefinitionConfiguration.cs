@@ -116,6 +116,54 @@ public sealed class JobDefinitionConfiguration : IEntityTypeConfiguration<JobDef
                 IsEnabled = true,
                 LogRetentionDays = 30,
                 MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.SessionSeriesExtendId,
+                Key = "SessionSeriesExtend",
+                Name = "Weekly class series",
+                Description = "Keep four weeks of sessions for every weekly series",
+                CronExpression = "30 2 * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 30,
+                MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.BookingRemindersId,
+                Key = "BookingReminders",
+                Name = "Booking reminders",
+                Description = "Remind members of an approved booking 24 hours and 1 hour before the start",
+                CronExpression = "*/5 * * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 7,
+                MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.BookingNoShowId,
+                Key = "BookingNoShow",
+                Name = "Booking no-shows",
+                Description = "After the day of a session, mark approved bookings without a check-in as no-show",
+                CronExpression = "15 * * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 30,
+                MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.BookingExpireRequestsId,
+                Key = "BookingExpireRequests",
+                Name = "Expire booking requests",
+                Description = "Reject booking requests that were not answered before the session started",
+                CronExpression = "*/10 * * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 7,
+                MaxLogLinesPerRun = 5000
             });
     }
 }

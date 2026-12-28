@@ -46,6 +46,9 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
         });
     }
 
+    public Task LockSeriesAsync(Guid id, CancellationToken cancellationToken = default)
+        => dbContext.Database.ExecuteSqlAsync($"SELECT \"Id\" FROM \"SessionSeries\" WHERE \"Id\" = {id} FOR UPDATE", cancellationToken);
+
     public Task<Session?> GetSessionAsync(Guid id, CancellationToken cancellationToken = default)
         => dbContext.Sessions.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
 

@@ -147,6 +147,9 @@ public sealed class SessionSeries : AuditableEntity, IGymScoped
 
     /// <summary>Set when staff cancel the series; the job then creates no more sessions.</summary>
     public DateTimeOffset? CancelledAt { get; set; }
+
+    /// <summary>The last gym-local date the series was generated for, so a moved session is not made again (M3.9-B).</summary>
+    public DateOnly? GeneratedThrough { get; set; }
 }
 
 /// <summary>One dated occurrence of a service (UTC times).</summary>
@@ -188,4 +191,10 @@ public sealed class Booking : AuditableEntity, IGymScoped
 
     /// <summary>The accepted check-in that proves attendance. Foreign key to <c>CheckIns</c> (added by M4.0-B).</summary>
     public Guid? CheckInId { get; set; }
+
+    /// <summary>The session start the 24-hour reminder was sent for; another start means it is due again.</summary>
+    public DateTimeOffset? Reminder24hFor { get; set; }
+
+    /// <summary>The same for the 1-hour reminder.</summary>
+    public DateTimeOffset? Reminder1hFor { get; set; }
 }
