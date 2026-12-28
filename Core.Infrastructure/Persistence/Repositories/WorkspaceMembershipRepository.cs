@@ -31,13 +31,13 @@ public sealed class WorkspaceMembershipRepository(
         }
     }
 
-    public async Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, bool includePending = false, CancellationToken cancellationToken = default)
     {
         try
         {
             return await dbContext.WorkspaceMemberships
                 .AsNoTracking()
-                .Where(m => m.UserId == userId && m.IsActive)
+                .Where(m => m.UserId == userId && (m.IsActive || (includePending && m.Status == MembershipStatus.Pending)))
                 .OrderBy(m => m.Workspace.Name)
                 .ThenBy(m => m.WorkspaceId)
                 .Select(m => new MyWorkspaceRow(
@@ -51,7 +51,8 @@ public sealed class WorkspaceMembershipRepository(
                     m.Workspace.DisplayName,
                     m.Workspace.LogoUrl,
                     m.Workspace.TimeZone,
-                    m.Workspace.Currency))
+                    m.Workspace.Currency,
+                    m.Status))
                 .ToListAsync(cancellationToken);
         }
         catch (Exception ex)
@@ -353,4 +354,44 @@ public sealed class WorkspaceMembershipRepository(
 
     public Task<bool> HasAnyAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default) =>
         dbContext.WorkspaceMemberships.AsNoTracking().AnyAsync(m => m.WorkspaceId == workspaceId && m.UserId == userId, cancellationToken);
+
+    public async Task<MembershipEndResult> EndActiveMembershipAsync(
+        Guid workspaceId, Guid userId, DateTimeOffset now, bool hideContent, bool byMember, CancellationToken cancellationToken = default)
+    {
+        // One lock per gym, held until the transaction ends: the "last Admin" check below then sees every earlier removal.
+        var lockKey = $"gym-members:{workspaceId}";
+        await dbContext.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({lockKey}, 0))", cancellationToken);
+
+        var target = await dbContext.WorkspaceMemberships.AsNoTracking()
+            .Where(m => m.WorkspaceId == workspaceId && m.UserId == userId && m.Status == MembershipStatus.Active)
+            .Select(m => new { m.Role.Level }).FirstOrDefaultAsync(cancellationToken);
+        if (target is null)
+            return MembershipEndResult.NotActive;
+        if (target.Level <= 1 && !await dbContext.WorkspaceMemberships.AnyAsync(m =>
+                m.WorkspaceId == workspaceId && m.UserId != userId && m.Status == MembershipStatus.Active && m.IsActive && m.Role.Level <= 1,
+                cancellationToken))
+            return MembershipEndResult.LastAdmin;
+
+        var changed = await dbContext.WorkspaceMemberships
+            .Where(m => m.WorkspaceId == workspaceId && m.UserId == userId && m.Status == MembershipStatus.Active)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(m => m.Status, MembershipStatus.Left)
+                .SetProperty(m => m.IsActive, false)
+                .SetProperty(m => m.LeftAt, (DateTimeOffset?)now)
+                .SetProperty(m => m.ContentHiddenAt, m => hideContent ? (DateTimeOffset?)now : m.ContentHiddenAt)
+                // Which side asked for the content to be hidden (er-diagrams.md).
+                .SetProperty(m => m.HideRequestedByMember, m => m.HideRequestedByMember || (hideContent && byMember))
+                .SetProperty(m => m.HideRequestedByGym, m => m.HideRequestedByGym || (hideContent && !byMember))
+                .SetProperty(m => m.UpdatedAt, (DateTimeOffset?)now), cancellationToken);
+        return changed == 0 ? MembershipEndResult.NotActive : MembershipEndResult.Ended;
+    }
+
+    public async Task<bool> IsActiveMemberLockedAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default)
+    {
+        var active = MembershipStatus.Active.ToString();
+        var rows = await dbContext.Database
+            .SqlQuery<int>($"SELECT 1 AS \"Value\" FROM \"WorkspaceMemberships\" WHERE \"WorkspaceId\" = {workspaceId} AND \"UserId\" = {userId} AND \"Status\" = {active} FOR SHARE")
+            .ToListAsync(cancellationToken);
+        return rows.Count > 0;
+    }
 }
