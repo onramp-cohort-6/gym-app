@@ -1,11 +1,11 @@
 import 'package:gymhive/features/services/services_models.dart';
+import 'package:gymhive/infrastructure/api/bookings_api.dart'
+    show GymDate, GymTime;
 
-/// `GET /services`, `GET /services/{id}`, `GET /services/{id}/sessions` and
-/// `POST /bookings` (S0.3 stubs).
+/// `GET /services`, `GET /services/{id}` and `POST /bookings` (S0.3 stubs). The sessions are `SessionsRepository`.
 abstract interface class ServicesRepository {
   Future<List<Service>> services();
   Future<Service> service(String id);
-  Future<List<ServiceSession>> sessions(String serviceId);
   Future<BookingCreated> book(String sessionId, {String? note});
 
   /// `GET /me/bookings?view=`.
@@ -192,7 +192,9 @@ class FakeServicesRepository implements ServicesRepository {
         sessions.add(
           ServiceSession(
             id: id,
-            startsAt: startsAt,
+            date: GymDate(startsAt.year, startsAt.month, startsAt.day),
+            time: GymTime(startsAt.hour, startsAt.minute),
+            startsAt: startsAt.toUtc(),
             capacity: entry.capacity,
             spotsLeft: (base - (_taken[id] ?? 0)).clamp(0, entry.capacity),
             coach: entry.coaches[(day + slot) % entry.coaches.length],
@@ -237,7 +239,7 @@ class FakeServicesRepository implements ServicesRepository {
     return _build(index);
   }
 
-  @override
+  /// The sample sessions of a service; the session tests serve them.
   Future<List<ServiceSession>> sessions(String serviceId) async {
     await Future<void>.delayed(latency);
     final index = _catalog.indexWhere((s) => s.id == serviceId);

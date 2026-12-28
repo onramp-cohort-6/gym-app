@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/services/services_models.dart';
 import 'package:gymhive/features/services/services_repository.dart';
+import 'package:gymhive/features/services/sessions_repository.dart';
+import 'package:gymhive/infrastructure/api/bookings_api.dart'
+    show bookingsApiProvider;
 
 final servicesRepositoryProvider = Provider<ServicesRepository>(
   (ref) => FakeServicesRepository(),
@@ -9,6 +12,10 @@ final servicesRepositoryProvider = Provider<ServicesRepository>(
 
 // Services, their slots and the bookings belong to one gym: each provider
 // watches [activeGymIdProvider], so a gym switch reloads them.
+final sessionsRepositoryProvider = Provider<SessionsRepository>(
+  (ref) => RealSessionsRepository(ref.watch(bookingsApiProvider)),
+);
+
 final servicesProvider = FutureProvider.autoDispose<List<Service>>((ref) {
   ref.watch(activeGymIdProvider);
   return ref.watch(servicesRepositoryProvider).services();
@@ -25,7 +32,7 @@ final serviceProvider = FutureProvider.autoDispose.family<Service, String>((
 final sessionsProvider = FutureProvider.autoDispose
     .family<List<ServiceSession>, String>((ref, serviceId) {
       ref.watch(activeGymIdProvider);
-      return ref.watch(servicesRepositoryProvider).sessions(serviceId);
+      return ref.watch(sessionsRepositoryProvider).sessions(serviceId);
     });
 
 enum BookStatus { idle, submitting, done, failure }
