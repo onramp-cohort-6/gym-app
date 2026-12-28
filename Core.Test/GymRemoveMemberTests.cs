@@ -135,6 +135,12 @@ public sealed class GymRemoveMemberTests(PgContainerFixture pg) : IntegrationTes
         Assert.False(row.IsActive);
         Assert.NotNull(row.LeftAt);
         Assert.NotNull(row.ContentHiddenAt);
+        Assert.True(row.HideRequestedByGym);
+        Assert.False(row.HideRequestedByMember);
+        await using (var db = SeedDb())
+            // The WorkspaceMembership/Removed pair is what sends the member.removed webhook.
+            Assert.True(await db.ActivityLogs.AsNoTracking()
+                .AnyAsync(a => a.EntityType == "WorkspaceMembership" && a.Action == "Removed" && a.EntityId == row.Id));
         Assert.Equal(HttpStatusCode.Unauthorized, (await memberClient.GetAsync("/api/v1/me/profile")).StatusCode);
     }
 
@@ -153,6 +159,7 @@ public sealed class GymRemoveMemberTests(PgContainerFixture pg) : IntegrationTes
         Assert.Equal("Member.NotActive", again.Error.Code);
         var row = Assert.Single(await RowsAsync(gym, member.Id));
         Assert.Null(row.ContentHiddenAt);
+        Assert.False(row.HideRequestedByGym);
         Assert.True(Math.Abs((first.Value!.LeftAt - row.LeftAt!.Value).TotalMilliseconds) < 1);
     }
 

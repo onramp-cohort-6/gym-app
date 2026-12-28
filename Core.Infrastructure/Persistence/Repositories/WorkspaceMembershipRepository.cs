@@ -355,7 +355,7 @@ public sealed class WorkspaceMembershipRepository(
         dbContext.WorkspaceMemberships.AsNoTracking().AnyAsync(m => m.WorkspaceId == workspaceId && m.UserId == userId, cancellationToken);
 
     public async Task<MembershipEndResult> EndActiveMembershipAsync(
-        Guid workspaceId, Guid userId, DateTimeOffset now, bool hideContent, CancellationToken cancellationToken = default)
+        Guid workspaceId, Guid userId, DateTimeOffset now, bool hideContent, bool byMember, CancellationToken cancellationToken = default)
     {
         // One lock per gym, held until the transaction ends: the "last Admin" check below then sees every earlier removal.
         var lockKey = $"gym-members:{workspaceId}";
@@ -378,6 +378,9 @@ public sealed class WorkspaceMembershipRepository(
                 .SetProperty(m => m.IsActive, false)
                 .SetProperty(m => m.LeftAt, (DateTimeOffset?)now)
                 .SetProperty(m => m.ContentHiddenAt, m => hideContent ? (DateTimeOffset?)now : m.ContentHiddenAt)
+                // Which side asked for the content to be hidden (er-diagrams.md).
+                .SetProperty(m => m.HideRequestedByMember, m => m.HideRequestedByMember || (hideContent && byMember))
+                .SetProperty(m => m.HideRequestedByGym, m => m.HideRequestedByGym || (hideContent && !byMember))
                 .SetProperty(m => m.UpdatedAt, (DateTimeOffset?)now), cancellationToken);
         return changed == 0 ? MembershipEndResult.NotActive : MembershipEndResult.Ended;
     }
