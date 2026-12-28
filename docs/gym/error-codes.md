@@ -35,9 +35,15 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Member.NotFound` | 404 | M1 | Staff | This person is not a member of this gym. | هذا الشخص ليس عضواً في هذا النادي. |
 | `Member.NotPending` | 409 | M1 | Staff | This join request was already decided. | تم البت في طلب الانضمام هذا بالفعل. |
 | `JoinRequests.StatusInvalid` | 422 | M1 | Staff | Status must be Pending or Rejected. | يجب أن تكون الحالة قيد الانتظار أو مرفوضة. |
+| `Member.NotActive` | 409 | M1 | Staff | This person is not an active member of the gym. | هذا الشخص ليس عضواً نشطاً في النادي. |
+| `Member.CannotRemove` | 403 | M1 | Staff | You cannot remove yourself, or a person of the same or a higher role. | لا يمكنك إزالة نفسك أو شخص بنفس دورك أو بدور أعلى. |
+| `Workspace.NotAMember` | 404 | M1 | Member | You are not a member of this gym. | أنت لست عضواً في هذا النادي. |
+| `Member.RemoveBusy` | 409 | M1 | Member, staff | The member is changing bookings right now. Try again. | يقوم العضو بتعديل حجوزاته الآن. حاول مرة أخرى. |
+| `Workspace.SoleAdmin` | 409 | M1 | Staff | This is the gym's only admin. Promote someone else first. | هذا هو المسؤول الوحيد في النادي. عيّن مسؤولاً آخر أولاً. |
 | `Gym.SettingsNotFound` | 404 | M4 | Staff | This gym has no settings yet. | لا توجد إعدادات لهذا النادي بعد. |
 | `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |
 | `Service.NotFound` | 404 | M3 | Member, staff | This service is not available. | هذه الخدمة غير متاحة. |
+| `Coach.HasFutureSessions` | 409 | M3 | Staff | This coach still has upcoming sessions. Change the coach or cancel the sessions first. | لا يمكن إزالة هذا المدرب لأن لديه جلسات قادمة. غيّر المدرب أو ألغِ الجلسات أولاً. |
 | `Booking.SessionFull` | 409 | M3 | Member, staff | This session is full. Pick another slot. | هذه الجلسة مكتملة. اختر وقتًا آخر. |
 | `Booking.AlreadyBooked` | 409 | M3 | Member | You already have a booking for this session. | لديك حجز لهذه الجلسة بالفعل. |
 | `Session.NotBookable` | 409 | M3 | Member | This session cannot be booked. | لا يمكن حجز هذه الجلسة. |
@@ -63,6 +69,8 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Media.NotFound` | 404 | M7 | Member, staff | This image was not found or is not ready. Upload it again. | لم يتم العثور على هذه الصورة أو أنها غير جاهزة. أعد رفعها. |
 | `Shop.OutOfStock` | 409 | M6 | Member | This item is out of stock. | نفدت كمية هذا المنتج. |
 | `Comment.ReplyTooDeep` | 422 | M7 | Member | You can't reply to a reply. Reply to the main comment. | لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي. |
+| `Message.NotFound` | 404 | M8 | Member, staff | This message was not found. | لم يتم العثور على هذه الرسالة. |
+| `Message.NotModeratable` | 422 | M8 | Staff | Only a General channel message can be removed here. Direct messages go through reports. | يمكن إزالة رسائل القناة العامة فقط من هنا. أما الرسائل الخاصة فتتم عبر البلاغات. |
 | `Partner.RequestPending` | 409 | M8 | Member | There is already a pending request with this member. | يوجد طلب معلّق مع هذا العضو. |
 | `Report.AlreadyReported` | 409 | M9 | Member | You already reported this. | لقد أبلغت عن هذا من قبل. |
 | `Comeback.CaseNotPending` | 409 | M10 | Staff | This case was already handled. | تمت معالجة هذه الحالة من قبل. |
