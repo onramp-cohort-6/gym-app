@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:gymhive/features/chats/channel_repository.dart';
 import 'package:gymhive/features/chats/chats_models.dart';
 import 'package:gymhive/features/chats/chats_repository.dart';
 
@@ -104,4 +107,128 @@ class FakeChatsRepository implements ChatsRepository {
         c.id == conversationId ? c.copyWith(unreadCount: 0) : c,
     ];
   }
+}
+
+/// Stands in for the API. It echoes: [simulateIncoming] pushes a message from
+/// another member, which a test or the Dev tools can call; with
+/// [echoAfter] set, every sent message is answered once after that delay.
+class FakeChannelRepository implements ChannelRepository {
+  FakeChannelRepository({
+    this.latency = Duration.zero,
+    this.echoAfter,
+    DateTime? now,
+    this.failSend = false,
+    FakeChatStore? store,
+  }) : store = store ?? FakeChatStore(),
+       _messages = _sample(now ?? DateTime.now());
+
+  final Duration latency;
+
+  /// Shared with [FakeChatsRepository]: the mute value lives here once.
+  final FakeChatStore store;
+  final Duration? echoAfter;
+  final bool failSend;
+  final List<ChatMessage> _messages;
+  final _controller = StreamController<String?>.broadcast();
+  int _next = 100;
+
+  static List<ChatMessage> _sample(DateTime now) => [
+    ChatMessage(
+      id: 'm1',
+      senderId: 'u-nadia',
+      senderName: 'Nadia Khoury',
+      body:
+          'Anyone joining the 7:00 AM mobility & kettlebell session tomorrow?',
+      sentAt: now.subtract(const Duration(days: 1, hours: 2)),
+      isMine: false,
+    ),
+    ChatMessage(
+      id: 'm2',
+      senderId: 'me',
+      senderName: 'You',
+      body: "Count me in! I'll be there 10 minutes early to warm up.",
+      sentAt: now.subtract(const Duration(days: 1, hours: 1)),
+      isMine: true,
+    ),
+    ChatMessage(
+      id: 'm3',
+      senderId: 'u-marcus',
+      senderName: 'Marcus Vance',
+      body: 'Platform 2 and 3 are open right now.',
+      sentAt: now.subtract(const Duration(minutes: 20)),
+      isMine: false,
+    ),
+  ];
+
+  @override
+  Future<ChannelState> load() async {
+    await Future<void>.delayed(latency);
+    return ChannelState(
+      conversationId: 'general',
+      messages: List.of(_messages),
+      isMuted: store.muted.contains('general'),
+    );
+  }
+
+  @override
+  Future<ChannelPage> latest(String conversationId) async =>
+      ChannelPage(messages: List.of(_messages));
+
+  @override
+  Future<ChannelPage> older(String conversationId, String cursor) async =>
+      const ChannelPage(messages: []);
+
+  @override
+  Future<ChatMessage> send(String conversationId, String body) async {
+    await Future<void>.delayed(latency);
+    if (failSend) throw StateError('offline');
+    final message = ChatMessage(
+      id: 'm${_next++}',
+      senderId: 'me',
+      senderName: 'You',
+      body: body,
+      sentAt: DateTime.now(),
+      isMine: true,
+    );
+    _messages.add(message);
+    final echo = echoAfter;
+    if (echo != null) {
+      Timer(echo, () => simulateIncoming('Got it: $body'));
+    }
+    return message;
+  }
+
+  /// A message from another member appears in the open channel.
+  void simulateIncoming(String body) {
+    final message = ChatMessage(
+      id: 'm${_next++}',
+      senderId: 'u-sara',
+      senderName: 'Sara Mansour',
+      body: body,
+      sentAt: DateTime.now(),
+      isMine: false,
+    );
+    _messages.add(message);
+    _controller.add(null);
+  }
+
+  @override
+  Future<void> deleteMessage(String conversationId, String messageId) async {
+    await Future<void>.delayed(latency);
+    final i = _messages.indexWhere((m) => m.id == messageId);
+    if (i != -1) _messages[i] = _messages[i].asDeleted();
+  }
+
+  @override
+  Future<void> setMuted(String conversationId, {required bool muted}) async {
+    await Future<void>.delayed(latency);
+    if (muted) {
+      store.muted.add(conversationId);
+    } else {
+      store.muted.remove(conversationId);
+    }
+  }
+
+  @override
+  Stream<String?> changes(String conversationId) => _controller.stream;
 }

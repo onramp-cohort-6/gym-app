@@ -89,27 +89,36 @@ class ChatMessage {
   );
 }
 
-/// The open channel: its messages, where the member stopped reading, and
-/// whether it is muted.
+/// The open channel: its messages (oldest first) and whether it is muted.
 class ChannelState {
   const ChannelState({
+    required this.conversationId,
     required this.messages,
     required this.isMuted,
-    this.lastReadAt,
+    this.nextCursor,
+    this.isLoadingOlder = false,
   });
 
+  final String conversationId;
   final List<ChatMessage> messages;
   final bool isMuted;
 
-  /// Messages from others after this are unread (`LastReadAt`).
-  final DateTime? lastReadAt;
+  /// More messages before the oldest one here.
+  final String? nextCursor;
+  final bool isLoadingOlder;
 
-  ChannelState copyWith({List<ChatMessage>? messages, bool? isMuted}) =>
-      ChannelState(
-        messages: messages ?? this.messages,
-        isMuted: isMuted ?? this.isMuted,
-        lastReadAt: lastReadAt,
-      );
+  ChannelState copyWith({
+    List<ChatMessage>? messages,
+    bool? isMuted,
+    String? Function()? nextCursor,
+    bool? isLoadingOlder,
+  }) => ChannelState(
+    conversationId: conversationId,
+    messages: messages ?? this.messages,
+    isMuted: isMuted ?? this.isMuted,
+    nextCursor: nextCursor == null ? this.nextCursor : nextCursor(),
+    isLoadingOlder: isLoadingOlder ?? this.isLoadingOlder,
+  );
 }
 
 /// An open direct chat: the partner, what the member may do and the messages,

@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/chats/channel_providers.dart';
 import 'package:gymhive/features/chats/channel_repository.dart';
+import 'package:gymhive/features/chats/chats_models.dart';
 import 'package:gymhive/features/chats/chats_providers.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,7 +68,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '   ');
     await tester.tap(find.byTooltip('Send'));
     await tester.pumpAndSettle();
-    final state = await tester.runAsync(() => repository.load('general'));
+    final state = await tester.runAsync(() => repository.load());
     expect(state!.messages, hasLength(3));
   });
 
@@ -138,7 +142,7 @@ void main() {
     final store = FakeChatStore();
     await openChannel(
       tester,
-      FakeChannelRepository(muted: store.muted),
+      FakeChannelRepository(store: store),
       store: store,
     );
     await tester.tap(find.byTooltip('Mute channel'));
@@ -208,4 +212,59 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  test('a read still running during a gym switch is dropped', () async {
+    final gymA = _Held('a');
+    final gymB = _Held('b');
+    final container = ProviderContainer(
+      overrides: [
+        channelRepositoryProvider.overrideWith(
+          (ref) => ref.watch(activeGymIdProvider) == 'gym-b' ? gymB : gymA,
+        ),
+        chatsRepositoryProvider.overrideWithValue(
+          FakeChatsRepository(latency: Duration.zero),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(activeGymIdProvider.notifier).set('gym-a');
+    container.listen(channelProvider, (_, _) {});
+    await container.read(channelProvider.future);
+
+    gymA.answer = Completer<ChannelPage>();
+    gymA.simulateIncoming('from gym A');
+    await pumpEventQueue();
+    container.read(activeGymIdProvider.notifier).set('gym-b');
+    await container.read(channelProvider.future);
+    gymA.answer!.complete(ChannelPage(messages: [_said('late')]));
+    await pumpEventQueue();
+
+    final messages = container.read(channelProvider).value!.messages;
+    expect(messages.map((m) => m.id), ['b']);
+  });
+}
+
+ChatMessage _said(String id) => ChatMessage(
+  id: id,
+  senderId: 'u-1',
+  senderName: 'Sara',
+  body: id,
+  sentAt: DateTime(2026, 12, 20),
+  isMine: false,
+);
+
+/// A channel of one message whose next read can be held back.
+class _Held extends FakeChannelRepository {
+  _Held(this.id);
+
+  final String id;
+  Completer<ChannelPage>? answer;
+
+  @override
+  Future<ChannelState> load() async =>
+      ChannelState(conversationId: id, messages: [_said(id)], isMuted: false);
+
+  @override
+  Future<ChannelPage> latest(String conversationId) =>
+      answer?.future ?? Future.value(ChannelPage(messages: [_said(id)]));
 }
