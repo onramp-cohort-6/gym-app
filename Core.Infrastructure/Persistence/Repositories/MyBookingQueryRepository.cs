@@ -24,14 +24,15 @@ public sealed class MyBookingQueryRepository(
             var requested = BookingStatus.Requested;
             var approved = BookingStatus.Approved;
             var cancelRequested = BookingStatus.CancelRequested;
+            var attended = BookingStatus.Attended; // a check-in marks it early; it stays upcoming until the session ends
             var scheduled = SessionStatus.Scheduled;
             query = tab switch
             {
-                MyBookingTab.Upcoming => query.Where(x => x.b.Status == approved && x.s.EndsAt > utcNow && x.s.Status == scheduled),
+                MyBookingTab.Upcoming => query.Where(x => (x.b.Status == approved || x.b.Status == attended) && x.s.EndsAt > utcNow && x.s.Status == scheduled),
                 MyBookingTab.Pending => query.Where(x => (x.b.Status == requested || x.b.Status == cancelRequested)
                     && x.s.StartsAt > utcNow && x.s.Status == scheduled),
                 _ => query.Where(x => !(x.s.Status == scheduled
-                    && ((x.b.Status == approved && x.s.EndsAt > utcNow)
+                    && (((x.b.Status == approved || x.b.Status == attended) && x.s.EndsAt > utcNow)
                         || ((x.b.Status == requested || x.b.Status == cancelRequested) && x.s.StartsAt > utcNow)))),
             };
 

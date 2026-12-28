@@ -13,7 +13,8 @@ abstract interface class AuthRepository {
   Future<void> requestPasswordReset(String email);
 
   /// Opens the session kept from the last run: null when there is none or the API refused it. Throws
-  /// [AuthException] when the server cannot be reached.
+  /// [AuthException]: [AuthFailure.network] when it is worth trying again (no network, a gateway or "too many
+  /// requests" answer), another failure when it is not. The stored token is kept in both cases.
   Future<AuthResult?> restore();
 
   /// Ends the session on this device (and on the server when it can be reached).
@@ -44,7 +45,7 @@ class RealAuthRepository implements AuthRepository {
   Stream<void> get gymLost => _sessions.gymLost;
 
   @override
-  Future<AuthResult> reopenGym() => _openGym();
+  Future<AuthResult> reopenGym() => _openGym(_failure);
 
   @override
   Future<AuthResult> signIn(SignInRequest request) async {
@@ -61,7 +62,7 @@ class RealAuthRepository implements AuthRepository {
         throw const AuthException(AuthFailure.passwordChangeRequired);
       case SignInOutcome.signedIn:
         try {
-          return await _openGym();
+          return await _openGym(_failure);
         } on AuthException {
           // No session without knowing the gym: the member signs in again.
           await _sessions.signOut();
@@ -77,9 +78,9 @@ class RealAuthRepository implements AuthRepository {
     } on ApiException catch (error) {
       // The API refused the stored token: it was cleared, so there is no session.
       if (error.status == 401) return null;
-      throw AuthException(_failure(error));
+      throw AuthException(_restoreFailure(error));
     }
-    return _openGym();
+    return _openGym(_restoreFailure);
   }
 
   @override
@@ -94,7 +95,9 @@ class RealAuthRepository implements AuthRepository {
       throw const AuthException(AuthFailure.failed);
 
   /// Puts the session in the right gym and says which.
-  Future<AuthResult> _openGym() async {
+  Future<AuthResult> _openGym(
+    AuthFailure Function(ApiException) failureOf,
+  ) async {
     try {
       final choice = chooseGym(await _gyms.myGymEntries());
       if (choice.switchTo) await _sessions.switchTo(choice.gymId!);
@@ -105,9 +108,15 @@ class RealAuthRepository implements AuthRepository {
         gymId: choice.gymId,
       );
     } on ApiException catch (error) {
-      throw AuthException(_failure(error));
+      throw AuthException(failureOf(error));
     }
   }
+
+  /// At app start a passing server problem counts as no network: the app tries again.
+  AuthFailure _restoreFailure(ApiException error) =>
+      const [429, 502, 503, 504].contains(error.status)
+      ? AuthFailure.network
+      : _failure(error);
 
   AuthFailure _failure(ApiException error) {
     if (error.kind == ApiFailureKind.network) return AuthFailure.network;
