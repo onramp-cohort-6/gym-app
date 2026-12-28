@@ -6028,6 +6028,108 @@
       ]
     },
     {
+      "name": "Directory",
+      "item": [
+        {
+          "name": "Get Directory Options",
+          "description": "Public. The fixed city and amenity lists. 60 requests a minute per address over the directory routes.",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/directory/options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "directory",
+                "options"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "List Directory Gyms",
+          "description": "Public. Listed gyms ordered by name; search matches name, area or city name.",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/directory/gyms?page=1&pageSize=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "directory",
+                "gyms"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "city",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "area",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Directory Gym",
+          "description": "Public. The profile of a listed gym; 404 Directory.GymNotFound.",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/directory/gyms/{{gymId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "directory",
+                "gyms",
+                "{{gymId}}"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Gyms",
       "item": [
         {
