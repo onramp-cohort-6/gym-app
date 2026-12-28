@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Domain.Ai;
 using Core.Domain.Gyms;
 using Core.Domain.Points;
 
@@ -46,6 +47,8 @@ public sealed class GymRepository(CoreDbContext dbContext, ITenantScope tenantSc
     public void Add(MemberProfile profile) => dbContext.MemberProfiles.Add(profile);
 
     public void Add(PointRule rule) => dbContext.PointRules.Add(rule);
+
+    public void Add(KnowledgeDocument document) => dbContext.KnowledgeDocuments.Add(document);
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => dbContext.SaveChangesAsync(cancellationToken);
 }
