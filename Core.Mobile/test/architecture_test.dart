@@ -66,6 +66,7 @@ void main() {
               'FakeServiceCatalogRepository',
               'FakeServicesRepository',
               'FakeInviteRepository',
+              'FakeJoinRequestRepository',
             ].any(file.readAsStringSync().contains))
           file.path,
     ];

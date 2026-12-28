@@ -217,6 +217,10 @@ abstract final class AppRoutes {
   /// The member's waiting join requests. Needs an account, not a gym.
   static const joinRequests = '/join-requests';
   static const verifyEmail = '/verify-email';
+
+  /// The notifications without the tabs, for a member who has no gym: that is
+  /// how they read what staff decided about a join request.
+  static const notices = '/notices';
   static const joinGym = '/join-gym';
   static const joinGymPending = '/join-gym/pending';
   static const gymSwitcher = '/gym-switcher';
@@ -254,7 +258,7 @@ abstract final class AppRoutes {
   ).toString();
 
   /// Pages every signed-in member may open, with or without a gym.
-  static const _accountPaths = {joinRequests, verifyEmail};
+  static const _accountPaths = {joinRequests, verifyEmail, notices};
 
   /// Debug builds only.
   static const gallery = '/kit';
@@ -747,6 +751,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.joinRequests,
         builder: (context, state) => const MyJoinRequestsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.notices,
+        builder: (context, state) => const NotificationsPage(),
       ),
       GoRoute(
         path: AppRoutes.verifyEmail,

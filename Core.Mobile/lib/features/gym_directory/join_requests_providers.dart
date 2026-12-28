@@ -1,23 +1,20 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/memberships_changed_provider.dart';
+import 'package:gymhive/app/pending_gym_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/gym_directory/join_requests_repository.dart';
+import 'package:gymhive/infrastructure/api/join_requests_api.dart'
+    show joinRequestsApiProvider;
 
-/// The join request data source. Null until the real one is connected (#615):
-/// a release build then says "coming soon" and sends nothing.
-final joinRequestRepositoryProvider = Provider<JoinRequestRepository?>((ref) {
+final joinRequestRepositoryProvider = Provider<JoinRequestRepository>((ref) {
   // Another account must not see the last one's requests.
   ref.watch(sessionProvider.select((session) => session.signedIn));
-  return kDebugMode
-      ? FakeJoinRequestRepository(
-          requests: [FakeJoinRequestRepository.sampleCodeRequest],
-        )
-      : null;
+  return RealJoinRequestRepository(ref.watch(joinRequestsApiProvider));
 });
 
-/// The member's waiting requests. Read only while a repository exists.
+/// The member's waiting requests.
 final myJoinRequestsProvider = FutureProvider.autoDispose<List<JoinRequest>>(
-  (ref) => ref.watch(joinRequestRepositoryProvider)!.mine(),
+  (ref) => ref.watch(joinRequestRepositoryProvider).mine(),
   retry: (_, _) => null,
 );
 
@@ -46,10 +43,13 @@ class SendJoinRequestNotifier extends Notifier<SendRequestState> {
 
   Future<void> send() async {
     final repository = ref.read(joinRequestRepositoryProvider);
-    if (repository == null || state.isSending) return;
+    if (state.isSending) return;
     state = const SendRequestState(isSending: true);
+    // Held before the call: the member may leave the page while it runs.
+    final memberships = ref.read(membershipsChangedProvider.notifier);
     try {
       await repository.send(gymId);
+      memberships.changed();
       if (!ref.mounted) return;
       ref.invalidate(myJoinRequestsProvider);
       await ref.read(myJoinRequestsProvider.future);
@@ -75,19 +75,25 @@ class CancellingRequestsNotifier extends Notifier<Set<String>> {
 
   /// Cancels one request and reads the list again, also after a refusal: the
   /// request may already be decided. Answers why it was refused.
-  Future<Exception?> cancel(String id) async {
+  Future<Exception?> cancel(JoinRequest request) async {
     final repository = ref.read(joinRequestRepositoryProvider);
-    if (repository == null || state.contains(id)) return null;
-    state = {...state, id};
+    if (state.contains(request.id)) return null;
+    state = {...state, request.id};
+    // Held before the call: the member may leave the page while it runs.
+    final memberships = ref.read(membershipsChangedProvider.notifier);
+    final waiting = ref.read(pendingGymProvider.notifier);
+    final session = ref.read(sessionProvider.notifier);
     Exception? failure;
     try {
-      await repository.cancel(id);
+      await repository.cancel(request.id);
+      waiting.withdraw(request.gymId, session);
     } on Exception catch (error) {
       failure = error;
     }
+    memberships.changed();
     if (!ref.mounted) return failure;
     ref.invalidate(myJoinRequestsProvider);
-    state = {...state}..remove(id);
+    state = {...state}..remove(request.id);
     return failure;
   }
 }

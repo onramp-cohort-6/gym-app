@@ -18,10 +18,6 @@ class JoinRequestSignedOut extends JoinRequestView {
   final VoidCallback onCreateAccount;
 }
 
-class JoinRequestComingSoon extends JoinRequestView {
-  const JoinRequestComingSoon();
-}
-
 class JoinRequestLoading extends JoinRequestView {
   const JoinRequestLoading();
 }
@@ -87,9 +83,6 @@ class JoinRequestSection extends StatelessWidget {
               variant: AppButtonVariant.secondary,
               onPressed: onCreateAccount,
             ),
-          ],
-          JoinRequestComingSoon() => [
-            const AppStateView.comingSoon(isCompact: true),
           ],
           JoinRequestLoading() => [const Center(child: AppSpinner())],
           JoinRequestLoadFailed(:final message, :final onRetry) => [
