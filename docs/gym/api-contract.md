@@ -131,6 +131,8 @@ Staff invites, roles and per-gym feature switches use the existing workspace mem
 
 A post (feed, reels, `GET /posts/{id}`, `POST /posts`) carries `mediaWidth` and `mediaHeight`: the pixels of the file behind `mediaUrl` (`MediaAssets.Width` and `Height`), integers, null when `mediaUrl` is null. The app reserves the space before the image loads. Display rule: photos are cropped at upload to 1:1 or 3:4 and shown uncropped, full width, in the feed.
 
+**Comments (M7.6-B, #189).** `GET /posts/{id}/comments` and `GET /comments/{id}/replies` are cursor pages, newest first, of Published comments; comments written during a stay whose gym content is hidden are left out (same rule as the feed). `POST /posts/{id}/comments` trims the body (1 to 1000 characters, else 422) and answers the new `CommentDto`; `parentCommentId` must be a published top-level comment of the same post (404 `Comment.NotFound` otherwise, 422 `Comment.ReplyTooDeep` for a reply). A post that members cannot see (another gym, hidden, deleted, media not Ready) and every story is 404 `Post.NotFound`. `DELETE /comments/{id}` is the author's only (403 `Comment.NotAuthor`, 404 `Comment.NotFound` also for a repeat); a deleted top-level comment takes its replies with it. `commentCount` of a post counts comments and replies; `replyCount` of a comment counts its published replies. A comment sends the author of the post a push and an in-app notice, a reply the author of the comment, never the writer (kind `Comment`, entity `Post`). The `comment.created` live event waits for the shared gym sender (#192).
+
 Story replies go through the DM route (P.6L) with a `replyToStoryId` field, partners only.
 
 ### Media (F20)
