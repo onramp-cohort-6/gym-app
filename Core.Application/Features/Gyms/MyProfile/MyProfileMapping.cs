@@ -70,7 +70,7 @@ internal static class MyProfileMapping
             : JsonSerializer.Serialize(
                 slots.Select(s => new StoredSlot(s.Day, GymFormats.FormatTime(s.From), GymFormats.FormatTime(s.To))), SlotJson);
 
-    private static List<PreferredTimeSlot> ReadSlots(string? stored)
+    internal static List<PreferredTimeSlot> ReadSlots(string? stored)
     {
         var slots = new List<PreferredTimeSlot>();
         if (string.IsNullOrWhiteSpace(stored))

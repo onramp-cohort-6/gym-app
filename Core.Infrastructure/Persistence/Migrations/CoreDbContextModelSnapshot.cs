@@ -19,7 +19,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228092140_SizeKnowledgeEmbeddings";
+    public override string LastMigrationId => "20261228202615_AddTrainTogether";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2010,6 +2010,142 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ConversationId", "SentAt");
 
                 b.ToTable("Messages");
+            });
+
+        modelBuilder.Entity("Core.Domain.Chat.Partnership", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset?>("EndedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("EndedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("RequestId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("StartedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Active");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserAId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserBId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ConversationId")
+                    .IsUnique();
+
+                b.HasIndex("EndedByUserId");
+
+                b.HasIndex("RequestId")
+                    .IsUnique();
+
+                b.HasIndex("UserAId");
+
+                b.HasIndex("UserBId");
+
+                b.HasIndex("WorkspaceId", "UserAId", "UserBId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_Partnerships_ActivePair")
+                    .HasFilter("\"Status\" = 'Active'");
+
+                b.ToTable("Partnerships", t =>
+                    {
+                        t.HasCheckConstraint("CK_Partnerships_Ordered", "\"UserAId\" < \"UserBId\"");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Chat.TrainTogetherRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Message")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<Guid>("RequesterUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("RespondedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Pending");
+
+                b.Property<DateTimeOffset?>("SuggestedTime")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("TargetUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("RequesterUserId", "WorkspaceId", "Status");
+
+                b.HasIndex("TargetUserId", "WorkspaceId", "Status");
+
+                b.HasIndex("WorkspaceId", "RequesterUserId", "TargetUserId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_TrainTogetherRequests_OpenPair")
+                    .HasFilter("\"Status\" = 'Pending'");
+
+                b.ToTable("TrainTogetherRequests", t =>
+                    {
+                        t.HasCheckConstraint("CK_TrainTogetherRequests_NotSelf", "\"RequesterUserId\" <> \"TargetUserId\"");
+                    });
             });
 
         modelBuilder.Entity("Core.Domain.CheckIns.CheckIn", b =>
@@ -6860,6 +6996,65 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Core.Domain.Identity.User", null)
                     .WithMany()
                     .HasForeignKey("SenderUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Chat.Partnership", b =>
+            {
+                b.HasOne("Core.Domain.Chat.Conversation", null)
+                    .WithOne()
+                    .HasForeignKey("Core.Domain.Chat.Partnership", "ConversationId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("EndedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Chat.TrainTogetherRequest", null)
+                    .WithOne()
+                    .HasForeignKey("Core.Domain.Chat.Partnership", "RequestId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserAId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserBId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Chat.TrainTogetherRequest", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("RequesterUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("TargetUserId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
