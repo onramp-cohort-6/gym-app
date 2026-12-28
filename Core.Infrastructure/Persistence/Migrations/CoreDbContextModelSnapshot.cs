@@ -4397,6 +4397,13 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean");
 
+                b.Property<string>("JoinSource")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Code");
+
                 b.Property<DateTimeOffset>("JoinedAt")
                     .HasColumnType("timestamp with time zone");
 

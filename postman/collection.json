@@ -6057,6 +6057,116 @@
       ]
     },
     {
+      "name": "My Join Requests",
+      "item": [
+        {
+          "name": "Send Join Request",
+          "description": "Signed in with a verified email. Asks a listed gym; always Pending. A repeat returns the waiting request. 404 Directory.GymNotFound, 409 Gym.AlreadyMember, 403 JoinRequest.EmailNotVerified.",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/join-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "join-requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"gymId\": \"{{gymId}}\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List My Join Requests",
+          "description": "Your pending joins in every gym, from the directory and from a code, newest first.",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/join-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "join-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel Join Request",
+          "description": "Cancels your own pending join. 404 JoinRequest.NotFound, 409 JoinRequest.NotPending.",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/join-requests/{{joinRequestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "join-requests",
+                "{{joinRequestId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Directory",
       "item": [
         {

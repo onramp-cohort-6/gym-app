@@ -246,6 +246,8 @@ A request from the directory ends in the same place as a join by code: a `Worksp
 - One waiting request per gym: sending again, also after a code join, returns the waiting one unchanged (no new row, no notification).
 - GET lists every pending join of the caller, from the directory and from a code. DELETE cancels either: the membership becomes `Cancelled`, the row stays as history, and the person may ask again. Another person's id is 404. A request that was already approved, rejected or cancelled is 409 `JoinRequest.NotPending`; against a concurrent approve exactly one wins.
 - Limits, for directory requests only (never for code joins): at most 5 new requests per user in any hour, cancelled ones included (429); a 7-day wait after any rejection by that gym (409 `JoinRequest.TooSoon`); at most 3 waiting directory requests across all gyms (409 `JoinRequest.TooManyOpen`; waiting code joins do not count).
+- Built (M1.23-B): the three routes, the cancel and the shared membership row. `JoinSource` on the row tells a directory request from a code join. The limits, the 7-day wait, the cap and blocking are not built yet (M1.23-C), and staff are not notified yet (#612).
+- A `Cancelled` row is history only: it never appears on a staff route (`GET /gyms/mine/members/{userId}` of a person with nothing else is 404 `Member.NotFound`), and it does not stand in for an older `Left` or `Rejected` row.
 - The handler checks in this order: credential, verified email, gym listed, already a member, waiting request (returned), hourly limit, 7-day wait, cap of 3, block.
 - Staff with `checkin.manage` in that gym are notified once for each new pending join, from the directory or a code (#612).
 

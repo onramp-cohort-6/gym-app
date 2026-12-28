@@ -13685,17 +13685,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Directory.GymNotFound",
-          "Gym.AlreadyMember",
-          "Gym.JoinNotAllowed",
-          "JoinRequest.EmailNotVerified",
-          "JoinRequest.Unavailable",
-          "JoinRequest.TooSoon",
-          "JoinRequest.TooManyOpen",
-          "JoinRequest.RateLimited"
         ]
       },
       "get": {
@@ -13729,8 +13718,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/me/join-requests/{id}": {
@@ -13776,11 +13764,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "JoinRequest.NotFound",
-          "JoinRequest.NotPending"
         ]
       }
     },
