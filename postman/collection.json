@@ -6252,6 +6252,64 @@
           }
         },
         {
+          "name": "Get Gym Listing",
+          "description": "Gym admin of the session workspace (handler-gated). A gym is not listed by default. 403 Workspace.NotAdmin, 403 Gym.NotAGym.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/listing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "listing"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Update Gym Listing",
+          "description": "Gym admin of the session workspace (handler-gated). Replaces the listing; openingHours and amenities must be empty until M1.21-C. 422 Listing.Incomplete (listing needs city, address and map location), 422 Listing.CityNotAllowed; 403 Workspace.NotAdmin, 403 Gym.NotAGym.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/listing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "listing"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isListed\": true,\n  \"description\": \"A friendly gym\",\n  \"city\": \"Beirut\",\n  \"area\": \"Hamra\",\n  \"address\": \"1 Main St\",\n  \"latitude\": 33.8938,\n  \"longitude\": 35.5018,\n  \"showPhone\": false,\n  \"openingHours\": [],\n  \"amenities\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Get Join Requests",
           "description": "Needs checkin.manage (Admin, Manager, Front desk). Offset page; status Pending (default) or Rejected.",
           "request": {
