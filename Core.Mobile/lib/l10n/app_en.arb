@@ -426,6 +426,7 @@
   "bookingStatusCancelled": "Cancelled by staff",
   "bookingStatusAttended": "Attended",
   "bookingStatusNoShow": "No show",
+  "bookingStatusUnknown": "Unknown status",
   "bookingWithdraw": "Withdraw request",
   "bookingRequestCancel": "Request cancellation",
   "bookingWithdrawTitle": "Withdraw this request?",

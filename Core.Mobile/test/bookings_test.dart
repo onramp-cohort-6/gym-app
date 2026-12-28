@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart' show RequestOptions, ResponseBody;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'package:gymhive/features/services/services_providers.dart';
 import 'package:gymhive/infrastructure/api/bookings_api.dart'
     show GymDate, GymTime, bookingsApiProvider;
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
+import 'package:gymhive/kit/kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_http.dart';
@@ -99,9 +102,12 @@ class _Recording implements BookingsRepository {
 }
 
 class _Pages implements BookingsRepository {
-  _Pages({this.failNextPage = false});
+  _Pages({this.failNextPage = false, this.holdNextPage});
 
   final bool failNextPage;
+
+  /// The next page is answered only once this completes.
+  final Completer<void>? holdNextPage;
   final cursors = <String?>[];
 
   @override
@@ -126,6 +132,7 @@ class _Pages implements BookingsRepository {
   @override
   Future<BookingPage> myBookings(MyBookingView view, {String? cursor}) async {
     cursors.add(cursor);
+    if (cursor != null) await holdNextPage?.future;
     if (cursor != null && failNextPage) {
       throw const BookingException(BookingFailure.network);
     }
@@ -291,6 +298,34 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Spin first'), findsOneWidget);
+    });
+
+    testWidgets('Show more shows that the next page is loading', (
+      tester,
+    ) async {
+      final answer = Completer<void>();
+      final repository = _Pages(holdNextPage: answer);
+      await _openBookings(tester, repository);
+      await tester.scrollUntilVisible(
+        find.text('Show more'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(find.byType(AppSpinner), findsNothing);
+      await tester.tap(find.text('Show more'));
+      await tester.pump();
+      expect(find.byType(AppSpinner), findsOneWidget);
+      await tester.tap(find.text('Show more'));
+      expect(repository.cursors, [null, 'next-1']);
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(AppSpinner), findsNothing);
+      expect(find.text('Yoga second'), findsOneWidget);
     });
 
     testWidgets('shows more when there is a next page', (tester) async {

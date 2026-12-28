@@ -4,7 +4,7 @@ import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The label of each of the eight statuses.
+/// The label of each status.
 String bookingStatusLabel(AppLocalizations l10n, BookingStatus status) =>
     switch (status) {
       BookingStatus.requested => l10n.bookingStatusRequested,
@@ -15,6 +15,7 @@ String bookingStatusLabel(AppLocalizations l10n, BookingStatus status) =>
       BookingStatus.cancelled => l10n.bookingStatusCancelled,
       BookingStatus.attended => l10n.bookingStatusAttended,
       BookingStatus.noShow => l10n.bookingStatusNoShow,
+      BookingStatus.unknown => l10n.bookingStatusUnknown,
     };
 
 /// The chip colour. The label always says the status too, so colour is never
@@ -25,7 +26,7 @@ AppStatus bookingStatusColor(BookingStatus status) => switch (status) {
   BookingStatus.rejected ||
   BookingStatus.cancelled ||
   BookingStatus.noShow => AppStatus.error,
-  BookingStatus.withdrawn => AppStatus.neutral,
+  BookingStatus.withdrawn || BookingStatus.unknown => AppStatus.neutral,
 };
 
 /// One booking: service, status chip, coach, time and the one action that is

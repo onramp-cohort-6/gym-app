@@ -76,7 +76,7 @@ class RealBookingsRepository implements BookingsRepository {
     MyBookingView.history => api.MyBookingView.history,
   };
 
-  /// A status this app does not know reads as the one the member cannot act on.
+  /// A status this app does not know gets a neutral label. What the member may do comes from the server's flags.
   BookingStatus _status(api.BookingStatus status) => switch (status) {
     api.BookingStatusKnown(:final value) => switch (value) {
       api.BookingStatusValue.requested => BookingStatus.requested,
@@ -88,7 +88,7 @@ class RealBookingsRepository implements BookingsRepository {
       api.BookingStatusValue.attended => BookingStatus.attended,
       api.BookingStatusValue.noShow => BookingStatus.noShow,
     },
-    api.BookingStatusUnknown() => BookingStatus.noShow,
+    api.BookingStatusUnknown() => BookingStatus.unknown,
   };
 
   BookingFailure _failure(api.ApiException error) {

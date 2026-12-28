@@ -319,6 +319,7 @@
   "bookingStatusCancelled": "ألغاه الفريق",
   "bookingStatusAttended": "تم الحضور",
   "bookingStatusNoShow": "لم يحضر",
+  "bookingStatusUnknown": "حالة غير معروفة",
   "bookingWithdraw": "سحب الطلب",
   "bookingRequestCancel": "طلب الإلغاء",
   "bookingWithdrawTitle": "سحب هذا الطلب؟",

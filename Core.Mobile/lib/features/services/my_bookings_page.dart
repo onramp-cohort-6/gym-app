@@ -20,6 +20,9 @@ class MyBookingsPage extends ConsumerStatefulWidget {
 class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
   MyBookingView _view = MyBookingView.upcoming;
 
+  /// The view whose next page is being read, for the spinner on Show more.
+  MyBookingView? _loadingMore;
+
   Future<void> _change(MyBooking booking, {required bool withdraw}) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showAppConfirmDialog(
@@ -44,9 +47,14 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
   }
 
   Future<void> _loadMore() async {
+    if (_loadingMore == _view) return;
     final message = AppLocalizations.of(context).bookingsLoadMoreError;
-    final ok = await ref.read(myBookingsProvider(_view).notifier).loadMore();
-    if (ok || !mounted) return;
+    final view = _view;
+    setState(() => _loadingMore = view);
+    final ok = await ref.read(myBookingsProvider(view).notifier).loadMore();
+    if (!mounted) return;
+    if (_loadingMore == view) setState(() => _loadingMore = null);
+    if (ok) return;
     showAppSnackBar(context, message, status: AppStatus.error);
   }
 
@@ -114,6 +122,7 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                         AppButton(
                           label: l10n.bookingsLoadMore,
                           variant: AppButtonVariant.secondary,
+                          isLoading: _loadingMore == _view,
                           onPressed: _loadMore,
                         ),
                     ],
