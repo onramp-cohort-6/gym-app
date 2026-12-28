@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228030930_AddGymHoursAmenities";
+    public override string LastMigrationId => "20261228043341_AddJoinSource";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4017,6 +4017,13 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean");
+
+                b.Property<string>("JoinSource")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Code");
 
                 b.Property<DateTimeOffset>("JoinedAt")
                     .HasColumnType("timestamp with time zone");

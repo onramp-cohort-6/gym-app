@@ -98,6 +98,10 @@ public sealed class CurrentMembershipRowTests(PgContainerFixture pg) : Integrati
         Assert.Same(rejected, CurrentMembership.Find([left, rejected], u));
         Assert.Same(pending, CurrentMembership.Find([left, rejected, pending], u));
         Assert.Same(active, CurrentMembership.Find([left, rejected, pending, active], u));
+        // A withdrawn request is newer than the Left row and still does not stand in for it.
+        var cancelled = Row(u, ws, UserRoleId, MembershipStatus.Cancelled, 1);
+        Assert.Same(left, CurrentMembership.Find([cancelled, left], u));
+        Assert.Same(cancelled, CurrentMembership.Find([cancelled], u));
         Assert.Null(CurrentMembership.Find([left], Guid.NewGuid()));
     }
 

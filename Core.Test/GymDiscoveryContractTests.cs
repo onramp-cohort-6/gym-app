@@ -16,9 +16,6 @@ public sealed class GymDiscoveryContractTests(PgContainerFixture fixture) : Inte
 
     /// <summary>Every discovery route still to be built is in the document, marked as a stub and tagged M1.</summary>
     [Theory]
-    [InlineData("/api/v1/me/join-requests", "get")]
-    [InlineData("/api/v1/me/join-requests", "post")]
-    [InlineData("/api/v1/me/join-requests/{id}", "delete")]
     [InlineData("/api/v1/gyms/mine/blocks", "get")]
     [InlineData("/api/v1/gyms/mine/blocks/{userId}", "put")]
     [InlineData("/api/v1/gyms/mine/blocks/{userId}", "delete")]
@@ -33,8 +30,11 @@ public sealed class GymDiscoveryContractTests(PgContainerFixture fixture) : Inte
         Assert.Equal(["M1 Identity and gyms"], operation.GetProperty("tags").EnumerateArray().Select(t => t.GetString()!).ToArray());
     }
 
-    /// <summary>The listing and directory routes are built: in the document, tagged M1 and no longer marked as stubs.</summary>
+    /// <summary>The join request, listing and directory routes are built: in the document, tagged M1 and no longer marked as stubs.</summary>
     [Theory]
+    [InlineData("/api/v1/me/join-requests", "get")]
+    [InlineData("/api/v1/me/join-requests", "post")]
+    [InlineData("/api/v1/me/join-requests/{id}", "delete")]
     [InlineData("/api/v1/gyms/mine/listing", "get")]
     [InlineData("/api/v1/gyms/mine/listing", "put")]
     [InlineData("/api/v1/directory/options", "get")]

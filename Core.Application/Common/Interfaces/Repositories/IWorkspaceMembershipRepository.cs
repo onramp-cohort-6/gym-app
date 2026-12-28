@@ -101,6 +101,18 @@ public interface IWorkspaceMembershipRepository
     /// <summary>True when the user has any membership row, in any status, in the workspace.</summary>
     Task<bool> HasAnyAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default);
 
+    /// <summary>The waiting joins of one person in every gym, newest first, with the workspace loaded.</summary>
+    Task<List<WorkspaceMembership>> ListPendingByUserAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Withdraws a waiting join: one conditional update of the person's own Pending row, so against a concurrent approve
+    /// or reject exactly one wins. Returns the number of rows changed (0 or 1).
+    /// </summary>
+    Task<int> CancelPendingAsync(Guid membershipId, Guid userId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>The gym of one of the person's own rows, whatever its status; null for anyone else's or an unknown id.</summary>
+    Task<Guid?> GetWorkspaceIdOfOwnAsync(Guid membershipId, Guid userId, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Ends the Active membership of the gym (Status Left, IsActive false, LeftAt, optionally ContentHiddenAt and who asked for it) in one
     /// conditional update, so two parallel removals end it once. A gym lock keeps two removals from taking the last two Admins together. Call it
