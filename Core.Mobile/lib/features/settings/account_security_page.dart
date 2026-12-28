@@ -3,6 +3,7 @@ import 'package:gymhive/features/settings/sections/password_form.dart';
 import 'package:gymhive/features/settings/sections/sessions_list.dart';
 import 'package:gymhive/features/settings/settings_models.dart';
 import 'package:gymhive/features/settings/settings_providers.dart';
+import 'package:gymhive/features/settings/settings_validators.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -35,6 +36,8 @@ class AccountSecurityPage extends ConsumerWidget {
         );
       } else if (next == PasswordStatus.failure) {
         showAppSnackBar(context, l10n.passwordError, status: AppStatus.error);
+      } else if (next == PasswordStatus.offline) {
+        showAppSnackBar(context, l10n.offlineMessage, status: AppStatus.error);
       }
     });
 
@@ -80,14 +83,16 @@ class AccountSecurityPage extends ConsumerWidget {
               AsyncData(:final value) => AppCard(
                 child: Column(
                   children: [
-                    AppListTile(
-                      title: l10n.accountEmail,
-                      subtitle: value.email,
-                    ),
-                    AppListTile(
-                      title: l10n.accountUsername,
-                      subtitle: '@${value.username}',
-                    ),
+                    if (value.name.isNotEmpty)
+                      AppListTile(
+                        title: l10n.accountName,
+                        subtitle: value.name,
+                      ),
+                    if (value.email.isNotEmpty)
+                      AppListTile(
+                        title: l10n.accountEmail,
+                        subtitle: value.email,
+                      ),
                   ],
                 ),
               ),
@@ -104,6 +109,12 @@ class AccountSecurityPage extends ConsumerWidget {
               isSaving: password == PasswordStatus.saving,
               currentPasswordError: password == PasswordStatus.wrongCurrent
                   ? l10n.passwordWrongCurrent
+                  : null,
+              newPasswordError: password == PasswordStatus.refused
+                  ? passwordRulesText(
+                      l10n,
+                      ref.read(changePasswordProvider.notifier).brokenRules,
+                    )
                   : null,
               onSubmit: (current, next) => ref
                   .read(changePasswordProvider.notifier)

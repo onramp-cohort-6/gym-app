@@ -1,22 +1,15 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/push/push_registration.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/settings/settings_models.dart';
 import 'package:gymhive/features/settings/settings_repository.dart';
+import 'package:gymhive/infrastructure/api/account_api.dart';
 import 'package:gymhive/infrastructure/api/auth_api.dart';
 
-/// Whether account settings has a data source. There is no real one yet
-/// (#507), so a release build shows coming soon and sends nothing.
-final settingsAvailableProvider = Provider<bool>((ref) => kDebugMode);
-
-final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
-  if (!ref.watch(settingsAvailableProvider)) {
-    throw StateError('No account settings data source.');
-  }
-  return FakeSettingsRepository();
-});
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => RealSettingsRepository(ref.watch(accountApiProvider)),
+);
 
 final accountProvider = FutureProvider.autoDispose<AccountInfo>(
   (ref) => ref.watch(settingsRepositoryProvider).account(),
@@ -38,7 +31,15 @@ Future<bool> revokeSession(WidgetRef ref, String sessionId) async {
   }
 }
 
-enum PasswordStatus { idle, saving, saved, wrongCurrent, failure }
+enum PasswordStatus {
+  idle,
+  saving,
+  saved,
+  wrongCurrent,
+  refused,
+  offline,
+  failure,
+}
 
 final changePasswordProvider =
     NotifierProvider.autoDispose<ChangePasswordNotifier, PasswordStatus>(
@@ -46,6 +47,9 @@ final changePasswordProvider =
     );
 
 class ChangePasswordNotifier extends Notifier<PasswordStatus> {
+  /// The server's password rules the last new password broke.
+  Set<PasswordRule> brokenRules = const {};
+
   @override
   PasswordStatus build() => PasswordStatus.idle;
 
@@ -58,9 +62,13 @@ class ChangePasswordNotifier extends Notifier<PasswordStatus> {
           .changePassword(currentPassword: current, newPassword: next);
       state = PasswordStatus.saved;
     } on PasswordException catch (error) {
-      state = error.failure == PasswordFailure.wrongCurrent
-          ? PasswordStatus.wrongCurrent
-          : PasswordStatus.failure;
+      brokenRules = error.rules;
+      state = switch (error.failure) {
+        PasswordFailure.wrongCurrent => PasswordStatus.wrongCurrent,
+        PasswordFailure.refused => PasswordStatus.refused,
+        PasswordFailure.offline => PasswordStatus.offline,
+        PasswordFailure.unknown => PasswordStatus.failure,
+      };
     } on Object {
       state = PasswordStatus.failure;
     }

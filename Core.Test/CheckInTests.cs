@@ -222,4 +222,106 @@ public sealed class CheckInTests(PgContainerFixture pg) : IntegrationTestBase(pg
         Assert.InRange(GeoDistance.Meters(33.895, 35.505, 33.896, 35.505), 110, 112);
         Assert.InRange(GeoDistance.Meters(33.895, 35.505, 33.895, 35.506), 91, 94);
     }
+
+    /// <summary>An accepted check-in pays the gym's check-in rule through the ledger, and the answer carries the line and the new balance.</summary>
+    [Fact]
+    public async Task Accepted_check_in_earns_the_rule_points()
+    {
+        var (gym, token, member) = await SeedGymWithMemberAsync();
+        await SeedRulesAsync(gym, (Core.Domain.Points.PointRuleCodes.CheckIn, 50));
+
+        var result = await CheckInAsync(gym, member, token, GymLat, GymLon);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(50, result.Value!.PointsEarned);
+        Assert.Equal(50, result.Value.Balance);
+        Assert.Equal([new PointsLineDto("Check-in", 50)], result.Value.Breakdown);
+        await using var db = TenantDb(gym.Id);
+        Assert.NotNull((await db.MemberPoints.SingleAsync()).LastCheckInDate);
+    }
+
+    /// <summary>The visit that reaches 4 in the gym-local week also pays the weekly bonus rule; the 3rd visit pays nothing extra.</summary>
+    [Fact]
+    public async Task Fourth_visit_of_the_week_pays_the_weekly_bonus()
+    {
+        var (gym, token, member) = await SeedGymWithMemberAsync();
+        await SeedRulesAsync(gym, (Core.Domain.Points.PointRuleCodes.CheckIn, 50), (Core.Domain.Points.PointRuleCodes.Streak3, 25), (Core.Domain.Points.PointRuleCodes.Streak4, 40));
+        var today = Core.Application.Common.GymTime.GymTime.Today(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Asia/Beirut"));
+        var (weekStart, _) = Core.Application.Common.GymTime.GymTime.WeekRange(today);
+        var others = Enumerable.Range(0, 7).Select(weekStart.AddDays).Where(d => d != today).Take(3).ToList();
+        await using (var db = TenantDb(gym.Id))
+        {
+            foreach (var day in others)
+                db.CheckIns.Add(new Core.Domain.CheckIns.CheckIn
+                {
+                    Id = Guid.NewGuid(), WorkspaceId = gym.Id, UserId = member.Id, CheckedInAt = DateTimeOffset.UtcNow, LocalDate = day,
+                });
+            await db.SaveChangesAsync();
+        }
+
+        var result = await CheckInAsync(gym, member, token, GymLat, GymLon);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(4, result.Value!.WeekVisits);
+        Assert.Equal(90, result.Value.PointsEarned);
+        Assert.Equal(["Check-in", "4 visits this week"], result.Value.Breakdown.Select(l => l.Label));
+    }
+
+    /// <summary>One member of two gyms reaches the 4th visit of the week in both: each gym pays its own bonus (the key holds the gym).</summary>
+    [Fact]
+    public async Task Weekly_bonus_is_paid_in_every_gym_of_a_member()
+    {
+        var (gymA, tokenA, member) = await SeedGymWithMemberAsync();
+        var gymB = new Workspace { Id = Guid.NewGuid(), Name = $"gym-{Uid()}", TimeZone = "Asia/Beirut" };
+        var tokenB = "qr-" + Uid();
+        await using (var seed = SeedDb())
+        {
+            seed.Workspaces.Add(gymB);
+            seed.WorkspaceMemberships.Add(new WorkspaceMembership
+            {
+                Id = Guid.NewGuid(), UserId = member.Id, WorkspaceId = gymB.Id, RoleId = UserRoleId, IsActive = true, JoinedAt = DateTimeOffset.UtcNow,
+            });
+            await seed.SaveChangesAsync();
+        }
+
+        var scope = new TenantScope(NullLogger<TenantScope>.Instance);
+        using (scope.Bypass("test setup"))
+        await using (var db = new CoreDbContext(new DbContextOptionsBuilder<CoreDbContext>().UseNpgsql(pg.ConnectionString).Options, scope))
+        {
+            db.GymSettings.Add(new GymSettings
+            {
+                WorkspaceId = gymB.Id, JoinCode = Uid()[..8], CheckInQrToken = tokenB, Latitude = GymLat, Longitude = GymLon, CheckInRadiusMeters = 150,
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var today = Core.Application.Common.GymTime.GymTime.Today(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Asia/Beirut"));
+        var (weekStart, _) = Core.Application.Common.GymTime.GymTime.WeekRange(today);
+        var others = Enumerable.Range(0, 7).Select(weekStart.AddDays).Where(d => d != today).Take(3).ToList();
+        foreach (var gym in new[] { gymA, gymB })
+        {
+            await SeedRulesAsync(gym, (Core.Domain.Points.PointRuleCodes.CheckIn, 50), (Core.Domain.Points.PointRuleCodes.Streak4, 40));
+            await using var db = TenantDb(gym.Id);
+            foreach (var day in others)
+                db.CheckIns.Add(new Core.Domain.CheckIns.CheckIn
+                {
+                    Id = Guid.NewGuid(), WorkspaceId = gym.Id, UserId = member.Id, CheckedInAt = DateTimeOffset.UtcNow, LocalDate = day,
+                });
+            await db.SaveChangesAsync();
+        }
+
+        var first = await CheckInAsync(gymA, member, tokenA, GymLat, GymLon);
+        var second = await CheckInAsync(gymB, member, tokenB, GymLat, GymLon);
+
+        Assert.Equal(90, first.Value!.PointsEarned);
+        Assert.Equal(90, second.Value!.PointsEarned);
+    }
+
+    private async Task SeedRulesAsync(Workspace gym, params (string Code, int Points)[] rules)
+    {
+        await using var db = SeedDb();
+        foreach (var (code, points) in rules)
+            db.PointRules.Add(new Core.Domain.Points.PointRule { Id = Guid.NewGuid(), WorkspaceId = gym.Id, Code = code, Points = points, CreatedAt = DateTimeOffset.UtcNow });
+        await db.SaveChangesAsync();
+    }
 }

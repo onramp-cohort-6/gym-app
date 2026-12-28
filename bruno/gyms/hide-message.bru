@@ -1,0 +1,22 @@
+# Needs moderation.manage and the gym.chat feature. Hides a General channel message ("removed by staff"). A message the sender deleted stays Deleted. 404 Message.NotFound, 422 Message.NotModeratable.
+meta {
+  name: Hide Message
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/moderation/messages/{{messageId}}/hide
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "reason": "Off-topic link"
+  }
+}

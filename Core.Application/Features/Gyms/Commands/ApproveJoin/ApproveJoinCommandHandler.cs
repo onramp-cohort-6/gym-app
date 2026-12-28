@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
@@ -12,12 +13,13 @@ public sealed class ApproveJoinCommandHandler(
     IWorkspaceMembershipRepository memberships,
     IActivityLogService activityLog,
     IGymNotifier notifier,
-    IGymMembershipEvents membershipEvents) : IRequestHandler<ApproveJoinCommand, Result<JoinDecisionDto>>
+    IGymMembershipEvents membershipEvents,
+    ILogger<ApproveJoinCommandHandler> logger) : IRequestHandler<ApproveJoinCommand, Result<JoinDecisionDto>>
 {
     public async Task<Result<JoinDecisionDto>> Handle(ApproveJoinCommand request, CancellationToken cancellationToken)
     {
         var result = await JoinDecisions.DecideAsync(
-            callerContextService, memberships, activityLog, notifier, request.UserId, MembershipStatus.Active, null, cancellationToken);
+            callerContextService, memberships, activityLog, notifier, logger, request.UserId, MembershipStatus.Active, null, cancellationToken);
         if (result.IsSuccess)
             await membershipEvents.MemberActivatedAsync((await callerContextService.GetAsync(cancellationToken)).Value!.WorkspaceId, request.UserId, cancellationToken);
         return result;

@@ -104,6 +104,13 @@ public sealed class CloudflareFileStorageService(
         }
     }
 
+    public async Task<Func<string, string>?> GetPublicUrlBuilderAsync(CancellationToken cancellationToken = default)
+    {
+        var (_, settings) = await GetSettingsAsync(cancellationToken);
+        var baseUrl = settings.PublicBaseUrl.TrimEnd('/');
+        return key => $"{baseUrl}/{key}";
+    }
+
     public async Task<byte[]?> DownloadAsync(string objectKey, long maxBytes, CancellationToken cancellationToken = default)
     {
         var (client, settings) = await GetClientAsync(cancellationToken);
@@ -158,6 +165,21 @@ public sealed class CloudflareFileStorageService(
 
     private async Task<(AmazonS3Client Client, CloudflareSettings Settings)> GetClientAsync(CancellationToken cancellationToken)
     {
+        var (secret, settings) = await GetSettingsAsync(cancellationToken);
+
+        var config = new AmazonS3Config
+        {
+            ServiceURL = $"https://{settings.AccountId}.r2.cloudflarestorage.com",
+            ForcePathStyle = true,
+        };
+
+        var client = new AmazonS3Client(new BasicAWSCredentials(settings.AccessKeyId, secret), config);
+
+        return (client, settings);
+    }
+
+    private async Task<(string Secret, CloudflareSettings Settings)> GetSettingsAsync(CancellationToken cancellationToken)
+    {
         var credential = await settingsProvider.GetAsync(IntegrationCode, cancellationToken)
             ?? throw new InvalidOperationException(
                 "Cloudflare storage isn't configured or is disabled — set it up via the Integrations settings page first.");
@@ -170,17 +192,7 @@ public sealed class CloudflareFileStorageService(
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidOperationException("Cloudflare storage settings failed to parse.");
 
-        var config = new AmazonS3Config
-        {
-            ServiceURL = $"https://{settings.AccountId}.r2.cloudflarestorage.com",
-            ForcePathStyle = true,
-        };
-
-        var client = new AmazonS3Client(
-            new BasicAWSCredentials(settings.AccessKeyId, credential.Secret),
-            config);
-
-        return (client, settings);
+        return (credential.Secret, settings);
     }
 
     private sealed record CloudflareSettings(string AccountId, string BucketName, string AccessKeyId, string PublicBaseUrl);
