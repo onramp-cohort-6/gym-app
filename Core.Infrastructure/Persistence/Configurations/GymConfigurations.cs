@@ -64,6 +64,17 @@ public sealed class GymAmenityConfiguration : IEntityTypeConfiguration<GymAmenit
     }
 }
 
+public sealed class GymBlockConfiguration : IEntityTypeConfiguration<GymBlock>
+{
+    public void Configure(EntityTypeBuilder<GymBlock> builder)
+    {
+        builder.ToTable("GymBlocks");
+        builder.HasKey(x => new { x.WorkspaceId, x.UserId });
+        builder.HasOne<Workspace>().WithMany().HasForeignKey(x => x.WorkspaceId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 public sealed class GymPoliciesConfiguration : IEntityTypeConfiguration<GymPolicies>
 {
     public void Configure(EntityTypeBuilder<GymPolicies> builder)

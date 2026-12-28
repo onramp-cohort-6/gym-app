@@ -35,6 +35,8 @@ void main() {
       'the newest rows fall on the viewer\'s local today, at any hour',
       () async {
         // Just after local midnight: the UTC date may still be yesterday.
+        // Run outside UTC (east of it, for example TZ=Asia/Beirut) to catch the old
+        // bug: in UTC the two days are the same and this passes either way.
         final clock = DateTime(2026, 12, 27, 0, 55);
         final page = await SamplePointsRepository(
           latency: Duration.zero,

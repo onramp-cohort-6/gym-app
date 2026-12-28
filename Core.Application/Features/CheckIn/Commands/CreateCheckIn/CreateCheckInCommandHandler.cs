@@ -6,6 +6,7 @@ using Core.Application.Common;
 using Core.Application.Common.GymTime;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Features.Booking;
 using Core.Application.Features.CheckIn.Contracts;
 using Core.Domain.Points;
 using DomainCheckIn = Core.Domain.CheckIns.CheckIn;
@@ -21,6 +22,7 @@ public sealed class CreateCheckInCommandHandler(
     ICheckInRepository checkInRepository,
     IGymTimeZoneProvider gymTimeZoneProvider,
     IPointsLedger pointsLedger,
+    IAttendanceMarker attendanceMarker,
     IActivityLogService activityLogService,
     ILogger<CreateCheckInCommandHandler> logger) : IRequestHandler<CreateCheckInCommand, Result<CheckInResultDto>>
 {
@@ -115,6 +117,16 @@ public sealed class CreateCheckInCommandHandler(
         var earned = breakdown.Sum(l => l.Points);
 
         var summary = await pointsLedger.GetSummaryAsync(caller.WorkspaceId, caller.UserId, CancellationToken.None);
+
+        // Today's approved bookings become Attended. Like the points, a failure never undoes the check-in.
+        try
+        {
+            await attendanceMarker.MarkAsync(caller.WorkspaceId, caller.UserId, checkIn.Id, localDate, zone, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Attendance for check-in {CheckInId} failed", checkIn.Id);
+        }
 
         // Badges are checked by the badge job (M4.7-B); a check-in reports none yet.
         return Result<CheckInResultDto>.Success(new CheckInResultDto(

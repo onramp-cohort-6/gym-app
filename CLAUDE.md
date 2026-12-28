@@ -96,13 +96,16 @@ change before ending a session: asking first wins.
 ### What CI runs
 - PR into `development`: size check, backend build, and client lint, type check and generated-API-types check (only for the parts changed). No tests.
 - PR into `stage` and push to `stage`: full CI. The push publishes the images, tagged `tree-<git tree hash>`.
-- Push to `main`: retags the images of the same tree. The full CI runs there only if they are missing.
+  When everything passed, mobile included, the commit and both images get the next `vX.Y.Z-rc.N` tag
+  (`.github/scripts/release-version.sh`). The deploy job is skipped while a `STAGING_*` secret is missing.
+- Push to `main`: retags the images of the same tree. The full CI runs there only if they are missing. Then
+  it tags `vX.Y.Z` (from the rc tag with the same files) and publishes a GitHub Release with a changelog.
 - Nothing runs on push to `development`.
 - Mobile (`mobile.yml`, Flutter): path filtered, it runs only when `Core.Mobile/**` or the workflow file
   changes, and the backend and client checks do not list `Core.Mobile`, so a mobile-only change starts
-  nothing else. PR into `development`: format check and analysis only. PR into `stage` and push to `stage`:
-  also the tests and the OpenAPI export. The app pins its
-  Flutter version in `Core.Mobile/.fvmrc`; the workflow does not read it yet and follows the stable channel.
+  nothing else. PR into `development`: format check and analysis only. PR into `stage`: also the tests, an
+  unsigned release build and the OpenAPI export. On push to `stage`, `ci.yml` calls it whatever changed. It
+  uses the Flutter version pinned in `Core.Mobile/.fvmrc`.
 - Security scanning (new): Dependabot opens monthly grouped update PRs into `development`; CodeQL
   (`codeql.yml`) runs on PRs into `stage` and weekly, never on push to `development`; the image build in
   `ci-docker.yml` runs Trivy on both images before they are published and fails on fixable HIGH and CRITICAL

@@ -26,6 +26,9 @@ CreateMediaUploadCommand _$CreateMediaUploadCommandFromJson(
     sizeBytes: CreateMediaUploadCommand._read_sizeBytes(json['sizeBytes']),
     width: CreateMediaUploadCommand._read_width(json['width']),
     height: CreateMediaUploadCommand._read_height(json['height']),
+    durationSeconds: CreateMediaUploadCommand._read_durationSeconds(
+      json['durationSeconds'],
+    ),
     additionalProperties:
         CreateMediaUploadCommand._extras(json, 'additionalProperties') == null
         ? const {}
@@ -43,4 +46,7 @@ Map<String, dynamic> _$CreateMediaUploadCommandToJson(
   'sizeBytes': ?CreateMediaUploadCommand._write_sizeBytes(instance.sizeBytes),
   'width': ?CreateMediaUploadCommand._write_width(instance.width),
   'height': ?CreateMediaUploadCommand._write_height(instance.height),
+  'durationSeconds': ?CreateMediaUploadCommand._write_durationSeconds(
+    instance.durationSeconds,
+  ),
 };

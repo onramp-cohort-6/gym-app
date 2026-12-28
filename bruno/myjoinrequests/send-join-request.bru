@@ -1,0 +1,20 @@
+# Signed in with a verified email. Asks a listed gym; always Pending. A repeat returns the waiting request. 404 Directory.GymNotFound, 409 Gym.AlreadyMember, 403 JoinRequest.EmailNotVerified.
+meta {
+  name: Send Join Request
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/me/join-requests
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  { "gymId": "{{gymId}}" }
+}
