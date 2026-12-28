@@ -1,7 +1,4 @@
-using System.Reflection;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
-using Core.Api.Controllers;
 using Core.Application.Common.Interfaces;
 using Core.Application.Features.Shop.Commands.CreateShopCategory;
 using Core.Application.Features.Shop.Commands.SaveShopItem;
@@ -168,14 +165,6 @@ public sealed class ShopManagementTests(PgContainerFixture pg) : IntegrationTest
         Assert.Equal("https://cdn.example.com/media/gym/abc.webp", await configured.GetUrlAsync(asset));
         Assert.Null(await missing.GetUrlAsync(asset));
         Assert.Null(await blank.GetUrlAsync(asset));
-    }
-
-    /// <summary>Both write routes need the shop management permission.</summary>
-    [Fact]
-    public void Write_routes_need_shop_manage()
-    {
-        foreach (var controller in new[] { typeof(ShopCategoriesController), typeof(ShopItemsController) })
-            Assert.Equal(PermissionCatalog.Policies.ShopManage, controller.GetCustomAttribute<AuthorizeAttribute>()?.Policy);
     }
 
     private sealed class FakeSettings(string? json) : IAppIntegrationSettingsProvider

@@ -1,0 +1,22 @@
+# Needs checkin.manage. Active only: becomes Left. 404 Member.NotFound, 403 Member.CannotRemove, 409 Member.NotActive, Workspace.SoleAdmin, Coach.HasFutureSessions.
+meta {
+  name: Remove Member
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/v1/gyms/mine/members/{{userId}}/remove
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "hideContent": false
+  }
+}

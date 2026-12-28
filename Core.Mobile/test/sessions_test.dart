@@ -113,6 +113,18 @@ void main() {
       expect(request.queryParameters, {'from': '21122026', 'to': '05012027'});
     });
 
+    test(
+      'lists the sessions soonest first, whatever order they come in',
+      () async {
+        final (repository, _) = _real([
+          _row('later', startsAt: '23122026 15:00:00', date: '23122026'),
+          _row('sooner'),
+        ]);
+        final sessions = await repository.sessions('s-1');
+        expect([for (final s in sessions) s.id], ['sooner', 'later']);
+      },
+    );
+
     test('keeps the gym-local day and time as they are', () async {
       final (repository, _) = _real([_row('x-1', myBookingStatus: 'Approved')]);
       final session = (await repository.sessions('s-1')).single;

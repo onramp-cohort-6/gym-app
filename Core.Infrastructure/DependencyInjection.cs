@@ -46,6 +46,7 @@ public static class DependencyInjection
         services.AddScoped<IBookingQueryRepository, BookingQueryRepository>();
         services.AddScoped<IMyBookingQueryRepository, MyBookingQueryRepository>();
         services.AddScoped<IGymMemberQueryRepository, GymMemberQueryRepository>();
+        services.AddScoped<IGymDashboardRepository, GymDashboardRepository>();
         services.AddScoped<IMemberProfileRepository, MemberProfileRepository>();
         services.AddScoped<IGymServiceRepository, GymServiceRepository>();
         services.AddScoped<ICheckInRepository, CheckInRepository>();
@@ -54,12 +55,14 @@ public static class DependencyInjection
         // Defaults for hosts without SignalR; Core.Api's Program.cs replaces them with the hub versions.
         services.AddScoped<IChatEventPublisher, NullChatEventPublisher>();
         services.AddScoped<IGymGroupEviction, NullGymGroupEviction>();
+        services.AddScoped<IPointsLedger, PointsLedger>();
         services.AddScoped<IShopRepository, ShopRepository>();
         services.AddScoped<IMediaUrlResolver, MediaUrlResolver>();
         services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();
         services.AddScoped<IGymTimeZoneProvider, GymTimeZoneProvider>();
         services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
+        services.AddScoped<ISocialFeedRepository, SocialFeedRepository>();
         services.AddScoped<IMediaProcessor, MediaProcessor>();
         services.AddScoped<IMediaProcessingScheduler, HangfireMediaProcessingScheduler>();
         services.AddScoped<MediaProcessingJobs>();
