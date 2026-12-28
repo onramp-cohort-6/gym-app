@@ -38,7 +38,14 @@ final pushRegistrationProvider = Provider<PushRegistration>((ref) {
 });
 
 class PushRegistration {
-  PushRegistration({required this.tokens, required this.devices});
+  PushRegistration({
+    required this.tokens,
+    required this.devices,
+    this.signOutWait = const Duration(seconds: 3),
+  });
+
+  /// How long sign-out waits for each push step, so a dead network never holds the member signed in.
+  final Duration signOutWait;
 
   final PushTokenSource tokens;
   final PushDevicesRepository devices;
@@ -78,20 +85,24 @@ class PushRegistration {
   Future<void> unregister() async {
     stopListening();
     try {
-      await _registering;
-      final token = await tokens.token();
-      if (token == null) return;
-      final hint = tokenHintOf(token);
-      for (final device in await devices.list()) {
-        if (device.tokenHint == hint) await devices.remove(device.id);
-      }
+      await _removeThisPhone().timeout(signOutWait);
     } on Object catch (error) {
       debugPrint('Push device not removed: ${error.runtimeType}');
     }
     try {
-      await tokens.deleteToken();
+      await tokens.deleteToken().timeout(signOutWait);
     } on Object catch (error) {
       debugPrint('Push token not deleted: ${error.runtimeType}');
+    }
+  }
+
+  Future<void> _removeThisPhone() async {
+    await _registering;
+    final token = await tokens.token();
+    if (token == null) return;
+    final hint = tokenHintOf(token);
+    for (final device in await devices.list()) {
+      if (device.tokenHint == hint) await devices.remove(device.id);
     }
   }
 

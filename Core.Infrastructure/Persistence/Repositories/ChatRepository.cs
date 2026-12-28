@@ -90,6 +90,35 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
     public Task<Message?> GetMessageAsync(Guid conversationId, Guid messageId, CancellationToken cancellationToken = default)
         => dbContext.Messages.FirstOrDefaultAsync(m => m.ConversationId == conversationId && m.Id == messageId, cancellationToken);
 
+    public Task<Message?> GetMessageByIdAsync(Guid messageId, CancellationToken cancellationToken = default)
+        => dbContext.Messages.FirstOrDefaultAsync(m => m.Id == messageId, cancellationToken);
+
+    // One UPDATE each, so a restore and a sender delete landing together cannot overwrite each other from an earlier read:
+    // PostgreSQL applies the second one to the row the first one left.
+    public async Task<MessageStatus?> DeleteBySenderAsync(Guid messageId, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var changed = await dbContext.Messages
+            .Where(m => m.Id == messageId && m.DeletedAt == null && m.Status != MessageStatus.Deleted)
+            .ExecuteUpdateAsync(u => u
+                .SetProperty(m => m.DeletedAt, now)
+                .SetProperty(m => m.Status, m => m.Status == MessageStatus.Hidden ? MessageStatus.Hidden : MessageStatus.Deleted),
+                cancellationToken);
+        return changed == 0 ? null : await StatusAsync(messageId, cancellationToken);
+    }
+
+    public async Task<MessageStatus?> RestoreHiddenAsync(Guid messageId, CancellationToken cancellationToken = default)
+    {
+        var changed = await dbContext.Messages
+            .Where(m => m.Id == messageId && m.Status == MessageStatus.Hidden)
+            .ExecuteUpdateAsync(u => u
+                .SetProperty(m => m.Status, m => m.DeletedAt == null ? MessageStatus.Sent : MessageStatus.Deleted),
+                cancellationToken);
+        return changed == 0 ? null : await StatusAsync(messageId, cancellationToken);
+    }
+
+    private Task<MessageStatus> StatusAsync(Guid messageId, CancellationToken cancellationToken)
+        => dbContext.Messages.AsNoTracking().Where(m => m.Id == messageId).Select(m => m.Status).SingleAsync(cancellationToken);
+
     /// <summary>Unread cap per conversation and for the badge (the app shows 99+).</summary>
     private const int UnreadCap = 99;
 
@@ -152,14 +181,26 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
         if (conversationIds.Count == 0)
             return [];
 
-        var newest = NotHidden(dbContext.Messages.AsNoTracking())
-            .Where(m => conversationIds.Contains(m.ConversationId))
-            .Where(m => m.Id == NotHidden(dbContext.Messages)
-                .Where(x => x.ConversationId == m.ConversationId)
-                .OrderByDescending(x => x.SentAt).ThenByDescending(x => x.Id)
-                .Select(x => x.Id).First());
+        // One top-1 read per conversation, newest visible first: the work follows the number of conversations asked for, never the
+        // number of messages in them (index ConversationId, SentAt).
+        var newestIds = await dbContext.Conversations.AsNoTracking()
+            .Where(c => conversationIds.Contains(c.Id))
+            .Select(c => new
+            {
+                ConversationId = c.Id,
+                MessageId = NotHidden(dbContext.Messages)
+                    .Where(x => x.ConversationId == c.Id)
+                    .OrderByDescending(x => x.SentAt).ThenByDescending(x => x.Id)
+                    .Select(x => (Guid?)x.Id).FirstOrDefault(),
+            })
+            .Where(x => x.MessageId != null)
+            .ToListAsync(cancellationToken);
+        if (newestIds.Count == 0)
+            return [];
 
-        var rows = await newest
+        var wanted = newestIds.Select(x => x.MessageId!.Value).ToList();
+        var rows = await dbContext.Messages.AsNoTracking()
+            .Where(m => wanted.Contains(m.Id))
             .Join(dbContext.Users, m => m.SenderUserId, u => u.Id, (m, u) => new
             {
                 m.ConversationId,

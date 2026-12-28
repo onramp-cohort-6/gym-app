@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
@@ -5,6 +7,7 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/join_gym/join_gym_providers.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_models.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_providers.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_repository.dart';
@@ -13,6 +16,7 @@ import 'package:gymhive/infrastructure/api/gyms_api.dart'
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_leave_gym_repository.dart';
+import 'support/fake_join_gym_repository.dart';
 
 class _Failing extends FakeLeaveGymRepository {
   _Failing({this.failInfo = false, this.failLeave = false})
@@ -40,7 +44,12 @@ Future<ProviderContainer> openLeave(
   String activeGym = 'g1',
 }) async {
   final container = ProviderContainer(
-    overrides: [leaveGymRepositoryProvider.overrideWithValue(repository)],
+    overrides: [
+      leaveGymRepositoryProvider.overrideWithValue(repository),
+      joinGymRepositoryProvider.overrideWithValue(
+        FakeJoinGymRepository(latency: Duration.zero),
+      ),
+    ],
   );
   container.read(activeGymIdProvider.notifier).set(activeGym);
   addTearDown(container.dispose);
@@ -54,6 +63,22 @@ Future<ProviderContainer> openLeave(
   container.read(routerProvider).push(AppRoutes.leaveGym);
   await tester.pumpAndSettle();
   return container;
+}
+
+/// The leave answers only when [done] completes, so the page can be closed
+/// while it runs.
+class _SlowLeave extends FakeLeaveGymRepository {
+  _SlowLeave({super.memberOf}) : super(latency: Duration.zero);
+  final done = Completer<void>();
+
+  @override
+  Future<NextGym?> leave({
+    required String workspaceId,
+    required bool hideContent,
+  }) async {
+    await done.future;
+    return super.leave(workspaceId: workspaceId, hideContent: hideContent);
+  }
 }
 
 class _Refusing extends FakeLeaveGymRepository {
@@ -207,6 +232,7 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(container.read(activeGymIdProvider), 'g1');
+    expect(find.text('Could not switch gyms. Try again.'), findsOneWidget);
     repository.heal = true;
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
@@ -256,9 +282,7 @@ void main() {
     // Joining sets the active gym again (the fakes are not linked: the leave
     // fake is told about the new membership).
     await tester.enterText(find.byType(TextFormField), 'abc123');
-    await tester.tap(find.widgetWithText(FilledButton, 'Find gym'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Confirm and join gym'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Join gym'));
     await tester.pumpAndSettle();
     repository.memberOf.add('g2');
     expect(container.read(activeGymIdProvider), 'g2');
@@ -299,6 +323,32 @@ void main() {
     expect(find.text('JOIN A GYM'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
+
+  for (final (name, memberOf, landsOn) in [
+    ('with another gym', {'g1', 'g2'}, 'g2'),
+    ('with no other gym', {'g1'}, null),
+  ]) {
+    testWidgets('going back during a leave still applies it $name', (
+      tester,
+    ) async {
+      final repository = _SlowLeave(memberOf: memberOf);
+      final container = await openLeave(tester, repository: repository);
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave').last);
+      // The button spins until the answer, so the frames are pumped by hand.
+      await tester.pump(const Duration(seconds: 1));
+      container.read(routerProvider).pop();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      repository.done.complete();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(container.read(leftGymIdsProvider), {'g1'});
+      expect(container.read(activeGymIdProvider), landsOn);
+      if (landsOn == null) expect(find.text('JOIN A GYM'), findsOneWidget);
+    });
+  }
 
   testWidgets('a failed leave shows the error and stays', (tester) async {
     await openLeave(tester, repository: _Failing(failLeave: true));
