@@ -2,15 +2,17 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-part 'base_response_of_guid.g.dart';
+import 'join_gym_result.dart';
+
+part 'base_response_of_join_gym_result.g.dart';
 
 @JsonSerializable(
   explicitToJson: true,
   includeIfNull: true,
   disallowUnrecognizedKeys: false,
 )
-class BaseResponseOfGuid {
-  const BaseResponseOfGuid({
+class BaseResponseOfJoinGymResult {
+  const BaseResponseOfJoinGymResult({
     this.payload,
     this.status,
     this.message,
@@ -19,11 +21,11 @@ class BaseResponseOfGuid {
     this.additionalProperties = const {},
   });
 
-  factory BaseResponseOfGuid.fromJson(Map<String, Object?> json) =>
-      _$BaseResponseOfGuidFromJson(json);
+  factory BaseResponseOfJoinGymResult.fromJson(Map<String, Object?> json) =>
+      _$BaseResponseOfJoinGymResultFromJson(json);
 
-  @JsonKey(disallowNullValue: true, includeIfNull: false)
-  final String? payload;
+  @JsonKey(includeIfNull: false)
+  final JoinGymResult? payload;
 
   @JsonKey(disallowNullValue: true, includeIfNull: false)
   final bool? status;
@@ -46,8 +48,8 @@ class BaseResponseOfGuid {
   };
 
   @JsonKey(
-    readValue: BaseResponseOfGuid._extras,
-    fromJson: BaseResponseOfGuid._readExtras,
+    readValue: BaseResponseOfJoinGymResult._extras,
+    fromJson: BaseResponseOfJoinGymResult._readExtras,
     includeToJson: false,
   )
   final Map<String, Object?> additionalProperties;
@@ -63,6 +65,6 @@ class BaseResponseOfGuid {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    ..._$BaseResponseOfGuidToJson(this),
+    ..._$BaseResponseOfJoinGymResultToJson(this),
   };
 }

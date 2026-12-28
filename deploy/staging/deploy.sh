@@ -77,13 +77,24 @@ new exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$backup
 [ -s "$backup.partial" ] || fail "backup is empty; nothing changed"
 mv "$backup.partial" "$backup"
 say "Backup: $backup"
-ls -1t "$STACK/backups"/pre-*.dump | tail -n +"$((KEEP_BACKUPS + 1))" | while IFS= read -r old; do rm -f "$old"; done
+# The backup taken before the last successful deploy of a new version is never rotated away, however many runs
+# fail after it; KEEP_BACKUPS others are kept besides it. Until one deploy has succeeded, nothing is removed.
+protected=$(cat "$STACK/backups/.last-successful" 2>/dev/null || true)
+if [ -n "$protected" ]; then
+  ls -1t "$STACK/backups"/pre-*.dump | { grep -vF "/$protected" || true; } | tail -n +"$((KEEP_BACKUPS + 1))" \
+    | while IFS= read -r old; do rm -f "$old"; done
+fi
 
 say "Running database migrations"
 new run --rm -T migrate </dev/null || fail "migration failed; the previous version is still running (backup: $backup)"
 
 # Moves the version that now runs into place.
 promote() {
+  # Deploying the same version again keeps the older backup: it is the one from before that version's migrations.
+  if ! grep -qxF "IMAGE_API=$NEW_API" "$STACK/release.env" 2>/dev/null \
+    || [ ! -s "$STACK/backups/.last-successful" ]; then
+    basename "$backup" > "$STACK/backups/.last-successful"
+  fi
   cp "$INCOMING/docker-compose.staging.yml" "$STACK/docker-compose.staging.yml"
   cp "$INCOMING/smoke.sh" "$STACK/smoke.sh"
   cp "$INCOMING/deploy.sh" "$STACK/deploy.sh"

@@ -12,6 +12,13 @@ public interface IGymRepository
     /// </summary>
     Task<GymSettings?> GetByJoinCodeAsync(string joinCode, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Finds what a typed code joins, across ALL gyms: a gym's join code, or a member's personal invite code (the longer
+    /// one), which also names the referrer. A member code works only while that member is active in the gym and their
+    /// account is active. Null for any other code. Whether the gym can take members is the caller's check.
+    /// </summary>
+    Task<JoinTarget?> FindJoinTargetAsync(string code, CancellationToken cancellationToken = default);
+
     /// <summary>True when any gym already uses this join code (across all gyms; used to pick a free code).</summary>
     Task<bool> JoinCodeExistsAsync(string joinCode, CancellationToken cancellationToken = default);
 
@@ -42,6 +49,9 @@ public interface IGymRepository
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
+
+/// <summary>The gym a typed code leads to. <see cref="ReferrerUserId"/> is set for a member's invite code.</summary>
+public sealed record JoinTarget(GymSettings Settings, Guid? ReferrerUserId);
 
 /// <summary>One member's notification switches in one gym.</summary>
 public sealed record MemberNotificationSwitches(bool PushEnabled, bool InAppEnabled);

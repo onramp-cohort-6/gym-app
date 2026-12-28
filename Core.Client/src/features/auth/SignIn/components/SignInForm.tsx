@@ -41,7 +41,9 @@ const validationSchema = z.object({
                 /^\+[\d\s().-]{7,30}$/.test(value.trim()),
             { error: () => i18n.t('signIn.phoneInvalid') },
         ),
-    password: z.string().min(1, { message: 'Please enter your password' }),
+    password: z
+        .string()
+        .min(1, { error: () => i18n.t('signIn.passwordRequired') }),
 })
 
 const SignInForm = (props: SignInFormProps) => {
@@ -115,7 +117,7 @@ const SignInForm = (props: SignInFormProps) => {
                     )}
                 </FormItem>
                 <FormItem
-                    label="Password"
+                    label={t('signIn.password')}
                     invalid={Boolean(errors.password)}
                     errorMessage={errors.password?.message}
                     className={classNames(
@@ -130,7 +132,7 @@ const SignInForm = (props: SignInFormProps) => {
                         render={({ field }) => (
                             <PasswordInput
                                 type="text"
-                                placeholder="Password"
+                                placeholder={t('signIn.password')}
                                 autoComplete="off"
                                 {...field}
                             />
@@ -144,7 +146,7 @@ const SignInForm = (props: SignInFormProps) => {
                     variant="solid"
                     type="submit"
                 >
-                    {isSubmitting ? 'Signing in...' : 'Sign In'}
+                    {t(isSubmitting ? 'signIn.submitting' : 'signIn.submit')}
                 </Button>
             </Form>
         </div>

@@ -52,6 +52,8 @@ void main() {
               'nextSession': {
                 'id': 'x-1',
                 'startsAt': '22122026 15:00:00',
+                'localDate': '22122026',
+                'localStartTime': '17:00',
                 'spotsLeft': 3,
               },
               'isActive': true,

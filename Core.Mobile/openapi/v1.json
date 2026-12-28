@@ -2825,17 +2825,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGuid"
+                  "$ref": "#/components/schemas/BaseResponseOfJoinGymResult"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGuid"
+                  "$ref": "#/components/schemas/BaseResponseOfJoinGymResult"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfGuid"
+                  "$ref": "#/components/schemas/BaseResponseOfJoinGymResult"
                 }
               }
             }
@@ -11715,11 +11715,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Workspace.NotAMember",
-          "Workspace.SoleAdmin"
         ]
       }
     },
@@ -12685,11 +12680,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Message.NotFound",
-          "Message.NotModeratable"
         ]
       }
     },
@@ -12736,10 +12726,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Message.NotFound"
         ]
       }
     },
@@ -19176,42 +19162,6 @@
           }
         }
       },
-      "BaseResponseOfGuid": {
-        "type": "object",
-        "properties": {
-          "payload": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "status": {
-            "type": "boolean"
-          },
-          "message": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "errors": {
-            "type": [
-              "null",
-              "object"
-            ],
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "code": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
       "BaseResponseOfGymDashboardDto": {
         "type": "object",
         "properties": {
@@ -19508,6 +19458,48 @@
               },
               {
                 "$ref": "#/components/schemas/JoinCodeDto"
+              }
+            ]
+          },
+          "status": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BaseResponseOfJoinGymResult": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JoinGymResult"
               }
             ]
           },
@@ -24486,6 +24478,13 @@
           "height": {
             "type": "integer",
             "format": "int32"
+          },
+          "durationSeconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -26080,6 +26079,22 @@
           }
         }
       },
+      "JoinGymResult": {
+        "required": [
+          "gymId",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "gymId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GymMemberStatus"
+          }
+        }
+      },
       "JoinPreviewDto": {
         "required": [
           "gymName",
@@ -27669,6 +27684,8 @@
         "required": [
           "id",
           "startsAt",
+          "localDate",
+          "localStartTime",
           "spotsLeft"
         ],
         "type": "object",
@@ -27681,6 +27698,22 @@
             "pattern": "^\\d{8} \\d{2}:\\d{2}:\\d{2}$",
             "type": "string",
             "description": "UTC timestamp, ddMMyyyy HH:mm:ss"
+          },
+          "localDate": {
+            "pattern": "^\\d{8}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gym-local date, ddMMyyyy"
+          },
+          "localStartTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Gym-local time of day, HH:mm"
           },
           "spotsLeft": {
             "type": "integer",
@@ -32849,7 +32882,8 @@
           "roleLevel",
           "isCurrent",
           "isWorkspaceActive",
-          "kind"
+          "kind",
+          "membershipStatus"
         ],
         "type": "object",
         "properties": {
@@ -32879,6 +32913,9 @@
           },
           "kind": {
             "$ref": "#/components/schemas/WorkspaceKind"
+          },
+          "membershipStatus": {
+            "$ref": "#/components/schemas/GymMemberStatus"
           },
           "displayName": {
             "type": [

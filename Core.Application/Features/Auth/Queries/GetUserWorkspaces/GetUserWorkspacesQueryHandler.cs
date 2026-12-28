@@ -3,6 +3,7 @@ using Core.Application.Common;
 using Core.Application.Common.Authorization;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Features.Gyms.Contracts;
 using Core.Application.Features.Auth.Queries.GetMyWorkspaces;
 
 namespace Core.Application.Features.Auth.Queries.GetUserWorkspaces;
@@ -39,6 +40,7 @@ public sealed class GetUserWorkspacesQueryHandler(
             .Select(m => new WorkspaceMembershipResponse(
                 m.WorkspaceId, m.Workspace.Name, m.RoleId, m.Role.Name, m.Role.Level,
                 m.WorkspaceId == targetUser.LastWorkspaceId, m.Workspace.IsUsable, m.Workspace.Kind,
+                GymMemberStatus.Active,
                 HasDashboardAccess: DashboardAccess.Has(targetUser.IsPlatformAdmin, m.Workspace.Kind, m.RoleId, granting)))
             .ToList();
 
