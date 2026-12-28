@@ -6275,7 +6275,7 @@
         },
         {
           "name": "Update Gym Listing",
-          "description": "Gym admin of the session workspace (handler-gated). Replaces the listing; openingHours and amenities must be empty until M1.21-C. 422 Listing.Incomplete (listing needs city, address and map location), 422 Listing.CityNotAllowed; 403 Workspace.NotAdmin, 403 Gym.NotAGym.",
+          "description": "Gym admin of the session workspace (handler-gated). Replaces the listing; openingHours and amenities replace the stored sets. 422 Listing.Incomplete (listing needs city, address and map location), 422 Listing.CityNotAllowed, 422 Listing.AmenityNotAllowed, 422 Listing.InvalidHours (gym-local HH:mm, at most 3 ranges a day, no overlaps); 403 Workspace.NotAdmin, 403 Gym.NotAGym.",
           "request": {
             "method": "PUT",
             "header": [
@@ -6300,7 +6300,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"isListed\": true,\n  \"description\": \"A friendly gym\",\n  \"city\": \"Beirut\",\n  \"area\": \"Hamra\",\n  \"address\": \"1 Main St\",\n  \"latitude\": 33.8938,\n  \"longitude\": 35.5018,\n  \"showPhone\": false,\n  \"openingHours\": [],\n  \"amenities\": []\n}",
+              "raw": "{\n  \"isListed\": true,\n  \"description\": \"A friendly gym\",\n  \"city\": \"Beirut\",\n  \"area\": \"Hamra\",\n  \"address\": \"1 Main St\",\n  \"latitude\": 33.8938,\n  \"longitude\": 35.5018,\n  \"showPhone\": false,\n  \"openingHours\": [\n    { \"dayOfWeek\": \"Monday\", \"opensAt\": \"06:00\", \"closesAt\": \"22:00\" }\n  ],\n  \"amenities\": [\"Parking\", \"Showers\"]\n}",
               "options": {
                 "raw": {
                   "language": "json"
