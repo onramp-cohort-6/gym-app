@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using NpgsqlTypes;
+using Pgvector;
 
 #nullable disable
 
@@ -27,6 +29,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
+        NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
         modelBuilder.Entity("Core.Domain.Activity.UserActivityEvent", b =>
@@ -571,6 +574,377 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         Date = 1749763200L,
                         UserId = new Guid("00000000-0000-0000-0000-000000000099")
                     });
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AiUsageLog", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("CompletionTokens")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("CostUsd")
+                    .HasPrecision(18, 8)
+                    .HasColumnType("numeric(18,8)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Feature")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<int>("LatencyMs")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int>("PromptTokens")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("Success")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("TraceId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "CreatedAt");
+
+                b.ToTable("AiUsageLogs");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantCitation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ChunkId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("MessageId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Rank")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("Score")
+                    .HasPrecision(9, 6)
+                    .HasColumnType("numeric(9,6)");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ChunkId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("MessageId", "Rank")
+                    .IsUnique();
+
+                b.ToTable("AssistantCitations");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantConversation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Open");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "UserId", "CreatedAt");
+
+                b.ToTable("AssistantConversations");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int?>("CompletionTokens")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Model")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int?>("PromptTokens")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<decimal?>("TopScore")
+                    .HasPrecision(9, 6)
+                    .HasColumnType("numeric(9,6)");
+
+                b.Property<string>("TraceId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("ConversationId", "CreatedAt", "Id");
+
+                b.ToTable("AssistantMessages");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.EscalationRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("AnswerMessageId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("AnsweredAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("AssignedToUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<string>("DraftReply")
+                    .HasColumnType("text");
+
+                b.Property<Guid?>("QuestionMessageId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<Guid>("RequestedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Open");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AnswerMessageId")
+                    .IsUnique();
+
+                b.HasIndex("AssignedToUserId");
+
+                b.HasIndex("ConversationId")
+                    .IsUnique()
+                    .HasFilter("\"Status\" = 'Open'");
+
+                b.HasIndex("QuestionMessageId");
+
+                b.HasIndex("RequestedByUserId");
+
+                b.HasIndex("WorkspaceId", "Status", "CreatedAt");
+
+                b.ToTable("EscalationRequests");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.KnowledgeChunk", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("ChunkIndex")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Guid>("DocumentId")
+                    .HasColumnType("uuid");
+
+                b.Property<Vector>("Embedding")
+                    .IsRequired()
+                    .HasColumnType("vector");
+
+                b.Property<string>("EmbeddingModel")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<NpgsqlTsVector>("SearchText")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("tsvector")
+                    .HasComputedColumnSql("to_tsvector('simple', \"Content\")", true);
+
+                b.Property<int>("TokenCount")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                var index = b.HasIndex("SearchText");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "GIN");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("DocumentId", "ChunkIndex")
+                    .IsUnique();
+
+                b.ToTable("KnowledgeChunks");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.KnowledgeDocument", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Content")
+                    .HasColumnType("text");
+
+                b.Property<string>("ContentHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("CreatedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("IndexedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)");
+
+                b.Property<Guid?>("MediaAssetId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("SourceType")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Draft");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedByUserId");
+
+                b.HasIndex("MediaAssetId");
+
+                b.HasIndex("WorkspaceId", "Status");
+
+                b.ToTable("KnowledgeDocuments");
             });
 
         modelBuilder.Entity("Core.Domain.Audit.ActivityLog", b =>
@@ -6071,6 +6445,142 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Group");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AiUsageLog", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantCitation", b =>
+            {
+                b.HasOne("Core.Domain.Ai.KnowledgeChunk", null)
+                    .WithMany()
+                    .HasForeignKey("ChunkId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Ai.AssistantMessage", null)
+                    .WithMany()
+                    .HasForeignKey("MessageId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantConversation", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantMessage", b =>
+            {
+                b.HasOne("Core.Domain.Ai.AssistantConversation", null)
+                    .WithMany()
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.EscalationRequest", b =>
+            {
+                b.HasOne("Core.Domain.Ai.AssistantMessage", null)
+                    .WithOne()
+                    .HasForeignKey("Core.Domain.Ai.EscalationRequest", "AnswerMessageId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("AssignedToUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Ai.AssistantConversation", null)
+                    .WithMany()
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Ai.AssistantMessage", null)
+                    .WithMany()
+                    .HasForeignKey("QuestionMessageId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("RequestedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.KnowledgeChunk", b =>
+            {
+                b.HasOne("Core.Domain.Ai.KnowledgeDocument", null)
+                    .WithMany()
+                    .HasForeignKey("DocumentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.KnowledgeDocument", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("CreatedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Media.MediaAsset", null)
+                    .WithMany()
+                    .HasForeignKey("MediaAssetId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Core.Domain.Bookings.Booking", b =>
