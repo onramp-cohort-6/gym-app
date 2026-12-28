@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Domain.Gyms;
+using Core.Domain.Identity;
 using Core.Domain.Points;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -33,6 +34,21 @@ public sealed class GymRepository(CoreDbContext dbContext, ITenantScope tenantSc
             .SelectMany(x => x.Profiles.DefaultIfEmpty(), (x, p) => new { x.UserId, Push = p == null || p.PushEnabled, InApp = p == null || p.InAppEnabled })
             .ToListAsync(cancellationToken);
         return rows.GroupBy(r => r.UserId).ToDictionary(g => g.Key, g => new MemberNotificationSwitches(g.First().Push, g.First().InApp));
+    }
+
+    public async Task<IReadOnlyList<Guid>> GetActiveMemberIdsWithPermissionAsync(
+        Guid workspaceId, string permissionName, CancellationToken cancellationToken = default)
+    {
+        // GymBlocks is gym-owned and the caller need not be in this gym: the query names the gym itself.
+        using var bypass = tenantScope.Bypass("join notice: the staff of the gym being asked, without its blocked people");
+        return await dbContext.WorkspaceMemberships
+            .AsNoTracking()
+            .Where(m => m.WorkspaceId == workspaceId && m.IsActive && m.Status == MembershipStatus.Active
+                && m.User.IsActive && !m.User.IsDeleted
+                && m.Role.RolePermissions.Any(rp => rp.Permission.Name == permissionName)
+                && !dbContext.GymBlocks.Any(b => b.WorkspaceId == workspaceId && b.UserId == m.UserId))
+            .Select(m => m.UserId)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<bool> JoinCodeExistsAsync(string joinCode, CancellationToken cancellationToken = default)

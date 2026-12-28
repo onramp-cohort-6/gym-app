@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
@@ -14,7 +15,10 @@ public sealed class JoinGymByCodeCommandHandler(
     IWorkspaceRepository workspaceRepository,
     IWorkspaceMembershipRepository workspaceMembershipRepository,
     IGymBlockRepository blocks,
-    IActivityLogService activityLogService) : IRequestHandler<JoinGymByCodeCommand, Result<JoinGymResult>>
+    IActivityLogService activityLogService,
+    IUserRepository users,
+    IGymNotifier notifier,
+    ILogger<JoinGymByCodeCommandHandler> logger) : IRequestHandler<JoinGymByCodeCommand, Result<JoinGymResult>>
 {
     private static readonly Error AlreadyMember = Error.Conflict("Gym.AlreadyMember", "You already have a membership in this gym.");
     private static readonly Error InvalidCode = Error.NotFound("Gym.InvalidJoinCode", "This join code is not valid.");
@@ -47,7 +51,11 @@ public sealed class JoinGymByCodeCommandHandler(
             return Result<JoinGymResult>.Failure(outcome.Error);
 
         if (outcome.Value.Created is { } membership)
+        {
             await NewGymMembership.LogAsync(activityLogService, membership, cancellationToken);
+            if (membership.Status == MembershipStatus.Pending)
+                await JoinRequestNotices.TellStaffAsync(gymRepository, users, notifier, logger, membership);
+        }
 
         return Result<JoinGymResult>.Success(new JoinGymResult(workspace.Id, outcome.Value.Status));
     }

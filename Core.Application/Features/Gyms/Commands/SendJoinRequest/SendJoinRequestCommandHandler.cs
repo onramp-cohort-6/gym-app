@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
@@ -13,7 +14,10 @@ public sealed class SendJoinRequestCommandHandler(
     IGymRepository gymRepository,
     IWorkspaceMembershipRepository memberships,
     IGymBlockRepository blocks,
-    IActivityLogService activityLog) : IRequestHandler<SendJoinRequestCommand, Result<MyJoinRequestDto>>
+    IActivityLogService activityLog,
+    IUserRepository users,
+    IGymNotifier notifier,
+    ILogger<SendJoinRequestCommandHandler> logger) : IRequestHandler<SendJoinRequestCommand, Result<MyJoinRequestDto>>
 {
     private static readonly Error AlreadyMember = Error.Conflict("Gym.AlreadyMember", "You already have a membership in this gym.");
 
@@ -44,7 +48,10 @@ public sealed class SendJoinRequestCommandHandler(
 
         var (membership, created) = outcome.Value;
         if (created)
+        {
             await NewGymMembership.LogAsync(activityLog, membership, cancellationToken);
+            await JoinRequestNotices.TellStaffAsync(gymRepository, users, notifier, logger, membership);
+        }
 
         return Result<MyJoinRequestDto>.Success(JoinRequestMapping.ToDto(membership, gym.Name, gym.LogoUrl));
     }
