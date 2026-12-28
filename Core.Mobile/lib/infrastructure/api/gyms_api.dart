@@ -42,6 +42,14 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
 export 'package:gymhive/infrastructure/api/generated/platform/exports.dart'
     show WorkspaceMembershipResponse;
 
+/// What `POST /gyms/join` answered: the gym and whether staff still have to approve the member.
+class JoinAnswer {
+  const JoinAnswer({required this.gymId, required this.pending});
+
+  final String gymId;
+  final bool pending;
+}
+
 /// One gym of the member and whether staff have not approved the join yet.
 class MyGymEntry {
   const MyGymEntry({required this.gym, required this.pending});
@@ -53,12 +61,12 @@ class MyGymEntry {
 /// The member's gyms and gym profile (M1). Every method throws [ApiException] on failure.
 ///
 /// Serves:
-/// - `JoinGymRepository` (#71): `preview` is [preview], `join` is [join], which answers `{ gymId, status }`
-///   ([JoinGymResult.isPendingApproval] tells a waiting request from a joined gym). `requestStatus` still has no route.
+/// - `JoinGymRepository` (#505): `join` is [join]. There is no preview step in the app yet, so [preview] is unused.
+///   `requestStatus` has no route yet.
 /// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). Every row has a
 ///   `membershipStatus`: a gym whose request still waits is `Pending` ([MyGymRow.isPendingApproval], #268) and
 ///   cannot be entered. [myGymEntries] reads the same field from the raw answer, so it also works with a server
-///   from before #539. `switchTo` waits for the sign-in item (native refresh tokens).
+///   from before #539.
 /// - `LeaveGymRepository.leave` (#82) through [leave]. It always leaves the SESSION gym; the next gym comes from
 ///   [myGyms] afterwards. `currentGym` is a row of [myGyms].
 /// - `InviteRepository.myCode` (#83) through [inviteCode].
@@ -81,14 +89,35 @@ class GymsApi {
     ),
   );
 
-  /// Joins with a gym code or a member invite code. Answers the gym (workspace) id and where the membership
-  /// stands: Pending while the gym needs approval, else Active. 404 `Gym.InvalidJoinCode`, 409
-  /// `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed`.
-  Future<JoinGymResult> join(String code) => guard(
-    () async => requirePayload(
-      (await _gym.gymsJoin(body: JoinGymByCodeCommand(code: code))).payload,
-    ),
-  );
+  /// Joins with a gym code (`POST /gyms/join`, no preview step). 404 `Gym.InvalidJoinCode`, 409
+  /// `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed`, 429 after 5 tries in a minute.
+  ///
+  /// Read by hand, not through the generated client, so it works with both answers of the route: a bare gym id
+  /// (before join approval, #267) and `{ gymId, status }` (after it). A bare id means the member is in.
+  Future<JoinAnswer> join(String code) => guard(() async {
+    final response = await _dio.post<Object?>(
+      '/api/v1/Gyms/join',
+      data: {'code': code},
+    );
+    final body = response.data;
+    final payload = body is Map ? body['payload'] : null;
+    if (payload is String && payload.isNotEmpty) {
+      return JoinAnswer(gymId: payload, pending: false);
+    }
+    if (payload is Map) {
+      final gymId = payload['gymId'];
+      final status = payload['status'];
+      if (gymId is String && gymId.isNotEmpty && status is String) {
+        switch (status.toLowerCase()) {
+          case 'pending':
+            return JoinAnswer(gymId: gymId, pending: true);
+          case 'active':
+            return JoinAnswer(gymId: gymId, pending: false);
+        }
+      }
+    }
+    throw const ApiException(kind: ApiFailureKind.unreadable);
+  });
 
   /// Every gym the member belongs to or waits to join, the session gym marked `isCurrent`. A gym whose request
   /// is still Pending is listed too; it cannot be entered.

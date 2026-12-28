@@ -46,28 +46,51 @@ void main() {
     final api = apiContainer(adapter).read(gymsApiProvider);
 
     final preview = await api.preview('ABCD2345');
-    final joined = await api.join('ABCD2345');
+    final answer = await api.join('ABCD2345');
 
     final [first, second] = adapter.requests;
     expect(first.path, '/api/v1/gyms/join/preview');
     expect(jsonDecode(first.data as String), {'code': 'ABCD2345'});
     expect(second.path, '/api/v1/Gyms/join');
-    expect(jsonDecode(second.data as String), {'code': 'ABCD2345'});
+    expect(second.data, {'code': 'ABCD2345'});
     expect(preview.codeKind, JoinCodeKind.member);
     expect(preview.requiresApproval, isTrue);
-    expect(joined.gymId, 'g-1');
-    expect(joined.status, GymMemberStatus.pending);
-    expect(joined.isPendingApproval, isTrue);
+    expect(answer.gymId, 'g-1');
+    expect(answer.pending, isTrue);
   });
 
-  test('a join that needs no approval answers Active', () async {
-    final adapter = okAdapter((_, _) => {'gymId': 'g-2', 'status': 'Active'});
+  test(
+    'join reads both answers: a bare gym id and gym id with status',
+    () async {
+      Future<JoinAnswer> joinAnswering(Object payload) =>
+          apiContainer(okAdapter((_, _) => payload))
+              .read(gymsApiProvider)
+              .join('ABCD2345');
 
-    final joined = await apiContainer(adapter).read(gymsApiProvider).join('X');
+      final pending = await joinAnswering({
+        'gymId': 'g-2',
+        'status': 'Pending',
+      });
+      final active = await joinAnswering({'gymId': 'g-3', 'status': 'Active'});
+      final bare = await joinAnswering('g-5');
 
-    expect(joined.gymId, 'g-2');
-    expect(joined.isPendingApproval, isFalse);
-  });
+      expect((pending.gymId, pending.pending), ('g-2', true));
+      expect((active.gymId, active.pending), ('g-3', false));
+      // A bare gym id (the answer before join approval) means the member is in.
+      expect((bare.gymId, bare.pending), ('g-5', false));
+      // A status the app does not know is never guessed.
+      await expectLater(
+        joinAnswering({'gymId': 'g-4', 'status': 'Other'}),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.kind,
+            'kind',
+            ApiFailureKind.unreadable,
+          ),
+        ),
+      );
+    },
+  );
 
   test('my gyms come from the starter my-workspaces route', () async {
     final adapter = okAdapter(
