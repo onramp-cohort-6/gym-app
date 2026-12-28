@@ -109,17 +109,32 @@ class GymSwitcherPage extends ConsumerWidget {
   }
 }
 
-/// Opens the public gym directory.
+/// Opens the public gym directory, and under it the waiting requests.
 class _BrowseGymsButton extends StatelessWidget {
   const _BrowseGymsButton();
 
   @override
-  Widget build(BuildContext context) => AppButton(
-    label: AppLocalizations.of(context).screenBrowseGyms,
-    icon: Symbols.search,
-    variant: AppButtonVariant.secondary,
-    onPressed: () => context.push(AppRoutes.directory),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.sm,
+      children: [
+        AppButton(
+          label: l10n.screenBrowseGyms,
+          icon: Symbols.search,
+          variant: AppButtonVariant.secondary,
+          onPressed: () => context.push(AppRoutes.directory),
+        ),
+        AppButton(
+          label: l10n.screenJoinRequests,
+          icon: Symbols.hourglass_top,
+          variant: AppButtonVariant.secondary,
+          onPressed: () => context.push(AppRoutes.joinRequests),
+        ),
+      ],
+    );
+  }
 }
 
 class _LoadingList extends StatelessWidget {

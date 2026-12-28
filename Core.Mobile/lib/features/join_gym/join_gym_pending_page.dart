@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/join_gym/join_gym_models.dart';
 import 'package:gymhive/features/join_gym/join_gym_providers.dart';
 import 'package:gymhive/kit/kit.dart';
@@ -96,6 +98,10 @@ class _JoinGymPendingPageState extends ConsumerState<JoinGymPendingPage> {
                   isLoading: _isChecking,
                   onPressed: _check,
                 ),
+              TextButton(
+                onPressed: () => context.push(AppRoutes.joinRequests),
+                child: Text(l10n.screenJoinRequests),
+              ),
             ],
           ),
         ),

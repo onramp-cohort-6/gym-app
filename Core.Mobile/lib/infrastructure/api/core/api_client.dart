@@ -181,7 +181,10 @@ class _RenewInterceptor extends Interceptor {
     if (tokens is! RefreshableTokenProvider ||
         err.response?.statusCode != 401 ||
         sent is! String ||
-        request.extra[_retried] == true) {
+        request.extra[_retried] == true ||
+        // A wrong verification code answers 401 too. Sending it again would use
+        // a second of the few guesses the server allows.
+        ApiException.fromDio(err).code == 'Auth.InvalidVerificationCode') {
       return handler.next(err);
     }
     try {
