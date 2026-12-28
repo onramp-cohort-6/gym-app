@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces;
 using Core.Domain.Activity;
+using Core.Domain.Ai;
 using Core.Domain.Audit;
 using Core.Domain.Bookings;
 using Core.Domain.Changelog;
@@ -132,8 +133,19 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<PostLike> PostLikes => Set<PostLike>();
     public DbSet<CommentLike> CommentLikes => Set<CommentLike>();
     public DbSet<StoryView> StoryViews => Set<StoryView>();
+    public DbSet<KnowledgeDocument> KnowledgeDocuments => Set<KnowledgeDocument>();
+    public DbSet<KnowledgeChunk> KnowledgeChunks => Set<KnowledgeChunk>();
+    public DbSet<AssistantConversation> AssistantConversations => Set<AssistantConversation>();
+    public DbSet<AssistantMessage> AssistantMessages => Set<AssistantMessage>();
+    public DbSet<AssistantCitation> AssistantCitations => Set<AssistantCitation>();
+    public DbSet<EscalationRequest> EscalationRequests => Set<EscalationRequest>();
+    public DbSet<AiUsageLog> AiUsageLogs => Set<AiUsageLog>();
     public DbSet<Level> Levels => Set<Level>();
     public DbSet<Badge> Badges => Set<Badge>();
+
+    // Here rather than at each place that builds the options: every context maps the pgvector columns.
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        => optionsBuilder.UseNpgsql(npgsql => npgsql.UseVector());
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -141,6 +153,8 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
 
         // Case-insensitive text for Users.Email.
         modelBuilder.HasPostgresExtension("citext");
+        // Embeddings of the knowledge base.
+        modelBuilder.HasPostgresExtension("vector");
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CoreDbContext).Assembly);
 
