@@ -39,10 +39,12 @@ class _Server {
     _message('m0', 'Welcome to the gym', sentAt: '19122026 09:00:00'),
   ];
   bool failSend = false;
+  bool failProfile = false;
 
   ResponseBody call(RequestOptions r) {
     final p = r.path;
     if (p == '/api/v1/me/profile') {
+      if (failProfile) return emptyBody(500);
       return jsonBody(
         200,
         ok({
@@ -250,6 +252,55 @@ void main() {
       adapter.requests.skip(before).where((r) => r.path.endsWith('/messages')),
       isEmpty,
     );
+  });
+
+  testWidgets('a message is not marked read while another tab is open', (
+    tester,
+  ) async {
+    final server = _Server();
+    final (adapter, hub) = await _open(tester, server);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(GymhiveApp)),
+    );
+    container.read(routerProvider).go(AppRoutes.profile);
+    await tester.pumpAndSettle();
+    adapter.requests.clear();
+    server.messages = [
+      _message('m3', 'Class moved to seven', sentAt: '21122026 09:00:00'),
+      ...server.messages,
+    ];
+    hub.send(RealtimeEventType.messageCreated, {'conversationId': 'c1'});
+    await tester.pumpAndSettle();
+    expect(
+      _calls(adapter, 'PUT'),
+      isNot(contains('/api/v1/conversations/c1/read')),
+    );
+
+    container.read(routerProvider).go(AppRoutes.generalChannel);
+    await tester.pumpAndSettle();
+    expect(_calls(adapter, 'PUT'), contains('/api/v1/conversations/c1/read'));
+  });
+
+  testWidgets('an older message hidden by staff loses its text', (
+    tester,
+  ) async {
+    final server = _Server()..nextCursor = 'next';
+    final (_, hub) = await _open(tester, server);
+    await tester.tap(find.text('Load earlier messages'));
+    await tester.pumpAndSettle();
+    hub.send(RealtimeEventType.messageDeleted, {
+      'conversationId': 'c1',
+      'messageId': 'm0',
+      'status': 'Hidden',
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome to the gym'), findsNothing);
+    expect(find.text('This message was deleted.'), findsOneWidget);
+  });
+
+  testWidgets('a failed load offers Try again at once', (tester) async {
+    await _open(tester, _Server()..failProfile = true);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('the Arabic channel is right-to-left and does not overflow', (

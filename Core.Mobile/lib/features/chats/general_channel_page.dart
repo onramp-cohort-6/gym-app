@@ -11,11 +11,24 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The gym's General channel: text messages from every member of the gym.
-class GeneralChannelPage extends ConsumerWidget {
+class GeneralChannelPage extends ConsumerStatefulWidget {
   const GeneralChannelPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GeneralChannelPage> createState() => _GeneralChannelPageState();
+}
+
+class _GeneralChannelPageState extends ConsumerState<GeneralChannelPage> {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Off while another tab is selected or a screen covers this one.
+    final isVisible = TickerMode.valuesOf(context).enabled;
+    ref.read(channelProvider.notifier).setVisible(isVisible: isVisible);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final channel = ref.watch(channelProvider);
     final notifier = ref.read(channelProvider.notifier);

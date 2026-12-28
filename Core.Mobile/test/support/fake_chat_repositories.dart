@@ -129,7 +129,7 @@ class FakeChannelRepository implements ChannelRepository {
   final Duration? echoAfter;
   final bool failSend;
   final List<ChatMessage> _messages;
-  final _controller = StreamController<void>.broadcast();
+  final _controller = StreamController<String?>.broadcast();
   int _next = 100;
 
   static List<ChatMessage> _sample(DateTime now) => [
@@ -167,7 +167,6 @@ class FakeChannelRepository implements ChannelRepository {
       conversationId: 'general',
       messages: List.of(_messages),
       isMuted: store.muted.contains('general'),
-      lastReadAt: _messages[1].sentAt,
     );
   }
 
@@ -231,5 +230,5 @@ class FakeChannelRepository implements ChannelRepository {
   }
 
   @override
-  Stream<void> changes(String conversationId) => _controller.stream;
+  Stream<String?> changes(String conversationId) => _controller.stream;
 }

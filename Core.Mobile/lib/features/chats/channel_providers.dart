@@ -24,6 +24,8 @@ final channelRepositoryProvider = Provider<ChannelRepository>((ref) {
 final channelProvider =
     AsyncNotifierProvider.autoDispose<ChannelNotifier, ChannelState>(
       ChannelNotifier.new,
+      // The page has its own "Try again".
+      retry: (_, _) => null,
     );
 
 /// Why a send did not go through.
@@ -33,21 +35,63 @@ class ChannelNotifier extends AsyncNotifier<ChannelState> {
   bool _isRefreshing = false;
   bool _refreshAgain = false;
 
+  /// Counts the channels read. This object outlives a gym switch, so an answer
+  /// that arrives later checks it still has its channel.
+  int _chat = 0;
+
+  /// The tabs stay alive, so a message is read only while the page is seen.
+  bool _isVisible = true;
+  bool _hasUnseen = false;
+
   ChannelRepository get _repository => ref.read(channelRepositoryProvider);
 
   @override
   Future<ChannelState> build() async {
+    _chat++;
+    _hasUnseen = false;
     // The channel belongs to one gym: a switch rebuilds it for the new gym.
     ref.watch(activeGymIdProvider);
     final repository = ref.watch(channelRepositoryProvider);
     final loaded = await repository.load();
-    final live = repository.changes(loaded.conversationId).listen((_) {
+    final live = repository.changes(loaded.conversationId).listen((removed) {
+      if (removed != null) _markDeleted(removed);
       unawaited(_refresh());
     });
     ref.onDispose(live.cancel);
     // Opening the channel reads it.
-    unawaited(_markRead(loaded.conversationId));
+    _readIfSeen(loaded.conversationId);
     return loaded;
+  }
+
+  /// Told by the page: false while another tab or screen covers it.
+  void setVisible({required bool isVisible}) {
+    _isVisible = isVisible;
+    final current = state.value;
+    if (isVisible && _hasUnseen && current != null) {
+      _hasUnseen = false;
+      unawaited(_markRead(current.conversationId));
+    }
+  }
+
+  void _readIfSeen(String id) {
+    if (_isVisible) {
+      unawaited(_markRead(id));
+    } else {
+      _hasUnseen = true;
+    }
+  }
+
+  void _markDeleted(String messageId) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(
+      current.copyWith(
+        messages: [
+          for (final m in current.messages)
+            m.id == messageId ? m.asDeleted() : m,
+        ],
+      ),
+    );
   }
 
   Future<void> _markRead(String id) async {
@@ -73,10 +117,14 @@ class ChannelNotifier extends AsyncNotifier<ChannelState> {
     try {
       do {
         _refreshAgain = false;
+        final chat = _chat;
         final current = state.value;
         if (current == null) return;
         final page = await _repository.latest(current.conversationId);
-        final latest = ref.mounted ? state.value : null;
+        if (!ref.mounted) return;
+        // The gym changed while this was read.
+        if (chat != _chat) continue;
+        final latest = state.value;
         if (latest == null) return;
         final known = {for (final m in latest.messages) m.id};
         final isJoined = page.messages.any((m) => known.contains(m.id));
@@ -93,7 +141,7 @@ class ChannelNotifier extends AsyncNotifier<ChannelState> {
                 ),
         );
         if (page.messages.any((m) => !m.isMine && !known.contains(m.id))) {
-          unawaited(_markRead(latest.conversationId));
+          _readIfSeen(latest.conversationId);
         }
       } while (_refreshAgain);
     } on ApiException {
@@ -124,9 +172,10 @@ class ChannelNotifier extends AsyncNotifier<ChannelState> {
       return true;
     }
     state = AsyncData(current.copyWith(isLoadingOlder: true));
+    final chat = _chat;
     try {
       final page = await _repository.older(current.conversationId, cursor);
-      if (!ref.mounted) return true;
+      if (!ref.mounted || chat != _chat) return true;
       final latest = state.value ?? current;
       state = AsyncData(
         latest.copyWith(
@@ -137,7 +186,7 @@ class ChannelNotifier extends AsyncNotifier<ChannelState> {
       );
       return true;
     } on ApiException {
-      if (!ref.mounted) return true;
+      if (!ref.mounted || chat != _chat) return true;
       state = AsyncData(
         (state.value ?? current).copyWith(isLoadingOlder: false),
       );
@@ -151,9 +200,10 @@ class ChannelNotifier extends AsyncNotifier<ChannelState> {
     if (body.isEmpty || body.length > messageMaxLength || current == null) {
       return SendResult.failed;
     }
+    final chat = _chat;
     try {
       final message = await _repository.send(current.conversationId, body);
-      if (!ref.mounted) return SendResult.sent;
+      if (!ref.mounted || chat != _chat) return SendResult.sent;
       final latest = state.value ?? current;
       state = AsyncData(
         // The live event may have brought it already.
@@ -169,22 +219,13 @@ class ChannelNotifier extends AsyncNotifier<ChannelState> {
   Future<bool> delete(String messageId) async {
     final current = state.value;
     if (current == null) return false;
+    final chat = _chat;
     try {
       await _repository.deleteMessage(current.conversationId, messageId);
     } on Object {
       return false;
     }
-    final latest = ref.mounted ? state.value : null;
-    if (latest != null) {
-      state = AsyncData(
-        latest.copyWith(
-          messages: [
-            for (final m in latest.messages)
-              m.id == messageId ? m.asDeleted() : m,
-          ],
-        ),
-      );
-    }
+    if (ref.mounted && chat == _chat) _markDeleted(messageId);
     return true;
   }
 
@@ -192,12 +233,13 @@ class ChannelNotifier extends AsyncNotifier<ChannelState> {
     final current = state.value;
     if (current == null) return false;
     final muted = !current.isMuted;
+    final chat = _chat;
     try {
       await _repository.setMuted(current.conversationId, muted: muted);
     } on Object {
       return false;
     }
-    if (!ref.mounted) return true;
+    if (!ref.mounted || chat != _chat) return true;
     state = AsyncData((state.value ?? current).copyWith(isMuted: muted));
     // The list shows the muted icon and no badge count.
     ref.invalidate(conversationsProvider);

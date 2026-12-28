@@ -29,5 +29,6 @@ abstract interface class ChannelRepository {
   Future<void> setMuted(String conversationId, {required bool muted});
 
   /// Fires when the channel changed on the server (a message came or went).
-  Stream<void> changes(String conversationId);
+  /// The value is the message that was deleted or hidden, when it was one.
+  Stream<String?> changes(String conversationId);
 }

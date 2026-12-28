@@ -127,7 +127,7 @@ class RealChannelRepository implements ChannelRepository {
       _api.setMuted(conversationId, muted: muted);
 
   @override
-  Stream<void> changes(String conversationId) => _events
+  Stream<String?> changes(String conversationId) => _events
       .where(
         (e) =>
             e.type == RealtimeEventType.refresh ||
@@ -135,5 +135,11 @@ class RealChannelRepository implements ChannelRepository {
                     e.type == RealtimeEventType.messageDeleted) &&
                 e.conversationId == conversationId),
       )
-      .map((_) {});
+      .map(
+        (e) =>
+            e.type == RealtimeEventType.messageDeleted &&
+                e.payload['status'] != 'Sent'
+            ? e.payload['messageId'] as String?
+            : null,
+      );
 }

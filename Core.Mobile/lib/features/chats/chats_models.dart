@@ -89,14 +89,12 @@ class ChatMessage {
   );
 }
 
-/// The open channel: its messages (oldest first), where the member stopped
-/// reading, and whether it is muted.
+/// The open channel: its messages (oldest first) and whether it is muted.
 class ChannelState {
   const ChannelState({
     required this.conversationId,
     required this.messages,
     required this.isMuted,
-    this.lastReadAt,
     this.nextCursor,
     this.isLoadingOlder = false,
   });
@@ -104,9 +102,6 @@ class ChannelState {
   final String conversationId;
   final List<ChatMessage> messages;
   final bool isMuted;
-
-  /// Messages from others after this are unread (`LastReadAt`).
-  final DateTime? lastReadAt;
 
   /// More messages before the oldest one here.
   final String? nextCursor;
@@ -121,7 +116,6 @@ class ChannelState {
     conversationId: conversationId,
     messages: messages ?? this.messages,
     isMuted: isMuted ?? this.isMuted,
-    lastReadAt: lastReadAt,
     nextCursor: nextCursor == null ? this.nextCursor : nextCursor(),
     isLoadingOlder: isLoadingOlder ?? this.isLoadingOlder,
   );
