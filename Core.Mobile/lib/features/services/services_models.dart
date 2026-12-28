@@ -1,3 +1,6 @@
+import 'package:gymhive/infrastructure/api/bookings_api.dart'
+    show GymDate, GymTime;
+
 /// A group class or a one-to-one session (stub `ServiceKind`).
 enum ServiceKind { groupClass, personal }
 
@@ -31,7 +34,7 @@ class Service {
     required this.kind,
     required this.durationMinutes,
     required this.requiresApproval,
-    required this.currency,
+    this.currency,
     this.description,
     this.price,
     this.coaches = const [],
@@ -46,19 +49,45 @@ class Service {
   final int durationMinutes;
   final double? price;
 
-  /// The gym's currency code (`Workspace.Currency`).
-  final String currency;
+  /// The gym's currency code (`Workspace.Currency`); null while the app cannot read it, then the price shows as a
+  /// plain number.
+  final String? currency;
   final bool requiresApproval;
   final List<Coach> coaches;
   final String? spaceName;
-  final ServiceSession? nextSession;
+  final NextSession? nextSession;
 }
 
-/// One bookable occurrence of a service (stub `ServiceSessionDto`). The time
-/// is the gym's wall-clock time.
+/// The next session of a service on the list (`NextSessionDto`). The API gives only the real start (UTC), so it is
+/// shown in the phone's time zone.
+class NextSession {
+  const NextSession({
+    required this.id,
+    required this.startsAt,
+    required this.spotsLeft,
+  });
+
+  final String id;
+  final DateTime startsAt;
+  final int spotsLeft;
+}
+
+/// One page of services and the cursor of the next one (null on the last).
+class ServicePage {
+  const ServicePage({required this.items, this.nextCursor});
+
+  final List<Service> items;
+  final String? nextCursor;
+}
+
+/// One bookable occurrence of a service (`ServiceSessionDto`). [date] and [time] are the gym's wall clock: they are
+/// shown as they are and never become a [DateTime]. [startsAt] is the real start (UTC), only for ordering and for
+/// telling that a session has started.
 class ServiceSession {
   const ServiceSession({
     required this.id,
+    required this.date,
+    required this.time,
     required this.startsAt,
     required this.capacity,
     required this.spotsLeft,
@@ -68,13 +97,15 @@ class ServiceSession {
   });
 
   final String id;
+  final GymDate date;
+  final GymTime time;
   final DateTime startsAt;
   final int capacity;
   final int spotsLeft;
   final Coach? coach;
   final String? spaceName;
 
-  /// Set when the member already has a booking for this session.
+  /// Set when the member already has an open booking for this session.
   final BookingStatus? myBookingStatus;
 
   bool get isFull => spotsLeft <= 0;
@@ -88,20 +119,32 @@ class BookingCreated {
     required this.id,
     required this.status,
     required this.serviceName,
-    required this.startsAt,
+    required this.date,
+    required this.time,
   });
 
   final String id;
   final BookingStatus status;
   final String serviceName;
-  final DateTime startsAt;
+
+  /// The gym's wall clock, shown as it is.
+  final GymDate date;
+  final GymTime time;
 }
 
-enum BookingFailure { sessionFull, alreadyBooked, notBookable, network }
+enum BookingFailure { sessionFull, alreadyBooked, notBookable, network, other }
 
 class BookingException implements Exception {
   const BookingException(this.failure);
   final BookingFailure failure;
+}
+
+/// One page of the member's bookings and the cursor of the next one (null on the last).
+class BookingPage {
+  const BookingPage({required this.items, this.nextCursor});
+
+  final List<MyBooking> items;
+  final String? nextCursor;
 }
 
 /// The three lists on My bookings (stub `MyBookingView`).
@@ -116,6 +159,8 @@ class MyBooking {
     required this.status,
     required this.serviceName,
     required this.kind,
+    required this.date,
+    required this.time,
     required this.startsAt,
     required this.canWithdraw,
     required this.canCancel,
@@ -130,6 +175,10 @@ class MyBooking {
   final ServiceKind kind;
   final String? coachName;
   final String? spaceName;
+
+  /// The gym's wall clock, shown as it is. [startsAt] is the real start (UTC), only for ordering.
+  final GymDate date;
+  final GymTime time;
   final DateTime startsAt;
   final String? note;
   final bool canWithdraw;
@@ -140,6 +189,8 @@ class MyBooking {
     status: next,
     serviceName: serviceName,
     kind: kind,
+    date: date,
+    time: time,
     startsAt: startsAt,
     coachName: coachName,
     spaceName: spaceName,

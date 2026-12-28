@@ -7,6 +7,8 @@ import 'package:gymhive/features/services/services_providers.dart';
 import 'package:gymhive/features/services/services_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_bookings_repository.dart';
+
 final _now = DateTime(2030, 1, 1, 5);
 
 class _Failing extends FakeServicesRepository {
@@ -22,11 +24,20 @@ Future<void> openBookings(
   String language = 'en',
   String route = AppRoutes.bookings,
 }) async {
+  final fake =
+      repository ?? FakeServicesRepository(latency: Duration.zero, now: _now);
   final container = ProviderContainer(
     overrides: [
-      servicesRepositoryProvider.overrideWithValue(
-        repository ?? FakeServicesRepository(latency: Duration.zero, now: _now),
+      servicesRepositoryProvider.overrideWithValue(fake),
+      bookingsRepositoryProvider.overrideWithValue(
+        FakeBookingsRepository(
+          fake is FakeServicesRepository
+              ? fake
+              : FakeServicesRepository(latency: Duration.zero, now: _now),
+        ),
       ),
+      // Withdraw and cancel are connected by #511; these tests run them on the fake.
+      bookingActionsAvailableProvider.overrideWithValue(true),
     ],
   );
   addTearDown(container.dispose);

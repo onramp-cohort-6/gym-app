@@ -47,6 +47,7 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bookings = ref.watch(myBookingsProvider(_view));
+    final canChange = ref.watch(bookingActionsAvailableProvider);
     return Scaffold(
       appBar: AppTopBar(title: l10n.screenMyBookings),
       body: SafeArea(
@@ -68,7 +69,7 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
             ),
             Expanded(
               child: switch (bookings) {
-                AsyncData(:final value) when value.isEmpty =>
+                AsyncData(:final value) when value.items.isEmpty =>
                   AppStateView.empty(
                     icon: Symbols.event_busy,
                     title: l10n.bookingsEmptyTitle,
@@ -86,15 +87,26 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                   children: [
                     AppBanner(message: l10n.bookingsAttendanceInfo),
                     const SizedBox(height: AppSpacing.md),
-                    for (final booking in value) ...[
+                    for (final booking in value.items) ...[
                       BookingCard(
                         booking: booking,
-                        onWithdraw: () => _change(booking, withdraw: true),
-                        onRequestCancel: () =>
-                            _change(booking, withdraw: false),
+                        onWithdraw: canChange
+                            ? () => _change(booking, withdraw: true)
+                            : null,
+                        onRequestCancel: canChange
+                            ? () => _change(booking, withdraw: false)
+                            : null,
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ],
+                    if (value.nextCursor != null)
+                      AppButton(
+                        label: l10n.bookingsLoadMore,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: ref
+                            .read(myBookingsProvider(_view).notifier)
+                            .loadMore,
+                      ),
                   ],
                 ),
                 AsyncError() => AppStateView.error(

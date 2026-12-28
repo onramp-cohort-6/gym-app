@@ -6,6 +6,7 @@ import 'package:gymhive/features/services/sections/session_tile.dart';
 import 'package:gymhive/features/services/services_format.dart';
 import 'package:gymhive/features/services/services_models.dart';
 import 'package:gymhive/features/services/services_providers.dart';
+import 'package:gymhive/infrastructure/api/bookings_api.dart' show GymDate;
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +24,7 @@ class BookSessionPage extends ConsumerStatefulWidget {
 class _BookSessionPageState extends ConsumerState<BookSessionPage> {
   final _note = TextEditingController();
   String? _coachId;
-  DateTime? _day;
+  GymDate? _day;
   String? _sessionId;
 
   @override
@@ -31,8 +32,6 @@ class _BookSessionPageState extends ConsumerState<BookSessionPage> {
     _note.dispose();
     super.dispose();
   }
-
-  DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
 
   @override
   Widget build(BuildContext context) {
@@ -90,11 +89,11 @@ class _BookSessionPageState extends ConsumerState<BookSessionPage> {
       for (final s in all)
         if (_coachId == null || s.coach?.id == _coachId) s,
     ];
-    final days = {for (final s in byCoach) _dayOf(s.startsAt)}.toList()..sort();
+    final days = {for (final s in byCoach) s.date}.toList()..sort();
     final day = days.contains(_day) ? _day : (days.isEmpty ? null : days.first);
     final slots = [
       for (final s in byCoach)
-        if (day != null && _dayOf(s.startsAt) == day) s,
+        if (day != null && s.date == day) s,
     ];
     final selected = slots.where((s) => s.id == _sessionId).firstOrNull;
 
@@ -146,7 +145,7 @@ class _BookSessionPageState extends ConsumerState<BookSessionPage> {
             children: [
               for (final d in days)
                 AppFilterChip(
-                  label: dayText(context, d),
+                  label: gymDayText(context, d),
                   isSelected: d == day,
                   onSelected: (_) => setState(() {
                     _day = d;
@@ -170,7 +169,7 @@ class _BookSessionPageState extends ConsumerState<BookSessionPage> {
             AppCard(
               child: Text(
                 l10n.bookSelectedSlot(
-                  dayAndTimeText(context, selected.startsAt),
+                  gymDayAndTimeText(context, selected.date, selected.time),
                 ),
                 style: textTheme.titleSmall,
               ),
@@ -192,6 +191,7 @@ class _BookSessionPageState extends ConsumerState<BookSessionPage> {
                 BookingFailure.alreadyBooked => l10n.bookErrorAlreadyBooked,
                 BookingFailure.notBookable => l10n.bookErrorNotBookable,
                 BookingFailure.network => l10n.bookErrorNetwork,
+                BookingFailure.other => l10n.errorMessage,
               },
               status: AppStatus.error,
             ),

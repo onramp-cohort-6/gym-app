@@ -1,16 +1,9 @@
 import 'package:gymhive/features/services/services_models.dart';
+import 'package:gymhive/infrastructure/api/bookings_api.dart'
+    show GymDate, GymTime;
 
-/// `GET /services`, `GET /services/{id}`, `GET /services/{id}/sessions` and
-/// `POST /bookings` (S0.3 stubs).
+/// the withdraw and cancel calls (still stubs, #511). The services are `ServiceCatalogRepository`, the sessions `SessionsRepository`, booking and My bookings `BookingsRepository`.
 abstract interface class ServicesRepository {
-  Future<List<Service>> services();
-  Future<Service> service(String id);
-  Future<List<ServiceSession>> sessions(String serviceId);
-  Future<BookingCreated> book(String sessionId, {String? note});
-
-  /// `GET /me/bookings?view=`.
-  Future<List<MyBooking>> myBookings(MyBookingView view);
-
   /// `POST /bookings/{id}/withdraw`: only while Requested.
   Future<void> withdraw(String bookingId);
 
@@ -29,6 +22,9 @@ class FakeServicesRepository implements ServicesRepository {
 
   final Duration latency;
   final DateTime _now;
+
+  static GymDate _dateOf(DateTime d) => GymDate(d.year, d.month, d.day);
+  static GymTime _timeOf(DateTime d) => GymTime(d.hour, d.minute);
 
   static const _nadia = Coach(
     id: 'c1',
@@ -94,7 +90,9 @@ class FakeServicesRepository implements ServicesRepository {
       serviceName: name,
       kind: kind,
       coachName: coach,
-      startsAt: _now.add(offset),
+      date: _dateOf(_now.add(offset)),
+      time: _timeOf(_now.add(offset)),
+      startsAt: _now.add(offset).toUtc(),
       canWithdraw: status == BookingStatus.requested,
       canCancel: status == BookingStatus.approved,
     );
@@ -192,7 +190,9 @@ class FakeServicesRepository implements ServicesRepository {
         sessions.add(
           ServiceSession(
             id: id,
-            startsAt: startsAt,
+            date: GymDate(startsAt.year, startsAt.month, startsAt.day),
+            time: GymTime(startsAt.hour, startsAt.minute),
+            startsAt: startsAt.toUtc(),
             capacity: entry.capacity,
             spotsLeft: (base - (_taken[id] ?? 0)).clamp(0, entry.capacity),
             coach: entry.coaches[(day + slot) % entry.coaches.length],
@@ -207,7 +207,14 @@ class FakeServicesRepository implements ServicesRepository {
 
   Service _build(int index, {bool withNext = true}) {
     final entry = _catalog[index];
-    final next = _generate(index).where((s) => s.isBookable).firstOrNull;
+    final first = _generate(index).where((s) => s.isBookable).firstOrNull;
+    final next = first == null
+        ? null
+        : NextSession(
+            id: first.id,
+            startsAt: first.startsAt,
+            spotsLeft: first.spotsLeft,
+          );
     return Service(
       id: entry.id,
       name: entry.name,
@@ -223,13 +230,13 @@ class FakeServicesRepository implements ServicesRepository {
     );
   }
 
-  @override
+  /// The sample services; the services tests serve them.
   Future<List<Service>> services() async {
     await Future<void>.delayed(latency);
     return [for (var i = 0; i < _catalog.length; i++) _build(i)];
   }
 
-  @override
+  /// One sample service.
   Future<Service> service(String id) async {
     await Future<void>.delayed(latency);
     final index = _catalog.indexWhere((s) => s.id == id);
@@ -237,7 +244,7 @@ class FakeServicesRepository implements ServicesRepository {
     return _build(index);
   }
 
-  @override
+  /// The sample sessions of a service; the session tests serve them.
   Future<List<ServiceSession>> sessions(String serviceId) async {
     await Future<void>.delayed(latency);
     final index = _catalog.indexWhere((s) => s.id == serviceId);
@@ -245,7 +252,7 @@ class FakeServicesRepository implements ServicesRepository {
     return _generate(index);
   }
 
-  @override
+  /// The sample booking call; the booking tests serve it.
   Future<BookingCreated> book(String sessionId, {String? note}) async {
     await Future<void>.delayed(latency);
     if (note == 'fail') throw const BookingException(BookingFailure.network);
@@ -278,6 +285,8 @@ class FakeServicesRepository implements ServicesRepository {
         kind: entry.kind,
         coachName: session.coach?.name,
         spaceName: entry.space,
+        date: session.date,
+        time: session.time,
         startsAt: session.startsAt,
         note: note,
         canWithdraw: status == BookingStatus.requested,
@@ -288,11 +297,12 @@ class FakeServicesRepository implements ServicesRepository {
       id: 'b-$sessionId',
       status: status,
       serviceName: entry.name,
-      startsAt: session.startsAt,
+      date: session.date,
+      time: session.time,
     );
   }
 
-  @override
+  /// The sample bookings of a view; the booking tests serve them.
   Future<List<MyBooking>> myBookings(MyBookingView view) async {
     await Future<void>.delayed(latency);
     bool inView(MyBooking b) => switch (view) {
