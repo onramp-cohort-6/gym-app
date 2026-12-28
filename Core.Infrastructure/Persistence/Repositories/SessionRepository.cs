@@ -46,8 +46,15 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
         });
     }
 
-    public Task<Session?> GetSessionAsync(Guid id, CancellationToken cancellationToken = default)
-        => dbContext.Sessions.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+    // This must stay a fresh database read: callers lock the session first and then rely on seeing the current row.
+    public async Task<Session?> GetSessionAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        // A copy this context already holds (an earlier try of the same request) would be returned with its old values, so a cancel
+        // or a coach change that landed meanwhile would be missed. Dropping an unchanged copy makes this read hit the database.
+        foreach (var entry in dbContext.ChangeTracker.Entries<Session>().Where(e => e.Entity.Id == id && e.State == EntityState.Unchanged).ToList())
+            entry.State = EntityState.Detached;
+        return await dbContext.Sessions.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+    }
 
     public Task<Session?> PeekSessionAsync(Guid id, CancellationToken cancellationToken = default)
         => dbContext.Sessions.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
