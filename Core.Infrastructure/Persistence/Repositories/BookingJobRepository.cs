@@ -63,13 +63,17 @@ public sealed class BookingJobRepository(CoreDbContext dbContext, ITenantScope t
         return claimed == 1;
     }
 
-    public Task<List<DueBooking>> ListBookingsAsync(BookingStatus status, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken = default)
+    public void DiscardChanges() => dbContext.ChangeTracker.Clear();
+
+    public Task<List<DueBooking>> ListBookingsAsync(
+        BookingStatus status, DateTimeOffset from, DateTimeOffset to, int take = int.MaxValue, CancellationToken cancellationToken = default)
         => (from booking in dbContext.Bookings
             join session in dbContext.Sessions on booking.SessionId equals session.Id
             where booking.Status == status && session.Status != SessionStatus.Cancelled
                   && session.StartsAt >= @from && session.StartsAt <= to
             orderby session.StartsAt, booking.Id
             select new DueBooking(booking.Id, booking.MemberUserId, session.Id, session.StartsAt))
+            .Take(take)
             .ToListAsync(cancellationToken);
 
     public async Task<Guid?> GetAcceptedCheckInAsync(Guid memberUserId, DateOnly localDate, CancellationToken cancellationToken = default)

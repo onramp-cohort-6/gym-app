@@ -43,7 +43,7 @@ public sealed class RunBookingNoShowCommandHandler(
                 return;
 
             var today = GymTime.Today(now, zone);
-            foreach (var booking in await jobs.ListBookingsAsync(BookingStatus.Approved, from, now, cancellationToken))
+            foreach (var booking in await jobs.ListBookingsAsync(BookingStatus.Approved, from, now, cancellationToken: cancellationToken))
             {
                 var date = GymTime.ToLocal(booking.StartsAt, zone).Date;
                 if (date >= today)

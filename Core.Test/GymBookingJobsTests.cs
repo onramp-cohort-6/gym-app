@@ -1,3 +1,5 @@
+using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Interfaces;
 using System.Reflection;
 using Core.Application.Common.GymTime;
 using Core.Application.Features.Booking.Commands.CreateSession;
@@ -292,5 +294,46 @@ public sealed class GymBookingJobsTests(PgContainerFixture pg) : IntegrationTest
         await RunAsync(gym, new RunBookingExpiryCommand());
 
         Assert.Equal(BookingStatus.Requested, (await BookingAsync(started.Booking)).Status);
+    }
+
+    /// <summary>A gym whose work throws is skipped: the gyms after it are still served.</summary>
+    [Fact]
+    public async Task A_failing_gym_does_not_stop_the_others()
+    {
+        var first = await SeedGymAsync();
+        var second = await SeedGymAsync();
+        var served = new List<Guid>();
+        await using var ctx = AsAnon();
+
+        await ctx.Get<BookingJobGyms>().ForEachAsync(
+            [first.Id, second.Id],
+            "test",
+            (gymId, _) =>
+            {
+                if (gymId == first.Id)
+                    throw new InvalidOperationException("broken gym");
+
+                served.Add(gymId);
+                return Task.CompletedTask;
+            },
+            CancellationToken.None);
+
+        Assert.Equal([second.Id], served);
+    }
+
+    /// <summary>The expiry job's batch takes the oldest sessions first and stops at the limit.</summary>
+    [Fact]
+    public async Task Due_bookings_can_be_read_in_batches()
+    {
+        var gym = await SeedGymAsync();
+        await SeedBookingAsync(gym, DateTimeOffset.UtcNow.AddHours(-1), BookingStatus.Requested);
+        var oldest = await SeedBookingAsync(gym, DateTimeOffset.UtcNow.AddDays(-30), BookingStatus.Requested);
+        await using var ctx = AsAnon();
+        ctx.Get<ITenantScope>().UseWorkspace(gym.Id);
+
+        var batch = await ctx.Get<IBookingJobRepository>().ListBookingsAsync(
+            BookingStatus.Requested, DateTimeOffset.MinValue, DateTimeOffset.UtcNow, take: 1);
+
+        Assert.Equal(oldest.Booking, Assert.Single(batch).BookingId);
     }
 }

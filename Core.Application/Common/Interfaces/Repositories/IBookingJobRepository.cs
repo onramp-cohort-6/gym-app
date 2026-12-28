@@ -31,8 +31,15 @@ public interface IBookingJobRepository
     /// <summary>Records the reminder for this start. True for exactly one caller, so a member is told once.</summary>
     Task<bool> TryClaimReminderAsync(Guid bookingId, bool oneHour, DateTimeOffset startsAt, CancellationToken cancellationToken = default);
 
-    /// <summary>Bookings in <paramref name="status"/> of sessions that are not cancelled and start in [from, to].</summary>
-    Task<List<DueBooking>> ListBookingsAsync(BookingStatus status, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Bookings in <paramref name="status"/> of sessions that are not cancelled and start in [from, to], oldest start first,
+    /// at most <paramref name="take"/> of them.
+    /// </summary>
+    Task<List<DueBooking>> ListBookingsAsync(
+        BookingStatus status, DateTimeOffset from, DateTimeOffset to, int take = int.MaxValue, CancellationToken cancellationToken = default);
+
+    /// <summary>Forgets every unsaved change, so a failed gym's work is not saved with the next gym's.</summary>
+    void DiscardChanges();
 
     /// <summary>The member's accepted check-in on that gym-local day, or null.</summary>
     Task<Guid?> GetAcceptedCheckInAsync(Guid memberUserId, DateOnly localDate, CancellationToken cancellationToken = default);

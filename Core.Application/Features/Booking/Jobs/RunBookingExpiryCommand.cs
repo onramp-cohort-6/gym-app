@@ -30,6 +30,9 @@ public sealed class RunBookingExpiryCommandHandler(
 
     public const string Note = "Expired: the session started before staff answered.";
 
+    /// <summary>At most this many per gym in one run, so a long history is closed over several runs and not all at once.</summary>
+    public const int BatchSize = 500;
+
     public async Task<Result<int>> Handle(RunBookingExpiryCommand request, CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
@@ -37,7 +40,7 @@ public sealed class RunBookingExpiryCommandHandler(
         var gymIds = await jobs.ListGymsWithSessionsAsync([BookingStatus.Requested], DateTimeOffset.MinValue, now, cancellationToken);
         await gyms.ForEachAsync(gymIds, Source, async (gymId, _) =>
         {
-            foreach (var due in await jobs.ListBookingsAsync(BookingStatus.Requested, DateTimeOffset.MinValue, now, cancellationToken))
+            foreach (var due in await jobs.ListBookingsAsync(BookingStatus.Requested, DateTimeOffset.MinValue, now, BatchSize, cancellationToken))
             {
                 if (!await RejectAsync(gymId, due, cancellationToken))
                     continue;
