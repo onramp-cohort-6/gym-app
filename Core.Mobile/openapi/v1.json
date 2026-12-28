@@ -11551,8 +11551,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/gyms/mine/blocks/{userId}": {
@@ -11598,11 +11597,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Member.NotFound",
-          "Block.ActiveMember"
         ]
       },
       "delete": {
@@ -11647,8 +11641,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/gyms/mine/join-code": {
