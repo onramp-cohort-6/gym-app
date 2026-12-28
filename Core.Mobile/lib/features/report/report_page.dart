@@ -39,6 +39,12 @@ class _ReportPageState extends ConsumerState<ReportPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
+    if (!ref.watch(reportAvailableProvider)) {
+      return Scaffold(
+        appBar: AppTopBar(title: l10n.screenReport),
+        body: const AppStateView.comingSoon(),
+      );
+    }
     final target = reportTargetOf(widget.type);
     final state = ref.watch(reportProvider);
 

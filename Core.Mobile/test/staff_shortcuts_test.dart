@@ -5,11 +5,12 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/profile/profile_providers.dart';
-import 'package:gymhive/features/profile/profile_repository.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_http.dart';
+
+import 'support/fake_profile_repository.dart';
 
 Map<String, Object?> _counts({
   int? bookings,

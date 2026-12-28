@@ -6560,7 +6560,7 @@
         },
         {
           "name": "Create Media Upload",
-          "description": "Starts a direct image upload to R2: PUT the file to uploadUrl with exactly the returned headers, then call Mark Media Uploaded. Store the returned id as {{mediaId}}. kind Image (Video is not available; kind and status are sent as names). mimeType image/jpeg, image/png or image/webp; at most 5 MB, 1080 x 1440. 409 Media.StorageNotConfigured unless FileStorage:Provider is Cloudflare; 422 Media.KindNotSupported.",
+          "description": "Starts a direct image or video upload to R2: PUT the file to uploadUrl with exactly the returned headers, then call Mark Media Uploaded. Store the returned id as {{mediaId}}. kind Image or Video (kind and status are sent as names). Image: image/jpeg, image/png or image/webp; at most 5 MB, 1080 x 1440. Video: video/mp4 or video/quicktime (H.264); at most 100 MB, 1080 x 1920, and durationSeconds is required (max 60). 409 Media.StorageNotConfigured unless FileStorage:Provider is Cloudflare; 422 Media.VideoTooLong. Video body: {\"kind\": \"Video\", \"mimeType\": \"video/mp4\", \"sizeBytes\": 10485760, \"width\": 1080, \"height\": 1920, \"durationSeconds\": 30}",
           "request": {
             "method": "POST",
             "header": [
@@ -7394,6 +7394,63 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "MyPoints",
+      "item": [
+        {
+          "name": "Get My Points",
+          "description": "The member's points card: balance, lifetime points, level and next level, streak and best streak, this week's visits and bonuses, the double-points window running now. Any member. 500 Points.LevelsMissing when the levels are not set up.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/points",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "points"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Get My Point Transactions",
+          "description": "Cursor page of my points movements, newest first. direction is Earned or Spent (leave out for both); pass the returned nextCursor as cursor for the next page. Rows carry originalPoints (before the daily cap) and multiplier (2 inside a double-points window). Any member. 422 Cursor.Invalid for a cursor that is not valid.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/points/transactions?direction=Earned&take=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "points",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "direction",
+                  "value": "Earned"
+                },
+                {
+                  "key": "take",
+                  "value": "20"
+                }
+              ]
             }
           }
         }
