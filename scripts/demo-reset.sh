@@ -45,7 +45,8 @@ policy() {
   value="${!var:-}"
   [ -n "$value" ] || value="$(sed -n '/"PasswordPolicy"/,/}/s/.*"'"$1"'"[^:]*:[[:space:]]*\([A-Za-z0-9]*\).*/\1/p' "$ROOT/Core.Api/appsettings.json")"
   [ -n "$value" ] || fail "Cannot read PasswordPolicy:$1. Nothing was touched."
-  echo "${value,,}"
+  # Not ${value,,}: macOS ships bash 3.2.
+  printf '%s\n' "$value" | tr '[:upper:]' '[:lower:]'
 }
 has() ( LC_ALL=C; [[ "$Seed__DemoPassword" =~ $1 ]] )
 require() { # rule name, character class, wording
