@@ -55,6 +55,18 @@ class LeaveNextGymNotifier extends Notifier<NextGym?> {
   void set(NextGym? gym) => state = gym;
 }
 
+/// True while [LeaveGymNotifier.retrySwitch] runs.
+final retryingSwitchProvider = NotifierProvider<RetryingSwitchNotifier, bool>(
+  RetryingSwitchNotifier.new,
+);
+
+class RetryingSwitchNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool value) => state = value;
+}
+
 class LeaveGymNotifier extends Notifier<LeaveStatus> {
   /// Why the last [leave] failed, for the message.
   Object? error;
@@ -63,18 +75,28 @@ class LeaveGymNotifier extends Notifier<LeaveStatus> {
   LeaveStatus build() => LeaveStatus.idle;
 
   /// Tries again to move the session to the next gym after a failed switch.
-  Future<void> retrySwitch() async {
+  /// False when it failed, for the message.
+  Future<bool> retrySwitch() async {
     final next = ref.read(leaveNextGymProvider);
-    if (next == null || next.switched) return;
+    if (next == null || next.switched || ref.read(retryingSwitchProvider)) {
+      return true;
+    }
+    // The page may close while the call runs; the result still has to land.
+    final alive = ref.keepAlive();
+    final retrying = ref.read(retryingSwitchProvider.notifier)..set(true);
     try {
       await ref.read(leaveGymRepositoryProvider).switchTo(next.workspaceId);
+      ref
+          .read(leaveNextGymProvider.notifier)
+          .set(NextGym(workspaceId: next.workspaceId, name: next.name));
+      ref.read(activeGymIdProvider.notifier).set(next.workspaceId);
+      return true;
     } on Object {
-      return;
+      return false;
+    } finally {
+      retrying.set(false);
+      alive.close();
     }
-    ref
-        .read(leaveNextGymProvider.notifier)
-        .set(NextGym(workspaceId: next.workspaceId, name: next.name));
-    ref.read(activeGymIdProvider.notifier).set(next.workspaceId);
   }
 
   /// Leaves the active gym and updates the session: the gym is forgotten
@@ -88,6 +110,8 @@ class LeaveGymNotifier extends Notifier<LeaveStatus> {
       state = LeaveStatus.failure;
       return;
     }
+    // Going back must not drop the result: the gym is left either way.
+    final alive = ref.keepAlive();
     state = LeaveStatus.leaving;
     error = null;
     try {
@@ -119,6 +143,8 @@ class LeaveGymNotifier extends Notifier<LeaveStatus> {
     } on Object catch (e) {
       error = e;
       state = LeaveStatus.failure;
+    } finally {
+      alive.close();
     }
   }
 }

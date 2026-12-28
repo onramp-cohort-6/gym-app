@@ -51,6 +51,12 @@ class LeaveGymPage extends ConsumerWidget {
       }
     }
 
+    Future<void> retrySwitch() async {
+      final ok = await ref.read(leaveGymProvider.notifier).retrySwitch();
+      if (ok || !context.mounted) return;
+      showAppSnackBar(context, l10n.switcherError, status: AppStatus.error);
+    }
+
     return Scaffold(
       appBar: AppTopBar(title: l10n.screenLeaveGym),
       body: SafeArea(
@@ -60,7 +66,8 @@ class LeaveGymPage extends ConsumerWidget {
             gymName: value.gymName,
             nowIn: ref.watch(leaveNextGymProvider)?.name,
             switchFailed: ref.watch(leaveNextGymProvider)?.switched == false,
-            onRetry: () => ref.read(leaveGymProvider.notifier).retrySwitch(),
+            retrying: ref.watch(retryingSwitchProvider),
+            onRetry: retrySwitch,
             // Back to the switcher, as the ticket asks.
             onSwitch: () {
               context.go(AppRoutes.home);

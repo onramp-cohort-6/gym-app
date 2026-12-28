@@ -11,6 +11,7 @@ class LeftView extends StatelessWidget {
     required this.onJoin,
     this.nowIn,
     this.switchFailed = false,
+    this.retrying = false,
     this.onRetry,
     super.key,
   });
@@ -22,6 +23,7 @@ class LeftView extends StatelessWidget {
 
   /// The leave worked but moving to [nowIn] failed: say so and offer a retry.
   final bool switchFailed;
+  final bool retrying;
   final VoidCallback? onRetry;
   final VoidCallback onSwitch;
   final VoidCallback onJoin;
@@ -67,6 +69,7 @@ class LeftView extends StatelessWidget {
               AppButton(
                 label: l10n.leftSwitchRetry,
                 variant: AppButtonVariant.secondary,
+                isLoading: retrying,
                 onPressed: onRetry,
               ),
             ],
