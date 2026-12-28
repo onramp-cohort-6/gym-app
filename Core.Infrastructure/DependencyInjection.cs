@@ -1,3 +1,5 @@
+using Core.Application.Features.Ai.Knowledge;
+using Core.Infrastructure.Ai;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
@@ -72,6 +74,12 @@ public static class DependencyInjection
         services.AddScoped<IMediaEventPublisher, NullMediaEventPublisher>();
         services.Configure<MediaOptions>(configuration.GetSection(MediaOptions.SectionName));
         services.AddScoped<IFeatureSwitchRepository, FeatureSwitchRepository>();
+
+        // Knowledge base indexing (F27).
+        services.Configure<OpenRouterOptions>(configuration.GetSection(OpenRouterOptions.SectionName));
+        services.AddScoped<IEmbeddingClient, OpenRouterEmbeddingClient>();
+        services.AddScoped<IKnowledgeIndexRepository, KnowledgeIndexRepository>();
+        services.AddScoped<IKnowledgeIndexer, KnowledgeIndexer>();
 
         // Redis cache for permission names and feature-switch rows. No connection string = no cache
         // (every read goes to PostgreSQL), which is also what the test suite runs with.
