@@ -48,17 +48,17 @@ class _JoinGymPendingPageState extends ConsumerState<JoinGymPendingPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (gym != null) ...[
+              if (gym?.name != null) ...[
                 Center(
                   child: AppAvatar(
-                    name: gym.name,
+                    name: gym!.name!,
                     size: 72,
                     image: logo == null ? null : NetworkImage(logo),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  gym.name,
+                  gym.name!,
                   textAlign: TextAlign.center,
                   style: textTheme.titleMedium,
                 ),
@@ -79,9 +79,9 @@ class _JoinGymPendingPageState extends ConsumerState<JoinGymPendingPage> {
               Text(
                 isRejected
                     ? l10n.pendingRejectedMessage
-                    : (gym == null
+                    : (gym?.name == null
                           ? l10n.pendingMessage
-                          : l10n.pendingMessageGym(gym.name)),
+                          : l10n.pendingMessageGym(gym!.name!)),
                 textAlign: TextAlign.center,
                 style: textTheme.bodyMedium,
               ),
@@ -91,7 +91,7 @@ class _JoinGymPendingPageState extends ConsumerState<JoinGymPendingPage> {
                   label: l10n.pendingJoinAnother,
                   onPressed: () => leaveRejectedRequest(ref),
                 )
-              else
+              else if (ref.watch(approvalCheckAvailableProvider))
                 AppButton(
                   label: l10n.pendingCheck,
                   variant: AppButtonVariant.secondary,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +11,8 @@ import 'package:gymhive/features/gym_switcher/gym_switcher_models.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_providers.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_repository.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_gym_switcher_repository.dart';
 
 class _Failing extends FakeGymSwitcherRepository {
   _Failing({this.failList = false, this.failSwitch = false})
@@ -46,6 +50,19 @@ Future<ProviderContainer> pumpSwitcher(
   container.read(routerProvider).push(AppRoutes.gymSwitcher);
   await tester.pumpAndSettle();
   return container;
+}
+
+/// The switch answers only when [done] completes, so the page can be closed
+/// while it runs.
+class _SlowSwitch extends FakeGymSwitcherRepository {
+  _SlowSwitch() : super(latency: Duration.zero);
+  final done = Completer<void>();
+
+  @override
+  Future<void> switchTo(String workspaceId) async {
+    await done.future;
+    await super.switchTo(workspaceId);
+  }
 }
 
 void main() {
@@ -118,6 +135,21 @@ void main() {
     // The list is read again and now marks the new gym.
     final gyms = (await tester.runAsync(repository.myGyms))!;
     expect(gyms.firstWhere((g) => g.isCurrent).workspaceId, 'g2');
+  });
+
+  testWidgets('going back during a switch still moves the app', (tester) async {
+    final repository = _SlowSwitch();
+    final container = await pumpSwitcher(tester, repository: repository);
+    await tester.tap(find.text('Demo Gym Two (Harbor)'));
+    await tester.pump(const Duration(milliseconds: 100));
+    container.read(routerProvider).pop();
+    // The row spins until the answer, so the frames are pumped by hand.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    repository.done.complete();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(container.read(activeGymIdProvider), 'g2');
   });
 
   testWidgets('the active and the unavailable gym cannot be chosen', (

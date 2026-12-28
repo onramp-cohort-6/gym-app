@@ -238,7 +238,7 @@ erDiagram
 ```
 
 ## Module 1 - Identity, gyms, roles
-Starter tables plus NEW: GymSettings, GymPolicies, MemberProfiles, extra membership columns, and for gym discovery (M1.21, not built yet) GymOpeningHours, GymAmenities and GymBlocks. PushDevices, Workspace.TimeZone and Workspace.LogoUrl already exist in the starter.
+Starter tables plus NEW: GymSettings, GymPolicies, MemberProfiles, extra membership columns, and for gym discovery (M1.21) GymOpeningHours, GymAmenities and GymBlocks (GymBlocks not built yet). PushDevices, Workspace.TimeZone and Workspace.LogoUrl already exist in the starter.
 
 ```mermaid
 erDiagram
@@ -1577,7 +1577,9 @@ erDiagram
    - **`GymPolicies` (P.4).** The table stays (it is built). V1 reads only `AdminsCanManageRoles` (default off, used by the role management guard); the member visibility switches are not used in V1.
    - **`DateOfBirth` (P.4).** The API treats it as a date (`ddMMyyyy`, `DateOnly`). The starter column `Users.DateOfBirth` stays `ddMMyyyy` text, so the starter is not changed.
 
-## Gym discovery (M1.21, 2026-12-28, not built yet)
+## Gym discovery (M1.21, 2026-12-28)
+Built so far: the listing columns (M1.21-B), opening hours and amenities (M1.21-C). The rest is not built yet.
+
 1. **Listing** is four columns on `GymSettings` (`IsListed`, `City`, `Area`, `ShowPhone`). Address, description, phone and map location are the existing columns; the name and logo stay on `Workspace`.
 2. **Opening hours and amenities** are gym-wide: `GymOpeningHours` (several ranges per day, not derived from `SpaceHours`) and `GymAmenities`. The city and amenity lists live in code (`DirectoryCatalog`), not in tables.
 3. **Memberships.** `Status` adds `Cancelled` (the person withdrew a pending request; the row stays as history) and the new `JoinSource` column tells a directory request from a code join, for the request limits.

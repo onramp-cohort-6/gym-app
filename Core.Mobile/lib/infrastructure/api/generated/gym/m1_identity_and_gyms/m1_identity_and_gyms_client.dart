@@ -309,40 +309,6 @@ class M1IdentityAndGymsClient {
     );
   }
 
-  Future<models.BaseResponseOfGymDashboardDto> gymAdminGetDashboard({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/gyms/mine/dashboard",
-      options: _options,
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfGymDashboardDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
   Future<models.BaseResponseOfPagedResponseOfBlockedPersonDto>
   gymBlocksGetBlocked({
     Map<String, Object?> extra = const {
@@ -454,6 +420,40 @@ class M1IdentityAndGymsClient {
       cancelToken: cancelToken,
     );
     return models.BaseResponse.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.BaseResponseOfGymDashboardDto> gymDashboardGetDashboard({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/dashboard",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfGymDashboardDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
   }
 
   Future<models.BaseResponseOfJoinPreviewDto> gymJoinPreviewPreview({

@@ -1,0 +1,15 @@
+# Needs moderation.manage and the gym.chat feature. Shows a hidden General channel message again. 404 Message.NotFound.
+meta {
+  name: Restore Message
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/moderation/messages/{{messageId}}/restore
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

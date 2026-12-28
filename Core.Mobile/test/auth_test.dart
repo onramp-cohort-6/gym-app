@@ -140,18 +140,12 @@ void main() {
     });
   });
 
-  group('sign up and forgot password are not built yet', () {
-    testWidgets('both show the coming-soon notice and offer a way back', (
+  group('forgot password is not built yet', () {
+    testWidgets('it shows the coming-soon notice and offers a way back', (
       tester,
     ) async {
       await pumpSignedOut(tester, selfService: false);
-      await tapText(tester, 'Create account');
-      expect(
-        find.textContaining('not available in the app yet'),
-        findsOneWidget,
-      );
-      expect(find.byType(TextFormField), findsNothing);
-      await tapText(tester, 'Back to sign in');
+      await tapText(tester, 'Sign in');
       await tapText(tester, 'Forgot password?');
       expect(
         find.textContaining('not available in the app yet'),

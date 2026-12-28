@@ -4,7 +4,7 @@ using static Core.Api.Stubs.Samples.GymSamples;
 
 namespace Core.Api.Stubs.Samples;
 
-/// <summary>Gym discovery samples (M1.21-A): the fixed lists, listed gyms, the sample gym's listing, join requests and blocks.</summary>
+/// <summary>Gym discovery samples (M1.21-A): the fixed lists, listed gyms, join requests and blocks.</summary>
 public static class DirectorySamples
 {
     private static readonly Guid CoastGymId = Guid.Parse("6a1d0000-0000-4000-8000-000000000002");
@@ -39,9 +39,6 @@ public static class DirectorySamples
 
     /// <summary>The gym with <paramref name="gymId"/>; an unknown id gets the first sample (stubs never 404).</summary>
     public static DirectoryGymDto Gym(Guid gymId) => Gyms.FirstOrDefault(g => g.GymId == gymId) ?? Gyms[0];
-
-    public static readonly GymListingDto Listing = new(
-        true, GymName, LogoUrl, Description, "Beirut", "Hamra", Address, Latitude, Longitude, Phone, false, Hours, ["Showers", "Lockers", "Wifi"]);
 
     public static readonly IReadOnlyList<MyJoinRequestDto> MyRequests =
     [
