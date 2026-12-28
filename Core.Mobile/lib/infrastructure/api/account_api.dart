@@ -49,6 +49,23 @@ class AccountApi {
         requirePayload((await _client.mePolicyGet()).payload).features?.toSet(),
   );
 
+  /// Emails a new 6-digit verification code. `POST /account/email/resend-verification`: 409
+  /// `Email.ResendTooSoon`, `Email.TooManyCodes`, `Email.NotSet`; 403 `Feature.Disabled` while the server cannot
+  /// send email. A verified account answers success and gets no email.
+  Future<void> resendEmailVerification() async {
+    await guard(() => _client.accountLifecycleResendEmailVerification());
+  }
+
+  /// Confirms the email with that code. `POST /account/email/verify`: 401 `Auth.InvalidVerificationCode` for a wrong
+  /// or expired code.
+  Future<void> verifyEmail(String code) async {
+    await guard(
+      () => _client.accountLifecycleVerifyEmailCode(
+        body: VerifyEmailCodeCommand(code: code),
+      ),
+    );
+  }
+
   /// The member's signed-in devices, the current one marked.
   Future<List<SessionResponse>> sessions() => guard(
     () async =>

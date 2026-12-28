@@ -23,6 +23,9 @@ import 'models/change_password_command.dart'
 import 'models/update_my_profile_command.dart'
     as models
     show UpdateMyProfileCommand;
+import 'models/verify_email_code_command.dart'
+    as models
+    show VerifyEmailCodeCommand;
 
 class PlatformClient {
   PlatformClient(this._transport);
@@ -96,6 +99,76 @@ class PlatformClient {
     );
     await _transport.request<dynamic>(
       "/api/v1/account/profile",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+  }
+
+  Future<void> accountLifecycleResendEmailVerification({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/account/email/resend-verification",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+  }
+
+  Future<void> accountLifecycleVerifyEmailCode({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.VerifyEmailCodeCommand body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    await _transport.request<dynamic>(
+      "/api/v1/account/email/verify",
       options: _options,
       data: convert.jsonEncode(body),
       cancelToken: cancelToken,

@@ -8,6 +8,7 @@ namespace Core.Application.Features.Gyms.Queries.GetGymMember;
 
 public sealed class GetGymMemberQueryHandler(
     ICallerContextService callerContextService,
+    IWorkspaceRepository workspaces,
     IGymMemberQueryRepository memberRepository) : IRequestHandler<GetGymMemberQuery, Result<GymMemberDetailDto>>
 {
     public async Task<Result<GymMemberDetailDto>> Handle(GetGymMemberQuery request, CancellationToken cancellationToken)
@@ -15,6 +16,11 @@ public sealed class GetGymMemberQueryHandler(
         var callerResult = await callerContextService.GetAsync(cancellationToken);
         if (!callerResult.IsSuccess)
             return Result<GymMemberDetailDto>.Failure(callerResult.Error);
+
+        // users.read survives in a Personal workspace, so the gym check is separate.
+        var workspace = await workspaces.GetByIdAsync(callerResult.Value!.WorkspaceId, cancellationToken);
+        if (workspace is null || !workspace.IsGym)
+            return Result<GymMemberDetailDto>.Failure(Error.Forbidden("Gym.NotAGym", "This workspace is not a gym."));
 
         var record = await memberRepository.GetAsync(callerResult.Value!.WorkspaceId, request.UserId, cancellationToken);
         return record is null

@@ -62,13 +62,18 @@ class ServiceCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            next == null
-                ? l10n.serviceNoSessions
-                : dayAndTimeText(context, next.startsAt),
+            next == null ? l10n.serviceNoSessions : _nextText(context, next),
             style: textTheme.bodySmall,
           ),
         ],
       ),
     );
   }
+
+  // The gym's wall clock when the API gives it; the phone's time zone only for a gym without one.
+  String _nextText(BuildContext context, NextSession next) =>
+      switch ((next.date, next.time)) {
+        (final date?, final time?) => gymDayAndTimeText(context, date, time),
+        _ => dayAndTimeText(context, next.startsAt.toLocal()),
+      };
 }
