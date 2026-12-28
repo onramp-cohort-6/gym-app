@@ -135,7 +135,9 @@ public sealed class FfmpegVideoProcessor(IImageProcessor imageProcessor, IOption
                 var stdout = process.StandardOutput.ReadToEndAsync(timeout.Token);
                 var stderr = process.StandardError.ReadToEndAsync(timeout.Token);
                 await process.WaitForExitAsync(timeout.Token);
-                if (process.ExitCode > 128)
+                // 128 + the signal number, or 255 when ffmpeg catches an interrupt itself. Higher codes such as 183 (invalid
+                // data) or 234 (invalid argument) are ffmpeg refusing the file.
+                if (process.ExitCode is (> 128 and < 160) or 255)
                     throw new InvalidOperationException($"{program} was stopped by a signal (exit code {process.ExitCode}).");
                 return (process.ExitCode, await stdout, await stderr);
             }

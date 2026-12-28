@@ -505,6 +505,26 @@ public sealed class MediaProcessingTests(PgContainerFixture pg) : IntegrationTes
         Assert.Empty(storage.Objects);
     }
 
+    /// <summary>A readable header over damaged frames fails at once: ffmpeg's high exit codes are not signals to retry.</summary>
+    [FfmpegFact]
+    public async Task A_real_damaged_video_fails_without_a_retry()
+    {
+        var clip = Clip(2);
+        var mdat = clip.AsSpan().IndexOf("mdat"u8);
+        var size = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(clip.AsSpan(mdat - 4));
+        clip.AsSpan(mdat + 4, size - 8).Fill(0xFF);
+        var storage = new FakeStorage();
+        var asset = await SeedAsync(storage, clip, kind: MediaKind.Video);
+        await using var ctx = AsAnon();
+
+        await Processor(ctx, storage, new Events(), video: RealVideo(ctx)).ProcessAsync(asset.Id);
+
+        var saved = await ReloadAsync(asset);
+        Assert.Equal((MediaStatus.Failed, 1), (saved.Status, saved.AttemptCount));
+        Assert.Contains("not a supported video", saved.FailureReason);
+        Assert.Empty(storage.Objects);
+    }
+
     /// <summary>Processing one gym's image changes nothing of another gym's: same row, same object.</summary>
     [Fact]
     public async Task Another_gym_is_left_untouched()
