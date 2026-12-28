@@ -70,6 +70,15 @@ public interface ISessionRepository
     /// <summary>Places held in a session: bookings Approved, CancelRequested or Attended (<c>BookingStatusRules.HoldsPlace</c>).</summary>
     Task<int> CountTakenAsync(Guid sessionId, CancellationToken cancellationToken = default);
 
+    /// <summary>Not tracked: the sessions where the member holds an open booking (Requested, Approved, CancelRequested) and that are still scheduled and start after <paramref name="now"/>, to lock them first.</summary>
+    Task<List<Guid>> ListFutureOpenBookingSessionIdsOfMemberAsync(Guid memberUserId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>Tracked: the open bookings the member holds in scheduled sessions that start after <paramref name="now"/>.</summary>
+    Task<List<Booking>> ListFutureOpenBookingsOfMemberAsync(Guid memberUserId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>Does the person coach a scheduled session that starts after <paramref name="now"/>?</summary>
+    Task<bool> HasFutureSessionsAsCoachAsync(Guid coachUserId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
     /// <summary>Not tracked: a booking of the session gym, or null. Only to learn its session before the lock.</summary>
     Task<Booking?> PeekBookingAsync(Guid id, CancellationToken cancellationToken = default);
 

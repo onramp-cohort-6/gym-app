@@ -181,14 +181,26 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
         if (conversationIds.Count == 0)
             return [];
 
-        var newest = NotHidden(dbContext.Messages.AsNoTracking())
-            .Where(m => conversationIds.Contains(m.ConversationId))
-            .Where(m => m.Id == NotHidden(dbContext.Messages)
-                .Where(x => x.ConversationId == m.ConversationId)
-                .OrderByDescending(x => x.SentAt).ThenByDescending(x => x.Id)
-                .Select(x => x.Id).First());
+        // One top-1 read per conversation, newest visible first: the work follows the number of conversations asked for, never the
+        // number of messages in them (index ConversationId, SentAt).
+        var newestIds = await dbContext.Conversations.AsNoTracking()
+            .Where(c => conversationIds.Contains(c.Id))
+            .Select(c => new
+            {
+                ConversationId = c.Id,
+                MessageId = NotHidden(dbContext.Messages)
+                    .Where(x => x.ConversationId == c.Id)
+                    .OrderByDescending(x => x.SentAt).ThenByDescending(x => x.Id)
+                    .Select(x => (Guid?)x.Id).FirstOrDefault(),
+            })
+            .Where(x => x.MessageId != null)
+            .ToListAsync(cancellationToken);
+        if (newestIds.Count == 0)
+            return [];
 
-        var rows = await newest
+        var wanted = newestIds.Select(x => x.MessageId!.Value).ToList();
+        var rows = await dbContext.Messages.AsNoTracking()
+            .Where(m => wanted.Contains(m.Id))
             .Join(dbContext.Users, m => m.SenderUserId, u => u.Id, (m, u) => new
             {
                 m.ConversationId,

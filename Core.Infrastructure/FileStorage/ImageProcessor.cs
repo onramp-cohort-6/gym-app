@@ -83,6 +83,60 @@ public sealed class ImageProcessor(IOptions<ImageProcessingOptions> options) : I
         }
     }
 
+    public Result<ProcessedImage> ProcessMedia(byte[] content, string contentType, int maxWidth, int maxHeight)
+    {
+        static Result<ProcessedImage> Invalid(string message) =>
+            Result<ProcessedImage>.Failure(Error.Validation("Media.InvalidImage", message));
+
+        using var header = new MemoryStream(content, writable: false);
+        if (!ValidateMagicBytes(header, contentType))
+            return Invalid("The file is not an image of the declared type.");
+
+        using var data = SKData.CreateCopy(content);
+        using var codec = SKCodec.Create(data);
+        if (codec is null)
+            return Invalid("The file could not be read as an image.");
+
+        var origin = codec.EncodedOrigin;
+        var swapped = origin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop
+            or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
+        var width = swapped ? codec.Info.Height : codec.Info.Width;
+        var height = swapped ? codec.Info.Width : codec.Info.Height;
+
+        // Checked from the header, before any pixel memory is allocated.
+        if (width > maxWidth || height > maxHeight)
+            return Invalid($"The image is larger than {maxWidth}x{maxHeight}.");
+
+        var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
+        using var bitmap = new SKBitmap(info);
+        if (codec.GetPixels(info, bitmap.GetPixels()) != SKCodecResult.Success)
+            return Invalid("The file could not be read as an image.");
+
+        using var upright = new SKBitmap(new SKImageInfo(width, height, info.ColorType, info.AlphaType));
+        using (var canvas = new SKCanvas(upright))
+        {
+            canvas.SetMatrix(OrientationMatrix(origin, width, height));
+            canvas.DrawBitmap(bitmap, 0, 0);
+        }
+
+        using var image = SKImage.FromBitmap(upright);
+        using var encoded = image.Encode(SKEncodedImageFormat.Webp, _options.WebPQuality);
+        return Result<ProcessedImage>.Success(new ProcessedImage(encoded.ToArray(), "image/webp", width, height));
+    }
+
+    /// <summary>Maps stored pixels to the upright picture of size <paramref name="w"/> x <paramref name="h"/>.</summary>
+    private static SKMatrix OrientationMatrix(SKEncodedOrigin origin, int w, int h) => origin switch
+    {
+        SKEncodedOrigin.TopRight => new SKMatrix(-1, 0, w, 0, 1, 0, 0, 0, 1),
+        SKEncodedOrigin.BottomRight => new SKMatrix(-1, 0, w, 0, -1, h, 0, 0, 1),
+        SKEncodedOrigin.BottomLeft => new SKMatrix(1, 0, 0, 0, -1, h, 0, 0, 1),
+        SKEncodedOrigin.LeftTop => new SKMatrix(0, 1, 0, 1, 0, 0, 0, 0, 1),
+        SKEncodedOrigin.RightTop => new SKMatrix(0, -1, w, 1, 0, 0, 0, 0, 1),
+        SKEncodedOrigin.RightBottom => new SKMatrix(0, -1, w, -1, 0, h, 0, 0, 1),
+        SKEncodedOrigin.LeftBottom => new SKMatrix(0, 1, 0, -1, 0, h, 0, 0, 1),
+        _ => SKMatrix.Identity,
+    };
+
     private static Result<Stream> InvalidImage(string message) =>
         Result<Stream>.Failure(Error.Validation("Avatar.InvalidImage", message));
 

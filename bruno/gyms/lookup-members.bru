@@ -1,0 +1,20 @@
+# Needs users.read, checkin.manage or payments.record. search 2+ characters, max 20 Active members.
+meta {
+  name: Lookup Members
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/v1/gyms/mine/members/lookup?search=ali
+  body: none
+  auth: bearer
+}
+
+params:query {
+  search: ali
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

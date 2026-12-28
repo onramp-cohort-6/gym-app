@@ -1,7 +1,9 @@
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.GymTime;
 using Core.Application.Common.Interfaces;
+using Core.Application.Common.Notifications;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Features.Booking.Contracts;
 using Core.Application.Features.Gyms.Contracts;
@@ -18,6 +20,7 @@ public sealed class MoveSessionCommandHandler(
     ICoachRepository coaches,
     IGymTimeZoneProvider timeZones,
     IGymNotifier notifier,
+    ILogger<MoveSessionCommandHandler> logger,
     IActivityLogService activityLogService) : IRequestHandler<MoveSessionCommand, Result<StaffSessionDto>>
 {
     public async Task<Result<StaffSessionDto>> Handle(MoveSessionCommand command, CancellationToken cancellationToken)
@@ -88,13 +91,13 @@ public sealed class MoveSessionCommandHandler(
         await activityLogService.LogAsync(caller.UserId, caller.WorkspaceId, "Session", current.Id, "Moved",
             cancellationToken: cancellationToken);
 
-        // Until M10.1-B (#174) the notifier only logs: members are not really told yet.
+        // The notifier (M10.1-B) writes the in-app row and sends the push; call it after the save.
         var members = moved.Value!.Open.Select(b => b.MemberUserId).Distinct().ToList();
         if (request.NotifyMembers && members.Count > 0)
         {
-            await notifier.NotifyAsync(new GymNotification(
+            await notifier.TryAsync(new GymNotification(
                 caller.WorkspaceId, members, NotificationType.Info, "Session moved", "Your session has a new time.", "Session", current.Id),
-                cancellationToken);
+                logger, $"Session {current.Id} move", cancellationToken);
         }
 
         MemberRef? coach = null;

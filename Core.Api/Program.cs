@@ -73,6 +73,7 @@ builder.Services.AddScoped<INotificationPusher, SignalRNotificationPusher>();
 builder.Services.AddScoped<ISessionRevocationSignal, SignalRSessionRevocationSignal>();
 builder.Services.AddSingleton<GymGroupConnections>();
 builder.Services.AddScoped<IChatEventPublisher, SignalRChatEventPublisher>();
+builder.Services.AddScoped<IMediaEventPublisher, SignalRMediaEventPublisher>();
 builder.Services.AddScoped<IGymGroupEviction, SignalRGymGroupEviction>();
 
 // Background jobs: Hangfire (PostgreSQL storage + server) and the SignalR publisher that overrides the
