@@ -20,6 +20,11 @@ String apiErrorMessage(AppLocalizations l10n, Object error) {
     'Workspace.SoleAdmin' => l10n.leaveErrorSoleAdmin,
     'Coach.HasFutureSessions' => l10n.leaveErrorCoachSessions,
     'Assistant.RateLimited' => l10n.assistantErrorRateLimited,
+    _ when isTooManyRequests(error) => l10n.apiErrorTooManyRequests,
     _ => l10n.errorMessage,
   };
 }
+
+/// The API refused the call because too many were made (429).
+bool isTooManyRequests(Object error) =>
+    error is ApiException && error.status == 429;

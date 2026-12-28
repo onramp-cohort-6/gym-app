@@ -633,6 +633,7 @@
   "apiErrorCommentReplyTooDeep": "لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي.",
   "apiErrorPartnerRequestPending": "يوجد طلب معلّق مع هذا العضو.",
   "apiErrorReportAlreadyReported": "لقد أبلغت عن هذا من قبل.",
+  "apiErrorTooManyRequests": "طلبات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
   "notificationsTabAll": "الكل",
   "notificationsTabUnread": "غير المقروءة",
   "notificationsTabUnreadCount": "غير المقروءة ({count})",

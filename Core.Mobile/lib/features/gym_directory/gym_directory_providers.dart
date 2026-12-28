@@ -1,22 +1,17 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_models.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_repository.dart';
+import 'package:gymhive/infrastructure/api/directory_api.dart';
 
-/// The directory data source. Sample data in debug builds; null in release
-/// builds until the real one (#609) lands, so the screens show a coming-soon
-/// state there and make no request.
+/// The directory data source.
 ///
 /// Nothing here reads the session or the active gym: the directory is public.
-final gymDirectoryRepositoryProvider = Provider<GymDirectoryRepository?>(
-  (ref) => kDebugMode ? const FakeGymDirectoryRepository() : null,
+final gymDirectoryRepositoryProvider = Provider<GymDirectoryRepository>(
+  (ref) => ApiGymDirectoryRepository(ref.watch(directoryApiProvider)),
 );
 
-/// Throws when there is no data source; the pages check
-/// [gymDirectoryRepositoryProvider] first.
 GymDirectoryRepository _repository(Ref ref) =>
-    ref.watch(gymDirectoryRepositoryProvider) ??
-    (throw StateError('No directory data.'));
+    ref.watch(gymDirectoryRepositoryProvider);
 
 /// The fixed cities and amenities.
 final directoryOptionsProvider = FutureProvider<DirectoryOptions>(
@@ -92,11 +87,11 @@ class DirectoryNotifier extends AsyncNotifier<DirectoryList> {
     );
   }
 
-  /// Adds the next page. False when it could not be loaded.
-  Future<bool> loadMore() async {
+  /// Adds the next page. Answers the failure when it could not be loaded.
+  Future<Exception?> loadMore() async {
     final current = state.value;
     if (current == null || !current.hasMore || current.isLoadingMore) {
-      return true;
+      return null;
     }
     state = AsyncData(current.copyWith(isLoadingMore: true));
     final list = _list;
@@ -105,7 +100,7 @@ class DirectoryNotifier extends AsyncNotifier<DirectoryList> {
         page: current.page + 1,
         filters: ref.read(directoryFiltersProvider),
       );
-      if (!ref.mounted || list != _list) return true;
+      if (!ref.mounted || list != _list) return null;
       final known = {for (final row in current.items) row.gymId};
       state = AsyncData(
         DirectoryList(
@@ -118,11 +113,11 @@ class DirectoryNotifier extends AsyncNotifier<DirectoryList> {
           hasMore: result.page < result.totalPages,
         ),
       );
-      return true;
-    } on Exception {
-      if (!ref.mounted || list != _list) return true;
+      return null;
+    } on Exception catch (error) {
+      if (!ref.mounted || list != _list) return null;
       state = AsyncData(current.copyWith(isLoadingMore: false));
-      return false;
+      return error;
     }
   }
 }
