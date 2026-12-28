@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/api_error_messages.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_models.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_providers.dart';
 import 'package:gymhive/features/gym_directory/sections/gym_profile_view.dart';
@@ -21,13 +22,6 @@ class GymProfilePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final repository = ref.watch(gymDirectoryRepositoryProvider);
-    if (repository == null) {
-      return Scaffold(
-        appBar: AppTopBar(title: l10n.screenGymProfile),
-        body: const AppStateView.comingSoon(),
-      );
-    }
-
     final gym = ref.watch(directoryGymProvider(gymId));
     final options = ref.watch(directoryOptionsProvider);
     void retry() {
@@ -55,8 +49,11 @@ class GymProfilePage extends ConsumerWidget {
               title: l10n.directoryGymNotFound,
               message: l10n.directoryGymNotFoundMessage,
             ),
-          (AsyncError(), _) ||
-          (_, AsyncError()) => AppStateView.error(onRetry: retry),
+          (AsyncError(:final error), _) ||
+          (_, AsyncError(:final error)) => AppStateView.error(
+            message: apiErrorMessage(l10n, error),
+            onRetry: retry,
+          ),
           (AsyncData(value: final found), AsyncData(value: final names)) =>
             SingleChildScrollView(
               padding: const EdgeInsetsDirectional.all(AppSpacing.page),

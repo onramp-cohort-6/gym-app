@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymhive/app/api_error_messages.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_models.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_providers.dart';
@@ -18,13 +19,6 @@ class GymDirectoryPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final repository = ref.watch(gymDirectoryRepositoryProvider);
-    if (repository == null) {
-      return Scaffold(
-        appBar: AppTopBar(title: l10n.screenBrowseGyms),
-        body: const AppStateView.comingSoon(),
-      );
-    }
-
     final language = Localizations.localeOf(context).languageCode;
     final options = ref.watch(directoryOptionsProvider);
     final names = options.value ?? DirectoryOptions.empty;
@@ -119,8 +113,9 @@ class GymDirectoryPage extends ConsumerWidget {
                     );
                   },
                 ),
-                AsyncError() => SliverToBoxAdapter(
+                AsyncError(:final error) => SliverToBoxAdapter(
                   child: AppStateView.error(
+                    message: apiErrorMessage(l10n, error),
                     onRetry: () => ref.invalidate(directoryProvider),
                   ),
                 ),
@@ -139,11 +134,13 @@ class GymDirectoryPage extends ConsumerWidget {
 
   Future<void> _loadMore(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final ok = await ref.read(directoryProvider.notifier).loadMore();
-    if (ok || !context.mounted) return;
+    final error = await ref.read(directoryProvider.notifier).loadMore();
+    if (error == null || !context.mounted) return;
     showAppSnackBar(
       context,
-      l10n.directoryLoadMoreFailed,
+      isTooManyRequests(error)
+          ? apiErrorMessage(l10n, error)
+          : l10n.directoryLoadMoreFailed,
       status: AppStatus.error,
     );
   }

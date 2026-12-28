@@ -1,9 +1,10 @@
 import 'package:gymhive/features/gym_directory/gym_directory_models.dart';
+import 'package:gymhive/infrastructure/api/directory_api.dart';
 
 /// Where the directory gets its data. No account is needed for any of it.
 ///
-/// Today only [FakeGymDirectoryRepository] exists. The real one (#609) calls the
-/// anonymous routes through `lib/infrastructure/api/`.
+/// The app uses [ApiGymDirectoryRepository]; [FakeGymDirectoryRepository] is for
+/// tests.
 abstract interface class GymDirectoryRepository {
   /// True while the data is sample data. The screens then show a banner.
   bool get usesSampleData;
@@ -20,6 +21,116 @@ abstract interface class GymDirectoryRepository {
   /// `GET /directory/gyms/{gymId}`. Throws a
   /// [DirectoryGymNotFoundException] for a gym that is not listed.
   Future<DirectoryGym> getGym(String gymId);
+}
+
+/// The anonymous directory routes of the API.
+class ApiGymDirectoryRepository implements GymDirectoryRepository {
+  const ApiGymDirectoryRepository(this._api);
+
+  static const pageSize = 20;
+
+  /// The longest search and area text the API takes.
+  static const _maxText = 100;
+
+  final DirectoryApi _api;
+
+  @override
+  bool get usesSampleData => false;
+
+  @override
+  Future<DirectoryOptions> getOptions() async {
+    final options = await _api.options();
+    DirectoryOption option(DirectoryOptionDto dto) =>
+        DirectoryOption(code: dto.code, nameEn: dto.nameEn, nameAr: dto.nameAr);
+    return DirectoryOptions(
+      cities: options.cities.map(option).toList(),
+      amenities: options.amenities.map(option).toList(),
+    );
+  }
+
+  @override
+  Future<DirectoryPage> getGyms({
+    required int page,
+    required DirectoryFilters filters,
+  }) async {
+    String? text(String value) {
+      final trimmed = value.trim();
+      if (trimmed.isEmpty) return null;
+      return trimmed.length > _maxText
+          ? trimmed.substring(0, _maxText)
+          : trimmed;
+    }
+
+    final found = await _api.gyms(
+      page: page,
+      pageSize: pageSize,
+      search: text(filters.search),
+      city: filters.city,
+      area: text(filters.area),
+    );
+    return DirectoryPage(
+      items: [
+        for (final row in found.items)
+          DirectoryGymRow(
+            gymId: row.gymId,
+            name: row.name,
+            logoUrl: row.logoUrl,
+            city: row.city,
+            area: row.area,
+          ),
+      ],
+      page: found.page,
+      totalPages: found.totalPages,
+    );
+  }
+
+  @override
+  Future<DirectoryGym> getGym(String gymId) async {
+    final DirectoryGymDto gym;
+    try {
+      gym = await _api.gym(gymId);
+    } on ApiException catch (error) {
+      // An id that is not an id gets a 404 without a code.
+      if (error.status == 404) throw const DirectoryGymNotFoundException();
+      rethrow;
+    }
+    return DirectoryGym(
+      gymId: gym.gymId,
+      name: gym.name,
+      logoUrl: gym.logoUrl,
+      city: gym.city,
+      area: gym.area,
+      description: gym.description,
+      address: gym.address,
+      latitude: gym.latitude.toDouble(),
+      longitude: gym.longitude.toDouble(),
+      openingHours: [
+        for (final range in gym.openingHours)
+          if (_weekday(range.dayOfWeek) case final weekday?)
+            OpeningRange(
+              weekday: weekday,
+              opensAt: range.opensAt,
+              closesAt: range.closesAt,
+            ),
+      ],
+      amenities: gym.amenities,
+      phone: gym.phone,
+    );
+  }
+
+  /// Null for a day this app does not know.
+  static int? _weekday(DayOfWeek day) => switch (day) {
+    DayOfWeekKnown(:final value) => switch (value) {
+      DayOfWeekValue.monday => DateTime.monday,
+      DayOfWeekValue.tuesday => DateTime.tuesday,
+      DayOfWeekValue.wednesday => DateTime.wednesday,
+      DayOfWeekValue.thursday => DateTime.thursday,
+      DayOfWeekValue.friday => DateTime.friday,
+      DayOfWeekValue.saturday => DateTime.saturday,
+      DayOfWeekValue.sunday => DateTime.sunday,
+    },
+    DayOfWeekUnknown() => null,
+  };
 }
 
 /// Stands in for the API, with the filtering rules of the contract.

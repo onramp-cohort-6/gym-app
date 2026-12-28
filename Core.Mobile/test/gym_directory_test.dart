@@ -47,7 +47,7 @@ class _Failing extends FakeGymDirectoryRepository {
 
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
-  GymDirectoryRepository? repository = _fake,
+  GymDirectoryRepository repository = _fake,
   SessionState session = _signedOut,
   String language = 'en',
   String? location = AppRoutes.directory,
@@ -365,15 +365,5 @@ void main() {
       Directionality.of(tester.element(find.text('موقف سيارات'))),
       TextDirection.rtl,
     );
-  });
-
-  testWidgets('without a data source the screens say coming soon', (
-    tester,
-  ) async {
-    final container = await _pump(tester, repository: null);
-    expect(find.text('Coming soon'), findsOneWidget);
-    _router(container).go(AppRoutes.directoryGym('d1'));
-    await tester.pumpAndSettle();
-    expect(find.text('Coming soon'), findsOneWidget);
   });
 }
