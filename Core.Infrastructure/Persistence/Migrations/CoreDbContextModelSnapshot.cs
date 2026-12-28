@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227174251_AddChallengeTables";
+    public override string LastMigrationId => "20261228024821_AddGymListing";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1840,6 +1840,10 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
 
+                b.Property<string>("Area")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
                 b.Property<int>("BookingCancelWindowHours")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
@@ -1855,6 +1859,10 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer")
                     .HasDefaultValue(150);
 
+                b.Property<string>("City")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
                 b.Property<int>("DailyPointCap")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
@@ -1868,6 +1876,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Description")
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
+
+                b.Property<bool>("IsListed")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
 
                 b.Property<string>("JoinCode")
                     .IsRequired()
@@ -1905,6 +1918,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Phone")
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
+
+                b.Property<bool>("ShowPhone")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
 
                 b.HasKey("WorkspaceId");
 

@@ -58,4 +58,16 @@ public sealed class GymSettings : IGymScoped
     /// reservation, so two members reserving at the same moment never get the same number.
     /// </summary>
     public int NextReservationNumber { get; set; } = 1;
+
+    /// <summary>True: the gym is shown in the public directory (M1.21). Off by default; only the gym admin turns it on.</summary>
+    public bool IsListed { get; set; }
+
+    /// <summary>A city code of <see cref="DirectoryCatalog.Cities"/>, or null. Required to be listed.</summary>
+    public string? City { get; set; }
+
+    /// <summary>Free text within the city (a neighbourhood), or null.</summary>
+    public string? Area { get; set; }
+
+    /// <summary>True: <see cref="Phone"/> is part of the public profile. Off by default.</summary>
+    public bool ShowPhone { get; set; }
 }
