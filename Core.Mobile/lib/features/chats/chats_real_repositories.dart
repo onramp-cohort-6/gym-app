@@ -34,6 +34,9 @@ class RealChatsRepository implements ChatsRepository {
           unreadCount: c.unreadCount,
           lastMessage: c.lastMessage?.bodyPreview,
           lastMessageAt: c.lastActivityAtUtc.toLocal(),
+          isLastMessageDeleted:
+              c.lastMessage != null &&
+              c.lastMessage!.status != api.MessageStatus.sent,
           isMuted: c.isMuted,
           isReadOnly: c.isReadOnly,
         ),
