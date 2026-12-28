@@ -148,6 +148,8 @@ public sealed class Phase19SecurityHttpTests(PgContainerFixture pg) : Integratio
         // Authenticated by the refresh cookie or the invite token inside the handler, not by a bearer token.
         "AuthController.Logout", "AuthController.Refresh", "AuthController.SwitchWorkspace",
         "InvitesController.Accept", "InvitesController.Get",
+        // The public gym directory (M1.21-A): browsing needs no account. Stubs until M1.22-B adds the per-IP limit.
+        "DirectoryStubsController.GetGym", "DirectoryStubsController.GetOptions", "DirectoryStubsController.ListGyms",
         // Public app settings for the login page.
         "SettingsController.Get",
     ];

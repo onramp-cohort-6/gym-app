@@ -48,9 +48,9 @@ public static class GymAdminSamples
     /// <summary>Join requests: two pending (one through Layla's invite code), one rejected by the front desk.</summary>
     public static readonly IReadOnlyList<JoinRequestRowDto> JoinRequests =
     [
-        new(Jad.UserId, Jad.DisplayName, Jad.AvatarUrl, Now.AddHours(-2), GymMemberStatus.Pending, Layla.DisplayName, null, null),
-        new(Lina.UserId, Lina.DisplayName, Lina.AvatarUrl, Now.AddHours(-20), GymMemberStatus.Pending, null, null, null),
-        new(Tarek.UserId, Tarek.DisplayName, Tarek.AvatarUrl, Now.AddDays(-3), GymMemberStatus.Rejected, null, Now.AddDays(-2), Maya.DisplayName),
+        new(Jad.UserId, Jad.DisplayName, Jad.AvatarUrl, Now.AddHours(-2), GymMemberStatus.Pending, Layla.DisplayName, null, null, false),
+        new(Lina.UserId, Lina.DisplayName, Lina.AvatarUrl, Now.AddHours(-20), GymMemberStatus.Pending, null, null, null, false),
+        new(Tarek.UserId, Tarek.DisplayName, Tarek.AvatarUrl, Now.AddDays(-3), GymMemberStatus.Rejected, null, Now.AddDays(-2), Maya.DisplayName, false),
     ];
 
     public static readonly GymDashboardDto Dashboard = new(MembersToday: 64, CheckInsToday: 71, BookingsToday: 18, OverdueDues: 9, OpenReports: 2, ComebackReturned: 6, ComebackTracking: 14);
