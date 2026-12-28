@@ -8,8 +8,7 @@ enum AppScreen {
   trainTogether,
   partnerRequests,
   myPartnership,
-  membership,
-  storyViewers;
+  membership;
 
   /// The screen's name in the language of [l10n].
   String title(AppLocalizations l10n) => switch (this) {
@@ -19,6 +18,5 @@ enum AppScreen {
     AppScreen.partnerRequests => l10n.screenPartnerRequests,
     AppScreen.myPartnership => l10n.screenMyPartnership,
     AppScreen.membership => l10n.screenMembership,
-    AppScreen.storyViewers => l10n.screenStoryViewers,
   };
 }
