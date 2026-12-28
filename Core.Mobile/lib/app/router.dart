@@ -62,6 +62,7 @@ import 'package:gymhive/features/shop/product_page.dart';
 import 'package:gymhive/features/shop/reservations_page.dart';
 import 'package:gymhive/features/shop/reserve_page.dart';
 import 'package:gymhive/features/shop/shop_page.dart';
+import 'package:gymhive/features/stories/story_viewers_sheet.dart';
 import 'package:gymhive/features/stories/story_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -754,13 +755,19 @@ final routerProvider = Provider<GoRouter>((ref) {
             : AppRoutes.home,
         builder: (context, state) =>
             StoryPage(storyId: state.pathParameters['postId']!),
-      ),
-      // Outside the story route, so no story plays underneath it.
-      _placeholder(
-        '',
-        AppRoutes.storyViewersPattern,
-        AppScreen.storyViewers,
-        idParam: 'postId',
+        routes: [
+          GoRoute(
+            path: AppRoutes.storyViewersPattern.substring(
+              AppRoutes.storyPattern.length + 1,
+            ),
+            pageBuilder: (context, state) => SheetPage<void>(
+              key: state.pageKey,
+              child: StoryViewersSheet(
+                storyId: state.pathParameters['postId']!,
+              ),
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.report,

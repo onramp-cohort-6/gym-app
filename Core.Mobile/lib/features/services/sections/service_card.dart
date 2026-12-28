@@ -64,7 +64,7 @@ class ServiceCard extends StatelessWidget {
           Text(
             next == null
                 ? l10n.serviceNoSessions
-                : dayAndTimeText(context, next.startsAt),
+                : dayAndTimeText(context, next.startsAt.toLocal()),
             style: textTheme.bodySmall,
           ),
         ],

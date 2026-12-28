@@ -31,13 +31,13 @@ public sealed class WorkspaceMembershipRepository(
         }
     }
 
-    public async Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, bool includePending = false, CancellationToken cancellationToken = default)
     {
         try
         {
             return await dbContext.WorkspaceMemberships
                 .AsNoTracking()
-                .Where(m => m.UserId == userId && m.IsActive)
+                .Where(m => m.UserId == userId && (m.IsActive || (includePending && m.Status == MembershipStatus.Pending)))
                 .OrderBy(m => m.Workspace.Name)
                 .ThenBy(m => m.WorkspaceId)
                 .Select(m => new MyWorkspaceRow(
@@ -51,7 +51,8 @@ public sealed class WorkspaceMembershipRepository(
                     m.Workspace.DisplayName,
                     m.Workspace.LogoUrl,
                     m.Workspace.TimeZone,
-                    m.Workspace.Currency))
+                    m.Workspace.Currency,
+                    m.Status))
                 .ToListAsync(cancellationToken);
         }
         catch (Exception ex)
