@@ -108,6 +108,18 @@ void main() {
           'logoUrl': null,
           'timeZone': 'Asia/Beirut',
           'currency': 'USD',
+          'membershipStatus': 'Active',
+        },
+        {
+          'workspaceId': 'g-2',
+          'workspaceName': 'Waiting Gym',
+          'roleId': 'r-1',
+          'roleName': 'Member',
+          'roleLevel': 4,
+          'isCurrent': false,
+          'isWorkspaceActive': true,
+          'kind': 1,
+          'membershipStatus': 'Pending',
         },
       ],
     );
@@ -115,8 +127,11 @@ void main() {
     final gyms = await apiContainer(adapter).read(gymsApiProvider).myGyms();
 
     expect(adapter.requests.single.path, '/api/v1/Auth/my-workspaces');
-    expect(gyms.single.isCurrent, isTrue);
-    expect(gyms.single.displayName, 'Harbor');
+    expect(gyms.first.isCurrent, isTrue);
+    expect(gyms.first.displayName, 'Harbor');
+    expect(gyms.first.isPendingApproval, isFalse);
+    expect(gyms.last.isPendingApproval, isTrue);
+    expect(gyms.last.isCurrent, isFalse);
   });
 
   test('leave sends the hide choice and reads the time', () async {

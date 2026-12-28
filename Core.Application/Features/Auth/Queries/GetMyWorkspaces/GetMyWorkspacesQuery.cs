@@ -1,3 +1,4 @@
+using Core.Application.Features.Gyms.Contracts;
 using Core.Application.Common.Cqrs;
 using Core.Domain.Identity;
 
@@ -17,6 +18,7 @@ public sealed record WorkspaceMembershipResponse(
     bool IsCurrent,
     bool IsWorkspaceActive,
     WorkspaceKind Kind,
+    GymMemberStatus MembershipStatus,
     string? DisplayName = null,
     string? LogoUrl = null,
     string? TimeZone = null,

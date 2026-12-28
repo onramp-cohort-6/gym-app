@@ -23,10 +23,15 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
         ExperienceLevelUnknown,
         ExperienceLevelValue,
         Gender,
+        GymMemberStatus,
+        GymMemberStatusKnown,
+        GymMemberStatusUnknown,
+        GymMemberStatusValue,
         JoinCodeKind,
         JoinCodeKindKnown,
         JoinCodeKindUnknown,
         JoinCodeKindValue,
+        JoinGymResult,
         JoinPreviewDto,
         LeaveGymDto,
         LevelDto,
@@ -57,9 +62,11 @@ class MyGymEntry {
 ///
 /// Serves:
 /// - `JoinGymRepository` (#505): `join` is [join]. There is no preview step in the app yet, so [preview] is unused.
-///   `requestStatus` waits for #268: the gym list has no membership status yet.
-/// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). A pending gym is told by
-///   `membershipStatus` (#539), read from the raw answer by [myGymEntries], so it works before and after #539.
+///   `requestStatus` has no route yet.
+/// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). Every row has a
+///   `membershipStatus`: a gym whose request still waits is `Pending` ([MyGymRow.isPendingApproval], #268) and
+///   cannot be entered. [myGymEntries] reads the same field from the raw answer, so it also works with a server
+///   from before #539.
 /// - `LeaveGymRepository.leave` (#82) through [leave]. It always leaves the SESSION gym; the next gym comes from
 ///   [myGyms] afterwards. `currentGym` is a row of [myGyms].
 /// - `InviteRepository.myCode` (#83) through [inviteCode].
@@ -112,7 +119,8 @@ class GymsApi {
     throw const ApiException(kind: ApiFailureKind.unreadable);
   });
 
-  /// Every gym the member belongs to, the session gym marked `isCurrent`.
+  /// Every gym the member belongs to or waits to join, the session gym marked `isCurrent`. A gym whose request
+  /// is still Pending is listed too; it cannot be entered.
   Future<List<platform.WorkspaceMembershipResponse>> myGyms() => guard(
     () async => requirePayload((await _platform.authGetMyWorkspaces()).payload),
   );
@@ -237,4 +245,15 @@ extension LeaveGymDtoDates on LeaveGymDto {
 extension MyProfileDtoFields on MyProfileDto {
   GymDate? get dateOfBirthDate =>
       dateOfBirth == null ? null : GymDate.parse(dateOfBirth!);
+}
+
+extension JoinGymResultStatus on JoinGymResult {
+  /// Staff have not approved the join request yet: the gym cannot be entered.
+  bool get isPendingApproval => status == GymMemberStatus.pending;
+}
+
+extension MyGymRow on platform.WorkspaceMembershipResponse {
+  /// Staff have not approved the join request yet: the gym cannot be entered or switched to.
+  bool get isPendingApproval =>
+      membershipStatus == platform.GymMemberStatus.pending;
 }
