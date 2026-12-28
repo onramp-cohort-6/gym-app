@@ -10,6 +10,7 @@ using Core.Application.Features.Gyms.Contracts;
 using Core.Domain.Bookings;
 using Core.Domain.Notifications;
 using DomainBooking = Core.Domain.Bookings.Booking;
+using DomainBookingStatus = Core.Domain.Bookings.BookingStatus;
 
 namespace Core.Application.Features.Booking.Commands.MoveSession;
 
@@ -75,6 +76,16 @@ public sealed class MoveSessionCommandHandler(
             if (capacity < taken)
                 return Result<Moved>.Failure(Error.Conflict(
                     "Session.CapacityBelowBooked", "The capacity is lower than the places already taken."));
+
+            // A check-in proves attendance for its own day only: a booking marked early goes back when the session changes day.
+            if (GymTime.ToLocal(current.StartsAt, zone.Value!).Date != request.LocalDate)
+            {
+                foreach (var booking in open.Where(b => b.Status == DomainBookingStatus.Attended))
+                {
+                    booking.Status = DomainBookingStatus.Approved;
+                    booking.CheckInId = null;
+                }
+            }
 
             current.StartsAt = start.Value;
             current.EndsAt = start.Value + length;
