@@ -98,6 +98,8 @@ class RealServiceCatalogRepository implements ServiceCatalogRepository {
         : NextSession(
             id: next.id,
             startsAt: next.startsAtUtc,
+            date: next.gymDate,
+            time: next.gymStartTime,
             spotsLeft: next.spotsLeft,
           ),
   );

@@ -13,20 +13,30 @@ final pushTokenSourceProvider = Provider<PushTokenSource>(
       : const DisabledPushTokenSource(),
 );
 
-final pushDevicesRepositoryProvider = Provider<PushDevicesRepository>(
-  (ref) => FakePushDevicesRepository(),
-);
+/// Whether push registration has a server to talk to. There is none yet, so a
+/// release build does nothing (no permission prompt, no token, no request);
+/// debug builds and tests use the fake.
+final pushRegistrationEnabledProvider = Provider<bool>((ref) => kDebugMode);
+
+final pushDevicesRepositoryProvider = Provider<PushDevicesRepository>((ref) {
+  if (!ref.watch(pushRegistrationEnabledProvider)) {
+    throw StateError('No push devices data source.');
+  }
+  return FakePushDevicesRepository();
+});
 
 /// Registers this phone for push after sign-in and removes it at sign-out.
 ///
 /// Push never blocks the member: every failure (permission refused, push
 /// switched off on the server, no network) is logged and ignored.
 final pushRegistrationProvider = Provider<PushRegistration>((ref) {
+  final enabled = ref.watch(pushRegistrationEnabledProvider);
   final registration = PushRegistration(
     tokens: ref.watch(pushTokenSourceProvider),
-    devices: ref.watch(pushDevicesRepositoryProvider),
+    devices: enabled ? ref.watch(pushDevicesRepositoryProvider) : null,
   );
   ref.onDispose(registration.dispose);
+  if (!enabled) return registration;
   ref.listen<bool>(sessionProvider.select((s) => s.signedIn), (_, signedIn) {
     if (signedIn) {
       unawaited(registration.register());
@@ -48,7 +58,9 @@ class PushRegistration {
   final Duration signOutWait;
 
   final PushTokenSource tokens;
-  final PushDevicesRepository devices;
+
+  /// Null while push registration is switched off: every call does nothing.
+  final PushDevicesRepository? devices;
 
   static const platform = 'android';
 
@@ -60,6 +72,8 @@ class PushRegistration {
       _registering ??= _register().whenComplete(() => _registering = null);
 
   Future<void> _register() async {
+    final devices = this.devices;
+    if (devices == null) return;
     try {
       if (!await tokens.requestPermission()) return;
       final token = await tokens.token();
@@ -73,6 +87,8 @@ class PushRegistration {
   }
 
   Future<void> _registerQuietly(String token) async {
+    final devices = this.devices;
+    if (devices == null) return;
     try {
       await devices.register(token: token, platform: platform);
     } on Object catch (error) {
@@ -83,9 +99,11 @@ class PushRegistration {
   /// Removes this phone from the member's devices, then forgets the token.
   /// Call it before the session ends, while the API still accepts the member.
   Future<void> unregister() async {
+    final devices = this.devices;
+    if (devices == null) return;
     stopListening();
     try {
-      await _removeThisPhone().timeout(signOutWait);
+      await _removeThisPhone(devices).timeout(signOutWait);
     } on Object catch (error) {
       debugPrint('Push device not removed: ${error.runtimeType}');
     }
@@ -96,7 +114,7 @@ class PushRegistration {
     }
   }
 
-  Future<void> _removeThisPhone() async {
+  Future<void> _removeThisPhone(PushDevicesRepository devices) async {
     await _registering;
     final token = await tokens.token();
     if (token == null) return;

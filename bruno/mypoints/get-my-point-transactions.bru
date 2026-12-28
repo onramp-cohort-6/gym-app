@@ -1,0 +1,21 @@
+# Cursor page of my points movements, newest first. direction is Earned or Spent (leave out for both); pass the returned nextCursor as cursor for the next page. Rows carry originalPoints (before the daily cap) and multiplier (2 inside a double-points window). Any member.
+# 422 Cursor.Invalid for a cursor that is not valid.
+meta {
+  name: Get My Point Transactions
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/me/points/transactions
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  direction: Earned
+  take: 20
+}

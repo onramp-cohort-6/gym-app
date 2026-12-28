@@ -5,6 +5,7 @@ using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Policy;
 using Core.Application.Features.Gyms;
+using Core.Domain.Ai;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Domain.Points;
@@ -42,7 +43,8 @@ public sealed class CreateWorkspaceCommandHandler(
 
         var workspace = new Workspace { Id = Guid.NewGuid(), Name = request.Name, Kind = kind };
 
-        // A Managed workspace is a gym: it starts with its time zone, settings and point rules, in the same save.
+        // A Managed workspace is a gym: it starts with its time zone, settings, point rules and
+        // draft knowledge outlines, in the same save.
         if (kind == WorkspaceKind.Managed)
         {
             var joinCode = await JoinCodes.GenerateUniqueAsync(gymRepository, cancellationToken);
@@ -53,6 +55,18 @@ public sealed class CreateWorkspaceCommandHandler(
             gymRepository.Add(new GymSettings { WorkspaceId = workspace.Id, JoinCode = joinCode, CheckInQrToken = JoinCodes.GenerateQrToken() });
             foreach (var (code, points, isEnabled) in GymDefaults.PointRules)
                 gymRepository.Add(new PointRule { Id = Guid.NewGuid(), WorkspaceId = workspace.Id, Code = code, Points = points, IsEnabled = isEnabled });
+            foreach (var (title, sourceType, content) in GymDefaults.KnowledgeTemplates)
+                gymRepository.Add(new KnowledgeDocument
+                {
+                    Id = Guid.NewGuid(),
+                    WorkspaceId = workspace.Id,
+                    Title = title,
+                    SourceType = sourceType,
+                    Content = content,
+                    Language = "en",
+                    Status = KnowledgeStatus.Draft,
+                    CreatedByUserId = caller.UserId,
+                });
         }
 
         workspaceRepository.Add(workspace);

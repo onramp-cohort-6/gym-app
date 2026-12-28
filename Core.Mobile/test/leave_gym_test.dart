@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
@@ -10,9 +12,12 @@ import 'package:gymhive/features/join_gym/join_gym_providers.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_models.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_providers.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_repository.dart';
+import 'package:gymhive/infrastructure/api/gyms_api.dart'
+    show ApiException, ApiFailureKind;
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_gym_switcher_repository.dart';
+import 'support/fake_leave_gym_repository.dart';
 import 'support/fake_join_gym_repository.dart';
 
 class _Failing extends FakeLeaveGymRepository {
@@ -63,6 +68,67 @@ Future<ProviderContainer> openLeave(
   container.read(routerProvider).push(AppRoutes.leaveGym);
   await tester.pumpAndSettle();
   return container;
+}
+
+/// The leave answers only when [done] completes, so the page can be closed
+/// while it runs.
+class _SlowLeave extends FakeLeaveGymRepository {
+  _SlowLeave({super.memberOf}) : super(latency: Duration.zero);
+  final done = Completer<void>();
+
+  @override
+  Future<NextGym?> leave({
+    required String workspaceId,
+    required bool hideContent,
+  }) async {
+    await done.future;
+    return super.leave(workspaceId: workspaceId, hideContent: hideContent);
+  }
+}
+
+class _Refusing extends FakeLeaveGymRepository {
+  _Refusing(this.code) : super(latency: Duration.zero);
+  final String code;
+
+  @override
+  Future<NextGym?> leave({
+    required String workspaceId,
+    required bool hideContent,
+  }) => throw ApiException(
+    kind: ApiFailureKind.response,
+    status: 409,
+    code: code,
+  );
+}
+
+/// The leave works but moving to the next gym fails, until [heal] is set.
+class _SwitchFailing extends FakeLeaveGymRepository {
+  _SwitchFailing() : super(latency: Duration.zero);
+  bool heal = false;
+
+  @override
+  Future<NextGym?> leave({
+    required String workspaceId,
+    required bool hideContent,
+  }) async {
+    final next = await super.leave(
+      workspaceId: workspaceId,
+      hideContent: hideContent,
+    );
+    return next == null
+        ? null
+        : NextGym(
+            workspaceId: next.workspaceId,
+            name: next.name,
+            switched: false,
+          );
+  }
+
+  @override
+  Future<void> switchTo(String workspaceId) async {
+    if (!heal) throw StateError('offline');
+    await super.switchTo(workspaceId);
+  }
 }
 
 void main() {
@@ -149,6 +215,36 @@ void main() {
     expect(find.text('Demo Gym Two (Harbor)'), findsOneWidget);
   });
 
+  testWidgets('a failed switch after leaving is not a failed leave', (
+    tester,
+  ) async {
+    final repository = _SwitchFailing();
+    final container = await openLeave(tester, repository: repository);
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave').last);
+    await tester.pumpAndSettle();
+    // The leave is reported as done, with the retry, and no leave error.
+    expect(find.text('Could not leave the gym. Try again.'), findsNothing);
+    expect(
+      find.text(
+        'You left the gym, but we could not open Demo Gym Two (Harbor) yet.',
+      ),
+      findsOneWidget,
+    );
+    expect(container.read(activeGymIdProvider), 'g1');
+    // Retrying while it still fails changes nothing; once it works, it lands.
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(container.read(activeGymIdProvider), 'g1');
+    expect(find.text('Could not switch gyms. Try again.'), findsOneWidget);
+    repository.heal = true;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(container.read(activeGymIdProvider), 'g2');
+    expect(find.text('You are now in Demo Gym Two (Harbor).'), findsOneWidget);
+  });
+
   testWidgets('the page names the active gym and leaving it lands elsewhere', (
     tester,
   ) async {
@@ -233,6 +329,32 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
   });
 
+  for (final (name, memberOf, landsOn) in [
+    ('with another gym', {'g1', 'g2'}, 'g2'),
+    ('with no other gym', {'g1'}, null),
+  ]) {
+    testWidgets('going back during a leave still applies it $name', (
+      tester,
+    ) async {
+      final repository = _SlowLeave(memberOf: memberOf);
+      final container = await openLeave(tester, repository: repository);
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave').last);
+      // The button spins until the answer, so the frames are pumped by hand.
+      await tester.pump(const Duration(seconds: 1));
+      container.read(routerProvider).pop();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      repository.done.complete();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(container.read(leftGymIdsProvider), {'g1'});
+      expect(container.read(activeGymIdProvider), landsOn);
+      if (landsOn == null) expect(find.text('JOIN A GYM'), findsOneWidget);
+    });
+  }
+
   testWidgets('a failed leave shows the error and stays', (tester) async {
     await openLeave(tester, repository: _Failing(failLeave: true));
     await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave'));
@@ -259,4 +381,27 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  for (final (code, message) in [
+    (
+      'Workspace.SoleAdmin',
+      'You are the only admin of this gym. Make someone else an admin before you leave.',
+    ),
+    (
+      'Coach.HasFutureSessions',
+      'You still have upcoming sessions as a coach. Change the coach or cancel the sessions first.',
+    ),
+  ]) {
+    testWidgets('$code shows its own message and keeps the member here', (
+      tester,
+    ) async {
+      final container = await openLeave(tester, repository: _Refusing(code));
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Confirm leave').last);
+      await tester.pumpAndSettle();
+      expect(find.text(message), findsOneWidget);
+      expect(container.read(activeGymIdProvider), 'g1');
+    });
+  }
 }
