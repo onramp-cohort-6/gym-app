@@ -6438,6 +6438,64 @@
               ]
             }
           }
+        },
+        {
+          "name": "Hide Message",
+          "description": "Needs moderation.manage and the gym.chat feature. Hides a General channel message (removed by staff). A message the sender deleted stays Deleted. 404 Message.NotFound, 422 Message.NotModeratable.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/messages/{{messageId}}/hide",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "messages",
+                "{{messageId}}",
+                "hide"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Off-topic link\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Restore Message",
+          "description": "Needs moderation.manage and the gym.chat feature. Shows a hidden General channel message again. 404 Message.NotFound.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/messages/{{messageId}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "messages",
+                "{{messageId}}",
+                "restore"
+              ]
+            }
+          }
         }
       ]
     },

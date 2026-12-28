@@ -68,6 +68,8 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Media.NotFound` | 404 | M7 | Member, staff | This image was not found or is not ready. Upload it again. | لم يتم العثور على هذه الصورة أو أنها غير جاهزة. أعد رفعها. |
 | `Shop.OutOfStock` | 409 | M6 | Member | This item is out of stock. | نفدت كمية هذا المنتج. |
 | `Comment.ReplyTooDeep` | 422 | M7 | Member | You can't reply to a reply. Reply to the main comment. | لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي. |
+| `Message.NotFound` | 404 | M8 | Member, staff | This message was not found. | لم يتم العثور على هذه الرسالة. |
+| `Message.NotModeratable` | 422 | M8 | Staff | Only a General channel message can be removed here. Direct messages go through reports. | يمكن إزالة رسائل القناة العامة فقط من هنا. أما الرسائل الخاصة فتتم عبر البلاغات. |
 | `Partner.RequestPending` | 409 | M8 | Member | There is already a pending request with this member. | يوجد طلب معلّق مع هذا العضو. |
 | `Report.AlreadyReported` | 409 | M9 | Member | You already reported this. | لقد أبلغت عن هذا من قبل. |
 | `Comeback.CaseNotPending` | 409 | M10 | Staff | This case was already handled. | تمت معالجة هذه الحالة من قبل. |
