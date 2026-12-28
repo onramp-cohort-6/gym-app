@@ -43,7 +43,7 @@ public sealed class SendJoinRequestCommandHandler(
 
         var (membership, created) = await NewGymMembership.CreateAsync(
             memberships, gymRepository, activityLog,
-            caller.UserId, gym.GymId, pending: true, JoinSource.Directory, cancellationToken);
+            caller.UserId, gym.GymId, pending: true, JoinSource.Directory, null, cancellationToken);
         if (!created && membership is not { Status: MembershipStatus.Pending })
             return Result<MyJoinRequestDto>.Failure(AlreadyMember);
 

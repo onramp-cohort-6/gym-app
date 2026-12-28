@@ -100,6 +100,13 @@ class ChatApi {
     );
   }
 
+  /// Unread messages over all conversations, for the tab badge (the server caps it at 99).
+  Future<int> unreadCount() => guard(
+    () async => requirePayload(
+      (await _client.conversationsListGetUnreadCount()).payload,
+    ).total,
+  );
+
   /// Marks the conversation read. Answers the new last-read time (UTC).
   Future<DateTime> markRead(String conversationId) => guard(
     () async => parseApiTimestamp(

@@ -152,5 +152,7 @@ public sealed class Phase19SecurityHttpTests(PgContainerFixture pg) : Integratio
         "DirectoryController.GetGym", "DirectoryController.GetOptions", "DirectoryController.ListGyms",
         // Public app settings for the login page.
         "SettingsController.Get",
+        // Contact details of the installation for the download page. Reads configuration only, takes no input.
+        "PublicContactController.Get",
     ];
 }

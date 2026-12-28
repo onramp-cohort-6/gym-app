@@ -29,8 +29,9 @@ public sealed class JoinGymByCodeCommandHandler(
         if (caller.IsApiKey || caller.IsSupportSession)
             return Result<JoinGymResult>.Failure(Error.Forbidden("Gym.JoinNotAllowed", "This credential cannot join a gym."));
 
-        var settings = await gymRepository.GetByJoinCodeAsync(JoinCodes.Normalize(request.Code), cancellationToken);
-        if (settings is null || !settings.JoinCodeActive)
+        var target = await gymRepository.FindJoinTargetAsync(JoinCodes.Normalize(request.Code), cancellationToken);
+        // A gym that switched code joining off refuses member codes too.
+        if (target?.Settings is not { JoinCodeActive: true } settings)
             return Result<JoinGymResult>.Failure(InvalidCode);
 
         var workspace = await workspaceRepository.GetByIdAsync(settings.WorkspaceId, cancellationToken);
@@ -52,7 +53,7 @@ public sealed class JoinGymByCodeCommandHandler(
         var pending = settings.JoinRequiresApproval;
         var (membership, created) = await NewGymMembership.CreateAsync(
             workspaceMembershipRepository, gymRepository, activityLogService,
-            caller.UserId, workspace.Id, pending, JoinSource.Code, cancellationToken);
+            caller.UserId, workspace.Id, pending, JoinSource.Code, target.ReferrerUserId, cancellationToken);
 
         // The other of two joins at once won. If it left a waiting request, this one is "waiting" too; else 409.
         if (!created)

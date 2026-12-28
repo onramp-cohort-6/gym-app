@@ -15,6 +15,7 @@ namespace Core.Application.Features.Notifications.Commands.SendNotification;
 public sealed class SendNotificationCommandHandler(
     ICallerContextService callerContextService,
     IWorkspaceMembershipRepository workspaceMembershipRepository,
+    IWorkspaceRepository workspaceRepository,
     INotificationRepository notificationRepository,
     IUserRepository userRepository,
     INotificationPusher notificationPusher,
@@ -54,6 +55,15 @@ public sealed class SendNotificationCommandHandler(
                 if (targetUserIds.Any(id => !memberIds.Contains(id)))
                     return Result<Guid>.Failure(Error.Forbidden("Notifications.OutOfScope", "One or more recipients are not active members of your workspace."));
             }
+        }
+
+        // M10.4-B: staff reach only their own gym. A workspace that is not a gym (Personal) keeps notifications.manage, so the
+        // kind is checked here. Platform admins send across workspaces and are not limited by it.
+        if (!caller.IsPlatformAdmin)
+        {
+            var senderWorkspace = await workspaceRepository.GetByIdAsync(caller.WorkspaceId, cancellationToken);
+            if (senderWorkspace is null || !senderWorkspace.IsGym)
+                return Result<Guid>.Failure(Error.Forbidden("Gym.NotAGym", "This workspace is not a gym."));
         }
 
         var now = DateTimeOffset.UtcNow;

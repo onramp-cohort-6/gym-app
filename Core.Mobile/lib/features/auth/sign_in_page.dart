@@ -7,6 +7,7 @@ import 'package:gymhive/features/auth/sections/auth_layout.dart';
 import 'package:gymhive/features/auth/sections/sign_in_form.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SignInPage extends ConsumerWidget {
@@ -35,6 +36,13 @@ class SignInPage extends ConsumerWidget {
                 SignInRequest(identifier: identifier, password: password),
               ),
           onForgotPassword: () => context.push(AppRoutes.forgotPassword),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        AppButton(
+          label: l10n.screenBrowseGyms,
+          icon: Symbols.search,
+          variant: AppButtonVariant.secondary,
+          onPressed: () => context.push(AppRoutes.directory),
         ),
         const SizedBox(height: AppSpacing.xl),
         Wrap(

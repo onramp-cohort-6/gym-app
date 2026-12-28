@@ -5,7 +5,7 @@ namespace Core.Application.Common.Interfaces;
 /// <summary>Outcome of one sweeper run, for the job log.</summary>
 public sealed record MediaProcessingSummary(int Due, int Ready, int Failed, int Retrying, int Expired);
 
-/// <summary>Turns uploaded images into Ready ones. Works across gyms; nothing here is called on behalf of a member.</summary>
+/// <summary>Turns uploaded images and videos into Ready ones. Works across gyms; nothing here is called on behalf of a member.</summary>
 public interface IMediaProcessor
 {
     /// <summary>Processes one asset if it is due and no other worker has it. Never throws for a bad file or a storage error.</summary>
