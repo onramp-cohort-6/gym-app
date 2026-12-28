@@ -10,8 +10,11 @@ import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_models.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_providers.dart';
 import 'package:gymhive/features/gym_directory/gym_directory_repository.dart';
+import 'package:gymhive/features/gym_switcher/gym_switcher_repository.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_gym_switcher_repository.dart';
 
 const _signedOut = SessionState(
   signedIn: false,
@@ -56,7 +59,12 @@ Future<ProviderContainer> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
-    overrides: [gymDirectoryRepositoryProvider.overrideWithValue(repository)],
+    overrides: [
+      gymDirectoryRepositoryProvider.overrideWithValue(repository),
+      gymSwitcherRepositoryProvider.overrideWithValue(
+        FakeGymSwitcherRepository(latency: Duration.zero),
+      ),
+    ],
   );
   addTearDown(container.dispose);
   container.read(localeProvider.notifier).select(Locale(language));
