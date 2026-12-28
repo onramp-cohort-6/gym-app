@@ -13,6 +13,8 @@
 #
 # Memory limits come from use measured on the server, which also runs another production app: peaks after a first
 # deploy were API 257 MiB, database 142 MiB, Redis 8 MiB. Measure again (docker stats) after real use.
+# Checked on a throwaway machine, not the server: pg_dump and pg_restore of a 1.4 GB test database finish inside
+# the db limit, and the migrator peaks at about 230 MiB applying every migration to an empty database.
 
 name: gym-${STACK_NAME:?set STACK_NAME in .env (stage or demo)}
 
@@ -45,6 +47,7 @@ services:
   # new API only if it succeeded.
   migrate:
     image: ${IMAGE_MIGRATOR:?set IMAGE_MIGRATOR (deploy.sh writes it to release.env)}
+    mem_limit: 384m
     command:
       - --connection
       - Host=db;Port=5432;Database=${POSTGRES_DB:-starter};Username=${POSTGRES_USER:-starter};Password=${POSTGRES_PASSWORD}
