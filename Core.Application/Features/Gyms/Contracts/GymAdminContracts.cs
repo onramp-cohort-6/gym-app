@@ -42,4 +42,10 @@ public sealed record JoinGymResult(Guid GymId, GymMemberStatus Status);
 /// <summary>The outcome of approving or rejecting a join.</summary>
 public sealed record JoinDecisionDto(Guid UserId, GymMemberStatus Status, DateTimeOffset DecidedAt);
 
+/// <summary>Body of <c>POST /gyms/mine/members/{userId}/remove</c>. <see cref="HideContent"/> hides the person's posts and messages once (default false).</summary>
+public sealed record RemoveMemberRequest(bool? HideContent);
+
+/// <summary>A member staff removed: the membership is now Left.</summary>
+public sealed record MemberRemovedDto(Guid UserId, GymMemberStatus Status, DateTimeOffset LeftAt);
+
 public sealed record GymDashboardDto(int MembersToday, int CheckInsToday, int BookingsToday, int OverdueDues, int OpenReports, int ComebackReturned, int ComebackTracking);

@@ -129,6 +129,19 @@ void main() {
     expect(tokens.current, isNull);
   });
 
+  test('sign-out does not wait for a server that never answers', () async {
+    final tokens = _FakeTokens();
+    final registration = PushRegistration(
+      tokens: tokens,
+      devices: _SilentDevices(),
+      signOutWait: const Duration(milliseconds: 20),
+    );
+
+    await registration.unregister().timeout(const Duration(seconds: 2));
+
+    expect(tokens.current, isNull);
+  });
+
   test('a build without Firebase asks nothing and registers nothing', () async {
     final devices = FakePushDevicesRepository();
     final container = _container(const DisabledPushTokenSource(), devices);
@@ -137,4 +150,9 @@ void main() {
 
     expect(devices.tokens, isEmpty);
   });
+}
+
+class _SilentDevices extends FakePushDevicesRepository {
+  @override
+  Future<List<PushDevice>> list() => Completer<List<PushDevice>>().future;
 }

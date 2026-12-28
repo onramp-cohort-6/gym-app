@@ -6344,6 +6344,71 @@
               }
             }
           }
+        },
+        {
+          "name": "Remove Member",
+          "description": "Needs checkin.manage. Active only: becomes Left; future bookings are released. 404 Member.NotFound, 403 Member.CannotRemove, 409 Member.NotActive, Workspace.SoleAdmin, Coach.HasFutureSessions.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members/{{userId}}/remove",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members",
+                "{{userId}}",
+                "remove"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hideContent\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Lookup Members",
+          "description": "Needs users.read, checkin.manage or payments.record. search 2+ characters, max 20 Active members.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members/lookup?search=ali",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "ali"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -6769,7 +6834,7 @@
         },
         {
           "name": "Cancel Session",
-          "description": "Cancels one session and its open bookings. notifyMembers only logs until #174. services.manage.",
+          "description": "Cancels one session and its open bookings. notifyMembers sends each member an in-app notification and a push. services.manage.",
           "request": {
             "method": "POST",
             "header": [
@@ -6991,6 +7056,83 @@
     {
       "name": "Shop",
       "item": [
+        {
+          "name": "Get Shop Categories",
+          "description": "Active categories of the gym's shop in display order (id and name). shop.manage also gets sortOrder, isActive and the switched-off ones. Any member; needs the gym.shop feature.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/shop/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "shop",
+                "categories"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Get Shop Items",
+          "description": "Offset page of products (page, pageSize up to 100), by category order then name; categoryId keeps one category. A sold-out product is listed with isInStock false. photoUrl is set only once the photo is ready. shop.manage also sees the switched-off products. Any member; needs the gym.shop feature.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/shop/items?categoryId={{shopCategoryId}}&page=1&pageSize=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "shop",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "categoryId",
+                  "value": "{{shopCategoryId}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Shop Item",
+          "description": "One product with description, availableQuantity and the reservation settings. A switched-off product is visible only to shop.manage. Any member; needs the gym.shop feature. 404 Shop.ItemNotFound.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/shop/items/{{shopItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "shop",
+                "items",
+                "{{shopItemId}}"
+              ],
+              "query": []
+            }
+          }
+        },
         {
           "name": "Create Shop Category",
           "description": "Adds a category to the gym's shop. The name is unique within the gym. shop.manage; needs the gym.shop feature. Store the returned id as {{shopCategoryId}}. 409 Shop.CategoryNameTaken.",

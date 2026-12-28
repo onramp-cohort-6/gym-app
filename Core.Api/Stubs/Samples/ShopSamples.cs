@@ -14,15 +14,6 @@ public static class ShopSamples
 
     private static Guid CategoryId(int n) => Guid.Parse($"6a1d0006-0001-4000-8000-{n:D12}");
 
-    public static readonly IReadOnlyList<ShopCategoryDto> Categories =
-    [
-        new(CategoryId(1), "Shakes", 1, true),
-        new(CategoryId(2), "Snacks", 2, true),
-        new(CategoryId(3), "Supplements", 3, true),
-        new(CategoryId(4), "Merchandise", 4, true),
-        new(CategoryId(5), "Seasonal", 5, false),
-    ];
-
     private static ShopItemDto Item(int n, int category, string name, string description, decimal price, int? points, int? stock,
         int max = 3, int validHours = 24, bool mayCancel = true, bool active = true)
     {
@@ -46,8 +37,6 @@ public static class ShopSamples
     ];
 
     public static ShopItemDto Find(Guid id) => Items.FirstOrDefault(i => i.Id == id) ?? Items[0] with { Id = id };
-
-    public static ShopItemRowDto Row(ShopItemDto i) => new(i.Id, i.CategoryId, i.Name, i.PhotoUrl, i.Price, i.PointsPrice, i.IsInStock, i.IsActive);
 
     private static StaffReservationDto Reservation(int n, int number, SampleMember member, int item, int quantity, ReservationStatus status,
         PayWith payWith, int hoursAgo, SampleMember? handledBy = null)

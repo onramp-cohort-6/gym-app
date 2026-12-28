@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
+import 'package:gymhive/features/stories/stories_providers.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,7 +32,7 @@ Map<String, Object?> _group(String userId, List<String> ids) => {
   'stories': [for (final id in ids) _story(id)],
 };
 
-ResponseBody _respond(RequestOptions request) {
+ResponseBody _respond(RequestOptions request, {required bool isPartner}) {
   final path = request.path;
   if (path == '/api/v1/stories') {
     return jsonBody(
@@ -70,6 +71,62 @@ ResponseBody _respond(RequestOptions request) {
       }),
     );
   }
+  if (path == '/api/v1/me/partnerships') {
+    return jsonBody(
+      200,
+      ok({
+        'items': [
+          if (isPartner)
+            for (final userId in [_other, 'u2'])
+              {
+                'id': 'pt-$userId',
+                'partner': {
+                  'userId': userId,
+                  'displayName': 'User $userId',
+                  'avatarUrl': null,
+                },
+                'status': 'Active',
+                'startedAt': '01122026 08:00:00',
+                'endedAt': null,
+                'conversationId': 'c-$userId',
+              },
+        ],
+      }),
+    );
+  }
+  if (path == '/api/v1/stories/m1/viewers') {
+    return jsonBody(
+      200,
+      ok({
+        'items': [
+          {
+            'member': {
+              'userId': 'u2',
+              'displayName': 'Lina Haddad',
+              'avatarUrl': null,
+            },
+            'viewedAt': '24122026 09:00:00',
+          },
+        ],
+        'nextCursor': null,
+      }),
+    );
+  }
+  if (path == '/api/v1/conversations/c-u1/messages') {
+    return jsonBody(
+      200,
+      ok({
+        'id': 'msg1',
+        'senderUserId': _mine,
+        'senderName': 'Sam Haddad',
+        'senderAvatarUrl': null,
+        'body': 'Nice lift',
+        'status': 'Sent',
+        'sentAt': '24122026 09:00:00',
+        'replyToStory': null,
+      }),
+    );
+  }
   if (path == '/api/v1/feed') {
     return jsonBody(200, ok({'items': <Object>[], 'nextCursor': null}));
   }
@@ -86,15 +143,20 @@ Future<void> _settle(WidgetTester tester) async {
 Future<FakeHttpAdapter> _open(
   WidgetTester tester,
   String storyId, {
+  bool isPartner = true,
+  bool storyReplies = false,
   String language = 'en',
   Size size = const Size(400, 800),
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final adapter = FakeHttpAdapter(_respond);
+  final adapter = FakeHttpAdapter(
+    (request) => _respond(request, isPartner: isPartner),
+  );
   final container = ProviderContainer(
     overrides: [
+      if (storyReplies) storyRepliesEnabledProvider.overrideWithValue(true),
       dioProvider.overrideWithValue(
         createApiDio(
           baseUrl: 'http://api.test',
@@ -125,6 +187,7 @@ void main() {
   ) async {
     final adapter = await _open(tester, 's1');
     expect(find.text('Caption s1'), findsOneWidget);
+    expect(find.text('Viewers'), findsNothing);
 
     await tester.pump(const Duration(seconds: 5));
     await _settle(tester);
@@ -163,6 +226,54 @@ void main() {
     expect(find.text('Caption s1'), findsOneWidget);
   });
 
+  testWidgets('a reply goes to the partner chat and names the story', (
+    tester,
+  ) async {
+    final adapter = await _open(tester, 's1', storyReplies: true);
+    await tester.enterText(find.byType(TextField), 'Nice lift');
+    await _settle(tester);
+    // Writing holds the story.
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.text('Caption s1'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Send reply'));
+    await _settle(tester);
+    final sent = adapter.requests.singleWhere(
+      (r) => r.path == '/api/v1/conversations/c-u1/messages',
+    );
+    expect(sent.data.toString(), contains('s1'));
+    expect(find.text('Reply sent'), findsOneWidget);
+  });
+
+  testWidgets('with replies off there is no reply bar and no lookup', (
+    tester,
+  ) async {
+    final adapter = await _open(tester, 's1');
+    expect(find.text('Caption s1'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(
+      adapter.requests.where((r) => r.path == '/api/v1/me/partnerships'),
+      isEmpty,
+    );
+  });
+
+  testWidgets('no reply without a partnership', (tester) async {
+    await _open(tester, 's1', isPartner: false, storyReplies: true);
+    expect(find.text('Caption s1'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('the owner sees who viewed, and the story waits', (tester) async {
+    await _open(tester, 'm1', storyReplies: true);
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.text('Viewers'));
+    await _settle(tester);
+    expect(find.text('Lina Haddad'), findsOneWidget);
+    // The sheet holds the story.
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.text('Lina Haddad'), findsOneWidget);
+  });
+
   testWidgets('the owner records no view and has nothing to report', (
     tester,
   ) async {
@@ -181,10 +292,20 @@ void main() {
       await _open(
         tester,
         'long',
+        storyReplies: true,
         language: language,
         size: const Size(320, 640),
       );
       expect(find.textContaining('A long caption.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // The reply bar stays above the keyboard.
+      await tester.showKeyboard(find.byType(TextField));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await _settle(tester);
+      // The times and caption make room for the reply bar.
+      expect(find.textContaining('A long caption.'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
