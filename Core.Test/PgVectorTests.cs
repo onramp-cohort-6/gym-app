@@ -11,8 +11,8 @@ namespace Core.Test;
 public sealed class PgVectorTests(PgContainerFixture pg)
 {
     /// <summary>
-    /// The <c>vector</c> extension can be enabled. The transaction is rolled back, so the shared
-    /// test database is left unchanged.
+    /// The <c>vector</c> extension can be enabled, also where the migrations already enabled it. The
+    /// transaction is rolled back, so the shared test database is left unchanged.
     /// </summary>
     [Fact]
     public async Task Vector_extension_can_be_enabled()
@@ -21,7 +21,7 @@ public sealed class PgVectorTests(PgContainerFixture pg)
         await connection.OpenAsync();
         await using var transaction = await connection.BeginTransactionAsync();
 
-        await using var command = new NpgsqlCommand("CREATE EXTENSION vector", connection, transaction);
+        await using var command = new NpgsqlCommand("CREATE EXTENSION IF NOT EXISTS vector", connection, transaction);
         await command.ExecuteNonQueryAsync();
 
         await transaction.RollbackAsync();
