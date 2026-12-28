@@ -2,15 +2,17 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-part 'base_response_of_guid.g.dart';
+import 'member_removed_dto.dart';
+
+part 'base_response_of_member_removed_dto.g.dart';
 
 @JsonSerializable(
   explicitToJson: true,
   includeIfNull: true,
   disallowUnrecognizedKeys: false,
 )
-class BaseResponseOfGuid {
-  const BaseResponseOfGuid({
+class BaseResponseOfMemberRemovedDto {
+  const BaseResponseOfMemberRemovedDto({
     this.payload,
     this.status,
     this.message,
@@ -19,11 +21,11 @@ class BaseResponseOfGuid {
     this.additionalProperties = const {},
   });
 
-  factory BaseResponseOfGuid.fromJson(Map<String, Object?> json) =>
-      _$BaseResponseOfGuidFromJson(json);
+  factory BaseResponseOfMemberRemovedDto.fromJson(Map<String, Object?> json) =>
+      _$BaseResponseOfMemberRemovedDtoFromJson(json);
 
-  @JsonKey(disallowNullValue: true, includeIfNull: false)
-  final String? payload;
+  @JsonKey(includeIfNull: false)
+  final MemberRemovedDto? payload;
 
   @JsonKey(disallowNullValue: true, includeIfNull: false)
   final bool? status;
@@ -46,8 +48,8 @@ class BaseResponseOfGuid {
   };
 
   @JsonKey(
-    readValue: BaseResponseOfGuid._extras,
-    fromJson: BaseResponseOfGuid._readExtras,
+    readValue: BaseResponseOfMemberRemovedDto._extras,
+    fromJson: BaseResponseOfMemberRemovedDto._readExtras,
     includeToJson: false,
   )
   final Map<String, Object?> additionalProperties;
@@ -63,6 +65,6 @@ class BaseResponseOfGuid {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    ..._$BaseResponseOfGuidToJson(this),
+    ..._$BaseResponseOfMemberRemovedDtoToJson(this),
   };
 }

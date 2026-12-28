@@ -1,6 +1,8 @@
+using Microsoft.Extensions.Logging;
 using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Notifications;
 using Core.Application.Features.Gyms.Contracts;
 using Core.Domain.Identity;
 using Core.Domain.Notifications;
@@ -15,6 +17,7 @@ internal static class JoinDecisions
         IWorkspaceMembershipRepository memberships,
         IActivityLogService activityLog,
         IGymNotifier notifier,
+        ILogger logger,
         Guid userId,
         MembershipStatus newStatus,
         string? reason,
@@ -42,10 +45,10 @@ internal static class JoinDecisions
         var body = approved
             ? "Your request to join the gym was approved."
             : string.IsNullOrWhiteSpace(reason) ? "Your request to join the gym was not approved." : $"Your request to join the gym was not approved: {reason.Trim()}";
-        await notifier.NotifyAsync(new GymNotification(
+        await notifier.TryAsync(new GymNotification(
             caller.WorkspaceId, [userId], approved ? NotificationType.Success : NotificationType.Info,
             approved ? "Welcome to the gym" : "Join request update", body, "Gym", caller.WorkspaceId,
-            IncludeInactiveMembers: true), cancellationToken);
+            IncludeInactiveMembers: true), logger, "Join decision", cancellationToken);
 
         return Result<JoinDecisionDto>.Success(new JoinDecisionDto(userId, GymMemberMapping.ToContract(newStatus), now));
     }

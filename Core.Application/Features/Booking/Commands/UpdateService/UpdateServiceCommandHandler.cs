@@ -1,5 +1,6 @@
 using MediatR;
 using Core.Application.Common;
+using Core.Application.Common.GymTime;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Features.Booking.Contracts;
@@ -9,6 +10,7 @@ namespace Core.Application.Features.Booking.Commands.UpdateService;
 public sealed class UpdateServiceCommandHandler(
     ICallerContextService callerContextService,
     IGymServiceRepository serviceRepository,
+    IGymTimeZoneProvider timeZoneProvider,
     IActivityLogService activityLogService) : IRequestHandler<UpdateServiceCommand, Result<ServiceDto>>
 {
     public async Task<Result<ServiceDto>> Handle(UpdateServiceCommand request, CancellationToken cancellationToken)
@@ -29,6 +31,7 @@ public sealed class UpdateServiceCommandHandler(
             cancellationToken: cancellationToken);
 
         var upcoming = await serviceRepository.ListUpcomingSessionsAsync([service.Id], DateTimeOffset.UtcNow, cancellationToken);
-        return Result<ServiceDto>.Success(ServiceMapping.ToDto(service, upcoming));
+        var zone = await timeZoneProvider.GetAsync(caller.WorkspaceId, cancellationToken);
+        return Result<ServiceDto>.Success(ServiceMapping.ToDto(service, upcoming, zone.IsSuccess ? zone.Value : null));
     }
 }

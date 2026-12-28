@@ -4,6 +4,9 @@
 # main only receives stage through a merge commit. The commit hash is new, the git
 # tree is the same, so the images stage published for that tree are retagged "main".
 #
+# Then job "release" gives the commit and the images the vX.Y.Z of the rc tag stage made for the same files,
+# and publishes a GitHub Release with the changelog.
+#
 # Safety net, not a normal path: if either image is missing, the full CI runs here
 # and publishes it. Both outcomes are printed in the run.
 # =============================================================================
@@ -18,7 +21,8 @@ permissions:
 
 concurrency:
   group: main-${{ github.ref }}
-  cancel-in-progress: true
+  # Not cancelled half way: a release must finish.
+  cancel-in-progress: false
 
 jobs:
   promote:
@@ -99,3 +103,45 @@ jobs:
     with:
       publish: true
       extra-tag: main
+
+  release:
+    name: Release
+    needs: [promote, docker-publish]
+    # docker-publish only runs on the safety net path.
+    if: >-
+      ${{ !cancelled() && needs.promote.result == 'success'
+      && (needs.promote.outputs.found == 'true' || needs.docker-publish.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag the images and publish the release
+        run: |
+          tag=$(bash .github/scripts/release-version.sh final)
+          tree=$(git rev-parse 'HEAD^{tree}')
+          for image in "ghcr.io/${GITHUB_REPOSITORY}" "ghcr.io/${GITHUB_REPOSITORY}-migrator"; do
+            docker buildx imagetools create --tag "$image:$tag" "$image:tree-$tree"
+          done
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists."
+          else
+            bash .github/scripts/release-version.sh notes "$tag" > "$RUNNER_TEMP/notes.md"
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          echo "Released $tag" >> "$GITHUB_STEP_SUMMARY"
