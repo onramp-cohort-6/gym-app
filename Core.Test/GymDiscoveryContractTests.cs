@@ -16,12 +16,6 @@ public sealed class GymDiscoveryContractTests(PgContainerFixture fixture) : Inte
 
     /// <summary>Every discovery route still to be built is in the document, marked as a stub and tagged M1.</summary>
     [Theory]
-    [InlineData("/api/v1/directory/options", "get")]
-    [InlineData("/api/v1/directory/gyms", "get")]
-    [InlineData("/api/v1/directory/gyms/{gymId}", "get")]
-    [InlineData("/api/v1/me/join-requests", "get")]
-    [InlineData("/api/v1/me/join-requests", "post")]
-    [InlineData("/api/v1/me/join-requests/{id}", "delete")]
     [InlineData("/api/v1/gyms/mine/blocks", "get")]
     [InlineData("/api/v1/gyms/mine/blocks/{userId}", "put")]
     [InlineData("/api/v1/gyms/mine/blocks/{userId}", "delete")]
@@ -36,16 +30,22 @@ public sealed class GymDiscoveryContractTests(PgContainerFixture fixture) : Inte
         Assert.Equal(["M1 Identity and gyms"], operation.GetProperty("tags").EnumerateArray().Select(t => t.GetString()!).ToArray());
     }
 
-    /// <summary>The listing routes are built: in the document, tagged M1 and no longer marked as stubs.</summary>
+    /// <summary>The join request, listing and directory routes are built: in the document, tagged M1 and no longer marked as stubs.</summary>
     [Theory]
-    [InlineData("get")]
-    [InlineData("put")]
-    public async Task Listing_routes_are_real(string method)
+    [InlineData("/api/v1/me/join-requests", "get")]
+    [InlineData("/api/v1/me/join-requests", "post")]
+    [InlineData("/api/v1/me/join-requests/{id}", "delete")]
+    [InlineData("/api/v1/gyms/mine/listing", "get")]
+    [InlineData("/api/v1/gyms/mine/listing", "put")]
+    [InlineData("/api/v1/directory/options", "get")]
+    [InlineData("/api/v1/directory/gyms", "get")]
+    [InlineData("/api/v1/directory/gyms/{gymId}", "get")]
+    public async Task Built_routes_are_real(string path, string method)
     {
         await using var api = await ApiHost.StartAsync(_connectionString, [("Swagger__Enabled", "true")]);
         using var doc = JsonDocument.Parse(await api.Client.GetStringAsync("/openapi/v1.json"));
 
-        var operation = doc.RootElement.GetProperty("paths").GetProperty("/api/v1/gyms/mine/listing").GetProperty(method);
+        var operation = doc.RootElement.GetProperty("paths").GetProperty(path).GetProperty(method);
 
         Assert.False(operation.TryGetProperty("x-stub", out var stub) && stub.GetBoolean());
         Assert.Equal(["M1 Identity and gyms"], operation.GetProperty("tags").EnumerateArray().Select(t => t.GetString()!).ToArray());
@@ -70,7 +70,7 @@ public sealed class GymDiscoveryContractTests(PgContainerFixture fixture) : Inte
     [Theory]
     [InlineData("/api/v1/directory/options", HttpStatusCode.OK)]
     [InlineData("/api/v1/directory/gyms?search=cedar", HttpStatusCode.OK)]
-    [InlineData("/api/v1/directory/gyms/6a1d0000-0000-4000-8000-000000000001", HttpStatusCode.OK)]
+    [InlineData("/api/v1/directory/gyms/6a1d0000-0000-4000-8000-000000000001", HttpStatusCode.NotFound)]
     [InlineData("/api/v1/me/join-requests", HttpStatusCode.Unauthorized)]
     [InlineData("/api/v1/gyms/mine/listing", HttpStatusCode.Unauthorized)]
     [InlineData("/api/v1/gyms/mine/blocks", HttpStatusCode.Unauthorized)]

@@ -10,9 +10,14 @@ internal static class GymListingMapping
     public static GymListingDto ToDto(Workspace gym, GymSettings s, IEnumerable<GymOpeningHours> hours, IReadOnlyCollection<string> amenities) => new(
         s.IsListed, string.IsNullOrWhiteSpace(gym.DisplayName) ? gym.Name : gym.DisplayName, gym.LogoUrl, s.Description,
         s.City, s.Area, s.Address, s.Latitude, s.Longitude, s.Phone, s.ShowPhone,
-        hours.OrderBy(h => h.DayOfWeek).ThenBy(h => h.OpensAt).Select(h => new GymOpeningHoursDto(h.DayOfWeek, h.OpensAt, h.ClosesAt)).ToList(),
-        // A stored code that left the list is still returned, after the known ones.
-        amenities.OrderBy(Position).ThenBy(code => code, StringComparer.Ordinal).ToList());
+        Ordered(hours.Select(h => new GymOpeningHoursDto(h.DayOfWeek, h.OpensAt, h.ClosesAt))), Ordered(amenities));
+
+    public static IReadOnlyList<GymOpeningHoursDto> Ordered(IEnumerable<GymOpeningHoursDto> hours) =>
+        hours.OrderBy(h => h.DayOfWeek).ThenBy(h => h.OpensAt).ToList();
+
+    /// <summary>A stored code that left the list is still returned, after the known ones.</summary>
+    public static IReadOnlyList<string> Ordered(IEnumerable<string> amenities) =>
+        amenities.OrderBy(Position).ThenBy(code => code, StringComparer.Ordinal).ToList();
 
     private static int Position(string code)
     {

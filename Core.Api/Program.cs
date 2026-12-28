@@ -242,6 +242,7 @@ builder.Services.AddRateLimiter(options =>
 
     options.AddApiKeyRateLimit(builder.Configuration);
     options.AddJoinRateLimits();
+    options.AddDirectoryRateLimit();
 
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 });

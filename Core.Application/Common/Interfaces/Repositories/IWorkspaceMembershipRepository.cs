@@ -27,7 +27,10 @@ public interface IWorkspaceMembershipRepository
     /// The same memberships as <see cref="GetByUserIdAsync"/> (by workspace name, then workspace id) as one slim
     /// no-tracking projection: only the columns the workspace switcher shows, no entity graph. Powers <c>GetMyWorkspacesQuery</c>.
     /// </summary>
-    Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, CancellationToken cancellationToken = default);
+    /// <param name="userId">The person.</param>
+    /// <param name="includePending">Also the gyms where the join request still waits for staff (Status Pending). Only the member's own switcher asks for them; every other caller sees active memberships only.</param>
+    /// <param name="cancellationToken">Cancellation.</param>
+    Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, bool includePending = false, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The specific membership a switch-workspace call is verifying against. When the user also has old Rejected or
@@ -100,6 +103,18 @@ public interface IWorkspaceMembershipRepository
 
     /// <summary>True when the user has any membership row, in any status, in the workspace.</summary>
     Task<bool> HasAnyAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>The waiting joins of one person in every gym, newest first, with the workspace loaded.</summary>
+    Task<List<WorkspaceMembership>> ListPendingByUserAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Withdraws a waiting join: one conditional update of the person's own Pending row, so against a concurrent approve
+    /// or reject exactly one wins. Returns the number of rows changed (0 or 1).
+    /// </summary>
+    Task<int> CancelPendingAsync(Guid membershipId, Guid userId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>The gym of one of the person's own rows, whatever its status; null for anyone else's or an unknown id.</summary>
+    Task<Guid?> GetWorkspaceIdOfOwnAsync(Guid membershipId, Guid userId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Ends the Active membership of the gym (Status Left, IsActive false, LeftAt, optionally ContentHiddenAt and who asked for it) in one

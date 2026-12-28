@@ -31,13 +31,13 @@ public sealed class WorkspaceMembershipRepository(
         }
     }
 
-    public async Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<List<MyWorkspaceRow>> ListMyWorkspacesAsync(Guid userId, bool includePending = false, CancellationToken cancellationToken = default)
     {
         try
         {
             return await dbContext.WorkspaceMemberships
                 .AsNoTracking()
-                .Where(m => m.UserId == userId && m.IsActive)
+                .Where(m => m.UserId == userId && (m.IsActive || (includePending && m.Status == MembershipStatus.Pending)))
                 .OrderBy(m => m.Workspace.Name)
                 .ThenBy(m => m.WorkspaceId)
                 .Select(m => new MyWorkspaceRow(
@@ -51,7 +51,8 @@ public sealed class WorkspaceMembershipRepository(
                     m.Workspace.DisplayName,
                     m.Workspace.LogoUrl,
                     m.Workspace.TimeZone,
-                    m.Workspace.Currency))
+                    m.Workspace.Currency,
+                    m.Status))
                 .ToListAsync(cancellationToken);
         }
         catch (Exception ex)
@@ -70,9 +71,9 @@ public sealed class WorkspaceMembershipRepository(
                 .Include(m => m.Workspace)
                 .Include(m => m.Role)
                 .Where(m => m.UserId == userId && m.WorkspaceId == workspaceId)
-                // A user can hold old Rejected or Left rows next to the current one (ER v4.2): prefer Active, then
-                // Pending, then the newest history row.
-                .OrderBy(m => m.Status == MembershipStatus.Active ? 0 : m.Status == MembershipStatus.Pending ? 1 : 2)
+                // A user can hold old rows next to the current one (ER v4.2): the same order as CurrentMembership.Rank.
+                .OrderBy(m => m.Status == MembershipStatus.Active ? 0 : m.Status == MembershipStatus.Pending ? 1
+                    : m.Status == MembershipStatus.Cancelled ? 3 : 2)
                 .ThenByDescending(m => m.JoinedAt)
                 .FirstOrDefaultAsync(cancellationToken);
         }
@@ -353,6 +354,29 @@ public sealed class WorkspaceMembershipRepository(
 
     public Task<bool> HasAnyAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default) =>
         dbContext.WorkspaceMemberships.AsNoTracking().AnyAsync(m => m.WorkspaceId == workspaceId && m.UserId == userId, cancellationToken);
+
+    public Task<List<WorkspaceMembership>> ListPendingByUserAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        dbContext.WorkspaceMemberships
+            .AsNoTracking()
+            .Include(m => m.Workspace)
+            .Where(m => m.UserId == userId && m.Status == MembershipStatus.Pending)
+            .OrderByDescending(m => m.JoinedAt)
+            .ThenBy(m => m.Id)
+            .ToListAsync(cancellationToken);
+
+    public Task<int> CancelPendingAsync(Guid membershipId, Guid userId, DateTimeOffset now, CancellationToken cancellationToken = default) =>
+        dbContext.WorkspaceMemberships
+            .Where(m => m.Id == membershipId && m.UserId == userId && m.Status == MembershipStatus.Pending)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(m => m.Status, MembershipStatus.Cancelled)
+                .SetProperty(m => m.IsActive, false)
+                .SetProperty(m => m.UpdatedAt, (DateTimeOffset?)now), cancellationToken);
+
+    public Task<Guid?> GetWorkspaceIdOfOwnAsync(Guid membershipId, Guid userId, CancellationToken cancellationToken = default) =>
+        dbContext.WorkspaceMemberships.AsNoTracking()
+            .Where(m => m.Id == membershipId && m.UserId == userId)
+            .Select(m => (Guid?)m.WorkspaceId)
+            .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<MembershipEndResult> EndActiveMembershipAsync(
         Guid workspaceId, Guid userId, DateTimeOffset now, bool hideContent, bool byMember, CancellationToken cancellationToken = default)
