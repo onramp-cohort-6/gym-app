@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
+import 'package:gymhive/features/services/sections/booking_card.dart';
 import 'package:gymhive/features/services/services_providers.dart';
 import 'package:gymhive/features/services/services_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,6 +66,22 @@ void main() {
     expect(find.text('Approved'), findsOneWidget);
     expect(find.text('Request cancellation'), findsOneWidget);
     expect(find.text('Withdraw request'), findsNothing);
+  });
+
+  testWidgets('a booking card is read as one label, apart from its action', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await openBookings(tester);
+    final service = tester
+        .widget<BookingCard>(find.byType(BookingCard))
+        .booking
+        .serviceName;
+    final label = tester.getSemantics(find.text('Approved')).label;
+    expect(label, contains(service));
+    expect(label, contains('Approved'));
+    expect(label, isNot(contains('Request cancellation')));
+    semantics.dispose();
   });
 
   testWidgets('pending shows Requested with Withdraw and no cancel', (

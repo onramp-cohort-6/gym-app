@@ -52,30 +52,38 @@ class BookingCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  kindText(l10n, booking.kind),
-                  style: textTheme.labelMedium,
+          // Read as one label: service, status, coach and gym time. The action stays its own button.
+          MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        kindText(l10n, booking.kind),
+                        style: textTheme.labelMedium,
+                      ),
+                    ),
+                    AppStatusBadge(
+                      label: bookingStatusLabel(l10n, booking.status),
+                      status: bookingStatusColor(booking.status),
+                    ),
+                  ],
                 ),
-              ),
-              AppStatusBadge(
-                label: bookingStatusLabel(l10n, booking.status),
-                status: bookingStatusColor(booking.status),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(booking.serviceName, style: textTheme.titleMedium),
-          if (booking.coachName != null)
-            Text(
-              l10n.bookingWithCoach(booking.coachName!),
-              style: textTheme.bodySmall,
+                const SizedBox(height: AppSpacing.xs),
+                Text(booking.serviceName, style: textTheme.titleMedium),
+                if (booking.coachName != null)
+                  Text(
+                    l10n.bookingWithCoach(booking.coachName!),
+                    style: textTheme.bodySmall,
+                  ),
+                Text(
+                  gymDayAndTimeText(context, booking.date, booking.time),
+                  style: textTheme.bodySmall,
+                ),
+              ],
             ),
-          Text(
-            gymDayAndTimeText(context, booking.date, booking.time),
-            style: textTheme.bodySmall,
           ),
           if (booking.canWithdraw && onWithdraw != null) ...[
             const SizedBox(height: AppSpacing.md),
