@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +12,7 @@ import 'package:gymhive/features/challenges/challenge_page.dart';
 import 'package:gymhive/features/challenges/challenges_page.dart';
 import 'package:gymhive/features/notifications/notifications_page.dart';
 import 'package:gymhive/app/sheet_page.dart';
+import 'package:gymhive/app/sign_in_return_provider.dart';
 import 'package:gymhive/features/auth/forgot_password_page.dart';
 import 'package:gymhive/features/auth/sign_in_page.dart';
 import 'package:gymhive/features/auth/sign_up_page.dart';
@@ -30,6 +33,9 @@ import 'package:gymhive/features/check_in/check_in_result_page.dart';
 import 'package:gymhive/features/create_post/create_post_page.dart';
 import 'package:gymhive/features/create_post/media_upload_page.dart';
 import 'package:gymhive/features/explore/explore_page.dart';
+import 'package:gymhive/features/gym_directory/gym_directory_page.dart';
+import 'package:gymhive/features/gym_directory/gym_profile_page.dart';
+import 'package:gymhive/features/gym_directory/my_join_requests_page.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_page.dart';
 import 'package:gymhive/features/home/home_page.dart';
 import 'package:gymhive/features/invite/invite_page.dart';
@@ -64,6 +70,7 @@ import 'package:gymhive/features/shop/reserve_page.dart';
 import 'package:gymhive/features/shop/shop_page.dart';
 import 'package:gymhive/features/stories/story_viewers_sheet.dart';
 import 'package:gymhive/features/stories/story_page.dart';
+import 'package:gymhive/features/verify_email/verify_email_page.dart';
 import 'package:gymhive/gallery/gallery_page.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -200,6 +207,16 @@ abstract final class AppRoutes {
   static const signIn = '/sign-in';
   static const signUp = '/sign-up';
   static const forgotPassword = '/forgot-password';
+
+  /// The public gym directory. It needs no account (see [sessionRedirect]).
+  static const directory = '/directory';
+  static const directoryGymPattern = '/directory/:gymId';
+  static String directoryGym(String gymId) =>
+      _fill(directoryGymPattern, {'gymId': gymId});
+
+  /// The member's waiting join requests. Needs an account, not a gym.
+  static const joinRequests = '/join-requests';
+  static const verifyEmail = '/verify-email';
   static const joinGym = '/join-gym';
   static const joinGymPending = '/join-gym/pending';
   static const gymSwitcher = '/gym-switcher';
@@ -236,6 +253,9 @@ abstract final class AppRoutes {
     queryParameters: {'type': type, 'targetId': targetId},
   ).toString();
 
+  /// Pages every signed-in member may open, with or without a gym.
+  static const _accountPaths = {joinRequests, verifyEmail};
+
   /// Debug builds only.
   static const gallery = '/kit';
 
@@ -267,9 +287,15 @@ abstract final class AppDeepLinks {
 @visibleForTesting
 String? sessionRedirect(SessionState session, String path) {
   if (path == AppRoutes.gallery) return null;
+  // The gym directory is public: open to anyone, with or without a gym.
+  if (path == AppRoutes.directory ||
+      path.startsWith('${AppRoutes.directory}/')) {
+    return null;
+  }
   final isAuthPath = AppRoutes._authPaths.contains(path);
 
   if (!session.signedIn) return isAuthPath ? null : AppRoutes.welcome;
+  if (AppRoutes._accountPaths.contains(path)) return null;
 
   switch (session.membershipStatus) {
     case MembershipStatus.none:
@@ -313,9 +339,22 @@ GoRoute _placeholder(
 final routerProvider = Provider<GoRouter>((ref) {
   // Tells the router to run the redirect again when the session changes.
   final sessionChanged = ValueNotifier<int>(0);
-  ref.listen(sessionProvider, (_, _) => sessionChanged.value++);
+  late final GoRouter router;
+  ref.listen(sessionProvider, (previous, next) {
+    // Signed in from a page open to everyone: go back to it, over the page the
+    // new session starts on, so back still works.
+    final back = ref.read(signInReturnProvider);
+    final target = back.path;
+    if (target != null && next.signedIn && !(previous?.signedIn ?? false)) {
+      back.path = null;
+      router.go(AppRoutes.home);
+      unawaited(router.push<void>(target));
+      return;
+    }
+    sessionChanged.value++;
+  });
 
-  final router = GoRouter(
+  router = GoRouter(
     initialLocation: AppRoutes.home,
     refreshListenable: sessionChanged,
     redirect: (context, state) =>
@@ -695,6 +734,23 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.directory,
+        builder: (context, state) => const GymDirectoryPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.directoryGymPattern,
+        builder: (context, state) =>
+            GymProfilePage(gymId: state.pathParameters['gymId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.joinRequests,
+        builder: (context, state) => const MyJoinRequestsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyEmail,
+        builder: (context, state) => const VerifyEmailPage(),
       ),
       GoRoute(
         path: AppRoutes.joinGym,

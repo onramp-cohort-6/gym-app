@@ -270,6 +270,33 @@ public sealed class ConversationsListTests(PgContainerFixture pg) : IntegrationT
         Assert.Equal(0, await UnreadAsync(fresh, gym.Id));
     }
 
+    /// <summary>
+    /// A person who left and joined again has a new row, so nothing sent before it is unread, even though the old row was
+    /// never marked read; only what is sent after the re-join counts.
+    /// </summary>
+    [Fact]
+    public async Task A_re_joined_member_does_not_get_messages_from_before_the_re_join_as_unread()
+    {
+        var gym = await SeedGymAsync();
+        var general = await SeedGeneralAsync(gym.Id);
+        var talker = await SeedMemberAsync(gym.Id, first: "Talker");
+        var rejoiner = await SeedMemberAsync(gym.Id, first: "Rejoiner");
+        var now = DateTimeOffset.UtcNow;
+
+        await SeedMessageAsync(gym.Id, general.Id, talker, "during the first stay", now.AddMinutes(-40));
+        await LeaveAsync(gym.Id, rejoiner, leftAt: now.AddMinutes(-30), hiddenAt: null);
+        await SeedMessageAsync(gym.Id, general.Id, talker, "while away", now.AddMinutes(-20));
+        await RejoinAsync(gym.Id, rejoiner, now.AddMinutes(-10));
+
+        Assert.Equal(0, (await ListAsync(rejoiner, gym.Id)).Items[0].UnreadCount);
+        Assert.Equal(0, await UnreadAsync(rejoiner, gym.Id));
+
+        await SeedMessageAsync(gym.Id, general.Id, talker, "after the re-join", now.AddMinutes(-5));
+
+        Assert.Equal(1, (await ListAsync(rejoiner, gym.Id)).Items[0].UnreadCount);
+        Assert.Equal(1, await UnreadAsync(rejoiner, gym.Id));
+    }
+
     /// <summary>A conversation with 120 unread messages shows 99 and the badge is 99 even with another chat on top.</summary>
     [Fact]
     public async Task Unread_is_capped_at_99()

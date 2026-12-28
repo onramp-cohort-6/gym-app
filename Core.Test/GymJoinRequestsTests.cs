@@ -253,6 +253,7 @@ public sealed class GymJoinRequestsTests(PgContainerFixture pg) : IntegrationTes
             () => client.GetAsync("/api/v1/me/invite-code"),
             // Feed, booking, shop and chat: the real routes that need no staff permission. Check-in and points are still stubs.
             () => client.GetAsync("/api/v1/feed"),
+            () => client.PostAsJsonAsync("/api/v1/posts", new { type = "Post", mediaAssetId = Guid.NewGuid() }),
             () => client.GetAsync("/api/v1/coaches"),
             () => client.GetAsync("/api/v1/shop/categories"),
             () => client.GetAsync("/api/v1/shop/items"),

@@ -18,6 +18,8 @@ const EXEMPT_FROM_REDIRECT = [
     '/verify-email',
     // The no-access screen ends the session itself; until that finishes the visitor still counts as signed in.
     '/no-access',
+    // The app download page is for everyone, signed in or not.
+    '/download',
 ]
 
 const PublicRoute = () => {
