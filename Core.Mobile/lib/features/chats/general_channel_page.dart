@@ -11,11 +11,24 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The gym's General channel: text messages from every member of the gym.
-class GeneralChannelPage extends ConsumerWidget {
+class GeneralChannelPage extends ConsumerStatefulWidget {
   const GeneralChannelPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GeneralChannelPage> createState() => _GeneralChannelPageState();
+}
+
+class _GeneralChannelPageState extends ConsumerState<GeneralChannelPage> {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Off while another tab is selected or a screen covers this one.
+    final isVisible = TickerMode.valuesOf(context).enabled;
+    ref.read(channelProvider.notifier).setVisible(isVisible: isVisible);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final channel = ref.watch(channelProvider);
     final notifier = ref.read(channelProvider.notifier);
@@ -77,26 +90,51 @@ class GeneralChannelPage extends ConsumerWidget {
                       message: l10n.chatEmptyMessage,
                     )
                   // Newest at the bottom: the list starts at its end.
-                  : ListView(
-                      reverse: true,
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        vertical: AppSpacing.md,
-                      ),
-                      children: [
-                        for (final m in value.messages.reversed)
-                          MessageBubble(
-                            message: m,
-                            onDelete: m.isMine ? () => delete(m) : null,
-                            onReport: m.isMine
-                                ? null
-                                : () => context.push(
-                                    AppRoutes.reportContent(
-                                      type: 'message',
-                                      targetId: m.id,
+                  : RefreshIndicator(
+                      onRefresh: notifier.refresh,
+                      child: ListView(
+                        reverse: true,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          vertical: AppSpacing.md,
+                        ),
+                        children: [
+                          for (final m in value.messages.reversed)
+                            MessageBubble(
+                              message: m,
+                              onDelete: m.isMine ? () => delete(m) : null,
+                              onReport: m.isMine
+                                  ? null
+                                  : () => context.push(
+                                      AppRoutes.reportContent(
+                                        type: 'message',
+                                        targetId: m.id,
+                                      ),
                                     ),
-                                  ),
-                          ),
-                      ],
+                            ),
+                          if (value.nextCursor != null)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.all(
+                                AppSpacing.md,
+                              ),
+                              child: AppButton(
+                                label: l10n.chatLoadOlder,
+                                variant: AppButtonVariant.secondary,
+                                isLoading: value.isLoadingOlder,
+                                onPressed: () async {
+                                  final ok = await notifier.loadOlder();
+                                  if (!ok && context.mounted) {
+                                    showAppSnackBar(
+                                      context,
+                                      l10n.chatLoadOlderError,
+                                      status: AppStatus.error,
+                                    );
+                                  }
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
             ),
             Composer(onSend: send),

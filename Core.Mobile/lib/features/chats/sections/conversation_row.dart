@@ -25,7 +25,9 @@ class ConversationRow extends StatelessWidget {
     final time = conversation.lastMessageAt;
     return AppListTile(
       title: isChannel ? '# ${conversation.title}' : conversation.title,
-      subtitle: conversation.lastMessage,
+      subtitle: conversation.isLastMessageDeleted
+          ? l10n.chatMessageDeleted
+          : conversation.lastMessage,
       leading: isChannel
           ? const CircleAvatar(
               backgroundColor: AppColors.surfaceElevated,

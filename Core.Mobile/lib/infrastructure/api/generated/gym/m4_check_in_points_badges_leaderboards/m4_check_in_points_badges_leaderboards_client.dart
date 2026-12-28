@@ -246,6 +246,83 @@ class M4CheckInPointsBadgesLeaderboardsClient {
     );
   }
 
+  Future<models.BaseResponseOfPointsSummaryDto> myPointsGetPoints({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/me/points",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfPointsSummaryDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfCursorPageOfPointTransactionDto>
+  myPointsGetTransactions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    models.PointDirection? direction,
+    String? cursor,
+    int? take,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/me/points/transactions",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (direction != null) "direction": direction.toJson(),
+        if (cursor != null) "cursor": cursor,
+        if (take != null) "take": take,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfCursorPageOfPointTransactionDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
   Future<models.BaseResponseOfCheckInStatusDto> checkInsGetStatus({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -684,83 +761,6 @@ class M4CheckInPointsBadgesLeaderboardsClient {
       cancelToken: cancelToken,
     );
     return models.BaseResponseOfCursorPageOfMyCheckInDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfPointsSummaryDto> myPointsGetPoints({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/me/points",
-      options: _options,
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfPointsSummaryDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfCursorPageOfPointTransactionDto>
-  myPointsGetTransactions({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    models.PointDirection? direction,
-    String? cursor,
-    int? take,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/me/points/transactions",
-      options: _options,
-      queryParameters: <String, Object?>{
-        if (direction != null) "direction": direction.toJson(),
-        if (cursor != null) "cursor": cursor,
-        if (take != null) "take": take,
-      },
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfCursorPageOfPointTransactionDto.fromJson(
       response.data as Map<String, Object?>,
     );
   }

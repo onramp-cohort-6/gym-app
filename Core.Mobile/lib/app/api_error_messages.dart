@@ -17,6 +17,8 @@ String apiErrorMessage(AppLocalizations l10n, Object error) {
     'Comment.ReplyTooDeep' => l10n.apiErrorCommentReplyTooDeep,
     'Partner.RequestPending' => l10n.apiErrorPartnerRequestPending,
     'Report.AlreadyReported' => l10n.apiErrorReportAlreadyReported,
+    'Workspace.SoleAdmin' => l10n.leaveErrorSoleAdmin,
+    'Coach.HasFutureSessions' => l10n.leaveErrorCoachSessions,
     'Assistant.RateLimited' => l10n.assistantErrorRateLimited,
     _ => l10n.errorMessage,
   };

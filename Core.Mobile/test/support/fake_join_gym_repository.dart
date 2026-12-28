@@ -1,0 +1,69 @@
+import 'package:gymhive/features/join_gym/join_gym_models.dart';
+import 'package:gymhive/features/join_gym/join_gym_repository.dart';
+
+/// Stands in for the API in tests only. Codes, so every state can be reached by hand (the code is trimmed and
+/// upper-cased first, like the API does): `WRONG` is invalid, `MEMBER` is a gym the member already belongs to,
+/// `DENIED` is refused, `LIMIT` is rate limited, `APPROVE` is a gym where staff approve requests, `NOOPEN` joins
+/// but the session cannot move, anything else is a gym that lets the member straight in.
+class FakeJoinGymRepository implements JoinGymRepository {
+  FakeJoinGymRepository({
+    this.latency = const Duration(milliseconds: 600),
+    this.status = RequestStatus.pending,
+  });
+
+  final Duration latency;
+
+  /// What [requestStatus] answers: staff have not decided yet by default.
+  final RequestStatus status;
+
+  /// The codes sent and the gyms opened, in order.
+  final joined = <String>[];
+  final opened = <String>[];
+
+  /// True while [openGym] is made to fail.
+  bool openFails = false;
+
+  @override
+  Future<JoinResult> join(String code) async {
+    await Future<void>.delayed(latency);
+    joined.add(code);
+    switch (code.trim().toUpperCase()) {
+      case 'WRONG':
+        throw const JoinException(JoinFailure.invalidCode);
+      case 'MEMBER':
+        throw const JoinException(JoinFailure.alreadyMember);
+      case 'DENIED':
+        throw const JoinException(JoinFailure.notAllowed);
+      case 'LIMIT':
+        throw const JoinException(JoinFailure.tooManyTries);
+      case 'APPROVE':
+        // The demo gym ids are the ones of the gym switcher: `g4` waits for approval.
+        return const JoinResult(
+          gymId: 'g4',
+          outcome: JoinOutcome.pendingApproval,
+        );
+      case 'NOOPEN':
+        return const JoinResult(gymId: 'g2', outcome: JoinOutcome.joined);
+      default:
+        opened.add('g2');
+        return const JoinResult(
+          gymId: 'g2',
+          outcome: JoinOutcome.joined,
+          opened: true,
+        );
+    }
+  }
+
+  @override
+  Future<void> openGym(String gymId) async {
+    await Future<void>.delayed(latency);
+    if (openFails) throw const JoinException(JoinFailure.notOpened);
+    opened.add(gymId);
+  }
+
+  @override
+  Future<RequestStatus> requestStatus() async {
+    await Future<void>.delayed(latency);
+    return status;
+  }
+}
