@@ -35,7 +35,7 @@ class Service {
     required this.kind,
     required this.durationMinutes,
     required this.requiresApproval,
-    required this.currency,
+    this.currency,
     this.description,
     this.price,
     this.coaches = const [],
@@ -50,12 +50,35 @@ class Service {
   final int durationMinutes;
   final double? price;
 
-  /// The gym's currency code (`Workspace.Currency`).
-  final String currency;
+  /// The gym's currency code (`Workspace.Currency`); null while the app cannot read it, then the price shows as a
+  /// plain number.
+  final String? currency;
   final bool requiresApproval;
   final List<Coach> coaches;
   final String? spaceName;
-  final ServiceSession? nextSession;
+  final NextSession? nextSession;
+}
+
+/// The next session of a service on the list (`NextSessionDto`). The API gives only the real start (UTC), so it is
+/// shown in the phone's time zone.
+class NextSession {
+  const NextSession({
+    required this.id,
+    required this.startsAt,
+    required this.spotsLeft,
+  });
+
+  final String id;
+  final DateTime startsAt;
+  final int spotsLeft;
+}
+
+/// One page of services and the cursor of the next one (null on the last).
+class ServicePage {
+  const ServicePage({required this.items, this.nextCursor});
+
+  final List<Service> items;
+  final String? nextCursor;
 }
 
 /// One bookable occurrence of a service (`ServiceSessionDto`). [date] and [time] are the gym's wall clock: they are

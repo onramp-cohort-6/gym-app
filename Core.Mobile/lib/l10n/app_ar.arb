@@ -266,6 +266,7 @@
   "serviceMinutes": "{n} دقيقة",
   "serviceNoSessions": "لا توجد جلسات قادمة.",
   "servicesEmptyTitle": "لا توجد خدمات هنا بعد",
+  "servicesShowMore": "عرض المزيد",
   "servicesEmptyMessage": "لا شيء يطابق هذا التصفية.",
   "priceIncluded": "مشمول",
   "servicePayAtClub": "الدفع في النادي",
