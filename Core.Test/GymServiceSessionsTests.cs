@@ -99,6 +99,38 @@ public sealed class GymServiceSessionsTests(PgContainerFixture pg) : Integration
         return await ctx.Sender.Send(new GetServiceSessionsQuery(serviceId ?? gym.Service.Id, from, to, coachId));
     }
 
+    /// <summary>The list sends the same number of statements for 1 session or 5: places and my booking come with the one query.</summary>
+    [Fact]
+    public async Task Five_sessions_cost_as_many_queries_as_one()
+    {
+        var gym = await SeedGymAsync();
+
+        async Task AddSessionAsync(int day)
+        {
+            var session = await SeedSessionAsync(gym, InDays(day), new TimeOnly(10, 0), gym.Coach.Id);
+            await SeedBookingAsync(gym, session.Id, gym.Member.Id, BookingStatus.Approved);
+        }
+
+        async Task<(int Queries, int Items)> CountAsync()
+        {
+            SqlCounter = new SqlCommandCounter();
+            var result = await QueryAsync(gym, gym.Member, null, InDays(0), InDays(10));
+            var count = SqlCounter.Count;
+            SqlCounter = null;
+            return (count, result.Value!.Items.Count);
+        }
+
+        await AddSessionAsync(1);
+        var one = await CountAsync();
+        for (var day = 2; day <= 5; day++)
+            await AddSessionAsync(day);
+        var five = await CountAsync();
+
+        Assert.Equal((1, 5), (one.Items, five.Items));
+        Assert.True(one.Queries > 0);
+        Assert.Equal(one.Queries, five.Queries);
+    }
+
     /// <summary>Soonest first, with the gym-local date and time, the places left and the caller's own booking; other members' bookings are not shown.</summary>
     [Fact]
     public async Task Lists_the_sessions_with_spots_left_and_my_booking()
