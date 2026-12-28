@@ -4,7 +4,7 @@ import 'package:gymhive/infrastructure/api/bookings_api.dart'
 /// A group class or a one-to-one session (stub `ServiceKind`).
 enum ServiceKind { groupClass, personal }
 
-/// The eight booking statuses of the API (stub `BookingStatus`).
+/// The eight booking statuses of the API (stub `BookingStatus`), and [unknown] for one a newer server sends.
 enum BookingStatus {
   requested,
   approved,
@@ -14,6 +14,7 @@ enum BookingStatus {
   cancelled,
   attended,
   noShow,
+  unknown,
 }
 
 class Coach {
@@ -96,20 +97,40 @@ class BookingCreated {
     required this.id,
     required this.status,
     required this.serviceName,
-    required this.startsAt,
+    required this.date,
+    required this.time,
   });
 
   final String id;
   final BookingStatus status;
   final String serviceName;
-  final DateTime startsAt;
+
+  /// The gym's wall clock, shown as it is.
+  final GymDate date;
+  final GymTime time;
 }
 
-enum BookingFailure { sessionFull, alreadyBooked, notBookable, network }
+enum BookingFailure {
+  sessionFull,
+  alreadyBooked,
+  notBookable,
+  notAllowed,
+  inProgress,
+  network,
+  other,
+}
 
 class BookingException implements Exception {
   const BookingException(this.failure);
   final BookingFailure failure;
+}
+
+/// One page of the member's bookings and the cursor of the next one (null on the last).
+class BookingPage {
+  const BookingPage({required this.items, this.nextCursor});
+
+  final List<MyBooking> items;
+  final String? nextCursor;
 }
 
 /// The three lists on My bookings (stub `MyBookingView`).
@@ -124,6 +145,8 @@ class MyBooking {
     required this.status,
     required this.serviceName,
     required this.kind,
+    required this.date,
+    required this.time,
     required this.startsAt,
     required this.canWithdraw,
     required this.canCancel,
@@ -138,6 +161,10 @@ class MyBooking {
   final ServiceKind kind;
   final String? coachName;
   final String? spaceName;
+
+  /// The gym's wall clock, shown as it is. [startsAt] is the real start (UTC), only for ordering.
+  final GymDate date;
+  final GymTime time;
   final DateTime startsAt;
   final String? note;
   final bool canWithdraw;
@@ -148,6 +175,8 @@ class MyBooking {
     status: next,
     serviceName: serviceName,
     kind: kind,
+    date: date,
+    time: time,
     startsAt: startsAt,
     coachName: coachName,
     spaceName: spaceName,

@@ -2,14 +2,10 @@ import 'package:gymhive/features/services/services_models.dart';
 import 'package:gymhive/infrastructure/api/bookings_api.dart'
     show GymDate, GymTime;
 
-/// `GET /services`, `GET /services/{id}` and `POST /bookings` (S0.3 stubs). The sessions are `SessionsRepository`.
+/// `GET /services`, `GET /services/{id}` and the withdraw and cancel calls (still stubs). The sessions are `SessionsRepository`; booking and My bookings are `BookingsRepository`.
 abstract interface class ServicesRepository {
   Future<List<Service>> services();
   Future<Service> service(String id);
-  Future<BookingCreated> book(String sessionId, {String? note});
-
-  /// `GET /me/bookings?view=`.
-  Future<List<MyBooking>> myBookings(MyBookingView view);
 
   /// `POST /bookings/{id}/withdraw`: only while Requested.
   Future<void> withdraw(String bookingId);
@@ -29,6 +25,9 @@ class FakeServicesRepository implements ServicesRepository {
 
   final Duration latency;
   final DateTime _now;
+
+  static GymDate _dateOf(DateTime d) => GymDate(d.year, d.month, d.day);
+  static GymTime _timeOf(DateTime d) => GymTime(d.hour, d.minute);
 
   static const _nadia = Coach(
     id: 'c1',
@@ -94,7 +93,9 @@ class FakeServicesRepository implements ServicesRepository {
       serviceName: name,
       kind: kind,
       coachName: coach,
-      startsAt: _now.add(offset),
+      date: _dateOf(_now.add(offset)),
+      time: _timeOf(_now.add(offset)),
+      startsAt: _now.add(offset).toUtc(),
       canWithdraw: status == BookingStatus.requested,
       canCancel: status == BookingStatus.approved,
     );
@@ -247,7 +248,7 @@ class FakeServicesRepository implements ServicesRepository {
     return _generate(index);
   }
 
-  @override
+  /// The sample booking call; the booking tests serve it.
   Future<BookingCreated> book(String sessionId, {String? note}) async {
     await Future<void>.delayed(latency);
     if (note == 'fail') throw const BookingException(BookingFailure.network);
@@ -280,6 +281,8 @@ class FakeServicesRepository implements ServicesRepository {
         kind: entry.kind,
         coachName: session.coach?.name,
         spaceName: entry.space,
+        date: session.date,
+        time: session.time,
         startsAt: session.startsAt,
         note: note,
         canWithdraw: status == BookingStatus.requested,
@@ -290,11 +293,12 @@ class FakeServicesRepository implements ServicesRepository {
       id: 'b-$sessionId',
       status: status,
       serviceName: entry.name,
-      startsAt: session.startsAt,
+      date: session.date,
+      time: session.time,
     );
   }
 
-  @override
+  /// The sample bookings of a view; the booking tests serve them.
   Future<List<MyBooking>> myBookings(MyBookingView view) async {
     await Future<void>.delayed(latency);
     bool inView(MyBooking b) => switch (view) {

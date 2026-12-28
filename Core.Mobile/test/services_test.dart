@@ -8,6 +8,7 @@ import 'package:gymhive/features/services/services_providers.dart';
 import 'package:gymhive/features/services/services_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_bookings_repository.dart';
 import 'support/fake_sessions_repository.dart';
 
 class _Empty extends FakeServicesRepository {
@@ -40,6 +41,13 @@ Future<void> open(
       servicesRepositoryProvider.overrideWithValue(fake),
       sessionsRepositoryProvider.overrideWithValue(
         FakeSessionsRepository(
+          fake is FakeServicesRepository
+              ? fake
+              : FakeServicesRepository(latency: Duration.zero, now: _now),
+        ),
+      ),
+      bookingsRepositoryProvider.overrideWithValue(
+        FakeBookingsRepository(
           fake is FakeServicesRepository
               ? fake
               : FakeServicesRepository(latency: Duration.zero, now: _now),

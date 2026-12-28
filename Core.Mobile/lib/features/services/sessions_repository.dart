@@ -65,6 +65,6 @@ class RealSessionsRepository implements SessionsRepository {
       api.BookingStatusValue.attended => BookingStatus.attended,
       api.BookingStatusValue.noShow => BookingStatus.noShow,
     },
-    api.BookingStatusUnknown() => BookingStatus.requested,
+    api.BookingStatusUnknown() => BookingStatus.unknown,
   };
 }

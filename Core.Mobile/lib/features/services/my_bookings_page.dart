@@ -20,6 +20,9 @@ class MyBookingsPage extends ConsumerStatefulWidget {
 class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
   MyBookingView _view = MyBookingView.upcoming;
 
+  /// The view whose next page is being read, for the spinner on Show more.
+  MyBookingView? _loadingMore;
+
   Future<void> _change(MyBooking booking, {required bool withdraw}) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showAppConfirmDialog(
@@ -43,10 +46,23 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
     );
   }
 
+  Future<void> _loadMore() async {
+    if (_loadingMore == _view) return;
+    final message = AppLocalizations.of(context).bookingsLoadMoreError;
+    final view = _view;
+    setState(() => _loadingMore = view);
+    final ok = await ref.read(myBookingsProvider(view).notifier).loadMore();
+    if (!mounted) return;
+    if (_loadingMore == view) setState(() => _loadingMore = null);
+    if (ok) return;
+    showAppSnackBar(context, message, status: AppStatus.error);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bookings = ref.watch(myBookingsProvider(_view));
+    final canChange = ref.watch(bookingActionsAvailableProvider);
     return Scaffold(
       appBar: AppTopBar(title: l10n.screenMyBookings),
       body: SafeArea(
@@ -68,7 +84,7 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
             ),
             Expanded(
               child: switch (bookings) {
-                AsyncData(:final value) when value.isEmpty =>
+                AsyncData(:final value) when value.items.isEmpty =>
                   AppStateView.empty(
                     icon: Symbols.event_busy,
                     title: l10n.bookingsEmptyTitle,
@@ -76,26 +92,41 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                     actionLabel: l10n.bookingsBrowse,
                     onAction: () => context.push(AppRoutes.services),
                   ),
-                AsyncData(:final value) => ListView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    AppSpacing.lg,
-                    0,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                  ),
-                  children: [
-                    AppBanner(message: l10n.bookingsAttendanceInfo),
-                    const SizedBox(height: AppSpacing.md),
-                    for (final booking in value) ...[
-                      BookingCard(
-                        booking: booking,
-                        onWithdraw: () => _change(booking, withdraw: true),
-                        onRequestCancel: () =>
-                            _change(booking, withdraw: false),
-                      ),
+                AsyncData(:final value) => RefreshIndicator(
+                  onRefresh: () =>
+                      ref.refresh(myBookingsProvider(_view).future),
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      AppSpacing.lg,
+                      0,
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                    ),
+                    children: [
+                      AppBanner(message: l10n.bookingsAttendanceInfo),
                       const SizedBox(height: AppSpacing.md),
+                      for (final booking in value.items) ...[
+                        BookingCard(
+                          booking: booking,
+                          onWithdraw: canChange
+                              ? () => _change(booking, withdraw: true)
+                              : null,
+                          onRequestCancel: canChange
+                              ? () => _change(booking, withdraw: false)
+                              : null,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                      if (value.nextCursor != null)
+                        AppButton(
+                          label: l10n.bookingsLoadMore,
+                          variant: AppButtonVariant.secondary,
+                          isLoading: _loadingMore == _view,
+                          onPressed: _loadMore,
+                        ),
                     ],
-                  ],
+                  ),
                 ),
                 AsyncError() => AppStateView.error(
                   onRetry: () => ref.invalidate(myBookingsProvider),
