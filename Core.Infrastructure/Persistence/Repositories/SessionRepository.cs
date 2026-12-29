@@ -46,6 +46,9 @@ public sealed class SessionRepository(CoreDbContext dbContext) : ISessionReposit
         });
     }
 
+    public Task LockSeriesAsync(Guid id, CancellationToken cancellationToken = default)
+        => dbContext.Database.ExecuteSqlAsync($"SELECT \"Id\" FROM \"SessionSeries\" WHERE \"Id\" = {id} FOR UPDATE", cancellationToken);
+
     // This must stay a fresh database read: callers lock the session first and then rely on seeing the current row.
     public async Task<Session?> GetSessionAsync(Guid id, CancellationToken cancellationToken = default)
     {

@@ -221,6 +221,9 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         return workspace;
     }
 
+    /// <summary>When set, contexts built afterwards use this cache instead of the no-op one (tests of cached reads, with a Redis fixture).</summary>
+    protected IAuthCache? AuthCacheOverride { get; set; }
+
     /// <summary>When set, every context built afterwards counts the SQL commands it runs.</summary>
     protected SqlCommandCounter? SqlCounter { get; set; }
 
@@ -252,6 +255,8 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         // Application + Infrastructure registrations
         services.AddApplication();
         services.AddInfrastructure(config);
+        if (AuthCacheOverride is { } cache)
+            services.AddSingleton(cache);
 
         // Tests that count the SQL statements a request sends set this before building a context.
         if (SqlCounter is { } counter)

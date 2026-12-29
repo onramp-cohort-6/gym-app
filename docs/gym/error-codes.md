@@ -31,6 +31,8 @@ One example per module to start. Each owner adds their codes in their own ticket
 | Code | Status | Module | Seen by | English | Arabic |
 |---|---|---|---|---|---|
 | `Gym.InvalidJoinCode` | 404 | M1 | Member | Invalid or inactive join code. Ask your gym's front desk for an updated join code. | رمز الانضمام غير صالح أو غير مفعّل. اطلب من مكتب الاستقبال في ناديك رمزًا محدّثًا. |
+| `Gym.AlreadyMember` | 409 | M1 | Member | You are already a member of this gym. | أنت عضو في هذا النادي بالفعل. |
+| `Gym.JoinNotAllowed` | 403 | M1 | Member | This account can't join a gym. | لا يمكن لهذا الحساب الانضمام إلى نادٍ. |
 | `Gym.NotAGym` | 403 | M1 | Staff | This workspace is not a gym. | هذه المساحة ليست نادياً. |
 | `Member.NotFound` | 404 | M1 | Staff | This person is not a member of this gym. | هذا الشخص ليس عضواً في هذا النادي. |
 | `Member.NotPending` | 409 | M1 | Staff | This join request was already decided. | تم البت في طلب الانضمام هذا بالفعل. |
@@ -40,7 +42,7 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Workspace.NotAMember` | 404 | M1 | Member | You are not a member of this gym. | أنت لست عضواً في هذا النادي. |
 | `Member.RemoveBusy` | 409 | M1 | Member, staff | The member is changing bookings right now. Try again. | يقوم العضو بتعديل حجوزاته الآن. حاول مرة أخرى. |
 | `Workspace.SoleAdmin` | 409 | M1 | Staff | This is the gym's only admin. Promote someone else first. | هذا هو المسؤول الوحيد في النادي. عيّن مسؤولاً آخر أولاً. |
-| `Directory.GymNotFound` | 404 | M1 | Member, visitor | This gym is not in the directory. | هذا النادي غير موجود في دليل الأندية. |
+| `Directory.GymNotFound` | 404 | M1 | Member, visitor | This gym is not in the directory. | هذا النادي غير موجود في الدليل. |
 | `Listing.Incomplete` | 422 | M1 | Staff | Add the city, street address and map location before listing the gym. | أضف المدينة والعنوان والموقع على الخريطة قبل إدراج النادي في الدليل. |
 | `Listing.CityNotAllowed` | 422 | M1 | Staff | Choose a city from the list. | اختر مدينة من القائمة. |
 | `Listing.AmenityNotAllowed` | 422 | M1 | Staff | Choose amenities from the list. | اختر المرافق من القائمة. |
@@ -60,6 +62,7 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Block.ActiveMember` | 409 | M1 | Staff | This person is an active member. Remove them before blocking. | هذا الشخص عضو نشط. أزِله من النادي قبل حظره. |
 | `Block.NotAllowed` | 403 | M1 | Staff | You cannot block or unblock a person of the same or a higher role. | لا يمكنك حظر شخص له دور مماثل أو أعلى من دورك أو رفع الحظر عنه. |
 | `Gym.SettingsNotFound` | 404 | M4 | Staff | This gym has no settings yet. | لا توجد إعدادات لهذا النادي بعد. |
+| `Gym.TimeZoneRequired` | 422 | M4 | Member | This gym has no time zone yet, so this cannot be shown. Ask the gym to set one. | لم يحدد هذا النادي منطقة زمنية بعد، لذلك لا يمكن عرض هذا. اطلب من النادي تحديدها. |
 | `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |
 | `Service.NotFound` | 404 | M3 | Member, staff | This service is not available. | هذه الخدمة غير متاحة. |
 | `Coach.HasFutureSessions` | 409 | M3 | Staff | This coach still has upcoming sessions. Change the coach or cancel the sessions first. | لا يمكن إزالة هذا المدرب لأن لديه جلسات قادمة. غيّر المدرب أو ألغِ الجلسات أولاً. |
@@ -89,6 +92,9 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Shop.ItemNotFound` | 404 | M6 | Member, staff | This product was not found. | لم يتم العثور على هذا المنتج. |
 | `Media.NotFound` | 404 | M7 | Member, staff | This image was not found or is not ready. Upload it again. | لم يتم العثور على هذه الصورة أو أنها غير جاهزة. أعد رفعها. |
 | `Shop.OutOfStock` | 409 | M6 | Member | This item is out of stock. | نفدت كمية هذا المنتج. |
+| `Post.NotFound` | 404 | M7 | Member | This post was not found. | لم يتم العثور على هذا المنشور. |
+| `Comment.NotFound` | 404 | M7 | Member | This comment was not found. | لم يتم العثور على هذا التعليق. |
+| `Comment.NotAuthor` | 403 | M7 | Member | You can only delete your own comments. | يمكنك حذف تعليقاتك فقط. |
 | `Comment.ReplyTooDeep` | 422 | M7 | Member | You can't reply to a reply. Reply to the main comment. | لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي. |
 | `Message.NotFound` | 404 | M8 | Member, staff | This message was not found. | لم يتم العثور على هذه الرسالة. |
 | `Message.NotModeratable` | 422 | M8 | Staff | Only a General channel message can be removed here. Direct messages go through reports. | يمكن إزالة رسائل القناة العامة فقط من هنا. أما الرسائل الخاصة فتتم عبر البلاغات. |

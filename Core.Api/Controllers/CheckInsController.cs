@@ -5,13 +5,17 @@ using Core.Api.Common.Mapping;
 using Core.Api.Common.Responses;
 using Core.Api.Idempotency;
 using Core.Api.OpenApi;
+using Core.Application.Features.CheckIn.Commands.CorrectCheckIn;
 using Core.Application.Features.CheckIn.Commands.CreateCheckIn;
 using Core.Application.Features.CheckIn.Contracts;
+using Core.Application.Features.CheckIn.Queries.GetStaffCheckIns;
+using Core.Domain.Identity;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Core.Api.Controllers;
 
 /// <summary>
-/// M4 check-in (contract "M4 Check-in", feature key <c>gym.checkIn</c>). Only <c>POST /check-ins</c> is real here; the other
+/// M4 check-in (contract "M4 Check-in", feature key <c>gym.checkIn</c>). <c>POST /check-ins</c>, the staff log and the correction are real here; the other
 /// check-in routes are still stubs (<c>CheckInsStubsController</c>).
 /// </summary>
 [ApiController]
@@ -29,4 +33,21 @@ public sealed class CheckInsController(IMediator mediator) : ControllerBase
         [FromHeader(Name = "Idempotency-Key")] Guid? idempotencyKey,
         CancellationToken cancellationToken)
         => this.ToActionResult(await mediator.Send(new CreateCheckInCommand(request.QrToken, request.Latitude, request.Longitude), cancellationToken));
+
+    /// <summary>Offset page of check-ins between two gym-local dates; filter by member, status and method.</summary>
+    [HttpGet]
+    [Authorize(Policy = PermissionCatalog.Policies.CheckInManage)]
+    [ProducesResponseType<BaseResponse<Core.Application.Common.Paging.PagedResponse<StaffCheckInDto>>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetCheckIns(
+        [FromQuery, BindRequired] DateOnly from, [FromQuery, BindRequired] DateOnly to, [FromQuery] int page = 1, [FromQuery] int pageSize = 50,
+        [FromQuery] Guid? userId = null, [FromQuery] CheckInStatus? status = null, [FromQuery] CheckInMethod? method = null,
+        CancellationToken cancellationToken = default)
+        => this.ToActionResult(await mediator.Send(new GetStaffCheckInsQuery(from, to, page, pageSize, userId, status, method), cancellationToken));
+
+    /// <summary>Enter a check-in for a member (from the member lookup) on a gym-local date, with a reason; it is logged.</summary>
+    [HttpPost("corrections")]
+    [Authorize(Policy = PermissionCatalog.Policies.CheckInManage)]
+    [ProducesResponseType<BaseResponse<CheckInCorrectionDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Correct([FromBody] CheckInCorrectionRequest request, CancellationToken cancellationToken)
+        => this.ToActionResult(await mediator.Send(new CorrectCheckInCommand(request.UserId, request.LocalDate, request.Reason), cancellationToken));
 }
