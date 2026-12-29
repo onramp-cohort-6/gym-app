@@ -89,6 +89,15 @@ public interface IShopRepository
     /// <summary>Moves a Reserved reservation to Collected with one conditional UPDATE. False when it is no longer Reserved (nothing changed).</summary>
     Task<bool> TryFulfilReservationAsync(Guid id, Guid handledByUserId, DateTimeOffset now, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Reserved reservations whose valid time has passed, oldest first, read-only. Looks across gyms when the caller has opened a
+    /// tenant bypass (the expiry job does).
+    /// </summary>
+    Task<List<ShopReservation>> ListDueReservationsAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken = default);
+
+    /// <summary>Moves a Reserved reservation to Expired with one conditional UPDATE. False when it is no longer Reserved (nothing changed).</summary>
+    Task<bool> TryExpireReservationAsync(Guid id, DateTimeOffset now, CancellationToken cancellationToken = default);
+
     /// <summary>Puts <paramref name="quantity"/> units back with one UPDATE. A product that does not track stock is not changed.</summary>
     Task ReturnStockAsync(Guid itemId, int quantity, DateTimeOffset now, CancellationToken cancellationToken = default);
 

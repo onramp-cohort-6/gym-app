@@ -182,6 +182,27 @@ public sealed class ShopRepository(CoreDbContext dbContext) : IShopRepository
         return changed == 1;
     }
 
+    public Task<List<ShopReservation>> ListDueReservationsAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken = default)
+    {
+        var reserved = ShopReservationStatus.Reserved;
+        return dbContext.ShopReservations.AsNoTracking()
+            .Where(r => r.Status == reserved && r.ExpiresAt <= now)
+            .OrderBy(r => r.ExpiresAt).ThenBy(r => r.Id)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<bool> TryExpireReservationAsync(Guid id, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var reserved = ShopReservationStatus.Reserved;
+        var changed = await dbContext.ShopReservations
+            .Where(r => r.Id == id && r.Status == reserved)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(r => r.Status, ShopReservationStatus.Expired)
+                .SetProperty(r => r.UpdatedAt, now), cancellationToken);
+        return changed == 1;
+    }
+
     public Task ReturnStockAsync(Guid itemId, int quantity, DateTimeOffset now, CancellationToken cancellationToken = default) =>
         dbContext.ShopItems
             .Where(i => i.Id == itemId && i.TrackStock)

@@ -24,6 +24,7 @@ public sealed class JobDefinition : Entity
 
     /// <summary>Validates and re-encodes uploaded images to Ready, and fails abandoned uploads.</summary>
     public static readonly Guid MediaProcessingId = Guid.Parse("00000000-0000-0000-0000-000000001970");
+    public static readonly Guid ShopReservationExpiryId = Guid.Parse("00000000-0000-0000-0000-000000001975");
 
     /// <summary>Counts every finished gym-local week into the members' streaks (0 visits resets, 1-2 keep, 3+ add 1).</summary>
     public static readonly Guid PointsWeeklyStreakId = Guid.Parse("00000000-0000-0000-0000-000000001971");

@@ -4,6 +4,7 @@ using Core.Application.Common.Paging;
 using Core.Application.Features.Shop.Commands.CancelShopReservation;
 using Core.Application.Features.Shop.Commands.CreateShopReservation;
 using Core.Application.Features.Shop.Commands.FulfilShopReservation;
+using Core.Application.Features.Shop.Commands.RunShopReservationExpiry;
 using Core.Application.Features.Shop.Queries.GetShopReservations;
 using Core.Application.Features.Shop.Queries.GetMyShopReservations;
 using Core.Application.Features.Shop.Contracts;
@@ -526,5 +527,106 @@ public sealed class ShopReservationsTests(PgContainerFixture pg) : IntegrationTe
         var reserved = await ReserveAsync(gym, owner, item.Id, 1, PayWith.Counter);
 
         Assert.Equal("Shop.ReservationNotFound", (await CancelAsync(gym, other, reserved.Value!.Id)).Error.Code);
+    }
+    private async Task<int> RunExpiryAsync()
+    {
+        await using var ctx = AsAnon();
+        var result = await ctx.Sender.Send(new RunShopReservationExpiryCommand());
+        Assert.True(result.IsSuccess);
+        return result.Value;
+    }
+
+    private async Task MakeDueAsync(Guid reservationId)
+    {
+        await using var db = SeedDb();
+        await db.ShopReservations.IgnoreQueryFilters().Where(r => r.Id == reservationId)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.ReservedAt, DateTimeOffset.UtcNow.AddHours(-50)).SetProperty(r => r.ExpiresAt, DateTimeOffset.UtcNow.AddHours(-2)));
+    }
+
+    /// <summary>M6.7-B: a reservation past its valid time becomes Expired, its stock and points go back once, and running the job again changes nothing. This works across gyms, and a reservation still inside its time is left alone.</summary>
+    [Fact]
+    public async Task Expiry_job_returns_stock_and_points_once_across_gyms()
+    {
+        var gymA = await SeedGymAsync();
+        var gymB = await SeedGymAsync();
+        var a = await SeedMemberAsync(gymA, points: 500);
+        var b = await SeedMemberAsync(gymB, points: 300);
+        var itemA = await SeedItemAsync(gymA, stock: 5);
+        var itemB = await SeedItemAsync(gymB, stock: 5);
+        var late = await ReserveAsync(gymA, a, itemA.Id, 2, PayWith.Points);
+        var counter = await ReserveAsync(gymB, b, itemB.Id, 1, PayWith.Counter);
+        var fresh = await ReserveAsync(gymA, a, itemA.Id, 1, PayWith.Points);
+        await MakeDueAsync(late.Value!.Id);
+        await MakeDueAsync(counter.Value!.Id);
+
+        var first = await RunExpiryAsync();
+        var second = await RunExpiryAsync();
+
+        Assert.Equal((2, 0), (first, second));
+        var stateA = await StateAsync(gymA, itemA, a);
+        Assert.Equal((4, 400), (stateA.Stock, stateA.Balance));
+        Assert.Equal(5, (await StateAsync(gymB, itemB, b)).Stock);
+        await using var db = SeedDb();
+        var statuses = await db.ShopReservations.IgnoreQueryFilters().ToDictionaryAsync(r => r.Id, r => r.Status);
+        Assert.Equal((ShopReservationStatus.Expired, ShopReservationStatus.Expired, ShopReservationStatus.Reserved),
+            (statuses[late.Value.Id], statuses[counter.Value.Id], statuses[fresh.Value!.Id]));
+        var refund = Assert.Single(await db.PointTransactions.IgnoreQueryFilters().Where(t => t.UserId == a.Id && t.Reason == PointReason.ShopRefund).ToListAsync());
+        Assert.Equal((200, late.Value.Id), (refund.Points, refund.SourceId));
+    }
+
+    /// <summary>Collected and cancelled reservations are never expired or refunded again, even when their time has passed.</summary>
+    [Fact]
+    public async Task Expiry_job_ignores_collected_and_cancelled_reservations()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 500);
+        var staff = await SeedMemberAsync(gym, roleId: GymRoles.FrontDeskId);
+        var item = await SeedItemAsync(gym, stock: 5);
+        var collected = await ReserveAsync(gym, member, item.Id, 1, PayWith.Points);
+        var cancelled = await ReserveAsync(gym, member, item.Id, 1, PayWith.Points);
+        await using (var ctx = As(staff.Id, staff.Email!, workspaceId: gym))
+            Assert.True((await ctx.Sender.Send(new FulfilShopReservationCommand(collected.Value!.Id))).IsSuccess);
+        await CancelAsync(gym, member, cancelled.Value!.Id);
+        await MakeDueAsync(collected.Value.Id);
+        await MakeDueAsync(cancelled.Value.Id);
+        var before = await StateAsync(gym, item, member);
+
+        Assert.Equal(0, await RunExpiryAsync());
+
+        Assert.Equal(before, await StateAsync(gym, item, member));
+    }
+
+    /// <summary>A member cancelling and the job running at the same moment return stock and points once between them.</summary>
+    [Fact]
+    public async Task Expiry_job_racing_a_member_cancel_returns_stock_and_points_once()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 500);
+        var item = await SeedItemAsync(gym, stock: 5);
+        var reserved = await ReserveAsync(gym, member, item.Id, 2, PayWith.Points);
+        await MakeDueAsync(reserved.Value!.Id);
+
+        await Task.WhenAll(CancelAsync(gym, member, reserved.Value.Id), RunExpiryAsync(), RunExpiryAsync());
+
+        var state = await StateAsync(gym, item, member);
+        Assert.Equal((5, 500), (state.Stock, state.Balance));
+        await using var db = SeedDb();
+        Assert.Equal(1, await db.PointTransactions.IgnoreQueryFilters().CountAsync(t => t.UserId == member.Id && t.Reason == PointReason.ShopRefund));
+    }
+
+    /// <summary>M6.2-B: with member cancel switched off the list says canCancel false (the button is hidden) while an open reservation of a product that allows it says true.</summary>
+    [Fact]
+    public async Task My_reservations_hide_cancel_when_the_product_switched_it_off()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym);
+        var off = await SeedItemAsync(gym, stock: 5, memberMayCancel: false);
+        var on = await SeedItemAsync(gym, stock: 5);
+        await ReserveAsync(gym, member, off.Id, 1, PayWith.Counter);
+        await ReserveAsync(gym, member, on.Id, 1, PayWith.Counter);
+
+        var rows = (await ListMineAsync(gym, member, ReservationView.Active)).Value!.Items;
+
+        Assert.Equal([true, false], rows.Select(r => r.CanCancel).ToArray());
     }
 }
