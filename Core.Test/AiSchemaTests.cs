@@ -37,6 +37,13 @@ public sealed class AiSchemaTests(PgContainerFixture pg) : IntegrationTestBase(p
         return (gym, member);
     }
 
+    private static float[] Vector()
+    {
+        var vector = new float[KnowledgeChunk.EmbeddingDimensions];
+        (vector[0], vector[1], vector[2]) = (0.25f, -0.5f, 1f);
+        return vector;
+    }
+
     private sealed record Rows(
         KnowledgeDocument Document, KnowledgeChunk Chunk, AssistantConversation Conversation, AssistantMessage Message,
         AssistantCitation Citation, EscalationRequest Escalation, AiUsageLog Usage);
@@ -53,7 +60,7 @@ public sealed class AiSchemaTests(PgContainerFixture pg) : IntegrationTestBase(p
         var chunk = new KnowledgeChunk
         {
             Id = Guid.NewGuid(), WorkspaceId = gymId, DocumentId = document.Id, Content = "The sauna opens at seven.",
-            TokenCount = 6, Embedding = [0.25f, -0.5f, 1f], EmbeddingModel = "test-model",
+            TokenCount = 6, Embedding = Vector(), EmbeddingModel = "test-model",
         };
         var conversation = new AssistantConversation { Id = Guid.NewGuid(), WorkspaceId = gymId, UserId = userId, Title = "Sauna" };
         var message = new AssistantMessage
@@ -104,7 +111,7 @@ public sealed class AiSchemaTests(PgContainerFixture pg) : IntegrationTestBase(p
         var document = await read.KnowledgeDocuments.SingleAsync(x => x.Id == rows.Document.Id);
         Assert.Equal((KnowledgeSource.Faq, KnowledgeStatus.Draft), (document.SourceType, document.Status));
         var chunk = await read.KnowledgeChunks.SingleAsync(x => x.Id == rows.Chunk.Id);
-        Assert.Equal(new[] { 0.25f, -0.5f, 1f }, chunk.Embedding);
+        Assert.Equal(Vector(), chunk.Embedding);
         var conversation = await read.AssistantConversations.SingleAsync(x => x.Id == rows.Conversation.Id);
         Assert.Equal(AssistantThreadStatus.Open, conversation.Status);
         var message = await read.AssistantMessages.SingleAsync(x => x.Id == rows.Message.Id);

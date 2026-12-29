@@ -36,6 +36,22 @@ internal static class JoinDecisions
                 : Result<JoinDecisionDto>.Failure(Error.NotFound("Member.NotFound", "Member not found in this gym."));
         }
 
+        await AnnounceAsync(activityLog, notifier, logger, caller, userId, newStatus, reason, cancellationToken);
+
+        return Result<JoinDecisionDto>.Success(new JoinDecisionDto(userId, GymMemberMapping.ToContract(newStatus), now));
+    }
+
+    /// <summary>The log row and the notice of a decision. A block rejects with exactly this, so it looks like any rejection.</summary>
+    public static async Task AnnounceAsync(
+        IActivityLogService activityLog,
+        IGymNotifier notifier,
+        ILogger logger,
+        CallerContext caller,
+        Guid userId,
+        MembershipStatus newStatus,
+        string? reason,
+        CancellationToken cancellationToken)
+    {
         var approved = newStatus == MembershipStatus.Active;
         await activityLog.LogAsync(
             userId: caller.UserId, workspaceId: caller.WorkspaceId, entityType: "Gym", entityId: caller.WorkspaceId,
@@ -49,7 +65,5 @@ internal static class JoinDecisions
             caller.WorkspaceId, [userId], approved ? NotificationType.Success : NotificationType.Info,
             approved ? "Welcome to the gym" : "Join request update", body, "Gym", caller.WorkspaceId,
             IncludeInactiveMembers: true), logger, "Join decision", cancellationToken);
-
-        return Result<JoinDecisionDto>.Success(new JoinDecisionDto(userId, GymMemberMapping.ToContract(newStatus), now));
     }
 }

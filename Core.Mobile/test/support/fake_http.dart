@@ -17,6 +17,7 @@ class FakeHttpAdapter implements HttpClientAdapter {
       '/api/v1/feed',
       '/api/v1/stories',
       '/api/v1/me/policy',
+      '/api/v1/conversations',
     }.contains(r.path),
   );
 

@@ -48,6 +48,8 @@ NotificationInboxRow _$NotificationInboxRowFromJson(Map<String, dynamic> json) {
     isArchived: json['isArchived'] as bool,
     deliveredAt: json['deliveredAt'] as String,
     expiresAt: json['expiresAt'] as String?,
+    entityType: json['entityType'] as String?,
+    entityId: json['entityId'] as String?,
     additionalProperties:
         NotificationInboxRow._extras(json, 'additionalProperties') == null
         ? const {}
@@ -73,4 +75,6 @@ Map<String, dynamic> _$NotificationInboxRowToJson(
   'isArchived': instance.isArchived,
   'deliveredAt': instance.deliveredAt,
   'expiresAt': instance.expiresAt,
+  'entityType': ?instance.entityType,
+  'entityId': ?instance.entityId,
 };
