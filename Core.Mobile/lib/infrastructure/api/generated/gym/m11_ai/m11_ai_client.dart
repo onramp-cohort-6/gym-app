@@ -819,7 +819,7 @@ class M11AiClient {
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
       headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
+      validateStatus: (status) => status != null && (status == 202),
     );
     final response = await _transport.request<dynamic>(
       "/api/v1/knowledge/documents/" + Uri.encodeComponent(id) + "/reindex",

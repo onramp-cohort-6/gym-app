@@ -42,7 +42,12 @@ public sealed class KnowledgeDocumentRepository(CoreDbContext dbContext) : IKnow
         return row is null ? null : (row.Document, row.Chunks);
     }
 
+    public Task<KnowledgeDocument?> FindForChangeAsync(Guid documentId, CancellationToken cancellationToken = default) =>
+        dbContext.KnowledgeDocuments.FirstOrDefaultAsync(d => d.Id == documentId, cancellationToken);
+
     public void Add(KnowledgeDocument document) => dbContext.KnowledgeDocuments.Add(document);
+
+    public void Remove(KnowledgeDocument document) => dbContext.KnowledgeDocuments.Remove(document);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
         dbContext.SaveChangesAsync(cancellationToken);

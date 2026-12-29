@@ -12,7 +12,12 @@ public interface IKnowledgeDocumentRepository
 
     Task<(KnowledgeDocument Document, int ChunkCount)?> GetAsync(Guid documentId, CancellationToken cancellationToken = default);
 
+    /// <summary>The tracked document, to change or remove it.</summary>
+    Task<KnowledgeDocument?> FindForChangeAsync(Guid documentId, CancellationToken cancellationToken = default);
+
     void Add(KnowledgeDocument document);
+
+    void Remove(KnowledgeDocument document);
 
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }
