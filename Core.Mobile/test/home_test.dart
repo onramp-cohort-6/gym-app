@@ -364,8 +364,8 @@ void main() {
 
     final sara = find.bySemanticsLabel('Sara Khalil, new story');
     final adam = find.bySemanticsLabel('Adam Khalil, story already seen');
-    final own = find.bySemanticsLabel('Add to your story');
-    expect(tester.getCenter(own).dx, lessThan(tester.getCenter(sara).dx));
+    // Hidden until stories can be posted (#648).
+    expect(find.text('Your story'), findsNothing);
     expect(tester.getCenter(sara).dx, lessThan(tester.getCenter(adam).dx));
     expect(
       tester.getCenter(sara).dy,
@@ -389,7 +389,8 @@ void main() {
     for (final (name, path) in [
       ('Sara', AppRoutes.story('Sara-1')),
       ('Adam', AppRoutes.story('Adam-0')),
-      ('Your story', AppRoutes.createContent),
+      ('Share a workout win or club update...', AppRoutes.createContent),
+      ('Post', AppRoutes.createContent),
     ]) {
       await tester.tap(find.text(name));
       await tester.pumpAndSettle();
@@ -413,7 +414,7 @@ void main() {
             ]),
     );
     expect(find.text('Post 1'), findsOneWidget);
-    expect(find.text('Your story'), findsOneWidget);
+    expect(find.text('Post'), findsOneWidget);
     expect(find.text('Try again'), findsNothing);
 
     fails = false;

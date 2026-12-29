@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:gymhive/app/feature_switches.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/home/home_providers.dart';
+import 'package:gymhive/features/home/sections/create_post_card.dart';
 import 'package:gymhive/features/home/sections/feed_list.dart';
 import 'package:gymhive/features/home/sections/story_row.dart';
 import 'package:gymhive/infrastructure/api/social_api.dart';
@@ -25,14 +26,24 @@ class HomePage extends ConsumerWidget {
         .watch(featureSwitchesProvider)
         .isEnabled(FeatureKeys.social);
 
-    final stories = StoryRow(
-      // Only the "add" tile while the stories load or when they fail.
-      groups: switch (ref.watch(storiesProvider)) {
-        AsyncData(:final value) => value,
-        _ => const [],
-      },
-      onAdd: canPost ? () => context.push(AppRoutes.createContent) : null,
-      onOpen: (story) => context.push(AppRoutes.story(story.id)),
+    // Only other members' stories: none while they load or when they fail.
+    final groups = switch (ref.watch(storiesProvider)) {
+      AsyncData(:final value) => value,
+      _ => const <StoryGroupDto>[],
+    };
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StoryRow(
+          groups: groups,
+          onAdd: null, // Hidden until stories can be posted (#648).
+          onOpen: (story) => context.push(AppRoutes.story(story.id)),
+        ),
+        if (canPost) ...[
+          if (groups.isNotEmpty) const SizedBox(height: AppSpacing.md),
+          CreatePostCard(onCreate: () => context.push(AppRoutes.createContent)),
+        ],
+      ],
     );
 
     Future<void> refresh() async {
@@ -59,7 +70,7 @@ class HomePage extends ConsumerWidget {
       // A gym switch gives AsyncLoading, never the posts of the gym left.
       body: switch (ref.watch(feedProvider)) {
         AsyncData(:final value) => FeedList(
-          header: stories,
+          header: header,
           feed: value,
           onOpen: (post) => post.type == PostType.reel
               ? context.push(AppRoutes.reel(post.id))
@@ -84,7 +95,7 @@ class HomePage extends ConsumerWidget {
           physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsetsDirectional.all(AppSpacing.page),
           children: [
-            stories,
+            header,
             const SizedBox(height: AppSpacing.lg),
             const AppSkeletonCard(),
             const SizedBox(height: AppSpacing.lg),

@@ -302,6 +302,8 @@
   "homeEmptyTitle": "No posts yet",
   "homeEmptyMessage": "Posts and reels from your gym will show here.",
   "homeLoadMoreFailed": "Could not load more posts.",
+  "homeCreatePostPrompt": "Share a workout win or club update...",
+  "homeCreatePostButton": "Post",
   "homeYourStory": "Your story",
   "homeYourStoryAdd": "Add to your story",
   "homeStoryNew": "{name}, new story",
