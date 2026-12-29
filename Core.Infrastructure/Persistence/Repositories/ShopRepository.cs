@@ -144,6 +144,44 @@ public sealed class ShopRepository(CoreDbContext dbContext) : IShopRepository
         return changed == 1;
     }
 
+    public async Task<(List<StaffReservationRow> Rows, int TotalCount)> ListStaffReservationsAsync(
+        ShopReservationStatus? status, PageRequest page, CancellationToken cancellationToken = default)
+    {
+        var reserved = ShopReservationStatus.Reserved;
+        var query = dbContext.ShopReservations.AsNoTracking().Where(r => status == null || r.Status == status);
+        var total = await query.CountAsync(cancellationToken);
+
+        var rows = await (
+                from r in query
+                join item in dbContext.ShopItems on r.ItemId equals item.Id
+                join media in dbContext.MediaAssets on item.MediaAssetId equals media.Id into photos
+                from photo in photos.DefaultIfEmpty()
+                join member in dbContext.Users on r.UserId equals member.Id
+                join handler in dbContext.Users on r.HandledByUserId equals handler.Id into handlers
+                from handler in handlers.DefaultIfEmpty()
+                orderby r.Status == reserved ? 0 : 1,
+                    r.Status == reserved ? r.ReservedAt : DateTimeOffset.MinValue,
+                    r.ReservedAt descending, r.Id
+                select new StaffReservationRow(r, item, photo, member.FirstName, member.LastName, member.Username,
+                    handler.FirstName, handler.LastName, handler.Username))
+            .Skip(page.Skip).Take(page.PageSize)
+            .ToListAsync(cancellationToken);
+        return (rows, total);
+    }
+
+    public async Task<bool> TryFulfilReservationAsync(Guid id, Guid handledByUserId, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var reserved = ShopReservationStatus.Reserved;
+        var changed = await dbContext.ShopReservations
+            .Where(r => r.Id == id && r.Status == reserved)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(r => r.Status, ShopReservationStatus.Collected)
+                .SetProperty(r => r.CollectedAt, now)
+                .SetProperty(r => r.HandledByUserId, handledByUserId)
+                .SetProperty(r => r.UpdatedAt, now), cancellationToken);
+        return changed == 1;
+    }
+
     public Task ReturnStockAsync(Guid itemId, int quantity, DateTimeOffset now, CancellationToken cancellationToken = default) =>
         dbContext.ShopItems
             .Where(i => i.Id == itemId && i.TrackStock)

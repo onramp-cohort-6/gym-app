@@ -3,6 +3,8 @@ using Core.Application.Common.Interfaces;
 using Core.Application.Common.Paging;
 using Core.Application.Features.Shop.Commands.CancelShopReservation;
 using Core.Application.Features.Shop.Commands.CreateShopReservation;
+using Core.Application.Features.Shop.Commands.FulfilShopReservation;
+using Core.Application.Features.Shop.Queries.GetShopReservations;
 using Core.Application.Features.Shop.Queries.GetMyShopReservations;
 using Core.Application.Features.Shop.Contracts;
 using Core.Domain.Gyms;
@@ -32,7 +34,7 @@ public sealed class ShopReservationsTests(PgContainerFixture pg) : IntegrationTe
         return gym.Id;
     }
 
-    private async Task<User> SeedMemberAsync(Guid gymId, int points = 0)
+    private async Task<User> SeedMemberAsync(Guid gymId, int points = 0, Guid? roleId = null)
     {
         var id = Guid.NewGuid();
         var user = new User
@@ -43,7 +45,7 @@ public sealed class ShopReservationsTests(PgContainerFixture pg) : IntegrationTe
         await using (var db = SeedDb())
         {
             db.Users.Add(user);
-            db.WorkspaceMemberships.Add(new WorkspaceMembership { Id = Guid.NewGuid(), UserId = id, WorkspaceId = gymId, RoleId = GymRoles.MemberId, IsActive = true });
+            db.WorkspaceMemberships.Add(new WorkspaceMembership { Id = Guid.NewGuid(), UserId = id, WorkspaceId = gymId, RoleId = roleId ?? GymRoles.MemberId, IsActive = true });
             await db.SaveChangesAsync();
         }
 
@@ -412,5 +414,117 @@ public sealed class ShopReservationsTests(PgContainerFixture pg) : IntegrationTe
         var result = await ListMineAsync(gym, member, ReservationView.Active, "not-a-cursor");
 
         Assert.False(result.IsSuccess);
+    }
+    /// <summary>M6.6-B: staff (front desk) hand an open reservation over; it becomes Collected with who and when, the member is told once, and a second fulfil is refused.</summary>
+    [Fact]
+    public async Task Fulfil_marks_collected_notifies_the_member_and_refuses_a_repeat()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 500);
+        var staff = await SeedMemberAsync(gym, roleId: GymRoles.FrontDeskId);
+        var item = await SeedItemAsync(gym, stock: 5);
+        var reserved = await ReserveAsync(gym, member, item.Id, 1, PayWith.Points);
+
+        await using var ctx = As(staff.Id, staff.Email!, workspaceId: gym);
+        var done = await ctx.Sender.Send(new FulfilShopReservationCommand(reserved.Value!.Id));
+        var again = await ctx.Sender.Send(new FulfilShopReservationCommand(reserved.Value.Id));
+
+        Assert.True(done.IsSuccess);
+        Assert.Equal(ReservationStatus.Collected, done.Value!.Status);
+        Assert.Equal("Shop.ReservationNotOpen", again.Error.Code);
+        var notice = Assert.Single(ctx.Get<CapturingGymNotifier>().Sent);
+        Assert.Equal(member.Id, Assert.Single(notice.UserIds));
+        Assert.Equal(("ShopReservation", reserved.Value.Id), (notice.EntityType, notice.EntityId));
+        await using var db = SeedDb();
+        var row = await db.ShopReservations.IgnoreQueryFilters().SingleAsync(r => r.Id == reserved.Value.Id);
+        Assert.Equal((ShopReservationStatus.Collected, staff.Id), (row.Status, row.HandledByUserId));
+        Assert.NotNull(row.CollectedAt);
+        Assert.Equal(4, (await StateAsync(gym, item, member)).Stock);
+    }
+
+    /// <summary>A failing notifier never turns a saved fulfil into an error, and a cancelled reservation cannot be fulfilled.</summary>
+    [Fact]
+    public async Task Fulfil_survives_a_failing_notifier_and_refuses_a_cancelled_reservation()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 500);
+        var staff = await SeedMemberAsync(gym, roleId: GymRoles.FrontDeskId);
+        var item = await SeedItemAsync(gym, stock: 5);
+        var one = await ReserveAsync(gym, member, item.Id, 1, PayWith.Counter);
+        var two = await ReserveAsync(gym, member, item.Id, 1, PayWith.Counter);
+        await CancelAsync(gym, member, two.Value!.Id);
+
+        await using var ctx = As(staff.Id, staff.Email!, workspaceId: gym);
+        ctx.Get<CapturingGymNotifier>().FailWith = new InvalidOperationException("push down");
+        Assert.True((await ctx.Sender.Send(new FulfilShopReservationCommand(one.Value!.Id))).IsSuccess);
+        Assert.Equal("Shop.ReservationNotOpen", (await ctx.Sender.Send(new FulfilShopReservationCommand(two.Value.Id))).Error.Code);
+        Assert.Equal("Shop.ReservationNotFound", (await ctx.Sender.Send(new FulfilShopReservationCommand(Guid.NewGuid()))).Error.Code);
+    }
+
+    /// <summary>Staff cancel any open reservation even when the product switched member cancel off: stock and points go back to the member, the answer has no balance, the member is told, and the staff member is recorded.</summary>
+    [Fact]
+    public async Task Staff_cancel_returns_stock_and_points_to_the_member_and_notifies()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 500);
+        var staff = await SeedMemberAsync(gym, roleId: GymRoles.FrontDeskId);
+        var item = await SeedItemAsync(gym, stock: 5, memberMayCancel: false);
+        var reserved = await ReserveAsync(gym, member, item.Id, 2, PayWith.Points);
+
+        await using var ctx = As(staff.Id, staff.Email!, workspaceId: gym);
+        var cancelled = await ctx.Sender.Send(new CancelShopReservationCommand(reserved.Value!.Id));
+
+        Assert.True(cancelled.IsSuccess);
+        Assert.Equal((ReservationStatus.Cancelled, 200, (int?)null), (cancelled.Value!.Status, cancelled.Value.PointsReturned, cancelled.Value.Balance));
+        var state = await StateAsync(gym, item, member);
+        Assert.Equal((5, 500), (state.Stock, state.Balance));
+        Assert.Equal(member.Id, Assert.Single(Assert.Single(ctx.Get<CapturingGymNotifier>().Sent).UserIds));
+        await using var db = SeedDb();
+        Assert.Equal(staff.Id, await db.ShopReservations.IgnoreQueryFilters().Where(r => r.Id == reserved.Value.Id).Select(r => r.HandledByUserId).SingleAsync());
+    }
+
+    /// <summary>The counter queue lists open reservations first (oldest first), then the rest newest first, with member and handler names and a status filter; a collected one cannot be cancelled by staff.</summary>
+    [Fact]
+    public async Task Staff_list_orders_open_first_filters_by_status_and_names_people()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 500);
+        var staff = await SeedMemberAsync(gym, roleId: GymRoles.FrontDeskId);
+        var item = await SeedItemAsync(gym, stock: 10);
+        var a = await ReserveAsync(gym, member, item.Id, 1, PayWith.Counter);
+        var b = await ReserveAsync(gym, member, item.Id, 1, PayWith.Counter);
+        var c = await ReserveAsync(gym, member, item.Id, 1, PayWith.Counter);
+
+        await using var ctx = As(staff.Id, staff.Email!, workspaceId: gym);
+        await ctx.Sender.Send(new FulfilShopReservationCommand(a.Value!.Id));
+        var cancelledCollected = await ctx.Sender.Send(new CancelShopReservationCommand(a.Value.Id));
+        await ctx.Sender.Send(new CancelShopReservationCommand(c.Value!.Id));
+
+        var all = await ctx.Sender.Send(new GetShopReservationsQuery());
+        var collected = await ctx.Sender.Send(new GetShopReservationsQuery(ReservationStatus.Collected));
+        var paged = await ctx.Sender.Send(new GetShopReservationsQuery(null, 2, 2));
+
+        Assert.Equal("Shop.ReservationNotOpen", cancelledCollected.Error.Code);
+        Assert.Equal([b.Value!.Id, c.Value.Id, a.Value.Id], all.Value!.Items.Select(r => r.Id).ToArray());
+        Assert.Equal(3, all.Value.TotalCount);
+        var row = Assert.Single(collected.Value!.Items);
+        Assert.NotNull(row.HandledByName);
+        Assert.Equal((a.Value.Id, false), (row.Id, row.CanCancel));
+        Assert.Equal(member.Id, row.UserId);
+        Assert.Equal(a.Value.Id, Assert.Single(paged.Value!.Items).Id);
+        Assert.True(all.Value.Items[0].CanCancel);
+    }
+
+    /// <summary>Another member cannot cancel a reservation that is not theirs even through the staff-capable handler (no shop.fulfil), unchanged from the member rules.</summary>
+    [Fact]
+    public async Task Plain_member_still_cannot_cancel_someone_elses_reservation()
+    {
+        var gym = await SeedGymAsync();
+        var owner = await SeedMemberAsync(gym, points: 100);
+        var other = await SeedMemberAsync(gym);
+        var item = await SeedItemAsync(gym, stock: 5);
+        var reserved = await ReserveAsync(gym, owner, item.Id, 1, PayWith.Counter);
+
+        Assert.Equal("Shop.ReservationNotFound", (await CancelAsync(gym, other, reserved.Value!.Id)).Error.Code);
     }
 }
