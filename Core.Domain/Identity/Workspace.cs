@@ -46,7 +46,10 @@ public sealed class Workspace : AuditableEntity
     public WorkspaceKind Kind { get; init; } = WorkspaceKind.Personal;
 
     /// <summary>Only a Managed workspace acts as a gym; a Personal one is just a sign-up's own space.</summary>
-    public bool IsGym => Kind == WorkspaceKind.Managed;
+    public bool IsGym => IsGymKind(Kind);
+
+    /// <summary>The one answer to "is this a gym", for code that holds only the kind (a query projection).</summary>
+    public static bool IsGymKind(WorkspaceKind kind) => kind == WorkspaceKind.Managed;
 
     /// <summary>
     /// Managed organisations only: members whose password was last set before this moment

@@ -25,6 +25,7 @@ class JoinRequestRowDto {
     /// UTC timestamp, ddMMyyyy HH:mm:ss
     required this.decidedAt,
     required this.decidedByName,
+    required this.isBlocked,
     this.additionalProperties = const {},
   });
 
@@ -62,6 +63,9 @@ class JoinRequestRowDto {
   @JsonKey(required: true)
   final String? decidedByName;
 
+  @JsonKey(required: true, disallowNullValue: true)
+  final bool isBlocked;
+
   static const _knownKeys = <String>{
     "userId",
     "displayName",
@@ -71,6 +75,7 @@ class JoinRequestRowDto {
     "referredByName",
     "decidedAt",
     "decidedByName",
+    "isBlocked",
   };
 
   @JsonKey(

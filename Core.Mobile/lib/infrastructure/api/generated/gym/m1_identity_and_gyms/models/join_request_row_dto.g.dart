@@ -18,12 +18,14 @@ JoinRequestRowDto _$JoinRequestRowDtoFromJson(Map<String, dynamic> json) {
       'referredByName',
       'decidedAt',
       'decidedByName',
+      'isBlocked',
     ],
     disallowNullValues: const [
       'userId',
       'displayName',
       'requestedAt',
       'status',
+      'isBlocked',
     ],
   );
   return JoinRequestRowDto(
@@ -35,6 +37,7 @@ JoinRequestRowDto _$JoinRequestRowDtoFromJson(Map<String, dynamic> json) {
     referredByName: json['referredByName'] as String?,
     decidedAt: json['decidedAt'] as String?,
     decidedByName: json['decidedByName'] as String?,
+    isBlocked: json['isBlocked'] as bool,
     additionalProperties:
         JoinRequestRowDto._extras(json, 'additionalProperties') == null
         ? const {}
@@ -54,4 +57,5 @@ Map<String, dynamic> _$JoinRequestRowDtoToJson(JoinRequestRowDto instance) =>
       'referredByName': instance.referredByName,
       'decidedAt': instance.decidedAt,
       'decidedByName': instance.decidedByName,
+      'isBlocked': instance.isBlocked,
     };

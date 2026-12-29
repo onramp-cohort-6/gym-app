@@ -201,6 +201,16 @@ const navigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
+                key: 'gym.listing',
+                path: '/gym/directory',
+                title: 'Directory listing',
+                translateKey: 'nav.gymListing',
+                icon: 'gymListing',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [PERMISSION.usersManage],
+                subMenu: [],
+            },
+            {
                 key: 'gym.knowledge',
                 path: '/gym/knowledge',
                 title: 'Knowledge base',

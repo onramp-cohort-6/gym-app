@@ -15,13 +15,14 @@ const DecisionDialog = ({
     confirm,
 }: DecisionDialogProps) => {
     const { t } = useTranslation()
-    const isReject = decision?.kind === 'reject'
-    const texts = `gym.joinRequests.${isReject ? 'reject' : 'approve'}`
+    const kind = decision?.kind ?? 'approve'
+    const isReject = kind === 'reject'
+    const texts = `gym.joinRequests.${kind}`
 
     return (
         <ConfirmDialog
             isOpen={isConfirmOpen}
-            type={isReject ? 'danger' : 'info'}
+            type={isReject || kind === 'block' ? 'danger' : 'info'}
             title={t(`${texts}.title`)}
             confirmText={t(`${texts}.action`)}
             cancelText={t('gym.joinRequests.back')}
