@@ -59,12 +59,10 @@ public sealed class PointsLedger(CoreDbContext dbContext, IAuthCache cache) : IP
                 .Where(r => r.WorkspaceId == request.WorkspaceId && r.Code == request.RuleCode)
                 .Select(r => (Guid?)r.Id).FirstOrDefaultAsync(cancellationToken);
 
-        var strategy = dbContext.Database.CreateExecutionStrategy();
-        return await strategy.ExecuteAsync(async () =>
+        return await RunInTransactionAsync(async tx =>
         {
-            await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-            var connection = (NpgsqlConnection)dbContext.Database.GetDbConnection();
-            var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
+            var connection = tx.Connection;
+            var transaction = tx.Transaction;
 
             await EnsureRowAsync(connection, transaction, request.WorkspaceId, request.UserId, cancellationToken);
 
@@ -124,7 +122,7 @@ public sealed class PointsLedger(CoreDbContext dbContext, IAuthCache cache) : IP
             // Earned points change both leaderboards: clear the stored rankings now instead of waiting for the 60 seconds to pass.
             await cache.RemoveAsync([AuthCacheKeys.Leaderboard(request.WorkspaceId, "month"), AuthCacheKeys.Leaderboard(request.WorkspaceId, "all")], cancellationToken);
             return Result<PointsResult>.Success(new PointsResult(transactionId, given, original, multiplier, balance, lifetime, level, WasReplay: false));
-        });
+        }, cancellationToken);
     }
 
     public async Task<Result<PointsResult>> RefundAsync(PointsRefundRequest request, CancellationToken cancellationToken = default)
@@ -132,12 +130,10 @@ public sealed class PointsLedger(CoreDbContext dbContext, IAuthCache cache) : IP
         if (request.Points <= 0)
             return Result<PointsResult>.Failure(Error.Validation("Points.InvalidAmount", "Points to refund must be more than 0."));
 
-        var strategy = dbContext.Database.CreateExecutionStrategy();
-        return await strategy.ExecuteAsync(async () =>
+        return await RunInTransactionAsync(async tx =>
         {
-            await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-            var connection = (NpgsqlConnection)dbContext.Database.GetDbConnection();
-            var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
+            var connection = tx.Connection;
+            var transaction = tx.Transaction;
 
             await EnsureRowAsync(connection, transaction, request.WorkspaceId, request.UserId, cancellationToken);
 
@@ -170,7 +166,7 @@ public sealed class PointsLedger(CoreDbContext dbContext, IAuthCache cache) : IP
 
             await tx.CommitAsync(cancellationToken);
             return Result<PointsResult>.Success(new PointsResult(transactionId, request.Points, null, null, balance, lifetime, level, WasReplay: false));
-        });
+        }, cancellationToken);
     }
 
     public async Task<Result<PointsResult>> SpendAsync(PointsSpendRequest request, CancellationToken cancellationToken = default)
@@ -178,12 +174,10 @@ public sealed class PointsLedger(CoreDbContext dbContext, IAuthCache cache) : IP
         if (request.Points <= 0)
             return Result<PointsResult>.Failure(Error.Validation("Points.InvalidAmount", "Points to spend must be more than 0."));
 
-        var strategy = dbContext.Database.CreateExecutionStrategy();
-        return await strategy.ExecuteAsync(async () =>
+        return await RunInTransactionAsync(async tx =>
         {
-            await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-            var connection = (NpgsqlConnection)dbContext.Database.GetDbConnection();
-            var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
+            var connection = tx.Connection;
+            var transaction = tx.Transaction;
 
             // The balance check and the subtraction are one statement: two spends at the same moment cannot both pass.
             await using var update = new NpgsqlCommand("""
@@ -224,7 +218,44 @@ public sealed class PointsLedger(CoreDbContext dbContext, IAuthCache cache) : IP
 
             await tx.CommitAsync(cancellationToken);
             return Result<PointsResult>.Success(new PointsResult(transactionId, -request.Points, null, null, balance, lifetime, level, WasReplay: false));
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Runs one ledger write in a transaction. With no transaction open it starts its own (inside the retrying execution strategy).
+    /// When the caller already has one open on this context (a shop reservation, which must save the spend and the reservation
+    /// together), it joins it: nothing is committed here, and the "undo" of a replayed key is a savepoint rollback, so only the
+    /// ledger's own statements are undone, never the caller's.
+    /// </summary>
+    private async Task<Result<PointsResult>> RunInTransactionAsync(
+        Func<LedgerTransaction, Task<Result<PointsResult>>> work, CancellationToken cancellationToken)
+    {
+        if (dbContext.Database.CurrentTransaction is { } ambient)
+        {
+            var savepoint = "ledger_" + Guid.NewGuid().ToString("N");
+            await ambient.CreateSavepointAsync(savepoint, cancellationToken);
+            return await work(new LedgerTransaction(ambient, savepoint, owned: false));
+        }
+
+        var strategy = dbContext.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+            return await work(new LedgerTransaction(tx, savepoint: null, owned: true));
         });
+    }
+
+    /// <summary>The transaction a ledger write runs in, owned by the ledger or borrowed from the caller.</summary>
+    private sealed class LedgerTransaction(IDbContextTransaction transaction, string? savepoint, bool owned)
+    {
+        public NpgsqlConnection Connection { get; } = (NpgsqlConnection)transaction.GetDbTransaction().Connection!;
+        public NpgsqlTransaction Transaction { get; } = (NpgsqlTransaction)transaction.GetDbTransaction();
+
+        public Task CommitAsync(CancellationToken ct) =>
+            owned ? transaction.CommitAsync(ct) : transaction.ReleaseSavepointAsync(savepoint!, ct);
+
+        public Task RollbackAsync(CancellationToken ct) =>
+            owned ? transaction.RollbackAsync(ct) : transaction.RollbackToSavepointAsync(savepoint!, ct);
     }
 
     private static async Task EnsureRowAsync(NpgsqlConnection connection, NpgsqlTransaction transaction, Guid workspaceId, Guid userId, CancellationToken ct)

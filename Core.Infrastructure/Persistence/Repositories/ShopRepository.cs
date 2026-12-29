@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Core.Application.Common;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Paging;
 using Core.Domain.Media;
@@ -64,6 +65,55 @@ public sealed class ShopRepository(CoreDbContext dbContext) : IShopRepository
         dbContext.MediaAssets.AsNoTracking().FirstOrDefaultAsync(
             a => a.Id == mediaAssetId && a.Kind == MediaKind.Image && (a.Status == MediaStatus.Uploaded || a.Status == MediaStatus.Processing || a.Status == MediaStatus.Ready),
             cancellationToken);
+
+    public Task<ShopItem?> PeekItemAsync(Guid id, CancellationToken cancellationToken = default) =>
+        dbContext.ShopItems.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id, cancellationToken);
+
+    public async Task<Result<T>> RunInTransactionAsync<T>(Func<Task<Result<T>>> work, CancellationToken cancellationToken = default)
+    {
+        // Retrying execution strategies refuse a user transaction unless it runs inside the strategy.
+        var strategy = dbContext.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            // A retried attempt must not see the objects the failed one added (two tracked rows with one Id make EF throw).
+            dbContext.ChangeTracker.Clear();
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+            var result = await work();
+            if (result.IsSuccess)
+                await transaction.CommitAsync(cancellationToken);
+            return result;
+        });
+    }
+
+    public async Task<bool> TryTakeStockAsync(Guid itemId, int quantity, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        // One statement checks and subtracts, so two requests for the last unit cannot both pass.
+        var changed = await dbContext.ShopItems
+            .Where(i => i.Id == itemId && (!i.TrackStock || (i.StockQuantity != null && i.StockQuantity >= quantity)))
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(i => i.StockQuantity, i => i.TrackStock ? i.StockQuantity - quantity : i.StockQuantity)
+                .SetProperty(i => i.UpdatedAt, now), cancellationToken);
+        return changed == 1;
+    }
+
+    public async Task<int?> TakeNextReservationNumberAsync(Guid workspaceId, CancellationToken cancellationToken = default)
+    {
+        var changed = await dbContext.GymSettings
+            .Where(g => g.WorkspaceId == workspaceId)
+            .ExecuteUpdateAsync(s => s.SetProperty(g => g.NextReservationNumber, g => g.NextReservationNumber + 1), cancellationToken);
+        if (changed == 0)
+            return null;
+
+        // The UPDATE holds the row lock until this transaction ends, so nobody can move the counter between it and this read.
+        var next = await dbContext.GymSettings.AsNoTracking()
+            .Where(g => g.WorkspaceId == workspaceId).Select(g => g.NextReservationNumber).SingleAsync(cancellationToken);
+        return next - 1;
+    }
+
+    public Task<ShopReservation?> GetReservationAsync(Guid id, CancellationToken cancellationToken = default) =>
+        dbContext.ShopReservations.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+
+    public void Add(ShopReservation reservation) => dbContext.ShopReservations.Add(reservation);
 
     public void Add(ShopCategory category) => dbContext.ShopCategories.Add(category);
 

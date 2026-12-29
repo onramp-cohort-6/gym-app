@@ -1,0 +1,258 @@
+using Microsoft.EntityFrameworkCore;
+using Core.Application.Common.Interfaces;
+using Core.Application.Features.Shop.Commands.CreateShopReservation;
+using Core.Application.Features.Shop.Contracts;
+using Core.Domain.Gyms;
+using Core.Domain.Identity;
+using Core.Domain.Points;
+using Core.Domain.Shop;
+using Core.Test.Infrastructure;
+using Xunit;
+
+namespace Core.Test;
+
+/// <summary>
+/// M6.4-B: reserving a product. Stock goes down and points are taken in the same transaction as the reservation, so
+/// a refusal leaves nothing behind, parallel requests never take more stock than exists, and reservation numbers never repeat.
+/// </summary>
+[Collection("Integration")]
+public sealed class ShopReservationsTests(PgContainerFixture pg) : IntegrationTestBase(pg)
+{
+    private async Task<Guid> SeedGymAsync()
+    {
+        var gym = new Workspace { Id = Guid.NewGuid(), Name = $"res-{Uid()}", TimeZone = "Asia/Beirut", Kind = WorkspaceKind.Managed };
+        await using var db = SeedDb();
+        db.Workspaces.Add(gym);
+        await db.SaveChangesAsync();
+        db.GymSettings.Add(new GymSettings { WorkspaceId = gym.Id, JoinCode = Uid()[..8], CheckInQrToken = Uid() });
+        await db.SaveChangesAsync();
+        return gym.Id;
+    }
+
+    private async Task<User> SeedMemberAsync(Guid gymId, int points = 0)
+    {
+        var id = Guid.NewGuid();
+        var user = new User
+        {
+            Id = id, Email = $"r-{Uid()}@test.local", PasswordHash = "x", IsActive = true,
+            Mfa = new MfaSettings { UserId = id }, Notifications = new NotificationSettings { UserId = id },
+        };
+        await using (var db = SeedDb())
+        {
+            db.Users.Add(user);
+            db.WorkspaceMemberships.Add(new WorkspaceMembership { Id = Guid.NewGuid(), UserId = id, WorkspaceId = gymId, RoleId = GymRoles.MemberId, IsActive = true });
+            await db.SaveChangesAsync();
+        }
+
+        if (points > 0)
+        {
+            await using var ctx = As(id, user.Email!, workspaceId: gymId);
+            var earned = await ctx.Get<IPointsLedger>().EarnAsync(new PointsEarnRequest(
+                gymId, id, points, PointReason.StaffAward, Guid.NewGuid().ToString(), DateTimeOffset.UtcNow, new DateOnly(2026, 12, 27), CountsTowardCap: false));
+            Assert.True(earned.IsSuccess);
+        }
+
+        return user;
+    }
+
+    private async Task<ShopItem> SeedItemAsync(
+        Guid gymId, bool trackStock = true, int? stock = 5, int? pointsPrice = 100, int max = 3, bool active = true, int validHours = 48)
+    {
+        var category = new ShopCategory { Id = Guid.NewGuid(), WorkspaceId = gymId, Name = $"c-{Uid()}", SortOrder = 1 };
+        var item = new ShopItem
+        {
+            Id = Guid.NewGuid(), WorkspaceId = gymId, CategoryId = category.Id, Name = "Shake", Price = 4.5m, PointsPrice = pointsPrice,
+            TrackStock = trackStock, StockQuantity = trackStock ? stock : null, MaxPerReservation = max, ReservationValidHours = validHours, IsActive = active,
+        };
+        await using var db = SeedDb();
+        db.ShopCategories.Add(category);
+        db.ShopItems.Add(item);
+        await db.SaveChangesAsync();
+        return item;
+    }
+
+    private async Task<Core.Application.Common.Result<ReservationCreatedDto>> ReserveAsync(Guid gymId, User member, Guid itemId, int quantity, PayWith payWith)
+    {
+        await using var ctx = As(member.Id, member.Email!, workspaceId: gymId);
+        return await ctx.Sender.Send(new CreateShopReservationCommand(new CreateReservationRequest(itemId, quantity, payWith)));
+    }
+
+    private async Task<(int? Stock, int Reservations, int Balance, int LedgerRows)> StateAsync(Guid gymId, ShopItem item, User member)
+    {
+        await using var db = SeedDb();
+        var stock = await db.ShopItems.IgnoreQueryFilters().Where(i => i.Id == item.Id).Select(i => i.StockQuantity).SingleAsync();
+        var reservations = await db.ShopReservations.IgnoreQueryFilters().CountAsync(r => r.WorkspaceId == gymId);
+        var balance = await db.MemberPoints.IgnoreQueryFilters().Where(m => m.WorkspaceId == gymId && m.UserId == member.Id).Select(m => m.Balance).SingleOrDefaultAsync();
+        var rows = await db.PointTransactions.IgnoreQueryFilters().CountAsync(t => t.WorkspaceId == gymId && t.UserId == member.Id && t.Reason == PointReason.ShopSpend);
+        return (stock, reservations, balance, rows);
+    }
+
+    /// <summary>Paying at the counter lowers the stock, takes no points, shows the amount due and numbers the reservation R-0001, R-0002.</summary>
+    [Fact]
+    public async Task Counter_reservation_takes_stock_and_no_points()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 50);
+        var item = await SeedItemAsync(gym, stock: 5);
+
+        var first = await ReserveAsync(gym, member, item.Id, 2, PayWith.Counter);
+        var second = await ReserveAsync(gym, member, item.Id, 1, PayWith.Counter);
+
+        Assert.True(first.IsSuccess);
+        Assert.Equal(("R-0001", ReservationStatus.Reserved, 0, 9.0m, 50), (first.Value!.ReservationNumber, first.Value.Status, first.Value.PointsSpent, first.Value.AmountDue, first.Value.Balance));
+        Assert.Equal(TimeSpan.FromHours(48), first.Value.ExpiresAt - first.Value.ReservedAt);
+        Assert.Equal("R-0002", second.Value!.ReservationNumber);
+        Assert.Equal((2, 2, 50, 0), await StateAsync(gym, item, member));
+    }
+
+    /// <summary>Paying with points takes them in the same save: the balance, the ledger row and the link on the reservation all agree, and a product without tracked stock is never counted down.</summary>
+    [Fact]
+    public async Task Points_reservation_takes_points_once_and_links_the_ledger_row()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 500);
+        var tracked = await SeedItemAsync(gym, stock: 5, pointsPrice: 100);
+        var untracked = await SeedItemAsync(gym, trackStock: false, pointsPrice: 40);
+
+        var result = await ReserveAsync(gym, member, tracked.Id, 2, PayWith.Points);
+        var other = await ReserveAsync(gym, member, untracked.Id, 1, PayWith.Points);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal((200, 0m, 300), (result.Value!.PointsSpent, result.Value.AmountDue, result.Value.Balance));
+        Assert.Equal(260, other.Value!.Balance);
+        Assert.Equal((3, 2, 260, 2), await StateAsync(gym, tracked, member));
+
+        await using var db = SeedDb();
+        var row = await db.ShopReservations.IgnoreQueryFilters().SingleAsync(r => r.Id == result.Value.Id);
+        var spend = await db.PointTransactions.IgnoreQueryFilters().SingleAsync(t => t.Id == row.SpendTransactionId);
+        Assert.Equal((-200, PointReason.ShopSpend, "ShopReservation", row.Id), (spend.Points, spend.Reason, spend.SourceType, spend.SourceId));
+        Assert.Null(await db.ShopItems.IgnoreQueryFilters().Where(i => i.Id == untracked.Id).Select(i => i.StockQuantity).SingleAsync());
+    }
+
+    /// <summary>Too few points: 409 Shop.InsufficientPoints and nothing is left behind, not the stock, a reservation, a ledger row or a used number.</summary>
+    [Fact]
+    public async Task Insufficient_points_leaves_nothing_behind()
+    {
+        var gym = await SeedGymAsync();
+        var poor = await SeedMemberAsync(gym, points: 150);
+        var none = await SeedMemberAsync(gym);
+        var item = await SeedItemAsync(gym, stock: 5, pointsPrice: 100);
+
+        var refused = await ReserveAsync(gym, poor, item.Id, 2, PayWith.Points);
+        var noRow = await ReserveAsync(gym, none, item.Id, 1, PayWith.Points);
+
+        Assert.Equal("Shop.InsufficientPoints", refused.Error.Code);
+        Assert.Equal("Shop.InsufficientPoints", noRow.Error.Code);
+        Assert.Equal((5, 0, 150, 0), await StateAsync(gym, item, poor));
+
+        // The refused tries used no number.
+        var ok = await ReserveAsync(gym, poor, item.Id, 1, PayWith.Points);
+        Assert.Equal("R-0001", ok.Value!.ReservationNumber);
+    }
+
+    /// <summary>Each refusal has its own code and changes nothing: unknown, switched-off and other-gym products, more than the maximum, points on a product that takes none, and a sold-out product.</summary>
+    [Fact]
+    public async Task Refusals_have_their_own_codes()
+    {
+        var gym = await SeedGymAsync();
+        var otherGym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 1000);
+        var item = await SeedItemAsync(gym, stock: 1, pointsPrice: null, max: 2);
+        var off = await SeedItemAsync(gym, active: false);
+        var foreign = await SeedItemAsync(otherGym);
+        var soldOut = await SeedItemAsync(gym, stock: 0);
+
+        Assert.Equal("Shop.ItemNotFound", (await ReserveAsync(gym, member, Guid.NewGuid(), 1, PayWith.Counter)).Error.Code);
+        Assert.Equal("Shop.ItemNotFound", (await ReserveAsync(gym, member, off.Id, 1, PayWith.Counter)).Error.Code);
+        Assert.Equal("Shop.ItemNotFound", (await ReserveAsync(gym, member, foreign.Id, 1, PayWith.Counter)).Error.Code);
+        Assert.Equal("Shop.QuantityAboveMax", (await ReserveAsync(gym, member, item.Id, 3, PayWith.Counter)).Error.Code);
+        Assert.Equal("Shop.PointsNotAccepted", (await ReserveAsync(gym, member, item.Id, 1, PayWith.Points)).Error.Code);
+        Assert.Equal("Shop.OutOfStock", (await ReserveAsync(gym, member, soldOut.Id, 1, PayWith.Counter)).Error.Code);
+        Assert.Equal("Shop.OutOfStock", (await ReserveAsync(gym, member, item.Id, 2, PayWith.Counter)).Error.Code);
+        Assert.Equal("Validation.Failed", (await ReserveAsync(gym, member, item.Id, 0, PayWith.Counter)).Error.Code);
+        Assert.Equal((1, 0, 1000, 0), await StateAsync(gym, item, member));
+    }
+
+    /// <summary>Five members reserve the last two units at the same moment: exactly two succeed and the stock ends at 0, never below.</summary>
+    [Fact]
+    public async Task Parallel_reservations_never_take_more_stock_than_exists()
+    {
+        var gym = await SeedGymAsync();
+        var item = await SeedItemAsync(gym, stock: 2, max: 1);
+        var members = new List<User>();
+        for (var i = 0; i < 5; i++)
+            members.Add(await SeedMemberAsync(gym));
+
+        var results = await Task.WhenAll(members.Select(m => ReserveAsync(gym, m, item.Id, 1, PayWith.Counter)));
+
+        Assert.Equal(2, results.Count(r => r.IsSuccess));
+        Assert.All(results.Where(r => !r.IsSuccess), r => Assert.Equal("Shop.OutOfStock", r.Error.Code));
+        Assert.Equal((0, 2, 0, 0), await StateAsync(gym, item, members[0]));
+    }
+
+    /// <summary>Parallel reservations of an untracked product all succeed with distinct numbers 1 to N, and parallel point spends by one member cannot overdraw the balance.</summary>
+    [Fact]
+    public async Task Parallel_reservations_get_distinct_numbers_and_cannot_overspend()
+    {
+        var gym = await SeedGymAsync();
+        var untracked = await SeedItemAsync(gym, trackStock: false);
+        var members = new List<User>();
+        for (var i = 0; i < 6; i++)
+            members.Add(await SeedMemberAsync(gym));
+
+        var counter = await Task.WhenAll(members.Select(m => ReserveAsync(gym, m, untracked.Id, 1, PayWith.Counter)));
+        Assert.All(counter, r => Assert.True(r.IsSuccess));
+        Assert.Equal(Enumerable.Range(1, 6).Select(n => $"R-{n:D4}"), counter.Select(r => r.Value!.ReservationNumber).Order());
+
+        var rich = await SeedMemberAsync(gym, points: 250);
+        var spends = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => ReserveAsync(gym, rich, untracked.Id, 1, PayWith.Points)));
+        Assert.Equal(2, spends.Count(r => r.IsSuccess));
+        Assert.All(spends.Where(r => !r.IsSuccess), r => Assert.Equal("Shop.InsufficientPoints", r.Error.Code));
+        Assert.Equal((null, 8, 50, 2), await StateAsync(gym, untracked, rich));
+    }
+
+    /// <summary>The gym's numbers are its own: a second gym starts again at R-0001.</summary>
+    [Fact]
+    public async Task Numbers_count_per_gym()
+    {
+        var gym = await SeedGymAsync();
+        var other = await SeedGymAsync();
+        var a = await SeedMemberAsync(gym);
+        var b = await SeedMemberAsync(other);
+        var itemA = await SeedItemAsync(gym);
+        var itemB = await SeedItemAsync(other);
+
+        await ReserveAsync(gym, a, itemA.Id, 1, PayWith.Counter);
+        Assert.Equal("R-0001", (await ReserveAsync(other, b, itemB.Id, 1, PayWith.Counter)).Value!.ReservationNumber);
+    }
+
+    /// <summary>An older gym with no settings row still takes reservations (the row is made on the way).</summary>
+    [Fact]
+    public async Task A_gym_without_a_settings_row_still_numbers_reservations()
+    {
+        var gym = await SeedGymAsync();
+        await using (var db = SeedDb())
+            await db.Database.ExecuteSqlRawAsync("DELETE FROM \"GymSettings\" WHERE \"WorkspaceId\" = {0}", gym);
+        var member = await SeedMemberAsync(gym);
+        var item = await SeedItemAsync(gym);
+
+        Assert.Equal("R-0001", (await ReserveAsync(gym, member, item.Id, 1, PayWith.Counter)).Value!.ReservationNumber);
+    }
+
+    /// <summary>A gym with no settings row: two first reservations at the same moment both succeed and get different numbers (the loser of the insert reads the winner's row).</summary>
+    [Fact]
+    public async Task Two_first_reservations_in_a_gym_without_settings_both_succeed()
+    {
+        var gym = await SeedGymAsync();
+        await using (var db = SeedDb())
+            await db.GymSettings.IgnoreQueryFilters().Where(g => g.WorkspaceId == gym).ExecuteDeleteAsync();
+        var a = await SeedMemberAsync(gym);
+        var b = await SeedMemberAsync(gym);
+        var item = await SeedItemAsync(gym, stock: 5);
+
+        var results = await Task.WhenAll(ReserveAsync(gym, a, item.Id, 1, PayWith.Counter), ReserveAsync(gym, b, item.Id, 1, PayWith.Counter));
+
+        Assert.All(results, r => Assert.True(r.IsSuccess, r.IsSuccess ? null : r.Error.Code));
+        Assert.Equal(2, results.Select(r => r.Value!.ReservationNumber).Distinct().Count());
+    }
+}

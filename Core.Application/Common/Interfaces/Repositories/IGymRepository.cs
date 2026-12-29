@@ -68,6 +68,9 @@ public interface IGymRepository
     void Add(KnowledgeDocument document);
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Saves a new settings row; false (and the row is dropped from the context) when a parallel request created the gym's row first.</summary>
+    Task<bool> TrySaveNewSettingsAsync(GymSettings settings, CancellationToken cancellationToken = default);
 }
 
 /// <summary>The gym a typed code leads to. <see cref="ReferrerUserId"/> is set for a member's invite code.</summary>

@@ -258,6 +258,7 @@ public sealed class GymJoinRequestsTests(PgContainerFixture pg) : IntegrationTes
             () => client.GetAsync("/api/v1/shop/categories"),
             () => client.GetAsync("/api/v1/shop/items"),
             () => client.GetAsync($"/api/v1/shop/items/{Guid.NewGuid()}"),
+            () => client.PostAsJsonAsync("/api/v1/shop/reservations", new { itemId = Guid.NewGuid(), quantity = 1, payWith = "Counter" }),
             () => client.GetAsync($"/api/v1/conversations/{Guid.NewGuid()}"),
             () => client.GetAsync($"/api/v1/conversations/{Guid.NewGuid()}/messages"),
             () => client.PostAsJsonAsync($"/api/v1/conversations/{Guid.NewGuid()}/messages", new { body = "hi" }),
