@@ -285,6 +285,68 @@ public sealed class GymCommentTests(PgContainerFixture pg) : IntegrationTestBase
         Assert.Equal(3, (await CountsAsync(postId)).Post);
     }
 
+    private async Task<Result> DeleteAsync(User user, Guid gymId, Guid commentId)
+    {
+        await using var ctx = As(user.Id, user.Email!, workspaceId: gymId);
+        return await ctx.Sender.Send(new DeleteCommentCommand(commentId));
+    }
+
+    /// <summary>A reply deleted after its parent was deleted is not taken off the post count a second time.</summary>
+    [Fact]
+    public async Task A_reply_of_a_deleted_comment_changes_no_count()
+    {
+        var gym = await SeedGymAsync();
+        var author = await SeedMemberAsync(gym.Id);
+        var other = await SeedMemberAsync(gym.Id);
+        var postId = await SeedPostAsync(gym.Id, author.Id);
+        var comment = (await AddAsync(author, gym.Id, postId)).Value!;
+        var reply = (await AddAsync(other, gym.Id, postId, "r", comment.Id)).Value!;
+        Assert.True((await DeleteAsync(author, gym.Id, comment.Id)).IsSuccess);
+        await AddAsync(author, gym.Id, postId, "new");
+
+        Assert.True((await DeleteAsync(other, gym.Id, reply.Id)).IsSuccess);
+        Assert.Equal((1, 1), await CountsAsync(postId, comment.Id));
+    }
+
+    /// <summary>Hiding a comment changes no count, so deleting a reply under a hidden one still lowers both.</summary>
+    [Fact]
+    public async Task A_reply_of_a_hidden_comment_is_taken_off_both_counts()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym.Id);
+        var postId = await SeedPostAsync(gym.Id, member.Id);
+        var comment = (await AddAsync(member, gym.Id, postId)).Value!;
+        var reply = (await AddAsync(member, gym.Id, postId, "r", comment.Id)).Value!;
+        await using (var db = SeedDb())
+            await db.Comments.IgnoreQueryFilters().Where(c => c.Id == comment.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.Status, CommentStatus.Hidden));
+
+        Assert.True((await DeleteAsync(member, gym.Id, reply.Id)).IsSuccess);
+        Assert.Equal((1, 0), await CountsAsync(postId, comment.Id));
+    }
+
+    /// <summary>Deleting a comment and its reply at the same time takes the reply off the post count once.</summary>
+    [Fact]
+    public async Task Deleting_a_comment_and_its_reply_together_counts_the_reply_once()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym.Id);
+        var postId = await SeedPostAsync(gym.Id, member.Id);
+        // Stays visible, so a second subtraction shows instead of being hidden by the floor at zero.
+        await AddAsync(member, gym.Id, postId, "stays");
+
+        for (var i = 0; i < 5; i++)
+        {
+            var comment = (await AddAsync(member, gym.Id, postId)).Value!;
+            var reply = (await AddAsync(member, gym.Id, postId, "r", comment.Id)).Value!;
+
+            var results = await Task.WhenAll(DeleteAsync(member, gym.Id, comment.Id), DeleteAsync(member, gym.Id, reply.Id));
+
+            Assert.All(results, r => Assert.True(r.IsSuccess, r.Error.Code));
+            Assert.Equal(1, (await CountsAsync(postId)).Post);
+        }
+    }
+
     /// <summary>Comments written during a stay whose gym content is hidden stay out of both lists.</summary>
     [Fact]
     public async Task Hidden_content_of_a_member_is_left_out()
