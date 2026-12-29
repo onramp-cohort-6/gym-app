@@ -164,6 +164,54 @@ public sealed class JobDefinitionConfiguration : IEntityTypeConfiguration<JobDef
                 IsEnabled = true,
                 LogRetentionDays = 7,
                 MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.PointsWeeklyStreakId,
+                Key = "PointsWeeklyStreak",
+                Name = "Points weekly streaks",
+                Description = "Count every finished gym-local week into the members' streaks: 0 visits resets, 1 or 2 keep, 3 or more add 1",
+                CronExpression = "30 3 * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 30,
+                MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.PointsComebackId,
+                Key = "PointsComeback",
+                Name = "Points comeback",
+                Description = "Pay the Comeback14 rule to members who return after 14 or more days away",
+                CronExpression = "0 4 * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 30,
+                MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.PointsMonthlyCloseId,
+                Key = "PointsMonthlyClose",
+                Name = "Points monthly close",
+                Description = "Store the ranking of each finished gym-local month as a leaderboard snapshot",
+                CronExpression = "30 4 * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 30,
+                MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.PointsLedgerCheckId,
+                Key = "PointsLedgerCheck",
+                Name = "Points ledger check",
+                Description = "Check that every member balance equals the sum of their ledger rows; fails the run when one differs",
+                CronExpression = "0 5 * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 30,
+                MaxLogLinesPerRun = 5000
             });
     }
 }

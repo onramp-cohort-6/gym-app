@@ -19,7 +19,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229113801_AddTrainTogether";
+    public override string LastMigrationId => "20261229114107_AddPointsJobs";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4944,6 +4944,54 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         LogRetentionDays = 7,
                         MaxLogLinesPerRun = 5000,
                         Name = "Expire booking requests",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001971"),
+                        CronExpression = "30 3 * * *",
+                        Description = "Count every finished gym-local week into the members' streaks: 0 visits resets, 1 or 2 keep, 3 or more add 1",
+                        IsEnabled = true,
+                        Key = "PointsWeeklyStreak",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Points weekly streaks",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001972"),
+                        CronExpression = "0 4 * * *",
+                        Description = "Pay the Comeback14 rule to members who return after 14 or more days away",
+                        IsEnabled = true,
+                        Key = "PointsComeback",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Points comeback",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001973"),
+                        CronExpression = "30 4 * * *",
+                        Description = "Store the ranking of each finished gym-local month as a leaderboard snapshot",
+                        IsEnabled = true,
+                        Key = "PointsMonthlyClose",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Points monthly close",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001974"),
+                        CronExpression = "0 5 * * *",
+                        Description = "Check that every member balance equals the sum of their ledger rows; fails the run when one differs",
+                        IsEnabled = true,
+                        Key = "PointsLedgerCheck",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Points ledger check",
                         TimeZoneId = "UTC"
                     });
             });
