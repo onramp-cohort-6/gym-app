@@ -61,6 +61,22 @@ public sealed class AccountLogsTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.Equal("Auth.Unauthorized", result.Error.Code);
     }
 
+    /// <summary>A huge page number lands past the end: never a negative offset, never a wrap back to an earlier page.</summary>
+    [Theory]
+    [InlineData(500_000_000)] // the offset turns negative in 32-bit arithmetic
+    [InlineData(858_993_461)] // the offset wraps to 4 in 32-bit arithmetic
+    public async Task GetMyLogs_a_huge_page_number_is_an_empty_page(int activityIndex)
+    {
+        var user = await SeedUserWithGroupsAsync(7);
+
+        await using var ctx = As(user.Id, user.Email);
+        var result = await ctx.Sender.Send(new GetMyLogsQuery(activityIndex));
+
+        Assert.True(result.IsSuccess, result.Error.Message);
+        Assert.Empty(result.Value!.Data);
+        Assert.False(result.Value.Loadable);
+    }
+
     private async Task<User> SeedUserWithGroupsAsync(int groupCount)
     {
         var userId = Guid.NewGuid();

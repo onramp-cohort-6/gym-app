@@ -31,13 +31,41 @@ One example per module to start. Each owner adds their codes in their own ticket
 | Code | Status | Module | Seen by | English | Arabic |
 |---|---|---|---|---|---|
 | `Gym.InvalidJoinCode` | 404 | M1 | Member | Invalid or inactive join code. Ask your gym's front desk for an updated join code. | رمز الانضمام غير صالح أو غير مفعّل. اطلب من مكتب الاستقبال في ناديك رمزًا محدّثًا. |
+| `Gym.AlreadyMember` | 409 | M1 | Member | You are already a member of this gym. | أنت عضو في هذا النادي بالفعل. |
+| `Gym.JoinNotAllowed` | 403 | M1 | Member | This account can't join a gym. | لا يمكن لهذا الحساب الانضمام إلى نادٍ. |
 | `Gym.NotAGym` | 403 | M1 | Staff | This workspace is not a gym. | هذه المساحة ليست نادياً. |
 | `Member.NotFound` | 404 | M1 | Staff | This person is not a member of this gym. | هذا الشخص ليس عضواً في هذا النادي. |
 | `Member.NotPending` | 409 | M1 | Staff | This join request was already decided. | تم البت في طلب الانضمام هذا بالفعل. |
 | `JoinRequests.StatusInvalid` | 422 | M1 | Staff | Status must be Pending or Rejected. | يجب أن تكون الحالة قيد الانتظار أو مرفوضة. |
+| `Member.NotActive` | 409 | M1 | Staff | This person is not an active member of the gym. | هذا الشخص ليس عضواً نشطاً في النادي. |
+| `Member.CannotRemove` | 403 | M1 | Staff | You cannot remove yourself, or a person of the same or a higher role. | لا يمكنك إزالة نفسك أو شخص بنفس دورك أو بدور أعلى. |
+| `Workspace.NotAMember` | 404 | M1 | Member | You are not a member of this gym. | أنت لست عضواً في هذا النادي. |
+| `Member.RemoveBusy` | 409 | M1 | Member, staff | The member is changing bookings right now. Try again. | يقوم العضو بتعديل حجوزاته الآن. حاول مرة أخرى. |
+| `Workspace.SoleAdmin` | 409 | M1 | Staff | This is the gym's only admin. Promote someone else first. | هذا هو المسؤول الوحيد في النادي. عيّن مسؤولاً آخر أولاً. |
+| `Directory.GymNotFound` | 404 | M1 | Member, visitor | This gym is not in the directory. | هذا النادي غير موجود في الدليل. |
+| `Listing.Incomplete` | 422 | M1 | Staff | Add the city, street address and map location before listing the gym. | أضف المدينة والعنوان والموقع على الخريطة قبل إدراج النادي في الدليل. |
+| `Listing.CityNotAllowed` | 422 | M1 | Staff | Choose a city from the list. | اختر مدينة من القائمة. |
+| `Listing.AmenityNotAllowed` | 422 | M1 | Staff | Choose amenities from the list. | اختر المرافق من القائمة. |
+| `Listing.InvalidHours` | 422 | M1 | Staff | Each opening range must end after it starts, at most 3 a day, without overlaps. | يجب أن تنتهي كل فترة عمل بعد وقت بدايتها، بحد أقصى 3 فترات في اليوم ومن دون تداخل. |
+| `JoinRequest.EmailNotVerified` | 403 | M1 | Member | Verify your email before sending a request. | تحقّق من بريدك الإلكتروني قبل إرسال الطلب. |
+| `JoinRequest.Unavailable` | 403 | M1 | Member | You can't send a request to this gym right now. | لا يمكنك إرسال طلب إلى هذا النادي حالياً. |
+| `JoinRequest.TooSoon` | 409 | M1 | Member | You can ask this gym again 7 days after it declined your request. | يمكنك إرسال طلب جديد إلى هذا النادي بعد 7 أيام من رفض طلبك. |
+| `JoinRequest.TooManyOpen` | 409 | M1 | Member | You already have 3 waiting requests. Cancel one before sending another. | لديك 3 طلبات قيد الانتظار. ألغِ أحدها قبل إرسال طلب جديد. |
+| `JoinRequest.RateLimited` | 429 | M1 | Member | Too many requests. Try again later. | طلبات كثيرة جداً. حاول مرة أخرى لاحقاً. |
+| `JoinRequest.NotFound` | 404 | M1 | Member | This request was not found. | لم يتم العثور على هذا الطلب. |
+| `JoinRequest.NotPending` | 409 | M1 | Member | This request is no longer waiting. | لم يعد هذا الطلب قيد الانتظار. |
+| `Auth.InvalidVerificationCode` | 401 | M1 | Member | That code is wrong or has expired. Ask for a new one. | الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً. |
+| `Email.ResendTooSoon` | 409 | M1 | Member | Wait a moment before asking for another code. | انتظر قليلاً قبل طلب رمز آخر. |
+| `Email.TooManyCodes` | 409 | M1 | Member | Too many codes were requested. Try again later. | طُلبت رموز كثيرة. حاول مرة أخرى لاحقاً. |
+| `Email.SendFailed` | 500 | M1 | Member | The email could not be sent. Try again later. | تعذّر إرسال الرسالة. حاول مرة أخرى لاحقاً. |
+| `Email.NotSet` | 409 | M1 | Member | This account has no email address. Ask your gym's staff to add one. | لا يوجد بريد إلكتروني لهذا الحساب. اطلب من فريق النادي إضافته. |
+| `Block.ActiveMember` | 409 | M1 | Staff | This person is an active member. Remove them before blocking. | هذا الشخص عضو نشط. أزِله من النادي قبل حظره. |
+| `Block.NotAllowed` | 403 | M1 | Staff | You cannot block or unblock a person of the same or a higher role. | لا يمكنك حظر شخص له دور مماثل أو أعلى من دورك أو رفع الحظر عنه. |
 | `Gym.SettingsNotFound` | 404 | M4 | Staff | This gym has no settings yet. | لا توجد إعدادات لهذا النادي بعد. |
+| `Gym.TimeZoneRequired` | 422 | M4 | Member | This gym has no time zone yet, so this cannot be shown. Ask the gym to set one. | لم يحدد هذا النادي منطقة زمنية بعد، لذلك لا يمكن عرض هذا. اطلب من النادي تحديدها. |
 | `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |
 | `Service.NotFound` | 404 | M3 | Member, staff | This service is not available. | هذه الخدمة غير متاحة. |
+| `Coach.HasFutureSessions` | 409 | M3 | Staff | This coach still has upcoming sessions. Change the coach or cancel the sessions first. | لا يمكن إزالة هذا المدرب لأن لديه جلسات قادمة. غيّر المدرب أو ألغِ الجلسات أولاً. |
 | `Booking.SessionFull` | 409 | M3 | Member, staff | This session is full. Pick another slot. | هذه الجلسة مكتملة. اختر وقتًا آخر. |
 | `Booking.AlreadyBooked` | 409 | M3 | Member | You already have a booking for this session. | لديك حجز لهذه الجلسة بالفعل. |
 | `Session.NotBookable` | 409 | M3 | Member | This session cannot be booked. | لا يمكن حجز هذه الجلسة. |
@@ -56,6 +84,8 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Points.InsufficientBalance` | 409 | M4 | Member, staff | You don't have enough points for this. | ليس لديك نقاط كافية لهذا الإجراء. |
 | `Points.InvalidAmount` | 422 | M4 | Staff | The number of points must be more than 0. | يجب أن يكون عدد النقاط أكبر من صفر. |
 | `Points.IdempotencyKeyReused` | 409 | M4 | Staff | This request key was already used for something else. | تم استخدام مفتاح الطلب هذا لطلب آخر. |
+| `Cursor.Invalid` | 422 | M4 | Developer | The cursor is not valid. Start again from the first page. | المؤشر غير صالح. ابدأ من الصفحة الأولى. |
+| `Points.LevelsMissing` | 500 | M4 | Developer | The levels are not set up. | لم يتم إعداد المستويات. |
 | `Challenge.NotActive` | 409 | M5 | Member | This challenge is not active. | هذا التحدي غير نشط. |
 | `Shop.CategoryNameTaken` | 409 | M6 | Staff | A category with this name already exists. | يوجد قسم بهذا الاسم بالفعل. |
 | `Shop.CategoryNotFound` | 404 | M6 | Staff | This category was not found. | لم يتم العثور على هذا القسم. |
@@ -65,7 +95,12 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Shop.QuantityAboveMax` | 422 | M6 | Member | You can't reserve that many of this item. | لا يمكنك حجز هذه الكمية من هذا المنتج. |
 | `Shop.InsufficientPoints` | 409 | M6 | Member | You don't have enough points for this item. | ليس لديك نقاط كافية لهذا المنتج. |
 | `Shop.PointsNotAccepted` | 422 | M6 | Member | This item can't be bought with points. | لا يمكن شراء هذا المنتج بالنقاط. |
+| `Post.NotFound` | 404 | M7 | Member | This post was not found. | لم يتم العثور على هذا المنشور. |
+| `Comment.NotFound` | 404 | M7 | Member | This comment was not found. | لم يتم العثور على هذا التعليق. |
+| `Comment.NotAuthor` | 403 | M7 | Member | You can only delete your own comments. | يمكنك حذف تعليقاتك فقط. |
 | `Comment.ReplyTooDeep` | 422 | M7 | Member | You can't reply to a reply. Reply to the main comment. | لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي. |
+| `Message.NotFound` | 404 | M8 | Member, staff | This message was not found. | لم يتم العثور على هذه الرسالة. |
+| `Message.NotModeratable` | 422 | M8 | Staff | Only a General channel message can be removed here. Direct messages go through reports. | يمكن إزالة رسائل القناة العامة فقط من هنا. أما الرسائل الخاصة فتتم عبر البلاغات. |
 | `Partner.RequestPending` | 409 | M8 | Member | There is already a pending request with this member. | يوجد طلب معلّق مع هذا العضو. |
 | `Report.AlreadyReported` | 409 | M9 | Member | You already reported this. | لقد أبلغت عن هذا من قبل. |
 | `Comeback.CaseNotPending` | 409 | M10 | Staff | This case was already handled. | تمت معالجة هذه الحالة من قبل. |

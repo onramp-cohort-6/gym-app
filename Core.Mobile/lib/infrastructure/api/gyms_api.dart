@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
 import 'package:gymhive/infrastructure/api/core/api_dates.dart';
@@ -22,10 +23,15 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
         ExperienceLevelUnknown,
         ExperienceLevelValue,
         Gender,
+        GymMemberStatus,
+        GymMemberStatusKnown,
+        GymMemberStatusUnknown,
+        GymMemberStatusValue,
         JoinCodeKind,
         JoinCodeKindKnown,
         JoinCodeKindUnknown,
         JoinCodeKindValue,
+        JoinGymResult,
         JoinPreviewDto,
         LeaveGymDto,
         LevelDto,
@@ -36,14 +42,31 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
 export 'package:gymhive/infrastructure/api/generated/platform/exports.dart'
     show WorkspaceMembershipResponse;
 
+/// What `POST /gyms/join` answered: the gym and whether staff still have to approve the member.
+class JoinAnswer {
+  const JoinAnswer({required this.gymId, required this.pending});
+
+  final String gymId;
+  final bool pending;
+}
+
+/// One gym of the member and whether staff have not approved the join yet.
+class MyGymEntry {
+  const MyGymEntry({required this.gym, required this.pending});
+
+  final platform.WorkspaceMembershipResponse gym;
+  final bool pending;
+}
+
 /// The member's gyms and gym profile (M1). Every method throws [ApiException] on failure.
 ///
 /// Serves:
-/// - `JoinGymRepository` (#71): `preview` is [preview], `join` is [join]. `requestStatus` waits for #267: the
-///   join answer carries no `status` yet, so a pending join cannot be told apart from an active one.
-/// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). The answer has no
-///   `membershipStatus` yet (doc-only until #267), so pending gyms (#268) cannot be shown. `switchTo` waits for
-///   the sign-in item (native refresh tokens).
+/// - `JoinGymRepository` (#505): `join` is [join]. There is no preview step in the app yet, so [preview] is unused.
+///   `requestStatus` has no route yet.
+/// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). Every row has a
+///   `membershipStatus`: a gym whose request still waits is `Pending` ([MyGymRow.isPendingApproval], #268) and
+///   cannot be entered. [myGymEntries] reads the same field from the raw answer, so it also works with a server
+///   from before #539.
 /// - `LeaveGymRepository.leave` (#82) through [leave]. It always leaves the SESSION gym; the next gym comes from
 ///   [myGyms] afterwards. `currentGym` is a row of [myGyms].
 /// - `InviteRepository.myCode` (#83) through [inviteCode].
@@ -51,10 +74,11 @@ export 'package:gymhive/infrastructure/api/generated/platform/exports.dart'
 ///
 /// Staff routes of M1 (members, join requests, settings, dashboard) are the dashboard's and are not offered.
 class GymsApi {
-  GymsApi(this._gym, this._platform);
+  GymsApi(this._gym, this._platform, this._dio);
 
   final M1IdentityAndGymsClient _gym;
   final platform.PlatformClient _platform;
+  final Dio _dio;
 
   /// The gym behind a gym code or a member invite code, before joining. 404 `Gym.InvalidJoinCode`,
   /// 409 `Gym.AlreadyMember`.
@@ -65,18 +89,71 @@ class GymsApi {
     ),
   );
 
-  /// Joins with a gym code or a member invite code. Answers the gym (workspace) id. 404
-  /// `Gym.InvalidJoinCode`, 409 `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed`.
-  Future<String> join(String code) => guard(
-    () async => requirePayload(
-      (await _gym.gymsJoin(body: JoinGymByCodeCommand(code: code))).payload,
-    ),
-  );
+  /// Joins with a gym code (`POST /gyms/join`, no preview step). 404 `Gym.InvalidJoinCode`, 409
+  /// `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed`, 429 after 5 tries in a minute.
+  ///
+  /// Read by hand, not through the generated client, so it works with both answers of the route: a bare gym id
+  /// (before join approval, #267) and `{ gymId, status }` (after it). A bare id means the member is in.
+  Future<JoinAnswer> join(String code) => guard(() async {
+    final response = await _dio.post<Object?>(
+      '/api/v1/Gyms/join',
+      data: {'code': code},
+    );
+    final body = response.data;
+    final payload = body is Map ? body['payload'] : null;
+    if (payload is String && payload.isNotEmpty) {
+      return JoinAnswer(gymId: payload, pending: false);
+    }
+    if (payload is Map) {
+      final gymId = payload['gymId'];
+      final status = payload['status'];
+      if (gymId is String && gymId.isNotEmpty && status is String) {
+        switch (status.toLowerCase()) {
+          case 'pending':
+            return JoinAnswer(gymId: gymId, pending: true);
+          case 'active':
+            return JoinAnswer(gymId: gymId, pending: false);
+        }
+      }
+    }
+    throw const ApiException(kind: ApiFailureKind.unreadable);
+  });
 
-  /// Every gym the member belongs to, the session gym marked `isCurrent`.
+  /// Every gym the member belongs to or waits to join, the session gym marked `isCurrent`. A gym whose request
+  /// is still Pending is listed too; it cannot be entered.
   Future<List<platform.WorkspaceMembershipResponse>> myGyms() => guard(
     () async => requirePayload((await _platform.authGetMyWorkspaces()).payload),
   );
+
+  /// [myGyms] with the membership status of each gym.
+  ///
+  /// Read by hand, not through the generated client, so it works before and after the answer types
+  /// `membershipStatus` (#539): the field is read from the raw JSON either way. A row without it is an
+  /// active membership.
+  Future<List<MyGymEntry>> myGymEntries() => guard(() async {
+    final response = await _dio.get<Object?>('/api/v1/Auth/my-workspaces');
+    final body = response.data;
+    final payload = body is Map ? body['payload'] : null;
+    if (payload is! List) {
+      throw const ApiException(kind: ApiFailureKind.unreadable);
+    }
+    try {
+      return [
+        for (final row in payload)
+          if (row is Map)
+            MyGymEntry(
+              // A row without a status is an active membership, whether or not the model requires one (#539).
+              gym: platform.WorkspaceMembershipResponse.fromJson({
+                'membershipStatus': 'Active',
+                ...row.cast<String, Object?>(),
+              }),
+              pending: '${row['membershipStatus']}'.toLowerCase() == 'pending',
+            ),
+      ];
+    } on Object {
+      throw const ApiException(kind: ApiFailureKind.unreadable);
+    }
+  });
 
   /// Leaves the session gym. [hideMyContent] hides the member's posts, comments and chat messages. 409
   /// `Workspace.SoleAdmin` for the gym's only admin.
@@ -157,6 +234,7 @@ final gymsApiProvider = Provider<GymsApi>(
   (ref) => GymsApi(
     ref.watch(gymApiProvider).m1IdentityAndGyms,
     ref.watch(platformApiProvider).platform,
+    ref.watch(dioProvider),
   ),
 );
 
@@ -167,4 +245,15 @@ extension LeaveGymDtoDates on LeaveGymDto {
 extension MyProfileDtoFields on MyProfileDto {
   GymDate? get dateOfBirthDate =>
       dateOfBirth == null ? null : GymDate.parse(dateOfBirth!);
+}
+
+extension JoinGymResultStatus on JoinGymResult {
+  /// Staff have not approved the join request yet: the gym cannot be entered.
+  bool get isPendingApproval => status == GymMemberStatus.pending;
+}
+
+extension MyGymRow on platform.WorkspaceMembershipResponse {
+  /// Staff have not approved the join request yet: the gym cannot be entered or switched to.
+  bool get isPendingApproval =>
+      membershipStatus == platform.GymMemberStatus.pending;
 }

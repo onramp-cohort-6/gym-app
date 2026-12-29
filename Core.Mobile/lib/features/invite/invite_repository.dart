@@ -1,24 +1,33 @@
 import 'package:gymhive/features/invite/invite_models.dart';
+import 'package:gymhive/infrastructure/api/gyms_api.dart';
 
-/// The call the screen needs. The S0.1 stubs have no endpoint for it yet; the
-/// code storage was decided in #263.
+/// The call the screen needs: `GET /me/invite-code`.
 abstract interface class InviteRepository {
   /// The member's code, or null when this gym does not offer invites.
   Future<InviteCode?> myCode();
 }
 
-class FakeInviteRepository implements InviteRepository {
-  const FakeInviteRepository({
-    this.latency = const Duration(milliseconds: 600),
-    this.code = const InviteCode(code: 'ALEX7K2P', gymName: 'Demo Gym One'),
-  });
+/// The member's code over the API. It is the personal member code, made on
+/// first use; it is not the gym's join code. A gym that is not a gym (404)
+/// has no invites.
+class RealInviteRepository implements InviteRepository {
+  RealInviteRepository(this._gyms);
 
-  final Duration latency;
-  final InviteCode? code;
+  final GymsApi _gyms;
 
   @override
   Future<InviteCode?> myCode() async {
-    await Future<void>.delayed(latency);
-    return code;
+    try {
+      final code = await _gyms.inviteCode();
+      final gyms = await _gyms.myGyms();
+      final current = gyms.where((g) => g.isCurrent).firstOrNull;
+      return InviteCode(
+        code: code,
+        gymName: current?.displayName ?? current?.workspaceName ?? '',
+      );
+    } on ApiException catch (error) {
+      if (error.status == 404) return null;
+      rethrow;
+    }
   }
 }

@@ -17,6 +17,8 @@ export type MemberLookupDto = GymSchema<'MemberLookupDto'>
 export type MemberProfileDto = GymSchema<'MemberProfileDto'>
 export type JoinRequestRowDto = GymSchema<'JoinRequestRowDto'>
 export type JoinDecisionDto = GymSchema<'JoinDecisionDto'>
+export type BlockedPersonDto = GymSchema<'BlockedPersonDto'>
+export type MemberRemovedDto = GymSchema<'MemberRemovedDto'>
 export type ContentHiddenDto = GymSchema<'ContentHiddenDto'>
 export type GymDashboardDto = GymSchema<'GymDashboardDto'>
 export type JoinCodeDto = GymSchema<'JoinCodeDto'>
@@ -27,6 +29,7 @@ export type JoinRequestsQuery = GymQuery<
     'get',
     '/api/v1/gyms/mine/join-requests'
 >
+export type BlockedPeopleQuery = GymQuery<'get', '/api/v1/gyms/mine/blocks'>
 
 export function apiGetGymSettings(): Promise<GymSettingsDto> {
     return call('get', '/api/v1/gyms/mine/settings')
@@ -111,5 +114,34 @@ export function apiRejectJoinRequest(
     return call('post', '/api/v1/gyms/mine/members/{userId}/reject', {
         params: { userId },
         body: { reason },
+    })
+}
+
+export function apiGetBlockedPeople(
+    query: BlockedPeopleQuery = {},
+): Promise<PagedResult<BlockedPersonDto>> {
+    return call('get', '/api/v1/gyms/mine/blocks', { query })
+}
+
+/** Also rejects the person's waiting request. They are not told. Repeating it changes nothing. */
+export function apiBlockPerson(userId: string): Promise<void> {
+    return call('put', '/api/v1/gyms/mine/blocks/{userId}', {
+        params: { userId },
+    })
+}
+
+export function apiUnblockPerson(userId: string): Promise<void> {
+    return call('delete', '/api/v1/gyms/mine/blocks/{userId}', {
+        params: { userId },
+    })
+}
+
+export function apiRemoveGymMember(
+    userId: string,
+    hideContent = false,
+): Promise<MemberRemovedDto> {
+    return call('post', '/api/v1/gyms/mine/members/{userId}/remove', {
+        params: { userId },
+        body: { hideContent },
     })
 }

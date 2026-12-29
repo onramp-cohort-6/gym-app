@@ -19,6 +19,19 @@ public enum MembershipStatus
 
     /// <summary>The member left the gym (or the membership was ended).</summary>
     Left = 4,
+
+    /// <summary>The person withdrew their own waiting request. The row stays as history; they may ask again.</summary>
+    Cancelled = 5,
+}
+
+/// <summary>How a join was made. Only directory requests count toward the request limits.</summary>
+public enum JoinSource
+{
+    /// <summary>A join code. Also every row made another way (invite, staff add) or before the column existed.</summary>
+    Code = 0,
+
+    /// <summary>A request from the public gym directory.</summary>
+    Directory = 1,
 }
 
 /// <summary>
@@ -49,6 +62,8 @@ public sealed class WorkspaceMembership : AuditableEntity
 
     /// <summary>When the join request was approved or rejected (UTC).</summary>
     public DateTimeOffset? ApprovedAt { get; set; }
+
+    public JoinSource JoinSource { get; set; } = JoinSource.Code;
 
     public bool IsActive { get; set; } = true;
     public DateTimeOffset JoinedAt { get; set; }

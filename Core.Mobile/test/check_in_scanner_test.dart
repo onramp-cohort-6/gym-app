@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
@@ -77,12 +78,21 @@ class RecordingRepository implements CheckInRepository {
   final _sample = SampleCheckInRepository(latency: Duration.zero);
   final requests = <({double? latitude, String key})>[];
   var loseAnswers = 0;
+  var statusCalls = 0;
+
+  /// What the server says today is, instead of the sample.
+  CheckInStatus? statusOverride;
 
   @override
   bool get usesSampleData => false;
 
   @override
-  Future<CheckInStatus> getStatus() => _sample.getStatus();
+  Future<CheckInStatus> getStatus() {
+    statusCalls++;
+    return statusOverride != null
+        ? Future.value(statusOverride)
+        : _sample.getStatus();
+  }
 
   @override
   Future<CheckInOutcome> checkIn({
@@ -112,9 +122,10 @@ void main() {
     WidgetTester tester, {
     MemberLocation at = atGym,
     String language = 'en',
+    CheckInStatus? status,
   }) async {
     location = FakeLocation(at);
-    repository = RecordingRepository();
+    repository = RecordingRepository()..statusOverride = status;
     container = ProviderContainer(
       overrides: [
         checkInRepositoryProvider.overrideWithValue(repository),
@@ -228,6 +239,77 @@ void main() {
     expect(repository.requests.first.latitude, isNot(33.8939));
     expect(repository.requests.last.latitude, 33.8939);
     expect(repository.requests.first.key, isNot(repository.requests.last.key));
+  });
+
+  const doneToday = CheckInStatus(
+    checkedInToday: true,
+    checkedInAt: null,
+    gymLatitude: SampleCheckInRepository.gymLatitude,
+    gymLongitude: SampleCheckInRepository.gymLongitude,
+    radiusMeters: 100,
+  );
+  const newDay = CheckInStatus(
+    checkedInToday: false,
+    checkedInAt: null,
+    gymLatitude: SampleCheckInRepository.gymLatitude,
+    gymLongitude: SampleCheckInRepository.gymLongitude,
+    radiusMeters: 100,
+  );
+
+  /// The app goes to the background and comes back to the front.
+  Future<void> leaveAndReturn(WidgetTester tester) async {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the status is read again when the app comes back', (
+    tester,
+  ) async {
+    await open(tester, status: doneToday);
+    expect(find.textContaining('You already checked in'), findsOneWidget);
+    expect(find.text('fake camera'), findsNothing);
+    final calls = repository.statusCalls;
+
+    // Midnight passed: the server now says it is a new day.
+    repository.statusOverride = newDay;
+    await leaveAndReturn(tester);
+    expect(repository.statusCalls, greaterThan(calls));
+    expect(find.text('fake camera'), findsOneWidget);
+  });
+
+  testWidgets('the status is read again when the member returns to the tab', (
+    tester,
+  ) async {
+    await open(tester, status: doneToday);
+    expect(find.text('fake camera'), findsNothing);
+
+    container.read(routerProvider).go(AppRoutes.home);
+    await tester.pumpAndSettle();
+    repository.statusOverride = newDay;
+    container.read(routerProvider).go(AppRoutes.checkIn);
+    await tester.pumpAndSettle();
+    expect(find.text('fake camera'), findsOneWidget);
+  });
+
+  testWidgets('after a gym switch the tab shows the new gym status', (
+    tester,
+  ) async {
+    await open(tester, status: doneToday);
+    expect(find.text('fake camera'), findsNothing);
+
+    repository.statusOverride = newDay;
+    container.read(activeGymIdProvider.notifier).set('other-gym');
+    await tester.pumpAndSettle();
+    expect(find.text('fake camera'), findsOneWidget);
   });
 
   testWidgets('the camera is off while another tab is open', (tester) async {

@@ -51,7 +51,7 @@ class BookingConfirmation extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            '${booking.serviceName}\n${dayAndTimeText(context, booking.startsAt)}',
+            '${booking.serviceName}\n${gymDayAndTimeText(context, booking.date, booking.time)}',
             textAlign: TextAlign.center,
             style: textTheme.titleSmall,
           ),

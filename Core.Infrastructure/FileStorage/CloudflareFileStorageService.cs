@@ -104,26 +104,61 @@ public sealed class CloudflareFileStorageService(
         }
     }
 
+    public async Task<Func<string, string>?> GetPublicUrlBuilderAsync(CancellationToken cancellationToken = default)
+    {
+        var (_, settings) = await GetSettingsAsync(cancellationToken);
+        var baseUrl = settings.PublicBaseUrl.TrimEnd('/');
+        return key => $"{baseUrl}/{key}";
+    }
+
     public async Task<byte[]?> DownloadAsync(string objectKey, long maxBytes, CancellationToken cancellationToken = default)
+    {
+        using var content = new MemoryStream();
+        return await CopyObjectAsync(objectKey, content, maxBytes, cancellationToken) ? content.ToArray() : null;
+    }
+
+    public async Task<bool> DownloadToFileAsync(string objectKey, string filePath, long maxBytes, CancellationToken cancellationToken = default)
+    {
+        await using var file = File.Create(filePath);
+        return await CopyObjectAsync(objectKey, file, maxBytes, cancellationToken);
+    }
+
+    public async Task UploadFileAsync(string objectKey, string filePath, string contentType, CancellationToken cancellationToken = default)
+    {
+        var (client, settings) = await GetClientAsync(cancellationToken);
+        using var _ = client;
+        await client.PutObjectAsync(new PutObjectRequest
+        {
+            BucketName = settings.BucketName,
+            Key = objectKey,
+            FilePath = filePath,
+            ContentType = contentType,
+            DisablePayloadSigning = true,
+        }, cancellationToken);
+    }
+
+    /// <summary>Copies at most <paramref name="maxBytes"/> + 1 bytes of the object; false when it does not exist.</summary>
+    private async Task<bool> CopyObjectAsync(string objectKey, Stream destination, long maxBytes, CancellationToken cancellationToken)
     {
         var (client, settings) = await GetClientAsync(cancellationToken);
         using var _ = client;
         try
         {
             using var response = await client.GetObjectAsync(settings.BucketName, objectKey, cancellationToken);
-            using var content = new MemoryStream();
             var chunk = new byte[81920];
+            long total = 0;
             int read;
-            while (content.Length <= maxBytes
-                && (read = await response.ResponseStream.ReadAsync(chunk.AsMemory(0, (int)Math.Min(chunk.Length, maxBytes + 1 - content.Length)), cancellationToken)) > 0)
+            while (total <= maxBytes
+                && (read = await response.ResponseStream.ReadAsync(chunk.AsMemory(0, (int)Math.Min(chunk.Length, maxBytes + 1 - total)), cancellationToken)) > 0)
             {
-                content.Write(chunk, 0, read);
+                await destination.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
+                total += read;
             }
-            return content.ToArray();
+            return true;
         }
         catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
         {
-            return null;
+            return false;
         }
     }
 
@@ -158,6 +193,21 @@ public sealed class CloudflareFileStorageService(
 
     private async Task<(AmazonS3Client Client, CloudflareSettings Settings)> GetClientAsync(CancellationToken cancellationToken)
     {
+        var (secret, settings) = await GetSettingsAsync(cancellationToken);
+
+        var config = new AmazonS3Config
+        {
+            ServiceURL = $"https://{settings.AccountId}.r2.cloudflarestorage.com",
+            ForcePathStyle = true,
+        };
+
+        var client = new AmazonS3Client(new BasicAWSCredentials(settings.AccessKeyId, secret), config);
+
+        return (client, settings);
+    }
+
+    private async Task<(string Secret, CloudflareSettings Settings)> GetSettingsAsync(CancellationToken cancellationToken)
+    {
         var credential = await settingsProvider.GetAsync(IntegrationCode, cancellationToken)
             ?? throw new InvalidOperationException(
                 "Cloudflare storage isn't configured or is disabled — set it up via the Integrations settings page first.");
@@ -170,17 +220,7 @@ public sealed class CloudflareFileStorageService(
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidOperationException("Cloudflare storage settings failed to parse.");
 
-        var config = new AmazonS3Config
-        {
-            ServiceURL = $"https://{settings.AccountId}.r2.cloudflarestorage.com",
-            ForcePathStyle = true,
-        };
-
-        var client = new AmazonS3Client(
-            new BasicAWSCredentials(settings.AccessKeyId, credential.Secret),
-            config);
-
-        return (client, settings);
+        return (credential.Secret, settings);
     }
 
     private sealed record CloudflareSettings(string AccountId, string BucketName, string AccessKeyId, string PublicBaseUrl);

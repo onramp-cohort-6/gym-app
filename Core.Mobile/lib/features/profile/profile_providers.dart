@@ -3,9 +3,14 @@ import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/preferences_revision_provider.dart';
 import 'package:gymhive/features/profile/profile_models.dart';
 import 'package:gymhive/features/profile/profile_repository.dart';
+import 'package:gymhive/infrastructure/api/gyms_api.dart';
+import 'package:gymhive/infrastructure/api/points_api.dart';
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
-  (ref) => FakeProfileRepository(),
+  (ref) => RealProfileRepository(
+    ref.watch(gymsApiProvider),
+    ref.watch(pointsApiProvider),
+  ),
 );
 
 /// The member's profile in the active gym. Read again after every save and

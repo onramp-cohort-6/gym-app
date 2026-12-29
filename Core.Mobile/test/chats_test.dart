@@ -9,6 +9,8 @@ import 'package:gymhive/features/chats/chats_providers.dart';
 import 'package:gymhive/features/chats/chats_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/fake_chat_repositories.dart';
+
 class _Failing extends FakeChatsRepository {
   _Failing() : super(latency: Duration.zero);
   @override
@@ -43,8 +45,17 @@ void main() {
   testWidgets('switching gym reloads the chats and drops the old gym', (
     tester,
   ) async {
-    // The default repository: one set of chats per gym.
-    final container = ProviderContainer();
+    // One set of chats per gym, like the API reading the session gym.
+    final container = ProviderContainer(
+      overrides: [
+        chatsRepositoryProvider.overrideWith(
+          (ref) => FakeChatsRepository(
+            latency: Duration.zero,
+            gymId: ref.watch(activeGymIdProvider),
+          ),
+        ),
+      ],
+    );
     addTearDown(container.dispose);
     container.read(localeProvider.notifier).select(const Locale('en'));
     await tester.pumpWidget(

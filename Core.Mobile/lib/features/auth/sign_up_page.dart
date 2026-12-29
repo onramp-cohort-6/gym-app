@@ -21,7 +21,11 @@ class SignUpPage extends ConsumerWidget {
       children: [
         if (state.failure != null) ...[
           AppBanner(
-            message: authFailureMessage(l10n, state.failure!),
+            message: authFailureMessage(
+              l10n,
+              state.failure!,
+              state.passwordRules,
+            ),
             status: AppStatus.error,
           ),
           const SizedBox(height: AppSpacing.lg),

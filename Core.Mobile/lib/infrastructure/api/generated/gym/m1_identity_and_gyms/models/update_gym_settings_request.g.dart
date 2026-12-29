@@ -28,7 +28,6 @@ UpdateGymSettingsRequest _$UpdateGymSettingsRequestFromJson(
       'bookingCancelWindowHours',
       'partnerRequestExpiryDays',
       'declineWaitDays',
-      'joinRequiresApproval',
     ],
   );
   return UpdateGymSettingsRequest(
@@ -51,7 +50,7 @@ UpdateGymSettingsRequest _$UpdateGymSettingsRequestFromJson(
     declineWaitDays: UpdateGymSettingsRequest._read_declineWaitDays(
       json['declineWaitDays'],
     ),
-    joinRequiresApproval: json['joinRequiresApproval'] as bool,
+    joinRequiresApproval: json['joinRequiresApproval'] as bool?,
     additionalProperties:
         UpdateGymSettingsRequest._extras(json, 'additionalProperties') == null
         ? const {}
