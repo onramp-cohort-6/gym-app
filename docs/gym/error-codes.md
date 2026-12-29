@@ -62,6 +62,7 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Block.ActiveMember` | 409 | M1 | Staff | This person is an active member. Remove them before blocking. | هذا الشخص عضو نشط. أزِله من النادي قبل حظره. |
 | `Block.NotAllowed` | 403 | M1 | Staff | You cannot block or unblock a person of the same or a higher role. | لا يمكنك حظر شخص له دور مماثل أو أعلى من دورك أو رفع الحظر عنه. |
 | `Gym.SettingsNotFound` | 404 | M4 | Staff | This gym has no settings yet. | لا توجد إعدادات لهذا النادي بعد. |
+| `Gym.TimeZoneRequired` | 422 | M4 | Member | This gym has no time zone yet, so this cannot be shown. Ask the gym to set one. | لم يحدد هذا النادي منطقة زمنية بعد، لذلك لا يمكن عرض هذا. اطلب من النادي تحديدها. |
 | `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |
 | `Service.NotFound` | 404 | M3 | Member, staff | This service is not available. | هذه الخدمة غير متاحة. |
 | `Coach.HasFutureSessions` | 409 | M3 | Staff | This coach still has upcoming sessions. Change the coach or cancel the sessions first. | لا يمكن إزالة هذا المدرب لأن لديه جلسات قادمة. غيّر المدرب أو ألغِ الجلسات أولاً. |

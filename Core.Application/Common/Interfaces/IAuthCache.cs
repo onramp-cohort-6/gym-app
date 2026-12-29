@@ -22,4 +22,7 @@ public static class AuthCacheKeys
 
     /// <summary>All explicit switch rows at one level and scope (platform: <see cref="Guid.Empty"/>).</summary>
     public static string Switches(int level, Guid scopeId) => $"feat:{level}:{scopeId}";
+
+    /// <summary>The top 10 of one gym's leaderboard (<paramref name="period"/> is <c>month</c> or <c>all</c>).</summary>
+    public static string Leaderboard(Guid workspaceId, string period) => $"lb:{workspaceId}:{period}";
 }
