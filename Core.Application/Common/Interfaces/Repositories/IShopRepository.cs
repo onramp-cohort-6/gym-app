@@ -7,6 +7,9 @@ namespace Core.Application.Common.Interfaces.Repositories;
 /// <summary>A product with its photo asset (null when it has none).</summary>
 public sealed record ShopItemWithPhoto(ShopItem Item, MediaAsset? Photo);
 
+/// <summary>A reservation with its product and the product's photo asset (null when it has none).</summary>
+public sealed record ShopReservationWithItem(ShopReservation Reservation, ShopItem Item, MediaAsset? Photo);
+
 /// <summary>Shop categories and products of the session gym. Subject to the tenancy filter: only the session gym is visible.</summary>
 public interface IShopRepository
 {
@@ -55,6 +58,23 @@ public interface IShopRepository
 
     /// <summary>A reservation by id (read-only), or null. Used to recognise a transaction that committed but whose reply was lost, so a retry does not take stock twice.</summary>
     Task<ShopReservation?> GetReservationAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// One page of a member's own reservations, newest first (reserved time, then id). <paramref name="active"/> keeps the ones still
+    /// to collect (Reserved); otherwise the finished ones (Collected, Cancelled, Expired). <paramref name="after"/> is the last row
+    /// of the previous page; <paramref name="limit"/> rows are read (callers ask for one more than they show).
+    /// </summary>
+    Task<List<ShopReservationWithItem>> ListMyReservationsAsync(
+        Guid userId, bool active, (DateTimeOffset ReservedAt, Guid Id)? after, int limit, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Moves a Reserved reservation to Cancelled with one conditional UPDATE and records who handled it. False when it is no
+    /// longer Reserved (nothing changed), so a cancel racing a fulfil or the expiry job has exactly one winner.
+    /// </summary>
+    Task<bool> TryCancelReservationAsync(Guid id, Guid? handledByUserId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>Puts <paramref name="quantity"/> units back with one UPDATE. A product that does not track stock is not changed.</summary>
+    Task ReturnStockAsync(Guid itemId, int quantity, DateTimeOffset now, CancellationToken cancellationToken = default);
 
     void Add(ShopCategory category);
 

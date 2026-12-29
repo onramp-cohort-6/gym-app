@@ -113,6 +113,44 @@ public sealed class ShopRepository(CoreDbContext dbContext) : IShopRepository
     public Task<ShopReservation?> GetReservationAsync(Guid id, CancellationToken cancellationToken = default) =>
         dbContext.ShopReservations.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
 
+    public async Task<List<ShopReservationWithItem>> ListMyReservationsAsync(
+        Guid userId, bool active, (DateTimeOffset ReservedAt, Guid Id)? after, int limit, CancellationToken cancellationToken = default)
+    {
+        var reserved = ShopReservationStatus.Reserved;
+        var query = dbContext.ShopReservations.AsNoTracking().Where(r => r.UserId == userId && (active ? r.Status == reserved : r.Status != reserved));
+        if (after is { } a)
+            query = query.Where(r => r.ReservedAt < a.ReservedAt || (r.ReservedAt == a.ReservedAt && r.Id.CompareTo(a.Id) < 0));
+
+        var rows = await (
+                from r in query.OrderByDescending(r => r.ReservedAt).ThenByDescending(r => r.Id).Take(limit)
+                join item in dbContext.ShopItems on r.ItemId equals item.Id
+                join media in dbContext.MediaAssets on item.MediaAssetId equals media.Id into photos
+                from photo in photos.DefaultIfEmpty()
+                orderby r.ReservedAt descending, r.Id descending
+                select new { r, item, photo })
+            .ToListAsync(cancellationToken);
+        return rows.Select(x => new ShopReservationWithItem(x.r, x.item, x.photo)).ToList();
+    }
+
+    public async Task<bool> TryCancelReservationAsync(Guid id, Guid? handledByUserId, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var reserved = ShopReservationStatus.Reserved;
+        var changed = await dbContext.ShopReservations
+            .Where(r => r.Id == id && r.Status == reserved)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(r => r.Status, ShopReservationStatus.Cancelled)
+                .SetProperty(r => r.HandledByUserId, handledByUserId)
+                .SetProperty(r => r.UpdatedAt, now), cancellationToken);
+        return changed == 1;
+    }
+
+    public Task ReturnStockAsync(Guid itemId, int quantity, DateTimeOffset now, CancellationToken cancellationToken = default) =>
+        dbContext.ShopItems
+            .Where(i => i.Id == itemId && i.TrackStock)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(i => i.StockQuantity, i => i.StockQuantity + quantity)
+                .SetProperty(i => i.UpdatedAt, now), cancellationToken);
+
     public void Add(ShopReservation reservation) => dbContext.ShopReservations.Add(reservation);
 
     public void Add(ShopCategory category) => dbContext.ShopCategories.Add(category);

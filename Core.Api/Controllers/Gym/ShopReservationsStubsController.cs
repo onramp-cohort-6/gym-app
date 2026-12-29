@@ -11,7 +11,7 @@ namespace Core.Api.Controllers.Gym;
 
 using Core.Application.Common.Paging;
 
-/// <summary>M6 shop reservations: member reservations and the counter (contract "M6 Gym shop"). Stubs, except reserving (see ShopReservationsController).</summary>
+/// <summary>M6 shop reservations: member reservations and the counter (contract "M6 Gym shop"). Stubs, except reserving and the member cancel (see ShopReservationsController).</summary>
 [ApiController]
 [Route("api/v1/shop/reservations")]
 [Authorize]
@@ -26,20 +26,6 @@ public sealed class ShopReservationsStubsController : ControllerBase
     public ActionResult<BaseResponse<PagedResponse<StaffReservationDto>>> GetReservations(
         [FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] ReservationStatus? status = null) =>
         this.StubOk(StubPaging.Offset(ShopSamples.All.Where(r => status is null || r.Status == status).ToList(), page, pageSize));
-
-    /// <summary>
-    /// Cancel a reservation; points paid are returned. The member (own, when the product allows it) or shop.fulfil (checked by the
-    /// handler); balance is set only for the member.
-    /// </summary>
-    [HttpPost("{id:guid}/cancel")]
-    [Stub]
-    [StubErrors("Shop.ReservationNotFound", "Shop.CancelNotAllowed", "Shop.ReservationNotOpen")]
-    [ProducesResponseType<BaseResponse<ReservationCancelledDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<ReservationCancelledDto>> Cancel(Guid id)
-    {
-        var r = ShopSamples.Reservation(id);
-        return this.StubOk(new ReservationCancelledDto(id, ReservationStatus.Cancelled, r.PointsSpent, ShopSamples.LaylaBalance + r.PointsSpent));
-    }
 
     /// <summary>Hand the reservation over at the counter.</summary>
     [HttpPost("{id:guid}/fulfil")]

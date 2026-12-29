@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces;
+using Core.Application.Common.Paging;
+using Core.Application.Features.Shop.Commands.CancelShopReservation;
 using Core.Application.Features.Shop.Commands.CreateShopReservation;
+using Core.Application.Features.Shop.Queries.GetMyShopReservations;
 using Core.Application.Features.Shop.Contracts;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
@@ -56,13 +59,13 @@ public sealed class ShopReservationsTests(PgContainerFixture pg) : IntegrationTe
     }
 
     private async Task<ShopItem> SeedItemAsync(
-        Guid gymId, bool trackStock = true, int? stock = 5, int? pointsPrice = 100, int max = 3, bool active = true, int validHours = 48)
+        Guid gymId, bool trackStock = true, int? stock = 5, int? pointsPrice = 100, int max = 3, bool active = true, int validHours = 48, bool memberMayCancel = true)
     {
         var category = new ShopCategory { Id = Guid.NewGuid(), WorkspaceId = gymId, Name = $"c-{Uid()}", SortOrder = 1 };
         var item = new ShopItem
         {
             Id = Guid.NewGuid(), WorkspaceId = gymId, CategoryId = category.Id, Name = "Shake", Price = 4.5m, PointsPrice = pointsPrice,
-            TrackStock = trackStock, StockQuantity = trackStock ? stock : null, MaxPerReservation = max, ReservationValidHours = validHours, IsActive = active,
+            TrackStock = trackStock, StockQuantity = trackStock ? stock : null, MaxPerReservation = max, ReservationValidHours = validHours, IsActive = active, MemberMayCancel = memberMayCancel,
         };
         await using var db = SeedDb();
         db.ShopCategories.Add(category);
@@ -254,5 +257,160 @@ public sealed class ShopReservationsTests(PgContainerFixture pg) : IntegrationTe
 
         Assert.All(results, r => Assert.True(r.IsSuccess, r.IsSuccess ? null : r.Error.Code));
         Assert.Equal(2, results.Select(r => r.Value!.ReservationNumber).Distinct().Count());
+    }
+    private async Task<Core.Application.Common.Result<ReservationCancelledDto>> CancelAsync(Guid gymId, User member, Guid reservationId)
+    {
+        await using var ctx = As(member.Id, member.Email!, workspaceId: gymId);
+        return await ctx.Sender.Send(new CancelShopReservationCommand(reservationId));
+    }
+
+    private async Task<Core.Application.Common.Result<CursorPage<MyReservationDto>>> ListMineAsync(
+        Guid gymId, User member, ReservationView view, string? cursor = null, int? take = null)
+    {
+        await using var ctx = As(member.Id, member.Email!, workspaceId: gymId);
+        return await ctx.Sender.Send(new GetMyShopReservationsQuery(view, cursor, take));
+    }
+
+    /// <summary>M6.5-B: cancelling a points reservation puts the stock and the points back once, and a second cancel is refused without changing anything.</summary>
+    [Fact]
+    public async Task Member_cancel_returns_stock_and_points_once()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 500);
+        var item = await SeedItemAsync(gym, stock: 5, pointsPrice: 100);
+        var reserved = await ReserveAsync(gym, member, item.Id, 2, PayWith.Points);
+        Assert.Equal((3, 300), ((await StateAsync(gym, item, member)).Stock, reserved.Value!.Balance));
+
+        var cancelled = await CancelAsync(gym, member, reserved.Value.Id);
+        var again = await CancelAsync(gym, member, reserved.Value.Id);
+
+        Assert.True(cancelled.IsSuccess);
+        Assert.Equal((ReservationStatus.Cancelled, 200, 500), (cancelled.Value!.Status, cancelled.Value.PointsReturned, cancelled.Value.Balance));
+        Assert.Equal("Shop.ReservationNotOpen", again.Error.Code);
+        Assert.Equal(5, (await StateAsync(gym, item, member)).Stock);
+
+        await using var db = SeedDb();
+        var refunds = await db.PointTransactions.IgnoreQueryFilters().Where(t => t.UserId == member.Id && t.Reason == PointReason.ShopRefund).ToListAsync();
+        var refund = Assert.Single(refunds);
+        Assert.Equal((200, "ShopReservation", reserved.Value.Id), (refund.Points, refund.SourceType, refund.SourceId));
+        var life = await db.MemberPoints.IgnoreQueryFilters().Where(m => m.UserId == member.Id).Select(m => m.LifetimePoints).SingleAsync();
+        Assert.Equal(500, life);
+    }
+
+    /// <summary>A counter reservation gives back stock only; an untracked product's stock stays empty.</summary>
+    [Fact]
+    public async Task Member_cancel_of_a_counter_reservation_returns_stock_and_no_points()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 50);
+        var item = await SeedItemAsync(gym, stock: 5);
+        var untracked = await SeedItemAsync(gym, trackStock: false);
+        var tracked = await ReserveAsync(gym, member, item.Id, 2, PayWith.Counter);
+        var free = await ReserveAsync(gym, member, untracked.Id, 1, PayWith.Counter);
+
+        var first = await CancelAsync(gym, member, tracked.Value!.Id);
+        var second = await CancelAsync(gym, member, free.Value!.Id);
+
+        Assert.Equal((0, 50), (first.Value!.PointsReturned, first.Value.Balance));
+        Assert.True(second.IsSuccess);
+        var state = await StateAsync(gym, item, member);
+        Assert.Equal((5, 50, 0), (state.Stock, state.Balance, state.LedgerRows));
+        await using var db = SeedDb();
+        Assert.Null(await db.ShopItems.IgnoreQueryFilters().Where(i => i.Id == untracked.Id).Select(i => i.StockQuantity).SingleAsync());
+    }
+
+    /// <summary>Another member's reservation is 404, a product with member cancel switched off is 409 CancelNotAllowed, and neither changes stock or points.</summary>
+    [Fact]
+    public async Task Member_cancel_refuses_someone_elses_and_switched_off_products()
+    {
+        var gym = await SeedGymAsync();
+        var owner = await SeedMemberAsync(gym, points: 500);
+        var other = await SeedMemberAsync(gym);
+        var item = await SeedItemAsync(gym, stock: 5);
+        var locked = await SeedItemAsync(gym, stock: 5, memberMayCancel: false);
+
+        var mine = await ReserveAsync(gym, owner, item.Id, 1, PayWith.Points);
+        var noCancel = await ReserveAsync(gym, owner, locked.Id, 1, PayWith.Points);
+
+        Assert.Equal("Shop.ReservationNotFound", (await CancelAsync(gym, other, mine.Value!.Id)).Error.Code);
+        Assert.Equal("Shop.ReservationNotFound", (await CancelAsync(gym, owner, Guid.NewGuid())).Error.Code);
+        Assert.Equal("Shop.CancelNotAllowed", (await CancelAsync(gym, owner, noCancel.Value!.Id)).Error.Code);
+        Assert.Equal(4, (await StateAsync(gym, item, owner)).Stock);
+        Assert.Equal(4, (await StateAsync(gym, locked, owner)).Stock);
+        Assert.Equal(300, (await StateAsync(gym, item, owner)).Balance);
+    }
+
+    /// <summary>A collected reservation cannot be cancelled by the member.</summary>
+    [Fact]
+    public async Task Member_cancel_refuses_a_reservation_that_is_not_open()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 500);
+        var item = await SeedItemAsync(gym, stock: 5);
+        var reserved = await ReserveAsync(gym, member, item.Id, 1, PayWith.Points);
+        await using (var db = SeedDb())
+        {
+            await db.ShopReservations.IgnoreQueryFilters().Where(r => r.Id == reserved.Value!.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, ShopReservationStatus.Collected));
+        }
+
+        Assert.Equal("Shop.ReservationNotOpen", (await CancelAsync(gym, member, reserved.Value!.Id)).Error.Code);
+        Assert.Equal((4, 400), ((await StateAsync(gym, item, member)).Stock, (await StateAsync(gym, item, member)).Balance));
+    }
+
+    /// <summary>Two cancels at once for one reservation: exactly one wins, stock and points come back once.</summary>
+    [Fact]
+    public async Task Parallel_cancels_return_stock_and_points_once()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 500);
+        var item = await SeedItemAsync(gym, stock: 5);
+        var reserved = await ReserveAsync(gym, member, item.Id, 2, PayWith.Points);
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => CancelAsync(gym, member, reserved.Value!.Id)));
+
+        Assert.Equal(1, results.Count(r => r.IsSuccess));
+        var state = await StateAsync(gym, item, member);
+        Assert.Equal((5, 500), (state.Stock, state.Balance));
+    }
+
+    /// <summary>The list shows only my reservations, newest first, Active apart from History, pages by cursor, and canCancel follows the status and the product switch.</summary>
+    [Fact]
+    public async Task My_reservations_list_splits_active_and_history_and_pages()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym, points: 1000);
+        var other = await SeedMemberAsync(gym, points: 1000);
+        var item = await SeedItemAsync(gym, stock: 20);
+        var first = await ReserveAsync(gym, member, item.Id, 1, PayWith.Counter);
+        var second = await ReserveAsync(gym, member, item.Id, 1, PayWith.Points);
+        var third = await ReserveAsync(gym, member, item.Id, 2, PayWith.Counter);
+        await ReserveAsync(gym, other, item.Id, 1, PayWith.Counter);
+        await CancelAsync(gym, member, first.Value!.Id);
+
+        var active = await ListMineAsync(gym, member, ReservationView.Active, take: 1);
+        var next = await ListMineAsync(gym, member, ReservationView.Active, active.Value!.NextCursor, take: 1);
+        var history = await ListMineAsync(gym, member, ReservationView.History);
+
+        Assert.Equal(third.Value!.Id, Assert.Single(active.Value.Items).Id);
+        Assert.NotNull(active.Value.NextCursor);
+        var row = Assert.Single(next.Value!.Items);
+        Assert.Equal((second.Value!.Id, "R-0002", PayWith.Points, 0m, true, item.Name), (row.Id, row.ReservationNumber, row.PayWith, row.AmountDue, row.CanCancel, "Shake"));
+        Assert.Null(next.Value.NextCursor);
+        var done = Assert.Single(history.Value!.Items);
+        Assert.Equal((first.Value.Id, ReservationStatus.Cancelled, false), (done.Id, done.Status, done.CanCancel));
+        Assert.Equal(4.5m, done.AmountDue);
+    }
+
+    /// <summary>A malformed cursor is a validation error, not a crash.</summary>
+    [Fact]
+    public async Task My_reservations_refuses_a_bad_cursor()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym);
+
+        var result = await ListMineAsync(gym, member, ReservationView.Active, "not-a-cursor");
+
+        Assert.False(result.IsSuccess);
     }
 }
