@@ -348,6 +348,9 @@ Directory requests only (never code joins), numbers in `JoinRequestLimits`, chec
 
 ---
 
+### Member profile seen by others (M1.6-B)
+`GET /gyms/mine/members/{userId}/profile` (`MemberProfileController`, `GetMemberProfileQuery`, `IMemberProfileRepository.GetPublicAsync`): any ACTIVE member of the session gym (the caller goes through `MyGymMembership`, so a Pending person, a key or a support session is refused) reads another active member's public fields (display name, avatar, bio, goals, experience level, preferred times, looking for partner), the level of their points row in THIS gym (the first level without one) and their badges, newest first. Never read: date of birth, gender, member number, email, points balance, the notification switches. A person who is not an active member of this gym (Pending, Left, Rejected, another gym's, unknown) is the same 404 `Member.NotFound`. `isPartner` is false and `conversationId` null until the partnerships of M8.3 exist; fill them there (partners only).
+
 ### Gym services (M3.1-B)
 `Features/Booking/` over `IGymServiceRepository`. All four requests carry `[RequiresFeature(gym.services)]`; `Service` is `IGymScoped`, so another gym's id is 404. No table links a service to a coach or space: `ServiceMapping` derives `coaches[]`, `spaceName`, `nextSession` and `spotsLeft` from the upcoming `Scheduled` sessions (`Approved` and `CancelRequested` bookings take a place). The list is keyset paged, newest first, with `CursorCodec` (`createdAt` + id), the codec for other cursor pages too. Contract: `docs/gym/api-contract.md` (M3).
 
