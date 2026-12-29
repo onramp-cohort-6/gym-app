@@ -16,9 +16,6 @@ final authRepositoryProvider = Provider<AuthRepository>(
   ),
 );
 
-/// Whether forgot password works. It shows "coming soon" and calls nothing until M1.1-M7.
-final selfServiceAuthAvailableProvider = Provider<bool>((ref) => false);
-
 /// How long the app waits before it looks for the stored session again after a start without network.
 const restoreRetryAfter = Duration(seconds: 15);
 
@@ -99,12 +96,7 @@ enum ActionStatus { idle, loading, success, failure }
 
 /// Where a form action stands: not started, running, done or failed.
 class ActionState {
-  const ActionState(
-    this.status, {
-    this.failure,
-    this.passwordRules = const {},
-    this.sentTo,
-  });
+  const ActionState(this.status, {this.failure, this.passwordRules = const {}});
 
   const ActionState.idle() : this(ActionStatus.idle);
 
@@ -113,9 +105,6 @@ class ActionState {
 
   /// The password rules a refused sign-up broke.
   final Set<PasswordRule> passwordRules;
-
-  /// The email a reset was sent to (forgot password only).
-  final String? sentTo;
 
   bool get isLoading => status == ActionStatus.loading;
 }
@@ -182,25 +171,85 @@ class SignUpNotifier extends Notifier<ActionState> {
   }
 }
 
+/// Forgot password goes from the email, to the emailed code with a new password, to done.
+enum ResetStep { email, code, done }
+
+class ResetState {
+  const ResetState({
+    this.step = ResetStep.email,
+    this.email = '',
+    this.isLoading = false,
+    this.failure,
+    this.passwordRules = const {},
+  });
+
+  final ResetStep step;
+
+  /// Where the code was sent.
+  final String email;
+  final bool isLoading;
+  final AuthFailure? failure;
+  final Set<PasswordRule> passwordRules;
+}
+
 final forgotPasswordProvider =
-    NotifierProvider.autoDispose<ForgotPasswordNotifier, ActionState>(
+    NotifierProvider.autoDispose<ForgotPasswordNotifier, ResetState>(
       ForgotPasswordNotifier.new,
     );
 
-class ForgotPasswordNotifier extends Notifier<ActionState> {
+class ForgotPasswordNotifier extends Notifier<ResetState> {
   @override
-  ActionState build() => const ActionState.idle();
+  ResetState build() => const ResetState();
 
-  Future<void> submit(String email) async {
-    state = const ActionState(ActionStatus.loading);
-    try {
-      await ref.read(authRepositoryProvider).requestPasswordReset(email);
-      state = ActionState(ActionStatus.success, sentTo: email);
-    } on Object catch (error) {
-      state = ActionState(ActionStatus.failure, failure: _failureOf(error));
-    }
+  /// Asks for a code, the first time or again. True when the API took the request.
+  Future<bool> sendCode(String email) => _run(
+    email: email,
+    next: ResetStep.code,
+    call: () => ref.read(authRepositoryProvider).requestPasswordReset(email),
+  );
+
+  Future<bool> reset({required String code, required String newPassword}) {
+    final email = state.email;
+    return _run(
+      email: email,
+      next: ResetStep.done,
+      call: () => ref
+          .read(authRepositoryProvider)
+          .resetPassword(
+            ResetPasswordRequest(
+              email: email,
+              code: code,
+              newPassword: newPassword,
+            ),
+          ),
+    );
   }
 
-  /// Back to the form, to correct the email.
-  void reset() => state = const ActionState.idle();
+  /// Back to the first step, to correct the email.
+  void changeEmail() => state = const ResetState();
+
+  Future<bool> _run({
+    required String email,
+    required ResetStep next,
+    required Future<void> Function() call,
+  }) async {
+    if (state.isLoading) return false;
+    final step = state.step;
+    state = ResetState(step: step, email: email, isLoading: true);
+    try {
+      await call();
+      if (!ref.mounted) return false;
+      state = ResetState(step: next, email: email);
+      return true;
+    } on Object catch (error) {
+      if (!ref.mounted) return false;
+      state = ResetState(
+        step: step,
+        email: email,
+        failure: _failureOf(error),
+        passwordRules: _rulesOf(error),
+      );
+      return false;
+    }
+  }
 }
