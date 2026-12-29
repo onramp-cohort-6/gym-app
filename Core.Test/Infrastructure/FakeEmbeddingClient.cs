@@ -16,6 +16,17 @@ public sealed class FakeEmbeddingClient : IEmbeddingClient
 
     public List<IReadOnlyList<string>> Calls { get; } = [];
 
+    /// <summary>The vector of one text; the same for every text unless a test says otherwise.</summary>
+    public Func<string, float[]> VectorFor { get; set; } = _ => Axis(0);
+
+    /// <summary>A unit vector along one dimension: equal axes are alike, different ones unrelated.</summary>
+    public static float[] Axis(int index)
+    {
+        var vector = new float[KnowledgeChunk.EmbeddingDimensions];
+        vector[index] = 1;
+        return vector;
+    }
+
     public async Task<EmbeddingResponse> EmbedAsync(IReadOnlyList<string> texts, CancellationToken cancellationToken = default)
     {
         Calls.Add(texts);
@@ -24,12 +35,7 @@ public sealed class FakeEmbeddingClient : IEmbeddingClient
         if (Calls.Count == FailOnCall)
             return EmbeddingResponse.Failed("HTTP 500");
 
-        var vectors = texts.Select(_ =>
-        {
-            var vector = new float[KnowledgeChunk.EmbeddingDimensions];
-            vector[0] = 1;
-            return vector;
-        }).ToList();
+        var vectors = texts.Select(VectorFor).ToList();
         return new EmbeddingResponse(vectors, texts.Count * 10, 0.000001m, null);
     }
 }

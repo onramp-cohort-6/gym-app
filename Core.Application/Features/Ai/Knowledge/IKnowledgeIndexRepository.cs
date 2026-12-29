@@ -3,8 +3,7 @@ using Core.Domain.Ai;
 namespace Core.Application.Features.Ai.Knowledge;
 
 /// <summary>
-/// The data the indexer reads and writes. Every call goes through the tenancy filter, so it only sees the gym of the
-/// current scope.
+/// The data the indexer and the search read and write. Every call is limited to the gym of the current scope.
 /// </summary>
 public interface IKnowledgeIndexRepository
 {
@@ -28,6 +27,13 @@ public interface IKnowledgeIndexRepository
     /// <paramref name="content"/> set, only while the content is still that.
     /// </summary>
     Task EndIndexingAsync(Guid documentId, KnowledgeStatus status, string? content, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The best chunks of the current gym's Indexed documents made with <paramref name="model"/>, highest score first.
+    /// Nothing when the scope has no gym.
+    /// </summary>
+    Task<IReadOnlyList<KnowledgeMatch>> SearchAsync(
+        float[] queryVector, string query, string model, int limit, CancellationToken cancellationToken = default);
 
     Task AddUsageAsync(AiUsageLog usage, CancellationToken cancellationToken = default);
 }

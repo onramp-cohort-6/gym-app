@@ -83,6 +83,7 @@ public static class DependencyInjection
         services.AddScoped<IEmbeddingClient, OpenRouterEmbeddingClient>();
         services.AddScoped<IKnowledgeIndexRepository, KnowledgeIndexRepository>();
         services.AddScoped<IKnowledgeIndexer, KnowledgeIndexer>();
+        services.AddScoped<IKnowledgeSearch, KnowledgeSearch>();
 
         // Redis cache for permission names and feature-switch rows. No connection string = no cache
         // (every read goes to PostgreSQL), which is also what the test suite runs with.
