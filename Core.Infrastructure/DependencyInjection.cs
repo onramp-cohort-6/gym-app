@@ -83,6 +83,9 @@ public static class DependencyInjection
         services.AddScoped<IEmbeddingClient, OpenRouterEmbeddingClient>();
         services.AddScoped<IKnowledgeIndexRepository, KnowledgeIndexRepository>();
         services.AddScoped<IKnowledgeIndexer, KnowledgeIndexer>();
+        services.AddScoped<IKnowledgeDocumentRepository, KnowledgeDocumentRepository>();
+        services.AddScoped<IKnowledgeIndexScheduler, HangfireKnowledgeIndexScheduler>();
+        services.AddScoped<KnowledgeIndexJob>();
         services.AddScoped<IKnowledgeSearch, KnowledgeSearch>();
 
         // Redis cache for permission names and feature-switch rows. No connection string = no cache

@@ -1,3 +1,4 @@
+using Core.Application.Features.Ai.Knowledge;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -317,6 +318,9 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
 
         services.AddScoped<TestMediaProcessingScheduler>();
         services.Replace(ServiceDescriptor.Scoped<IMediaProcessingScheduler>(sp => sp.GetRequiredService<TestMediaProcessingScheduler>()));
+
+        services.AddScoped<TestKnowledgeIndexScheduler>();
+        services.Replace(ServiceDescriptor.Scoped<IKnowledgeIndexScheduler>(sp => sp.GetRequiredService<TestKnowledgeIndexScheduler>()));
 
         // Chat events (M8.1-B): the SignalR publisher lives in Core.Api; tests record what would have been sent.
         services.AddScoped<CapturingChatEventPublisher>();
