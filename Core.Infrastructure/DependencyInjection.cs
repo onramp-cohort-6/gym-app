@@ -1,3 +1,4 @@
+using Core.Application.Features.Ai.Buddy;
 using Core.Application.Features.Ai.Knowledge;
 using Core.Infrastructure.Ai;
 using Microsoft.AspNetCore.DataProtection;
@@ -59,6 +60,8 @@ public static class DependencyInjection
         services.AddScoped<ISpaceRepository, SpaceRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
         services.AddScoped<IPartnerRepository, PartnerRepository>();
+        services.AddScoped<IBuddyRepository, BuddyRepository>();
+        services.AddScoped<IBuddyExplainer, UnavailableBuddyExplainer>();
         // Defaults for hosts without SignalR; Core.Api's Program.cs replaces them with the hub versions.
         services.AddScoped<IChatEventPublisher, NullChatEventPublisher>();
         services.AddScoped<IGymGroupEviction, NullGymGroupEviction>();

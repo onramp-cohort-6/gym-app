@@ -19,7 +19,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229124537_AddPointsBadgeCheckJob";
+    public override string LastMigrationId => "20261229154603_AddBuddyMatching";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -756,6 +756,76 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AssistantMessages");
             });
 
+        modelBuilder.Entity("Core.Domain.Ai.BuddySuggestion", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Explanation")
+                    .IsRequired()
+                    .HasMaxLength(400)
+                    .HasColumnType("character varying(400)");
+
+                b.Property<decimal>("Score")
+                    .HasPrecision(5, 4)
+                    .HasColumnType("numeric(5,4)");
+
+                b.Property<string>("SharedFactors")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("jsonb")
+                    .HasDefaultValue("[]");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("New");
+
+                b.Property<Guid>("SuggestedUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("TraceId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SuggestedUserId");
+
+                b.HasIndex("UserId", "Status", "ExpiresAt");
+
+                b.HasIndex("WorkspaceId", "UserId", "SuggestedUserId")
+                    .IsUnique();
+
+                b.ToTable("BuddySuggestions", t =>
+                    {
+                        t.HasCheckConstraint("CK_BuddySuggestions_NotSelf", "\"UserId\" <> \"SuggestedUserId\"");
+                    });
+            });
+
         modelBuilder.Entity("Core.Domain.Ai.EscalationRequest", b =>
             {
                 b.Property<Guid>("Id")
@@ -950,6 +1020,33 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("WorkspaceId", "Status");
 
                 b.ToTable("KnowledgeDocuments");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.MemberProfileVector", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Vector>("Embedding")
+                    .IsRequired()
+                    .HasColumnType("vector(1024)");
+
+                b.Property<string>("ProfileHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("WorkspaceId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("MemberProfileVectors");
             });
 
         modelBuilder.Entity("Core.Domain.Audit.ActivityLog", b =>
@@ -6947,6 +7044,27 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Core.Domain.Ai.BuddySuggestion", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("SuggestedUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Core.Domain.Ai.EscalationRequest", b =>
             {
                 b.HasOne("Core.Domain.Ai.AssistantMessage", null)
@@ -7010,6 +7128,21 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("MediaAssetId")
                     .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.MemberProfileVector", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
                 b.HasOne("Core.Domain.Identity.Workspace", null)
                     .WithMany()
