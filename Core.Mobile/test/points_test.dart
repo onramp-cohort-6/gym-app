@@ -44,6 +44,20 @@ class _CountingPoints extends _FixedPoints {
   }
 }
 
+/// Answers once, then fails like a lost connection.
+class _FailsAfterFirst extends _FixedPoints {
+  _FailsAfterFirst(super.points);
+
+  var _first = true;
+
+  @override
+  Future<MyPoints> getMyPoints() async {
+    if (!_first) throw Exception('connection lost');
+    _first = false;
+    return points;
+  }
+}
+
 const _level3 = Level(number: 3, name: 'L3', minLifetimePoints: 2000);
 const _level4 = Level(number: 4, name: 'L4', minLifetimePoints: 3500);
 
@@ -72,7 +86,7 @@ MyPoints _points({
   activeDoubleWindow: window,
 );
 
-Future<void> openPoints(
+Future<ProviderContainer> openPoints(
   WidgetTester tester, {
   required PointsRepository? repository,
   String language = 'en',
@@ -95,6 +109,7 @@ Future<void> openPoints(
   await tester.pumpAndSettle();
   container.read(routerProvider).go(AppRoutes.points);
   await tester.pumpAndSettle();
+  return container;
 }
 
 Future<void> scrollTo(WidgetTester tester, String text) =>
@@ -187,6 +202,35 @@ void main() {
     await scrollTo(tester, 'Best streak');
     expect(find.text('4 weeks'), findsOneWidget);
     expect(find.text('6 weeks'), findsOneWidget);
+  });
+
+  testWidgets('opening the page again shows the current balance', (
+    tester,
+  ) async {
+    final repository = _CountingPoints(_points());
+    final container = await openPoints(tester, repository: repository);
+    expect(repository.calls, 1);
+
+    container.read(routerProvider).go(AppRoutes.profile);
+    await tester.pumpAndSettle();
+    container.read(routerProvider).go(AppRoutes.points);
+    await tester.pumpAndSettle();
+    expect(repository.calls, 2);
+  });
+
+  testWidgets('a failed pull to refresh shows the error state', (tester) async {
+    await openPoints(tester, repository: _FailsAfterFirst(_points()));
+    expect(find.text('1,250 pts'), findsOneWidget);
+
+    await tester.fling(
+      find.byType(Scrollable).last,
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('1,250 pts'), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('the top level has no next-level goal', (tester) async {
