@@ -39,6 +39,13 @@ public interface IGymRepository
     Task<IReadOnlyDictionary<Guid, MemberNotificationSwitches>> GetNotificationSwitchesAsync(
         Guid workspaceId, IReadOnlyCollection<Guid> userIds, bool includeInactive = false, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The people who can act in one gym on something needing <paramref name="permissionName"/>: Active, not switched off
+    /// members of that gym whose role grants it, with a usable account and not blocked by the gym. Takes the gym
+    /// explicitly, because the caller need not be in it (a person asking to join).
+    /// </summary>
+    Task<IReadOnlyList<Guid>> GetActiveMemberIdsWithPermissionAsync(Guid workspaceId, string permissionName, CancellationToken cancellationToken = default);
+
     /// <summary>The gym-wide opening hours of one gym (read-only). Subject to the tenancy filter: only the session gym is visible.</summary>
     Task<IReadOnlyList<GymOpeningHours>> GetOpeningHoursAsync(Guid workspaceId, CancellationToken cancellationToken = default);
 
