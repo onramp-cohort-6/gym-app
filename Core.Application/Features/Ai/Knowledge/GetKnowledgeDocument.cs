@@ -24,6 +24,6 @@ public sealed class GetKnowledgeDocumentQueryHandler(
 
         return await repository.GetAsync(request.Id, cancellationToken) is var (document, chunkCount)
             ? Result<KnowledgeDocumentDto>.Success(KnowledgeMapping.ToDto(document, chunkCount))
-            : Result<KnowledgeDocumentDto>.Failure(Error.NotFound("Knowledge.NotFound", "Knowledge document not found."));
+            : Result<KnowledgeDocumentDto>.Failure(KnowledgeErrors.NotFound);
     }
 }

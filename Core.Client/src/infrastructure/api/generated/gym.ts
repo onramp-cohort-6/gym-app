@@ -9332,8 +9332,8 @@ export interface operations {
         }
         requestBody?: never
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Accepted */
+            202: {
                 headers: {
                     [name: string]: unknown
                 }

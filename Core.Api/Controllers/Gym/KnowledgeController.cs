@@ -39,4 +39,36 @@ public sealed class KnowledgeController(IMediator mediator) : ControllerBase
     [ProducesResponseType<BaseResponse<KnowledgeDocumentDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetDocument(Guid id, CancellationToken cancellationToken) =>
         this.ToActionResult(await mediator.Send(new GetKnowledgeDocumentQuery(id), cancellationToken));
+
+    /// <summary>Update a text document; re-indexes only when the content hash changes. Needs knowledge.manage.</summary>
+    [HttpPut("documents/{id:guid}")]
+    [ProducesResponseType<BaseResponse<KnowledgeDocumentDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Update(
+        Guid id, [FromBody] UpdateKnowledgeDocumentRequest request, CancellationToken cancellationToken) =>
+        this.ToActionResult(await mediator.Send(new UpdateKnowledgeDocumentCommand(id, request), cancellationToken));
+
+    /// <summary>Delete a document and its chunks. Needs knowledge.manage.</summary>
+    [HttpDelete("documents/{id:guid}")]
+    [ProducesResponseType<BaseResponse>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken) =>
+        this.ToActionResult(await mediator.Send(new DeleteKnowledgeDocumentCommand(id), cancellationToken));
+
+    /// <summary>Re-index a document; answers 202 and the status goes to Indexing. Needs knowledge.manage.</summary>
+    [HttpPost("documents/{id:guid}/reindex")]
+    [ProducesResponseType<BaseResponse<KnowledgeReindexDto>>(StatusCodes.Status202Accepted)]
+    public async Task<IActionResult> Reindex(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ReindexKnowledgeDocumentCommand(id), cancellationToken);
+        var response = this.ToActionResult(result);
+        if (result.IsSuccess)
+            ((ObjectResult)response).StatusCode = StatusCodes.Status202Accepted;
+        return response;
+    }
+
+    /// <summary>Test search: a query in, ranked chunks with scores out; this gym's chunks only. Needs knowledge.manage.</summary>
+    [HttpPost("search")]
+    [ProducesResponseType<BaseResponse<ListResponse<KnowledgeSearchHitDto>>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Search(
+        [FromBody] KnowledgeSearchRequest request, CancellationToken cancellationToken) =>
+        this.ToActionResult(await mediator.Send(new SearchKnowledgeQuery(request), cancellationToken));
 }
