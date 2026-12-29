@@ -74,8 +74,8 @@ class UpdateGymSettingsRequest {
   )
   final int declineWaitDays;
 
-  @JsonKey(required: true, disallowNullValue: true)
-  final bool joinRequiresApproval;
+  @JsonKey(required: true)
+  final bool? joinRequiresApproval;
 
   static const _knownKeys = <String>{
     "address",

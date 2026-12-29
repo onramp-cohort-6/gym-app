@@ -12,6 +12,7 @@ class ConversationSummary {
     required this.unreadCount,
     this.lastMessage,
     this.lastMessageAt,
+    this.isLastMessageDeleted = false,
     this.isMuted = false,
     this.isReadOnly = false,
   });
@@ -24,6 +25,9 @@ class ConversationSummary {
   final int unreadCount;
   final String? lastMessage;
   final DateTime? lastMessageAt;
+
+  /// The last message was deleted or hidden, so there is no text to preview.
+  final bool isLastMessageDeleted;
   final bool isMuted;
 
   /// A partnership ended: history stays, sending is off.
@@ -37,6 +41,7 @@ class ConversationSummary {
         unreadCount: unreadCount ?? this.unreadCount,
         lastMessage: lastMessage,
         lastMessageAt: lastMessageAt,
+        isLastMessageDeleted: isLastMessageDeleted,
         isMuted: isMuted ?? this.isMuted,
         isReadOnly: isReadOnly,
       );
@@ -84,27 +89,36 @@ class ChatMessage {
   );
 }
 
-/// The open channel: its messages, where the member stopped reading, and
-/// whether it is muted.
+/// The open channel: its messages (oldest first) and whether it is muted.
 class ChannelState {
   const ChannelState({
+    required this.conversationId,
     required this.messages,
     required this.isMuted,
-    this.lastReadAt,
+    this.nextCursor,
+    this.isLoadingOlder = false,
   });
 
+  final String conversationId;
   final List<ChatMessage> messages;
   final bool isMuted;
 
-  /// Messages from others after this are unread (`LastReadAt`).
-  final DateTime? lastReadAt;
+  /// More messages before the oldest one here.
+  final String? nextCursor;
+  final bool isLoadingOlder;
 
-  ChannelState copyWith({List<ChatMessage>? messages, bool? isMuted}) =>
-      ChannelState(
-        messages: messages ?? this.messages,
-        isMuted: isMuted ?? this.isMuted,
-        lastReadAt: lastReadAt,
-      );
+  ChannelState copyWith({
+    List<ChatMessage>? messages,
+    bool? isMuted,
+    String? Function()? nextCursor,
+    bool? isLoadingOlder,
+  }) => ChannelState(
+    conversationId: conversationId,
+    messages: messages ?? this.messages,
+    isMuted: isMuted ?? this.isMuted,
+    nextCursor: nextCursor == null ? this.nextCursor : nextCursor(),
+    isLoadingOlder: isLoadingOlder ?? this.isLoadingOlder,
+  );
 }
 
 /// An open direct chat: the partner, what the member may do and the messages,

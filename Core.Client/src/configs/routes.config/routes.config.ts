@@ -288,6 +288,12 @@ export const protectedRoutes: Routes = [
         authority: [PERMISSION.challengesManage],
     },
     {
+        key: 'gymListing',
+        path: '/gym/directory',
+        component: lazy(() => import('@/features/gym/directory-listing')),
+        authority: [PERMISSION.usersManage],
+    },
+    {
         key: 'gymSettings',
         path: '/gym/settings',
         component: lazy(() => import('@/features/gym/settings')),

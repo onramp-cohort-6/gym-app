@@ -57,6 +57,8 @@ final _screens = <(String, SessionState)>[
   (AppRoutes.signIn, _signedOut),
   (AppRoutes.signUp, _signedOut),
   (AppRoutes.forgotPassword, _signedOut),
+  (AppRoutes.directory, _signedOut),
+  (AppRoutes.directoryGym('d1'), _signedOut),
   (AppRoutes.joinGym, _noGym),
   (AppRoutes.joinGymPending, _pending),
   (AppRoutes.gymSwitcher, _active),

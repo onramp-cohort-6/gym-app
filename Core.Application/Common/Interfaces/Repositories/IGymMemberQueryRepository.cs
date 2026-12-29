@@ -11,7 +11,7 @@ public sealed record GymMemberRecord(
 /// <summary>One join request (a Pending or Rejected membership row) as staff see it.</summary>
 public sealed record JoinRequestRecord(
     Guid UserId, string? FirstName, string? LastName, string? Username, string? AvatarUrl, DateTimeOffset RequestedAt,
-    MembershipStatus Status, string? ReferredByName, DateTimeOffset? DecidedAt, string? DecidedByName);
+    MembershipStatus Status, string? ReferredByName, DateTimeOffset? DecidedAt, string? DecidedByName, bool IsBlocked);
 
 /// <summary>Read-only queries of the members of the session gym for the staff pages.</summary>
 public interface IGymMemberQueryRepository

@@ -62,6 +62,20 @@ class JoinGymPage extends ConsumerWidget {
                 )
               else
                 CodeForm(isLoading: state.isBusy, onSubmit: notifier.join),
+              const SizedBox(height: AppSpacing.md),
+              TextButton(
+                onPressed: () => context.push(AppRoutes.directory),
+                child: Text(l10n.screenBrowseGyms),
+              ),
+              TextButton(
+                onPressed: () => context.push(AppRoutes.joinRequests),
+                child: Text(l10n.screenJoinRequests),
+              ),
+              if (!ref.watch(sessionProvider.select((s) => s.hasGym)))
+                TextButton(
+                  onPressed: () => context.push(AppRoutes.notices),
+                  child: Text(l10n.notifications),
+                ),
             ],
           ),
         ),

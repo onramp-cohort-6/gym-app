@@ -7,9 +7,11 @@ import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/invite/invite_models.dart';
 import 'package:gymhive/features/invite/invite_providers.dart';
 import 'package:gymhive/features/invite/invite_repository.dart';
+import 'package:gymhive/features/profile/profile_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_invite_repository.dart';
+import 'support/fake_profile_repository.dart';
 
 class _Failing extends FakeInviteRepository {
   const _Failing() : super(latency: Duration.zero);
@@ -27,7 +29,12 @@ Future<void> openInvite(
   bool fromProfile = false,
 }) async {
   final container = ProviderContainer(
-    overrides: [inviteRepositoryProvider.overrideWithValue(repository)],
+    overrides: [
+      inviteRepositoryProvider.overrideWithValue(repository),
+      profileRepositoryProvider.overrideWithValue(
+        FakeProfileRepository(latency: Duration.zero),
+      ),
+    ],
   );
   addTearDown(container.dispose);
   container.read(localeProvider.notifier).select(Locale(language));

@@ -43,11 +43,13 @@ public static class DependencyInjection
         services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
         services.AddScoped<IWorkspaceMembershipRepository, WorkspaceMembershipRepository>();
         services.AddScoped<IGymRepository, GymRepository>();
+        services.AddScoped<IGymDirectoryRepository, GymDirectoryRepository>();
         services.AddScoped<ICoachRepository, CoachRepository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
         services.AddScoped<IBookingQueryRepository, BookingQueryRepository>();
         services.AddScoped<IMyBookingQueryRepository, MyBookingQueryRepository>();
         services.AddScoped<IGymMemberQueryRepository, GymMemberQueryRepository>();
+        services.AddScoped<IGymBlockRepository, GymBlockRepository>();
         services.AddScoped<IGymDashboardRepository, GymDashboardRepository>();
         services.AddScoped<IMemberProfileRepository, MemberProfileRepository>();
         services.AddScoped<IGymServiceRepository, GymServiceRepository>();
@@ -69,6 +71,7 @@ public static class DependencyInjection
         services.AddScoped<ISocialFeedRepository, SocialFeedRepository>();
         services.AddScoped<IPostRepository, PostRepository>();
         services.AddScoped<IMediaProcessor, MediaProcessor>();
+        services.AddScoped<IVideoProcessor, FfmpegVideoProcessor>();
         services.AddScoped<IMediaProcessingScheduler, HangfireMediaProcessingScheduler>();
         services.AddScoped<MediaProcessingJobs>();
         services.AddScoped<IMediaEventPublisher, NullMediaEventPublisher>();
@@ -80,6 +83,7 @@ public static class DependencyInjection
         services.AddScoped<IEmbeddingClient, OpenRouterEmbeddingClient>();
         services.AddScoped<IKnowledgeIndexRepository, KnowledgeIndexRepository>();
         services.AddScoped<IKnowledgeIndexer, KnowledgeIndexer>();
+        services.AddScoped<IKnowledgeSearch, KnowledgeSearch>();
 
         // Redis cache for permission names and feature-switch rows. No connection string = no cache
         // (every read goes to PostgreSQL), which is also what the test suite runs with.
