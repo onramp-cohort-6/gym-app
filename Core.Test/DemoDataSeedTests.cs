@@ -567,6 +567,54 @@ public sealed class DemoDataSeedTests(PgContainerFixture pg) : IntegrationTestBa
         Assert.Contains("Approved", text);
     }
 
+    private static async Task<DemoSeedResult> RunSeedBAsync(FreshDb fresh, DateTimeOffset now)
+    {
+        var scope = new TenantScope(Microsoft.Extensions.Logging.Abstractions.NullLogger<TenantScope>.Instance);
+        await using var db = fresh.Open(scope);
+        return await DemoSeedBSeeder.RunAsync(db, scope, now, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+    }
+
+    /// <summary>Seed B (services side) fills every booking status twice, the General channel, reports, assistant chats and Comeback.</summary>
+    [Fact]
+    public async Task Seed_b_services_side_covers_every_state_and_runs_again_without_duplicates()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        await RunBookingSeedAsync(fresh, Monday);
+        var first = await RunSeedBAsync(fresh, Monday);
+        Assert.True(first.Created > 150);
+
+        await using (var db = fresh.Open())
+        {
+            var bookings = await db.Bookings.IgnoreQueryFilters().AsNoTracking().ToListAsync();
+            foreach (var status in Enum.GetValues<BookingStatus>())
+                Assert.True(bookings.Count(b => b.Status == status) >= 2, $"booking status {status} needs two rows");
+
+            Assert.Equal(100, await db.Messages.IgnoreQueryFilters().CountAsync());
+            Assert.Equal(1, await db.Conversations.IgnoreQueryFilters().CountAsync(c => c.Type == Core.Domain.Chat.ConversationType.GymChannel));
+
+            var cases = await db.ReportCases.IgnoreQueryFilters().AsNoTracking().ToListAsync();
+            Assert.Equal(6, cases.Count);
+            Assert.Equal(4, cases.Select(c => c.Status).Distinct().Count());
+
+            Assert.Equal(2, await db.AssistantConversations.IgnoreQueryFilters()
+                .CountAsync(c => c.Status == Core.Domain.Ai.AssistantThreadStatus.Closed));
+            var escalations = await db.EscalationRequests.IgnoreQueryFilters().Select(e => e.Status).ToListAsync();
+            Assert.Equal(Enum.GetValues<Core.Domain.Ai.EscalationState>().Order(), escalations.Order());
+
+            var campaign = await db.ComebackCases.IgnoreQueryFilters().AsNoTracking().ToListAsync();
+            Assert.Equal(10, campaign.Count);
+            var held = campaign.Where(c => c.StudyGroup == Core.Domain.Comeback.ComebackStudyGroup.Holdout).ToList();
+            Assert.Equal(2, held.Count);
+            Assert.All(held, c => Assert.Null(c.NotificationId));
+            Assert.All(campaign.Where(c => c.StudyGroup == Core.Domain.Comeback.ComebackStudyGroup.Treatment), c => Assert.NotNull(c.NotificationId));
+            Assert.All(campaign.Where(c => c.Status == Core.Domain.Comeback.ComebackCaseStatus.Returned), c => Assert.NotNull(c.ReturnCheckInId));
+        }
+
+        var second = await RunSeedBAsync(fresh, Monday);
+        Assert.Equal(0, second.Created);
+    }
+
     private sealed class CapturingLogger : ILogger
     {
         public List<string> Messages { get; } = [];
