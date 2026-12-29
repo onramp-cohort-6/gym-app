@@ -58,6 +58,7 @@ public static class DependencyInjection
         services.AddScoped<IComebackRepository, ComebackRepository>();
         services.AddScoped<ISpaceRepository, SpaceRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
+        services.AddScoped<IPartnerRepository, PartnerRepository>();
         // Defaults for hosts without SignalR; Core.Api's Program.cs replaces them with the hub versions.
         services.AddScoped<IChatEventPublisher, NullChatEventPublisher>();
         services.AddScoped<IGymGroupEviction, NullGymGroupEviction>();
