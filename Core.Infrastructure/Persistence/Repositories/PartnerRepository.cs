@@ -188,4 +188,47 @@ public sealed class PartnerRepository(CoreDbContext dbContext) : IPartnerReposit
             return partnership;
         });
     }
+
+    public Task<Partnership?> GetPartnershipAsync(Guid partnershipId, CancellationToken cancellationToken = default)
+        => dbContext.Partnerships.AsNoTracking().FirstOrDefaultAsync(p => p.Id == partnershipId, cancellationToken);
+
+    public Task<List<PartnershipRow>> ListPartnershipsAsync(Guid userId, CancellationToken cancellationToken = default)
+        => (from p in dbContext.Partnerships.AsNoTracking()
+            where p.UserAId == userId || p.UserBId == userId
+            join u in dbContext.Users.AsNoTracking() on (p.UserAId == userId ? p.UserBId : p.UserAId) equals u.Id
+            orderby p.Status ascending, p.StartedAt descending, p.Id descending
+            select new PartnershipRow(
+                p.Id, u.Id, u.FirstName, u.LastName, u.Username, u.ProfilePicUrl,
+                p.Status, p.StartedAt, p.EndedAt, p.ConversationId))
+            .ToListAsync(cancellationToken);
+
+    public async Task<bool> TryEndAsync(Partnership partnership, Guid endedByUserId, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var strategy = dbContext.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+            // The conditional update decides a race between the two partners: only one of them changes the row.
+            var changed = await dbContext.Partnerships
+                .Where(p => p.Id == partnership.Id && p.Status == PartnershipState.Active)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(p => p.Status, PartnershipState.Ended)
+                    .SetProperty(p => p.EndedAt, now)
+                    .SetProperty(p => p.EndedByUserId, endedByUserId)
+                    .SetProperty(p => p.UpdatedAt, now), cancellationToken);
+            if (changed != 1)
+                return false;
+
+            await dbContext.Conversations
+                .Where(c => c.Id == partnership.ConversationId)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(c => c.Status, ConversationStatus.ReadOnly)
+                    .SetProperty(c => c.ClosedAt, now)
+                    .SetProperty(c => c.UpdatedAt, now), cancellationToken);
+
+            await transaction.CommitAsync(cancellationToken);
+            return true;
+        });
+    }
 }
