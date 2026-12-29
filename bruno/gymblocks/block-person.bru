@@ -1,0 +1,16 @@
+# checkin.manage. Blocks a person and rejects their waiting request. 404 Member.NotFound, 409 Block.ActiveMember, 403 Block.NotAllowed, 403 Gym.NotAGym.
+meta {
+  name: Block Person
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/api/v1/gyms/mine/blocks/{{userId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

@@ -64,6 +64,25 @@ class AuthApi {
     }),
   );
 
+  /// `POST /auth/forgot-password`: emails a code. Success for any account; 403 `Feature.Disabled` while the server
+  /// cannot send email.
+  Future<void> forgotPassword(String identifier) => guard(
+    () => _post('/api/v1/Auth/forgot-password', {'identifier': identifier}),
+  );
+
+  /// `POST /auth/reset-password`: 401 `Auth.InvalidResetCode`, 422 field errors for the password.
+  Future<void> resetPassword({
+    required String identifier,
+    required String code,
+    required String newPassword,
+  }) => guard(
+    () => _post('/api/v1/Auth/reset-password', {
+      'identifier': identifier,
+      'code': code,
+      'newPassword': newPassword,
+    }),
+  );
+
   /// `POST /auth/logout`: ends this session on the server.
   Future<void> logout(String refreshToken) =>
       guard(() => _post('/api/v1/Auth/logout', {'refreshToken': refreshToken}));
@@ -155,7 +174,7 @@ final sessionTokensProvider = Provider<SessionTokens>((ref) {
   return tokens;
 });
 
-/// Sign-up, sign-in, restore, gym switch and sign-out over [AuthApi] and the session's tokens. The auth feature reads this, never
+/// Sign-up, password reset, sign-in, restore, gym switch and sign-out over [AuthApi] and the session's tokens. The auth feature reads this, never
 /// `core/`.
 class SessionApi {
   SessionApi(this._api, this._tokens);
@@ -183,6 +202,21 @@ class SessionApi {
     firstName: firstName,
     lastName: lastName,
     username: username,
+  );
+
+  /// Emails a password reset code.
+  Future<void> forgotPassword(String identifier) =>
+      _api.forgotPassword(identifier);
+
+  /// Sets a new password with the emailed code.
+  Future<void> resetPassword({
+    required String identifier,
+    required String code,
+    required String newPassword,
+  }) => _api.resetPassword(
+    identifier: identifier,
+    code: code,
+    newPassword: newPassword,
   );
 
   /// Signs in. A two-factor account, or one that must change its password first, gets no session here.

@@ -19,7 +19,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228202615_AddTrainTogether";
+    public override string LastMigrationId => "20261229115024_AddShopReservationExpiryJob";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1032,6 +1032,12 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
 
+                b.Property<DateTimeOffset?>("Reminder1hFor")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("Reminder24hFor")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<Guid>("SessionId")
                     .HasColumnType("uuid");
 
@@ -1327,6 +1333,9 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("DayOfWeek")
                     .HasColumnType("integer");
+
+                b.Property<DateOnly?>("GeneratedThrough")
+                    .HasColumnType("date");
 
                 b.Property<DateOnly>("RepeatUntil")
                     .HasColumnType("date");
@@ -2233,6 +2242,138 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("Core.Domain.Comeback.ComebackCase", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("ApprovedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("ApprovedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("DetectedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateOnly>("LastCheckInDate")
+                    .HasColumnType("date");
+
+                b.Property<Guid?>("NotificationId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("ReturnCheckInId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("RuleId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("StudyGroup")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTimeOffset?>("TrackingEndsAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ApprovedByUserId");
+
+                b.HasIndex("NotificationId");
+
+                b.HasIndex("ReturnCheckInId");
+
+                b.HasIndex("RuleId");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "UserId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_ComebackCases_OpenPerMember")
+                    .HasFilter("\"Status\" IN ('PendingApproval', 'Approved', 'Sent', 'Tracking')");
+
+                b.HasIndex("WorkspaceId", "Status", "DetectedAt");
+
+                b.ToTable("ComebackCases");
+            });
+
+        modelBuilder.Entity("Core.Domain.Comeback.ComebackRule", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("CooldownDays")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<int>("HoldoutPercent")
+                    .HasColumnType("integer");
+
+                b.Property<int>("InactiveDays")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("IsEnabled")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("LookbackDays")
+                    .HasColumnType("integer");
+
+                b.Property<string>("MessageTemplate")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("MinStreakWeeks")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId");
+
+                b.ToTable("ComebackRules");
+            });
+
         modelBuilder.Entity("Core.Domain.Events.OutboxEvent", b =>
             {
                 b.Property<Guid>("Id")
@@ -2328,6 +2469,27 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("WorkspaceId", "Code");
 
                 b.ToTable("GymAmenities");
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("BlockedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("BlockedByUserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("WorkspaceId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("GymBlocks");
             });
 
         modelBuilder.Entity("Core.Domain.Gyms.GymOpeningHours", b =>
@@ -4723,6 +4885,126 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         MaxLogLinesPerRun = 5000,
                         Name = "Media processing",
                         TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001980"),
+                        CronExpression = "0 3 * * *",
+                        Description = "Find members who stopped coming, using each gym's Comeback rules, and add them to the list staff approve",
+                        IsEnabled = true,
+                        Key = "ComebackScan",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Comeback scan",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001990"),
+                        CronExpression = "30 2 * * *",
+                        Description = "Keep four weeks of sessions for every weekly series",
+                        IsEnabled = true,
+                        Key = "SessionSeriesExtend",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Weekly class series",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001991"),
+                        CronExpression = "*/5 * * * *",
+                        Description = "Remind members of an approved booking 24 hours and 1 hour before the start",
+                        IsEnabled = true,
+                        Key = "BookingReminders",
+                        LogRetentionDays = 7,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Booking reminders",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001992"),
+                        CronExpression = "15 * * * *",
+                        Description = "After the day of a session, mark approved bookings without a check-in as no-show",
+                        IsEnabled = true,
+                        Key = "BookingNoShow",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Booking no-shows",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001993"),
+                        CronExpression = "*/10 * * * *",
+                        Description = "Reject booking requests that were not answered before the session started",
+                        IsEnabled = true,
+                        Key = "BookingExpireRequests",
+                        LogRetentionDays = 7,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Expire booking requests",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001971"),
+                        CronExpression = "30 3 * * *",
+                        Description = "Count every finished gym-local week into the members' streaks: 0 visits resets, 1 or 2 keep, 3 or more add 1",
+                        IsEnabled = true,
+                        Key = "PointsWeeklyStreak",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Points weekly streaks",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001972"),
+                        CronExpression = "0 4 * * *",
+                        Description = "Pay the Comeback14 rule to members who return after 14 or more days away",
+                        IsEnabled = true,
+                        Key = "PointsComeback",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Points comeback",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001973"),
+                        CronExpression = "30 4 * * *",
+                        Description = "Store the ranking of each finished gym-local month as a leaderboard snapshot",
+                        IsEnabled = true,
+                        Key = "PointsMonthlyClose",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Points monthly close",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001974"),
+                        CronExpression = "0 5 * * *",
+                        Description = "Check that every member balance equals the sum of their ledger rows; fails the run when one differs",
+                        IsEnabled = true,
+                        Key = "PointsLedgerCheck",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Points ledger check",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001975"),
+                        CronExpression = "*/5 * * * *",
+                        Description = "Expire shop reservations whose valid time ran out, putting the stock and the points paid back",
+                        IsEnabled = true,
+                        Key = "ShopReservationExpiry",
+                        LogRetentionDays = 7,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Shop reservation expiry",
+                        TimeZoneId = "UTC"
                     });
             });
 
@@ -7085,8 +7367,68 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Core.Domain.Comeback.ComebackCase", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("ApprovedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Notifications.Notification", null)
+                    .WithMany()
+                    .HasForeignKey("NotificationId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Core.Domain.CheckIns.CheckIn", null)
+                    .WithMany()
+                    .HasForeignKey("ReturnCheckInId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Core.Domain.Comeback.ComebackRule", null)
+                    .WithMany()
+                    .HasForeignKey("RuleId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Comeback.ComebackRule", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Core.Domain.Gyms.GymAmenity", b =>
             {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.HasOne("Core.Domain.Identity.Workspace", null)
                     .WithMany()
                     .HasForeignKey("WorkspaceId")

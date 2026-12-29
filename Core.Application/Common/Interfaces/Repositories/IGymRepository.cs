@@ -39,6 +39,13 @@ public interface IGymRepository
     Task<IReadOnlyDictionary<Guid, MemberNotificationSwitches>> GetNotificationSwitchesAsync(
         Guid workspaceId, IReadOnlyCollection<Guid> userIds, bool includeInactive = false, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The people who can act in one gym on something needing <paramref name="permissionName"/>: Active, not switched off
+    /// members of that gym whose role grants it, with a usable account and not blocked by the gym. Takes the gym
+    /// explicitly, because the caller need not be in it (a person asking to join).
+    /// </summary>
+    Task<IReadOnlyList<Guid>> GetActiveMemberIdsWithPermissionAsync(Guid workspaceId, string permissionName, CancellationToken cancellationToken = default);
+
     /// <summary>The gym-wide opening hours of one gym (read-only). Subject to the tenancy filter: only the session gym is visible.</summary>
     Task<IReadOnlyList<GymOpeningHours>> GetOpeningHoursAsync(Guid workspaceId, CancellationToken cancellationToken = default);
 
@@ -61,6 +68,9 @@ public interface IGymRepository
     void Add(KnowledgeDocument document);
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Saves a new settings row; false (and the row is dropped from the context) when a parallel request created the gym's row first.</summary>
+    Task<bool> TrySaveNewSettingsAsync(GymSettings settings, CancellationToken cancellationToken = default);
 }
 
 /// <summary>The gym a typed code leads to. <see cref="ReferrerUserId"/> is set for a member's invite code.</summary>

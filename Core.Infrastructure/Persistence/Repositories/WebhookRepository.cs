@@ -1,3 +1,4 @@
+using Core.Application.Common.Paging;
 using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Domain.Webhooks;
@@ -56,7 +57,7 @@ public sealed class WebhookRepository(CoreDbContext dbContext) : IWebhookReposit
         var total = await query.CountAsync(cancellationToken);
         var items = await query
             .OrderByDescending(d => d.CreatedAt)
-            .Skip((page - 1) * pageSize)
+            .Skip(PageRequest.SkipFor(page, pageSize))
             .Take(pageSize)
             .ToListAsync(cancellationToken);
         return (items, total);

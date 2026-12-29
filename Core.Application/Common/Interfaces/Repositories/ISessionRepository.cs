@@ -37,6 +37,9 @@ public interface ISessionRepository
     /// <summary>Not tracked: ids of the scheduled sessions of a series that start after <paramref name="now"/>.</summary>
     Task<List<Guid>> ListFutureSessionIdsOfSeriesAsync(Guid seriesId, DateTimeOffset now, CancellationToken cancellationToken = default);
 
+    /// <summary>Locks the series row until the transaction ends. Call it inside <c>RunExclusiveAsync</c>, before reading the series again.</summary>
+    Task LockSeriesAsync(Guid id, CancellationToken cancellationToken = default);
+
     Task<SessionSeries?> GetSeriesAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<Space?> GetSpaceAsync(Guid id, CancellationToken cancellationToken = default);

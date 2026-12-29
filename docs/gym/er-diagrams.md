@@ -5,7 +5,7 @@ Date: 2026-12-19. Version 4.2 (P.5: invite codes, notification switches, comebac
 ## Built so far (foundation)
 - Tenancy: `IGymScoped` (`Core.Domain/Common`) and one global query filter on `WorkspaceId` (`Core.Infrastructure/Persistence/TenantQueryFilter.cs`, session workspace from `ITenantScope`; no workspace means no rows).
 - Architecture test: `TenancyArchitectureTests` fails the build when a table is neither `IGymScoped` nor classified (gym explicit, user, global, other).
-- Gym tables (module 1): `GymSettings`, `GymPolicies`, `MemberProfiles` (all `IGymScoped`), with the join code endpoints.
+- Gym tables (module 1): `GymSettings`, `GymPolicies`, `MemberProfiles`, `GymOpeningHours`, `GymAmenities`, `GymBlocks` (all `IGymScoped`), with the join code and gym discovery endpoints.
 - Gym permissions (14) and the gym roles Manager, Coach, Front desk, Member, seeded by migration `AddGymPermissionsAndRoles`; `dashboard.access` and `knowledge.manage` (Admin and Manager) came with later migrations.
 - `OutboxEvents` (domain outbox, nullable `WorkspaceId`, no FK) and the push delivery handler base class built on it.
 - `MediaAssets` (`IGymScoped`): presigned upload to Cloudflare R2 only; processing to `Ready` is not built.
@@ -238,7 +238,7 @@ erDiagram
 ```
 
 ## Module 1 - Identity, gyms, roles
-Starter tables plus NEW: GymSettings, GymPolicies, MemberProfiles, extra membership columns, and for gym discovery (M1.21) GymOpeningHours, GymAmenities and GymBlocks (GymBlocks not built yet). PushDevices, Workspace.TimeZone and Workspace.LogoUrl already exist in the starter.
+Starter tables plus NEW: GymSettings, GymPolicies, MemberProfiles, extra membership columns, and for gym discovery (M1.21) GymOpeningHours, GymAmenities and GymBlocks. PushDevices, Workspace.TimeZone and Workspace.LogoUrl already exist in the starter.
 
 ```mermaid
 erDiagram
@@ -295,7 +295,7 @@ erDiagram
   GymOpeningHours {
     uuid Id PK "M1.21"
     uuid WorkspaceId FK
-    int DayOfWeek
+    int DayOfWeek "0 Sunday to 6 Saturday"
     time OpensAt "gym-local"
     time ClosesAt "gym-local, after OpensAt"
   }
@@ -618,6 +618,7 @@ erDiagram
     int DayOfWeek
     time StartTime
     date RepeatUntil
+    date GeneratedThrough "nullable, last date the series job handled"
   }
 
   Sessions {
@@ -644,6 +645,8 @@ erDiagram
     text Note
     varchar Source "Member or AiCoach, added"
     uuid CheckInId FK "nullable, attendance = member accepted check-in that day, staff can still mark by hand"
+    tstz Reminder24hFor "nullable, session start the 24h reminder was sent for"
+    tstz Reminder1hFor "nullable, same for 1h"
   }
 
   Workspaces ||--o{ Spaces : has
@@ -1578,13 +1581,16 @@ erDiagram
    - **`DateOfBirth` (P.4).** The API treats it as a date (`ddMMyyyy`, `DateOnly`). The starter column `Users.DateOfBirth` stays `ddMMyyyy` text, so the starter is not changed.
 
 ## Gym discovery (M1.21, 2026-12-28)
-Built so far: the listing columns (M1.21-B), opening hours and amenities (M1.21-C). The rest is not built yet.
+Built (M1.21 to M1.23): everything below, with the migrations `AddGymListing`, `AddGymHoursAmenities`, `AddJoinSource` and `AddGymBlocks`.
 
 1. **Listing** is four columns on `GymSettings` (`IsListed`, `City`, `Area`, `ShowPhone`). Address, description, phone and map location are the existing columns; the name and logo stay on `Workspace`.
-2. **Opening hours and amenities** are gym-wide: `GymOpeningHours` (several ranges per day, not derived from `SpaceHours`) and `GymAmenities`. The city and amenity lists live in code (`DirectoryCatalog`), not in tables.
-3. **Memberships.** `Status` adds `Cancelled` (the person withdrew a pending request; the row stays as history) and the new `JoinSource` column tells a directory request from a code join, for the request limits.
-4. **Blocks.** `GymBlocks` has one row per gym and person. It stops directory requests and code joins.
+2. **Opening hours and amenities** are gym-wide: `GymOpeningHours` (up to 3 ranges a day, not derived from `SpaceHours`; a check constraint keeps `ClosesAt` after `OpensAt`; index `(WorkspaceId, DayOfWeek)`) and `GymAmenities` (key `(WorkspaceId, Code)`). The city and amenity lists live in code (`DirectoryCatalog`), not in tables.
+3. **Memberships.** `Status` adds `Cancelled` (the person withdrew a pending request; the row stays as history) and the new `JoinSource` column tells a directory request from a code join, for the request limits. Both are stored as text; rows from before the column, and staff adds and invites, read `Code`.
+4. **Blocks.** `GymBlocks` has one row per gym and person (key `(WorkspaceId, UserId)`; deleted with the gym or the user). It stops directory requests, code joins and the code preview, not a staff add or an email invite.
 5. The public directory reads across gyms, so it uses `ITenantScope.Bypass` with an explicit projection to the public fields.
+
+## SaaS billing (V2, not built)
+Gyms are the platform's paying customers. V2 records each gym's subscription (plan, status, paid-until date), see #665. It is separate from the membership plans and dues a gym charges its members (module 2). V1 has no billing, and the Billing tab is a placeholder.
 
 ## Still unknown (verify)
 - VPS size and domain.

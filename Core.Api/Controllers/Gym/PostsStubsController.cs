@@ -50,21 +50,5 @@ public sealed class PostsStubsController : ControllerBase
         return this.StubOk(new LikeStateDto(id, false, post.LikedByMe ? post.LikeCount - 1 : post.LikeCount));
     }
 
-    /// <summary>Top-level comments of a post, cursor page. Any member.</summary>
-    [HttpGet("{id:guid}/comments")]
-    [Stub]
-    [ProducesResponseType<BaseResponse<CursorPage<CommentDto>>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<CursorPage<CommentDto>>> GetComments(Guid id, [FromQuery] string? cursor = null, [FromQuery] int? take = null) =>
-        this.StubOk(StubPaging.Cursor(SocialSamples.Comments.Select(c => c with { PostId = id }).ToList(), cursor, take));
-
-    /// <summary>Comment with a body and an optional parentCommentId; a reply to a reply is refused. Any member.</summary>
-    [HttpPost("{id:guid}/comments")]
-    [Stub]
-    [StubErrors("Comment.ReplyTooDeep")]
-    [ProducesResponseType<BaseResponse<CommentDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<CommentDto>> AddComment(Guid id, [FromBody] CreateCommentRequest request) =>
-        this.StubOk(new CommentDto(Guid.Parse("6a1d0007-0002-4000-8000-0000000000ff"), id, request.ParentCommentId, GymSamples.Layla.Ref, request.Body,
-            CommentStatus.Published, GymSamples.Now, 0, 0, false));
-
     private static PostDto Find(Guid id) => SocialSamples.All.FirstOrDefault(p => p.Id == id) ?? SocialSamples.Posts[0] with { Id = id };
 }
