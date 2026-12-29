@@ -88,6 +88,7 @@ public sealed class CheckInTests(PgContainerFixture pg) : IntegrationTestBase(pg
 
         Assert.True(result.IsSuccess);
         Assert.Equal(1, result.Value!.WeekVisits);
+        Assert.Equal("FirstStep", Assert.Single(result.Value.NewBadges).Code);
         Assert.Equal(3, result.Value.WeekTarget);
         await using var db = TenantDb(gym.Id);
         var row = await db.CheckIns.SingleAsync();

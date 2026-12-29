@@ -134,6 +134,13 @@ public sealed class StarterRecurringJobs(IJobRunner runner, ISender sender)
             if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
         }, runId, cancellationToken);
 
+    public Task RunPointsBadgeCheckAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.PointsBadgeCheckId, async ct =>
+        {
+            var result = await sender.Send(new RunPointsBadgeCheckCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
     public Task RunPointsLedgerCheckAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
         runner.ExecuteAsync(JobDefinition.PointsLedgerCheckId, async ct =>
         {

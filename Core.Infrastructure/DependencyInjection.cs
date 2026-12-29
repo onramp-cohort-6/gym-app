@@ -64,6 +64,7 @@ public static class DependencyInjection
         services.AddScoped<IGymGroupEviction, NullGymGroupEviction>();
         services.AddScoped<IPointsLedger, PointsLedger>();
         services.AddScoped<IPointsJobRepository, PointsJobRepository>();
+        services.AddScoped<IBadgeRepository, BadgeRepository>();
 
         services.AddScoped<ILeaderboardRepository, LeaderboardRepository>();
         services.AddScoped<IShopRepository, ShopRepository>();

@@ -36,6 +36,7 @@ public sealed class HangfireJobScheduler(IBackgroundJobClient client) : IJobSche
             "PointsComeback" => job => job.RunPointsComebackAsync(runId, CancellationToken.None),
             "PointsMonthlyClose" => job => job.RunPointsMonthlyCloseAsync(runId, CancellationToken.None),
             "PointsLedgerCheck" => job => job.RunPointsLedgerCheckAsync(runId, CancellationToken.None),
+            "PointsBadgeCheck" => job => job.RunPointsBadgeCheckAsync(runId, CancellationToken.None),
             _ => throw new ArgumentOutOfRangeException(nameof(key))
         };
 
@@ -59,11 +60,12 @@ public sealed class HangfireJobScheduler(IBackgroundJobClient client) : IJobSche
             "PointsComeback" => job => job.RunPointsComebackAsync(null, CancellationToken.None),
             "PointsMonthlyClose" => job => job.RunPointsMonthlyCloseAsync(null, CancellationToken.None),
             "PointsLedgerCheck" => job => job.RunPointsLedgerCheckAsync(null, CancellationToken.None),
+            "PointsBadgeCheck" => job => job.RunPointsBadgeCheckAsync(null, CancellationToken.None),
             _ => throw new ArgumentOutOfRangeException(nameof(key))
         };
 
     internal static bool IsKnownKey(string key)
     {
-        return key is "JobRunLogRetention" or "SampleHeartbeat" or "WebhookDeliveryDispatch" or "NotificationOutboxDispatch" or "MfaResetCompletion" or "DomainOutboxDispatch" or "MediaProcessing" or "ComebackScan" or "SessionSeriesExtend" or "BookingReminders" or "BookingNoShow" or "BookingExpireRequests" or "PointsWeeklyStreak" or "PointsComeback" or "PointsMonthlyClose" or "PointsLedgerCheck" or "ShopReservationExpiry";
+        return key is "JobRunLogRetention" or "SampleHeartbeat" or "WebhookDeliveryDispatch" or "NotificationOutboxDispatch" or "MfaResetCompletion" or "DomainOutboxDispatch" or "MediaProcessing" or "ComebackScan" or "SessionSeriesExtend" or "BookingReminders" or "BookingNoShow" or "BookingExpireRequests" or "PointsWeeklyStreak" or "PointsComeback" or "PointsMonthlyClose" or "PointsLedgerCheck" or "ShopReservationExpiry" or "PointsBadgeCheck";
     }
 }
