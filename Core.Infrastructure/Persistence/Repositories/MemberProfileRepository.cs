@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Domain.Gyms;
+using Core.Domain.Identity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
 
@@ -51,5 +52,35 @@ public sealed class MemberProfileRepository(CoreDbContext dbContext) : IMemberPr
             .Where(p => p.WorkspaceMembershipId == membershipId)
             .Select(p => p.InviteCode)
             .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<PublicMemberRecord?> GetPublicAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default)
+    {
+        // The membership is not gym scoped, so the workspace filter on it keeps another gym's person out; the profile, points and
+        // badges are, and follow the session gym.
+        var row = await dbContext.WorkspaceMemberships.AsNoTracking()
+            .Where(m => m.WorkspaceId == workspaceId && m.UserId == userId && m.Status == MembershipStatus.Active)
+            .Select(m => new
+            {
+                m.UserId, m.User.FirstName, m.User.LastName, m.User.Username, AvatarUrl = m.User.ProfilePicUrl,
+                Profile = dbContext.MemberProfiles.Where(p => p.WorkspaceMembershipId == m.Id)
+                    .Select(p => new { p.Bio, p.Goals, p.ExperienceLevel, p.PreferredTimes, p.LookingForPartner }).FirstOrDefault(),
+                Level = dbContext.MemberPoints.Where(p => p.UserId == m.UserId && p.WorkspaceId == m.WorkspaceId)
+                    .Select(p => (int?)p.LevelNumber).FirstOrDefault(),
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (row is null)
+            return null;
+
+        var badges = await (
+            from ub in dbContext.UserBadges.AsNoTracking()
+            where ub.UserId == userId && ub.WorkspaceId == workspaceId
+            join b in dbContext.Badges on ub.BadgeId equals b.Id
+            orderby ub.AwardedAt descending, b.Code
+            select new PublicBadgeRecord(b.Code, b.Name, b.IconKey, ub.AwardedAt)).ToListAsync(cancellationToken);
+
+        return new PublicMemberRecord(
+            row.UserId, row.FirstName, row.LastName, row.Username, row.AvatarUrl, row.Profile?.Bio, row.Profile?.Goals,
+            row.Profile?.ExperienceLevel, row.Profile?.PreferredTimes, row.Profile?.LookingForPartner ?? false, row.Level ?? 1, badges);
     }
 }
