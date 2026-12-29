@@ -79,6 +79,15 @@ public sealed class CommentRepository(CoreDbContext dbContext) : ICommentReposit
             if (comment.AuthorUserId != userId)
                 return DeleteCommentOutcome.NotAuthor;
 
+            // Parent first: the row lock keeps a parent delete from counting this reply again. A deleted parent already
+            // took its replies off the post count; a hidden one did not. Returning without a commit undoes the decrement.
+            var parentChanged = 0;
+            if (comment.ParentCommentId is { } parentId)
+            {
+                parentChanged = await dbContext.Comments.Where(c => c.Id == parentId && c.Status != CommentStatus.Deleted)
+                    .ExecuteUpdateAsync(s => s.SetProperty(c => c.ReplyCount, c => Math.Max(c.ReplyCount - 1, 0)), cancellationToken);
+            }
+
             // The conditional update takes the row lock: a reply that arrives now waits, then finds the comment deleted.
             var deleted = await dbContext.Comments
                 .Where(c => c.Id == commentId && c.Status == CommentStatus.Published)
@@ -86,17 +95,10 @@ public sealed class CommentRepository(CoreDbContext dbContext) : ICommentReposit
             if (deleted == 0)
                 return DeleteCommentOutcome.NotFound;
 
-            // A top-level comment takes its published replies with it; a reply is one comment off its parent's count.
-            var removed = 1;
-            if (comment.ParentCommentId is { } parentId)
-            {
-                await dbContext.Comments.Where(c => c.Id == parentId)
-                    .ExecuteUpdateAsync(s => s.SetProperty(c => c.ReplyCount, c => Math.Max(c.ReplyCount - 1, 0)), cancellationToken);
-            }
-            else
-            {
-                removed += await dbContext.Comments.Where(c => c.Id == commentId).Select(c => c.ReplyCount).FirstAsync(cancellationToken);
-            }
+            // A top-level comment takes its published replies with it; a reply counts only while its parent is not deleted.
+            var removed = comment.ParentCommentId is null
+                ? 1 + await dbContext.Comments.Where(c => c.Id == commentId).Select(c => c.ReplyCount).FirstAsync(cancellationToken)
+                : parentChanged;
 
             await dbContext.Posts.Where(p => p.Id == comment.PostId)
                 .ExecuteUpdateAsync(s => s.SetProperty(p => p.CommentCount, p => Math.Max(p.CommentCount - removed, 0)), cancellationToken);
