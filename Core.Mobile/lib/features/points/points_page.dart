@@ -36,7 +36,15 @@ class PointsPage extends ConsumerWidget {
       appBar: appBar,
       body: switch (ref.watch(myPointsProvider)) {
         AsyncData(:final value) => RefreshIndicator(
-          onRefresh: () => ref.refresh(myPointsProvider.future),
+          onRefresh: () async {
+            // A failed request shows the page's error state, nothing is thrown.
+            ref.invalidate(myPointsProvider);
+            try {
+              await ref.read(myPointsProvider.future);
+            } on Object {
+              return;
+            }
+          },
           child: ListView(
             padding: EdgeInsetsDirectional.fromSTEB(
               AppSpacing.page,
