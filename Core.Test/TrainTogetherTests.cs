@@ -2,6 +2,9 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Core.Application.Common.Features;
+using Core.Application.Features.Chat.Commands.AcceptPartnerRequest;
+using Core.Application.Features.Chat.Commands.CancelPartnerRequest;
+using Core.Application.Features.Chat.Commands.DeclinePartnerRequest;
 using Core.Application.Features.Chat.Commands.SendPartnerRequest;
 using Core.Application.Features.Chat.Contracts;
 using Core.Application.Features.Chat.Queries.SearchPartners;
@@ -370,5 +373,199 @@ public sealed class TrainTogetherTests(PgContainerFixture pg) : IntegrationTestB
         await using var otherDb = new CoreDbContext(
             new DbContextOptionsBuilder<CoreDbContext>().UseNpgsql(pg.ConnectionString).Options, scope);
         Assert.Empty(await otherDb.TrainTogetherRequests.ToListAsync());
+    }
+
+    private async Task<Application.Common.Result<T>> AsAsync<T>(User me, Guid gymId, MediatR.IRequest<Application.Common.Result<T>> command)
+    {
+        await using var ctx = As(me.Id, me.Email!, workspaceId: gymId);
+        return await ctx.Sender.Send(command);
+    }
+
+    private async Task<TrainTogetherRequest> ReadRequestAsync(Guid id)
+    {
+        await using var db = SeedDb();
+        return await db.TrainTogetherRequests.IgnoreQueryFilters().AsNoTracking().SingleAsync(r => r.Id == id);
+    }
+
+    /// <summary>Accepting creates the partnership (ordered pair), the direct chat and both participants, marks the request Accepted and tells the sender.</summary>
+    [Fact]
+    public async Task Accepting_creates_the_partnership_and_the_chat()
+    {
+        var gym = await SeedGymAsync();
+        var sender = await SeedMemberAsync(gym.Id, "Sender");
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var request = await SeedRequestAsync(gym.Id, sender.Id, me.Id, TrainTogetherStatus.Pending);
+
+        await using (var ctx = As(me.Id, me.Email!, workspaceId: gym.Id))
+        {
+            var result = await ctx.Sender.Send(new AcceptPartnerRequestCommand(request.Id));
+            Assert.True(result.IsSuccess, result.Error.Code);
+            var notice = Assert.Single(ctx.Get<CapturingGymNotifier>().Sent);
+            Assert.Equal([sender.Id], notice.UserIds);
+
+            await using var db = SeedDb();
+            var partnership = await db.Partnerships.IgnoreQueryFilters().SingleAsync(p => p.Id == result.Value!.PartnershipId);
+            var (a, b) = Partnership.OrderedPair(sender.Id, me.Id);
+            Assert.Equal((a, b, request.Id, result.Value!.ConversationId, PartnershipState.Active), (partnership.UserAId, partnership.UserBId, partnership.RequestId, partnership.ConversationId, partnership.Status));
+            var chat = await db.Conversations.IgnoreQueryFilters().SingleAsync(c => c.Id == partnership.ConversationId);
+            Assert.Equal((ConversationType.Direct, ConversationStatus.Open, Conversation.DirectKeyFor(a, b)), (chat.Type, chat.Status, chat.DirectKey));
+            Assert.Equal(2, await db.ConversationParticipants.IgnoreQueryFilters().CountAsync(p => p.ConversationId == chat.Id));
+        }
+
+        var stored = await ReadRequestAsync(request.Id);
+        Assert.Equal(TrainTogetherStatus.Accepted, stored.Status);
+        Assert.NotNull(stored.RespondedAt);
+    }
+
+    /// <summary>Only the receiver may accept or decline and only the sender may cancel; anyone else gets 404, so a request id is never confirmed.</summary>
+    [Fact]
+    public async Task Only_the_right_person_can_answer_a_request()
+    {
+        var gym = await SeedGymAsync();
+        var sender = await SeedMemberAsync(gym.Id, "Sender");
+        var receiver = await SeedMemberAsync(gym.Id, "Receiver");
+        var other = await SeedMemberAsync(gym.Id, "Other");
+        var request = await SeedRequestAsync(gym.Id, sender.Id, receiver.Id, TrainTogetherStatus.Pending);
+
+        Assert.Equal("Partner.RequestNotFound", (await AsAsync(sender, gym.Id, new AcceptPartnerRequestCommand(request.Id))).Error.Code);
+        Assert.Equal("Partner.RequestNotFound", (await AsAsync(sender, gym.Id, new DeclinePartnerRequestCommand(request.Id))).Error.Code);
+        Assert.Equal("Partner.RequestNotFound", (await AsAsync(receiver, gym.Id, new CancelPartnerRequestCommand(request.Id))).Error.Code);
+        Assert.Equal("Partner.RequestNotFound", (await AsAsync(other, gym.Id, new AcceptPartnerRequestCommand(request.Id))).Error.Code);
+        Assert.Equal("Partner.RequestNotFound", (await AsAsync(receiver, gym.Id, new AcceptPartnerRequestCommand(Guid.NewGuid()))).Error.Code);
+
+        Assert.Equal(TrainTogetherStatus.Pending, (await ReadRequestAsync(request.Id)).Status);
+    }
+
+    /// <summary>A request of another gym is 404, even for the right user.</summary>
+    [Fact]
+    public async Task A_request_of_another_gym_is_not_found()
+    {
+        var gym = await SeedGymAsync();
+        var otherGym = await SeedGymAsync();
+        var sender = await SeedMemberAsync(gym.Id, "Sender");
+        var receiver = await SeedMemberAsync(gym.Id, "Receiver");
+        var request = await SeedRequestAsync(gym.Id, sender.Id, receiver.Id, TrainTogetherStatus.Pending);
+        await SeedMemberAsync(otherGym.Id, "Local");
+
+        await using var ctx = As(receiver.Id, receiver.Email!, workspaceId: otherGym.Id);
+        var result = await ctx.Sender.Send(new AcceptPartnerRequestCommand(request.Id));
+
+        Assert.False(result.IsSuccess);
+    }
+
+    /// <summary>A decline stores the answer time; the sender is then refused for the gym's wait and may ask again after it.</summary>
+    [Fact]
+    public async Task A_decline_starts_the_wait_for_the_sender()
+    {
+        var gym = await SeedGymAsync(waitDays: 14);
+        var sender = await SeedMemberAsync(gym.Id, "Sender");
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var request = await SeedRequestAsync(gym.Id, sender.Id, me.Id, TrainTogetherStatus.Pending);
+
+        var declined = await AsAsync(me, gym.Id, new DeclinePartnerRequestCommand(request.Id));
+
+        Assert.True(declined.IsSuccess, declined.Error.Code);
+        Assert.Equal(PartnerRequestStatus.Declined, declined.Value!.Status);
+        var stored = await ReadRequestAsync(request.Id);
+        Assert.Equal((TrainTogetherStatus.Declined, true), (stored.Status, stored.RespondedAt is not null));
+
+        var again = await SendAsync(sender, gym.Id, me.Id);
+        Assert.Equal("Partner.DeclineWaitActive", again.Error.Code);
+    }
+
+    /// <summary>A cancel frees the pair at once: no decline wait, and the sender can send a new request.</summary>
+    [Fact]
+    public async Task A_cancel_leaves_no_wait()
+    {
+        var gym = await SeedGymAsync();
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var target = await SeedMemberAsync(gym.Id, "Target");
+        var request = await SeedRequestAsync(gym.Id, me.Id, target.Id, TrainTogetherStatus.Pending);
+
+        var cancelled = await AsAsync(me, gym.Id, new CancelPartnerRequestCommand(request.Id));
+
+        Assert.True(cancelled.IsSuccess, cancelled.Error.Code);
+        Assert.Equal(PartnerRequestStatus.Cancelled, cancelled.Value!.Status);
+        Assert.Null((await ReadRequestAsync(request.Id)).RespondedAt);
+        Assert.True((await SendAsync(me, gym.Id, target.Id)).IsSuccess);
+    }
+
+    /// <summary>A request that is answered, cancelled or past its expiry cannot be answered again (409); an expired one is marked Expired.</summary>
+    [Fact]
+    public async Task A_request_that_is_not_waiting_cannot_be_answered()
+    {
+        var gym = await SeedGymAsync();
+        var sender = await SeedMemberAsync(gym.Id, "Sender");
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var declined = await SeedRequestAsync(gym.Id, sender.Id, me.Id, TrainTogetherStatus.Declined, respondedAt: DateTimeOffset.UtcNow);
+        var expired = await SeedRequestAsync(gym.Id, me.Id, sender.Id, TrainTogetherStatus.Pending, expiresAt: DateTimeOffset.UtcNow.AddMinutes(-1));
+        var expiredIn = await SeedRequestAsync(gym.Id, sender.Id, me.Id, TrainTogetherStatus.Cancelled);
+
+        Assert.Equal("Partner.RequestNotPending", (await AsAsync(me, gym.Id, new AcceptPartnerRequestCommand(declined.Id))).Error.Code);
+        Assert.Equal("Partner.RequestNotPending", (await AsAsync(me, gym.Id, new DeclinePartnerRequestCommand(expiredIn.Id))).Error.Code);
+        Assert.Equal("Partner.RequestNotPending", (await AsAsync(me, gym.Id, new CancelPartnerRequestCommand(expired.Id))).Error.Code);
+        Assert.Equal(TrainTogetherStatus.Expired, (await ReadRequestAsync(expired.Id)).Status);
+
+        var late = await SeedRequestAsync(gym.Id, sender.Id, me.Id, TrainTogetherStatus.Pending, expiresAt: DateTimeOffset.UtcNow.AddMinutes(-1));
+        Assert.Equal("Partner.RequestNotPending", (await AsAsync(me, gym.Id, new AcceptPartnerRequestCommand(late.Id))).Error.Code);
+        await using var db = SeedDb();
+        Assert.False(await db.Partnerships.IgnoreQueryFilters().AnyAsync(p => p.WorkspaceId == gym.Id));
+    }
+
+    /// <summary>A sender who left the gym cannot be accepted: 404 Member.NotFound, nothing is created and the request stays waiting.</summary>
+    [Fact]
+    public async Task Accepting_a_member_who_left_is_refused()
+    {
+        var gym = await SeedGymAsync();
+        var sender = await SeedMemberAsync(gym.Id, "Gone", status: MembershipStatus.Left);
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var request = await SeedRequestAsync(gym.Id, sender.Id, me.Id, TrainTogetherStatus.Pending);
+
+        var result = await AsAsync(me, gym.Id, new AcceptPartnerRequestCommand(request.Id));
+
+        Assert.Equal("Member.NotFound", result.Error.Code);
+        Assert.Equal(TrainTogetherStatus.Pending, (await ReadRequestAsync(request.Id)).Status);
+    }
+
+    /// <summary>Two parallel answers to one request: exactly one wins, and an accept that loses leaves no partnership behind.</summary>
+    [Fact]
+    public async Task Parallel_answers_have_one_winner()
+    {
+        var gym = await SeedGymAsync();
+        var sender = await SeedMemberAsync(gym.Id, "Sender");
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var request = await SeedRequestAsync(gym.Id, sender.Id, me.Id, TrainTogetherStatus.Pending);
+
+        var results = await Task.WhenAll(
+            Task.Run(async () => (await AsAsync(me, gym.Id, new AcceptPartnerRequestCommand(request.Id))).IsSuccess),
+            Task.Run(async () => (await AsAsync(me, gym.Id, new DeclinePartnerRequestCommand(request.Id))).IsSuccess),
+            Task.Run(async () => (await AsAsync(sender, gym.Id, new CancelPartnerRequestCommand(request.Id))).IsSuccess));
+
+        Assert.Equal(1, results.Count(ok => ok));
+        var stored = await ReadRequestAsync(request.Id);
+        await using var db = SeedDb();
+        var partnerships = await db.Partnerships.IgnoreQueryFilters().CountAsync(p => p.WorkspaceId == gym.Id);
+        Assert.Equal(stored.Status == TrainTogetherStatus.Accepted ? 1 : 0, partnerships);
+    }
+
+    /// <summary>The feature switch closes accept, decline and cancel like it closes sending.</summary>
+    [Fact]
+    public async Task Answering_needs_the_feature_switch()
+    {
+        var gym = await SeedGymAsync();
+        var sender = await SeedMemberAsync(gym.Id, "Sender");
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var request = await SeedRequestAsync(gym.Id, sender.Id, me.Id, TrainTogetherStatus.Pending);
+        await SetPlatformFeatureAsync(FeatureRegistry.Keys.GymTrainTogether, false);
+        try
+        {
+            Assert.Equal("Feature.Disabled", (await AsAsync(me, gym.Id, new AcceptPartnerRequestCommand(request.Id))).Error.Code);
+            Assert.Equal("Feature.Disabled", (await AsAsync(me, gym.Id, new DeclinePartnerRequestCommand(request.Id))).Error.Code);
+            Assert.Equal("Feature.Disabled", (await AsAsync(sender, gym.Id, new CancelPartnerRequestCommand(request.Id))).Error.Code);
+        }
+        finally
+        {
+            await ResetFeatureSwitchesAsync();
+        }
     }
 }
