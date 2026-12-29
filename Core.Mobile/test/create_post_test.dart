@@ -507,7 +507,7 @@ void main() {
       final server = FakeServer()..off = {FeatureKeys.social};
       final c = await open(tester, server);
       expect(c.read(routerProvider).state.uri.path, AppRoutes.home);
-      expect(find.text('Your story'), findsNothing);
+      expect(find.text('Share a workout win or club update...'), findsNothing);
     });
 
     testWidgets('an open page closes when the social feed is off', (

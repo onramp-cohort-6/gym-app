@@ -220,6 +220,8 @@
   "homeEmptyTitle": "لا منشورات بعد",
   "homeEmptyMessage": "ستظهر هنا منشورات ناديك ومقاطع الريلز.",
   "homeLoadMoreFailed": "تعذّر تحميل المزيد من المنشورات.",
+  "homeCreatePostPrompt": "شارك إنجازًا في تمرينك أو خبرًا من النادي...",
+  "homeCreatePostButton": "نشر",
   "homeYourStory": "قصتك",
   "homeYourStoryAdd": "أضف إلى قصتك",
   "homeStoryNew": "{name}، قصة جديدة",
