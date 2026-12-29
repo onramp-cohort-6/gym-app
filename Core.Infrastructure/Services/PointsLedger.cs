@@ -211,7 +211,7 @@ public sealed class PointsLedger(CoreDbContext dbContext) : IPointsLedger
 
             var transactionId = Guid.NewGuid();
             var inserted = await InsertLedgerRowAsync(connection, transaction, transactionId, request.WorkspaceId, request.UserId, -request.Points,
-                null, null, request.Reason, request.Note, null, request.SourceType, request.SourceId, null,
+                null, null, request.Reason, request.Note, null, request.SourceType, request.SourceId, request.AwardedByUserId,
                 request.IdempotencyKey, request.OccurredAt, cancellationToken);
             if (!inserted)
             {

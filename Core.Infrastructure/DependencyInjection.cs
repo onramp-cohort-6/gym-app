@@ -63,6 +63,7 @@ public static class DependencyInjection
         services.AddScoped<IShopRepository, ShopRepository>();
         services.AddScoped<IMediaUrlResolver, MediaUrlResolver>();
         services.AddScoped<IPointsQueryRepository, PointsQueryRepository>();
+        services.AddScoped<IPointAdminRepository, PointAdminRepository>();
         services.Configure<ContactOptions>(configuration.GetSection(ContactOptions.SectionName));
         services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();

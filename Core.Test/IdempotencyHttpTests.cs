@@ -98,7 +98,7 @@ public sealed class IdempotencyHttpTests(PgContainerFixture pg) : IntegrationTes
 
         Assert.All(actions, m => Assert.NotNull(m.GetCustomAttribute<IdempotentAttribute>()));
         Assert.Equal(
-            ["BookingsController.Create", "CheckInsController.CheckIn", "MemberPointsStubsController.Adjust",
+            ["BookingsController.Create", "CheckInsController.CheckIn", "GymMemberPointsController.Adjust",
              "PaymentsStubsController.Record", "ShopReservationsStubsController.Reserve"],
             actions.Select(m => $"{m.DeclaringType!.Name}.{m.Name}").Order());
     }
