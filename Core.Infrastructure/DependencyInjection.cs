@@ -69,6 +69,7 @@ public static class DependencyInjection
         services.AddScoped<IGymTimeZoneProvider, GymTimeZoneProvider>();
         services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
         services.AddScoped<ISocialFeedRepository, SocialFeedRepository>();
+        services.AddScoped<IContentModerationRepository, ContentModerationRepository>();
         services.AddScoped<IPostRepository, PostRepository>();
         services.AddScoped<IMediaProcessor, MediaProcessor>();
         services.AddScoped<IVideoProcessor, FfmpegVideoProcessor>();
