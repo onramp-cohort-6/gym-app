@@ -12,7 +12,7 @@ namespace Core.Api.Controllers.Gym;
 using Core.Application.Common.Paging;
 
 /// <summary>
-/// M11 knowledge base of the session gym (contract "M11 Knowledge base"). Stubs. Every route needs knowledge.manage.
+/// The M11 knowledge routes still stubbed; the others are in <see cref="KnowledgeController"/>. Every route needs knowledge.manage.
 /// </summary>
 [ApiController]
 [Route("api/v1/knowledge")]
@@ -20,30 +20,6 @@ using Core.Application.Common.Paging;
 [GymModule(GymModuleTag.M11)]
 public sealed class KnowledgeStubsController : ControllerBase
 {
-    /// <summary>Documents, offset page: title, source type, language, status, indexed at. Needs knowledge.manage.</summary>
-    [HttpGet("documents")]
-    [Stub]
-    [ProducesResponseType<BaseResponse<PagedResponse<KnowledgeDocumentRowDto>>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<PagedResponse<KnowledgeDocumentRowDto>>> GetDocuments(
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] string? search = null, [FromQuery] KnowledgeDocumentStatus? status = null) =>
-        this.StubOk(StubPaging.Offset(
-            KnowledgeSamples.Documents.Where(d => (search is null || d.Title.Contains(search, StringComparison.OrdinalIgnoreCase)) && (status is null || d.Status == status))
-                .Select(KnowledgeSamples.Row).ToList(), page, pageSize));
-
-    /// <summary>Add a document: text (title, content, language) or PDF (mediaAssetId). Needs knowledge.manage.</summary>
-    [HttpPost("documents")]
-    [Stub]
-    [ProducesResponseType<BaseResponse<KnowledgeDocumentDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<KnowledgeDocumentDto>> Create([FromBody] CreateKnowledgeDocumentRequest request) =>
-        this.StubOk(new KnowledgeDocumentDto(Guid.Parse("6a1d0011-0001-4000-8000-0000000000ff"), request.Title, request.SourceType, request.Language,
-            request.Content, request.MediaAssetId, KnowledgeDocumentStatus.Indexing, null, 0));
-
-    /// <summary>One document with its chunk count. Needs knowledge.manage.</summary>
-    [HttpGet("documents/{id:guid}")]
-    [Stub]
-    [ProducesResponseType<BaseResponse<KnowledgeDocumentDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<KnowledgeDocumentDto>> GetDocument(Guid id) => this.StubOk(Find(id));
-
     /// <summary>Update a document; re-indexes only when the content hash changes. Needs knowledge.manage.</summary>
     [HttpPut("documents/{id:guid}")]
     [Stub]
