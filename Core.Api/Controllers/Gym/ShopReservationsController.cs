@@ -4,6 +4,9 @@ using Core.Api.Idempotency;
 using Core.Api.OpenApi;
 using Core.Application.Features.Shop.Commands.CancelShopReservation;
 using Core.Application.Features.Shop.Commands.CreateShopReservation;
+using Core.Application.Features.Shop.Commands.FulfilShopReservation;
+using Core.Application.Features.Shop.Queries.GetShopReservations;
+using Core.Domain.Identity;
 using Core.Application.Features.Shop.Contracts;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -11,7 +14,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Core.Api.Controllers.Gym;
 
-/// <summary>M6 shop reservations: a member reserves a product (contract "M6 Gym shop"). Cancel is a member action for now; the counter routes are still stubs.</summary>
+/// <summary>M6 shop reservations: a member reserves a product (contract "M6 Gym shop"). the counter queue, fulfil and cancel.</summary>
 [ApiController]
 [Route("api/v1/shop/reservations")]
 [Authorize]
@@ -27,9 +30,25 @@ public sealed class ShopReservationsController(IMediator mediator) : ControllerB
         CancellationToken cancellationToken) =>
         this.ToActionResult(await mediator.Send(new CreateShopReservationCommand(request), cancellationToken));
 
-    /// <summary>Cancel my own reservation when the product allows it: the stock goes back and the points paid are returned.</summary>
+    /// <summary>Cancel a reservation: a member their own when the product allows it, staff with shop.fulfil any. Stock goes back and points paid are returned.</summary>
     [HttpPost("{id:guid}/cancel")]
     [ProducesResponseType<BaseResponse<ReservationCancelledDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken) =>
         this.ToActionResult(await mediator.Send(new CancelShopReservationCommand(id), cancellationToken));
+
+    /// <summary>Offset page of the gym's reservations for the counter, open ones first. <c>shop.fulfil</c>.</summary>
+    [HttpGet]
+    [Authorize(Policy = PermissionCatalog.Policies.ShopFulfil)]
+    [ProducesResponseType<BaseResponse<PagedResponse<StaffReservationDto>>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetReservations(
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] ReservationStatus? status = null,
+        CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await mediator.Send(new GetShopReservationsQuery(status, page, pageSize), cancellationToken));
+
+    /// <summary>Hand the reservation over at the counter; the member is told. <c>shop.fulfil</c>.</summary>
+    [HttpPost("{id:guid}/fulfil")]
+    [Authorize(Policy = PermissionCatalog.Policies.ShopFulfil)]
+    [ProducesResponseType<BaseResponse<ReservationFulfilledDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Fulfil(Guid id, CancellationToken cancellationToken) =>
+        this.ToActionResult(await mediator.Send(new FulfilShopReservationCommand(id), cancellationToken));
 }

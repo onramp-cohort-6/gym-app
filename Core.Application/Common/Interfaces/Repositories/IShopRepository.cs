@@ -10,6 +10,12 @@ public sealed record ShopItemWithPhoto(ShopItem Item, MediaAsset? Photo);
 /// <summary>A reservation with its product and the product's photo asset (null when it has none).</summary>
 public sealed record ShopReservationWithItem(ShopReservation Reservation, ShopItem Item, MediaAsset? Photo);
 
+/// <summary>A reservation for the counter queue: the product, its photo, and the names behind the member and the staff member who handled it (each null when unknown).</summary>
+public sealed record StaffReservationRow(
+    ShopReservation Reservation, ShopItem Item, MediaAsset? Photo,
+    string? MemberFirstName, string? MemberLastName, string? MemberUsername,
+    string? HandlerFirstName, string? HandlerLastName, string? HandlerUsername);
+
 /// <summary>Shop categories and products of the session gym. Subject to the tenancy filter: only the session gym is visible.</summary>
 public interface IShopRepository
 {
@@ -72,6 +78,16 @@ public interface IShopRepository
     /// longer Reserved (nothing changed), so a cancel racing a fulfil or the expiry job has exactly one winner.
     /// </summary>
     Task<bool> TryCancelReservationAsync(Guid id, Guid? handledByUserId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// One offset page of the gym's reservations for the counter, optionally one status. Open (Reserved) ones come first, oldest
+    /// first, so the queue is worked in order; the rest follow, newest first.
+    /// </summary>
+    Task<(List<StaffReservationRow> Rows, int TotalCount)> ListStaffReservationsAsync(
+        ShopReservationStatus? status, PageRequest page, CancellationToken cancellationToken = default);
+
+    /// <summary>Moves a Reserved reservation to Collected with one conditional UPDATE. False when it is no longer Reserved (nothing changed).</summary>
+    Task<bool> TryFulfilReservationAsync(Guid id, Guid handledByUserId, DateTimeOffset now, CancellationToken cancellationToken = default);
 
     /// <summary>Puts <paramref name="quantity"/> units back with one UPDATE. A product that does not track stock is not changed.</summary>
     Task ReturnStockAsync(Guid itemId, int quantity, DateTimeOffset now, CancellationToken cancellationToken = default);
