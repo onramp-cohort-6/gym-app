@@ -1,0 +1,16 @@
+# Cancels your own pending join. 404 JoinRequest.NotFound, 409 JoinRequest.NotPending.
+meta {
+  name: Cancel Join Request
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/me/join-requests/{{joinRequestId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

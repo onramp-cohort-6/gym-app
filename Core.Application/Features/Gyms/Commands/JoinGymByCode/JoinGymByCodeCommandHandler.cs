@@ -13,6 +13,7 @@ public sealed class JoinGymByCodeCommandHandler(
     IGymRepository gymRepository,
     IWorkspaceRepository workspaceRepository,
     IWorkspaceMembershipRepository workspaceMembershipRepository,
+    IGymBlockRepository blocks,
     IActivityLogService activityLogService) : IRequestHandler<JoinGymByCodeCommand, Result<JoinGymResult>>
 {
     private static readonly Error AlreadyMember = Error.Conflict("Gym.AlreadyMember", "You already have a membership in this gym.");
@@ -29,63 +30,61 @@ public sealed class JoinGymByCodeCommandHandler(
         if (caller.IsApiKey || caller.IsSupportSession)
             return Result<JoinGymResult>.Failure(Error.Forbidden("Gym.JoinNotAllowed", "This credential cannot join a gym."));
 
-        var settings = await gymRepository.GetByJoinCodeAsync(JoinCodes.Normalize(request.Code), cancellationToken);
-        if (settings is null || !settings.JoinCodeActive)
+        var target = await gymRepository.FindJoinTargetAsync(JoinCodes.Normalize(request.Code), cancellationToken);
+        // A gym that switched code joining off refuses member codes too.
+        if (target?.Settings is not { JoinCodeActive: true } settings)
             return Result<JoinGymResult>.Failure(InvalidCode);
 
         var workspace = await workspaceRepository.GetByIdAsync(settings.WorkspaceId, cancellationToken);
         if (workspace is null || !workspace.IsUsable || !workspace.IsGym)
             return Result<JoinGymResult>.Failure(InvalidCode);
 
+        // Under the lock of this person in this gym, so a block cannot slip between its check and the new row.
+        var pending = settings.JoinRequiresApproval;
+        var outcome = await blocks.RunExclusiveAsync<(GymMemberStatus Status, WorkspaceMembership? Created)>(
+            workspace.Id, caller.UserId, lockUserRequests: false,
+            () => AddAsync(caller.UserId, workspace.Id, pending, target.ReferrerUserId, cancellationToken), cancellationToken);
+        if (!outcome.IsSuccess)
+            return Result<JoinGymResult>.Failure(outcome.Error);
+
+        if (outcome.Value.Created is { } membership)
+            await NewGymMembership.LogAsync(activityLogService, membership, cancellationToken);
+
+        return Result<JoinGymResult>.Success(new JoinGymResult(workspace.Id, outcome.Value.Status));
+    }
+
+    private async Task<Result<(GymMemberStatus, WorkspaceMembership?)>> AddAsync(
+        Guid userId, Guid gymId, bool pending, Guid? referredByUserId, CancellationToken cancellationToken)
+    {
+        static Result<(GymMemberStatus, WorkspaceMembership?)> Ok(GymMemberStatus status, WorkspaceMembership? created) =>
+            Result<(GymMemberStatus, WorkspaceMembership?)>.Success((status, created));
+        static Result<(GymMemberStatus, WorkspaceMembership?)> Refuse(Error error) =>
+            Result<(GymMemberStatus, WorkspaceMembership?)>.Failure(error);
+
         // One Pending or Active membership per person per gym. A Rejected or Left person asks again with a NEW row, so
         // the old rows stay as history (ER v4.2).
-        var existing = await workspaceMembershipRepository.GetAsync(caller.UserId, workspace.Id, cancellationToken);
+        var existing = await workspaceMembershipRepository.GetAsync(userId, gymId, cancellationToken);
         if (existing is { Status: MembershipStatus.Active })
-            return Result<JoinGymResult>.Failure(AlreadyMember);
+            return Refuse(AlreadyMember);
 
         // Someone already waiting who joins again gets the same answer as the first time: nothing is written (no new row,
         // no new log entry, JoinedAt unchanged), so nobody gains or loses a place in the queue. This holds even if the gym
         // has turned approval off since: they stay Pending until staff decide.
         if (existing is { Status: MembershipStatus.Pending })
-            return Result<JoinGymResult>.Success(new JoinGymResult(workspace.Id, GymMemberStatus.Pending));
+            return Ok(GymMemberStatus.Pending, null);
 
-        var pending = settings.JoinRequiresApproval;
-        var now = DateTimeOffset.UtcNow;
+        // A blocked person gets the answer of a wrong code.
+        if (await blocks.IsBlockedAsync(gymId, userId, cancellationToken))
+            return Refuse(InvalidCode);
 
-        var membership = new WorkspaceMembership
-        {
-            Id = Guid.NewGuid(),
-            UserId = caller.UserId,
-            WorkspaceId = workspace.Id,
-            RoleId = GymDefaults.JoinRoleId,
-            Status = pending ? MembershipStatus.Pending : MembershipStatus.Active,
-            IsActive = !pending,
-            JoinedAt = now,
-        };
-        workspaceMembershipRepository.Add(membership);
+        var (membership, created) = await NewGymMembership.CreateAsync(
+            workspaceMembershipRepository, gymRepository, userId, gymId, pending, JoinSource.Code, referredByUserId, cancellationToken);
 
-        // A child row carries the same WorkspaceId as its parent.
-        gymRepository.Add(new MemberProfile { WorkspaceMembershipId = membership.Id, WorkspaceId = workspace.Id });
+        // Only a path without this lock (a staff add, an invite) can have won here. If it left a waiting request, this
+        // one is "waiting" too; else 409.
+        if (!created)
+            return membership is { Status: MembershipStatus.Pending } ? Ok(GymMemberStatus.Pending, null) : Refuse(AlreadyMember);
 
-        // Two joins at once by the same person: the partial unique index lets exactly one row in.
-        if (!await workspaceMembershipRepository.TrySaveNewMembershipAsync(cancellationToken))
-        {
-            // The other request won. If it left a waiting request, this one is "waiting" too; if it made the person Active, 409.
-            var winner = await workspaceMembershipRepository.GetAsync(caller.UserId, workspace.Id, cancellationToken);
-            return winner is { Status: MembershipStatus.Pending }
-                ? Result<JoinGymResult>.Success(new JoinGymResult(workspace.Id, GymMemberStatus.Pending))
-                : Result<JoinGymResult>.Failure(AlreadyMember);
-        }
-
-        await activityLogService.LogAsync(
-            userId: caller.UserId,
-            workspaceId: workspace.Id,
-            entityType: "Gym",
-            entityId: workspace.Id,
-            action: "Joined",
-            metadata: $"{{\"status\":\"{membership.Status}\"}}",
-            cancellationToken: cancellationToken);
-
-        return Result<JoinGymResult>.Success(new JoinGymResult(workspace.Id, pending ? GymMemberStatus.Pending : GymMemberStatus.Active));
+        return Ok(pending ? GymMemberStatus.Pending : GymMemberStatus.Active, membership);
     }
 }

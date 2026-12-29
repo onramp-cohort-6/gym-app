@@ -1,0 +1,12 @@
+# Public. The profile of a listed gym; 404 Directory.GymNotFound.
+meta {
+  name: Get Directory Gym
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/directory/gyms/{{gymId}}
+  body: none
+  auth: none
+}

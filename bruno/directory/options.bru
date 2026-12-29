@@ -1,0 +1,12 @@
+# Public. The fixed city and amenity lists. 60 requests a minute per address over the directory routes.
+meta {
+  name: Get Directory Options
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/directory/options
+  body: none
+  auth: none
+}

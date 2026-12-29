@@ -22,5 +22,7 @@ public sealed record Error(
 
     public static Error Forbidden(string code, string message) => new(code, message, ErrorType.Forbidden, null);
 
+    public static Error TooManyRequests(string code, string message) => new(code, message, ErrorType.TooManyRequests, null);
+
     public static Error Failure(string code, string message) => new(code, message, ErrorType.Failure, null);
 }

@@ -238,7 +238,7 @@ erDiagram
 ```
 
 ## Module 1 - Identity, gyms, roles
-Starter tables plus NEW: GymSettings, GymPolicies, MemberProfiles, extra membership columns, and for gym discovery (M1.21) GymOpeningHours, GymAmenities and GymBlocks (GymBlocks not built yet). PushDevices, Workspace.TimeZone and Workspace.LogoUrl already exist in the starter.
+Starter tables plus NEW: GymSettings, GymPolicies, MemberProfiles, extra membership columns, and for gym discovery (M1.21) GymOpeningHours, GymAmenities and GymBlocks. PushDevices, Workspace.TimeZone and Workspace.LogoUrl already exist in the starter.
 
 ```mermaid
 erDiagram
@@ -1578,13 +1578,16 @@ erDiagram
    - **`DateOfBirth` (P.4).** The API treats it as a date (`ddMMyyyy`, `DateOnly`). The starter column `Users.DateOfBirth` stays `ddMMyyyy` text, so the starter is not changed.
 
 ## Gym discovery (M1.21, 2026-12-28)
-Built so far: the listing columns (M1.21-B), opening hours and amenities (M1.21-C). The rest is not built yet.
+Built so far: the listing columns (M1.21-B), opening hours and amenities (M1.21-C), the public directory, join requests, the request limits and `GymBlocks` (M1.23-C).
 
 1. **Listing** is four columns on `GymSettings` (`IsListed`, `City`, `Area`, `ShowPhone`). Address, description, phone and map location are the existing columns; the name and logo stay on `Workspace`.
 2. **Opening hours and amenities** are gym-wide: `GymOpeningHours` (several ranges per day, not derived from `SpaceHours`) and `GymAmenities`. The city and amenity lists live in code (`DirectoryCatalog`), not in tables.
 3. **Memberships.** `Status` adds `Cancelled` (the person withdrew a pending request; the row stays as history) and the new `JoinSource` column tells a directory request from a code join, for the request limits.
 4. **Blocks.** `GymBlocks` has one row per gym and person. It stops directory requests and code joins.
 5. The public directory reads across gyms, so it uses `ITenantScope.Bypass` with an explicit projection to the public fields.
+
+## SaaS billing (V2, not built)
+Gyms are the platform's paying customers. V2 records each gym's subscription (plan, status, paid-until date), see #665. It is separate from the membership plans and dues a gym charges its members (module 2). V1 has no billing, and the Billing tab is a placeholder.
 
 ## Still unknown (verify)
 - VPS size and domain.

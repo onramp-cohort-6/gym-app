@@ -56,5 +56,7 @@ class SessionNotifier extends Notifier<SessionState> {
   @override
   SessionState build() => initial;
 
+  SessionState get current => state;
+
   void set(SessionState session) => state = session;
 }

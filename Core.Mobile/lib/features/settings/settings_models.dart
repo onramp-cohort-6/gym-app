@@ -1,10 +1,14 @@
-/// The global account, shown on Account and security. Shaped like the profile
-/// of the starter's `GET /account/profile`.
+import 'package:gymhive/app/password_rules.dart';
+
+export 'package:gymhive/app/password_rules.dart' show PasswordRule;
+
+/// The global account, shown on Account and security: the starter's
+/// `GET /account/profile`, which carries no username.
 class AccountInfo {
-  const AccountInfo({required this.email, required this.username});
+  const AccountInfo({required this.email, required this.name});
 
   final String email;
-  final String username;
+  final String name;
 }
 
 /// One signed-in device. Shaped like the starter's `SessionResponse`
@@ -28,9 +32,12 @@ class SessionInfo {
 }
 
 /// Why changing the password failed.
-enum PasswordFailure { wrongCurrent, network }
+enum PasswordFailure { wrongCurrent, refused, offline, unknown }
 
 class PasswordException implements Exception {
-  const PasswordException(this.failure);
+  const PasswordException(this.failure, {this.rules = const {}});
   final PasswordFailure failure;
+
+  /// The rules the new password broke, when the server [PasswordFailure.refused] it.
+  final Set<PasswordRule> rules;
 }
