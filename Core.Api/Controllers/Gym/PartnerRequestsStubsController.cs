@@ -16,16 +16,6 @@ namespace Core.Api.Controllers.Gym;
 [GymModule(GymModuleTag.M8)]
 public sealed class PartnerRequestsStubsController : ControllerBase
 {
-    /// <summary>Ask a member to train together, with a suggested time (empty means my own times) and a message. Any member.</summary>
-    [HttpPost]
-    [Stub]
-    [StubErrors("Member.NotFound", "Partner.RequestPending", "Partner.DeclineWaitActive", "Partner.AlreadyPartners", "Partner.NotLooking",
-        "Partner.SelfRequest")]
-    [ProducesResponseType<BaseResponse<PartnerRequestCreatedDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<PartnerRequestCreatedDto>> Create([FromBody] CreatePartnerRequest request) =>
-        this.StubOk(new PartnerRequestCreatedDto(Guid.Parse("6a1d0008-0003-4000-8000-0000000000ff"), PartnerRequestStatus.Pending,
-            GymSamples.Now.AddDays(7)));
-
     /// <summary>Cursor page of my incoming or outgoing requests. Any member.</summary>
     [HttpGet]
     [Stub]

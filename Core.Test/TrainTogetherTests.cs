@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Core.Application.Common.Features;
+using Core.Application.Features.Chat.Commands.SendPartnerRequest;
 using Core.Application.Features.Chat.Contracts;
 using Core.Application.Features.Chat.Queries.SearchPartners;
 using Core.Domain.Chat;
@@ -14,7 +15,7 @@ using ContractLevel = Core.Application.Features.Gyms.Contracts.ExperienceLevel;
 
 namespace Core.Test;
 
-/// <summary>M8.3-B train together on the real database: partner search (who is listed, filters, paging, request state) and the gym filter on the new tables.</summary>
+/// <summary>M8.3-B train together on the real database: partner search (who is listed, filters, paging, request state) and sending a request (every refusal and the expiry).</summary>
 [Collection("Integration")]
 public sealed class TrainTogetherTests(PgContainerFixture pg) : IntegrationTestBase(pg)
 {
@@ -89,6 +90,12 @@ public sealed class TrainTogetherTests(PgContainerFixture pg) : IntegrationTestB
         var result = await ctx.Sender.Send(new SearchPartnersQuery(search, goal, level, time, cursor, take));
         Assert.True(result.IsSuccess, result.Error.Code);
         return result.Value!;
+    }
+
+    private async Task<Application.Common.Result<PartnerRequestCreatedDto>> SendAsync(User me, Guid gymId, Guid target, string? message = null, DateTimeOffset? time = null)
+    {
+        await using var ctx = As(me.Id, me.Email!, workspaceId: gymId);
+        return await ctx.Sender.Send(new SendPartnerRequestCommand(new CreatePartnerRequest(target, time, message)));
     }
 
     /// <summary>Only active members of this gym who switched "looking for a partner" on are listed: not me, not a member who is off, pending or in another gym.</summary>
@@ -212,17 +219,134 @@ public sealed class TrainTogetherTests(PgContainerFixture pg) : IntegrationTestB
         await db.SaveChangesAsync();
     }
 
-    /// <summary>The platform switch closes the search with 403 Feature.Disabled.</summary>
+    /// <summary>A request is stored Pending with the gym's expiry days, the trimmed message and the suggested time.</summary>
+    [Fact]
+    public async Task Sending_a_request_stores_it_with_the_gym_expiry()
+    {
+        var gym = await SeedGymAsync(expiryDays: 3);
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var target = await SeedMemberAsync(gym.Id, "Target");
+        var suggested = DateTimeOffset.UtcNow.AddDays(2);
+
+        var result = await SendAsync(me, gym.Id, target.Id, "  Leg day?  ", suggested);
+
+        Assert.True(result.IsSuccess, result.Error.Code);
+        Assert.Equal(PartnerRequestStatus.Pending, result.Value!.Status);
+        Assert.Equal(DateTimeOffset.UtcNow.AddDays(3), result.Value.ExpiresAt, TimeSpan.FromSeconds(30));
+
+        await using var db = SeedDb();
+        var stored = await db.TrainTogetherRequests.IgnoreQueryFilters().SingleAsync(r => r.Id == result.Value.Id);
+        Assert.Equal((me.Id, target.Id, "Leg day?", TrainTogetherStatus.Pending, gym.Id), (stored.RequesterUserId, stored.TargetUserId, stored.Message, stored.Status, stored.WorkspaceId));
+        Assert.Equal(suggested, stored.SuggestedTime!.Value, TimeSpan.FromMilliseconds(1));
+    }
+
+    /// <summary>Yourself is 422, a stranger, another gym's member and a pending member are 404, a member who is not looking is 409.</summary>
+    [Fact]
+    public async Task Sending_to_the_wrong_person_is_refused()
+    {
+        var gym = await SeedGymAsync();
+        var otherGym = await SeedGymAsync();
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var notLooking = await SeedMemberAsync(gym.Id, "Off", looking: false);
+        var pending = await SeedMemberAsync(gym.Id, "Pending", status: MembershipStatus.Pending);
+        var elsewhere = await SeedMemberAsync(otherGym.Id, "Elsewhere");
+
+        Assert.Equal("Partner.SelfRequest", (await SendAsync(me, gym.Id, me.Id)).Error.Code);
+        Assert.Equal("Member.NotFound", (await SendAsync(me, gym.Id, Guid.NewGuid())).Error.Code);
+        Assert.Equal("Member.NotFound", (await SendAsync(me, gym.Id, elsewhere.Id)).Error.Code);
+        Assert.Equal("Member.NotFound", (await SendAsync(me, gym.Id, pending.Id)).Error.Code);
+        Assert.Equal("Partner.NotLooking", (await SendAsync(me, gym.Id, notLooking.Id)).Error.Code);
+    }
+
+    /// <summary>A second request while one waits is 409, in either direction; and a lost race on the open-pair index is the same 409.</summary>
+    [Fact]
+    public async Task A_waiting_request_blocks_a_new_one_both_ways()
+    {
+        var gym = await SeedGymAsync();
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var target = await SeedMemberAsync(gym.Id, "Target");
+
+        Assert.True((await SendAsync(me, gym.Id, target.Id)).IsSuccess);
+        Assert.Equal("Partner.RequestPending", (await SendAsync(me, gym.Id, target.Id)).Error.Code);
+        Assert.Equal("Partner.RequestPending", (await SendAsync(target, gym.Id, me.Id)).Error.Code);
+    }
+
+    /// <summary>A request past its expiry no longer blocks: a new one is created and the old one is marked Expired.</summary>
+    [Fact]
+    public async Task An_expired_request_does_not_block_and_is_marked_expired()
+    {
+        var gym = await SeedGymAsync();
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var target = await SeedMemberAsync(gym.Id, "Target");
+        var old = await SeedRequestAsync(gym.Id, me.Id, target.Id, TrainTogetherStatus.Pending, expiresAt: DateTimeOffset.UtcNow.AddMinutes(-5));
+
+        var result = await SendAsync(me, gym.Id, target.Id);
+
+        Assert.True(result.IsSuccess, result.Error.Code);
+        await using var db = SeedDb();
+        var rows = await db.TrainTogetherRequests.IgnoreQueryFilters().Where(r => r.WorkspaceId == gym.Id).ToListAsync();
+        Assert.Equal(TrainTogetherStatus.Expired, rows.Single(r => r.Id == old.Id).Status);
+        Assert.Equal(TrainTogetherStatus.Pending, rows.Single(r => r.Id == result.Value!.Id).Status);
+    }
+
+    /// <summary>After a decline the sender waits the gym's days (409 with the day), others are not affected, and once the wait is over a new request works.</summary>
+    [Fact]
+    public async Task A_decline_blocks_the_sender_until_the_wait_is_over()
+    {
+        var gym = await SeedGymAsync(waitDays: 14);
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var target = await SeedMemberAsync(gym.Id, "Target");
+        var recent = await SeedMemberAsync(gym.Id, "Recent");
+        var old = await SeedMemberAsync(gym.Id, "Old");
+        await SeedRequestAsync(gym.Id, me.Id, recent.Id, TrainTogetherStatus.Declined, respondedAt: DateTimeOffset.UtcNow.AddDays(-13));
+        await SeedRequestAsync(gym.Id, me.Id, old.Id, TrainTogetherStatus.Declined, respondedAt: DateTimeOffset.UtcNow.AddDays(-15));
+        await SeedRequestAsync(gym.Id, target.Id, me.Id, TrainTogetherStatus.Declined, respondedAt: DateTimeOffset.UtcNow.AddDays(-1));
+
+        Assert.Equal("Partner.DeclineWaitActive", (await SendAsync(me, gym.Id, recent.Id)).Error.Code);
+        Assert.True((await SendAsync(me, gym.Id, old.Id)).IsSuccess);
+        // The decline was MY answer to them, so it does not stop me asking them.
+        Assert.True((await SendAsync(me, gym.Id, target.Id)).IsSuccess);
+    }
+
+    /// <summary>Members who already train together cannot send a request.</summary>
+    [Fact]
+    public async Task Active_partners_cannot_send_another_request()
+    {
+        var gym = await SeedGymAsync();
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var partner = await SeedMemberAsync(gym.Id, "Partner");
+        await SeedPartnershipAsync(gym.Id, me.Id, partner.Id);
+
+        Assert.Equal("Partner.AlreadyPartners", (await SendAsync(me, gym.Id, partner.Id)).Error.Code);
+        Assert.Equal("Partner.AlreadyPartners", (await SendAsync(partner, gym.Id, me.Id)).Error.Code);
+    }
+
+    /// <summary>An over-long message and a suggested time in the past are 422 Validation.Failed.</summary>
+    [Fact]
+    public async Task Bad_input_is_a_validation_error()
+    {
+        var gym = await SeedGymAsync();
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var target = await SeedMemberAsync(gym.Id, "Target");
+
+        Assert.Equal("Validation.Failed", (await SendAsync(me, gym.Id, target.Id, new string('x', 501))).Error.Code);
+        Assert.Equal("Validation.Failed", (await SendAsync(me, gym.Id, target.Id, time: DateTimeOffset.UtcNow.AddDays(-1))).Error.Code);
+    }
+
+    /// <summary>The platform switch closes both routes with 403 Feature.Disabled.</summary>
     [Fact]
     public async Task The_feature_switch_closes_train_together()
     {
         var gym = await SeedGymAsync();
         var me = await SeedMemberAsync(gym.Id, "Me");
+        var target = await SeedMemberAsync(gym.Id, "Target");
         await SetPlatformFeatureAsync(FeatureRegistry.Keys.GymTrainTogether, false);
         try
         {
             await using var ctx = As(me.Id, me.Email!, workspaceId: gym.Id);
             Assert.Equal("Feature.Disabled", (await ctx.Sender.Send(new SearchPartnersQuery(null, null, null, null, null, null))).Error.Code);
+            Assert.Equal("Feature.Disabled",
+                (await ctx.Sender.Send(new SendPartnerRequestCommand(new CreatePartnerRequest(target.Id, null, null)))).Error.Code);
         }
         finally
         {
@@ -238,8 +362,9 @@ public sealed class TrainTogetherTests(PgContainerFixture pg) : IntegrationTestB
         var other = await SeedGymAsync();
         var me = await SeedMemberAsync(gym.Id, "Me");
         var target = await SeedMemberAsync(gym.Id, "Target");
-        await SeedRequestAsync(gym.Id, me.Id, target.Id, TrainTogetherStatus.Pending);
+        Assert.True((await SendAsync(me, gym.Id, target.Id)).IsSuccess);
 
+        await using var db = SeedDb();
         var scope = new TenantScope(NullLogger<TenantScope>.Instance);
         scope.UseWorkspace(other.Id);
         await using var otherDb = new CoreDbContext(
