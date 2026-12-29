@@ -3,7 +3,7 @@ import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The four preference switches and the Save button.
+/// The preference switches and the Save button.
 class PreferencesForm extends StatefulWidget {
   const PreferencesForm({
     required this.initial,
@@ -34,7 +34,7 @@ class _PreferencesFormState extends State<PreferencesForm> {
       String title,
       String subtitle,
       bool value,
-      ValueChanged<bool> on,
+      ValueChanged<bool>? on,
     ) => SwitchListTile(
       contentPadding: EdgeInsetsDirectional.zero,
       title: Text(title),

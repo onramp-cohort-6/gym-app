@@ -1,4 +1,7 @@
+import 'package:gymhive/features/auth/gym_choice.dart';
 import 'package:gymhive/features/gym_switcher/gym_switcher_models.dart';
+import 'package:gymhive/infrastructure/api/auth_api.dart';
+import 'package:gymhive/infrastructure/api/gyms_api.dart';
 
 /// The calls the switcher needs: `GET /auth/my-workspaces` and
 /// `POST /auth/switch-workspace`.
@@ -7,62 +10,32 @@ abstract interface class GymSwitcherRepository {
   Future<void> switchTo(String workspaceId);
 }
 
-/// Stands in for the API: four demo gyms, one suspended and one waiting for approval. Switching
-/// changes which one is current, so the list reflects it when read again.
-class FakeGymSwitcherRepository implements GymSwitcherRepository {
-  FakeGymSwitcherRepository({
-    this.latency = const Duration(milliseconds: 600),
-    List<GymMembership>? gyms,
-  }) : _gyms =
-           gyms ??
-           const [
-             GymMembership(
-               workspaceId: 'g1',
-               workspaceName: 'Demo Gym One',
-               roleName: 'Member',
-               isCurrent: true,
-               isWorkspaceActive: true,
-             ),
-             GymMembership(
-               workspaceId: 'g2',
-               workspaceName: 'Demo Gym Two',
-               displayName: 'Demo Gym Two (Harbor)',
-               roleName: 'Member',
-               isCurrent: false,
-               isWorkspaceActive: true,
-             ),
-             GymMembership(
-               workspaceId: 'g3',
-               workspaceName: 'Demo Gym Three',
-               roleName: 'Member',
-               isCurrent: false,
-               isWorkspaceActive: false,
-             ),
-             GymMembership(
-               workspaceId: 'g4',
-               workspaceName: 'Demo Gym Four',
-               roleName: 'Member',
-               isCurrent: false,
-               isWorkspaceActive: true,
-               isPendingApproval: true,
-             ),
-           ];
+/// The switcher over the API. The list holds gyms only (never the Personal
+/// workspace). A gym the member still waits to join is marked pending: the
+/// server says so in `membershipStatus` (#539), and an answer without that
+/// field means every gym is an active membership.
+class RealGymSwitcherRepository implements GymSwitcherRepository {
+  RealGymSwitcherRepository(this._gyms, this._session);
 
-  final Duration latency;
-  List<GymMembership> _gyms;
+  final GymsApi _gyms;
+  final SessionApi _session;
 
   @override
-  Future<List<GymMembership>> myGyms() async {
-    await Future<void>.delayed(latency);
-    return List.unmodifiable(_gyms);
-  }
+  Future<List<GymMembership>> myGyms() async => [
+    for (final entry in await _gyms.myGymEntries())
+      if (isGymWorkspace(entry.gym))
+        GymMembership(
+          workspaceId: entry.gym.workspaceId,
+          workspaceName: entry.gym.workspaceName,
+          roleName: entry.gym.roleName,
+          isCurrent: entry.gym.isCurrent,
+          isWorkspaceActive: entry.gym.isWorkspaceActive,
+          isPendingApproval: entry.pending,
+          displayName: entry.gym.displayName,
+          logoUrl: entry.gym.logoUrl,
+        ),
+  ];
 
   @override
-  Future<void> switchTo(String workspaceId) async {
-    await Future<void>.delayed(latency);
-    _gyms = [
-      for (final gym in _gyms)
-        gym.copyWith(isCurrent: gym.workspaceId == workspaceId),
-    ];
-  }
+  Future<void> switchTo(String workspaceId) => _session.switchTo(workspaceId);
 }

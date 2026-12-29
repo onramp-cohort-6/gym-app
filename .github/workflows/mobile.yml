@@ -1,16 +1,16 @@
 # =============================================================================
-# Mobile app (Core.Mobile, Flutter): format check, analysis, tests, OpenAPI export.
+# Mobile app (Core.Mobile, Flutter): format check, analysis, tests, unsigned release build, OpenAPI export.
 #
-# Path filtered: it runs only when Core.Mobile or this file changes. The reverse also holds for pull
-# requests into development: the backend and client checks list their own paths, which do not include
+# Path filtered for pull requests: it runs only when Core.Mobile or this file changes. The reverse also holds for
+# pull requests into development: the backend and client checks list their own paths, which do not include
 # Core.Mobile, so a mobile-only change never starts them.
 #
 # Policy (same as the other checks):
-#   - Pull request into development: cheap. Format check and analysis only, no tests.
-#   - Pull request into stage and push to stage: full. Adds the tests and the OpenAPI export.
+#   - Pull request into development: cheap. Format check and analysis only.
+#   - Pull request into stage: adds the tests, the unsigned build and the OpenAPI export.
+#   - Push to stage: ci.yml calls this workflow (whatever changed), because the rc tag needs its result.
 #   - Nothing runs on push to development.
-# Core.Mobile does not exist yet: until it has a pubspec.yaml every job reports that and does nothing.
-# The Flutter version is not pinned yet (unknown, verify when the app is created): it follows the stable channel.
+# The Flutter version is the one pinned in Core.Mobile/.fvmrc.
 # =============================================================================
 name: Mobile
 
@@ -20,11 +20,8 @@ on:
     paths:
       - 'Core.Mobile/**'
       - '.github/workflows/mobile.yml'
-  push:
-    branches: [stage]
-    paths:
-      - 'Core.Mobile/**'
-      - '.github/workflows/mobile.yml'
+  # Push to stage: called by ci.yml.
+  workflow_call:
   # Manual run: regenerate the OpenAPI document for the Dart client.
   workflow_dispatch:
 
@@ -33,7 +30,8 @@ permissions:
 
 concurrency:
   group: mobile-${{ github.ref }}
-  cancel-in-progress: true
+  # A run on stage is never cancelled: its result decides the rc tag.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -57,11 +55,18 @@ jobs:
             echo "::notice::Core.Mobile/pubspec.yaml does not exist yet, nothing to check."
           fi
 
+      - name: Read the pinned Flutter version
+        if: steps.app.outputs.present == 'true'
+        id: flutter
+        working-directory: .
+        run: echo "version=$(jq -r .flutter Core.Mobile/.fvmrc)" >> "$GITHUB_OUTPUT"
+
       - name: Setup Flutter
         if: steps.app.outputs.present == 'true'
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
+          flutter-version: ${{ steps.flutter.outputs.version }}
           cache: true
 
       - name: Install dependencies
@@ -100,11 +105,18 @@ jobs:
             echo "::notice::Core.Mobile/pubspec.yaml does not exist yet, no tests to run."
           fi
 
+      - name: Read the pinned Flutter version
+        if: steps.app.outputs.present == 'true'
+        id: flutter
+        working-directory: .
+        run: echo "version=$(jq -r .flutter Core.Mobile/.fvmrc)" >> "$GITHUB_OUTPUT"
+
       - name: Setup Flutter
         if: steps.app.outputs.present == 'true'
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
+          flutter-version: ${{ steps.flutter.outputs.version }}
           cache: true
 
       - name: Install dependencies
@@ -114,6 +126,44 @@ jobs:
       - name: Test
         if: steps.app.outputs.present == 'true'
         run: flutter test
+
+  # Proves the release build works. No signing key exists here, so the APK is unsigned and is not kept.
+  build:
+    name: Unsigned release build
+    if: ${{ github.event_name != 'pull_request' || github.base_ref != 'development' }}
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Core.Mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Release lint fails on Java 17.
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Read the pinned Flutter version
+        id: flutter
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ steps.flutter.outputs.version }}
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build the release APK
+        run: flutter build apk --release
 
   openapi:
     name: OpenAPI export

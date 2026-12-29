@@ -4,7 +4,7 @@ import 'package:gymhive/features/auth/auth_repository.dart';
 
 /// Stands in for the API in tests only. Rules, so every state can be reached by hand:
 /// a password of `wrong-password` fails sign-in, the email `taken@example.com`
-/// and the username `taken` fail registration. Everything else succeeds.
+/// and the username `taken` fail registration, the code `000000` fails a reset. Everything else succeeds.
 /// Sign-in lands in the active gym, registration lands with no gym yet.
 class FakeAuthRepository implements AuthRepository {
   const FakeAuthRepository({this.latency = const Duration(milliseconds: 600)});
@@ -54,5 +54,13 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> requestPasswordReset(String email) async {
     await Future<void>.delayed(latency);
+  }
+
+  @override
+  Future<void> resetPassword(ResetPasswordRequest request) async {
+    await Future<void>.delayed(latency);
+    if (request.code == '000000') {
+      throw const AuthException(AuthFailure.invalidResetCode);
+    }
   }
 }

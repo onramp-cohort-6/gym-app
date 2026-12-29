@@ -12,7 +12,8 @@ public sealed class PreviewJoinQueryHandler(
     ICallerContextService callerContextService,
     IGymRepository gymRepository,
     IWorkspaceRepository workspaceRepository,
-    IWorkspaceMembershipRepository workspaceMembershipRepository) : IRequestHandler<PreviewJoinQuery, Result<JoinPreviewDto>>
+    IWorkspaceMembershipRepository workspaceMembershipRepository,
+    IGymBlockRepository blocks) : IRequestHandler<PreviewJoinQuery, Result<JoinPreviewDto>>
 {
     private static readonly Error InvalidCode = Error.NotFound("Gym.InvalidJoinCode", "This join code is not valid.");
 
@@ -27,8 +28,8 @@ public sealed class PreviewJoinQueryHandler(
         if (caller.IsApiKey || caller.IsSupportSession)
             return Result<JoinPreviewDto>.Failure(Error.Forbidden("Gym.JoinNotAllowed", "This credential cannot join a gym."));
 
-        var settings = await gymRepository.GetByJoinCodeAsync(JoinCodes.Normalize(request.Code), cancellationToken);
-        if (settings is null || !settings.JoinCodeActive)
+        var target = await gymRepository.FindJoinTargetAsync(JoinCodes.Normalize(request.Code), cancellationToken);
+        if (target?.Settings is not { JoinCodeActive: true } settings)
             return Result<JoinPreviewDto>.Failure(InvalidCode);
 
         var workspace = await workspaceRepository.GetByIdAsync(settings.WorkspaceId, cancellationToken);
@@ -40,8 +41,12 @@ public sealed class PreviewJoinQueryHandler(
         if (existing is { Status: MembershipStatus.Active or MembershipStatus.Pending })
             return Result<JoinPreviewDto>.Failure(Error.Conflict("Gym.AlreadyMember", "You already have a membership in this gym."));
 
+        // A blocked person gets the answer of a wrong code.
+        if (await blocks.IsBlockedAsync(workspace.Id, caller.UserId, cancellationToken))
+            return Result<JoinPreviewDto>.Failure(InvalidCode);
+
         var name = string.IsNullOrWhiteSpace(workspace.DisplayName) ? workspace.Name : workspace.DisplayName;
         return Result<JoinPreviewDto>.Success(new JoinPreviewDto(
-            name, workspace.LogoUrl, settings.Address, settings.Description, JoinCodeKind.Gym, settings.JoinRequiresApproval));
+            name, workspace.LogoUrl, settings.Address, settings.Description, target.ReferrerUserId is null ? JoinCodeKind.Gym : JoinCodeKind.Member, settings.JoinRequiresApproval));
     }
 }

@@ -1,0 +1,16 @@
+# checkin.manage. Blocked people of the session gym, newest first, offset page.
+meta {
+  name: List Blocked People
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/gyms/mine/blocks
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

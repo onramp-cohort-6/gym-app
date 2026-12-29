@@ -89,13 +89,16 @@ public sealed class KnowledgeDocument : AuditableEntity, IGymScoped
 /// <summary>One searchable piece of a knowledge document.</summary>
 public sealed class KnowledgeChunk : Entity, IGymScoped
 {
+    /// <summary>Vector size of the column (<c>baai/bge-m3</c>). A model of another size needs a migration.</summary>
+    public const int EmbeddingDimensions = 1024;
+
     public Guid WorkspaceId { get; set; }
     public Guid DocumentId { get; set; }
     public int ChunkIndex { get; set; }
     public string Content { get; set; } = null!;
     public int TokenCount { get; set; }
 
-    /// <summary>Stored as a pgvector column; the size is fixed by the embedding model (#154).</summary>
+    /// <summary>Stored as a pgvector column of <see cref="EmbeddingDimensions"/> entries.</summary>
     public float[] Embedding { get; set; } = null!;
 
     public string EmbeddingModel { get; set; } = null!;

@@ -32,6 +32,8 @@ class NotificationInboxRow {
 
     /// UTC timestamp, ddMMyyyy HH:mm:ss
     required this.expiresAt,
+    this.entityType,
+    this.entityId,
     this.additionalProperties = const {},
   });
 
@@ -84,6 +86,12 @@ class NotificationInboxRow {
   @JsonKey(required: true)
   final String? expiresAt;
 
+  @JsonKey(includeIfNull: false)
+  final String? entityType;
+
+  @JsonKey(includeIfNull: false)
+  final String? entityId;
+
   static const _knownKeys = <String>{
     "id",
     "notificationId",
@@ -98,6 +106,8 @@ class NotificationInboxRow {
     "isArchived",
     "deliveredAt",
     "expiresAt",
+    "entityType",
+    "entityId",
   };
 
   @JsonKey(

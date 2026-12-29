@@ -70,7 +70,8 @@ public sealed class GymMemberQueryRepository(
                     m.UserId, m.User.FirstName, m.User.LastName, m.User.Username, m.User.ProfilePicUrl, m.JoinedAt, m.Status,
                     dbContext.Users.Where(u => u.Id == m.ReferredByUserId).Select(u => ((u.FirstName ?? "") + " " + (u.LastName ?? "")).Trim()).FirstOrDefault(),
                     m.ApprovedAt,
-                    dbContext.Users.Where(u => u.Id == m.ApprovedByUserId).Select(u => ((u.FirstName ?? "") + " " + (u.LastName ?? "")).Trim()).FirstOrDefault()))
+                    dbContext.Users.Where(u => u.Id == m.ApprovedByUserId).Select(u => ((u.FirstName ?? "") + " " + (u.LastName ?? "")).Trim()).FirstOrDefault(),
+                    dbContext.GymBlocks.Any(b => b.WorkspaceId == m.WorkspaceId && b.UserId == m.UserId)))
                 .ToListAsync(cancellationToken);
             return (items, total);
         }
@@ -85,7 +86,9 @@ public sealed class GymMemberQueryRepository(
     {
         try
         {
-            return await Project(dbContext.WorkspaceMemberships.AsNoTracking().Where(m => m.WorkspaceId == workspaceId && m.UserId == userId)
+            // A withdrawn request never made the person anyone to this gym, so it is not shown to staff.
+            return await Project(dbContext.WorkspaceMemberships.AsNoTracking()
+                .Where(m => m.WorkspaceId == workspaceId && m.UserId == userId && m.Status != MembershipStatus.Cancelled)
                 // A user can hold old Rejected or Left rows next to the current one (ER v4.2): prefer Active, then
                 // Pending, then the newest history row.
                 .OrderBy(m => m.Status == MembershipStatus.Active ? 0 : m.Status == MembershipStatus.Pending ? 1 : 2)

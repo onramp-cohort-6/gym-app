@@ -1,3 +1,4 @@
+import 'package:gymhive/app/password_rules.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/auth/auth_models.dart';
 import 'package:gymhive/features/auth/gym_choice.dart';
@@ -7,10 +8,15 @@ import 'package:gymhive/infrastructure/api/gyms_api.dart';
 /// The auth calls the screens need. The app uses [RealAuthRepository]; the fake lives in the tests.
 abstract interface class AuthRepository {
   Future<AuthResult> signIn(SignInRequest request);
+
+  /// Creates the account and signs in to it.
   Future<AuthResult> signUp(SignUpRequest request);
 
-  /// Asks for a reset email. The API answers success for any account.
+  /// Asks for a reset code by email. The API answers success for any account.
   Future<void> requestPasswordReset(String email);
+
+  /// Chooses a new password with the emailed code. Signs nobody in.
+  Future<void> resetPassword(ResetPasswordRequest request);
 
   /// Opens the session kept from the last run: null when there is none or the API refused it. Throws
   /// [AuthException]: [AuthFailure.network] when it is worth trying again (no network, a gateway or "too many
@@ -31,7 +37,7 @@ abstract interface class AuthRepository {
   Future<AuthResult> reopenGym();
 }
 
-/// Sign-in against the real API. Sign-up and forgot password come with PR 2 of #498.
+/// The auth calls against the real API.
 class RealAuthRepository implements AuthRepository {
   RealAuthRepository(this._sessions, this._gyms);
 
@@ -87,12 +93,66 @@ class RealAuthRepository implements AuthRepository {
   Future<void> signOut() => _sessions.signOut();
 
   @override
-  Future<AuthResult> signUp(SignUpRequest request) =>
-      throw const AuthException(AuthFailure.failed);
+  Future<AuthResult> signUp(SignUpRequest request) async {
+    await _call(
+      () => _sessions.register(
+        email: request.email,
+        password: request.password,
+        firstName: request.firstName,
+        lastName: request.lastName,
+        username: request.username,
+      ),
+    );
+    // Registration gives no session: sign in with what was just chosen.
+    try {
+      return await signIn(
+        SignInRequest(identifier: request.email, password: request.password),
+      );
+    } on AuthException catch (error) {
+      if (error.failure == AuthFailure.emailVerificationRequired) rethrow;
+      throw const AuthException(AuthFailure.accountCreated);
+    }
+  }
 
   @override
   Future<void> requestPasswordReset(String email) =>
-      throw const AuthException(AuthFailure.failed);
+      _call(() => _sessions.forgotPassword(email));
+
+  @override
+  Future<void> resetPassword(ResetPasswordRequest request) => _call(
+    () => _sessions.resetPassword(
+      identifier: request.email,
+      code: request.code,
+      newPassword: request.newPassword,
+    ),
+  );
+
+  /// The calls made without a session: every refusal has its own meaning.
+  Future<void> _call(Future<void> Function() call) async {
+    try {
+      await call();
+    } on ApiException catch (error) {
+      final rules = brokenPasswordRules(error.fieldErrors);
+      if (rules.isNotEmpty) {
+        throw AuthException(AuthFailure.weakPassword, passwordRules: rules);
+      }
+      throw AuthException(switch (error.code) {
+        'Auth.EmailAlreadyExists' => AuthFailure.emailTaken,
+        'Username.Taken' => AuthFailure.usernameTaken,
+        'Username.Reserved' => AuthFailure.usernameReserved,
+        'Auth.SignUpClosed' => AuthFailure.signUpClosed,
+        'Auth.InvalidResetCode' => AuthFailure.invalidResetCode,
+        // Only the two reset calls can be switched off this way: the server has no email to send.
+        'Feature.Disabled' => AuthFailure.resetUnavailable,
+        _ when _namesUsername(error) => AuthFailure.usernameInvalid,
+        _ => _failure(error),
+      });
+    }
+  }
+
+  bool _namesUsername(ApiException error) => error.fieldErrors.values.any(
+    (messages) => messages.any((m) => m.startsWith('Username.Invalid')),
+  );
 
   /// Puts the session in the right gym and says which.
   Future<AuthResult> _openGym(
@@ -121,6 +181,10 @@ class RealAuthRepository implements AuthRepository {
   AuthFailure _failure(ApiException error) {
     if (error.kind == ApiFailureKind.network) return AuthFailure.network;
     if (error.status == 401) return AuthFailure.invalidCredentials;
+    if (error.status == 429) return AuthFailure.tooManyRequests;
+    if (error.code == 'Auth.EmailVerificationRequired') {
+      return AuthFailure.emailVerificationRequired;
+    }
     return AuthFailure.failed;
   }
 }

@@ -100,7 +100,8 @@ ENTRYPOINT ["./efbundle"]
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 
 # Same reason as the migrator stage: apply security updates newer than the base image.
-RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
+# ffmpeg (with ffprobe) checks and rewrites uploaded videos (FfmpegVideoProcessor).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 # Same as the migrator stage: the unused pebble binary from the base image carries fixable HIGH findings.
 RUN rm -f /usr/bin/pebble
 

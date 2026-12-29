@@ -42,6 +42,8 @@ public sealed class WorkspaceMembershipConfiguration : IEntityTypeConfiguration<
 
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired()
             .HasDefaultValue(MembershipStatus.Active);
+        builder.Property(x => x.JoinSource).HasConversion<string>().HasMaxLength(20).IsRequired()
+            .HasDefaultValue(JoinSource.Code);
         builder.Property(x => x.IsActive).IsRequired();
         builder.Property(x => x.JoinedAt).IsRequired();
         builder.Property(x => x.HideRequestedByMember).IsRequired().HasDefaultValue(false);

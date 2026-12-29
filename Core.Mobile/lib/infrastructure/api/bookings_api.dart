@@ -196,6 +196,16 @@ final bookingsApiProvider = Provider<BookingsApi>(
 /// When the next session starts, as a UTC [DateTime].
 extension NextSessionDates on NextSessionDto {
   DateTime get startsAtUtc => parseApiTimestamp(startsAt);
+
+  GymDate? get gymDate => switch (localDate) {
+    final date? => GymDate.parse(date),
+    null => null,
+  };
+
+  GymTime? get gymStartTime => switch (localStartTime) {
+    final time? => GymTime.parse(time),
+    null => null,
+  };
 }
 
 /// The session's times: UTC instants, and the gym-local day and start time.
