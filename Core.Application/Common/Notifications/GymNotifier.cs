@@ -36,6 +36,10 @@ public sealed class GymNotifier(
             .Select(s => s.Key).ToList();
         var pushUsers = switches.Where(s => s.Value.PushEnabled).Select(s => s.Key).ToList();
 
+        // A notice for people who may not be active members (a join decision, also a rejection) is stored without a gym:
+        // the inbox shows the session gym plus notices with no gym, and a rejected person can never switch into that gym.
+        Guid? storedWorkspaceId = notification.IncludeInactiveMembers ? null : notification.WorkspaceId;
+
         var now = DateTimeOffset.UtcNow;
         if (inAppUsers.Count > 0)
         {
@@ -51,12 +55,12 @@ public sealed class GymNotifier(
                 TargetScope = TargetScope.ByUser,
                 SentAt = now,
                 CreatedByUserId = Guid.Empty,
-                WorkspaceId = notification.WorkspaceId,
+                WorkspaceId = storedWorkspaceId,
             };
             notificationRepository.Add(row);
             var userRows = inAppUsers.Select(userId => new UserNotification
             {
-                Id = Guid.NewGuid(), NotificationId = row.Id, WorkspaceId = notification.WorkspaceId, UserId = userId, DeliveredAt = now,
+                Id = Guid.NewGuid(), NotificationId = row.Id, WorkspaceId = storedWorkspaceId, UserId = userId, DeliveredAt = now,
             }).ToList();
             notificationRepository.AddUserNotifications(userRows);
             await notificationRepository.SaveChangesAsync(ct);

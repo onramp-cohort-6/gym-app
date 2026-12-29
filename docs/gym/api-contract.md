@@ -549,7 +549,7 @@ Feature key: `notifications.inbox` for the inbox, `notifications.compose` for se
 
 The push and in-app switches belong to the profile settings (F03, #171).
 
-The inbox follows the session gym: `GET /notifications` (with `totalCount` and `unreadCount`), `GET /notifications/unread-count`, the count pushed after a notification is read, and `PUT /notifications/read-all` act on the member's notifications of the session gym plus those that belong to no gym (security alerts, platform messages), which show in every gym. After a switch to another gym, that gym's notifications show. Read, archive and delete by id still act on the caller's own notification, whatever its gym. Live events still go to all of the member's devices, so a badge can count another gym's new notification until the app reads the count again.
+The inbox follows the session gym: `GET /notifications` (with `totalCount` and `unreadCount`), `GET /notifications/unread-count`, the count pushed after a notification is read, and `PUT /notifications/read-all` act on the member's notifications of the session gym plus those that belong to no gym (security alerts, platform messages), which show in every gym. After a switch to another gym, that gym's notifications show. Read, archive and delete by id still act on the caller's own notification, whatever its gym. A join decision (including a rejection) is stored with no gym, so the person reads it from any gym. Live events and the count pushed after read-all or mark-read still go to all of the member's devices (read-all pushes 0), so a badge on a device in another gym can be wrong until the app reads the count again.
 
 ### M1 Staff shortcuts and member profile (F05, F03)
 

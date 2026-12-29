@@ -1,9 +1,15 @@
+using Core.Application;
+using Core.Application.Common.Interfaces;
+using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Notifications;
 using Core.Application.Features.Notifications.Commands.MarkAllNotificationsRead;
+using Core.Application.Features.Notifications.Commands.MarkNotificationRead;
 using Core.Application.Features.Notifications.Queries.GetNotifications;
 using Core.Application.Features.Notifications.Queries.GetUnreadCount;
 using Core.Domain.Identity;
 using Core.Domain.Notifications;
 using Core.Test.Infrastructure;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace Core.Test;
@@ -111,5 +117,43 @@ public sealed class NotificationGymScopedInboxTests(PgContainerFixture pg) : Int
         Assert.Equal(new[] { s.InB, s.NoGym }.Order(), page.Items.Select(i => i.NotificationId).Order());
         Assert.Equal(2, page.TotalCount);
         Assert.Equal(2, page.UnreadCount);
+    }
+
+    /// <summary>After mark-read in gym A the count (the value pushed to the member) is gym A's remaining unread, not gym B's.</summary>
+    [Fact]
+    public async Task Count_after_mark_read_follows_the_session_gym()
+    {
+        var s = await SeedAsync();
+        await using var ctx = As(s.UserId, s.Email, workspaceId: s.GymA);
+        Guid userNotificationId;
+        await using (var db = SeedDb())
+            userNotificationId = db.UserNotifications.Single(u => u.UserId == s.UserId && u.NotificationId == s.InA).Id;
+
+        Assert.True((await ctx.Sender.Send(new MarkNotificationReadCommand(userNotificationId))).IsSuccess);
+
+        Assert.Equal(1, (await ctx.Sender.Send(new GetUnreadCountQuery())).Value);
+    }
+
+    /// <summary>A person rejected by gym B (no longer a member there) still reads the rejection from gym A, because a join decision is stored without a gym.</summary>
+    [Fact]
+    public async Task A_rejected_person_reads_the_rejection_from_another_gym()
+    {
+        var s = await SeedAsync();
+        await using (var db = SeedDb())
+        {
+            var m = db.WorkspaceMemberships.Single(x => x.UserId == s.UserId && x.WorkspaceId == s.GymB);
+            m.IsActive = false;
+            m.Status = MembershipStatus.Rejected;
+            await db.SaveChangesAsync();
+        }
+
+        await using var ctx = As(s.UserId, s.Email, workspaceId: s.GymA);
+        await new GymNotifier(ctx.Get<IGymRepository>(), ctx.Get<INotificationRepository>(), ctx.Get<INotificationPusher>(),
+                ctx.Get<IPushDeliveryService>(), NullLogger<GymNotifier>.Instance)
+            .NotifyAsync(new GymNotification(s.GymB, [s.UserId], NotificationType.Info, "Request declined", "Not now.",
+                IncludeInactiveMembers: true));
+
+        var page = (await ctx.Sender.Send(new GetNotificationsQuery(null, null))).Value!;
+        Assert.Contains(page.Items, i => i.Title == "Request declined");
     }
 }
