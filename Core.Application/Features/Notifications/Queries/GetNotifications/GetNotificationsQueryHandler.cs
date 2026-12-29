@@ -28,7 +28,7 @@ public sealed class GetNotificationsQueryHandler(
         var now = DateTimeOffset.UtcNow;
 
         var (items, totalCount, unreadCount) = await queryRepository.GetInboxAsync(
-            callerResult.Value!.UserId, filter, request.Type, page, pageSize, now, cancellationToken);
+            callerResult.Value!.UserId, callerResult.Value!.WorkspaceId, filter, request.Type, page, pageSize, now, cancellationToken);
 
         var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
 

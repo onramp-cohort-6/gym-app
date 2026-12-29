@@ -13,6 +13,7 @@ public sealed class NotificationQueryRepository(CoreDbContext dbContext, ILogger
 {
     public async Task<(List<NotificationInboxRow> Items, int TotalCount, int UnreadCount)> GetInboxAsync(
         Guid userId,
+        Guid workspaceId,
         InboxFilter filter,
         NotificationType? type,
         int page,
@@ -25,6 +26,7 @@ public sealed class NotificationQueryRepository(CoreDbContext dbContext, ILogger
             var baseQuery = dbContext.UserNotifications
                 .AsNoTracking()
                 .Where(un => un.UserId == userId
+                    && (un.WorkspaceId == null || un.WorkspaceId == workspaceId)
                     && !un.Notification.IsDeleted
                     && (un.Notification.ExpiresAt == null || un.Notification.ExpiresAt > now));
 
@@ -43,6 +45,7 @@ public sealed class NotificationQueryRepository(CoreDbContext dbContext, ILogger
             var unreadCount = await dbContext.UserNotifications
                 .AsNoTracking()
                 .Where(un => un.UserId == userId
+                    && (un.WorkspaceId == null || un.WorkspaceId == workspaceId)
                     && !un.IsRead
                     && !un.IsArchived
                     && !un.Notification.IsDeleted
@@ -80,7 +83,7 @@ public sealed class NotificationQueryRepository(CoreDbContext dbContext, ILogger
         }
     }
 
-    public async Task<int> GetUnreadCountAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<int> GetUnreadCountAsync(Guid userId, Guid workspaceId, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -88,6 +91,7 @@ public sealed class NotificationQueryRepository(CoreDbContext dbContext, ILogger
             return await dbContext.UserNotifications
                 .AsNoTracking()
                 .Where(un => un.UserId == userId
+                    && (un.WorkspaceId == null || un.WorkspaceId == workspaceId)
                     && !un.IsRead
                     && !un.IsArchived
                     && !un.Notification.IsDeleted
