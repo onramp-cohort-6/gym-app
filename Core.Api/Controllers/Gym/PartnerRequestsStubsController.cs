@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Core.Api.Controllers.Gym;
 
-/// <summary>M8 train-together requests (contract "M8 Train together"). Stubs; receiver and sender rules are checked by the handler.</summary>
+/// <summary>M8 train-together requests (contract "M8 Train together"). Only the list is still a stub; accept, decline and cancel are in <c>PartnersController</c>.</summary>
 [ApiController]
 [Route("api/v1/partner-requests")]
 [Authorize]
@@ -25,26 +25,4 @@ public sealed class PartnerRequestsStubsController : ControllerBase
         [FromQuery] int? take = null) =>
         this.StubOk(StubPaging.Cursor(direction == PartnerRequestDirection.Incoming ? TrainTogetherSamples.Incoming : TrainTogetherSamples.Outgoing,
             cursor, take));
-
-    /// <summary>Accept a request; creates the partnership and its chat. Receiver only.</summary>
-    [HttpPost("{id:guid}/accept")]
-    [Stub]
-    [StubErrors("Partner.RequestNotFound", "Partner.RequestNotPending")]
-    [ProducesResponseType<BaseResponse<PartnerRequestAcceptedDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<PartnerRequestAcceptedDto>> Accept(Guid id) =>
-        this.StubOk(new PartnerRequestAcceptedDto(Guid.Parse("6a1d0008-0004-4000-8000-0000000000ff"), Guid.Parse("6a1d0008-0001-4000-8000-0000000000ff")));
-
-    /// <summary>Decline a request; the sender waits DeclineWaitDays before asking again. Receiver only.</summary>
-    [HttpPost("{id:guid}/decline")]
-    [Stub]
-    [StubErrors("Partner.RequestNotFound", "Partner.RequestNotPending")]
-    [ProducesResponseType<BaseResponse<PartnerRequestStateDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<PartnerRequestStateDto>> Decline(Guid id) => this.StubOk(new PartnerRequestStateDto(id, PartnerRequestStatus.Declined));
-
-    /// <summary>Withdraw my request. Sender only.</summary>
-    [HttpPost("{id:guid}/cancel")]
-    [Stub]
-    [StubErrors("Partner.RequestNotFound", "Partner.RequestNotPending")]
-    [ProducesResponseType<BaseResponse<PartnerRequestStateDto>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<PartnerRequestStateDto>> Cancel(Guid id) => this.StubOk(new PartnerRequestStateDto(id, PartnerRequestStatus.Cancelled));
 }

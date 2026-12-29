@@ -5,6 +5,9 @@ using Core.Api.Common.Mapping;
 using Core.Api.Common.Responses;
 using Core.Api.OpenApi;
 using Core.Application.Common.Paging;
+using Core.Application.Features.Chat.Commands.AcceptPartnerRequest;
+using Core.Application.Features.Chat.Commands.CancelPartnerRequest;
+using Core.Application.Features.Chat.Commands.DeclinePartnerRequest;
 using Core.Application.Features.Chat.Commands.SendPartnerRequest;
 using Core.Application.Features.Chat.Contracts;
 using Core.Application.Features.Chat.Queries.SearchPartners;
@@ -14,7 +17,7 @@ namespace Core.Api.Controllers.Gym;
 
 /// <summary>
 /// M8 train together (contract "M8 Train together", feature key <c>gym.trainTogether</c>): partner search and sending a request, any active
-/// member of the session gym. List, accept, decline and cancel are still in <c>PartnerRequestsStubsController</c> (#195).
+/// member of the session gym. Accept, decline and cancel answer a request (#195); the list is still in <c>PartnerRequestsStubsController</c>.
 /// </summary>
 [ApiController]
 [Authorize]
@@ -35,4 +38,22 @@ public sealed class PartnersController(IMediator mediator) : ControllerBase
     [ProducesResponseType<BaseResponse<PartnerRequestCreatedDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Create([FromBody] CreatePartnerRequest request, CancellationToken cancellationToken) =>
         this.ToActionResult(await mediator.Send(new SendPartnerRequestCommand(request), cancellationToken));
+
+    /// <summary>Accept a request: creates the partnership and its chat. Receiver only (another member's request is 404).</summary>
+    [HttpPost("api/v1/partner-requests/{id:guid}/accept")]
+    [ProducesResponseType<BaseResponse<PartnerRequestAcceptedDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Accept(Guid id, CancellationToken cancellationToken) =>
+        this.ToActionResult(await mediator.Send(new AcceptPartnerRequestCommand(id), cancellationToken));
+
+    /// <summary>Decline a request; the sender waits the gym's decline wait before asking again. Receiver only.</summary>
+    [HttpPost("api/v1/partner-requests/{id:guid}/decline")]
+    [ProducesResponseType<BaseResponse<PartnerRequestStateDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Decline(Guid id, CancellationToken cancellationToken) =>
+        this.ToActionResult(await mediator.Send(new DeclinePartnerRequestCommand(id), cancellationToken));
+
+    /// <summary>Withdraw my own request. Sender only.</summary>
+    [HttpPost("api/v1/partner-requests/{id:guid}/cancel")]
+    [ProducesResponseType<BaseResponse<PartnerRequestStateDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken) =>
+        this.ToActionResult(await mediator.Send(new CancelPartnerRequestCommand(id), cancellationToken));
 }

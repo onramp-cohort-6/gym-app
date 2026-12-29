@@ -111,4 +111,81 @@ public sealed class PartnerRepository(CoreDbContext dbContext) : IPartnerReposit
             return false;
         }
     }
+
+    public Task<TrainTogetherRequest?> GetRequestAsync(Guid requestId, CancellationToken cancellationToken = default)
+        => dbContext.TrainTogetherRequests.AsNoTracking().FirstOrDefaultAsync(r => r.Id == requestId, cancellationToken);
+
+    public async Task<bool> TryAnswerAsync(Guid requestId, TrainTogetherStatus status, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        DateTimeOffset? respondedAt = status is TrainTogetherStatus.Accepted or TrainTogetherStatus.Declined ? now : null;
+        var changed = await dbContext.TrainTogetherRequests
+            .Where(r => r.Id == requestId && r.Status == TrainTogetherStatus.Pending && r.ExpiresAt > now)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(r => r.Status, status)
+                .SetProperty(r => r.RespondedAt, respondedAt)
+                .SetProperty(r => r.UpdatedAt, now), cancellationToken);
+        return changed == 1;
+    }
+
+    public Task MarkExpiredAsync(Guid requestId, DateTimeOffset now, CancellationToken cancellationToken = default)
+        => dbContext.TrainTogetherRequests
+            .Where(r => r.Id == requestId && r.Status == TrainTogetherStatus.Pending && r.ExpiresAt <= now)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, TrainTogetherStatus.Expired).SetProperty(r => r.UpdatedAt, now), cancellationToken);
+
+    public async Task<Partnership?> TryAcceptAsync(TrainTogetherRequest request, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        // Retrying execution strategies refuse a user transaction unless it runs inside the strategy.
+        var strategy = dbContext.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            dbContext.ChangeTracker.Clear();
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+            // The conditional update decides a race with a decline, a cancel or the expiry: only one of them changes the row.
+            if (!await TryAnswerAsync(request.Id, TrainTogetherStatus.Accepted, now, cancellationToken))
+                return null;
+
+            var (a, b) = Partnership.OrderedPair(request.RequesterUserId, request.TargetUserId);
+            var conversation = new Conversation
+            {
+                Id = Guid.NewGuid(),
+                WorkspaceId = request.WorkspaceId,
+                Type = ConversationType.Direct,
+                DirectKey = Conversation.DirectKeyFor(a, b),
+                Status = ConversationStatus.Open,
+            };
+            var partnership = new Partnership
+            {
+                Id = Guid.NewGuid(),
+                WorkspaceId = request.WorkspaceId,
+                RequestId = request.Id,
+                UserAId = a,
+                UserBId = b,
+                ConversationId = conversation.Id,
+                Status = PartnershipState.Active,
+                StartedAt = now,
+            };
+            dbContext.Conversations.Add(conversation);
+            foreach (var userId in new[] { a, b })
+                dbContext.ConversationParticipants.Add(new ConversationParticipant
+                {
+                    ConversationId = conversation.Id, UserId = userId, WorkspaceId = request.WorkspaceId, JoinedAt = now,
+                });
+            dbContext.Partnerships.Add(partnership);
+
+            try
+            {
+                await dbContext.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                // The pair already trains together (or its chat exists): the transaction is dropped, so the request stays Pending.
+                dbContext.ChangeTracker.Clear();
+                return null;
+            }
+
+            await transaction.CommitAsync(cancellationToken);
+            return partnership;
+        });
+    }
 }
