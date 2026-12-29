@@ -101,6 +101,7 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Post.NotFound` | 404 | M7 | Member | This post was not found. | لم يتم العثور على هذا المنشور. |
 | `Comment.NotFound` | 404 | M7 | Member | This comment was not found. | لم يتم العثور على هذا التعليق. |
 | `Comment.NotAuthor` | 403 | M7 | Member | You can only delete your own comments. | يمكنك حذف تعليقاتك فقط. |
+| `Post.StoryNotLikeable` | 409 | M7 | Member | Stories cannot be liked. | لا يمكن الإعجاب بالقصص. |
 | `Comment.ReplyTooDeep` | 422 | M7 | Member | You can't reply to a reply. Reply to the main comment. | لا يمكنك الرد على رد. أضف ردك على التعليق الأساسي. |
 | `Message.NotFound` | 404 | M8 | Member, staff | This message was not found. | لم يتم العثور على هذه الرسالة. |
 | `Message.NotModeratable` | 422 | M8 | Staff | Only a General channel message can be removed here. Direct messages go through reports. | يمكن إزالة رسائل القناة العامة فقط من هنا. أما الرسائل الخاصة فتتم عبر البلاغات. |
