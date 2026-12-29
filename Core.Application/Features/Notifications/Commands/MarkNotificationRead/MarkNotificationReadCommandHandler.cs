@@ -31,7 +31,7 @@ public sealed class MarkNotificationReadCommandHandler(
             await notificationRepository.SaveChangesAsync(cancellationToken);
         }
 
-        var newCount = await queryRepository.GetUnreadCountAsync(callerId, cancellationToken);
+        var newCount = await queryRepository.GetUnreadCountAsync(callerId, callerResult.Value!.WorkspaceId, cancellationToken);
         await notificationPusher.PushUnreadCountAsync(callerId, newCount, cancellationToken);
 
         return Result.Success();

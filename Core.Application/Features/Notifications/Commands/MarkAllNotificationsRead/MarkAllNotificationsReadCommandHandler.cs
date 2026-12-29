@@ -17,11 +17,14 @@ public sealed class MarkAllNotificationsReadCommandHandler(
         if (!callerResult.IsSuccess)
             return Result.Failure(callerResult.Error);
         var callerId = callerResult.Value!.UserId;
+        var workspaceId = callerResult.Value!.WorkspaceId;
 
         var now = DateTimeOffset.UtcNow;
 
         await dbContext.UserNotifications
-            .Where(un => un.UserId == callerId && !un.IsRead && !un.IsArchived)
+            .Where(un => un.UserId == callerId
+                && (un.WorkspaceId == null || un.WorkspaceId == workspaceId)
+                && !un.IsRead && !un.IsArchived)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(un => un.IsRead, true)
                 .SetProperty(un => un.ReadAt, now),

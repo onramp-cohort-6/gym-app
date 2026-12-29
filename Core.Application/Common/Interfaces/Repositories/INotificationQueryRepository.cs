@@ -9,6 +9,7 @@ public interface INotificationQueryRepository
 {
     Task<(List<NotificationInboxRow> Items, int TotalCount, int UnreadCount)> GetInboxAsync(
         Guid userId,
+        Guid workspaceId,
         InboxFilter filter,
         NotificationType? type,
         int page,
@@ -16,7 +17,7 @@ public interface INotificationQueryRepository
         DateTimeOffset now,
         CancellationToken cancellationToken = default);
 
-    Task<int> GetUnreadCountAsync(Guid userId, CancellationToken cancellationToken = default);
+    Task<int> GetUnreadCountAsync(Guid userId, Guid workspaceId, CancellationToken cancellationToken = default);
 
     Task<(List<SentNotificationRow> Items, int TotalCount)> GetSentAsync(
         Guid createdByUserId,

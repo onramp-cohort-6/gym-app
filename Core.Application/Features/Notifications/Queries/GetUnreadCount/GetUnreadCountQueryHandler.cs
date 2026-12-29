@@ -15,7 +15,7 @@ public sealed class GetUnreadCountQueryHandler(
         if (!callerResult.IsSuccess)
             return Result<int>.Failure(callerResult.Error);
 
-        var count = await queryRepository.GetUnreadCountAsync(callerResult.Value!.UserId, cancellationToken);
+        var count = await queryRepository.GetUnreadCountAsync(callerResult.Value!.UserId, callerResult.Value!.WorkspaceId, cancellationToken);
         return Result<int>.Success(count);
     }
 }
