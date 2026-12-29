@@ -1,4 +1,6 @@
 using Core.Application.Features.Auth.Commands.RunMfaResetCompletion;
+using Core.Application.Features.Booking.Jobs;
+using Core.Application.Features.Comeback.Commands;
 using Core.Application.Features.Jobs.Commands.RunJobRunLogRetention;
 using Core.Application.Features.Jobs.Commands.RunSampleHeartbeat;
 using Core.Application.Features.Media.Commands.RunMediaProcessing;
@@ -50,6 +52,41 @@ public sealed class StarterRecurringJobs(IJobRunner runner, ISender sender)
         runner.ExecuteAsync(JobDefinition.MediaProcessingId, async ct =>
         {
             var result = await sender.Send(new RunMediaProcessingCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
+    public Task RunComebackScanAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.ComebackScanId, async ct =>
+        {
+            var result = await sender.Send(new RunComebackScanCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
+    public Task RunSessionSeriesExtendAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.SessionSeriesExtendId, async ct =>
+        {
+            var result = await sender.Send(new RunSessionSeriesCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
+    public Task RunBookingRemindersAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.BookingRemindersId, async ct =>
+        {
+            var result = await sender.Send(new RunBookingRemindersCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
+    public Task RunBookingNoShowAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.BookingNoShowId, async ct =>
+        {
+            var result = await sender.Send(new RunBookingNoShowCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
+    public Task RunBookingExpireRequestsAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.BookingExpireRequestsId, async ct =>
+        {
+            var result = await sender.Send(new RunBookingExpiryCommand(), ct);
             if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
         }, runId, cancellationToken);
 

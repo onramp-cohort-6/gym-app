@@ -12,7 +12,8 @@ public sealed class PreviewJoinQueryHandler(
     ICallerContextService callerContextService,
     IGymRepository gymRepository,
     IWorkspaceRepository workspaceRepository,
-    IWorkspaceMembershipRepository workspaceMembershipRepository) : IRequestHandler<PreviewJoinQuery, Result<JoinPreviewDto>>
+    IWorkspaceMembershipRepository workspaceMembershipRepository,
+    IGymBlockRepository blocks) : IRequestHandler<PreviewJoinQuery, Result<JoinPreviewDto>>
 {
     private static readonly Error InvalidCode = Error.NotFound("Gym.InvalidJoinCode", "This join code is not valid.");
 
@@ -39,6 +40,10 @@ public sealed class PreviewJoinQueryHandler(
         var existing = await workspaceMembershipRepository.GetAsync(caller.UserId, workspace.Id, cancellationToken);
         if (existing is { Status: MembershipStatus.Active or MembershipStatus.Pending })
             return Result<JoinPreviewDto>.Failure(Error.Conflict("Gym.AlreadyMember", "You already have a membership in this gym."));
+
+        // A blocked person gets the answer of a wrong code.
+        if (await blocks.IsBlockedAsync(workspace.Id, caller.UserId, cancellationToken))
+            return Result<JoinPreviewDto>.Failure(InvalidCode);
 
         var name = string.IsNullOrWhiteSpace(workspace.DisplayName) ? workspace.Name : workspace.DisplayName;
         return Result<JoinPreviewDto>.Success(new JoinPreviewDto(

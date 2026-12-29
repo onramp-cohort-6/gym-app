@@ -6,17 +6,22 @@ import useUnavailable from '@/features/gym/shared/useUnavailable'
 import { Notification, toast } from '@/kit/ui'
 import Avatar from '@/kit/ui/Avatar'
 import Button from '@/kit/ui/Button'
+import Tag from '@/kit/ui/Tag'
 import {
     apiApproveJoinRequest,
+    apiBlockPerson,
+    apiGetBlockedPeople,
     apiGetJoinRequests,
     apiRejectJoinRequest,
+    apiUnblockPerson,
 } from '@/infrastructure/api/gym/gymAdminApi'
 import { showApiErrorToast } from '@/utils/apiErrorToast'
 import { showTimestamp } from '../../format'
 import type { ColumnDef } from '@tanstack/react-table'
-import type { JoinRequestRowDto } from '@/infrastructure/api/gym/gymAdminApi'
+import type { PagedResult } from '@/infrastructure/api/utils/paging'
 import type {
     JoinRequestFilters,
+    JoinRequestRow,
     JoinRequestsState,
     PendingDecision,
 } from '../interfaces'
@@ -45,21 +50,26 @@ export default function useJoinRequests(): JoinRequestsState {
         [t],
     )
 
-    const state = useListPage<JoinRequestRowDto, never, JoinRequestFilters>({
+    const state = useListPage<JoinRequestRow, never, JoinRequestFilters>({
         getId: (request) => request.userId,
         getName: (request) => request.displayName,
         initialFilters: INITIAL_FILTERS,
         labels,
-        fetchPage: ({ page, pageSize, filters }) =>
-            track(
-                apiGetJoinRequests({ page, pageSize, status: filters.status }),
+        fetchPage: ({
+            page,
+            pageSize,
+            filters: { status },
+        }): Promise<PagedResult<JoinRequestRow>> =>
+            track<PagedResult<JoinRequestRow>>(
+                status === 'Blocked'
+                    ? apiGetBlockedPeople({ page, pageSize })
+                    : apiGetJoinRequests({ page, pageSize, status }),
             ),
     })
     const { reload } = state.list
-    const isRejectedList = state.filters.status === 'Rejected'
-
+    const { status } = state.filters
     const ask = useCallback(
-        (kind: PendingDecision['kind'], request: JoinRequestRowDto) => {
+        (kind: PendingDecision['kind'], request: JoinRequestRow) => {
             setDecision({ kind, request })
             setReason('')
             setIsConfirmOpen(true)
@@ -68,21 +78,45 @@ export default function useJoinRequests(): JoinRequestsState {
     )
 
     const rowActions = useCallback(
-        (request: JoinRequestRowDto) =>
-            request.status === 'Pending' && (
+        (request: JoinRequestRow) => {
+            if ('blockedAt' in request) {
+                return (
+                    <Button size="sm" onClick={() => ask('unblock', request)}>
+                        {t('gym.joinRequests.unblock.action')}
+                    </Button>
+                )
+            }
+            return (
                 <>
-                    <Button
-                        size="sm"
-                        variant="solid"
-                        onClick={() => ask('approve', request)}
-                    >
-                        {t('gym.joinRequests.approve.action')}
-                    </Button>
-                    <Button size="sm" onClick={() => ask('reject', request)}>
-                        {t('gym.joinRequests.reject.action')}
-                    </Button>
+                    {request.status === 'Pending' && (
+                        <>
+                            <Button
+                                size="sm"
+                                variant="solid"
+                                onClick={() => ask('approve', request)}
+                            >
+                                {t('gym.joinRequests.approve.action')}
+                            </Button>
+                            <Button
+                                size="sm"
+                                onClick={() => ask('reject', request)}
+                            >
+                                {t('gym.joinRequests.reject.action')}
+                            </Button>
+                        </>
+                    )}
+                    {!request.isBlocked && (
+                        <Button
+                            size="sm"
+                            variant="plain"
+                            onClick={() => ask('block', request)}
+                        >
+                            {t('gym.joinRequests.block.action')}
+                        </Button>
+                    )}
                 </>
-            ),
+            )
+        },
         [ask, t],
     )
 
@@ -97,6 +131,8 @@ export default function useJoinRequests(): JoinRequestsState {
         const { kind, request } = decision
         try {
             if (kind === 'approve') await apiApproveJoinRequest(request.userId)
+            else if (kind === 'block') await apiBlockPerson(request.userId)
+            else if (kind === 'unblock') await apiUnblockPerson(request.userId)
             else {
                 await apiRejectJoinRequest(
                     request.userId,
@@ -117,7 +153,14 @@ export default function useJoinRequests(): JoinRequestsState {
                 error instanceof ConflictError ||
                 error instanceof NotFoundError
             ) {
-                showToast(t('gym.joinRequests.notPending'), 'danger')
+                // The only conflict a block can get is "already an active member".
+                const problem =
+                    kind === 'block' && error instanceof ConflictError
+                        ? 'block.activeMember'
+                        : kind === 'block'
+                          ? 'block.notFound'
+                          : 'notPending'
+                showToast(t(`gym.joinRequests.${problem}`), 'danger')
                 setIsConfirmOpen(false)
                 reload()
             } else {
@@ -130,57 +173,95 @@ export default function useJoinRequests(): JoinRequestsState {
     }, [decision, reason, reload, t])
 
     const columns = useMemo(() => {
-        const all: ColumnDef<JoinRequestRowDto>[] = [
-            {
-                id: 'person',
-                header: t('gym.joinRequests.person'),
-                cell: ({ row: { original } }) => (
-                    <div className="flex items-center gap-2 font-semibold">
-                        <Avatar
-                            size={32}
-                            shape="circle"
-                            src={original.avatarUrl ?? undefined}
-                            alt=""
-                        >
-                            {original.displayName.charAt(0)}
-                        </Avatar>
-                        {original.displayName}
-                    </div>
-                ),
-            },
+        const person: ColumnDef<JoinRequestRow> = {
+            id: 'person',
+            header: t('gym.joinRequests.person'),
+            cell: ({ row: { original } }) => (
+                <div className="flex items-center gap-2 font-semibold">
+                    <Avatar
+                        size={32}
+                        shape="circle"
+                        src={original.avatarUrl ?? undefined}
+                        alt=""
+                    >
+                        {original.displayName.charAt(0)}
+                    </Avatar>
+                    {original.displayName}
+                    {'isBlocked' in original && original.isBlocked && (
+                        <Tag>{t('gym.joinRequests.blocked')}</Tag>
+                    )}
+                </div>
+            ),
+        }
+        // While the filter changes, rows of the previous list are still shown, so each cell checks its row.
+        if (status === 'Blocked') {
+            const blockedColumns: ColumnDef<JoinRequestRow>[] = [
+                person,
+                {
+                    id: 'blockedAt',
+                    header: t('gym.joinRequests.blockedAt'),
+                    cell: ({ row: { original } }) =>
+                        'blockedAt' in original &&
+                        showTimestamp(original.blockedAt),
+                },
+                {
+                    id: 'blockedBy',
+                    header: t('gym.joinRequests.blockedBy'),
+                    cell: ({ row: { original } }) =>
+                        'blockedAt' in original && original.blockedByName,
+                },
+            ]
+            return blockedColumns
+        }
+        const all: ColumnDef<JoinRequestRow>[] = [
+            person,
             {
                 id: 'requestedAt',
                 header: t('gym.joinRequests.requestedAt'),
                 cell: ({ row: { original } }) =>
+                    'requestedAt' in original &&
                     showTimestamp(original.requestedAt),
             },
             {
                 id: 'invitedBy',
                 header: t('gym.joinRequests.invitedBy'),
                 cell: ({ row: { original } }) =>
-                    original.referredByName ?? t('gym.joinRequests.gymCode'),
+                    'requestedAt' in original &&
+                    (original.referredByName ?? t('gym.joinRequests.gymCode')),
             },
         ]
-        if (isRejectedList) {
+        if (status === 'Rejected') {
             all.push(
                 {
                     id: 'decidedAt',
                     header: t('gym.joinRequests.decidedAt'),
                     cell: ({ row: { original } }) =>
-                        original.decidedAt && showTimestamp(original.decidedAt),
+                        'decidedAt' in original &&
+                        original.decidedAt &&
+                        showTimestamp(original.decidedAt),
                 },
                 {
                     id: 'decidedBy',
                     header: t('gym.joinRequests.decidedBy'),
-                    cell: ({ row: { original } }) => original.decidedByName,
+                    cell: ({ row: { original } }) =>
+                        'decidedByName' in original && original.decidedByName,
                 },
             )
         }
         return all
-    }, [t, isRejectedList])
+    }, [t, status])
 
     return {
-        state,
+        state:
+            status === 'Blocked'
+                ? {
+                      ...state,
+                      labels: {
+                          ...state.labels,
+                          loadFailed: t('gym.joinRequests.blockedLoadFailed'),
+                      },
+                  }
+                : state,
         columns,
         rowActions,
         unavailable,

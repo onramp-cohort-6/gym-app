@@ -100,6 +100,7 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<MemberProfile> MemberProfiles => Set<MemberProfile>();
     public DbSet<GymOpeningHours> GymOpeningHours => Set<GymOpeningHours>();
     public DbSet<GymAmenity> GymAmenities => Set<GymAmenity>();
+    public DbSet<GymBlock> GymBlocks => Set<GymBlock>();
     public DbSet<Space> Spaces => Set<Space>();
     public DbSet<SpaceHours> SpaceHours => Set<SpaceHours>();
     public DbSet<Service> Services => Set<Service>();
@@ -119,6 +120,8 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<ShopCategory> ShopCategories => Set<ShopCategory>();
     public DbSet<ShopItem> ShopItems => Set<ShopItem>();
     public DbSet<ShopReservation> ShopReservations => Set<ShopReservation>();
+    public DbSet<Core.Domain.Comeback.ComebackRule> ComebackRules => Set<Core.Domain.Comeback.ComebackRule>();
+    public DbSet<Core.Domain.Comeback.ComebackCase> ComebackCases => Set<Core.Domain.Comeback.ComebackCase>();
     public DbSet<Challenge> Challenges => Set<Challenge>();
     public DbSet<ChallengeReward> ChallengeRewards => Set<ChallengeReward>();
     public DbSet<ChallengeParticipant> ChallengeParticipants => Set<ChallengeParticipant>();

@@ -1,0 +1,16 @@
+# checkin.manage. Lifts a block; repeating changes nothing. 403 Block.NotAllowed, 403 Gym.NotAGym.
+meta {
+  name: Unblock Person
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/gyms/mine/blocks/{{userId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

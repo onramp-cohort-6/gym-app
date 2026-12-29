@@ -34,6 +34,18 @@ public sealed class FeatureGate(
         return await switches.GetPlatformSwitchAsync(key, cancellationToken) ?? true;
     }
 
+    public async Task<bool> IsWorkspaceEnabledAsync(string key, Guid workspaceId, CancellationToken cancellationToken = default)
+    {
+        if (!FeatureRegistry.IsKnown(key))
+        {
+            return false;
+        }
+
+        var rows = await switches.GetApplicableAsync([key], workspaceId, Guid.Empty, cancellationToken);
+        return FeatureResolver.Resolve(
+            Find(rows, key, FeatureLevel.Platform, Guid.Empty), Find(rows, key, FeatureLevel.Organisation, workspaceId), null);
+    }
+
     public Task<IReadOnlyList<string>> GetEnabledKeysAsync(Guid userId, Guid workspaceId, CancellationToken cancellationToken = default) =>
         ResolveAsync(FeatureRegistry.All.Select(f => f.Key).ToArray(), userId, workspaceId, cancellationToken);
 

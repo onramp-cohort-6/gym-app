@@ -1,3 +1,4 @@
+using Core.Application.Common.Paging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
@@ -50,7 +51,7 @@ public sealed class NotificationQueryRepository(CoreDbContext dbContext, ILogger
 
             var items = await baseQuery
                 .OrderByDescending(un => un.DeliveredAt)
-                .Skip((page - 1) * pageSize)
+                .Skip(PageRequest.SkipFor(page, pageSize))
                 .Take(pageSize)
                 .Select(un => new NotificationInboxRow(
                     un.Id,
@@ -116,7 +117,7 @@ public sealed class NotificationQueryRepository(CoreDbContext dbContext, ILogger
 
             var items = await query
                 .OrderByDescending(n => n.CreatedAt)
-                .Skip((page - 1) * pageSize)
+                .Skip(PageRequest.SkipFor(page, pageSize))
                 .Take(pageSize)
                 .Select(n => new SentNotificationRow(
                     n.Id,

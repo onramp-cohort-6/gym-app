@@ -378,6 +378,18 @@ public sealed class WorkspaceMembershipRepository(
             .Select(m => (Guid?)m.WorkspaceId)
             .FirstOrDefaultAsync(cancellationToken);
 
+    public async Task<DirectoryRequestCounts> GetDirectoryRequestCountsAsync(
+        Guid userId, Guid workspaceId, DateTimeOffset recentSince, DateTimeOffset rejectedSince, CancellationToken cancellationToken = default)
+    {
+        var mine = dbContext.WorkspaceMemberships.AsNoTracking().Where(m => m.UserId == userId);
+        var directory = mine.Where(m => m.JoinSource == JoinSource.Directory);
+        return new DirectoryRequestCounts(
+            await directory.CountAsync(m => m.JoinedAt > recentSince, cancellationToken),
+            // Any rejection by this gym counts, a rejected code join too.
+            await mine.AnyAsync(m => m.WorkspaceId == workspaceId && m.Status == MembershipStatus.Rejected && m.ApprovedAt > rejectedSince, cancellationToken),
+            await directory.CountAsync(m => m.Status == MembershipStatus.Pending, cancellationToken));
+    }
+
     public async Task<MembershipEndResult> EndActiveMembershipAsync(
         Guid workspaceId, Guid userId, DateTimeOffset now, bool hideContent, bool byMember, CancellationToken cancellationToken = default)
     {

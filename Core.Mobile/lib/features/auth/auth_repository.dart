@@ -12,8 +12,11 @@ abstract interface class AuthRepository {
   /// Creates the account and signs in to it.
   Future<AuthResult> signUp(SignUpRequest request);
 
-  /// Asks for a reset email. The API answers success for any account.
+  /// Asks for a reset code by email. The API answers success for any account.
   Future<void> requestPasswordReset(String email);
+
+  /// Chooses a new password with the emailed code. Signs nobody in.
+  Future<void> resetPassword(ResetPasswordRequest request);
 
   /// Opens the session kept from the last run: null when there is none or the API refused it. Throws
   /// [AuthException]: [AuthFailure.network] when it is worth trying again (no network, a gateway or "too many
@@ -34,7 +37,7 @@ abstract interface class AuthRepository {
   Future<AuthResult> reopenGym();
 }
 
-/// Sign-in and sign-up against the real API. Forgot password comes with M1.1-M7.
+/// The auth calls against the real API.
 class RealAuthRepository implements AuthRepository {
   RealAuthRepository(this._sessions, this._gyms);
 
@@ -113,7 +116,16 @@ class RealAuthRepository implements AuthRepository {
 
   @override
   Future<void> requestPasswordReset(String email) =>
-      throw const AuthException(AuthFailure.failed);
+      _call(() => _sessions.forgotPassword(email));
+
+  @override
+  Future<void> resetPassword(ResetPasswordRequest request) => _call(
+    () => _sessions.resetPassword(
+      identifier: request.email,
+      code: request.code,
+      newPassword: request.newPassword,
+    ),
+  );
 
   /// The calls made without a session: every refusal has its own meaning.
   Future<void> _call(Future<void> Function() call) async {
@@ -129,6 +141,9 @@ class RealAuthRepository implements AuthRepository {
         'Username.Taken' => AuthFailure.usernameTaken,
         'Username.Reserved' => AuthFailure.usernameReserved,
         'Auth.SignUpClosed' => AuthFailure.signUpClosed,
+        'Auth.InvalidResetCode' => AuthFailure.invalidResetCode,
+        // Only the two reset calls can be switched off this way: the server has no email to send.
+        'Feature.Disabled' => AuthFailure.resetUnavailable,
         _ when _namesUsername(error) => AuthFailure.usernameInvalid,
         _ => _failure(error),
       });
