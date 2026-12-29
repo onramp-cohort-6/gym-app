@@ -28,10 +28,11 @@ public sealed record MemberLookupDto(Guid UserId, string DisplayName, string? Av
 /// <summary>
 /// A join waiting for (or refused by) the gym (ER v4.2 join approval). <see cref="ReferredByName"/> is the member whose invite
 /// code was used; <see cref="DecidedAt"/> and <see cref="DecidedByName"/> are set once someone approved or rejected it.
+/// <see cref="IsBlocked"/> says whether this gym blocked the person (M1.23-C).
 /// </summary>
 public sealed record JoinRequestRowDto(
     Guid UserId, string DisplayName, string? AvatarUrl, DateTimeOffset RequestedAt, GymMemberStatus Status,
-    string? ReferredByName, DateTimeOffset? DecidedAt, string? DecidedByName);
+    string? ReferredByName, DateTimeOffset? DecidedAt, string? DecidedByName, bool IsBlocked);
 
 /// <summary>Body of <c>POST /gyms/mine/members/{userId}/reject</c>. The reason (max 200) only goes into the member's notification; it is not stored.</summary>
 public sealed record RejectJoinRequest(string? Reason);
@@ -41,5 +42,11 @@ public sealed record JoinGymResult(Guid GymId, GymMemberStatus Status);
 
 /// <summary>The outcome of approving or rejecting a join.</summary>
 public sealed record JoinDecisionDto(Guid UserId, GymMemberStatus Status, DateTimeOffset DecidedAt);
+
+/// <summary>Body of <c>POST /gyms/mine/members/{userId}/remove</c>. <see cref="HideContent"/> hides the person's posts and messages once (default false).</summary>
+public sealed record RemoveMemberRequest(bool? HideContent);
+
+/// <summary>A member staff removed: the membership is now Left.</summary>
+public sealed record MemberRemovedDto(Guid UserId, GymMemberStatus Status, DateTimeOffset LeftAt);
 
 public sealed record GymDashboardDto(int MembersToday, int CheckInsToday, int BookingsToday, int OverdueDues, int OpenReports, int ComebackReturned, int ComebackTracking);

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces;
 using Core.Domain.Activity;
+using Core.Domain.Ai;
 using Core.Domain.Audit;
 using Core.Domain.Bookings;
 using Core.Domain.Changelog;
@@ -97,6 +98,9 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<GymSettings> GymSettings => Set<GymSettings>();
     public DbSet<GymPolicies> GymPolicies => Set<GymPolicies>();
     public DbSet<MemberProfile> MemberProfiles => Set<MemberProfile>();
+    public DbSet<GymOpeningHours> GymOpeningHours => Set<GymOpeningHours>();
+    public DbSet<GymAmenity> GymAmenities => Set<GymAmenity>();
+    public DbSet<GymBlock> GymBlocks => Set<GymBlock>();
     public DbSet<Space> Spaces => Set<Space>();
     public DbSet<SpaceHours> SpaceHours => Set<SpaceHours>();
     public DbSet<Service> Services => Set<Service>();
@@ -116,12 +120,16 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<ShopCategory> ShopCategories => Set<ShopCategory>();
     public DbSet<ShopItem> ShopItems => Set<ShopItem>();
     public DbSet<ShopReservation> ShopReservations => Set<ShopReservation>();
+    public DbSet<Core.Domain.Comeback.ComebackRule> ComebackRules => Set<Core.Domain.Comeback.ComebackRule>();
+    public DbSet<Core.Domain.Comeback.ComebackCase> ComebackCases => Set<Core.Domain.Comeback.ComebackCase>();
     public DbSet<Challenge> Challenges => Set<Challenge>();
     public DbSet<ChallengeReward> ChallengeRewards => Set<ChallengeReward>();
     public DbSet<ChallengeParticipant> ChallengeParticipants => Set<ChallengeParticipant>();
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<ConversationParticipant> ConversationParticipants => Set<ConversationParticipant>();
     public DbSet<Message> Messages => Set<Message>();
+    public DbSet<TrainTogetherRequest> TrainTogetherRequests => Set<TrainTogetherRequest>();
+    public DbSet<Partnership> Partnerships => Set<Partnership>();
     public DbSet<ReportCase> ReportCases => Set<ReportCase>();
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<ModerationAction> ModerationActions => Set<ModerationAction>();
@@ -130,8 +138,19 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<PostLike> PostLikes => Set<PostLike>();
     public DbSet<CommentLike> CommentLikes => Set<CommentLike>();
     public DbSet<StoryView> StoryViews => Set<StoryView>();
+    public DbSet<KnowledgeDocument> KnowledgeDocuments => Set<KnowledgeDocument>();
+    public DbSet<KnowledgeChunk> KnowledgeChunks => Set<KnowledgeChunk>();
+    public DbSet<AssistantConversation> AssistantConversations => Set<AssistantConversation>();
+    public DbSet<AssistantMessage> AssistantMessages => Set<AssistantMessage>();
+    public DbSet<AssistantCitation> AssistantCitations => Set<AssistantCitation>();
+    public DbSet<EscalationRequest> EscalationRequests => Set<EscalationRequest>();
+    public DbSet<AiUsageLog> AiUsageLogs => Set<AiUsageLog>();
     public DbSet<Level> Levels => Set<Level>();
     public DbSet<Badge> Badges => Set<Badge>();
+
+    // Here rather than at each place that builds the options: every context maps the pgvector columns.
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        => optionsBuilder.UseNpgsql(npgsql => npgsql.UseVector());
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -139,6 +158,8 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
 
         // Case-insensitive text for Users.Email.
         modelBuilder.HasPostgresExtension("citext");
+        // Embeddings of the knowledge base.
+        modelBuilder.HasPostgresExtension("vector");
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CoreDbContext).Assembly);
 

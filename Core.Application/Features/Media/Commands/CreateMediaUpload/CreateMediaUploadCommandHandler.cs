@@ -16,8 +16,9 @@ public sealed class CreateMediaUploadCommandHandler(
 {
     public async Task<Result<MediaUploadDto>> Handle(CreateMediaUploadCommand request, CancellationToken cancellationToken)
     {
-        if (request.Kind != MediaKind.Image)
-            return Result<MediaUploadDto>.Failure(Error.Validation("Media.KindNotSupported", "Only image upload is available."));
+        var isVideo = request.Kind == MediaKind.Video;
+        if (isVideo && request.DurationSeconds > options.Value.MaxVideoSeconds)
+            return Result<MediaUploadDto>.Failure(Error.Validation("Media.VideoTooLong", $"The video must be at most {options.Value.MaxVideoSeconds} seconds."));
 
         var callerResult = await callerContextService.GetAsync(cancellationToken);
         if (!callerResult.IsSuccess)
@@ -34,12 +35,13 @@ public sealed class CreateMediaUploadCommandHandler(
             Id = id,
             WorkspaceId = caller.WorkspaceId,
             OwnerUserId = caller.UserId,
-            Kind = MediaKind.Image,
+            Kind = request.Kind,
             ObjectKey = $"media/{caller.WorkspaceId:N}/{id:N}{ExtensionFor(request.MimeType)}",
             MimeType = request.MimeType.ToLowerInvariant(),
             SizeBytes = request.SizeBytes,
             Width = request.Width,
             Height = request.Height,
+            DurationSeconds = isVideo ? request.DurationSeconds : null,
         };
 
         var upload = await storage.CreatePresignedPutAsync(asset.ObjectKey, asset.MimeType, TimeSpan.FromMinutes(Math.Max(1, options.Value.UploadUrlMinutes)), cancellationToken);
@@ -54,6 +56,8 @@ public sealed class CreateMediaUploadCommandHandler(
     {
         "image/jpeg" => ".jpg",
         "image/png" => ".png",
+        "video/mp4" => ".mp4",
+        "video/quicktime" => ".mov",
         _ => ".webp",
     };
 }

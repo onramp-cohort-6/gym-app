@@ -5,7 +5,7 @@ Date: 2026-12-19. Version 4.2 (P.5: invite codes, notification switches, comebac
 ## Built so far (foundation)
 - Tenancy: `IGymScoped` (`Core.Domain/Common`) and one global query filter on `WorkspaceId` (`Core.Infrastructure/Persistence/TenantQueryFilter.cs`, session workspace from `ITenantScope`; no workspace means no rows).
 - Architecture test: `TenancyArchitectureTests` fails the build when a table is neither `IGymScoped` nor classified (gym explicit, user, global, other).
-- Gym tables (module 1): `GymSettings`, `GymPolicies`, `MemberProfiles` (all `IGymScoped`), with the join code endpoints.
+- Gym tables (module 1): `GymSettings`, `GymPolicies`, `MemberProfiles`, `GymOpeningHours`, `GymAmenities`, `GymBlocks` (all `IGymScoped`), with the join code and gym discovery endpoints.
 - Gym permissions (14) and the gym roles Manager, Coach, Front desk, Member, seeded by migration `AddGymPermissionsAndRoles`; `dashboard.access` and `knowledge.manage` (Admin and Manager) came with later migrations.
 - `OutboxEvents` (domain outbox, nullable `WorkspaceId`, no FK) and the push delivery handler base class built on it.
 - `MediaAssets` (`IGymScoped`): presigned upload to Cloudflare R2 only; processing to `Ready` is not built.
@@ -29,6 +29,9 @@ Date: 2026-12-19. Version 4.2 (P.5: invite codes, notification switches, comebac
 |---|---|---|
 | 1 | AssistantGrants | Gym scoped (has WorkspaceId) |
 | 1 | FeatureSwitches | Polymorphic (ScopeId = platform, gym or membership) |
+| 1 | GymAmenities | Gym scoped (has WorkspaceId) |
+| 1 | GymBlocks | Gym scoped (has WorkspaceId) |
+| 1 | GymOpeningHours | Gym scoped (has WorkspaceId) |
 | 1 | GymPolicies | Gym scoped (has WorkspaceId) |
 | 1 | GymSettings | Gym scoped (has WorkspaceId) |
 | 1 | IdempotencyRecords | Gym explicit: UserId + WorkspaceId from the token, not auto-filtered |
@@ -235,7 +238,7 @@ erDiagram
 ```
 
 ## Module 1 - Identity, gyms, roles
-Starter tables plus NEW: GymSettings, GymPolicies, MemberProfiles, extra membership columns. PushDevices, Workspace.TimeZone and Workspace.LogoUrl already exist in the starter.
+Starter tables plus NEW: GymSettings, GymPolicies, MemberProfiles, extra membership columns, and for gym discovery (M1.21) GymOpeningHours, GymAmenities and GymBlocks. PushDevices, Workspace.TimeZone and Workspace.LogoUrl already exist in the starter.
 
 ```mermaid
 erDiagram
@@ -283,6 +286,30 @@ erDiagram
     int BookingCancelWindowHours "v4.2, default 12, member cancels freely until this many hours before"
     int NextReservationNumber "v4.2, default 1, taken with one atomic UPDATE per reservation"
     bool JoinRequiresApproval "v4.2, default true"
+    bool IsListed "M1.21, default false, shown in the public directory"
+    varchar City "M1.21, nullable, a code of the fixed city list"
+    varchar Area "M1.21, nullable, free text, max 100"
+    bool ShowPhone "M1.21, default false, Phone is public only when true"
+  }
+
+  GymOpeningHours {
+    uuid Id PK "M1.21"
+    uuid WorkspaceId FK
+    int DayOfWeek "0 Sunday to 6 Saturday"
+    time OpensAt "gym-local"
+    time ClosesAt "gym-local, after OpensAt"
+  }
+
+  GymAmenities {
+    uuid WorkspaceId PK, FK "M1.21"
+    varchar Code PK "a code of the fixed amenity list"
+  }
+
+  GymBlocks {
+    uuid WorkspaceId PK, FK "M1.21"
+    uuid UserId PK, FK "the blocked person, cascade"
+    uuid BlockedByUserId "no FK, staff who blocked"
+    tstz BlockedAt
   }
 
   GymPolicies {
@@ -298,7 +325,8 @@ erDiagram
     uuid UserId FK "cascade"
     uuid WorkspaceId FK "cascade"
     uuid RoleId FK "restrict"
-    varchar Status "v4.2, Pending, Active, Rejected, Left; IsActive is true only when Active"
+    varchar Status "v4.2, Pending, Active, Rejected, Left; M1.21 adds Cancelled; IsActive is true only when Active"
+    varchar JoinSource "M1.21, Code or Directory, default Code"
     uuid ApprovedByUserId "v4.2, nullable, no FK, staff who approved or rejected"
     tstz ApprovedAt "v4.2, nullable, when it was approved or rejected"
     bool IsActive "false after leaving"
@@ -397,6 +425,10 @@ erDiagram
   Roles ||--o{ RolePermissions : has
   Permissions ||--o{ RolePermissions : "granted in"
   Workspaces ||--|| GymSettings : "configured by"
+  Workspaces ||--o{ GymOpeningHours : "open at"
+  Workspaces ||--o{ GymAmenities : offers
+  Workspaces ||--o{ GymBlocks : blocks
+  Users ||--o{ GymBlocks : "blocked in"
   Workspaces ||--|| GymPolicies : "governed by"
   WorkspaceMemberships ||--|| MemberProfiles : "described by"
   Workspaces ||--o{ WorkspaceInvites : issues
@@ -586,6 +618,7 @@ erDiagram
     int DayOfWeek
     time StartTime
     date RepeatUntil
+    date GeneratedThrough "nullable, last date the series job handled"
   }
 
   Sessions {
@@ -612,6 +645,8 @@ erDiagram
     text Note
     varchar Source "Member or AiCoach, added"
     uuid CheckInId FK "nullable, attendance = member accepted check-in that day, staff can still mark by hand"
+    tstz Reminder24hFor "nullable, session start the 24h reminder was sent for"
+    tstz Reminder1hFor "nullable, same for 1h"
   }
 
   Workspaces ||--o{ Spaces : has
@@ -1414,6 +1449,7 @@ erDiagram
     uuid WorkspaceId FK
     uuid ConversationId FK
     uuid RequestedByUserId FK
+    uuid QuestionMessageId FK "nullable, the member's escalated message"
     varchar Reason "LowConfidence or UserAsked"
     varchar Status "Open, Answered, Closed"
     uuid AssignedToUserId FK "nullable, staff"
@@ -1489,6 +1525,7 @@ erDiagram
   AssistantConversations ||--o{ EscalationRequests : "escalated as"
   Users ||--o{ EscalationRequests : "staff answers"
   AssistantMessages |o--o| EscalationRequests : "staff answer"
+  AssistantMessages |o--o{ EscalationRequests : "question"
   Users ||--o| MemberProfileVectors : "profile vector"
   Users ||--o{ BuddySuggestions : "gets"
   Users ||--o{ BuddySuggestions : "suggested as"
@@ -1542,6 +1579,18 @@ erDiagram
    - **Roles (P.4).** Roles are fixed in V1: the starter Admin (level 1) and the seeded gym roles Manager, Coach, Front desk and Member. No custom roles in V1.
    - **`GymPolicies` (P.4).** The table stays (it is built). V1 reads only `AdminsCanManageRoles` (default off, used by the role management guard); the member visibility switches are not used in V1.
    - **`DateOfBirth` (P.4).** The API treats it as a date (`ddMMyyyy`, `DateOnly`). The starter column `Users.DateOfBirth` stays `ddMMyyyy` text, so the starter is not changed.
+
+## Gym discovery (M1.21, 2026-12-28)
+Built (M1.21 to M1.23): everything below, with the migrations `AddGymListing`, `AddGymHoursAmenities`, `AddJoinSource` and `AddGymBlocks`.
+
+1. **Listing** is four columns on `GymSettings` (`IsListed`, `City`, `Area`, `ShowPhone`). Address, description, phone and map location are the existing columns; the name and logo stay on `Workspace`.
+2. **Opening hours and amenities** are gym-wide: `GymOpeningHours` (up to 3 ranges a day, not derived from `SpaceHours`; a check constraint keeps `ClosesAt` after `OpensAt`; index `(WorkspaceId, DayOfWeek)`) and `GymAmenities` (key `(WorkspaceId, Code)`). The city and amenity lists live in code (`DirectoryCatalog`), not in tables.
+3. **Memberships.** `Status` adds `Cancelled` (the person withdrew a pending request; the row stays as history) and the new `JoinSource` column tells a directory request from a code join, for the request limits. Both are stored as text; rows from before the column, and staff adds and invites, read `Code`.
+4. **Blocks.** `GymBlocks` has one row per gym and person (key `(WorkspaceId, UserId)`; deleted with the gym or the user). It stops directory requests, code joins and the code preview, not a staff add or an email invite.
+5. The public directory reads across gyms, so it uses `ITenantScope.Bypass` with an explicit projection to the public fields.
+
+## SaaS billing (V2, not built)
+Gyms are the platform's paying customers. V2 records each gym's subscription (plan, status, paid-until date), see #665. It is separate from the membership plans and dues a gym charges its members (module 2). V1 has no billing, and the Billing tab is a placeholder.
 
 ## Still unknown (verify)
 - VPS size and domain.

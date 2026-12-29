@@ -4,13 +4,24 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
+import '../m10_notifications_and_comeback/models/base_response.dart'
+    as models
+    show BaseResponse;
 import 'models/base_response_of_content_hidden_dto.dart'
     as models
     show BaseResponseOfContentHiddenDto;
-import 'models/base_response_of_guid.dart' as models show BaseResponseOfGuid;
+import 'models/base_response_of_directory_gym_dto.dart'
+    as models
+    show BaseResponseOfDirectoryGymDto;
+import 'models/base_response_of_directory_options_dto.dart'
+    as models
+    show BaseResponseOfDirectoryOptionsDto;
 import 'models/base_response_of_gym_dashboard_dto.dart'
     as models
     show BaseResponseOfGymDashboardDto;
+import 'models/base_response_of_gym_listing_dto.dart'
+    as models
+    show BaseResponseOfGymListingDto;
 import 'models/base_response_of_gym_member_detail_dto.dart'
     as models
     show BaseResponseOfGymMemberDetailDto;
@@ -26,6 +37,9 @@ import 'models/base_response_of_join_code_dto.dart'
 import 'models/base_response_of_join_decision_dto.dart'
     as models
     show BaseResponseOfJoinDecisionDto;
+import 'models/base_response_of_join_gym_result.dart'
+    as models
+    show BaseResponseOfJoinGymResult;
 import 'models/base_response_of_join_preview_dto.dart'
     as models
     show BaseResponseOfJoinPreviewDto;
@@ -35,12 +49,27 @@ import 'models/base_response_of_leave_gym_dto.dart'
 import 'models/base_response_of_list_response_of_member_lookup_dto.dart'
     as models
     show BaseResponseOfListResponseOfMemberLookupDto;
+import 'models/base_response_of_list_response_of_my_join_request_dto.dart'
+    as models
+    show BaseResponseOfListResponseOfMyJoinRequestDto;
 import 'models/base_response_of_member_profile_dto.dart'
     as models
     show BaseResponseOfMemberProfileDto;
+import 'models/base_response_of_member_removed_dto.dart'
+    as models
+    show BaseResponseOfMemberRemovedDto;
+import 'models/base_response_of_my_join_request_dto.dart'
+    as models
+    show BaseResponseOfMyJoinRequestDto;
 import 'models/base_response_of_my_profile_dto.dart'
     as models
     show BaseResponseOfMyProfileDto;
+import 'models/base_response_of_paged_response_of_blocked_person_dto.dart'
+    as models
+    show BaseResponseOfPagedResponseOfBlockedPersonDto;
+import 'models/base_response_of_paged_response_of_directory_gym_row_dto.dart'
+    as models
+    show BaseResponseOfPagedResponseOfDirectoryGymRowDto;
 import 'models/base_response_of_paged_response_of_gym_member_row_dto.dart'
     as models
     show BaseResponseOfPagedResponseOfGymMemberRowDto;
@@ -60,9 +89,16 @@ import 'models/join_gym_by_code_command.dart'
 import 'models/join_preview_request.dart' as models show JoinPreviewRequest;
 import 'models/leave_gym_request.dart' as models show LeaveGymRequest;
 import 'models/reject_join_request.dart' as models show RejectJoinRequest;
+import 'models/remove_member_request.dart' as models show RemoveMemberRequest;
+import 'models/send_join_request_request.dart'
+    as models
+    show SendJoinRequestRequest;
 import 'models/set_content_hidden_request.dart'
     as models
     show SetContentHiddenRequest;
+import 'models/update_gym_listing_request.dart'
+    as models
+    show UpdateGymListingRequest;
 import 'models/update_gym_settings_request.dart'
     as models
     show UpdateGymSettingsRequest;
@@ -78,7 +114,7 @@ class M1IdentityAndGymsClient {
 
   final Dio _transport;
 
-  Future<models.BaseResponseOfGuid> gymsJoin({
+  Future<models.BaseResponseOfJoinGymResult> gymsJoin({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"Bearer": []},
@@ -115,7 +151,7 @@ class M1IdentityAndGymsClient {
       data: convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
-    return models.BaseResponseOfGuid.fromJson(
+    return models.BaseResponseOfJoinGymResult.fromJson(
       response.data as Map<String, Object?>,
     );
   }
@@ -154,7 +190,7 @@ class M1IdentityAndGymsClient {
     );
   }
 
-  Future<models.BaseResponseOfGymSettingsDto> gymAdminGetSettings({
+  Future<models.BaseResponseOfDirectoryOptionsDto> directoryGetOptions({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"Bearer": []},
@@ -179,16 +215,17 @@ class M1IdentityAndGymsClient {
       validateStatus: (status) => status != null && (status == 200),
     );
     final response = await _transport.request<dynamic>(
-      "/api/v1/gyms/mine/settings",
+      "/api/v1/directory/options",
       options: _options,
       cancelToken: cancelToken,
     );
-    return models.BaseResponseOfGymSettingsDto.fromJson(
+    return models.BaseResponseOfDirectoryOptionsDto.fromJson(
       response.data as Map<String, Object?>,
     );
   }
 
-  Future<models.BaseResponseOfGymSettingsDto> gymAdminUpdateSettings({
+  Future<models.BaseResponseOfPagedResponseOfDirectoryGymRowDto>
+  directoryListGyms({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"Bearer": []},
@@ -204,159 +241,152 @@ class M1IdentityAndGymsClient {
     },
     CancelToken? cancelToken,
     Options? options,
-    required models.UpdateGymSettingsRequest body,
+    String? search,
+    String? city,
+    String? area,
+    int? page,
+    int? pageSize,
   }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/directory/gyms",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (search != null) "search": search,
+        if (city != null) "city": city,
+        if (area != null) "area": area,
+        if (page != null) "page": page,
+        if (pageSize != null) "pageSize": pageSize,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfPagedResponseOfDirectoryGymRowDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfDirectoryGymDto> directoryGetGym({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String gymId,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(gymId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/directory/gyms/" + Uri.encodeComponent(gymId),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfDirectoryGymDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfPagedResponseOfBlockedPersonDto>
+  gymBlocksGetBlocked({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    int? page,
+    int? pageSize,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/blocks",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (page != null) "page": page,
+        if (pageSize != null) "pageSize": pageSize,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfPagedResponseOfBlockedPersonDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponse> gymBlocksBlock({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
     final _options = (options ?? Options()).copyWith(
       method: "PUT",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
-      contentType: "application/json",
-      headers: {
-        for (final entry
-            in (options?.headers ?? const <String, Object?>{}).entries)
-          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
-        'Accept': "application/json",
-      },
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/gyms/mine/settings",
-      options: _options,
-      data: convert.jsonEncode(body),
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfGymSettingsDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfPagedResponseOfGymMemberRowDto>
-  gymAdminGetMembers({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    int? page,
-    int? pageSize,
-    String? search,
-    models.GymMemberStatus? status,
-    String? role,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
       headers: {...?options?.headers, 'Accept': "application/json"},
       validateStatus: (status) => status != null && (status == 200),
     );
     final response = await _transport.request<dynamic>(
-      "/api/v1/gyms/mine/members",
+      "/api/v1/gyms/mine/blocks/" + Uri.encodeComponent(userId),
       options: _options,
-      queryParameters: <String, Object?>{
-        if (page != null) "page": page,
-        if (pageSize != null) "pageSize": pageSize,
-        if (search != null) "search": search,
-        if (status != null) "status": status.toJson(),
-        if (role != null) "role": role,
-      },
       cancelToken: cancelToken,
     );
-    return models.BaseResponseOfPagedResponseOfGymMemberRowDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
+    return models.BaseResponse.fromJson(response.data as Map<String, Object?>);
   }
 
-  Future<models.BaseResponseOfListResponseOfMemberLookupDto> gymAdminLookup({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    String? search,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/gyms/mine/members/lookup",
-      options: _options,
-      queryParameters: <String, Object?>{if (search != null) "search": search},
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfListResponseOfMemberLookupDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfPagedResponseOfJoinRequestRowDto>
-  gymAdminGetJoinRequests({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    int? page,
-    int? pageSize,
-    models.GymMemberStatus? status,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/gyms/mine/join-requests",
-      options: _options,
-      queryParameters: <String, Object?>{
-        if (page != null) "page": page,
-        if (pageSize != null) "pageSize": pageSize,
-        if (status != null) "status": status.toJson(),
-      },
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfPagedResponseOfJoinRequestRowDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfJoinDecisionDto> gymAdminApproveJoin({
+  Future<models.BaseResponse> gymBlocksUnblock({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"Bearer": []},
@@ -378,107 +408,21 @@ class M1IdentityAndGymsClient {
       throw ArgumentError('Invalid path segment.');
     }
     final _options = (options ?? Options()).copyWith(
-      method: "POST",
+      method: "DELETE",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
       headers: {...?options?.headers, 'Accept': "application/json"},
       validateStatus: (status) => status != null && (status == 200),
     );
     final response = await _transport.request<dynamic>(
-      "/api/v1/gyms/mine/members/" + Uri.encodeComponent(userId) + "/approve",
+      "/api/v1/gyms/mine/blocks/" + Uri.encodeComponent(userId),
       options: _options,
       cancelToken: cancelToken,
     );
-    return models.BaseResponseOfJoinDecisionDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
+    return models.BaseResponse.fromJson(response.data as Map<String, Object?>);
   }
 
-  Future<models.BaseResponseOfJoinDecisionDto> gymAdminRejectJoin({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    required String userId,
-    required models.RejectJoinRequest body,
-  }) async {
-    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
-      throw ArgumentError('Invalid path segment.');
-    }
-    final _options = (options ?? Options()).copyWith(
-      method: "POST",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      contentType: "application/json",
-      headers: {
-        for (final entry
-            in (options?.headers ?? const <String, Object?>{}).entries)
-          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
-        'Accept': "application/json",
-      },
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/gyms/mine/members/" + Uri.encodeComponent(userId) + "/reject",
-      options: _options,
-      data: convert.jsonEncode(body),
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfJoinDecisionDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfGymMemberDetailDto> gymAdminGetMember({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    required String userId,
-  }) async {
-    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
-      throw ArgumentError('Invalid path segment.');
-    }
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/gyms/mine/members/" + Uri.encodeComponent(userId),
-      options: _options,
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfGymMemberDetailDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfGymDashboardDto> gymAdminGetDashboard({
+  Future<models.BaseResponseOfGymDashboardDto> gymDashboardGetDashboard({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"Bearer": []},
@@ -550,6 +494,378 @@ class M1IdentityAndGymsClient {
       cancelToken: cancelToken,
     );
     return models.BaseResponseOfJoinPreviewDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfPagedResponseOfJoinRequestRowDto>
+  gymJoinRequestsGetJoinRequests({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    int? page,
+    int? pageSize,
+    models.GymMemberStatus? status,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/join-requests",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (page != null) "page": page,
+        if (pageSize != null) "pageSize": pageSize,
+        if (status != null) "status": status.toJson(),
+      },
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfPagedResponseOfJoinRequestRowDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfJoinDecisionDto> gymJoinRequestsApproveJoin({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/members/" + Uri.encodeComponent(userId) + "/approve",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfJoinDecisionDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfJoinDecisionDto> gymJoinRequestsRejectJoin({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+    required models.RejectJoinRequest body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/members/" + Uri.encodeComponent(userId) + "/reject",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfJoinDecisionDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfMemberRemovedDto> gymJoinRequestsRemoveMember({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+    models.RemoveMemberRequest? body,
+    bool sendNullBody = false,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/members/" + Uri.encodeComponent(userId) + "/remove",
+      options: _options,
+      data: body == null && !sendNullBody ? null : convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfMemberRemovedDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfGymListingDto> gymListingGetListing({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/listing",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfGymListingDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfGymListingDto> gymListingUpdateListing({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.UpdateGymListingRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/listing",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfGymListingDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfListResponseOfMemberLookupDto>
+  gymMemberLookupLookup({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    String? search,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/members/lookup",
+      options: _options,
+      queryParameters: <String, Object?>{if (search != null) "search": search},
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfListResponseOfMemberLookupDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfPagedResponseOfGymMemberRowDto>
+  gymMembersGetMembers({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    int? page,
+    int? pageSize,
+    String? search,
+    models.GymMemberStatus? status,
+    String? role,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/members",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (page != null) "page": page,
+        if (pageSize != null) "pageSize": pageSize,
+        if (search != null) "search": search,
+        if (status != null) "status": status.toJson(),
+        if (role != null) "role": role,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfPagedResponseOfGymMemberRowDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfGymMemberDetailDto> gymMembersGetMember({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String userId,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(userId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/members/" + Uri.encodeComponent(userId),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfGymMemberDetailDto.fromJson(
       response.data as Map<String, Object?>,
     );
   }
@@ -644,6 +960,82 @@ class M1IdentityAndGymsClient {
     );
   }
 
+  Future<models.BaseResponseOfGymSettingsDto> gymSettingsGetSettings({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/settings",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfGymSettingsDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfGymSettingsDto> gymSettingsUpdateSettings({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.UpdateGymSettingsRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/gyms/mine/settings",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfGymSettingsDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
   Future<models.BaseResponseOfMemberProfileDto> memberProfileGet({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -680,6 +1072,119 @@ class M1IdentityAndGymsClient {
     return models.BaseResponseOfMemberProfileDto.fromJson(
       response.data as Map<String, Object?>,
     );
+  }
+
+  Future<models.BaseResponseOfListResponseOfMyJoinRequestDto>
+  myJoinRequestsGetMine({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/me/join-requests",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfListResponseOfMyJoinRequestDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfMyJoinRequestDto> myJoinRequestsSend({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.SendJoinRequestRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/me/join-requests",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfMyJoinRequestDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponse> myJoinRequestsCancel({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/me/join-requests/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponse.fromJson(response.data as Map<String, Object?>);
   }
 
   Future<models.BaseResponseOfMyProfileDto> myProfileGetProfile({

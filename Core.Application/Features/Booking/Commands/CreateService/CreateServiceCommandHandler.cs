@@ -28,6 +28,6 @@ public sealed class CreateServiceCommandHandler(
         await activityLogService.LogAsync(caller.UserId, caller.WorkspaceId, "Service", service.Id, "Created",
             cancellationToken: cancellationToken);
 
-        return Result<ServiceDto>.Success(ServiceMapping.ToDto(service, []));
+        return Result<ServiceDto>.Success(ServiceMapping.ToDto(service, [], null));
     }
 }

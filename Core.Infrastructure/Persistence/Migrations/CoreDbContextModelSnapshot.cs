@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using NpgsqlTypes;
+using Pgvector;
 
 #nullable disable
 
@@ -17,7 +19,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227174251_AddChallengeTables";
+    public override string LastMigrationId => "20261229114107_AddPointsJobs";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,6 +29,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
+        NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
         modelBuilder.Entity("Core.Domain.Activity.UserActivityEvent", b =>
@@ -573,6 +576,382 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("Core.Domain.Ai.AiUsageLog", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("CompletionTokens")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("CostUsd")
+                    .HasPrecision(18, 8)
+                    .HasColumnType("numeric(18,8)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Feature")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<int>("LatencyMs")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int>("PromptTokens")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("Success")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("TraceId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "CreatedAt");
+
+                b.ToTable("AiUsageLogs");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantCitation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ChunkId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("MessageId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Rank")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("Score")
+                    .HasPrecision(9, 6)
+                    .HasColumnType("numeric(9,6)");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ChunkId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("MessageId", "Rank")
+                    .IsUnique();
+
+                b.ToTable("AssistantCitations");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantConversation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Open");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "UserId", "CreatedAt");
+
+                b.ToTable("AssistantConversations");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int?>("CompletionTokens")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Model")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int?>("PromptTokens")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<decimal?>("TopScore")
+                    .HasPrecision(9, 6)
+                    .HasColumnType("numeric(9,6)");
+
+                b.Property<string>("TraceId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("ConversationId", "CreatedAt", "Id");
+
+                b.ToTable("AssistantMessages");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.EscalationRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("AnswerMessageId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("AnsweredAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("AssignedToUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<string>("DraftReply")
+                    .HasColumnType("text");
+
+                b.Property<Guid?>("QuestionMessageId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<Guid>("RequestedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Open");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AnswerMessageId")
+                    .IsUnique();
+
+                b.HasIndex("AssignedToUserId");
+
+                b.HasIndex("ConversationId")
+                    .IsUnique()
+                    .HasFilter("\"Status\" = 'Open'");
+
+                b.HasIndex("QuestionMessageId");
+
+                b.HasIndex("RequestedByUserId");
+
+                b.HasIndex("WorkspaceId", "Status", "CreatedAt");
+
+                b.ToTable("EscalationRequests");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.KnowledgeChunk", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("ChunkIndex")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Guid>("DocumentId")
+                    .HasColumnType("uuid");
+
+                b.Property<Vector>("Embedding")
+                    .IsRequired()
+                    .HasColumnType("vector(1024)");
+
+                b.Property<string>("EmbeddingModel")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<NpgsqlTsVector>("SearchText")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("tsvector")
+                    .HasComputedColumnSql("to_tsvector('simple', \"Content\")", true);
+
+                b.Property<int>("TokenCount")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                var index = b.HasIndex("Embedding");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hnsw");
+                NpgsqlIndexBuilderExtensions.HasOperators(index, new[] { "vector_cosine_ops" });
+
+                var index0 = b.HasIndex("SearchText");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index0, "GIN");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("DocumentId", "ChunkIndex")
+                    .IsUnique();
+
+                b.ToTable("KnowledgeChunks");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.KnowledgeDocument", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Content")
+                    .HasColumnType("text");
+
+                b.Property<string>("ContentHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("CreatedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("IndexedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)");
+
+                b.Property<Guid?>("MediaAssetId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("SourceType")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Draft");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedByUserId");
+
+                b.HasIndex("MediaAssetId");
+
+                b.HasIndex("WorkspaceId", "Status");
+
+                b.ToTable("KnowledgeDocuments");
+            });
+
         modelBuilder.Entity("Core.Domain.Audit.ActivityLog", b =>
             {
                 b.Property<Guid>("Id")
@@ -652,6 +1031,12 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Note")
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
+
+                b.Property<DateTimeOffset?>("Reminder1hFor")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("Reminder24hFor")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<Guid>("SessionId")
                     .HasColumnType("uuid");
@@ -948,6 +1333,9 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("DayOfWeek")
                     .HasColumnType("integer");
+
+                b.Property<DateOnly?>("GeneratedThrough")
+                    .HasColumnType("date");
 
                 b.Property<DateOnly>("RepeatUntil")
                     .HasColumnType("date");
@@ -1633,6 +2021,142 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Messages");
             });
 
+        modelBuilder.Entity("Core.Domain.Chat.Partnership", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset?>("EndedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("EndedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("RequestId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("StartedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Active");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserAId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserBId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ConversationId")
+                    .IsUnique();
+
+                b.HasIndex("EndedByUserId");
+
+                b.HasIndex("RequestId")
+                    .IsUnique();
+
+                b.HasIndex("UserAId");
+
+                b.HasIndex("UserBId");
+
+                b.HasIndex("WorkspaceId", "UserAId", "UserBId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_Partnerships_ActivePair")
+                    .HasFilter("\"Status\" = 'Active'");
+
+                b.ToTable("Partnerships", t =>
+                    {
+                        t.HasCheckConstraint("CK_Partnerships_Ordered", "\"UserAId\" < \"UserBId\"");
+                    });
+            });
+
+        modelBuilder.Entity("Core.Domain.Chat.TrainTogetherRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Message")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<Guid>("RequesterUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("RespondedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Pending");
+
+                b.Property<DateTimeOffset?>("SuggestedTime")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("TargetUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("RequesterUserId", "WorkspaceId", "Status");
+
+                b.HasIndex("TargetUserId", "WorkspaceId", "Status");
+
+                b.HasIndex("WorkspaceId", "RequesterUserId", "TargetUserId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_TrainTogetherRequests_OpenPair")
+                    .HasFilter("\"Status\" = 'Pending'");
+
+                b.ToTable("TrainTogetherRequests", t =>
+                    {
+                        t.HasCheckConstraint("CK_TrainTogetherRequests_NotSelf", "\"RequesterUserId\" <> \"TargetUserId\"");
+                    });
+            });
+
         modelBuilder.Entity("Core.Domain.CheckIns.CheckIn", b =>
             {
                 b.Property<Guid>("Id")
@@ -1718,6 +2242,138 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("Core.Domain.Comeback.ComebackCase", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("ApprovedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("ApprovedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("DetectedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateOnly>("LastCheckInDate")
+                    .HasColumnType("date");
+
+                b.Property<Guid?>("NotificationId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("ReturnCheckInId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("RuleId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("StudyGroup")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTimeOffset?>("TrackingEndsAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ApprovedByUserId");
+
+                b.HasIndex("NotificationId");
+
+                b.HasIndex("ReturnCheckInId");
+
+                b.HasIndex("RuleId");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "UserId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_ComebackCases_OpenPerMember")
+                    .HasFilter("\"Status\" IN ('PendingApproval', 'Approved', 'Sent', 'Tracking')");
+
+                b.HasIndex("WorkspaceId", "Status", "DetectedAt");
+
+                b.ToTable("ComebackCases");
+            });
+
+        modelBuilder.Entity("Core.Domain.Comeback.ComebackRule", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("CooldownDays")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<int>("HoldoutPercent")
+                    .HasColumnType("integer");
+
+                b.Property<int>("InactiveDays")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("IsEnabled")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("LookbackDays")
+                    .HasColumnType("integer");
+
+                b.Property<string>("MessageTemplate")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("MinStreakWeeks")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId");
+
+                b.ToTable("ComebackRules");
+            });
+
         modelBuilder.Entity("Core.Domain.Events.OutboxEvent", b =>
             {
                 b.Property<Guid>("Id")
@@ -1801,6 +2457,68 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("FeatureSwitches");
             });
 
+        modelBuilder.Entity("Core.Domain.Gyms.GymAmenity", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Code")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.HasKey("WorkspaceId", "Code");
+
+                b.ToTable("GymAmenities");
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("BlockedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("BlockedByUserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("WorkspaceId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("GymBlocks");
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymOpeningHours", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<TimeOnly>("ClosesAt")
+                    .HasColumnType("time without time zone");
+
+                b.Property<int>("DayOfWeek")
+                    .HasColumnType("integer");
+
+                b.Property<TimeOnly>("OpensAt")
+                    .HasColumnType("time without time zone");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId", "DayOfWeek");
+
+                b.ToTable("GymOpeningHours", t =>
+                    {
+                        t.HasCheckConstraint("CK_GymOpeningHours_Times", "\"ClosesAt\" > \"OpensAt\"");
+                    });
+            });
+
         modelBuilder.Entity("Core.Domain.Gyms.GymPolicies", b =>
             {
                 b.Property<Guid>("WorkspaceId")
@@ -1840,6 +2558,10 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
 
+                b.Property<string>("Area")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
                 b.Property<int>("BookingCancelWindowHours")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
@@ -1855,6 +2577,10 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer")
                     .HasDefaultValue(150);
 
+                b.Property<string>("City")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
                 b.Property<int>("DailyPointCap")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
@@ -1868,6 +2594,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Description")
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
+
+                b.Property<bool>("IsListed")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
 
                 b.Property<string>("JoinCode")
                     .IsRequired()
@@ -1905,6 +2636,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Phone")
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
+
+                b.Property<bool>("ShowPhone")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
 
                 b.HasKey("WorkspaceId");
 
@@ -3959,6 +4695,13 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean");
 
+                b.Property<string>("JoinSource")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Code");
+
                 b.Property<DateTimeOffset>("JoinedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -4141,6 +4884,114 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         LogRetentionDays = 7,
                         MaxLogLinesPerRun = 5000,
                         Name = "Media processing",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001980"),
+                        CronExpression = "0 3 * * *",
+                        Description = "Find members who stopped coming, using each gym's Comeback rules, and add them to the list staff approve",
+                        IsEnabled = true,
+                        Key = "ComebackScan",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Comeback scan",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001990"),
+                        CronExpression = "30 2 * * *",
+                        Description = "Keep four weeks of sessions for every weekly series",
+                        IsEnabled = true,
+                        Key = "SessionSeriesExtend",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Weekly class series",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001991"),
+                        CronExpression = "*/5 * * * *",
+                        Description = "Remind members of an approved booking 24 hours and 1 hour before the start",
+                        IsEnabled = true,
+                        Key = "BookingReminders",
+                        LogRetentionDays = 7,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Booking reminders",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001992"),
+                        CronExpression = "15 * * * *",
+                        Description = "After the day of a session, mark approved bookings without a check-in as no-show",
+                        IsEnabled = true,
+                        Key = "BookingNoShow",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Booking no-shows",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001993"),
+                        CronExpression = "*/10 * * * *",
+                        Description = "Reject booking requests that were not answered before the session started",
+                        IsEnabled = true,
+                        Key = "BookingExpireRequests",
+                        LogRetentionDays = 7,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Expire booking requests",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001971"),
+                        CronExpression = "30 3 * * *",
+                        Description = "Count every finished gym-local week into the members' streaks: 0 visits resets, 1 or 2 keep, 3 or more add 1",
+                        IsEnabled = true,
+                        Key = "PointsWeeklyStreak",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Points weekly streaks",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001972"),
+                        CronExpression = "0 4 * * *",
+                        Description = "Pay the Comeback14 rule to members who return after 14 or more days away",
+                        IsEnabled = true,
+                        Key = "PointsComeback",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Points comeback",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001973"),
+                        CronExpression = "30 4 * * *",
+                        Description = "Store the ranking of each finished gym-local month as a leaderboard snapshot",
+                        IsEnabled = true,
+                        Key = "PointsMonthlyClose",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Points monthly close",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001974"),
+                        CronExpression = "0 5 * * *",
+                        Description = "Check that every member balance equals the sum of their ledger rows; fails the run when one differs",
+                        IsEnabled = true,
+                        Key = "PointsLedgerCheck",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Points ledger check",
                         TimeZoneId = "UTC"
                     });
             });
@@ -6007,6 +6858,142 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Group");
             });
 
+        modelBuilder.Entity("Core.Domain.Ai.AiUsageLog", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantCitation", b =>
+            {
+                b.HasOne("Core.Domain.Ai.KnowledgeChunk", null)
+                    .WithMany()
+                    .HasForeignKey("ChunkId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Ai.AssistantMessage", null)
+                    .WithMany()
+                    .HasForeignKey("MessageId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantConversation", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantMessage", b =>
+            {
+                b.HasOne("Core.Domain.Ai.AssistantConversation", null)
+                    .WithMany()
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.EscalationRequest", b =>
+            {
+                b.HasOne("Core.Domain.Ai.AssistantMessage", null)
+                    .WithOne()
+                    .HasForeignKey("Core.Domain.Ai.EscalationRequest", "AnswerMessageId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("AssignedToUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Ai.AssistantConversation", null)
+                    .WithMany()
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Ai.AssistantMessage", null)
+                    .WithMany()
+                    .HasForeignKey("QuestionMessageId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("RequestedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.KnowledgeChunk", b =>
+            {
+                b.HasOne("Core.Domain.Ai.KnowledgeDocument", null)
+                    .WithMany()
+                    .HasForeignKey("DocumentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.KnowledgeDocument", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("CreatedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Media.MediaAsset", null)
+                    .WithMany()
+                    .HasForeignKey("MediaAssetId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Core.Domain.Bookings.Booking", b =>
             {
                 b.HasOne("Core.Domain.CheckIns.CheckIn", null)
@@ -6289,6 +7276,65 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Core.Domain.Chat.Partnership", b =>
+            {
+                b.HasOne("Core.Domain.Chat.Conversation", null)
+                    .WithOne()
+                    .HasForeignKey("Core.Domain.Chat.Partnership", "ConversationId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("EndedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Chat.TrainTogetherRequest", null)
+                    .WithOne()
+                    .HasForeignKey("Core.Domain.Chat.Partnership", "RequestId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserAId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserBId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Chat.TrainTogetherRequest", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("RequesterUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("TargetUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Core.Domain.CheckIns.CheckIn", b =>
             {
                 b.HasOne("Core.Domain.Identity.User", null)
@@ -6302,6 +7348,84 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Comeback.ComebackCase", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("ApprovedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Notifications.Notification", null)
+                    .WithMany()
+                    .HasForeignKey("NotificationId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Core.Domain.CheckIns.CheckIn", null)
+                    .WithMany()
+                    .HasForeignKey("ReturnCheckInId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("Core.Domain.Comeback.ComebackRule", null)
+                    .WithMany()
+                    .HasForeignKey("RuleId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Comeback.ComebackRule", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymAmenity", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymOpeningHours", b =>
+            {
                 b.HasOne("Core.Domain.Identity.Workspace", null)
                     .WithMany()
                     .HasForeignKey("WorkspaceId")

@@ -1,3 +1,4 @@
+using Core.Application.Common.Paging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
@@ -51,7 +52,7 @@ public sealed class TicketRepository(CoreDbContext db, ILogger<TicketRepository>
 
             var items = await query
                 .OrderByDescending(t => t.CreatedAt)
-                .Skip((page - 1) * pageSize)
+                .Skip(PageRequest.SkipFor(page, pageSize))
                 .Take(pageSize)
                 .ToListAsync(cancellationToken);
 
