@@ -1,0 +1,16 @@
+# Gym admin of the session workspace (handler-gated). A gym is not listed by default. 403 Workspace.NotAdmin, 403 Gym.NotAGym.
+meta {
+  name: Get Gym Listing
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/v1/gyms/mine/listing
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

@@ -15,8 +15,8 @@ final pointsRepositoryProvider = Provider<PointsRepository?>(
 
 /// `GET /me/points`. Throws when there is no data source; the page checks
 /// [pointsRepositoryProvider] first. Loads again after a gym switch and after
-/// a check-in.
-final myPointsProvider = FutureProvider<MyPoints>((ref) {
+/// a check-in, and every time the page is opened again.
+final myPointsProvider = FutureProvider.autoDispose<MyPoints>((ref) {
   ref.watch(activeGymIdProvider);
   ref.watch(checkInRevisionProvider);
   final repository = ref.watch(pointsRepositoryProvider);

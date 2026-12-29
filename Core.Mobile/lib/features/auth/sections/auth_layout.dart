@@ -1,3 +1,4 @@
+import 'package:gymhive/app/password_rules.dart';
 import 'package:gymhive/features/auth/auth_models.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
@@ -40,11 +41,25 @@ class AuthLayout extends StatelessWidget {
 }
 
 /// The message under a failed form, in the failure's own words.
-String authFailureMessage(AppLocalizations l10n, AuthFailure failure) =>
-    switch (failure) {
-      AuthFailure.invalidCredentials => l10n.authErrorInvalidCredentials,
-      AuthFailure.emailTaken => l10n.authErrorEmailTaken,
-      AuthFailure.usernameTaken => l10n.authErrorUsernameTaken,
-      AuthFailure.resetUnavailable => l10n.authErrorResetUnavailable,
-      AuthFailure.network => l10n.authErrorNetwork,
-    };
+String authFailureMessage(
+  AppLocalizations l10n,
+  AuthFailure failure, [
+  Set<PasswordRule> passwordRules = const {},
+]) => switch (failure) {
+  AuthFailure.invalidCredentials => l10n.authErrorInvalidCredentials,
+  AuthFailure.emailTaken => l10n.authErrorEmailTaken,
+  AuthFailure.usernameTaken => l10n.authErrorUsernameTaken,
+  AuthFailure.usernameReserved => l10n.authErrorUsernameReserved,
+  AuthFailure.usernameInvalid => l10n.authErrorUsernameInvalid,
+  AuthFailure.weakPassword => passwordRulesText(l10n, passwordRules),
+  AuthFailure.signUpClosed => l10n.authErrorSignUpClosed,
+  AuthFailure.accountCreated => l10n.authErrorAccountCreated,
+  AuthFailure.emailVerificationRequired => l10n.authErrorEmailVerification,
+  AuthFailure.invalidResetCode => l10n.authErrorInvalidResetCode,
+  AuthFailure.resetUnavailable => l10n.authErrorResetUnavailable,
+  AuthFailure.tooManyRequests => l10n.authErrorTooMany,
+  AuthFailure.network => l10n.authErrorNetwork,
+  AuthFailure.twoFactorRequired => l10n.authErrorTwoFactor,
+  AuthFailure.passwordChangeRequired => l10n.authErrorPasswordChange,
+  AuthFailure.failed => l10n.authErrorFailed,
+};

@@ -1,0 +1,22 @@
+# Any Active member of the session gym. Becomes Left; leave time and the hide choice are set once. 404 Workspace.NotAMember, Gym.NotFound, 409 Workspace.SoleAdmin, Coach.HasFutureSessions.
+meta {
+  name: Leave Gym
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/api/v1/gyms/mine/leave
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "hideMyContent": false
+  }
+}

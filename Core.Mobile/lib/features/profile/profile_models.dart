@@ -65,9 +65,10 @@ class MyProfile {
   final Gender? gender;
   final String levelName;
 
-  /// Consecutive qualifying weeks now and the best run so far.
-  final int currentStreakWeeks;
-  final int bestStreakWeeks;
+  /// Consecutive qualifying weeks now and the best run so far. Null when they
+  /// cannot be read.
+  final int? currentStreakWeeks;
+  final int? bestStreakWeeks;
   final bool lookingForPartner;
   final bool showOnLeaderboard;
   final bool pushEnabled;

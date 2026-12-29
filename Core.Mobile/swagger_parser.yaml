@@ -18,7 +18,7 @@ swagger_parser:
         operation_filters:
           exclude_tags:
             - Platform
-    # Starter routes the app uses (gym switcher, account settings, feature switches), typed by their controllers. POST
+    # Starter routes the app uses (gym switcher, account settings, feature switches, email verification), typed by their controllers. POST
     # /auth/switch-workspace is left out until the sign-in item settles native tokens. PUT /account/profile comes
     # with its path (filters work per path) but is untyped and unused.
     platform:
@@ -34,5 +34,7 @@ swagger_parser:
             - /api/v1/account/sessions/*
             - /api/v1/Auth/my-workspaces
             - /api/v1/me/policy
+            - /api/v1/account/email/verify
+            - /api/v1/account/email/resend-verification
           exclude_paths:
             - /api/v1/account/sessions/others

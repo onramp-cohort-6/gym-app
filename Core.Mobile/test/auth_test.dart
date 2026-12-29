@@ -5,6 +5,9 @@ import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/auth/auth_providers.dart';
 import 'package:gymhive/features/auth/auth_repository.dart';
+
+import 'support/fake_auth_repository.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Pumps the app signed out, with an instant fake repository.
@@ -204,17 +207,70 @@ void main() {
       expect(find.text('Enter a valid email address.'), findsOneWidget);
     });
 
-    testWidgets('success shows the inbox message and goes back to sign in', (
-      tester,
-    ) async {
-      await pumpSignedOut(tester);
+    Future<void> ask(WidgetTester tester) async {
       await open(tester);
       await tester.enterText(field(0), 'alex@example.com');
       await tapText(tester, 'Send reset instructions');
+    }
+
+    Future<void> submit(
+      WidgetTester tester, {
+      String code = '123456',
+      String repeat = 'A-long-enough-pass1',
+    }) async {
+      await tester.enterText(field(0), code);
+      await tester.enterText(field(1), 'A-long-enough-pass1');
+      await tester.enterText(field(2), repeat);
+      await tapText(tester, 'Set new password');
+    }
+
+    testWidgets('the code and a new password finish the reset', (tester) async {
+      await pumpSignedOut(tester);
+      await ask(tester);
       expect(find.text('Check your inbox'), findsOneWidget);
       expect(find.textContaining('alex@example.com'), findsOneWidget);
+      await submit(tester);
+      expect(find.text('Password changed'), findsOneWidget);
       await tapText(tester, 'Back to sign in');
       expect(find.text('Forgot password?'), findsOneWidget);
+    });
+
+    testWidgets('a wrong code keeps the form and says so', (tester) async {
+      await pumpSignedOut(tester);
+      await ask(tester);
+      await submit(tester, code: '000000');
+      expect(find.textContaining('wrong or has expired'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNWidgets(3));
+    });
+
+    testWidgets('a short code and a different repeat stop the form', (
+      tester,
+    ) async {
+      await pumpSignedOut(tester);
+      await ask(tester);
+      await submit(tester, code: '123', repeat: 'A-long-enough-pass2');
+      expect(find.text('Enter the 6 digits from the email.'), findsOneWidget);
+      expect(find.text('The passwords do not match.'), findsOneWidget);
+      expect(find.text('Password changed'), findsNothing);
+    });
+
+    testWidgets('Arabic-Indic digits are typed as 0-9', (tester) async {
+      await pumpSignedOut(tester);
+      await ask(tester);
+      await tester.enterText(field(0), '١٢٣۴۵۶');
+      expect(find.text('123456'), findsOneWidget);
+    });
+
+    testWidgets('the member can resend and change the email', (tester) async {
+      await pumpSignedOut(tester);
+      await ask(tester);
+      await tapText(tester, 'Resend email');
+      expect(find.textContaining('one new code per minute'), findsOneWidget);
+      // The snack bar covers the bottom of the page until it goes.
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Use another email');
+      expect(find.text('Send reset instructions'), findsOneWidget);
     });
 
     testWidgets('a failed call shows the network error', (tester) async {

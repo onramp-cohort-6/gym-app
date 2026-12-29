@@ -15,7 +15,7 @@ namespace Core.Infrastructure.Services;
 /// given explicitly (this service also runs for jobs, where there is no session gym); the writes are raw SQL inside one
 /// transaction so each is a single atomic statement.
 /// </summary>
-public sealed class PointsLedger(CoreDbContext dbContext) : IPointsLedger
+public sealed class PointsLedger(CoreDbContext dbContext, IAuthCache cache) : IPointsLedger
 {
     public async Task<int?> GetRulePointsAsync(Guid workspaceId, string ruleCode, CancellationToken cancellationToken = default)
     {
@@ -118,6 +118,9 @@ public sealed class PointsLedger(CoreDbContext dbContext) : IPointsLedger
             }
 
             await tx.CommitAsync(cancellationToken);
+
+            // Earned points change both leaderboards: clear the stored rankings now instead of waiting for the 60 seconds to pass.
+            await cache.RemoveAsync([AuthCacheKeys.Leaderboard(request.WorkspaceId, "month"), AuthCacheKeys.Leaderboard(request.WorkspaceId, "all")], cancellationToken);
             return Result<PointsResult>.Success(new PointsResult(transactionId, given, original, multiplier, balance, lifetime, level, WasReplay: false));
         }, cancellationToken);
     }
@@ -205,7 +208,7 @@ public sealed class PointsLedger(CoreDbContext dbContext) : IPointsLedger
 
             var transactionId = Guid.NewGuid();
             var inserted = await InsertLedgerRowAsync(connection, transaction, transactionId, request.WorkspaceId, request.UserId, -request.Points,
-                null, null, request.Reason, request.Note, null, request.SourceType, request.SourceId, null,
+                null, null, request.Reason, request.Note, null, request.SourceType, request.SourceId, request.AwardedByUserId,
                 request.IdempotencyKey, request.OccurredAt, cancellationToken);
             if (!inserted)
             {
