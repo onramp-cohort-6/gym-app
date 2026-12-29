@@ -29,4 +29,13 @@ internal static class SocialMapping
             r.ViewCount,
             r.LikedByMe);
     }
+
+    public static CommentDto ToDto(CommentRow r)
+    {
+        var name = $"{r.FirstName} {r.LastName}".Trim();
+        return new CommentDto(
+            r.Id, r.PostId, r.ParentCommentId,
+            new MemberRef(r.AuthorUserId, name.Length > 0 ? name : r.Username ?? string.Empty, r.AvatarUrl),
+            r.Body, CommentStatus.Published, r.CreatedAt, r.LikeCount, r.ReplyCount, r.LikedByMe);
+    }
 }

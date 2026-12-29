@@ -73,6 +73,7 @@ public static class DependencyInjection
         services.AddScoped<ISocialFeedRepository, SocialFeedRepository>();
         services.AddScoped<IContentModerationRepository, ContentModerationRepository>();
         services.AddScoped<IPostRepository, PostRepository>();
+        services.AddScoped<ICommentRepository, CommentRepository>();
         services.AddScoped<IMediaProcessor, MediaProcessor>();
         services.AddScoped<IVideoProcessor, FfmpegVideoProcessor>();
         services.AddScoped<IMediaProcessingScheduler, HangfireMediaProcessingScheduler>();
