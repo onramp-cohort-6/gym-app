@@ -37,6 +37,9 @@ public interface ISessionRepository
     /// <summary>Not tracked: ids of the scheduled sessions of a series that start after <paramref name="now"/>.</summary>
     Task<List<Guid>> ListFutureSessionIdsOfSeriesAsync(Guid seriesId, DateTimeOffset now, CancellationToken cancellationToken = default);
 
+    /// <summary>Locks the series row until the transaction ends. Call it inside <c>RunExclusiveAsync</c>, before reading the series again.</summary>
+    Task LockSeriesAsync(Guid id, CancellationToken cancellationToken = default);
+
     Task<SessionSeries?> GetSeriesAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<Space?> GetSpaceAsync(Guid id, CancellationToken cancellationToken = default);
@@ -47,7 +50,19 @@ public interface ISessionRepository
     /// <summary>How many other scheduled sessions use the space at the same time.</summary>
     Task<int> CountInSpaceAsync(Guid spaceId, DateTimeOffset startsAt, DateTimeOffset endsAt, Guid? exceptSessionId, CancellationToken cancellationToken = default);
 
-    /// <summary>Tracked bookings of these sessions that are still open (Requested, Approved, CancelRequested).</summary>
+    /// <summary>
+    /// Not tracked: ids of the not cancelled sessions starting in [<paramref name="from"/>, <paramref name="to"/>) where the member holds a
+    /// booking that a check-in makes Attended (Approved, or a NoShow no staff member set).
+    /// </summary>
+    Task<List<Guid>> ListAttendanceSessionIdsAsync(Guid memberUserId, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken = default);
+
+    /// <summary>Tracked: those bookings in <paramref name="sessionIds"/>. Call it inside <c>RunExclusiveAsync</c> after the lock.</summary>
+    Task<List<Booking>> ListAttendanceBookingsAsync(Guid memberUserId, IReadOnlyCollection<Guid> sessionIds, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Tracked bookings of these sessions that are still open: Requested, Approved, CancelRequested, and Attended while the session has
+    /// not started (a check-in marks it early).
+    /// </summary>
     Task<List<Booking>> ListOpenBookingsAsync(IReadOnlyCollection<Guid> sessionIds, CancellationToken cancellationToken = default);
 
     /// <summary>Tracked scheduled sessions of a series that start after <paramref name="now"/>.</summary>
@@ -69,6 +84,15 @@ public interface ISessionRepository
 
     /// <summary>Places held in a session: bookings Approved, CancelRequested or Attended (<c>BookingStatusRules.HoldsPlace</c>).</summary>
     Task<int> CountTakenAsync(Guid sessionId, CancellationToken cancellationToken = default);
+
+    /// <summary>Not tracked: the sessions where the member holds an open booking (Requested, Approved, CancelRequested, Attended) and that are still scheduled and start after <paramref name="now"/>, to lock them first.</summary>
+    Task<List<Guid>> ListFutureOpenBookingSessionIdsOfMemberAsync(Guid memberUserId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>Tracked: the open bookings the member holds in scheduled sessions that start after <paramref name="now"/>.</summary>
+    Task<List<Booking>> ListFutureOpenBookingsOfMemberAsync(Guid memberUserId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>Does the person coach a scheduled session that starts after <paramref name="now"/>?</summary>
+    Task<bool> HasFutureSessionsAsCoachAsync(Guid coachUserId, DateTimeOffset now, CancellationToken cancellationToken = default);
 
     /// <summary>Not tracked: a booking of the session gym, or null. Only to learn its session before the lock.</summary>
     Task<Booking?> PeekBookingAsync(Guid id, CancellationToken cancellationToken = default);

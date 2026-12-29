@@ -1,0 +1,9 @@
+using Core.Application.Common.Cqrs;
+using Core.Application.Common.Features;
+using Core.Application.Features.Social.Contracts;
+
+namespace Core.Application.Features.Social.Commands.CreatePost;
+
+/// <summary>Create a post with one image (<c>POST /posts</c>).</summary>
+[RequiresFeature(FeatureRegistry.Keys.GymSocial)]
+public sealed record CreatePostCommand(CreatePostRequest Post) : ICommand<PostDto>;

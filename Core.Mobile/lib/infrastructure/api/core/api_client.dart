@@ -1,7 +1,8 @@
 import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kReleaseMode;
 import 'package:flutter/widgets.dart' show basicLocaleListResolution;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/locale_provider.dart';
@@ -32,13 +33,18 @@ String checkApiBaseUrl(String url, {bool release = kReleaseMode}) {
   return url;
 }
 
+/// The `User-Agent` of every API call. The server keeps it on the session.
+String appUserAgent(TargetPlatform platform) =>
+    'GYMHIVE (${platform == TargetPlatform.iOS ? 'iPhone' : 'Android'})';
+
 /// Gives the access token sent as `Authorization: Bearer`.
 abstract interface class TokenProvider {
   /// The current access token, or null when signed out.
   Future<String?> accessToken();
 }
 
-/// Keeps the access token in memory only. Used by tests; the app uses `SessionTokens` (secure storage and refresh).
+/// Keeps the access token in memory only. Used by tests and, left empty, by [anonymousDioProvider]; the signed-in app
+/// uses `SessionTokens` (secure storage and refresh).
 class InMemoryTokenProvider implements TokenProvider {
   String? _token;
 
@@ -101,6 +107,18 @@ final dioProvider = Provider<Dio>((ref) {
   return dio;
 });
 
+/// For the anonymous routes: no token is read, so nothing is renewed, retried
+/// or signed out, whatever the session is.
+final anonymousDioProvider = Provider<Dio>((ref) {
+  final dio = createApiDio(
+    baseUrl: checkApiBaseUrl(apiBaseUrl),
+    tokens: InMemoryTokenProvider(),
+    language: () => apiLanguage(ref.read(localeProvider)),
+  );
+  ref.onDispose(dio.close);
+  return dio;
+});
+
 /// The generated client. Only the API files in `lib/infrastructure/api/` read it; features read those.
 final gymApiProvider = Provider<GymApi>(
   (ref) => GymApi(ref.watch(dioProvider)),
@@ -128,6 +146,8 @@ class _HeadersInterceptor extends Interceptor {
         options.headers['Authorization'] = 'Bearer $token';
       }
       options.headers['Accept-Language'] = _language();
+      // Dart's own user agent names no device, so the signed-in devices list could not name this phone.
+      options.headers['User-Agent'] = appUserAgent(defaultTargetPlatform);
       handler.next(options);
     } on Object catch (error, stackTrace) {
       // The request never left the app: no network for a renewal, or the token could not be read.
@@ -168,7 +188,10 @@ class _RenewInterceptor extends Interceptor {
     if (tokens is! RefreshableTokenProvider ||
         err.response?.statusCode != 401 ||
         sent is! String ||
-        request.extra[_retried] == true) {
+        request.extra[_retried] == true ||
+        // A wrong verification code answers 401 too. Sending it again would use
+        // a second of the few guesses the server allows.
+        ApiException.fromDio(err).code == 'Auth.InvalidVerificationCode') {
       return handler.next(err);
     }
     try {

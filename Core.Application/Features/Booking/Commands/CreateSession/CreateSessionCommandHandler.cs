@@ -58,7 +58,7 @@ public sealed class CreateSessionCommandHandler(
                 {
                     Id = Guid.NewGuid(), WorkspaceId = caller.WorkspaceId, ServiceId = service.Id, CoachUserId = request.CoachUserId,
                     SpaceId = request.SpaceId, DayOfWeek = request.LocalDate.DayOfWeek, StartTime = request.StartTime,
-                    RepeatUntil = repeatUntil, Capacity = request.Capacity,
+                    RepeatUntil = repeatUntil, Capacity = request.Capacity, GeneratedThrough = dates[^1],
                 };
                 sessions.Add(series);
             }

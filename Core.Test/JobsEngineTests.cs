@@ -393,8 +393,13 @@ public sealed class JobsEngineTests(PgContainerFixture pg) : IntegrationTestBase
         Assert.Contains("NotificationOutboxDispatch", scheduled);
         Assert.Contains("MfaResetCompletion", scheduled);
         Assert.Contains("DomainOutboxDispatch", scheduled);
+        Assert.Contains("ComebackScan", scheduled);
+        Assert.Contains("SessionSeriesExtend", scheduled);
+        Assert.Contains("BookingReminders", scheduled);
+        Assert.Contains("BookingNoShow", scheduled);
+        Assert.Contains("BookingExpireRequests", scheduled);
         // Definitions seeded by other tests have no Hangfire entry point and are skipped, never scheduled.
-        Assert.All(scheduled, key => Assert.True(key is RetentionKey or SampleKey or "WebhookDeliveryDispatch" or "NotificationOutboxDispatch" or "MfaResetCompletion" or "DomainOutboxDispatch" or "MediaProcessing" or "ShopReservationExpiry", $"Unexpected recurring job '{key}'."));
+        Assert.All(scheduled, key => Assert.True(key is RetentionKey or SampleKey or "WebhookDeliveryDispatch" or "NotificationOutboxDispatch" or "MfaResetCompletion" or "DomainOutboxDispatch" or "MediaProcessing" or "ComebackScan" or "SessionSeriesExtend" or "BookingReminders" or "BookingNoShow" or "BookingExpireRequests" or "PointsWeeklyStreak" or "PointsComeback" or "PointsMonthlyClose" or "PointsLedgerCheck" or "ShopReservationExpiry", $"Unexpected recurring job '{key}'."));
     }
 
     private sealed class CapturingScheduler : IJobScheduler

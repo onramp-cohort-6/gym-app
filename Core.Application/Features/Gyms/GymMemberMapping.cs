@@ -13,7 +13,8 @@ internal static class GymMemberMapping
         GymMemberStatus.Pending => MembershipStatus.Pending,
         GymMemberStatus.Active => MembershipStatus.Active,
         GymMemberStatus.Rejected => MembershipStatus.Rejected,
-        _ => MembershipStatus.Left,
+        GymMemberStatus.Left => MembershipStatus.Left,
+        _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
     };
 
     public static GymMemberStatus ToContract(MembershipStatus status) => status switch
@@ -21,7 +22,9 @@ internal static class GymMemberMapping
         MembershipStatus.Pending => GymMemberStatus.Pending,
         MembershipStatus.Active => GymMemberStatus.Active,
         MembershipStatus.Rejected => GymMemberStatus.Rejected,
-        _ => GymMemberStatus.Left,
+        MembershipStatus.Left => GymMemberStatus.Left,
+        // Cancelled has no staff contract value: every staff read leaves those rows out.
+        _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
     };
 
     /// <summary>First and last name, else the username, else empty (same rule as the member's own profile).</summary>

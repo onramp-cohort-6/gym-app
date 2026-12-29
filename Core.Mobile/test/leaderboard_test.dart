@@ -4,11 +4,14 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/infrastructure/api/core/api_client.dart';
+import 'package:gymhive/features/profile/profile_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:dio/dio.dart';
 
 import 'support/fake_http.dart';
+
+import 'support/fake_profile_repository.dart';
 
 Map<String, Object?> _entry(int rank, String name, int points) => {
   'rank': rank,
@@ -41,6 +44,9 @@ Future<FakeHttpAdapter> _open(
   final adapter = FakeHttpAdapter(respond);
   final container = ProviderContainer(
     overrides: [
+      profileRepositoryProvider.overrideWithValue(
+        FakeProfileRepository(latency: Duration.zero),
+      ),
       dioProvider.overrideWithValue(
         createApiDio(
           baseUrl: 'http://api.test',

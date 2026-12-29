@@ -37,14 +37,14 @@ export const SignInBase = ({
                 />
             </div>
             <div className="mb-10">
-                <h2 className="mb-2">Welcome back!</h2>
+                <h2 className="mb-2">{t('signIn.title')}</h2>
                 <p className="font-semibold heading-text">
-                    Please enter your credentials to sign in!
+                    {t('signIn.subtitle')}
                 </p>
             </div>
             {message && (
                 <Alert showIcon className="mb-4" type="danger">
-                    <span className="break-all">{message}</span>
+                    <span className="break-words">{message}</span>
                 </Alert>
             )}
             <SignInForm
@@ -58,7 +58,7 @@ export const SignInBase = ({
                                 className="font-semibold heading-text mt-2 underline"
                                 themeColor={false}
                             >
-                                Forgot password
+                                {t('signIn.forgotPassword')}
                             </ActionLink>
                         </div>
                     ) : undefined

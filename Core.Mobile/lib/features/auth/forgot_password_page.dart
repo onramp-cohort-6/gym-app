@@ -4,6 +4,7 @@ import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/auth/auth_providers.dart';
 import 'package:gymhive/features/auth/sections/auth_layout.dart';
 import 'package:gymhive/features/auth/sections/forgot_password_form.dart';
+import 'package:gymhive/features/auth/sections/reset_password_form.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -15,72 +16,92 @@ class ForgotPasswordPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
     final state = ref.watch(forgotPasswordProvider);
     final notifier = ref.read(forgotPasswordProvider.notifier);
+    final banner = state.failure == null
+        ? const <Widget>[]
+        : [
+            AppBanner(
+              message: authFailureMessage(
+                l10n,
+                state.failure!,
+                state.passwordRules,
+              ),
+              status: AppStatus.error,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ];
 
-    if (state.status == ActionStatus.success) {
-      final email = state.sentTo!;
-      return AuthLayout(
-        title: l10n.screenForgotPassword,
-        subtitle: l10n.forgotCheckInbox,
-        children: [
-          const Icon(
-            Symbols.mark_email_read,
-            size: AppSizes.iconLg,
-            color: AppColors.accent,
+    return AuthLayout(
+      title: l10n.screenForgotPassword,
+      subtitle: switch (state.step) {
+        ResetStep.email => l10n.forgotSubtitle,
+        ResetStep.code => l10n.forgotCheckInbox,
+        ResetStep.done => l10n.resetDoneTitle,
+      },
+      children: switch (state.step) {
+        ResetStep.email => [
+          ...banner,
+          ForgotPasswordForm(
+            isLoading: state.isLoading,
+            onSubmit: notifier.sendCode,
           ),
+        ],
+        ResetStep.code => [
+          Text(l10n.forgotSentMessage(state.email), style: textTheme.bodyLarge),
           const SizedBox(height: AppSpacing.lg),
-          Text(
-            l10n.forgotSentMessage(email),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyLarge,
+          ...banner,
+          ResetPasswordForm(
+            isLoading: state.isLoading,
+            onSubmit: (code, password) =>
+                notifier.reset(code: code, newPassword: password),
           ),
           const SizedBox(height: AppSpacing.xl),
           Text(
             l10n.forgotDidntReceive,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: textTheme.bodyMedium,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          AppButton(
-            label: l10n.forgotResend,
-            variant: AppButtonVariant.secondary,
-            onPressed: () async {
-              await notifier.submit(email);
-              if (context.mounted) {
-                showAppSnackBar(
-                  context,
-                  l10n.forgotResent,
-                  status: AppStatus.success,
-                );
-              }
-            },
+          TextButton(
+            onPressed: state.isLoading
+                ? null
+                : () async {
+                    final sent = await notifier.sendCode(state.email);
+                    if (sent && context.mounted) {
+                      showAppSnackBar(
+                        context,
+                        l10n.forgotResent,
+                        status: AppStatus.success,
+                      );
+                    }
+                  },
+            child: Text(l10n.forgotResend),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          TextButton(
+            onPressed: state.isLoading ? null : notifier.changeEmail,
+            child: Text(l10n.forgotChangeEmail),
+          ),
+        ],
+        ResetStep.done => [
+          const Icon(
+            Symbols.check_circle,
+            size: AppSizes.iconLg,
+            color: AppColors.accent,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            l10n.resetDoneMessage,
+            textAlign: TextAlign.center,
+            style: textTheme.bodyLarge,
+          ),
+          const SizedBox(height: AppSpacing.xl),
           AppButton(
             label: l10n.forgotBackToSignIn,
             onPressed: () => context.go(AppRoutes.signIn),
           ),
         ],
-      );
-    }
-
-    return AuthLayout(
-      title: l10n.screenForgotPassword,
-      subtitle: l10n.forgotSubtitle,
-      children: [
-        if (state.failure != null) ...[
-          AppBanner(
-            message: authFailureMessage(l10n, state.failure!),
-            status: AppStatus.error,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        ForgotPasswordForm(
-          isLoading: state.isLoading,
-          onSubmit: notifier.submit,
-        ),
-      ],
+      },
     );
   }
 }

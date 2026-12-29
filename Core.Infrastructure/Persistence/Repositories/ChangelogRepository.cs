@@ -1,3 +1,4 @@
+using Core.Application.Common.Paging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
@@ -59,7 +60,7 @@ public sealed class ChangelogRepository(CoreDbContext db, ILogger<ChangelogRepos
 
             var items = await query
                 .OrderByDescending(r => r.ReleasedAt)
-                .Skip((page - 1) * pageSize)
+                .Skip(PageRequest.SkipFor(page, pageSize))
                 .Take(pageSize)
                 .Include(r => r.Entries.OrderBy(e => e.SortOrder))
                 .ToListAsync(cancellationToken);

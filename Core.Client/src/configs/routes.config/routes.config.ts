@@ -4,9 +4,10 @@ import { FEATURE_KEYS } from '@/configs/featureKeys'
 import { PERMISSION } from '@/domain/constants/permissions.constant'
 import authRoute from './authRoute'
 import othersRoute from './othersRoute'
+import downloadRoute from './downloadRoute'
 import type { Routes } from '@/kit/types/routes'
 
-export const publicRoutes: Routes = [...authRoute]
+export const publicRoutes: Routes = [...authRoute, ...downloadRoute]
 
 export const protectedRoutes: Routes = [
     {
@@ -285,6 +286,12 @@ export const protectedRoutes: Routes = [
             () => import('@/features/gym/challenges'),
         ),
         authority: [PERMISSION.challengesManage],
+    },
+    {
+        key: 'gymListing',
+        path: '/gym/directory',
+        component: lazy(() => import('@/features/gym/directory-listing')),
+        authority: [PERMISSION.usersManage],
     },
     {
         key: 'gymSettings',

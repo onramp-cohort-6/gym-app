@@ -197,8 +197,13 @@ class SessionTokens implements RefreshableTokenProvider {
   }
 
   Future<String?> _currentToken() async {
-    final token = _access;
-    if (token == null) return null;
+    if (_access == null) {
+      // Signed out, or opened offline: only the refresh token is known, so ask for an access token now.
+      if (_refresh == null) return null;
+      await _refreshShared();
+      return _access;
+    }
+    final token = _access!;
     final expiry = _accessExpiry;
     if (expiry == null || expiry.isAfter(_now().add(leeway))) return token;
     try {
