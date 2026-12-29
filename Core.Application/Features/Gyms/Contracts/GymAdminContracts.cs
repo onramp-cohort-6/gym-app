@@ -28,7 +28,7 @@ public sealed record MemberLookupDto(Guid UserId, string DisplayName, string? Av
 /// <summary>
 /// A join waiting for (or refused by) the gym (ER v4.2 join approval). <see cref="ReferredByName"/> is the member whose invite
 /// code was used; <see cref="DecidedAt"/> and <see cref="DecidedByName"/> are set once someone approved or rejected it.
-/// <see cref="IsBlocked"/> says whether this gym blocked the person (M1.21-A; always false until blocking is built).
+/// <see cref="IsBlocked"/> says whether this gym blocked the person (M1.23-C).
 /// </summary>
 public sealed record JoinRequestRowDto(
     Guid UserId, string DisplayName, string? AvatarUrl, DateTimeOffset RequestedAt, GymMemberStatus Status,

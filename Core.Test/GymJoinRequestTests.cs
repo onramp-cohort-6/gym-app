@@ -24,7 +24,7 @@ namespace Core.Test;
 
 /// <summary>Join requests from the directory (M1.23-B): send, list and cancel.</summary>
 [Collection("Integration")]
-public sealed class GymJoinRequestTests(PgContainerFixture pg) : IntegrationTestBase(pg)
+public sealed partial class GymJoinRequestTests(PgContainerFixture pg) : IntegrationTestBase(pg)
 {
     private sealed record Seeded(Workspace Gym, string Code, User Admin);
 

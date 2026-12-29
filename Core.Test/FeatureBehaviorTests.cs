@@ -18,6 +18,8 @@ public class FeatureBehaviorTests
 
     private sealed class FakeGate(bool enabled) : IFeatureGate
     {
+        public Task<bool> IsWorkspaceEnabledAsync(string key, Guid workspaceId, CancellationToken cancellationToken = default) => Task.FromResult(enabled);
+
         public int Calls { get; private set; }
 
         public Task<bool> IsEnabledAsync(string key, Guid userId, Guid workspaceId, CancellationToken cancellationToken = default)

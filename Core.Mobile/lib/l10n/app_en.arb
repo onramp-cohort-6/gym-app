@@ -149,14 +149,14 @@
   "fieldGender": "Gender",
   "genderMale": "Male",
   "genderFemale": "Female",
-  "forgotSubtitle": "Enter your account email and we will send password reset instructions.",
+  "forgotSubtitle": "Enter your account email and we will send you a code to set a new password.",
   "fieldAccountEmail": "Account email",
   "forgotSend": "Send reset instructions",
   "forgotCheckInbox": "Check your inbox",
   "forgotDidntReceive": "Didn't receive it?",
   "forgotResend": "Resend email",
   "forgotBackToSignIn": "Back to sign in",
-  "forgotResent": "We sent the instructions again.",
+  "forgotResent": "We asked for a new code. You can get one new code per minute.",
   "validationRequired": "This field is required.",
   "validationEmail": "Enter a valid email address.",
   "authErrorInvalidCredentials": "Incorrect email, username, or password. Check your credentials and try again.",
@@ -167,14 +167,20 @@
   "authErrorTwoFactor": "This account uses two-factor sign-in, which the app does not support yet. Sign in on the website for now.",
   "authErrorPasswordChange": "You need to change your password before you can use the app. Do it on the website, then sign in again.",
   "authErrorFailed": "Something went wrong. Try again in a moment.",
-  "authComingSoon": "This is not available in the app yet. For now, use the website.",
   "authErrorUsernameReserved": "This username is reserved. Choose another one.",
   "authErrorUsernameInvalid": "Use 3 to 50 English letters, digits, dots, underscores or hyphens.",
   "authErrorSignUpClosed": "Sign-up is closed at the moment.",
   "authErrorAccountCreated": "Your account was created, but we could not sign you in. Sign in with your email and password.",
   "authErrorEmailVerification": "Verify your email before you use the app. Sign in on the website to do it, then sign in here.",
+  "authErrorInvalidResetCode": "That code is wrong or has expired. Check it or ask for a new one.",
   "authErrorTooMany": "Too many attempts. Wait a minute and try again.",
   "passwordPolicyHint": "At least {min} characters, with an uppercase letter, a lowercase letter, a number and a symbol.",
+  "fieldResetCode": "6-digit code",
+  "validationResetCode": "Enter the 6 digits from the email.",
+  "resetSubmit": "Set new password",
+  "forgotChangeEmail": "Use another email",
+  "resetDoneTitle": "Password changed",
+  "resetDoneMessage": "Sign in with your new password.",
   "@passwordPolicyHint": {
     "placeholders": {
       "min": {
@@ -183,7 +189,7 @@
     }
   },
   "validationPasswordMin": "Use at least {min} characters.",
-  "forgotSentMessage": "If an account exists for {email}, reset instructions have been sent.",
+  "forgotSentMessage": "If an account exists for {email}, we sent it a 6-digit code. Enter it with your new password.",
   "@validationPasswordMin": {
     "placeholders": {
       "min": {

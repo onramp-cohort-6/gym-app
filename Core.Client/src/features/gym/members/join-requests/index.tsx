@@ -5,7 +5,7 @@ import useJoinRequests from './hooks'
 import DecisionDialog from './sections/DecisionDialog'
 import StatusFilter from './sections/StatusFilter'
 
-/** People waiting to join the gym: approve or reject (M1.17). */
+/** People waiting to join the gym: approve or reject (M1.17), block and unblock (M1.23). */
 const JoinRequests = () => {
     const { t } = useTranslation()
     const page = useJoinRequests()

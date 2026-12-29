@@ -18,6 +18,7 @@ enum AuthFailure {
 
   /// The server wants the email confirmed before the account can be used; the app has no screen for that.
   emailVerificationRequired,
+  invalidResetCode,
   resetUnavailable,
   tooManyRequests,
   network,
@@ -63,6 +64,19 @@ class SignUpRequest {
   final String email;
   final String username;
   final String password;
+}
+
+/// Body of the reset call: the code from the email and the password to set.
+class ResetPasswordRequest {
+  const ResetPasswordRequest({
+    required this.email,
+    required this.code,
+    required this.newPassword,
+  });
+
+  final String email;
+  final String code;
+  final String newPassword;
 }
 
 /// What a successful sign-in or registration tells the router.

@@ -26,3 +26,21 @@ String? usernameField(AppLocalizations l10n, String? value) {
   final ok = RegExp(r'^[A-Za-z0-9._-]{3,50}$').hasMatch(value!.trim());
   return ok ? null : l10n.authErrorUsernameInvalid;
 }
+
+/// The 6-digit code from the reset email.
+String? resetCodeField(AppLocalizations l10n, String? value) {
+  final missing = requiredField(l10n, value);
+  if (missing != null) return missing;
+  return value!.length == resetCodeLength ? null : l10n.validationResetCode;
+}
+
+const resetCodeLength = 6;
+
+String? repeatPasswordField(
+  AppLocalizations l10n,
+  String? value, {
+  required String password,
+}) {
+  if (value == null || value.isEmpty) return l10n.validationRequired;
+  return value == password ? null : l10n.passwordMismatch;
+}

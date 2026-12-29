@@ -15,13 +15,9 @@ Future<ProviderContainer> pumpSignedOut(
   WidgetTester tester, {
   String language = 'en',
   AuthRepository repository = const FakeAuthRepository(latency: Duration.zero),
-  bool selfService = true,
 }) async {
   final container = ProviderContainer(
-    overrides: [
-      authRepositoryProvider.overrideWithValue(repository),
-      selfServiceAuthAvailableProvider.overrideWithValue(selfService),
-    ],
+    overrides: [authRepositoryProvider.overrideWithValue(repository)],
   );
   addTearDown(container.dispose);
   container.read(localeProvider.notifier).select(Locale(language));
@@ -140,21 +136,6 @@ void main() {
     });
   });
 
-  group('forgot password is not built yet', () {
-    testWidgets('it shows the coming-soon notice and offers a way back', (
-      tester,
-    ) async {
-      await pumpSignedOut(tester, selfService: false);
-      await tapText(tester, 'Sign in');
-      await tapText(tester, 'Forgot password?');
-      expect(
-        find.textContaining('not available in the app yet'),
-        findsOneWidget,
-      );
-      expect(find.byType(TextFormField), findsNothing);
-    });
-  });
-
   group('create account', () {
     Future<void> fill(WidgetTester tester, {String username = 'alex'}) async {
       await tester.enterText(field(0), 'Alex');
@@ -226,17 +207,70 @@ void main() {
       expect(find.text('Enter a valid email address.'), findsOneWidget);
     });
 
-    testWidgets('success shows the inbox message and goes back to sign in', (
-      tester,
-    ) async {
-      await pumpSignedOut(tester);
+    Future<void> ask(WidgetTester tester) async {
       await open(tester);
       await tester.enterText(field(0), 'alex@example.com');
       await tapText(tester, 'Send reset instructions');
+    }
+
+    Future<void> submit(
+      WidgetTester tester, {
+      String code = '123456',
+      String repeat = 'A-long-enough-pass1',
+    }) async {
+      await tester.enterText(field(0), code);
+      await tester.enterText(field(1), 'A-long-enough-pass1');
+      await tester.enterText(field(2), repeat);
+      await tapText(tester, 'Set new password');
+    }
+
+    testWidgets('the code and a new password finish the reset', (tester) async {
+      await pumpSignedOut(tester);
+      await ask(tester);
       expect(find.text('Check your inbox'), findsOneWidget);
       expect(find.textContaining('alex@example.com'), findsOneWidget);
+      await submit(tester);
+      expect(find.text('Password changed'), findsOneWidget);
       await tapText(tester, 'Back to sign in');
       expect(find.text('Forgot password?'), findsOneWidget);
+    });
+
+    testWidgets('a wrong code keeps the form and says so', (tester) async {
+      await pumpSignedOut(tester);
+      await ask(tester);
+      await submit(tester, code: '000000');
+      expect(find.textContaining('wrong or has expired'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNWidgets(3));
+    });
+
+    testWidgets('a short code and a different repeat stop the form', (
+      tester,
+    ) async {
+      await pumpSignedOut(tester);
+      await ask(tester);
+      await submit(tester, code: '123', repeat: 'A-long-enough-pass2');
+      expect(find.text('Enter the 6 digits from the email.'), findsOneWidget);
+      expect(find.text('The passwords do not match.'), findsOneWidget);
+      expect(find.text('Password changed'), findsNothing);
+    });
+
+    testWidgets('Arabic-Indic digits are typed as 0-9', (tester) async {
+      await pumpSignedOut(tester);
+      await ask(tester);
+      await tester.enterText(field(0), '١٢٣۴۵۶');
+      expect(find.text('123456'), findsOneWidget);
+    });
+
+    testWidgets('the member can resend and change the email', (tester) async {
+      await pumpSignedOut(tester);
+      await ask(tester);
+      await tapText(tester, 'Resend email');
+      expect(find.textContaining('one new code per minute'), findsOneWidget);
+      // The snack bar covers the bottom of the page until it goes.
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Use another email');
+      expect(find.text('Send reset instructions'), findsOneWidget);
     });
 
     testWidgets('a failed call shows the network error', (tester) async {

@@ -46,28 +46,37 @@ public static class DependencyInjection
         services.AddScoped<IGymDirectoryRepository, GymDirectoryRepository>();
         services.AddScoped<ICoachRepository, CoachRepository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
+        services.AddScoped<IBookingJobRepository, BookingJobRepository>();
         services.AddScoped<IBookingQueryRepository, BookingQueryRepository>();
         services.AddScoped<IMyBookingQueryRepository, MyBookingQueryRepository>();
         services.AddScoped<IGymMemberQueryRepository, GymMemberQueryRepository>();
+        services.AddScoped<IGymBlockRepository, GymBlockRepository>();
         services.AddScoped<IGymDashboardRepository, GymDashboardRepository>();
         services.AddScoped<IMemberProfileRepository, MemberProfileRepository>();
         services.AddScoped<IGymServiceRepository, GymServiceRepository>();
         services.AddScoped<ICheckInRepository, CheckInRepository>();
+        services.AddScoped<IComebackRepository, ComebackRepository>();
         services.AddScoped<ISpaceRepository, SpaceRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
+        services.AddScoped<IPartnerRepository, PartnerRepository>();
         // Defaults for hosts without SignalR; Core.Api's Program.cs replaces them with the hub versions.
         services.AddScoped<IChatEventPublisher, NullChatEventPublisher>();
         services.AddScoped<IGymGroupEviction, NullGymGroupEviction>();
         services.AddScoped<IPointsLedger, PointsLedger>();
+        services.AddScoped<IPointsJobRepository, PointsJobRepository>();
+
+        services.AddScoped<ILeaderboardRepository, LeaderboardRepository>();
         services.AddScoped<IShopRepository, ShopRepository>();
         services.AddScoped<IMediaUrlResolver, MediaUrlResolver>();
         services.AddScoped<IPointsQueryRepository, PointsQueryRepository>();
+        services.AddScoped<IPointAdminRepository, PointAdminRepository>();
         services.Configure<ContactOptions>(configuration.GetSection(ContactOptions.SectionName));
         services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();
         services.AddScoped<IGymTimeZoneProvider, GymTimeZoneProvider>();
         services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
         services.AddScoped<ISocialFeedRepository, SocialFeedRepository>();
+        services.AddScoped<IContentModerationRepository, ContentModerationRepository>();
         services.AddScoped<IPostRepository, PostRepository>();
         services.AddScoped<ICommentRepository, CommentRepository>();
         services.AddScoped<ILikeRepository, LikeRepository>();
@@ -84,6 +93,7 @@ public static class DependencyInjection
         services.AddScoped<IEmbeddingClient, OpenRouterEmbeddingClient>();
         services.AddScoped<IKnowledgeIndexRepository, KnowledgeIndexRepository>();
         services.AddScoped<IKnowledgeIndexer, KnowledgeIndexer>();
+        services.AddScoped<IKnowledgeSearch, KnowledgeSearch>();
 
         // Redis cache for permission names and feature-switch rows. No connection string = no cache
         // (every read goes to PostgreSQL), which is also what the test suite runs with.

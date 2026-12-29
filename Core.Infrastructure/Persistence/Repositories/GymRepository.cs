@@ -60,6 +60,21 @@ public sealed class GymRepository(CoreDbContext dbContext, ITenantScope tenantSc
         return rows.GroupBy(r => r.UserId).ToDictionary(g => g.Key, g => new MemberNotificationSwitches(g.First().Push, g.First().InApp));
     }
 
+    public async Task<IReadOnlyList<Guid>> GetActiveMemberIdsWithPermissionAsync(
+        Guid workspaceId, string permissionName, CancellationToken cancellationToken = default)
+    {
+        // GymBlocks is gym-owned and the caller need not be in this gym: the query names the gym itself.
+        using var bypass = tenantScope.Bypass("join notice: the staff of the gym being asked, without its blocked people");
+        return await dbContext.WorkspaceMemberships
+            .AsNoTracking()
+            .Where(m => m.WorkspaceId == workspaceId && m.IsActive && m.Status == MembershipStatus.Active
+                && m.User.IsActive && !m.User.IsDeleted
+                && m.Role.RolePermissions.Any(rp => rp.Permission.Name == permissionName)
+                && !dbContext.GymBlocks.Any(b => b.WorkspaceId == workspaceId && b.UserId == m.UserId))
+            .Select(m => m.UserId)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<bool> JoinCodeExistsAsync(string joinCode, CancellationToken cancellationToken = default)
     {
         using var bypass = tenantScope.Bypass("join code generation: codes are unique across all gyms");
@@ -117,4 +132,19 @@ public sealed class GymRepository(CoreDbContext dbContext, ITenantScope tenantSc
     public void Add(KnowledgeDocument document) => dbContext.KnowledgeDocuments.Add(document);
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => dbContext.SaveChangesAsync(cancellationToken);
+
+    public async Task<bool> TrySaveNewSettingsAsync(GymSettings settings, CancellationToken cancellationToken = default)
+    {
+        dbContext.GymSettings.Add(settings);
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
+        {
+            dbContext.Entry(settings).State = EntityState.Detached;
+            return false;
+        }
+    }
 }

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Paging;
 using Core.Domain.Activity;
 
 namespace Core.Infrastructure.Persistence.Repositories;
@@ -32,7 +33,7 @@ public sealed class UserActivityGroupRepository : IUserActivityGroupRepository
                 .Include(g => g.Events)
                 .Where(g => g.UserId == userId)
                 .OrderByDescending(g => g.Date)
-                .Skip((index - 1) * pageSize)
+                .Skip(PageRequest.SkipFor(index, pageSize))
                 .Take(fetch)
                 .ToListAsync(cancellationToken);
 

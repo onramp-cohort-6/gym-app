@@ -294,4 +294,41 @@ public sealed class PointsLedgerTests(PgContainerFixture pg) : IntegrationTestBa
         Assert.Equal((300, 300, 1, 300), await StateAsync(gym, member));
         Assert.Equal("Points.InvalidAmount", (await ledger.RefundAsync(new PointsRefundRequest(gym.Id, member.Id, 0, "x", DateTimeOffset.UtcNow))).Error.Code);
     }
+
+    /// <summary>
+    /// A spend inside a transaction the caller already opened joins it: rolling the caller back undoes the spend, committing keeps it,
+    /// and a repeated key inside that transaction answers the first result without ending the caller's transaction.
+    /// </summary>
+    [Fact]
+    public async Task Spend_joins_the_callers_open_transaction()
+    {
+        var (gym, member) = await SeedAsync();
+        await using var ctx = As(member.Id, member.Email!);
+        var ledger = ctx.Get<IPointsLedger>();
+        await ledger.EarnAsync(Earn(gym, member, 100));
+        var db = ctx.Get<Core.Infrastructure.Persistence.CoreDbContext>();
+
+        // A retrying execution strategy only accepts a user transaction that runs inside the strategy, as the shop repository does.
+        var strategy = db.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var outer = await db.Database.BeginTransactionAsync();
+            var spent = await ledger.SpendAsync(new PointsSpendRequest(gym.Id, member.Id, 30, PointReason.ShopSpend, "joined-1", DateTimeOffset.UtcNow));
+            Assert.Equal(70, spent.Value!.Balance);
+            await outer.RollbackAsync();
+        });
+        Assert.Equal((100, 100, 1, 100), await StateAsync(gym, member));
+
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var outer = await db.Database.BeginTransactionAsync();
+            await ledger.SpendAsync(new PointsSpendRequest(gym.Id, member.Id, 30, PointReason.ShopSpend, "joined-2", DateTimeOffset.UtcNow));
+            var again = await ledger.SpendAsync(new PointsSpendRequest(gym.Id, member.Id, 30, PointReason.ShopSpend, "joined-2", DateTimeOffset.UtcNow));
+            Assert.True(again.Value!.WasReplay);
+            var tooMuch = await ledger.SpendAsync(new PointsSpendRequest(gym.Id, member.Id, 500, PointReason.ShopSpend, "joined-3", DateTimeOffset.UtcNow));
+            Assert.Equal("Points.InsufficientBalance", tooMuch.Error.Code);
+            await outer.CommitAsync();
+        });
+        Assert.Equal((70, 100, 1, 70), await StateAsync(gym, member));
+    }
 }

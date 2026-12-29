@@ -1,6 +1,14 @@
+using Core.Application.Common.Paging;
+using Core.Domain.CheckIns;
 using DomainCheckIn = Core.Domain.CheckIns.CheckIn;
 
 namespace Core.Application.Common.Interfaces.Repositories;
+
+/// <summary>One row of the staff check-in log: the attempt with the member's and the corrector's names.</summary>
+public sealed record StaffCheckInRecord(
+    Guid Id, Guid UserId, string? FirstName, string? LastName, string? Username, DateTimeOffset CheckedInAt, DateOnly LocalDate,
+    CheckInStatus Status, CheckInRefusalReason? RefusalReason, CheckInMethod Method, int? DistanceMeters,
+    string? CorrectorFirstName, string? CorrectorLastName, string? CorrectorUsername, string? CorrectionReason);
 
 /// <summary>Check-ins of the session gym. Subject to the tenancy filter: only the session gym is visible.</summary>
 public interface ICheckInRepository
@@ -19,4 +27,12 @@ public interface ICheckInRepository
     /// exists (the unique index, so two parallel scans cannot both pass); the entity is then not tracked any more.
     /// </summary>
     Task<bool> TryAddAcceptedAsync(DomainCheckIn accepted, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// One page of attempts between two gym-local dates (both included), newest first, optionally of one member, one status or
+    /// one method. One query, names included.
+    /// </summary>
+    Task<(List<StaffCheckInRecord> Items, int TotalCount)> ListForStaffAsync(
+        DateOnly from, DateOnly to, Guid? userId, CheckInStatus? status, CheckInMethod? method, PageRequest page,
+        CancellationToken cancellationToken = default);
 }
