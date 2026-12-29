@@ -307,6 +307,51 @@ public sealed class BuddySuggestionsTests(PgContainerFixture pg) : IntegrationTe
         Assert.Single(await check.BuddySuggestions.IgnoreQueryFilters().Where(s => s.UserId == me.Id).ToListAsync());
     }
 
+    /// <summary>A member who switches partner search off between two reads disappears from the saved suggestions at once, not after a week.</summary>
+    [Fact]
+    public async Task A_member_who_switches_partner_search_off_is_no_longer_suggested()
+    {
+        var gym = await SeedGymAsync();
+        var me = await SeedMemberAsync(gym.Id, "Me", "strength", ExperienceLevel.Beginner);
+        var other = await SeedMemberAsync(gym.Id, "Other", "strength", ExperienceLevel.Beginner);
+        Assert.Equal(other.Id, Assert.Single(await ItemsAsync(me, gym.Id)).UserId);
+
+        await using (var db = SeedDb())
+            await db.MemberProfiles.IgnoreQueryFilters().Where(p => p.WorkspaceId == gym.Id && p.WorkspaceMembership.UserId == other.Id)
+                .ExecuteUpdateAsync(p => p.SetProperty(x => x.LookingForPartner, false));
+
+        Assert.DoesNotContain(await ItemsAsync(me, gym.Id), i => i.UserId == other.Id);
+    }
+
+    /// <summary>A person who declined my request inside the decline wait is not suggested from the saved rows, and is suggested again once the wait is over.</summary>
+    [Fact]
+    public async Task A_person_who_declined_me_is_hidden_during_the_decline_wait()
+    {
+        var gym = await SeedGymAsync();
+        var me = await SeedMemberAsync(gym.Id, "Me", "strength", ExperienceLevel.Beginner);
+        var other = await SeedMemberAsync(gym.Id, "Other", "strength", ExperienceLevel.Beginner);
+        Assert.Equal(other.Id, Assert.Single(await ItemsAsync(me, gym.Id)).UserId);
+
+        var declined = new TrainTogetherRequest
+        {
+            Id = Guid.NewGuid(), WorkspaceId = gym.Id, RequesterUserId = me.Id, TargetUserId = other.Id,
+            Status = TrainTogetherStatus.Declined, ExpiresAt = DateTimeOffset.UtcNow.AddDays(3), RespondedAt = DateTimeOffset.UtcNow.AddHours(-1),
+        };
+        await using (var db = SeedDb())
+        {
+            db.TrainTogetherRequests.Add(declined);
+            await db.SaveChangesAsync();
+        }
+
+        Assert.DoesNotContain(await ItemsAsync(me, gym.Id), i => i.UserId == other.Id);
+
+        await using (var db = SeedDb())
+            await db.TrainTogetherRequests.IgnoreQueryFilters().Where(r => r.Id == declined.Id)
+                .ExecuteUpdateAsync(r => r.SetProperty(x => x.RespondedAt, DateTimeOffset.UtcNow.AddDays(-(GymSettings.DefaultDeclineWaitDays + 1))));
+
+        Assert.Contains(await ItemsAsync(me, gym.Id), i => i.UserId == other.Id);
+    }
+
     /// <summary>With the gym.ai.buddyMatching switch off the route is refused, and a person with no membership in the gym is refused (401).</summary>
     [Fact]
     public async Task Feature_off_and_non_members_are_refused()

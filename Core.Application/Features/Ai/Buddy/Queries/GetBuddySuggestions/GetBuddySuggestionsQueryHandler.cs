@@ -41,12 +41,16 @@ public sealed class GetBuddySuggestionsQueryHandler(
         var me = membership.UserId;
         var now = DateTimeOffset.UtcNow;
 
-        var current = await buddyRepository.ListCurrentAsync(gymId, me, now, cancellationToken);
+        var settings = await gymRepository.GetSettingsAsync(gymId, cancellationToken);
+        var waitDays = settings?.DeclineWaitDays ?? GymSettings.DefaultDeclineWaitDays;
+        var declinedAfter = now.AddDays(-waitDays);
+
+        var current = await buddyRepository.ListCurrentAsync(gymId, me, now, declinedAfter, cancellationToken);
         if (current.Count == 0)
         {
             // False: a parallel request saved its own set first; either way the saved set is what is read back.
-            await GenerateAsync(gymId, me, now, cancellationToken);
-            current = await buddyRepository.ListCurrentAsync(gymId, me, now, cancellationToken);
+            await GenerateAsync(gymId, me, now, declinedAfter, cancellationToken);
+            current = await buddyRepository.ListCurrentAsync(gymId, me, now, declinedAfter, cancellationToken);
         }
 
         var fresh = current.Where(c => c.Status == BuddySuggestionStatus.New).Select(c => c.Id).ToList();
@@ -56,16 +60,14 @@ public sealed class GetBuddySuggestionsQueryHandler(
         return Result<ListResponse<BuddySuggestionDto>>.Success(new ListResponse<BuddySuggestionDto>(current.Select(ToDto).ToList()));
     }
 
-    private async Task GenerateAsync(Guid gymId, Guid me, DateTimeOffset now, CancellationToken ct)
+    private async Task GenerateAsync(Guid gymId, Guid me, DateTimeOffset now, DateTimeOffset declinedAfter, CancellationToken ct)
     {
         var own = await buddyRepository.GetOwnProfileAsync(gymId, me, ct);
         if (own is null)
             return;
 
-        var settings = await gymRepository.GetSettingsAsync(gymId, ct);
-        var waitDays = settings?.DeclineWaitDays ?? GymSettings.DefaultDeclineWaitDays;
         var candidates = await buddyRepository.ListCandidatesAsync(
-            gymId, me, now, now.AddDays(-waitDays), BuddyMatching.CandidatePool, ct);
+            gymId, me, now, declinedAfter, BuddyMatching.CandidatePool, ct);
 
         var myProfile = ToProfile(own);
         var fresh = await EmbedMissingAsync(gymId, me, [own, .. candidates], ct);

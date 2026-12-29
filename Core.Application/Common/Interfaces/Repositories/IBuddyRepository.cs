@@ -44,8 +44,12 @@ public interface IBuddyRepository
     Task<List<BuddyProfileRow>> ListCandidatesAsync(
         Guid workspaceId, Guid userId, DateTimeOffset now, DateTimeOffset declinedAfter, int take, CancellationToken cancellationToken = default);
 
-    /// <summary>The caller's suggestions that are not dismissed or expired and whose person can still be asked, best first.</summary>
-    Task<List<BuddySuggestionRow>> ListCurrentAsync(Guid workspaceId, Guid userId, DateTimeOffset now, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// The caller's suggestions that are not dismissed or expired and whose person can still be asked (active, still looking for a partner,
+    /// no active partnership, no open request, no decline after <paramref name="declinedAfter"/>), best first.
+    /// </summary>
+    Task<List<BuddySuggestionRow>> ListCurrentAsync(
+        Guid workspaceId, Guid userId, DateTimeOffset now, DateTimeOffset declinedAfter, CancellationToken cancellationToken = default);
 
     /// <summary>Inserts or replaces the member's vector.</summary>
     Task UpsertVectorAsync(

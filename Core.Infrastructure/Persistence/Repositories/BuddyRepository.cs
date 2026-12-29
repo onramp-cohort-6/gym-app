@@ -52,7 +52,8 @@ public sealed class BuddyRepository(CoreDbContext dbContext) : IBuddyRepository
             .Take(take)
             .ToListAsync(cancellationToken);
 
-    public Task<List<BuddySuggestionRow>> ListCurrentAsync(Guid workspaceId, Guid userId, DateTimeOffset now, CancellationToken cancellationToken = default)
+    public Task<List<BuddySuggestionRow>> ListCurrentAsync(
+        Guid workspaceId, Guid userId, DateTimeOffset now, DateTimeOffset declinedAfter, CancellationToken cancellationToken = default)
         => (from s in dbContext.BuddySuggestions.AsNoTracking()
             join m in dbContext.WorkspaceMemberships.AsNoTracking() on s.SuggestedUserId equals m.UserId
             join p in dbContext.MemberProfiles.AsNoTracking() on m.Id equals p.WorkspaceMembershipId into profiles
@@ -60,12 +61,16 @@ public sealed class BuddyRepository(CoreDbContext dbContext) : IBuddyRepository
             where s.WorkspaceId == workspaceId && s.UserId == userId && s.Status != BuddySuggestionStatus.Dismissed && s.ExpiresAt > now
                   && m.WorkspaceId == workspaceId && m.Status == MembershipStatus.Active && m.IsActive
                   && m.User.IsActive && !m.User.IsDeleted
+                  && p != null && p.LookingForPartner
                   && !dbContext.Partnerships.Any(r =>
                       r.WorkspaceId == workspaceId && r.Status == PartnershipState.Active
                       && ((r.UserAId == userId && r.UserBId == s.SuggestedUserId) || (r.UserBId == userId && r.UserAId == s.SuggestedUserId)))
                   && !dbContext.TrainTogetherRequests.Any(r =>
                       r.WorkspaceId == workspaceId && r.Status == TrainTogetherStatus.Pending && r.ExpiresAt > now
                       && ((r.RequesterUserId == userId && r.TargetUserId == s.SuggestedUserId) || (r.RequesterUserId == s.SuggestedUserId && r.TargetUserId == userId)))
+                  && !dbContext.TrainTogetherRequests.Any(r =>
+                      r.WorkspaceId == workspaceId && r.Status == TrainTogetherStatus.Declined
+                      && r.RequesterUserId == userId && r.TargetUserId == s.SuggestedUserId && r.RespondedAt > declinedAfter)
             orderby s.Score descending, s.Id
             select new BuddySuggestionRow(
                 s.Id, s.SuggestedUserId, m.User.FirstName, m.User.LastName, m.User.Username, m.User.ProfilePicUrl,
