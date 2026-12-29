@@ -14,7 +14,7 @@ public sealed class RunMediaProcessingCommandHandler(
         var context = executionContextAccessor.Current;
         var summary = await processor.ProcessDueAsync(cancellationToken);
         context.Log(JobLogLevel.Information,
-            $"{summary.Due} due image(s): {summary.Ready} ready, {summary.Failed} failed, {summary.Retrying} will retry; {summary.Expired} abandoned upload(s) failed.",
+            $"{summary.Due} due file(s): {summary.Ready} ready, {summary.Failed} failed, {summary.Retrying} will retry; {summary.Expired} abandoned upload(s) failed.",
             new { summary.Due, summary.Ready, summary.Failed, summary.Retrying, summary.Expired }, source: "MediaProcessing");
         context.ReportProgress(summary.Due, summary.Due, $"{summary.Due} due");
 

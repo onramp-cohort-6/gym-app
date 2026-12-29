@@ -21,10 +21,25 @@ public interface IMediaStorage
     Task<StoredObjectInfo?> HeadAsync(string objectKey, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Builds public URLs from object keys, with the storage settings read once. Null when media is not stored publicly
+    /// (<see cref="IsAvailable"/> is false).
+    /// </summary>
+    Task<Func<string, string>?> GetPublicUrlBuilderAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// The object's bytes, or null when it does not exist. At most <paramref name="maxBytes"/> + 1 bytes are read, so a longer
     /// result means the object is too large (the presigned URL can overwrite it after the HEAD check).
     /// </summary>
     Task<byte[]?> DownloadAsync(string objectKey, long maxBytes, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Streams the object into a new file, for objects too large to hold in memory. False when it does not exist. At most
+    /// <paramref name="maxBytes"/> + 1 bytes are written, so a longer file means the object is too large.
+    /// </summary>
+    Task<bool> DownloadToFileAsync(string objectKey, string filePath, long maxBytes, CancellationToken cancellationToken = default);
+
+    /// <summary>Writes an object from a file, without reading it into memory.</summary>
+    Task UploadFileAsync(string objectKey, string filePath, string contentType, CancellationToken cancellationToken = default);
 
     /// <summary>Writes an object from the server side.</summary>
     Task UploadAsync(string objectKey, byte[] content, string contentType, CancellationToken cancellationToken = default);

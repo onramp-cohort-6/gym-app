@@ -124,7 +124,6 @@ void main() {
       (AppRoutes.createContent, 'Create', null),
       // Without a post in progress it opens the form.
       (AppRoutes.mediaUpload, 'Create', null),
-      (AppRoutes.storyViewers('p1'), 'Story viewers', 'p1'),
       (AppRoutes.reportContent(type: 'post', targetId: 'p1'), 'Report', null),
       (AppRoutes.member('u1'), 'Member', null),
     ];

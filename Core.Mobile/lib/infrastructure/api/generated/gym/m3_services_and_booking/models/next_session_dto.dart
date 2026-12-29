@@ -15,6 +15,12 @@ class NextSessionDto {
 
     /// UTC timestamp, ddMMyyyy HH:mm:ss
     required this.startsAt,
+
+    /// Gym-local date, ddMMyyyy
+    required this.localDate,
+
+    /// Gym-local time of day, HH:mm
+    required this.localStartTime,
     required this.spotsLeft,
     this.additionalProperties = const {},
   });
@@ -29,6 +35,14 @@ class NextSessionDto {
   @JsonKey(required: true, disallowNullValue: true)
   final String startsAt;
 
+  /// Gym-local date, ddMMyyyy
+  @JsonKey(required: true)
+  final String? localDate;
+
+  /// Gym-local time of day, HH:mm
+  @JsonKey(required: true)
+  final String? localStartTime;
+
   @JsonKey(
     required: true,
     disallowNullValue: true,
@@ -37,7 +51,13 @@ class NextSessionDto {
   )
   final int spotsLeft;
 
-  static const _knownKeys = <String>{"id", "startsAt", "spotsLeft"};
+  static const _knownKeys = <String>{
+    "id",
+    "startsAt",
+    "localDate",
+    "localStartTime",
+    "spotsLeft",
+  };
 
   @JsonKey(
     readValue: NextSessionDto._extras,

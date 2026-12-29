@@ -53,7 +53,8 @@
         "challenges": "Challenges",
         "membershipPlans": "Membership plans",
         "subscriptions": "Subscriptions",
-        "feedModeration": "Feed moderation"
+        "feedModeration": "Feed moderation",
+        "gymListing": "Directory listing"
     },
     "policy": {
         "featureDisabled": "This feature isn't available right now.",
@@ -277,6 +278,22 @@
         "body": "Members, classes and check-ins, in the same colors as the member app."
     },
     "signIn": {
+        "title": "Welcome back!",
+        "subtitle": "Please enter your credentials to sign in!",
+        "password": "Password",
+        "passwordRequired": "Please enter your password",
+        "forgotPassword": "Forgot password",
+        "submit": "Sign In",
+        "submitting": "Signing in...",
+        "or": "or",
+        "failed": "Unable to sign in",
+        "googleFailed": "Unable to sign in with Google",
+        "googleLoadFailed": "Google sign-in could not be loaded",
+        "connectionError": "Unable to connect. Please check your connection and try again.",
+        "tooManyAttempts": "Too many attempts — please wait a minute before trying again.",
+        "accountDeactivated": "Your account has been deactivated. Contact your administrator.",
+        "workspaceDeactivated": "Your workspace has been deactivated. Contact your administrator.",
+        "noWorkspace": "You are not a member of any workspace. Contact your administrator.",
         "identifier": "Email or username",
         "identifierWithPhone": "Email, username or phone number",
         "identifierRequired": "Please enter your email or username",
@@ -1580,6 +1597,57 @@
                 "Moderation": "Hidden by staff",
                 "MemberLeft": "The member left the gym"
             }
+        },
+        "listing": {
+            "title": "Directory listing",
+            "intro": "What people see when they browse gyms in the app, before they join.",
+            "adminOnly": "Only a gym admin can see and change the directory listing.",
+            "unavailable": "Not available yet.",
+            "loadFailed": "Could not load the directory listing.",
+            "retry": "Try again",
+            "isListed": "List this gym in the directory",
+            "isListedHint": "Anyone, with or without an account, can see the profile and ask to join. Needs a city, street address and map location.",
+            "profileTitle": "Public profile",
+            "description": "Description",
+            "showPhone": "Show the phone number",
+            "showPhoneHint": "The public sees the phone number from Gym settings.",
+            "noPhone": "No phone number yet. Add one in Gym settings.",
+            "changePhone": "Change it in Gym settings",
+            "phone": "Phone",
+            "locationTitle": "Location",
+            "city": "City",
+            "cityPlaceholder": "Choose a city",
+            "area": "Area or neighbourhood",
+            "address": "Street address",
+            "latitude": "Latitude",
+            "longitude": "Longitude",
+            "locationHint": "Copy both numbers from the gym's pin in a maps app. This is also the check-in point.",
+            "openMap": "Open in maps",
+            "hoursTitle": "Opening hours",
+            "hoursHint": "The hours of the whole gym, in the gym's local time. A day without hours shows as closed; with no hours at all, none are shown.",
+            "closed": "Closed",
+            "opensAt": "Opens at",
+            "closesAt": "Closes at",
+            "addHours": "Add hours",
+            "removeHours": "Remove",
+            "amenities": "Amenities",
+            "previewTitle": "Public preview",
+            "previewHint": "Everything the public will see once you save. Nothing else is shown.",
+            "previewOff": "The gym is not listed, so nobody sees this yet.",
+            "previewMissing": "The gym is not in the directory until you fill in: {{fields}}.",
+            "listSeparator": ", ",
+            "save": "Save changes",
+            "saved": "Directory listing saved",
+            "saveFailed": "Could not save the directory listing.",
+            "error": {
+                "required": "Required to list the gym.",
+                "coordinate": "Enter a number from {{min}} to {{max}}.",
+                "bothCoordinates": "Enter both latitude and longitude, or leave both empty.",
+                "tooLong": "Use at most {{max}} characters.",
+                "bothTimes": "Enter both the opening and the closing time.",
+                "order": "The closing time must be after the opening time.",
+                "overlap": "The hours of one day must not overlap."
+            }
         }
     },
     "language": {
@@ -1754,5 +1822,28 @@
             "caseNotFound": "Some selected cases no longer exist. The list was refreshed.",
             "caseNotPending": "Some selected cases are no longer waiting for approval. The list was refreshed."
         }
+    },
+    "download": {
+        "title": "GYMHIVE",
+        "about": "Connect with your local gym community, join monthly challenges, check in at the front desk, and book sessions in one place.",
+        "highlights": {
+            "booking": "Book sessions",
+            "challenges": "Challenges and points",
+            "checkIn": "Check-in",
+            "community": "Gym community"
+        },
+        "button": "Download for Android",
+        "androidOnly": "For Android phones only, not iPhone.",
+        "scan": "Scan with your phone",
+        "stepsTitle": "How to install",
+        "steps": {
+            "download": "Tap “Download for Android” and wait for the download to finish.",
+            "open": "Open gymhive.apk from the notification or the Downloads folder.",
+            "allow": "If asked, allow your browser to install unknown apps.",
+            "install": "Tap “Install”. If Play Protect warns you, choose “Install anyway”."
+        },
+        "ownerTitle": "Are you a gym owner? Contact us",
+        "whatsApp": "Message us on WhatsApp",
+        "whatsAppMessage": "Hello, I own a gym and I would like to know more about GYMHIVE."
     }
 }

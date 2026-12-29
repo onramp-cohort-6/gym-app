@@ -4460,6 +4460,35 @@
       ]
     },
     {
+      "name": "Public",
+      "item": [
+        {
+          "name": "Get Public Contact",
+          "description": "Public, no auth. WhatsApp number (digits) and email of this installation for the download page; null when not set.",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/contact",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "public",
+                "contact"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Settings",
       "item": [
         {
@@ -6028,6 +6057,321 @@
       ]
     },
     {
+      "name": "My Join Requests",
+      "item": [
+        {
+          "name": "Send Join Request",
+          "description": "Signed in with a verified email. Asks a listed gym; always Pending. A repeat returns the waiting request. 404 Directory.GymNotFound, 409 Gym.AlreadyMember, 403 JoinRequest.EmailNotVerified.",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/join-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "join-requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"gymId\": \"{{gymId}}\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List My Join Requests",
+          "description": "Your pending joins in every gym, from the directory and from a code, newest first.",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/join-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "join-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel Join Request",
+          "description": "Cancels your own pending join. 404 JoinRequest.NotFound, 409 JoinRequest.NotPending.",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/join-requests/{{joinRequestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "join-requests",
+                "{{joinRequestId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "GymBlocks",
+      "item": [
+        {
+          "name": "List Blocked People",
+          "description": "Your pending joins in every gym, from the directory and from a code, newest first.",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/blocks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "blocks"
+              ]
+            },
+            "description": "checkin.manage. Newest first, offset page."
+          }
+        },
+        {
+          "name": "Block Person",
+          "description": "Your pending joins in every gym, from the directory and from a code, newest first.",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/blocks/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "blocks",
+                "{{userId}}"
+              ]
+            },
+            "description": "checkin.manage. 404 Member.NotFound, 409 Block.ActiveMember, 403 Block.NotAllowed, 403 Gym.NotAGym."
+          }
+        },
+        {
+          "name": "Unblock Person",
+          "description": "Your pending joins in every gym, from the directory and from a code, newest first.",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/blocks/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "blocks",
+                "{{userId}}"
+              ]
+            },
+            "description": "checkin.manage. 403 Block.NotAllowed, 403 Gym.NotAGym."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Directory",
+      "item": [
+        {
+          "name": "Get Directory Options",
+          "description": "Public. The fixed city and amenity lists. 60 requests a minute per address over the directory routes.",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/directory/options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "directory",
+                "options"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "List Directory Gyms",
+          "description": "Public. Listed gyms ordered by name; search matches name, area or city name.",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/directory/gyms?page=1&pageSize=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "directory",
+                "gyms"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "city",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "area",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Directory Gym",
+          "description": "Public. The profile of a listed gym; 404 Directory.GymNotFound.",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/directory/gyms/{{gymId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "directory",
+                "gyms",
+                "{{gymId}}"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Gyms",
       "item": [
         {
@@ -6252,6 +6596,64 @@
           }
         },
         {
+          "name": "Get Gym Listing",
+          "description": "Gym admin of the session workspace (handler-gated). A gym is not listed by default. 403 Workspace.NotAdmin, 403 Gym.NotAGym.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/listing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "listing"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Update Gym Listing",
+          "description": "Gym admin of the session workspace (handler-gated). Replaces the listing; openingHours and amenities replace the stored sets. 422 Listing.Incomplete (listing needs city, address and map location), 422 Listing.CityNotAllowed, 422 Listing.AmenityNotAllowed, 422 Listing.InvalidHours (gym-local HH:mm, at most 3 ranges a day, no overlaps); 403 Workspace.NotAdmin, 403 Gym.NotAGym.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/listing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "listing"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isListed\": true,\n  \"description\": \"A friendly gym\",\n  \"city\": \"Beirut\",\n  \"area\": \"Hamra\",\n  \"address\": \"1 Main St\",\n  \"latitude\": 33.8938,\n  \"longitude\": 35.5018,\n  \"showPhone\": false,\n  \"openingHours\": [\n    { \"dayOfWeek\": \"Monday\", \"opensAt\": \"06:00\", \"closesAt\": \"22:00\" }\n  ],\n  \"amenities\": [\"Parking\", \"Showers\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Get Join Requests",
           "description": "Needs checkin.manage (Admin, Manager, Front desk). Offset page; status Pending (default) or Rejected.",
           "request": {
@@ -6344,6 +6746,164 @@
               }
             }
           }
+        },
+        {
+          "name": "Remove Member",
+          "description": "Needs checkin.manage. Active only: becomes Left; future bookings are released. 404 Member.NotFound, 403 Member.CannotRemove, 409 Member.NotActive, Workspace.SoleAdmin, Coach.HasFutureSessions.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members/{{userId}}/remove",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members",
+                "{{userId}}",
+                "remove"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hideContent\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Leave Gym",
+          "description": "Any Active member of the session gym. Becomes Left; the leave time and the hide choice are set once and never rewritten. 404 Workspace.NotAMember, Gym.NotFound, 409 Workspace.SoleAdmin, Coach.HasFutureSessions.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/leave",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "leave"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hideMyContent\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Lookup Members",
+          "description": "Needs users.read, checkin.manage or payments.record. search 2+ characters, max 20 Active members.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/members/lookup?search=ali",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "members",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "ali"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hide Message",
+          "description": "Needs moderation.manage and the gym.chat feature. Hides a General channel message (removed by staff). A message the sender deleted stays Deleted. 404 Message.NotFound, 422 Message.NotModeratable.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/messages/{{messageId}}/hide",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "messages",
+                "{{messageId}}",
+                "hide"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Off-topic link\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Restore Message",
+          "description": "Needs moderation.manage and the gym.chat feature. Shows a hidden General channel message again. 404 Message.NotFound.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/messages/{{messageId}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "messages",
+                "{{messageId}}",
+                "restore"
+              ]
+            }
+          }
         }
       ]
     },
@@ -6373,7 +6933,7 @@
         },
         {
           "name": "Create Media Upload",
-          "description": "Starts a direct image upload to R2: PUT the file to uploadUrl with exactly the returned headers, then call Mark Media Uploaded. Store the returned id as {{mediaId}}. kind Image (Video is not available; kind and status are sent as names). mimeType image/jpeg, image/png or image/webp; at most 5 MB, 1080 x 1440. 409 Media.StorageNotConfigured unless FileStorage:Provider is Cloudflare; 422 Media.KindNotSupported.",
+          "description": "Starts a direct image or video upload to R2: PUT the file to uploadUrl with exactly the returned headers, then call Mark Media Uploaded. Store the returned id as {{mediaId}}. kind Image or Video (kind and status are sent as names). Image: image/jpeg, image/png or image/webp; at most 5 MB, 1080 x 1440. Video: video/mp4 or video/quicktime (H.264); at most 100 MB, 1080 x 1920, and durationSeconds is required (max 60). 409 Media.StorageNotConfigured unless FileStorage:Provider is Cloudflare; 422 Media.VideoTooLong. Video body: {\"kind\": \"Video\", \"mimeType\": \"video/mp4\", \"sizeBytes\": 10485760, \"width\": 1080, \"height\": 1920, \"durationSeconds\": 30}",
           "request": {
             "method": "POST",
             "header": [
@@ -7207,6 +7767,63 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "MyPoints",
+      "item": [
+        {
+          "name": "Get My Points",
+          "description": "The member's points card: balance, lifetime points, level and next level, streak and best streak, this week's visits and bonuses, the double-points window running now. Any member. 500 Points.LevelsMissing when the levels are not set up.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/points",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "points"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Get My Point Transactions",
+          "description": "Cursor page of my points movements, newest first. direction is Earned or Spent (leave out for both); pass the returned nextCursor as cursor for the next page. Rows carry originalPoints (before the daily cap) and multiplier (2 inside a double-points window). Any member. 422 Cursor.Invalid for a cursor that is not valid.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/points/transactions?direction=Earned&take=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "points",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "direction",
+                  "value": "Earned"
+                },
+                {
+                  "key": "take",
+                  "value": "20"
+                }
+              ]
             }
           }
         }

@@ -1,0 +1,16 @@
+# Your pending joins in every gym, from the directory and from a code, newest first.
+meta {
+  name: List My Join Requests
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/me/join-requests
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

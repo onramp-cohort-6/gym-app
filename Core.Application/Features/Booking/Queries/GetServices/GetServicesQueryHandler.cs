@@ -22,10 +22,11 @@ public sealed class GetServicesQueryHandler(
         var caller = callerResult.Value!;
 
         var now = DateTimeOffset.UtcNow;
+        // Without a time zone the list still works; only the day filter needs one.
+        var zone = await timeZoneProvider.GetAsync(caller.WorkspaceId, cancellationToken);
         (DateTimeOffset Start, DateTimeOffset End)? day = null;
         if (request.Date is { } date)
         {
-            var zone = await timeZoneProvider.GetAsync(caller.WorkspaceId, cancellationToken);
             if (!zone.IsSuccess)
                 return Result<CursorPage<ServiceListItemDto>>.Failure(zone.Error);
 
@@ -53,7 +54,7 @@ public sealed class GetServicesQueryHandler(
         var upcoming = (await serviceRepository.ListUpcomingSessionsAsync(page.Select(s => s.Id).ToList(), now, cancellationToken))
             .ToLookup(s => s.ServiceId);
 
-        var items = page.Select(s => ServiceMapping.ToListItem(s, [.. upcoming[s.Id]], day)).ToList();
+        var items = page.Select(s => ServiceMapping.ToListItem(s, [.. upcoming[s.Id]], zone.IsSuccess ? zone.Value : null, day)).ToList();
         var next = rows.Count > take ? CursorCodec.Encode(page[^1].CreatedAt, page[^1].Id) : null;
         return Result<CursorPage<ServiceListItemDto>>.Success(new CursorPage<ServiceListItemDto>(items, next));
     }

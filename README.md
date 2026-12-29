@@ -117,6 +117,19 @@ Ctrl+C stops both. The `http` launch profile runs the API alone. `dotnet test`, 
 - Database: Docker container `gym-app-postgres`, port 5450, database `mono-reactnet-db`
 - First sign-in: `admin@example.com` / `Admin@1234`. You are asked to set a new email and password.
 
+### Reset to the demo data
+
+`scripts/demo-reset.sh` **deletes** the local development database, migrates it again and seeds the demo
+world. Start the database (`run-starter.sh` creates it), stop the API, then:
+
+```bash
+Seed__DemoPassword='...' scripts/demo-reset.sh        # asks you to type the database name; --yes skips that
+```
+
+The password must meet `PasswordPolicy:*`. The script refuses, before touching anything, a container other
+than `gym-app-postgres` (unless `--any-container`), a `DEV_DB_PORT` that the container does not publish, a
+Docker that is not on this machine, or a running API.
+
 ### Secrets from Infisical (optional)
 
 Provider credentials for development (Firebase push today) live in the team's Infisical project, not in

@@ -25,7 +25,8 @@ export 'package:gymhive/infrastructure/api/generated/gym/exports.dart'
         PostTypeUnknown,
         PostTypeValue,
         StoryDto,
-        StoryGroupDto;
+        StoryGroupDto,
+        StoryViewerDto;
 
 /// Social feed (M7). Every method throws [ApiException] on failure.
 ///
@@ -150,6 +151,22 @@ class SocialApi {
   Future<void> recordStoryView(String storyId) async {
     await guard(() => _client.storiesRecordView(id: storyId));
   }
+
+  /// Who saw a story. Only its author may ask.
+  Future<CursorPage<StoryViewerDto>> storyViewers(
+    String storyId, {
+    String? cursor,
+    int? take,
+  }) => guard(() async {
+    final result = requirePayload(
+      (await _client.storiesGetViewers(
+        id: storyId,
+        cursor: cursor,
+        take: take,
+      )).payload,
+    );
+    return CursorPage(items: result.items, nextCursor: result.nextCursor);
+  });
 }
 
 final socialApiProvider = Provider<SocialApi>(
@@ -160,6 +177,11 @@ final socialApiProvider = Provider<SocialApi>(
 extension StoryDates on StoryDto {
   DateTime get createdAtUtc => parseApiTimestamp(createdAt);
   DateTime get expiresAtUtc => parseApiTimestamp(expiresAt);
+}
+
+/// When the member saw the story, as a UTC [DateTime].
+extension StoryViewerDates on StoryViewerDto {
+  DateTime get viewedAtUtc => parseApiTimestamp(viewedAt);
 }
 
 /// When the post was made, as a UTC [DateTime].

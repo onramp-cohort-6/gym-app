@@ -1,3 +1,5 @@
+using Core.Application.Features.Ai.Knowledge;
+using Core.Infrastructure.Ai;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
@@ -41,11 +43,14 @@ public static class DependencyInjection
         services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
         services.AddScoped<IWorkspaceMembershipRepository, WorkspaceMembershipRepository>();
         services.AddScoped<IGymRepository, GymRepository>();
+        services.AddScoped<IGymDirectoryRepository, GymDirectoryRepository>();
         services.AddScoped<ICoachRepository, CoachRepository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
         services.AddScoped<IBookingQueryRepository, BookingQueryRepository>();
         services.AddScoped<IMyBookingQueryRepository, MyBookingQueryRepository>();
         services.AddScoped<IGymMemberQueryRepository, GymMemberQueryRepository>();
+        services.AddScoped<IGymBlockRepository, GymBlockRepository>();
+        services.AddScoped<IGymDashboardRepository, GymDashboardRepository>();
         services.AddScoped<IMemberProfileRepository, MemberProfileRepository>();
         services.AddScoped<IGymServiceRepository, GymServiceRepository>();
         services.AddScoped<ICheckInRepository, CheckInRepository>();
@@ -58,16 +63,28 @@ public static class DependencyInjection
         services.AddScoped<ILeaderboardRepository, LeaderboardRepository>();
         services.AddScoped<IShopRepository, ShopRepository>();
         services.AddScoped<IMediaUrlResolver, MediaUrlResolver>();
+        services.AddScoped<IPointsQueryRepository, PointsQueryRepository>();
+        services.Configure<ContactOptions>(configuration.GetSection(ContactOptions.SectionName));
         services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();
         services.AddScoped<IGymTimeZoneProvider, GymTimeZoneProvider>();
         services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
+        services.AddScoped<ISocialFeedRepository, SocialFeedRepository>();
+        services.AddScoped<IPostRepository, PostRepository>();
         services.AddScoped<IMediaProcessor, MediaProcessor>();
+        services.AddScoped<IVideoProcessor, FfmpegVideoProcessor>();
         services.AddScoped<IMediaProcessingScheduler, HangfireMediaProcessingScheduler>();
         services.AddScoped<MediaProcessingJobs>();
         services.AddScoped<IMediaEventPublisher, NullMediaEventPublisher>();
         services.Configure<MediaOptions>(configuration.GetSection(MediaOptions.SectionName));
         services.AddScoped<IFeatureSwitchRepository, FeatureSwitchRepository>();
+
+        // Knowledge base indexing (F27).
+        services.Configure<OpenRouterOptions>(configuration.GetSection(OpenRouterOptions.SectionName));
+        services.AddScoped<IEmbeddingClient, OpenRouterEmbeddingClient>();
+        services.AddScoped<IKnowledgeIndexRepository, KnowledgeIndexRepository>();
+        services.AddScoped<IKnowledgeIndexer, KnowledgeIndexer>();
+        services.AddScoped<IKnowledgeSearch, KnowledgeSearch>();
 
         // Redis cache for permission names and feature-switch rows. No connection string = no cache
         // (every read goes to PostgreSQL), which is also what the test suite runs with.

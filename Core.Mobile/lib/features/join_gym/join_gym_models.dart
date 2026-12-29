@@ -1,29 +1,15 @@
-/// Which code a preview matched: the gym's own code or a member's invite code.
-enum JoinCodeKind { gym, member }
-
-/// What the join screen shows before the member confirms. Shaped like the
-/// S0.1 stub `JoinPreviewDto`, plus [requiresApproval]: the gym's staff must
-/// approve the request before the member gets in.
-class JoinPreview {
-  const JoinPreview({
-    required this.gymName,
-    required this.codeKind,
-    required this.requiresApproval,
-    this.logoUrl,
-    this.address,
-    this.description,
-  });
-
-  final String gymName;
-  final String? logoUrl;
-  final String? address;
-  final String? description;
-  final JoinCodeKind codeKind;
-  final bool requiresApproval;
-}
-
 /// Why a join call failed.
-enum JoinFailure { invalidCode, alreadyMember, network }
+enum JoinFailure {
+  invalidCode,
+  alreadyMember,
+  notAllowed,
+  tooManyTries,
+  network,
+
+  /// The member is in the gym, but the session could not be moved to it. Retry with `openJoinedGym`.
+  notOpened,
+  failed,
+}
 
 /// Thrown by a [JoinGymRepository]; never leaves the feature.
 class JoinException implements Exception {
@@ -38,11 +24,16 @@ enum RequestStatus { pending, approved, rejected }
 /// The membership after a confirmed join.
 enum JoinOutcome { joined, pendingApproval }
 
-/// The answer of `POST /gyms/join`: the gym id (the contract's only field) and
-/// what the member's membership is now.
+/// The answer of `POST /gyms/join`: the gym id and what the member's membership is now. [opened] is true when the
+/// session already moved to the gym (an active join), false when it did not (a pending join, or a move that failed).
 class JoinResult {
-  const JoinResult({required this.gymId, required this.outcome});
+  const JoinResult({
+    required this.gymId,
+    required this.outcome,
+    this.opened = false,
+  });
 
   final String gymId;
   final JoinOutcome outcome;
+  final bool opened;
 }

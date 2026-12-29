@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Core.Application.Features.Workspaces.Commands.CreateWorkspace;
+using Core.Domain.Ai;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Infrastructure.Persistence;
@@ -9,7 +10,7 @@ using Xunit;
 
 namespace Core.Test;
 
-/// <summary>The time zone, settings and point rules a new gym starts with.</summary>
+/// <summary>The time zone, settings, point rules and knowledge outlines a new gym starts with.</summary>
 [Collection("Integration")]
 public sealed class GymDefaultsTests(PgContainerFixture pg) : IntegrationTestBase(pg)
 {
@@ -93,6 +94,64 @@ public sealed class GymDefaultsTests(PgContainerFixture pg) : IntegrationTestBas
         await using var gymDb = GymDb(workspaceId);
         Assert.Empty(await gymDb.GymSettings.ToListAsync());
         Assert.Empty(await gymDb.PointRules.ToListAsync());
+        Assert.Empty(await gymDb.KnowledgeDocuments.ToListAsync());
+    }
+
+    /// <summary>A new gym has three draft English outlines, not indexed, with no chunks, created by the caller.</summary>
+    [Fact]
+    public async Task Managed_gym_gets_three_draft_knowledge_outlines()
+    {
+        var adminId = await SeedUserAsync(isPlatformAdmin: true);
+
+        var gymId = await CreateWorkspaceAsync(adminId);
+
+        await using var gymDb = GymDb(gymId);
+        var documents = await gymDb.KnowledgeDocuments.ToListAsync();
+        Assert.Equal(
+            [("FAQ", KnowledgeSource.Faq), ("Gym rules", KnowledgeSource.Policy), ("Opening hours", KnowledgeSource.Policy)],
+            documents.Select(d => (d.Title, d.SourceType)).OrderBy(d => d.Title, StringComparer.Ordinal));
+        Assert.All(documents, d =>
+        {
+            Assert.Equal(gymId, d.WorkspaceId);
+            Assert.Equal("en", d.Language);
+            Assert.Equal(KnowledgeStatus.Draft, d.Status);
+            Assert.Null(d.IndexedAt);
+            Assert.Null(d.ContentHash);
+            Assert.Null(d.MediaAssetId);
+            Assert.Equal(adminId, d.CreatedByUserId);
+        });
+        Assert.Empty(await gymDb.KnowledgeChunks.ToListAsync());
+    }
+
+    /// <summary>Every outline has blanks to fill in and no digits, so it states no hours, prices or limits.</summary>
+    [Fact]
+    public void Knowledge_outlines_have_blanks_and_no_figures()
+    {
+        Assert.All(GymDefaults.KnowledgeTemplates, t =>
+        {
+            Assert.Matches(@"\[[^\]]+\]", t.Content);
+            Assert.DoesNotMatch(@"\d", t.Content);
+        });
+    }
+
+    /// <summary>A context scoped to one gym reads only its own outlines, not the other gym's.</summary>
+    [Fact]
+    public async Task A_gym_cannot_read_another_gyms_knowledge_documents()
+    {
+        var adminId = await SeedUserAsync(isPlatformAdmin: true);
+
+        var first = await CreateWorkspaceAsync(adminId);
+        var second = await CreateWorkspaceAsync(adminId);
+
+        await using var firstDb = GymDb(first);
+        await using var secondDb = GymDb(second);
+        var firstDocuments = await firstDb.KnowledgeDocuments.ToListAsync();
+        var secondIds = await secondDb.KnowledgeDocuments.Select(d => d.Id).ToListAsync();
+
+        Assert.Equal(GymDefaults.KnowledgeTemplates.Count, firstDocuments.Count);
+        Assert.Equal(GymDefaults.KnowledgeTemplates.Count, secondIds.Count);
+        Assert.All(firstDocuments, d => Assert.Equal(first, d.WorkspaceId));
+        Assert.False(await firstDb.KnowledgeDocuments.AnyAsync(d => secondIds.Contains(d.Id)));
     }
 
     private async Task<Guid> CreateWorkspaceAsync(Guid userId)
