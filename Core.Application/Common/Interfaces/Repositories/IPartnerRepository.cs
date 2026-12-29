@@ -51,4 +51,22 @@ public interface IPartnerRepository
 
     /// <summary>Saves; false when the open-pair unique index says the same request is already pending (a parallel send won).</summary>
     Task<bool> TrySaveRequestAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>A request of the session gym (read only), or null for an unknown or another gym's id.</summary>
+    Task<TrainTogetherRequest?> GetRequestAsync(Guid requestId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Moves a request from Pending to <paramref name="status"/> in one conditional update, only while it has not expired.
+    /// <c>RespondedAt</c> is set for Accepted and Declined (the decline wait counts from it). False when someone else answered first or it expired.
+    /// </summary>
+    Task<bool> TryAnswerAsync(Guid requestId, TrainTogetherStatus status, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>Marks a request whose expiry passed as Expired (one conditional update, harmless when it was answered meanwhile).</summary>
+    Task MarkExpiredAsync(Guid requestId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Accepts the request and creates the partnership, its direct chat and both participants in ONE transaction. Null when
+    /// the request was answered or expired first, or the pair already trains together (nothing is saved then).
+    /// </summary>
+    Task<Partnership?> TryAcceptAsync(TrainTogetherRequest request, DateTimeOffset now, CancellationToken cancellationToken = default);
 }
