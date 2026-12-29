@@ -2194,6 +2194,27 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("GymAmenities");
             });
 
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("BlockedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("BlockedByUserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("WorkspaceId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("GymBlocks");
+            });
+
         modelBuilder.Entity("Core.Domain.Gyms.GymOpeningHours", b =>
             {
                 b.Property<Guid>("Id")
@@ -6892,6 +6913,21 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Core.Domain.Gyms.GymAmenity", b =>
             {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.HasOne("Core.Domain.Identity.Workspace", null)
                     .WithMany()
                     .HasForeignKey("WorkspaceId")

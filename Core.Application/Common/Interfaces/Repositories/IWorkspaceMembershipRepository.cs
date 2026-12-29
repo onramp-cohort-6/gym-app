@@ -16,6 +16,9 @@ public enum MembershipEndResult
     LastAdmin,
 }
 
+/// <summary>What the directory request limits are checked against.</summary>
+public sealed record DirectoryRequestCounts(int Recent, bool RejectedRecently, int Waiting);
+
 public interface IWorkspaceMembershipRepository
 {
     /// <summary>All active memberships for a user, with Workspace and Role loaded — powers the
@@ -115,6 +118,13 @@ public interface IWorkspaceMembershipRepository
 
     /// <summary>The gym of one of the person's own rows, whatever its status; null for anyone else's or an unknown id.</summary>
     Task<Guid?> GetWorkspaceIdOfOwnAsync(Guid membershipId, Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// For the request limits: the person's directory requests made since <paramref name="recentSince"/> (any status),
+    /// whether this gym rejected them since <paramref name="rejectedSince"/>, and their waiting directory requests in all gyms.
+    /// </summary>
+    Task<DirectoryRequestCounts> GetDirectoryRequestCountsAsync(
+        Guid userId, Guid workspaceId, DateTimeOffset recentSince, DateTimeOffset rejectedSince, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Ends the Active membership of the gym (Status Left, IsActive false, LeftAt, optionally ContentHiddenAt and who asked for it) in one

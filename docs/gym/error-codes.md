@@ -58,6 +58,7 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Email.SendFailed` | 500 | M1 | Member | The email could not be sent. Try again later. | تعذّر إرسال الرسالة. حاول مرة أخرى لاحقاً. |
 | `Email.NotSet` | 409 | M1 | Member | This account has no email address. Ask your gym's staff to add one. | لا يوجد بريد إلكتروني لهذا الحساب. اطلب من فريق النادي إضافته. |
 | `Block.ActiveMember` | 409 | M1 | Staff | This person is an active member. Remove them before blocking. | هذا الشخص عضو نشط. أزِله من النادي قبل حظره. |
+| `Block.NotAllowed` | 403 | M1 | Staff | You cannot block or unblock a person of the same or a higher role. | لا يمكنك حظر شخص له دور مماثل أو أعلى من دورك أو رفع الحظر عنه. |
 | `Gym.SettingsNotFound` | 404 | M4 | Staff | This gym has no settings yet. | لا توجد إعدادات لهذا النادي بعد. |
 | `Subscription.NotActive` | 409 | M2 | Staff | This subscription is not active. | هذا الاشتراك غير نشط. |
 | `Service.NotFound` | 404 | M3 | Member, staff | This service is not available. | هذه الخدمة غير متاحة. |

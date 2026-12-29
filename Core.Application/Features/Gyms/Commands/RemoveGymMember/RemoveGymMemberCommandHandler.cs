@@ -36,9 +36,8 @@ public sealed class RemoveGymMemberCommandHandler(
         if (target.Status != Core.Domain.Identity.MembershipStatus.Active)
             return Result<MemberRemovedDto>.Failure(Error.Conflict("Member.NotActive", "This person is not an active member of the gym."));
 
-        // Level 1 is Admin: an Admin may remove another Admin (the last one is protected), everybody else only people below them.
-        var mayRemove = caller.IsPlatformAdmin || target.Role.Level > caller.RoleLevel || (caller.RoleLevel <= 1 && target.Role.Level <= 1);
-        if (!mayRemove)
+        // An Admin may remove another Admin (the last one is protected), everybody else only people below them.
+        if (!GymRank.MayActOn(caller, target.Role.Level))
             return Result<MemberRemovedDto>.Failure(Error.Forbidden("Member.CannotRemove", "You cannot remove a person of the same or a higher role."));
 
         var ended = await GymDeparture.EndAsync(
