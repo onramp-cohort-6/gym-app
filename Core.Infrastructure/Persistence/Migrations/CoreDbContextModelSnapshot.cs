@@ -19,7 +19,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229093208_AddComeback";
+    public override string LastMigrationId => "20261229093333_AddBookingJobs";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1032,6 +1032,12 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
 
+                b.Property<DateTimeOffset?>("Reminder1hFor")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("Reminder24hFor")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<Guid>("SessionId")
                     .HasColumnType("uuid");
 
@@ -1327,6 +1333,9 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("DayOfWeek")
                     .HasColumnType("integer");
+
+                b.Property<DateOnly?>("GeneratedThrough")
+                    .HasColumnType("date");
 
                 b.Property<DateOnly>("RepeatUntil")
                     .HasColumnType("date");
@@ -4751,6 +4760,54 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         LogRetentionDays = 30,
                         MaxLogLinesPerRun = 5000,
                         Name = "Comeback scan",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001990"),
+                        CronExpression = "30 2 * * *",
+                        Description = "Keep four weeks of sessions for every weekly series",
+                        IsEnabled = true,
+                        Key = "SessionSeriesExtend",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Weekly class series",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001991"),
+                        CronExpression = "*/5 * * * *",
+                        Description = "Remind members of an approved booking 24 hours and 1 hour before the start",
+                        IsEnabled = true,
+                        Key = "BookingReminders",
+                        LogRetentionDays = 7,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Booking reminders",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001992"),
+                        CronExpression = "15 * * * *",
+                        Description = "After the day of a session, mark approved bookings without a check-in as no-show",
+                        IsEnabled = true,
+                        Key = "BookingNoShow",
+                        LogRetentionDays = 30,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Booking no-shows",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001993"),
+                        CronExpression = "*/10 * * * *",
+                        Description = "Reject booking requests that were not answered before the session started",
+                        IsEnabled = true,
+                        Key = "BookingExpireRequests",
+                        LogRetentionDays = 7,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Expire booking requests",
                         TimeZoneId = "UTC"
                     });
             });

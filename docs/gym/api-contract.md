@@ -306,7 +306,7 @@ Feature key: `gym.services`.
 **Sessions** (M3.4-B, #178; `GET`, `POST`, `PUT /sessions/{id}`, `POST /sessions/{id}/cancel`, `POST /session-series/{id}/cancel` are real, and so is `GET /services/{id}/sessions`, M3.4-E #519):
 
 - A session is `startsAt` + the service's duration. `spaceId` is optional and must be an active space of this gym (else 404 `Space.NotFound`); a space holds `concurrentSessions` overlapping sessions. A coach has one session at a time.
-- `repeatUntil` makes a weekly series: sessions for the same weekday on 4 consecutive weeks (fewer when `repeatUntil` is earlier). If any week fails a rule nothing is created. A job that adds more weeks is not built.
+- `repeatUntil` makes a weekly series: sessions for the same weekday on 4 consecutive weeks (fewer when `repeatUntil` is earlier). If any week fails a rule nothing is created. The `SessionSeriesExtend` job keeps four weeks ahead (see Booking jobs).
 - Create and move lock the coach and the space (advisory lock, one transaction), so two requests for the same coach cannot both pass the busy check. Move keeps the session length; a null coach, space or capacity keeps the current one; capacity cannot go below the places taken.
 - Cancel marks the session and every open booking `Cancelled`. `notifyMembers` calls `IGymNotifier` (M10.1-B): each member gets an in-app notification and a push, following their two switches in that gym.
 
@@ -337,6 +337,15 @@ Feature key: `gym.services`.
 - `coachUserId` keeps only that coach's sessions.
 
 Attendance has no route of its own: the server marks a booking Attended when the booked member checks in, and staff correct it with `PUT /bookings/{id}/status`.
+
+**Booking jobs** (M3.9-B, #207). Four tracked jobs, run from the Jobs page. Each works gym by gym and skips gyms that are suspended or inactive, have no time zone, or have `gym.services` off.
+
+| Job | When | What it does |
+|---|---|---|
+| `SessionSeriesExtend` | daily | Adds the sessions of every live series up to four weeks ahead (and `repeatUntil`). A week that fails a session rule (coach removed or away, space full) is left out and logged. A moved or cancelled session is not made again |
+| `BookingReminders` | every 5 minutes | In-app notice and push for `Approved` bookings 24 hours and 1 hour before the start, once each; a moved session is announced again |
+| `BookingNoShow` | hourly | After the gym-local day of the session: `Approved` becomes `Attended` with an accepted check-in that day, else `NoShow`. Looks 14 days back. Skips gyms with `gym.checkIn` off |
+| `BookingExpireRequests` | every 10 minutes | A `Requested` booking whose session has started becomes `Rejected` with a note; the member is told if the session started in the last day |
 
 **Attendance from check-in** (M3.8-B, #206). An accepted check-in marks the member's `Approved` bookings for the sessions of that gym-local day as `Attended` and stores `checkInId`, also before the session starts. A `NoShow` set by the system becomes `Attended`; a `NoShow` set by staff stays, and `CancelRequested` is left for staff. An early `Attended` booking stays in the `upcoming` tab until the session ends and can no longer be cancelled by the member. Cancelling the session, or the member leaving or being removed, cancels it; moving the session to another day turns it back into `Approved`.
 

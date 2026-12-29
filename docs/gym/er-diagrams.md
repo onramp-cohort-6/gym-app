@@ -618,6 +618,7 @@ erDiagram
     int DayOfWeek
     time StartTime
     date RepeatUntil
+    date GeneratedThrough "nullable, last date the series job handled"
   }
 
   Sessions {
@@ -644,6 +645,8 @@ erDiagram
     text Note
     varchar Source "Member or AiCoach, added"
     uuid CheckInId FK "nullable, attendance = member accepted check-in that day, staff can still mark by hand"
+    tstz Reminder24hFor "nullable, session start the 24h reminder was sent for"
+    tstz Reminder1hFor "nullable, same for 1h"
   }
 
   Workspaces ||--o{ Spaces : has
