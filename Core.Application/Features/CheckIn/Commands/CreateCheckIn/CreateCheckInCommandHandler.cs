@@ -8,6 +8,7 @@ using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Features.Booking;
 using Core.Application.Features.CheckIn.Contracts;
+using Core.Application.Features.Points.Badges;
 using Core.Domain.Points;
 using DomainCheckIn = Core.Domain.CheckIns.CheckIn;
 using DomainRefusal = Core.Domain.CheckIns.CheckInRefusalReason;
@@ -23,6 +24,7 @@ public sealed class CreateCheckInCommandHandler(
     IGymTimeZoneProvider gymTimeZoneProvider,
     IPointsLedger pointsLedger,
     IAttendanceMarker attendanceMarker,
+    IBadgeAwarder badgeAwarder,
     IActivityLogService activityLogService,
     ILogger<CreateCheckInCommandHandler> logger) : IRequestHandler<CreateCheckInCommand, Result<CheckInResultDto>>
 {
@@ -128,10 +130,13 @@ public sealed class CreateCheckInCommandHandler(
             logger.LogError(ex, "Attendance for check-in {CheckInId} failed", checkIn.Id);
         }
 
-        // Badges are checked by the badge job (M4.7-B); a check-in reports none yet.
+        // Badges this check-in earned (First Step, and any other rule it completed). The awarder never throws and, like the points, does
+        // not use the request's token. The badge job awards the ones that depend on weekly streaks or challenges.
+        var newBadges = await badgeAwarder.CheckAsync(caller.WorkspaceId, caller.UserId, CancellationToken.None);
+
         return Result<CheckInResultDto>.Success(new CheckInResultDto(
             checkIn.Id, checkIn.CheckedInAt, checkIn.LocalDate, earned, breakdown, summary.Balance,
-            weekVisits, WeekTarget, summary.StreakWeeks, NewBadges: []));
+            weekVisits, WeekTarget, summary.StreakWeeks, newBadges));
     }
 
     /// <summary>The weekly visit bonuses by number of visits in the gym-local week (card #162: 4th and 5th, plus 6th and 7th that are seeded switched off). The 3rd visit pays nothing: it only makes the week count toward the streak.</summary>

@@ -37,6 +37,9 @@ public sealed class JobDefinition : Entity
     /// <summary>Checks that every member's stored balance equals the sum of their ledger rows.</summary>
     public static readonly Guid PointsLedgerCheckId = Guid.Parse("00000000-0000-0000-0000-000000001974");
 
+    /// <summary>Runs the badge rules for every active member of every gym and awards the badges they now qualify for.</summary>
+    public static readonly Guid PointsBadgeCheckId = Guid.Parse("00000000-0000-0000-0000-000000001975");
+
     public string Key { get; set; } = null!;
     public string Name { get; set; } = null!;
     public string Description { get; set; } = null!;

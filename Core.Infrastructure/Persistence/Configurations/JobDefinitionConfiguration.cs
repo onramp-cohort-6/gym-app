@@ -152,6 +152,18 @@ public sealed class JobDefinitionConfiguration : IEntityTypeConfiguration<JobDef
                 IsEnabled = true,
                 LogRetentionDays = 30,
                 MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.PointsBadgeCheckId,
+                Key = "PointsBadgeCheck",
+                Name = "Points badge check",
+                Description = "Run the badge rules for every active member and award the badges they now qualify for",
+                CronExpression = "30 5 * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 30,
+                MaxLogLinesPerRun = 5000
             });
     }
 }
