@@ -55,6 +55,7 @@ String authFailureMessage(
   AuthFailure.signUpClosed => l10n.authErrorSignUpClosed,
   AuthFailure.accountCreated => l10n.authErrorAccountCreated,
   AuthFailure.emailVerificationRequired => l10n.authErrorEmailVerification,
+  AuthFailure.invalidResetCode => l10n.authErrorInvalidResetCode,
   AuthFailure.resetUnavailable => l10n.authErrorResetUnavailable,
   AuthFailure.tooManyRequests => l10n.authErrorTooMany,
   AuthFailure.network => l10n.authErrorNetwork,
@@ -62,21 +63,3 @@ String authFailureMessage(
   AuthFailure.passwordChangeRequired => l10n.authErrorPasswordChange,
   AuthFailure.failed => l10n.authErrorFailed,
 };
-
-/// What forgot password shows until it calls the API (M1.1-M7): a notice and the way back. Makes no request.
-class AuthComingSoon extends StatelessWidget {
-  const AuthComingSoon({required this.onBack, super.key});
-
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      children: [
-        AppStateView.comingSoon(message: l10n.authComingSoon),
-        TextButton(onPressed: onBack, child: Text(l10n.forgotBackToSignIn)),
-      ],
-    );
-  }
-}

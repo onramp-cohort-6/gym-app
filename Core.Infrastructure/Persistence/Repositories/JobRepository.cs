@@ -1,4 +1,5 @@
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Application.Common.Paging;
 using Core.Domain.Jobs;
 using Microsoft.EntityFrameworkCore;
 
@@ -112,7 +113,7 @@ public sealed class JobRepository(CoreDbContext db) : IJobRepository
 
         var count = await query.CountAsync(cancellationToken);
         var runs = await query.OrderByDescending(r => r.ScheduledAt).ThenByDescending(r => r.Id)
-            .Skip((page - 1) * pageSize)
+            .Skip(PageRequest.SkipFor(page, pageSize))
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 

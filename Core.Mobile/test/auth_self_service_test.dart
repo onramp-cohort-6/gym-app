@@ -26,7 +26,7 @@ class _Gyms implements GymsApi {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-/// Sign-up against the API, over a fake network (#498).
+/// Sign-up and forgot password against the API, over a fake network (#498).
 void main() {
   const signUp = SignUpRequest(
     firstName: 'Alex',
@@ -35,6 +35,12 @@ void main() {
     username: 'alex',
     password: 'A-long-enough-pass1',
   );
+  const reset = ResetPasswordRequest(
+    email: 'alex@example.com',
+    code: '123456',
+    newPassword: 'A-long-enough-pass1',
+  );
+
   late FakeHttpAdapter adapter;
   late MemoryRefreshStore store;
 
@@ -175,4 +181,35 @@ void main() {
       expect(store.value, isNull);
     },
   );
+
+  test('forgot and reset send the email, the code and the password', () async {
+    final repository = build(happy);
+    await repository.requestPasswordReset('alex@example.com');
+    await repository.resetPassword(reset);
+
+    expect(adapter.requests.map((r) => r.path), [
+      '/api/v1/Auth/forgot-password',
+      '/api/v1/Auth/reset-password',
+    ]);
+    expect(adapter.requests.first.data, {'identifier': 'alex@example.com'});
+    expect(adapter.requests.last.data, {
+      'identifier': 'alex@example.com',
+      'code': '123456',
+      'newPassword': 'A-long-enough-pass1',
+    });
+  });
+
+  test('email switched off and a bad code have their own failure', () async {
+    var repository = build((_) => jsonBody(403, refusal('Feature.Disabled')));
+    expect(
+      (await failureOf(repository.requestPasswordReset('a@b.co'))).failure,
+      AuthFailure.resetUnavailable,
+    );
+
+    repository = build((_) => jsonBody(401, refusal('Auth.InvalidResetCode')));
+    expect(
+      (await failureOf(repository.resetPassword(reset))).failure,
+      AuthFailure.invalidResetCode,
+    );
+  });
 }
