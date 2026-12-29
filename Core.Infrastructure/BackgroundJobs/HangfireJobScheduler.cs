@@ -26,6 +26,10 @@ public sealed class HangfireJobScheduler(IBackgroundJobClient client) : IJobSche
             "MfaResetCompletion" => job => job.RunMfaResetCompletionAsync(runId, CancellationToken.None),
             "DomainOutboxDispatch" => job => job.RunDomainOutboxDispatchAsync(runId, CancellationToken.None),
             "MediaProcessing" => job => job.RunMediaProcessingAsync(runId, CancellationToken.None),
+            "PointsWeeklyStreak" => job => job.RunPointsWeeklyStreakAsync(runId, CancellationToken.None),
+            "PointsComeback" => job => job.RunPointsComebackAsync(runId, CancellationToken.None),
+            "PointsMonthlyClose" => job => job.RunPointsMonthlyCloseAsync(runId, CancellationToken.None),
+            "PointsLedgerCheck" => job => job.RunPointsLedgerCheckAsync(runId, CancellationToken.None),
             _ => throw new ArgumentOutOfRangeException(nameof(key))
         };
 
@@ -39,11 +43,15 @@ public sealed class HangfireJobScheduler(IBackgroundJobClient client) : IJobSche
             "MfaResetCompletion" => job => job.RunMfaResetCompletionAsync(null, CancellationToken.None),
             "DomainOutboxDispatch" => job => job.RunDomainOutboxDispatchAsync(null, CancellationToken.None),
             "MediaProcessing" => job => job.RunMediaProcessingAsync(null, CancellationToken.None),
+            "PointsWeeklyStreak" => job => job.RunPointsWeeklyStreakAsync(null, CancellationToken.None),
+            "PointsComeback" => job => job.RunPointsComebackAsync(null, CancellationToken.None),
+            "PointsMonthlyClose" => job => job.RunPointsMonthlyCloseAsync(null, CancellationToken.None),
+            "PointsLedgerCheck" => job => job.RunPointsLedgerCheckAsync(null, CancellationToken.None),
             _ => throw new ArgumentOutOfRangeException(nameof(key))
         };
 
     internal static bool IsKnownKey(string key)
     {
-        return key is "JobRunLogRetention" or "SampleHeartbeat" or "WebhookDeliveryDispatch" or "NotificationOutboxDispatch" or "MfaResetCompletion" or "DomainOutboxDispatch" or "MediaProcessing";
+        return key is "JobRunLogRetention" or "SampleHeartbeat" or "WebhookDeliveryDispatch" or "NotificationOutboxDispatch" or "MfaResetCompletion" or "DomainOutboxDispatch" or "MediaProcessing" or "PointsWeeklyStreak" or "PointsComeback" or "PointsMonthlyClose" or "PointsLedgerCheck";
     }
 }

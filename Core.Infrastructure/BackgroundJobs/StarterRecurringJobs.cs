@@ -5,6 +5,7 @@ using Core.Application.Features.Media.Commands.RunMediaProcessing;
 using Core.Application.Features.Events.Commands.RunDomainOutboxDispatch;
 using Core.Application.Features.Notifications.Commands.RunNotificationOutboxDispatch;
 using Core.Application.Features.Webhooks.Commands.RunWebhookDeliveryDispatch;
+using Core.Application.Features.Points.Jobs;
 using Core.Domain.Jobs;
 using MediatR;
 
@@ -64,6 +65,34 @@ public sealed class StarterRecurringJobs(IJobRunner runner, ISender sender)
         runner.ExecuteAsync(JobDefinition.WebhookDeliveryDispatchId, async ct =>
         {
             var result = await sender.Send(new RunWebhookDeliveryDispatchCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
+    public Task RunPointsWeeklyStreakAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.PointsWeeklyStreakId, async ct =>
+        {
+            var result = await sender.Send(new RunPointsWeeklyStreakCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
+    public Task RunPointsComebackAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.PointsComebackId, async ct =>
+        {
+            var result = await sender.Send(new RunPointsComebackCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
+    public Task RunPointsMonthlyCloseAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.PointsMonthlyCloseId, async ct =>
+        {
+            var result = await sender.Send(new RunPointsMonthlyCloseCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
+    public Task RunPointsLedgerCheckAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.PointsLedgerCheckId, async ct =>
+        {
+            var result = await sender.Send(new RunPointsLedgerCheckCommand(), ct);
             if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
         }, runId, cancellationToken);
 }

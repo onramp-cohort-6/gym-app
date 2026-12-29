@@ -60,6 +60,7 @@ public static class DependencyInjection
         services.AddScoped<IChatEventPublisher, NullChatEventPublisher>();
         services.AddScoped<IGymGroupEviction, NullGymGroupEviction>();
         services.AddScoped<IPointsLedger, PointsLedger>();
+        services.AddScoped<IPointsJobRepository, PointsJobRepository>();
         services.AddScoped<IShopRepository, ShopRepository>();
         services.AddScoped<IMediaUrlResolver, MediaUrlResolver>();
         services.AddScoped<IPointsQueryRepository, PointsQueryRepository>();

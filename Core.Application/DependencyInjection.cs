@@ -47,6 +47,7 @@ public static class DependencyInjection
         services.AddScoped<IGymNotifier, GymNotifier>();
         services.AddScoped<Features.Booking.IAttendanceMarker, Features.Booking.AttendanceMarker>();
         services.AddScoped<IGymMembershipEvents, NoOpGymMembershipEvents>();
+        services.AddScoped<Features.Points.Jobs.PointsJobGyms>();
 
         return services;
     }

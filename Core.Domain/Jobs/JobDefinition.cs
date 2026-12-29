@@ -25,6 +25,18 @@ public sealed class JobDefinition : Entity
     /// <summary>Validates and re-encodes uploaded images to Ready, and fails abandoned uploads.</summary>
     public static readonly Guid MediaProcessingId = Guid.Parse("00000000-0000-0000-0000-000000001970");
 
+    /// <summary>Counts every finished gym-local week into the members' streaks (0 visits resets, 1-2 keep, 3+ add 1).</summary>
+    public static readonly Guid PointsWeeklyStreakId = Guid.Parse("00000000-0000-0000-0000-000000001971");
+
+    /// <summary>Pays the Comeback14 rule to members who return after 14 or more days away.</summary>
+    public static readonly Guid PointsComebackId = Guid.Parse("00000000-0000-0000-0000-000000001972");
+
+    /// <summary>Stores the ranking of each finished gym-local month as a leaderboard snapshot.</summary>
+    public static readonly Guid PointsMonthlyCloseId = Guid.Parse("00000000-0000-0000-0000-000000001973");
+
+    /// <summary>Checks that every member's stored balance equals the sum of their ledger rows.</summary>
+    public static readonly Guid PointsLedgerCheckId = Guid.Parse("00000000-0000-0000-0000-000000001974");
+
     public string Key { get; set; } = null!;
     public string Name { get; set; } = null!;
     public string Description { get; set; } = null!;
