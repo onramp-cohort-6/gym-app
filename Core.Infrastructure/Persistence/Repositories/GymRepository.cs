@@ -132,4 +132,19 @@ public sealed class GymRepository(CoreDbContext dbContext, ITenantScope tenantSc
     public void Add(KnowledgeDocument document) => dbContext.KnowledgeDocuments.Add(document);
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => dbContext.SaveChangesAsync(cancellationToken);
+
+    public async Task<bool> TrySaveNewSettingsAsync(GymSettings settings, CancellationToken cancellationToken = default)
+    {
+        dbContext.GymSettings.Add(settings);
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
+        {
+            dbContext.Entry(settings).State = EntityState.Detached;
+            return false;
+        }
+    }
 }

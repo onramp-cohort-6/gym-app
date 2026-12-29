@@ -24,6 +24,7 @@ public sealed class JobDefinition : Entity
 
     /// <summary>Validates and re-encodes uploaded images to Ready, and fails abandoned uploads.</summary>
     public static readonly Guid MediaProcessingId = Guid.Parse("00000000-0000-0000-0000-000000001970");
+    public static readonly Guid ShopReservationExpiryId = Guid.Parse("00000000-0000-0000-0000-000000001975");
 
     /// <summary>Counts every finished gym-local week into the members' streaks (0 visits resets, 1-2 keep, 3+ add 1).</summary>
     public static readonly Guid PointsWeeklyStreakId = Guid.Parse("00000000-0000-0000-0000-000000001971");
@@ -38,7 +39,22 @@ public sealed class JobDefinition : Entity
     public static readonly Guid PointsLedgerCheckId = Guid.Parse("00000000-0000-0000-0000-000000001974");
 
     /// <summary>Runs the badge rules for every active member of every gym and awards the badges they now qualify for.</summary>
-    public static readonly Guid PointsBadgeCheckId = Guid.Parse("00000000-0000-0000-0000-000000001975");
+    public static readonly Guid PointsBadgeCheckId = Guid.Parse("00000000-0000-0000-0000-000000001976");
+
+    /// <summary>Keep four weeks of sessions for every weekly series (M3.9-B).</summary>
+    public static readonly Guid SessionSeriesExtendId = Guid.Parse("00000000-0000-0000-0000-000000001990");
+
+    /// <summary>Remind members of an approved booking 24 hours and 1 hour before the start (M3.9-B).</summary>
+    public static readonly Guid BookingRemindersId = Guid.Parse("00000000-0000-0000-0000-000000001991");
+
+    /// <summary>After the day of a session, mark approved bookings without a check-in as no-show (M3.9-B).</summary>
+    public static readonly Guid BookingNoShowId = Guid.Parse("00000000-0000-0000-0000-000000001992");
+
+    /// <summary>Reject booking requests that were not answered before the session started (M3.9-B).</summary>
+    public static readonly Guid BookingExpireRequestsId = Guid.Parse("00000000-0000-0000-0000-000000001993");
+
+    /// <summary>Daily: finds the members who stopped coming (Comeback rules).</summary>
+    public static readonly Guid ComebackScanId = Guid.Parse("00000000-0000-0000-0000-000000001980");
 
     public string Key { get; set; } = null!;
     public string Name { get; set; } = null!;

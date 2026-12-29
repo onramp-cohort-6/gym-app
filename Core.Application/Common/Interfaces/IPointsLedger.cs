@@ -33,7 +33,8 @@ public sealed record PointsSpendRequest(
     DateTimeOffset OccurredAt,
     string? SourceType = null,
     Guid? SourceId = null,
-    string? Note = null);
+    string? Note = null,
+    Guid? AwardedByUserId = null);
 
 /// <summary>Points given back (a cancelled or expired shop reservation). <see cref="Points"/> is positive.</summary>
 public sealed record PointsRefundRequest(
