@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261227174251_AddChallengeTables";
+    public override string LastMigrationId => "20261229020730_AddShopReservationExpiryJob";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -4141,6 +4141,18 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                         LogRetentionDays = 7,
                         MaxLogLinesPerRun = 5000,
                         Name = "Media processing",
+                        TimeZoneId = "UTC"
+                    },
+                    new
+                    {
+                        Id = new Guid("00000000-0000-0000-0000-000000001980"),
+                        CronExpression = "*/5 * * * *",
+                        Description = "Expire shop reservations whose valid time ran out, putting the stock and the points paid back",
+                        IsEnabled = true,
+                        Key = "ShopReservationExpiry",
+                        LogRetentionDays = 7,
+                        MaxLogLinesPerRun = 5000,
+                        Name = "Shop reservation expiry",
                         TimeZoneId = "UTC"
                     });
             });

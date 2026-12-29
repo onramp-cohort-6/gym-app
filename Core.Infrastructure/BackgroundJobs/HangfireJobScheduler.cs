@@ -26,6 +26,7 @@ public sealed class HangfireJobScheduler(IBackgroundJobClient client) : IJobSche
             "MfaResetCompletion" => job => job.RunMfaResetCompletionAsync(runId, CancellationToken.None),
             "DomainOutboxDispatch" => job => job.RunDomainOutboxDispatchAsync(runId, CancellationToken.None),
             "MediaProcessing" => job => job.RunMediaProcessingAsync(runId, CancellationToken.None),
+            "ShopReservationExpiry" => job => job.RunShopReservationExpiryAsync(runId, CancellationToken.None),
             _ => throw new ArgumentOutOfRangeException(nameof(key))
         };
 
@@ -39,11 +40,12 @@ public sealed class HangfireJobScheduler(IBackgroundJobClient client) : IJobSche
             "MfaResetCompletion" => job => job.RunMfaResetCompletionAsync(null, CancellationToken.None),
             "DomainOutboxDispatch" => job => job.RunDomainOutboxDispatchAsync(null, CancellationToken.None),
             "MediaProcessing" => job => job.RunMediaProcessingAsync(null, CancellationToken.None),
+            "ShopReservationExpiry" => job => job.RunShopReservationExpiryAsync(null, CancellationToken.None),
             _ => throw new ArgumentOutOfRangeException(nameof(key))
         };
 
     internal static bool IsKnownKey(string key)
     {
-        return key is "JobRunLogRetention" or "SampleHeartbeat" or "WebhookDeliveryDispatch" or "NotificationOutboxDispatch" or "MfaResetCompletion" or "DomainOutboxDispatch" or "MediaProcessing";
+        return key is "JobRunLogRetention" or "SampleHeartbeat" or "WebhookDeliveryDispatch" or "NotificationOutboxDispatch" or "MfaResetCompletion" or "DomainOutboxDispatch" or "MediaProcessing" or "ShopReservationExpiry";
     }
 }

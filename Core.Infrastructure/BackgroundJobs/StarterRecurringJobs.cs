@@ -3,6 +3,7 @@ using Core.Application.Features.Jobs.Commands.RunJobRunLogRetention;
 using Core.Application.Features.Jobs.Commands.RunSampleHeartbeat;
 using Core.Application.Features.Media.Commands.RunMediaProcessing;
 using Core.Application.Features.Events.Commands.RunDomainOutboxDispatch;
+using Core.Application.Features.Shop.Commands.RunShopReservationExpiry;
 using Core.Application.Features.Notifications.Commands.RunNotificationOutboxDispatch;
 using Core.Application.Features.Webhooks.Commands.RunWebhookDeliveryDispatch;
 using Core.Domain.Jobs;
@@ -50,6 +51,13 @@ public sealed class StarterRecurringJobs(IJobRunner runner, ISender sender)
         runner.ExecuteAsync(JobDefinition.MediaProcessingId, async ct =>
         {
             var result = await sender.Send(new RunMediaProcessingCommand(), ct);
+            if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
+        }, runId, cancellationToken);
+
+    public Task RunShopReservationExpiryAsync(Guid? runId = null, CancellationToken cancellationToken = default) =>
+        runner.ExecuteAsync(JobDefinition.ShopReservationExpiryId, async ct =>
+        {
+            var result = await sender.Send(new RunShopReservationExpiryCommand(), ct);
             if (!result.IsSuccess) throw new InvalidOperationException(result.Error.Message);
         }, runId, cancellationToken);
 

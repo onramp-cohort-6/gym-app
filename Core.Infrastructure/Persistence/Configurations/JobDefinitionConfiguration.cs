@@ -104,6 +104,18 @@ public sealed class JobDefinitionConfiguration : IEntityTypeConfiguration<JobDef
                 IsEnabled = true,
                 LogRetentionDays = 7,
                 MaxLogLinesPerRun = 5000
+            },
+            new JobDefinition
+            {
+                Id = JobDefinition.ShopReservationExpiryId,
+                Key = "ShopReservationExpiry",
+                Name = "Shop reservation expiry",
+                Description = "Expire shop reservations whose valid time ran out, putting the stock and the points paid back",
+                CronExpression = "*/5 * * * *",
+                TimeZoneId = "UTC",
+                IsEnabled = true,
+                LogRetentionDays = 7,
+                MaxLogLinesPerRun = 5000
             });
     }
 }
