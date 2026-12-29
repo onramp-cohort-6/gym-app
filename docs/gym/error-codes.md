@@ -31,6 +31,8 @@ One example per module to start. Each owner adds their codes in their own ticket
 | Code | Status | Module | Seen by | English | Arabic |
 |---|---|---|---|---|---|
 | `Gym.InvalidJoinCode` | 404 | M1 | Member | Invalid or inactive join code. Ask your gym's front desk for an updated join code. | رمز الانضمام غير صالح أو غير مفعّل. اطلب من مكتب الاستقبال في ناديك رمزًا محدّثًا. |
+| `Gym.AlreadyMember` | 409 | M1 | Member | You are already a member of this gym. | أنت عضو في هذا النادي بالفعل. |
+| `Gym.JoinNotAllowed` | 403 | M1 | Member | This account can't join a gym. | لا يمكن لهذا الحساب الانضمام إلى نادٍ. |
 | `Gym.NotAGym` | 403 | M1 | Staff | This workspace is not a gym. | هذه المساحة ليست نادياً. |
 | `Member.NotFound` | 404 | M1 | Staff | This person is not a member of this gym. | هذا الشخص ليس عضواً في هذا النادي. |
 | `Member.NotPending` | 409 | M1 | Staff | This join request was already decided. | تم البت في طلب الانضمام هذا بالفعل. |
@@ -40,7 +42,7 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Workspace.NotAMember` | 404 | M1 | Member | You are not a member of this gym. | أنت لست عضواً في هذا النادي. |
 | `Member.RemoveBusy` | 409 | M1 | Member, staff | The member is changing bookings right now. Try again. | يقوم العضو بتعديل حجوزاته الآن. حاول مرة أخرى. |
 | `Workspace.SoleAdmin` | 409 | M1 | Staff | This is the gym's only admin. Promote someone else first. | هذا هو المسؤول الوحيد في النادي. عيّن مسؤولاً آخر أولاً. |
-| `Directory.GymNotFound` | 404 | M1 | Member, visitor | This gym is not in the directory. | هذا النادي غير موجود في دليل الأندية. |
+| `Directory.GymNotFound` | 404 | M1 | Member, visitor | This gym is not in the directory. | هذا النادي غير موجود في الدليل. |
 | `Listing.Incomplete` | 422 | M1 | Staff | Add the city, street address and map location before listing the gym. | أضف المدينة والعنوان والموقع على الخريطة قبل إدراج النادي في الدليل. |
 | `Listing.CityNotAllowed` | 422 | M1 | Staff | Choose a city from the list. | اختر مدينة من القائمة. |
 | `Listing.AmenityNotAllowed` | 422 | M1 | Staff | Choose amenities from the list. | اختر المرافق من القائمة. |
