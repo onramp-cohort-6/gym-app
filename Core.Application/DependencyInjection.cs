@@ -46,6 +46,7 @@ public static class DependencyInjection
         services.AddScoped<INewDeviceLoginAlerter, NewDeviceLoginAlerter>();
         services.AddScoped<IGymNotifier, GymNotifier>();
         services.AddScoped<Features.Booking.IAttendanceMarker, Features.Booking.AttendanceMarker>();
+        services.AddScoped<Features.Booking.Jobs.BookingJobGyms>();
         services.AddScoped<IGymMembershipEvents, NoOpGymMembershipEvents>();
         services.AddScoped<Features.Points.Jobs.PointsJobGyms>();
 

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/check_in_revision_provider.dart';
 import 'package:gymhive/features/check_in/check_in_location.dart';
 import 'package:gymhive/features/check_in/check_in_models.dart';
@@ -15,8 +16,10 @@ final checkInRepositoryProvider = Provider<CheckInRepository?>(
 );
 
 /// Today's check-in state. Throws when there is no data source; the page
-/// checks [checkInRepositoryProvider] first.
+/// checks [checkInRepositoryProvider] first. Loads again after a gym switch;
+/// the page also reads it again when the app or the tab comes back to the front.
 final checkInStatusProvider = FutureProvider<CheckInStatus>((ref) {
+  ref.watch(activeGymIdProvider);
   final repository = ref.watch(checkInRepositoryProvider);
   if (repository == null) throw StateError('No check-in data source.');
   return repository.getStatus();

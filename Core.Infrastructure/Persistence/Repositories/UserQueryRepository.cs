@@ -1,3 +1,4 @@
+using Core.Application.Common.Paging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
@@ -42,7 +43,7 @@ public sealed class UserQueryRepository(CoreDbContext dbContext, ILogger<UserQue
 
             var users = await query
                 .OrderBy(u => u.Email)
-                .Skip((page - 1) * pageSize)
+                .Skip(PageRequest.SkipFor(page, pageSize))
                 .Take(pageSize)
                 .ToListAsync(cancellationToken);
 
@@ -79,7 +80,7 @@ public sealed class UserQueryRepository(CoreDbContext dbContext, ILogger<UserQue
 
             var users = await query
                 .OrderBy(u => u.Email)
-                .Skip((page - 1) * pageSize)
+                .Skip(PageRequest.SkipFor(page, pageSize))
                 .Take(pageSize)
                 .ToListAsync(cancellationToken);
 

@@ -37,6 +37,21 @@ public sealed class JobDefinition : Entity
     /// <summary>Checks that every member's stored balance equals the sum of their ledger rows.</summary>
     public static readonly Guid PointsLedgerCheckId = Guid.Parse("00000000-0000-0000-0000-000000001974");
 
+    /// <summary>Keep four weeks of sessions for every weekly series (M3.9-B).</summary>
+    public static readonly Guid SessionSeriesExtendId = Guid.Parse("00000000-0000-0000-0000-000000001990");
+
+    /// <summary>Remind members of an approved booking 24 hours and 1 hour before the start (M3.9-B).</summary>
+    public static readonly Guid BookingRemindersId = Guid.Parse("00000000-0000-0000-0000-000000001991");
+
+    /// <summary>After the day of a session, mark approved bookings without a check-in as no-show (M3.9-B).</summary>
+    public static readonly Guid BookingNoShowId = Guid.Parse("00000000-0000-0000-0000-000000001992");
+
+    /// <summary>Reject booking requests that were not answered before the session started (M3.9-B).</summary>
+    public static readonly Guid BookingExpireRequestsId = Guid.Parse("00000000-0000-0000-0000-000000001993");
+
+    /// <summary>Daily: finds the members who stopped coming (Comeback rules).</summary>
+    public static readonly Guid ComebackScanId = Guid.Parse("00000000-0000-0000-0000-000000001980");
+
     public string Key { get; set; } = null!;
     public string Name { get; set; } = null!;
     public string Description { get; set; } = null!;

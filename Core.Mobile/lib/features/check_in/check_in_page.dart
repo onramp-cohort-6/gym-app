@@ -12,11 +12,51 @@ import 'package:material_ui/material_ui.dart';
 
 /// The check-in tab (screen 03): scan the gym's printed QR code. Once today's
 /// check-in is done the camera stays off.
-class CheckInPage extends ConsumerWidget {
+class CheckInPage extends ConsumerStatefulWidget {
   const CheckInPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CheckInPage> createState() => _CheckInPageState();
+}
+
+class _CheckInPageState extends ConsumerState<CheckInPage> {
+  late final AppLifecycleListener _lifecycle;
+  bool? _tabVisible;
+
+  @override
+  void initState() {
+    super.initState();
+    // The day can change while the app is away, and the server decides what
+    // today is. onShow, not onResume: the camera and location permission
+    // dialogs also cause a resume.
+    _lifecycle = AppLifecycleListener(onShow: _reload);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The tabs stay mounted in the background; tickers are off in a hidden one.
+    final visible = TickerMode.valuesOf(context).enabled;
+    final cameBack = _tabVisible == false && visible;
+    _tabVisible = visible;
+    if (cameBack) {
+      // Not during the build: wait for the end of the frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _reload() {
+    if (mounted) ref.invalidate(checkInStatusProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final repository = ref.watch(checkInRepositoryProvider);
     final appBar = AppTopBar(title: l10n.navCheckIn);
@@ -58,16 +98,17 @@ class CheckInPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: appBar,
+      // A reload keeps the old answer on screen until the new one is there.
       body: switch (status) {
-        AsyncData(:final value) => ListView(
+        AsyncValue(hasValue: true, :final requireValue) => ListView(
           padding: const EdgeInsetsDirectional.all(AppSpacing.page),
           children: [
             if (repository.usesSampleData) ...[
               AppBanner(message: l10n.sampleDataMessage),
               const SizedBox(height: AppSpacing.md),
             ],
-            if (value.checkedInToday) ...[
-              _AlreadyToday(checkedInAt: value.checkedInAt),
+            if (requireValue.checkedInToday) ...[
+              _AlreadyToday(checkedInAt: requireValue.checkedInAt),
               const SizedBox(height: AppSpacing.md),
             ] else ...[
               QrScanner(

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Core.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261229014547_AddPointsJobs : Migration
+public partial class _20261229114107_AddPointsJobs : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

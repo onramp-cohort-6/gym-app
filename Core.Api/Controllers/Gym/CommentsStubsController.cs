@@ -16,19 +16,6 @@ namespace Core.Api.Controllers.Gym;
 [GymModule(GymModuleTag.M7)]
 public sealed class CommentsStubsController : ControllerBase
 {
-    /// <summary>Replies to a comment, cursor page (one reply level only). Any member.</summary>
-    [HttpGet("{id:guid}/replies")]
-    [Stub]
-    [ProducesResponseType<BaseResponse<CursorPage<CommentDto>>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<CursorPage<CommentDto>>> GetReplies(Guid id, [FromQuery] string? cursor = null, [FromQuery] int? take = null) =>
-        this.StubOk(StubPaging.Cursor(SocialSamples.Replies.Select(r => r with { ParentCommentId = id }).ToList(), cursor, take));
-
-    /// <summary>Soft delete. Author only (checked by the handler).</summary>
-    [HttpDelete("{id:guid}")]
-    [Stub]
-    [ProducesResponseType<BaseResponse>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse> Delete(Guid id) => this.StubOk();
-
     /// <summary>Like a comment; idempotent. Any member.</summary>
     [HttpPut("{id:guid}/like")]
     [Stub]

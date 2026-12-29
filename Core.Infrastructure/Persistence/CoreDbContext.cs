@@ -120,12 +120,16 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<ShopCategory> ShopCategories => Set<ShopCategory>();
     public DbSet<ShopItem> ShopItems => Set<ShopItem>();
     public DbSet<ShopReservation> ShopReservations => Set<ShopReservation>();
+    public DbSet<Core.Domain.Comeback.ComebackRule> ComebackRules => Set<Core.Domain.Comeback.ComebackRule>();
+    public DbSet<Core.Domain.Comeback.ComebackCase> ComebackCases => Set<Core.Domain.Comeback.ComebackCase>();
     public DbSet<Challenge> Challenges => Set<Challenge>();
     public DbSet<ChallengeReward> ChallengeRewards => Set<ChallengeReward>();
     public DbSet<ChallengeParticipant> ChallengeParticipants => Set<ChallengeParticipant>();
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<ConversationParticipant> ConversationParticipants => Set<ConversationParticipant>();
     public DbSet<Message> Messages => Set<Message>();
+    public DbSet<TrainTogetherRequest> TrainTogetherRequests => Set<TrainTogetherRequest>();
+    public DbSet<Partnership> Partnerships => Set<Partnership>();
     public DbSet<ReportCase> ReportCases => Set<ReportCase>();
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<ModerationAction> ModerationActions => Set<ModerationAction>();

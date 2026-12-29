@@ -25,6 +25,11 @@ public sealed class HangfireJobScheduler(IBackgroundJobClient client) : IJobSche
             "NotificationOutboxDispatch" => job => job.RunNotificationOutboxDispatchAsync(runId, CancellationToken.None),
             "MfaResetCompletion" => job => job.RunMfaResetCompletionAsync(runId, CancellationToken.None),
             "DomainOutboxDispatch" => job => job.RunDomainOutboxDispatchAsync(runId, CancellationToken.None),
+            "SessionSeriesExtend" => job => job.RunSessionSeriesExtendAsync(runId, CancellationToken.None),
+            "BookingReminders" => job => job.RunBookingRemindersAsync(runId, CancellationToken.None),
+            "BookingNoShow" => job => job.RunBookingNoShowAsync(runId, CancellationToken.None),
+            "BookingExpireRequests" => job => job.RunBookingExpireRequestsAsync(runId, CancellationToken.None),
+            "ComebackScan" => job => job.RunComebackScanAsync(runId, CancellationToken.None),
             "MediaProcessing" => job => job.RunMediaProcessingAsync(runId, CancellationToken.None),
             "PointsWeeklyStreak" => job => job.RunPointsWeeklyStreakAsync(runId, CancellationToken.None),
             "PointsComeback" => job => job.RunPointsComebackAsync(runId, CancellationToken.None),
@@ -42,6 +47,11 @@ public sealed class HangfireJobScheduler(IBackgroundJobClient client) : IJobSche
             "NotificationOutboxDispatch" => job => job.RunNotificationOutboxDispatchAsync(null, CancellationToken.None),
             "MfaResetCompletion" => job => job.RunMfaResetCompletionAsync(null, CancellationToken.None),
             "DomainOutboxDispatch" => job => job.RunDomainOutboxDispatchAsync(null, CancellationToken.None),
+            "SessionSeriesExtend" => job => job.RunSessionSeriesExtendAsync(null, CancellationToken.None),
+            "BookingReminders" => job => job.RunBookingRemindersAsync(null, CancellationToken.None),
+            "BookingNoShow" => job => job.RunBookingNoShowAsync(null, CancellationToken.None),
+            "BookingExpireRequests" => job => job.RunBookingExpireRequestsAsync(null, CancellationToken.None),
+            "ComebackScan" => job => job.RunComebackScanAsync(null, CancellationToken.None),
             "MediaProcessing" => job => job.RunMediaProcessingAsync(null, CancellationToken.None),
             "PointsWeeklyStreak" => job => job.RunPointsWeeklyStreakAsync(null, CancellationToken.None),
             "PointsComeback" => job => job.RunPointsComebackAsync(null, CancellationToken.None),
@@ -52,6 +62,6 @@ public sealed class HangfireJobScheduler(IBackgroundJobClient client) : IJobSche
 
     internal static bool IsKnownKey(string key)
     {
-        return key is "JobRunLogRetention" or "SampleHeartbeat" or "WebhookDeliveryDispatch" or "NotificationOutboxDispatch" or "MfaResetCompletion" or "DomainOutboxDispatch" or "MediaProcessing" or "PointsWeeklyStreak" or "PointsComeback" or "PointsMonthlyClose" or "PointsLedgerCheck";
+        return key is "JobRunLogRetention" or "SampleHeartbeat" or "WebhookDeliveryDispatch" or "NotificationOutboxDispatch" or "MfaResetCompletion" or "DomainOutboxDispatch" or "MediaProcessing" or "ComebackScan" or "SessionSeriesExtend" or "BookingReminders" or "BookingNoShow" or "BookingExpireRequests" or "PointsWeeklyStreak" or "PointsComeback" or "PointsMonthlyClose" or "PointsLedgerCheck";
     }
 }
