@@ -1,14 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gymhive/app/api_error_messages.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_models.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_providers.dart';
 import 'package:gymhive/features/leave_gym/sections/content_choice.dart';
 import 'package:gymhive/features/leave_gym/sections/left_view.dart';
+import 'package:gymhive/infrastructure/api/gyms_api.dart' show ApiException;
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// The refusals that have their own message.
+const _refusals = {'Workspace.SoleAdmin', 'Coach.HasFutureSessions'};
 
 /// Leaving the active gym, with the choice to hide the member's content.
 class LeaveGymPage extends ConsumerWidget {
@@ -35,8 +40,21 @@ class LeaveGymPage extends ConsumerWidget {
       await ref.read(leaveGymProvider.notifier).leave();
       if (!context.mounted) return;
       if (ref.read(leaveGymProvider) == LeaveStatus.failure) {
-        showAppSnackBar(context, l10n.leaveError, status: AppStatus.error);
+        final error = ref.read(leaveGymProvider.notifier).error;
+        showAppSnackBar(
+          context,
+          error is ApiException && _refusals.contains(error.code)
+              ? apiErrorMessage(l10n, error)
+              : l10n.leaveError,
+          status: AppStatus.error,
+        );
       }
+    }
+
+    Future<void> retrySwitch() async {
+      final ok = await ref.read(leaveGymProvider.notifier).retrySwitch();
+      if (ok || !context.mounted) return;
+      showAppSnackBar(context, l10n.switcherError, status: AppStatus.error);
     }
 
     return Scaffold(
@@ -47,6 +65,9 @@ class LeaveGymPage extends ConsumerWidget {
           AsyncData(:final value) when status == LeaveStatus.left => LeftView(
             gymName: value.gymName,
             nowIn: ref.watch(leaveNextGymProvider)?.name,
+            switchFailed: ref.watch(leaveNextGymProvider)?.switched == false,
+            retrying: ref.watch(retryingSwitchProvider),
+            onRetry: retrySwitch,
             // Back to the switcher, as the ticket asks.
             onSwitch: () {
               context.go(AppRoutes.home);

@@ -63,83 +63,6 @@ class M8ChatAndTrainTogetherClient {
 
   final Dio _transport;
 
-  Future<models.BaseResponseOfCursorPageOfConversationListItemDto>
-  conversationsListGetConversations({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    models.ConversationType? type,
-    String? cursor,
-    int? take,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/conversations",
-      options: _options,
-      queryParameters: <String, Object?>{
-        if (type != null) "type": type.toJson(),
-        if (cursor != null) "cursor": cursor,
-        if (take != null) "take": take,
-      },
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfCursorPageOfConversationListItemDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfUnreadCountDto> conversationsListGetUnreadCount({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/conversations/unread-count",
-      options: _options,
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfUnreadCountDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
   Future<models.BaseResponseOfConversationDto> conversationsGet({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -420,6 +343,83 @@ class M8ChatAndTrainTogetherClient {
       cancelToken: cancelToken,
     );
     return models.BaseResponse.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.BaseResponseOfCursorPageOfConversationListItemDto>
+  conversationsListGetConversations({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    models.ConversationType? type,
+    String? cursor,
+    int? take,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/conversations",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (type != null) "type": type.toJson(),
+        if (cursor != null) "cursor": cursor,
+        if (take != null) "take": take,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfCursorPageOfConversationListItemDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfUnreadCountDto> conversationsListGetUnreadCount({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/conversations/unread-count",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfUnreadCountDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
   }
 
   Future<models.BaseResponseOfMessageModerationResultDto>

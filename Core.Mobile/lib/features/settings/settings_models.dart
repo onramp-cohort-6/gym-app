@@ -1,3 +1,7 @@
+import 'package:gymhive/app/password_rules.dart';
+
+export 'package:gymhive/app/password_rules.dart' show PasswordRule;
+
 /// The global account, shown on Account and security: the starter's
 /// `GET /account/profile`, which carries no username.
 class AccountInfo {
@@ -25,17 +29,6 @@ class SessionInfo {
 
   /// The advisory rotation signal of the starter. Shown, never acted on.
   final bool isSuspicious;
-}
-
-/// A rule of the server's password policy that a new password broke.
-enum PasswordRule {
-  tooShort,
-  tooLong,
-  uppercase,
-  lowercase,
-  digit,
-  special,
-  unchanged,
 }
 
 /// Why changing the password failed.

@@ -7,14 +7,16 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using NpgsqlTypes;
+using Pgvector;
 
 #nullable disable
 
 namespace Core.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(CoreDbContext))]
-[Migration("20261228024155_AddBookingJobs")]
-partial class _20261228024155_AddBookingJobs
+[Migration("20261229093208_AddComeback")]
+partial class _20261229093208_AddComeback
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -25,6 +27,7 @@ partial class _20261228024155_AddBookingJobs
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
+        NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "vector");
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
         modelBuilder.Entity("Core.Domain.Activity.UserActivityEvent", b =>
@@ -571,6 +574,382 @@ partial class _20261228024155_AddBookingJobs
                     });
             });
 
+        modelBuilder.Entity("Core.Domain.Ai.AiUsageLog", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("CompletionTokens")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("CostUsd")
+                    .HasPrecision(18, 8)
+                    .HasColumnType("numeric(18,8)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Feature")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<int>("LatencyMs")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Model")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int>("PromptTokens")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("Success")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("TraceId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "CreatedAt");
+
+                b.ToTable("AiUsageLogs");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantCitation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ChunkId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("MessageId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Rank")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("Score")
+                    .HasPrecision(9, 6)
+                    .HasColumnType("numeric(9,6)");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ChunkId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("MessageId", "Rank")
+                    .IsUnique();
+
+                b.ToTable("AssistantCitations");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantConversation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Open");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "UserId", "CreatedAt");
+
+                b.ToTable("AssistantConversations");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int?>("CompletionTokens")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Model")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int?>("PromptTokens")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<decimal?>("TopScore")
+                    .HasPrecision(9, 6)
+                    .HasColumnType("numeric(9,6)");
+
+                b.Property<string>("TraceId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("ConversationId", "CreatedAt", "Id");
+
+                b.ToTable("AssistantMessages");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.EscalationRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("AnswerMessageId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("AnsweredAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("AssignedToUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ConversationId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<string>("DraftReply")
+                    .HasColumnType("text");
+
+                b.Property<Guid?>("QuestionMessageId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<Guid>("RequestedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Open");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AnswerMessageId")
+                    .IsUnique();
+
+                b.HasIndex("AssignedToUserId");
+
+                b.HasIndex("ConversationId")
+                    .IsUnique()
+                    .HasFilter("\"Status\" = 'Open'");
+
+                b.HasIndex("QuestionMessageId");
+
+                b.HasIndex("RequestedByUserId");
+
+                b.HasIndex("WorkspaceId", "Status", "CreatedAt");
+
+                b.ToTable("EscalationRequests");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.KnowledgeChunk", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("ChunkIndex")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<Guid>("DocumentId")
+                    .HasColumnType("uuid");
+
+                b.Property<Vector>("Embedding")
+                    .IsRequired()
+                    .HasColumnType("vector(1024)");
+
+                b.Property<string>("EmbeddingModel")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<NpgsqlTsVector>("SearchText")
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("tsvector")
+                    .HasComputedColumnSql("to_tsvector('simple', \"Content\")", true);
+
+                b.Property<int>("TokenCount")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                var index = b.HasIndex("Embedding");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hnsw");
+                NpgsqlIndexBuilderExtensions.HasOperators(index, new[] { "vector_cosine_ops" });
+
+                var index0 = b.HasIndex("SearchText");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index0, "GIN");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("DocumentId", "ChunkIndex")
+                    .IsUnique();
+
+                b.ToTable("KnowledgeChunks");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.KnowledgeDocument", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Content")
+                    .HasColumnType("text");
+
+                b.Property<string>("ContentHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("CreatedByUserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("IndexedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Language")
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)");
+
+                b.Property<Guid?>("MediaAssetId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("SourceType")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Draft");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedByUserId");
+
+                b.HasIndex("MediaAssetId");
+
+                b.HasIndex("WorkspaceId", "Status");
+
+                b.ToTable("KnowledgeDocuments");
+            });
+
         modelBuilder.Entity("Core.Domain.Audit.ActivityLog", b =>
             {
                 b.Property<Guid>("Id")
@@ -650,12 +1029,6 @@ partial class _20261228024155_AddBookingJobs
                 b.Property<string>("Note")
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
-
-                b.Property<DateTimeOffset?>("Reminder1hFor")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<DateTimeOffset?>("Reminder24hFor")
-                    .HasColumnType("timestamp with time zone");
 
                 b.Property<Guid>("SessionId")
                     .HasColumnType("uuid");
@@ -952,9 +1325,6 @@ partial class _20261228024155_AddBookingJobs
 
                 b.Property<int>("DayOfWeek")
                     .HasColumnType("integer");
-
-                b.Property<DateOnly?>("GeneratedThrough")
-                    .HasColumnType("date");
 
                 b.Property<DateOnly>("RepeatUntil")
                     .HasColumnType("date");
@@ -1940,6 +2310,68 @@ partial class _20261228024155_AddBookingJobs
                 b.ToTable("FeatureSwitches");
             });
 
+        modelBuilder.Entity("Core.Domain.Gyms.GymAmenity", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Code")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.HasKey("WorkspaceId", "Code");
+
+                b.ToTable("GymAmenities");
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("BlockedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("BlockedByUserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("WorkspaceId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("GymBlocks");
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymOpeningHours", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<TimeOnly>("ClosesAt")
+                    .HasColumnType("time without time zone");
+
+                b.Property<int>("DayOfWeek")
+                    .HasColumnType("integer");
+
+                b.Property<TimeOnly>("OpensAt")
+                    .HasColumnType("time without time zone");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId", "DayOfWeek");
+
+                b.ToTable("GymOpeningHours", t =>
+                    {
+                        t.HasCheckConstraint("CK_GymOpeningHours_Times", "\"ClosesAt\" > \"OpensAt\"");
+                    });
+            });
+
         modelBuilder.Entity("Core.Domain.Gyms.GymPolicies", b =>
             {
                 b.Property<Guid>("WorkspaceId")
@@ -1979,6 +2411,10 @@ partial class _20261228024155_AddBookingJobs
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
 
+                b.Property<string>("Area")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
                 b.Property<int>("BookingCancelWindowHours")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
@@ -1994,6 +2430,10 @@ partial class _20261228024155_AddBookingJobs
                     .HasColumnType("integer")
                     .HasDefaultValue(150);
 
+                b.Property<string>("City")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
                 b.Property<int>("DailyPointCap")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
@@ -2007,6 +2447,11 @@ partial class _20261228024155_AddBookingJobs
                 b.Property<string>("Description")
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
+
+                b.Property<bool>("IsListed")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
 
                 b.Property<string>("JoinCode")
                     .IsRequired()
@@ -2044,6 +2489,11 @@ partial class _20261228024155_AddBookingJobs
                 b.Property<string>("Phone")
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
+
+                b.Property<bool>("ShowPhone")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
 
                 b.HasKey("WorkspaceId");
 
@@ -4098,6 +4548,13 @@ partial class _20261228024155_AddBookingJobs
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean");
 
+                b.Property<string>("JoinSource")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Code");
+
                 b.Property<DateTimeOffset>("JoinedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -4292,54 +4749,6 @@ partial class _20261228024155_AddBookingJobs
                         LogRetentionDays = 30,
                         MaxLogLinesPerRun = 5000,
                         Name = "Comeback scan",
-                        TimeZoneId = "UTC"
-                    },
-                    new
-                    {
-                        Id = new Guid("00000000-0000-0000-0000-000000001990"),
-                        CronExpression = "30 2 * * *",
-                        Description = "Keep four weeks of sessions for every weekly series",
-                        IsEnabled = true,
-                        Key = "SessionSeriesExtend",
-                        LogRetentionDays = 30,
-                        MaxLogLinesPerRun = 5000,
-                        Name = "Weekly class series",
-                        TimeZoneId = "UTC"
-                    },
-                    new
-                    {
-                        Id = new Guid("00000000-0000-0000-0000-000000001991"),
-                        CronExpression = "*/5 * * * *",
-                        Description = "Remind members of an approved booking 24 hours and 1 hour before the start",
-                        IsEnabled = true,
-                        Key = "BookingReminders",
-                        LogRetentionDays = 7,
-                        MaxLogLinesPerRun = 5000,
-                        Name = "Booking reminders",
-                        TimeZoneId = "UTC"
-                    },
-                    new
-                    {
-                        Id = new Guid("00000000-0000-0000-0000-000000001992"),
-                        CronExpression = "15 * * * *",
-                        Description = "After the day of a session, mark approved bookings without a check-in as no-show",
-                        IsEnabled = true,
-                        Key = "BookingNoShow",
-                        LogRetentionDays = 30,
-                        MaxLogLinesPerRun = 5000,
-                        Name = "Booking no-shows",
-                        TimeZoneId = "UTC"
-                    },
-                    new
-                    {
-                        Id = new Guid("00000000-0000-0000-0000-000000001993"),
-                        CronExpression = "*/10 * * * *",
-                        Description = "Reject booking requests that were not answered before the session started",
-                        IsEnabled = true,
-                        Key = "BookingExpireRequests",
-                        LogRetentionDays = 7,
-                        MaxLogLinesPerRun = 5000,
-                        Name = "Expire booking requests",
                         TimeZoneId = "UTC"
                     });
             });
@@ -6206,6 +6615,142 @@ partial class _20261228024155_AddBookingJobs
                 b.Navigation("Group");
             });
 
+        modelBuilder.Entity("Core.Domain.Ai.AiUsageLog", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantCitation", b =>
+            {
+                b.HasOne("Core.Domain.Ai.KnowledgeChunk", null)
+                    .WithMany()
+                    .HasForeignKey("ChunkId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Ai.AssistantMessage", null)
+                    .WithMany()
+                    .HasForeignKey("MessageId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantConversation", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.AssistantMessage", b =>
+            {
+                b.HasOne("Core.Domain.Ai.AssistantConversation", null)
+                    .WithMany()
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.EscalationRequest", b =>
+            {
+                b.HasOne("Core.Domain.Ai.AssistantMessage", null)
+                    .WithOne()
+                    .HasForeignKey("Core.Domain.Ai.EscalationRequest", "AnswerMessageId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("AssignedToUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Ai.AssistantConversation", null)
+                    .WithMany()
+                    .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Ai.AssistantMessage", null)
+                    .WithMany()
+                    .HasForeignKey("QuestionMessageId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("RequestedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.KnowledgeChunk", b =>
+            {
+                b.HasOne("Core.Domain.Ai.KnowledgeDocument", null)
+                    .WithMany()
+                    .HasForeignKey("DocumentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.KnowledgeDocument", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("CreatedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Media.MediaAsset", null)
+                    .WithMany()
+                    .HasForeignKey("MediaAssetId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Core.Domain.Bookings.Booking", b =>
             {
                 b.HasOne("Core.Domain.CheckIns.CheckIn", null)
@@ -6545,6 +7090,39 @@ partial class _20261228024155_AddBookingJobs
             });
 
         modelBuilder.Entity("Core.Domain.Comeback.ComebackRule", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymAmenity", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymOpeningHours", b =>
             {
                 b.HasOne("Core.Domain.Identity.Workspace", null)
                     .WithMany()

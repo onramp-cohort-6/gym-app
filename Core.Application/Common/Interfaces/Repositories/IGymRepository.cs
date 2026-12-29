@@ -1,3 +1,4 @@
+using Core.Domain.Ai;
 using Core.Domain.Gyms;
 using Core.Domain.Points;
 
@@ -38,11 +39,33 @@ public interface IGymRepository
     Task<IReadOnlyDictionary<Guid, MemberNotificationSwitches>> GetNotificationSwitchesAsync(
         Guid workspaceId, IReadOnlyCollection<Guid> userIds, bool includeInactive = false, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The people who can act in one gym on something needing <paramref name="permissionName"/>: Active, not switched off
+    /// members of that gym whose role grants it, with a usable account and not blocked by the gym. Takes the gym
+    /// explicitly, because the caller need not be in it (a person asking to join).
+    /// </summary>
+    Task<IReadOnlyList<Guid>> GetActiveMemberIdsWithPermissionAsync(Guid workspaceId, string permissionName, CancellationToken cancellationToken = default);
+
+    /// <summary>The gym-wide opening hours of one gym (read-only). Subject to the tenancy filter: only the session gym is visible.</summary>
+    Task<IReadOnlyList<GymOpeningHours>> GetOpeningHoursAsync(Guid workspaceId, CancellationToken cancellationToken = default);
+
+    /// <summary>The amenity codes one gym picked (read-only). Subject to the tenancy filter: only the session gym is visible.</summary>
+    Task<IReadOnlyList<string>> GetAmenityCodesAsync(Guid workspaceId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Saves the listing columns of <paramref name="settings"/> (tracked or newly added) and replaces the gym's opening
+    /// hours and amenities, all in one transaction and one save of a gym at a time, so two saves never mix.
+    /// </summary>
+    Task SaveListingAsync(GymSettings settings, IReadOnlyList<GymOpeningHours> hours, IReadOnlyList<GymAmenity> amenities,
+        CancellationToken cancellationToken = default);
+
     void Add(GymSettings settings);
 
     void Add(MemberProfile profile);
 
     void Add(PointRule rule);
+
+    void Add(KnowledgeDocument document);
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

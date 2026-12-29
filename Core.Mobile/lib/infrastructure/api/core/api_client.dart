@@ -43,7 +43,8 @@ abstract interface class TokenProvider {
   Future<String?> accessToken();
 }
 
-/// Keeps the access token in memory only. Used by tests; the app uses `SessionTokens` (secure storage and refresh).
+/// Keeps the access token in memory only. Used by tests and, left empty, by [anonymousDioProvider]; the signed-in app
+/// uses `SessionTokens` (secure storage and refresh).
 class InMemoryTokenProvider implements TokenProvider {
   String? _token;
 
@@ -100,6 +101,18 @@ final dioProvider = Provider<Dio>((ref) {
   final dio = createApiDio(
     baseUrl: checkApiBaseUrl(apiBaseUrl),
     tokens: ref.watch(tokenProviderProvider),
+    language: () => apiLanguage(ref.read(localeProvider)),
+  );
+  ref.onDispose(dio.close);
+  return dio;
+});
+
+/// For the anonymous routes: no token is read, so nothing is renewed, retried
+/// or signed out, whatever the session is.
+final anonymousDioProvider = Provider<Dio>((ref) {
+  final dio = createApiDio(
+    baseUrl: checkApiBaseUrl(apiBaseUrl),
+    tokens: InMemoryTokenProvider(),
     language: () => apiLanguage(ref.read(localeProvider)),
   );
   ref.onDispose(dio.close);
@@ -175,7 +188,10 @@ class _RenewInterceptor extends Interceptor {
     if (tokens is! RefreshableTokenProvider ||
         err.response?.statusCode != 401 ||
         sent is! String ||
-        request.extra[_retried] == true) {
+        request.extra[_retried] == true ||
+        // A wrong verification code answers 401 too. Sending it again would use
+        // a second of the few guesses the server allows.
+        ApiException.fromDio(err).code == 'Auth.InvalidVerificationCode') {
       return handler.next(err);
     }
     try {

@@ -13,6 +13,7 @@ export 'platform/models/mfa_channel_retiring_dto.dart';
 export 'platform/models/my_policy_response.dart';
 export 'platform/models/session_response.dart';
 export 'platform/models/update_my_profile_command.dart';
+export 'platform/models/verify_email_code_command.dart';
 export 'platform/models/workspace_kind.dart';
 export 'platform/models/workspace_membership_response.dart';
 export 'platform/platform_client.dart';

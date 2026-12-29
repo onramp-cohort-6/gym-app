@@ -50,6 +50,12 @@ class _EscalationPageState extends ConsumerState<EscalationPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
+    if (!ref.watch(assistantAvailableProvider)) {
+      return Scaffold(
+        appBar: AppTopBar(title: l10n.screenStaffEscalation),
+        body: const AppStateView.comingSoon(),
+      );
+    }
     final target = _target;
     final request = ref.watch(escalationProvider(target));
     final question = ref.watch(escalationQuestionProvider(target));

@@ -19,7 +19,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228024155_AddBookingJobs";
+    public override string LastMigrationId => "20261229093333_AddBookingJobs";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -846,7 +846,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Vector>("Embedding")
                     .IsRequired()
-                    .HasColumnType("vector");
+                    .HasColumnType("vector(1024)");
 
                 b.Property<string>("EmbeddingModel")
                     .IsRequired()
@@ -866,9 +866,14 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                var index = b.HasIndex("SearchText");
+                var index = b.HasIndex("Embedding");
 
-                NpgsqlIndexBuilderExtensions.HasMethod(index, "GIN");
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hnsw");
+                NpgsqlIndexBuilderExtensions.HasOperators(index, new[] { "vector_cosine_ops" });
+
+                var index0 = b.HasIndex("SearchText");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index0, "GIN");
 
                 b.HasIndex("WorkspaceId");
 
@@ -2316,6 +2321,68 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("FeatureSwitches");
             });
 
+        modelBuilder.Entity("Core.Domain.Gyms.GymAmenity", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Code")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.HasKey("WorkspaceId", "Code");
+
+                b.ToTable("GymAmenities");
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("BlockedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("BlockedByUserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("WorkspaceId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("GymBlocks");
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymOpeningHours", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<TimeOnly>("ClosesAt")
+                    .HasColumnType("time without time zone");
+
+                b.Property<int>("DayOfWeek")
+                    .HasColumnType("integer");
+
+                b.Property<TimeOnly>("OpensAt")
+                    .HasColumnType("time without time zone");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId", "DayOfWeek");
+
+                b.ToTable("GymOpeningHours", t =>
+                    {
+                        t.HasCheckConstraint("CK_GymOpeningHours_Times", "\"ClosesAt\" > \"OpensAt\"");
+                    });
+            });
+
         modelBuilder.Entity("Core.Domain.Gyms.GymPolicies", b =>
             {
                 b.Property<Guid>("WorkspaceId")
@@ -2355,6 +2422,10 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
 
+                b.Property<string>("Area")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
                 b.Property<int>("BookingCancelWindowHours")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
@@ -2370,6 +2441,10 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer")
                     .HasDefaultValue(150);
 
+                b.Property<string>("City")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
                 b.Property<int>("DailyPointCap")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
@@ -2383,6 +2458,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Description")
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
+
+                b.Property<bool>("IsListed")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
 
                 b.Property<string>("JoinCode")
                     .IsRequired()
@@ -2420,6 +2500,11 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Phone")
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
+
+                b.Property<bool>("ShowPhone")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
 
                 b.HasKey("WorkspaceId");
 
@@ -4473,6 +4558,13 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean");
+
+                b.Property<string>("JoinSource")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Code");
 
                 b.Property<DateTimeOffset>("JoinedAt")
                     .HasColumnType("timestamp with time zone");
@@ -7057,6 +7149,39 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
             });
 
         modelBuilder.Entity("Core.Domain.Comeback.ComebackRule", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymAmenity", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymOpeningHours", b =>
             {
                 b.HasOne("Core.Domain.Identity.Workspace", null)
                     .WithMany()

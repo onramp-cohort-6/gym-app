@@ -46,6 +46,43 @@ class AuthApi {
     throw const ApiException(kind: ApiFailureKind.unreadable);
   });
 
+  /// `POST /auth/register`: creates the account. No session comes back: sign in afterwards. 403
+  /// `Auth.SignUpClosed`, 409 `Auth.EmailAlreadyExists` or `Username.Taken`, 422 field errors.
+  Future<void> register({
+    required String email,
+    required String password,
+    required String firstName,
+    required String lastName,
+    required String username,
+  }) => guard(
+    () => _post('/api/v1/Auth/register', {
+      'email': email,
+      'password': password,
+      'firstName': firstName,
+      'lastName': lastName,
+      'username': username,
+    }),
+  );
+
+  /// `POST /auth/forgot-password`: emails a code. Success for any account; 403 `Feature.Disabled` while the server
+  /// cannot send email.
+  Future<void> forgotPassword(String identifier) => guard(
+    () => _post('/api/v1/Auth/forgot-password', {'identifier': identifier}),
+  );
+
+  /// `POST /auth/reset-password`: 401 `Auth.InvalidResetCode`, 422 field errors for the password.
+  Future<void> resetPassword({
+    required String identifier,
+    required String code,
+    required String newPassword,
+  }) => guard(
+    () => _post('/api/v1/Auth/reset-password', {
+      'identifier': identifier,
+      'code': code,
+      'newPassword': newPassword,
+    }),
+  );
+
   /// `POST /auth/logout`: ends this session on the server.
   Future<void> logout(String refreshToken) =>
       guard(() => _post('/api/v1/Auth/logout', {'refreshToken': refreshToken}));
@@ -137,7 +174,7 @@ final sessionTokensProvider = Provider<SessionTokens>((ref) {
   return tokens;
 });
 
-/// Sign-in, restore, gym switch and sign-out over [AuthApi] and the session's tokens. The auth feature reads this, never
+/// Sign-up, password reset, sign-in, restore, gym switch and sign-out over [AuthApi] and the session's tokens. The auth feature reads this, never
 /// `core/`.
 class SessionApi {
   SessionApi(this._api, this._tokens);
@@ -151,6 +188,36 @@ class SessionApi {
   /// Fires when a renewal moved the session to another gym because the member lost theirs (see
   /// `SessionTokens.gymLost`). The request that met it is not sent again.
   Stream<void> get gymLost => _tokens.gymLost;
+
+  /// Creates an account, without a session.
+  Future<void> register({
+    required String email,
+    required String password,
+    required String firstName,
+    required String lastName,
+    required String username,
+  }) => _api.register(
+    email: email,
+    password: password,
+    firstName: firstName,
+    lastName: lastName,
+    username: username,
+  );
+
+  /// Emails a password reset code.
+  Future<void> forgotPassword(String identifier) =>
+      _api.forgotPassword(identifier);
+
+  /// Sets a new password with the emailed code.
+  Future<void> resetPassword({
+    required String identifier,
+    required String code,
+    required String newPassword,
+  }) => _api.resetPassword(
+    identifier: identifier,
+    code: code,
+    newPassword: newPassword,
+  );
 
   /// Signs in. A two-factor account, or one that must change its password first, gets no session here.
   Future<SignInOutcome> signIn(String identifier, String password) async {

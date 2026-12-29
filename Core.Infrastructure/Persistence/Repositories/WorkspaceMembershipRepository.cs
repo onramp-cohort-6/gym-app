@@ -71,9 +71,9 @@ public sealed class WorkspaceMembershipRepository(
                 .Include(m => m.Workspace)
                 .Include(m => m.Role)
                 .Where(m => m.UserId == userId && m.WorkspaceId == workspaceId)
-                // A user can hold old Rejected or Left rows next to the current one (ER v4.2): prefer Active, then
-                // Pending, then the newest history row.
-                .OrderBy(m => m.Status == MembershipStatus.Active ? 0 : m.Status == MembershipStatus.Pending ? 1 : 2)
+                // A user can hold old rows next to the current one (ER v4.2): the same order as CurrentMembership.Rank.
+                .OrderBy(m => m.Status == MembershipStatus.Active ? 0 : m.Status == MembershipStatus.Pending ? 1
+                    : m.Status == MembershipStatus.Cancelled ? 3 : 2)
                 .ThenByDescending(m => m.JoinedAt)
                 .FirstOrDefaultAsync(cancellationToken);
         }
@@ -354,6 +354,41 @@ public sealed class WorkspaceMembershipRepository(
 
     public Task<bool> HasAnyAsync(Guid workspaceId, Guid userId, CancellationToken cancellationToken = default) =>
         dbContext.WorkspaceMemberships.AsNoTracking().AnyAsync(m => m.WorkspaceId == workspaceId && m.UserId == userId, cancellationToken);
+
+    public Task<List<WorkspaceMembership>> ListPendingByUserAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        dbContext.WorkspaceMemberships
+            .AsNoTracking()
+            .Include(m => m.Workspace)
+            .Where(m => m.UserId == userId && m.Status == MembershipStatus.Pending)
+            .OrderByDescending(m => m.JoinedAt)
+            .ThenBy(m => m.Id)
+            .ToListAsync(cancellationToken);
+
+    public Task<int> CancelPendingAsync(Guid membershipId, Guid userId, DateTimeOffset now, CancellationToken cancellationToken = default) =>
+        dbContext.WorkspaceMemberships
+            .Where(m => m.Id == membershipId && m.UserId == userId && m.Status == MembershipStatus.Pending)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(m => m.Status, MembershipStatus.Cancelled)
+                .SetProperty(m => m.IsActive, false)
+                .SetProperty(m => m.UpdatedAt, (DateTimeOffset?)now), cancellationToken);
+
+    public Task<Guid?> GetWorkspaceIdOfOwnAsync(Guid membershipId, Guid userId, CancellationToken cancellationToken = default) =>
+        dbContext.WorkspaceMemberships.AsNoTracking()
+            .Where(m => m.Id == membershipId && m.UserId == userId)
+            .Select(m => (Guid?)m.WorkspaceId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<DirectoryRequestCounts> GetDirectoryRequestCountsAsync(
+        Guid userId, Guid workspaceId, DateTimeOffset recentSince, DateTimeOffset rejectedSince, CancellationToken cancellationToken = default)
+    {
+        var mine = dbContext.WorkspaceMemberships.AsNoTracking().Where(m => m.UserId == userId);
+        var directory = mine.Where(m => m.JoinSource == JoinSource.Directory);
+        return new DirectoryRequestCounts(
+            await directory.CountAsync(m => m.JoinedAt > recentSince, cancellationToken),
+            // Any rejection by this gym counts, a rejected code join too.
+            await mine.AnyAsync(m => m.WorkspaceId == workspaceId && m.Status == MembershipStatus.Rejected && m.ApprovedAt > rejectedSince, cancellationToken),
+            await directory.CountAsync(m => m.Status == MembershipStatus.Pending, cancellationToken));
+    }
 
     public async Task<MembershipEndResult> EndActiveMembershipAsync(
         Guid workspaceId, Guid userId, DateTimeOffset now, bool hideContent, bool byMember, CancellationToken cancellationToken = default)

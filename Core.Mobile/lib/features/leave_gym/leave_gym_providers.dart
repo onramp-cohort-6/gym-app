@@ -3,9 +3,15 @@ import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_models.dart';
 import 'package:gymhive/features/leave_gym/leave_gym_repository.dart';
+import 'package:gymhive/infrastructure/api/auth_api.dart'
+    show sessionApiProvider;
+import 'package:gymhive/infrastructure/api/gyms_api.dart' show gymsApiProvider;
 
 final leaveGymRepositoryProvider = Provider<LeaveGymRepository>(
-  (ref) => FakeLeaveGymRepository(),
+  (ref) => RealLeaveGymRepository(
+    ref.watch(gymsApiProvider),
+    ref.watch(sessionApiProvider),
+  ),
 );
 
 /// The gym the page is about: the active gym when the page opens. It is read,
@@ -49,9 +55,49 @@ class LeaveNextGymNotifier extends Notifier<NextGym?> {
   void set(NextGym? gym) => state = gym;
 }
 
+/// True while [LeaveGymNotifier.retrySwitch] runs.
+final retryingSwitchProvider = NotifierProvider<RetryingSwitchNotifier, bool>(
+  RetryingSwitchNotifier.new,
+);
+
+class RetryingSwitchNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool value) => state = value;
+}
+
 class LeaveGymNotifier extends Notifier<LeaveStatus> {
+  /// Why the last [leave] failed, for the message.
+  Object? error;
+
   @override
   LeaveStatus build() => LeaveStatus.idle;
+
+  /// Tries again to move the session to the next gym after a failed switch.
+  /// False when it failed, for the message.
+  Future<bool> retrySwitch() async {
+    final next = ref.read(leaveNextGymProvider);
+    if (next == null || next.switched || ref.read(retryingSwitchProvider)) {
+      return true;
+    }
+    // The page may close while the call runs; the result still has to land.
+    final alive = ref.keepAlive();
+    final retrying = ref.read(retryingSwitchProvider.notifier)..set(true);
+    try {
+      await ref.read(leaveGymRepositoryProvider).switchTo(next.workspaceId);
+      ref
+          .read(leaveNextGymProvider.notifier)
+          .set(NextGym(workspaceId: next.workspaceId, name: next.name));
+      ref.read(activeGymIdProvider.notifier).set(next.workspaceId);
+      return true;
+    } on Object {
+      return false;
+    } finally {
+      retrying.set(false);
+      alive.close();
+    }
+  }
 
   /// Leaves the active gym and updates the session: the gym is forgotten
   /// (nothing of it opens any more), and the session moves to the other
@@ -64,7 +110,10 @@ class LeaveGymNotifier extends Notifier<LeaveStatus> {
       state = LeaveStatus.failure;
       return;
     }
+    // Going back must not drop the result: the gym is left either way.
+    final alive = ref.keepAlive();
     state = LeaveStatus.leaving;
+    error = null;
     try {
       final next = await ref
           .read(leaveGymRepositoryProvider)
@@ -77,7 +126,10 @@ class LeaveGymNotifier extends Notifier<LeaveStatus> {
       // The state is set before the session changes: with no gym left the
       // router leaves this page.
       state = LeaveStatus.left;
-      ref.read(activeGymIdProvider.notifier).set(next?.workspaceId);
+      // When the switch failed the member still left; the page offers a retry.
+      if (next == null || next.switched) {
+        ref.read(activeGymIdProvider.notifier).set(next?.workspaceId);
+      }
       if (next == null) {
         ref
             .read(sessionProvider.notifier)
@@ -88,8 +140,11 @@ class LeaveGymNotifier extends Notifier<LeaveStatus> {
               ),
             );
       }
-    } on Object {
+    } on Object catch (e) {
+      error = e;
       state = LeaveStatus.failure;
+    } finally {
+      alive.close();
     }
   }
 }

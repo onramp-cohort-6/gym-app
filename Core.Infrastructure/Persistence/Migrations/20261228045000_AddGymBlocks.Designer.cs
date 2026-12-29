@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Core.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(CoreDbContext))]
-[Migration("20261228015741_AddComeback")]
-partial class _20261228015741_AddComeback
+[Migration("20261228045000_AddGymBlocks")]
+partial class _20261228045000_AddGymBlocks
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1716,138 +1716,6 @@ partial class _20261228015741_AddComeback
                     });
             });
 
-        modelBuilder.Entity("Core.Domain.Comeback.ComebackCase", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset?>("ApprovedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<Guid?>("ApprovedByUserId")
-                    .HasColumnType("uuid");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("CreatedBy")
-                    .HasColumnType("text");
-
-                b.Property<DateTimeOffset>("DetectedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<DateOnly>("LastCheckInDate")
-                    .HasColumnType("date");
-
-                b.Property<Guid?>("NotificationId")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid?>("ReturnCheckInId")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("RuleId")
-                    .HasColumnType("uuid");
-
-                b.Property<string>("Status")
-                    .IsRequired()
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)");
-
-                b.Property<string>("StudyGroup")
-                    .HasMaxLength(20)
-                    .HasColumnType("character varying(20)");
-
-                b.Property<DateTimeOffset?>("TrackingEndsAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("UpdatedBy")
-                    .HasColumnType("text");
-
-                b.Property<Guid>("UserId")
-                    .HasColumnType("uuid");
-
-                b.Property<Guid>("WorkspaceId")
-                    .HasColumnType("uuid");
-
-                b.HasKey("Id");
-
-                b.HasIndex("ApprovedByUserId");
-
-                b.HasIndex("NotificationId");
-
-                b.HasIndex("ReturnCheckInId");
-
-                b.HasIndex("RuleId");
-
-                b.HasIndex("UserId");
-
-                b.HasIndex("WorkspaceId", "UserId")
-                    .IsUnique()
-                    .HasDatabaseName("IX_ComebackCases_OpenPerMember")
-                    .HasFilter("\"Status\" IN ('PendingApproval', 'Approved', 'Sent', 'Tracking')");
-
-                b.HasIndex("WorkspaceId", "Status", "DetectedAt");
-
-                b.ToTable("ComebackCases");
-            });
-
-        modelBuilder.Entity("Core.Domain.Comeback.ComebackRule", b =>
-            {
-                b.Property<Guid>("Id")
-                    .HasColumnType("uuid");
-
-                b.Property<int>("CooldownDays")
-                    .HasColumnType("integer");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("CreatedBy")
-                    .HasColumnType("text");
-
-                b.Property<int>("HoldoutPercent")
-                    .HasColumnType("integer");
-
-                b.Property<int>("InactiveDays")
-                    .HasColumnType("integer");
-
-                b.Property<bool>("IsEnabled")
-                    .HasColumnType("boolean");
-
-                b.Property<int>("LookbackDays")
-                    .HasColumnType("integer");
-
-                b.Property<string>("MessageTemplate")
-                    .IsRequired()
-                    .HasColumnType("text");
-
-                b.Property<int>("MinStreakWeeks")
-                    .HasColumnType("integer");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
-
-                b.Property<DateTimeOffset?>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("UpdatedBy")
-                    .HasColumnType("text");
-
-                b.Property<Guid>("WorkspaceId")
-                    .HasColumnType("uuid");
-
-                b.HasKey("Id");
-
-                b.HasIndex("WorkspaceId");
-
-                b.ToTable("ComebackRules");
-            });
-
         modelBuilder.Entity("Core.Domain.Events.OutboxEvent", b =>
             {
                 b.Property<Guid>("Id")
@@ -1931,6 +1799,68 @@ partial class _20261228015741_AddComeback
                 b.ToTable("FeatureSwitches");
             });
 
+        modelBuilder.Entity("Core.Domain.Gyms.GymAmenity", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Code")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.HasKey("WorkspaceId", "Code");
+
+                b.ToTable("GymAmenities");
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
+            {
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("BlockedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("BlockedByUserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("WorkspaceId", "UserId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("GymBlocks");
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymOpeningHours", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<TimeOnly>("ClosesAt")
+                    .HasColumnType("time without time zone");
+
+                b.Property<int>("DayOfWeek")
+                    .HasColumnType("integer");
+
+                b.Property<TimeOnly>("OpensAt")
+                    .HasColumnType("time without time zone");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("WorkspaceId", "DayOfWeek");
+
+                b.ToTable("GymOpeningHours", t =>
+                    {
+                        t.HasCheckConstraint("CK_GymOpeningHours_Times", "\"ClosesAt\" > \"OpensAt\"");
+                    });
+            });
+
         modelBuilder.Entity("Core.Domain.Gyms.GymPolicies", b =>
             {
                 b.Property<Guid>("WorkspaceId")
@@ -1970,6 +1900,10 @@ partial class _20261228015741_AddComeback
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
 
+                b.Property<string>("Area")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
                 b.Property<int>("BookingCancelWindowHours")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
@@ -1985,6 +1919,10 @@ partial class _20261228015741_AddComeback
                     .HasColumnType("integer")
                     .HasDefaultValue(150);
 
+                b.Property<string>("City")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
                 b.Property<int>("DailyPointCap")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer")
@@ -1998,6 +1936,11 @@ partial class _20261228015741_AddComeback
                 b.Property<string>("Description")
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
+
+                b.Property<bool>("IsListed")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
 
                 b.Property<string>("JoinCode")
                     .IsRequired()
@@ -2035,6 +1978,11 @@ partial class _20261228015741_AddComeback
                 b.Property<string>("Phone")
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
+
+                b.Property<bool>("ShowPhone")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
 
                 b.HasKey("WorkspaceId");
 
@@ -4089,6 +4037,13 @@ partial class _20261228015741_AddComeback
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean");
 
+                b.Property<string>("JoinSource")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Code");
+
                 b.Property<DateTimeOffset>("JoinedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -4271,18 +4226,6 @@ partial class _20261228015741_AddComeback
                         LogRetentionDays = 7,
                         MaxLogLinesPerRun = 5000,
                         Name = "Media processing",
-                        TimeZoneId = "UTC"
-                    },
-                    new
-                    {
-                        Id = new Guid("00000000-0000-0000-0000-000000001980"),
-                        CronExpression = "0 3 * * *",
-                        Description = "Find members who stopped coming, using each gym's Comeback rules, and add them to the list staff approve",
-                        IsEnabled = true,
-                        Key = "ComebackScan",
-                        LogRetentionDays = 30,
-                        MaxLogLinesPerRun = 5000,
-                        Name = "Comeback scan",
                         TimeZoneId = "UTC"
                     });
             });
@@ -6451,33 +6394,21 @@ partial class _20261228015741_AddComeback
                     .IsRequired();
             });
 
-        modelBuilder.Entity("Core.Domain.Comeback.ComebackCase", b =>
+        modelBuilder.Entity("Core.Domain.Gyms.GymAmenity", b =>
+            {
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Gyms.GymBlock", b =>
             {
                 b.HasOne("Core.Domain.Identity.User", null)
                     .WithMany()
-                    .HasForeignKey("ApprovedByUserId")
-                    .OnDelete(DeleteBehavior.NoAction);
-
-                b.HasOne("Core.Domain.Notifications.Notification", null)
-                    .WithMany()
-                    .HasForeignKey("NotificationId")
-                    .OnDelete(DeleteBehavior.SetNull);
-
-                b.HasOne("Core.Domain.CheckIns.CheckIn", null)
-                    .WithMany()
-                    .HasForeignKey("ReturnCheckInId")
-                    .OnDelete(DeleteBehavior.SetNull);
-
-                b.HasOne("Core.Domain.Comeback.ComebackRule", null)
-                    .WithMany()
-                    .HasForeignKey("RuleId")
-                    .OnDelete(DeleteBehavior.NoAction)
-                    .IsRequired();
-
-                b.HasOne("Core.Domain.Identity.User", null)
-                    .WithMany()
                     .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.NoAction)
+                    .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
                 b.HasOne("Core.Domain.Identity.Workspace", null)
@@ -6487,7 +6418,7 @@ partial class _20261228015741_AddComeback
                     .IsRequired();
             });
 
-        modelBuilder.Entity("Core.Domain.Comeback.ComebackRule", b =>
+        modelBuilder.Entity("Core.Domain.Gyms.GymOpeningHours", b =>
             {
                 b.HasOne("Core.Domain.Identity.Workspace", null)
                     .WithMany()

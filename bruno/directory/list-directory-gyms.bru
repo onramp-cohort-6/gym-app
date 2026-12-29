@@ -1,0 +1,20 @@
+# Public. Listed gyms ordered by name; search matches name, area or city name.
+meta {
+  name: List Directory Gyms
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/directory/gyms?page=1&pageSize=20
+  body: none
+  auth: none
+}
+
+params:query {
+  ~search: 
+  ~city: 
+  ~area: 
+  page: 1
+  pageSize: 20
+}
