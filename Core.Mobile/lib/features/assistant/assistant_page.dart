@@ -21,6 +21,12 @@ class AssistantPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    if (!ref.watch(assistantAvailableProvider)) {
+      return Scaffold(
+        appBar: AppTopBar(title: l10n.screenAiAssistant),
+        body: const AppStateView.comingSoon(),
+      );
+    }
     final provider = assistantChatProvider(conversationId);
     final chat = ref.watch(provider);
     final notifier = ref.read(provider.notifier);

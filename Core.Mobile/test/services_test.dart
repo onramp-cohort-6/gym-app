@@ -5,8 +5,12 @@ import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/services/services_models.dart';
 import 'package:gymhive/features/services/services_providers.dart';
-import 'package:gymhive/features/services/services_repository.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_bookings_repository.dart';
+import 'support/fake_services_repository.dart';
+import 'support/fake_service_catalog_repository.dart';
+import 'support/fake_sessions_repository.dart';
 
 class _Empty extends FakeServicesRepository {
   _Empty() : super(latency: Duration.zero);
@@ -28,13 +32,21 @@ final _now = DateTime(2030, 1, 1, 5);
 Future<void> open(
   WidgetTester tester,
   String route, {
-  ServicesRepository? repository,
+  FakeServicesRepository? repository,
   String language = 'en',
 }) async {
+  final fake =
+      repository ?? FakeServicesRepository(latency: Duration.zero, now: _now);
   final container = ProviderContainer(
     overrides: [
-      servicesRepositoryProvider.overrideWithValue(
-        repository ?? FakeServicesRepository(latency: Duration.zero, now: _now),
+      sessionsRepositoryProvider.overrideWithValue(
+        FakeSessionsRepository(fake),
+      ),
+      serviceCatalogRepositoryProvider.overrideWithValue(
+        FakeServiceCatalogRepository(fake),
+      ),
+      bookingsRepositoryProvider.overrideWithValue(
+        FakeBookingsRepository(fake),
       ),
     ],
   );

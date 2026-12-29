@@ -2,13 +2,16 @@ import { useTranslation } from 'react-i18next'
 import Select from '@/kit/ui/Select'
 import type { JoinRequestStatus, StatusFilterProps } from '../interfaces'
 
-const STATUSES: JoinRequestStatus[] = ['Pending', 'Rejected']
+const STATUSES: JoinRequestStatus[] = ['Pending', 'Rejected', 'Blocked']
 
 const StatusFilter = ({ value, onChange }: StatusFilterProps) => {
     const { t } = useTranslation()
     const options = STATUSES.map((status) => ({
         value: status,
-        label: t(`gym.members.status.${status}`),
+        label:
+            status === 'Blocked'
+                ? t('gym.joinRequests.blocked')
+                : t(`gym.members.status.${status}`),
     }))
 
     return (

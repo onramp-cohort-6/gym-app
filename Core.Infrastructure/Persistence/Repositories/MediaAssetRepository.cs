@@ -13,26 +13,28 @@ public sealed class MediaAssetRepository(CoreDbContext dbContext) : IMediaAssetR
     public Task<MediaAsset?> GetOwnedAsync(Guid id, Guid ownerUserId, CancellationToken cancellationToken = default) =>
         dbContext.MediaAssets.FirstOrDefaultAsync(a => a.Id == id && a.OwnerUserId == ownerUserId, cancellationToken);
 
-    public async Task<MediaAsset?> TryClaimAsync(Guid id, DateTimeOffset now, DateTimeOffset lockedUntil, CancellationToken cancellationToken = default)
+    public async Task<MediaAsset?> TryClaimAsync(Guid id, DateTimeOffset now, DateTimeOffset lockedUntil, DateTimeOffset videoLockedUntil, CancellationToken cancellationToken = default)
     {
         var claimed = await Due(now).Where(a => a.Id == id).ExecuteUpdateAsync(s => s
             .SetProperty(a => a.Status, MediaStatus.Processing)
             .SetProperty(a => a.AttemptCount, a => a.AttemptCount + 1)
-            .SetProperty(a => a.LockedUntil, lockedUntil), cancellationToken);
+            .SetProperty(a => a.LockedUntil, a => a.Kind == MediaKind.Video ? videoLockedUntil : lockedUntil), cancellationToken);
         return claimed == 0 ? null : await dbContext.MediaAssets.AsNoTracking().SingleAsync(a => a.Id == id, cancellationToken);
     }
 
     public Task<List<Guid>> ListDueAsync(DateTimeOffset now, int take, CancellationToken cancellationToken = default) =>
         Due(now).OrderBy(a => a.CreatedAt).Select(a => a.Id).Take(take).ToListAsync(cancellationToken);
 
-    public async Task<bool> TryCompleteAsync(Guid id, int attempt, string objectKey, ProcessedImage image, DateTimeOffset readyAt, CancellationToken cancellationToken = default) =>
+    public async Task<bool> TryCompleteAsync(Guid id, int attempt, CompletedMedia media, DateTimeOffset readyAt, CancellationToken cancellationToken = default) =>
         await Owned(id, attempt).ExecuteUpdateAsync(s => s
             .SetProperty(a => a.Status, MediaStatus.Ready)
-            .SetProperty(a => a.ObjectKey, objectKey)
-            .SetProperty(a => a.MimeType, image.ContentType)
-            .SetProperty(a => a.SizeBytes, (long)image.Content.Length)
-            .SetProperty(a => a.Width, image.Width)
-            .SetProperty(a => a.Height, image.Height)
+            .SetProperty(a => a.ObjectKey, media.ObjectKey)
+            .SetProperty(a => a.ThumbnailKey, media.ThumbnailKey)
+            .SetProperty(a => a.MimeType, media.MimeType)
+            .SetProperty(a => a.SizeBytes, media.SizeBytes)
+            .SetProperty(a => a.Width, media.Width)
+            .SetProperty(a => a.Height, media.Height)
+            .SetProperty(a => a.DurationSeconds, media.DurationSeconds)
             .SetProperty(a => a.ReadyAt, readyAt)
             .SetProperty(a => a.LockedUntil, (DateTimeOffset?)null), cancellationToken) == 1;
 
@@ -60,9 +62,8 @@ public sealed class MediaAssetRepository(CoreDbContext dbContext) : IMediaAssetR
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => dbContext.SaveChangesAsync(cancellationToken);
 
     private IQueryable<MediaAsset> Due(DateTimeOffset now) => dbContext.MediaAssets.Where(a =>
-        a.Kind == MediaKind.Image
-        && ((a.Status == MediaStatus.Uploaded && (a.LockedUntil == null || a.LockedUntil <= now))
-            || (a.Status == MediaStatus.Processing && a.LockedUntil <= now)));
+        (a.Status == MediaStatus.Uploaded && (a.LockedUntil == null || a.LockedUntil <= now))
+        || (a.Status == MediaStatus.Processing && a.LockedUntil <= now));
 
     private IQueryable<MediaAsset> Owned(Guid id, int attempt) =>
         dbContext.MediaAssets.Where(a => a.Id == id && a.Status == MediaStatus.Processing && a.AttemptCount == attempt);

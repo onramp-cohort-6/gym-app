@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
+using Core.Domain.Ai;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Domain.Points;
@@ -22,6 +23,29 @@ public sealed class GymRepository(CoreDbContext dbContext, ITenantScope tenantSc
         nameof(GymSettings.IsListed), nameof(GymSettings.City), nameof(GymSettings.Area), nameof(GymSettings.ShowPhone),
         nameof(GymSettings.Description), nameof(GymSettings.Address), nameof(GymSettings.Latitude), nameof(GymSettings.Longitude),
     ];
+
+    public async Task<JoinTarget?> FindJoinTargetAsync(string code, CancellationToken cancellationToken = default)
+    {
+        if (code.Length != MemberProfile.InviteCodeLength)
+            return await GetByJoinCodeAsync(code, cancellationToken) is { } gym ? new JoinTarget(gym, null) : null;
+
+        using var bypass = tenantScope.Bypass(JoinLookupReason);
+        var referrer = await (
+                from profile in dbContext.MemberProfiles
+                join membership in dbContext.WorkspaceMemberships on profile.WorkspaceMembershipId equals membership.Id
+                join user in dbContext.Users on membership.UserId equals user.Id
+                where profile.InviteCode == code && membership.Status == MembershipStatus.Active && membership.IsActive
+                      && user.IsActive && !user.IsDeleted
+                select new { membership.WorkspaceId, membership.UserId })
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+        if (referrer is null)
+            return null;
+
+        var settings = await dbContext.GymSettings.AsNoTracking()
+            .FirstOrDefaultAsync(s => s.WorkspaceId == referrer.WorkspaceId, cancellationToken);
+        return settings is null ? null : new JoinTarget(settings, referrer.UserId);
+    }
 
     public async Task<IReadOnlyDictionary<Guid, MemberNotificationSwitches>> GetNotificationSwitchesAsync(
         Guid workspaceId, IReadOnlyCollection<Guid> userIds, bool includeInactive = false, CancellationToken cancellationToken = default)
@@ -104,6 +128,8 @@ public sealed class GymRepository(CoreDbContext dbContext, ITenantScope tenantSc
     public void Add(MemberProfile profile) => dbContext.MemberProfiles.Add(profile);
 
     public void Add(PointRule rule) => dbContext.PointRules.Add(rule);
+
+    public void Add(KnowledgeDocument document) => dbContext.KnowledgeDocuments.Add(document);
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => dbContext.SaveChangesAsync(cancellationToken);
 }

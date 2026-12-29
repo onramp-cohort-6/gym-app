@@ -638,7 +638,7 @@ public sealed class NotificationTests(PgContainerFixture pg) : IntegrationTestBa
     [Fact]
     public async Task Send_ByWorkspace_scoped_admin_targeting_own_workspace_succeeds()
     {
-        var workspace = new Workspace { Id = Guid.NewGuid(), Name = $"t-{Uid()}" };
+        var workspace = new Workspace { Id = Guid.NewGuid(), Name = $"t-{Uid()}", Kind = WorkspaceKind.Managed };
         var admin  = MakeUser(AdminRoleId, workspace.Id, $"adm-{Uid()}");
         var user   = MakeUser(UserRoleId, workspace.Id, $"u-{Uid()}");
 
@@ -660,6 +660,80 @@ public sealed class NotificationTests(PgContainerFixture pg) : IntegrationTestBa
             ScheduledAt: null, ExpiresAt: null));
 
         Assert.True(result.IsSuccess, result.Error.Message);
+    }
+
+    /// <summary>
+    /// M10.4-B — a workspace admin of a workspace that is not a gym (Personal) keeps notifications.manage, but cannot send:
+    /// 403 Gym.NotAGym, and nothing is stored.
+    /// </summary>
+    [Fact]
+    public async Task Send_scoped_admin_of_a_non_gym_workspace_is_refused()
+    {
+        var workspace = new Workspace { Id = Guid.NewGuid(), Name = $"p-{Uid()}", Kind = WorkspaceKind.Personal };
+        var admin  = MakeUser(AdminRoleId, workspace.Id, $"adm-{Uid()}");
+        var member = MakeUser(UserRoleId, workspace.Id, $"u-{Uid()}");
+
+        await using var db = SeedDb();
+        db.Workspaces.Add(workspace);
+        db.Users.AddRange(admin, member);
+        db.WorkspaceMemberships.Add(new WorkspaceMembership
+        {
+            Id = Guid.NewGuid(), UserId = member.Id, WorkspaceId = workspace.Id,
+            RoleId = UserRoleId, IsActive = true, JoinedAt = DateTimeOffset.UtcNow,
+        });
+        await db.SaveChangesAsync();
+
+        await using var ctx = As(admin.Id, admin.Email);
+        var result = await ctx.Sender.Send(new SendNotificationCommand(
+            Title: "Not a gym", Body: "Body", Type: NotificationType.Info,
+            Icon: null, Link: null, Metadata: null, Channels: NotificationChannel.Internal,
+            Targeting: new NotificationTargeting(TargetScope.ByWorkspace, [workspace.Id], null),
+            ScheduledAt: null, ExpiresAt: null));
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal("Gym.NotAGym", result.Error.Code);
+
+        await using var verify = SeedDb();
+        Assert.DoesNotContain(verify.UserNotifications, un => un.UserId == member.Id);
+    }
+
+    /// <summary>
+    /// M10.4-B — a gym admin sending to their own gym reaches its active members only: not a member of another gym and not an
+    /// inactive (pending or left) member of their own.
+    /// </summary>
+    [Fact]
+    public async Task Send_gym_admin_reaches_only_active_members_of_their_own_gym()
+    {
+        var gymA = new Workspace { Id = Guid.NewGuid(), Name = $"A-{Uid()}", Kind = WorkspaceKind.Managed };
+        var gymB = new Workspace { Id = Guid.NewGuid(), Name = $"B-{Uid()}", Kind = WorkspaceKind.Managed };
+        var admin    = MakeUser(AdminRoleId, gymA.Id, $"adm-{Uid()}");
+        var active   = MakeUser(UserRoleId, gymA.Id, $"act-{Uid()}");
+        var inactive = MakeUser(UserRoleId, gymA.Id, $"ina-{Uid()}");
+        var other    = MakeUser(UserRoleId, gymB.Id, $"oth-{Uid()}");
+
+        await using var db = SeedDb();
+        db.Workspaces.AddRange(gymA, gymB);
+        db.Users.AddRange(admin, active, inactive, other);
+        db.WorkspaceMemberships.AddRange(
+            new WorkspaceMembership { Id = Guid.NewGuid(), UserId = active.Id, WorkspaceId = gymA.Id, RoleId = UserRoleId, IsActive = true, JoinedAt = DateTimeOffset.UtcNow },
+            new WorkspaceMembership { Id = Guid.NewGuid(), UserId = inactive.Id, WorkspaceId = gymA.Id, RoleId = UserRoleId, IsActive = false, JoinedAt = DateTimeOffset.UtcNow },
+            new WorkspaceMembership { Id = Guid.NewGuid(), UserId = other.Id, WorkspaceId = gymB.Id, RoleId = UserRoleId, IsActive = true, JoinedAt = DateTimeOffset.UtcNow });
+        await db.SaveChangesAsync();
+
+        await using var ctx = As(admin.Id, admin.Email);
+        var result = await ctx.Sender.Send(new SendNotificationCommand(
+            Title: "Gym news", Body: "Body", Type: NotificationType.Info,
+            Icon: null, Link: null, Metadata: null, Channels: NotificationChannel.Internal,
+            Targeting: new NotificationTargeting(TargetScope.ByWorkspace, [gymA.Id], null),
+            ScheduledAt: null, ExpiresAt: null));
+
+        Assert.True(result.IsSuccess, result.Error.Message);
+
+        await using var verify = SeedDb();
+        var rows = verify.UserNotifications.Where(un => un.NotificationId == result.Value!).ToList();
+        Assert.Contains(rows, r => r.UserId == active.Id);
+        Assert.DoesNotContain(rows, r => r.UserId == inactive.Id);
+        Assert.DoesNotContain(rows, r => r.UserId == other.Id);
     }
 
     /// <summary>
@@ -718,7 +792,7 @@ public sealed class NotificationTests(PgContainerFixture pg) : IntegrationTestBa
     [Fact]
     public async Task Send_ByUser_scoped_admin_targeting_own_member_succeeds()
     {
-        var workspace = new Workspace { Id = Guid.NewGuid(), Name = $"t-{Uid()}" };
+        var workspace = new Workspace { Id = Guid.NewGuid(), Name = $"t-{Uid()}", Kind = WorkspaceKind.Managed };
         var admin  = MakeUser(AdminRoleId, workspace.Id, $"adm-{Uid()}");
         var member = MakeUser(UserRoleId, workspace.Id, $"u-{Uid()}");
 

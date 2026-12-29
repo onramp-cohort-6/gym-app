@@ -18,6 +18,18 @@ const _catalog = {
         'There is already a pending request with this member.',
     'Report.AlreadyReported': 'You already reported this.',
     'Assistant.RateLimited': 'Try again in a minute.',
+    'JoinRequest.EmailNotVerified':
+        'Verify your email before sending a request.',
+    'JoinRequest.Unavailable':
+        "You can't send a request to this gym right now.",
+    'JoinRequest.TooSoon':
+        'You can ask this gym again 7 days after it declined your request.',
+    'JoinRequest.TooManyOpen': 'You already have 3 waiting requests. Cancel one before sending another.',
+    'JoinRequest.RateLimited': 'Too many requests. Try again later.',
+    'JoinRequest.NotFound': 'This request was not found.',
+    'JoinRequest.NotPending': 'This request is no longer waiting.',
+    'Auth.InvalidVerificationCode':
+        'That code is wrong or has expired. Ask for a new one.',
   },
   'ar': {
     'Gym.InvalidJoinCode': 'رمز الانضمام غير صالح أو غير مفعّل. اطلب من مكتب الاستقبال في ناديك رمزًا محدّثًا.',
@@ -30,6 +42,18 @@ const _catalog = {
     'Partner.RequestPending': 'يوجد طلب معلّق مع هذا العضو.',
     'Report.AlreadyReported': 'لقد أبلغت عن هذا من قبل.',
     'Assistant.RateLimited': 'حاول مرة أخرى بعد دقيقة.',
+    'JoinRequest.EmailNotVerified':
+        'تحقّق من بريدك الإلكتروني قبل إرسال الطلب.',
+    'JoinRequest.Unavailable': 'لا يمكنك إرسال طلب إلى هذا النادي حالياً.',
+    'JoinRequest.TooSoon':
+        'يمكنك إرسال طلب جديد إلى هذا النادي بعد 7 أيام من رفض طلبك.',
+    'JoinRequest.TooManyOpen':
+        'لديك 3 طلبات قيد الانتظار. ألغِ أحدها قبل إرسال طلب جديد.',
+    'JoinRequest.RateLimited': 'طلبات كثيرة جداً. حاول مرة أخرى لاحقاً.',
+    'JoinRequest.NotFound': 'لم يتم العثور على هذا الطلب.',
+    'JoinRequest.NotPending': 'لم يعد هذا الطلب قيد الانتظار.',
+    'Auth.InvalidVerificationCode':
+        'الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزاً جديداً.',
   },
 };
 

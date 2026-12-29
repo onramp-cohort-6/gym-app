@@ -34,8 +34,9 @@ public sealed class JoinGymByCodeCommandHandler(
         if (caller.IsApiKey || caller.IsSupportSession)
             return Result<JoinGymResult>.Failure(Error.Forbidden("Gym.JoinNotAllowed", "This credential cannot join a gym."));
 
-        var settings = await gymRepository.GetByJoinCodeAsync(JoinCodes.Normalize(request.Code), cancellationToken);
-        if (settings is null || !settings.JoinCodeActive)
+        var target = await gymRepository.FindJoinTargetAsync(JoinCodes.Normalize(request.Code), cancellationToken);
+        // A gym that switched code joining off refuses member codes too.
+        if (target?.Settings is not { JoinCodeActive: true } settings)
             return Result<JoinGymResult>.Failure(InvalidCode);
 
         var workspace = await workspaceRepository.GetByIdAsync(settings.WorkspaceId, cancellationToken);
@@ -46,7 +47,7 @@ public sealed class JoinGymByCodeCommandHandler(
         var pending = settings.JoinRequiresApproval;
         var outcome = await blocks.RunExclusiveAsync<(GymMemberStatus Status, WorkspaceMembership? Created)>(
             workspace.Id, caller.UserId, lockUserRequests: false,
-            () => AddAsync(caller.UserId, workspace.Id, pending, cancellationToken), cancellationToken);
+            () => AddAsync(caller.UserId, workspace.Id, pending, target.ReferrerUserId, cancellationToken), cancellationToken);
         if (!outcome.IsSuccess)
             return Result<JoinGymResult>.Failure(outcome.Error);
 
@@ -61,7 +62,7 @@ public sealed class JoinGymByCodeCommandHandler(
     }
 
     private async Task<Result<(GymMemberStatus, WorkspaceMembership?)>> AddAsync(
-        Guid userId, Guid gymId, bool pending, CancellationToken cancellationToken)
+        Guid userId, Guid gymId, bool pending, Guid? referredByUserId, CancellationToken cancellationToken)
     {
         static Result<(GymMemberStatus, WorkspaceMembership?)> Ok(GymMemberStatus status, WorkspaceMembership? created) =>
             Result<(GymMemberStatus, WorkspaceMembership?)>.Success((status, created));
@@ -85,7 +86,7 @@ public sealed class JoinGymByCodeCommandHandler(
             return Refuse(InvalidCode);
 
         var (membership, created) = await NewGymMembership.CreateAsync(
-            workspaceMembershipRepository, gymRepository, userId, gymId, pending, JoinSource.Code, cancellationToken);
+            workspaceMembershipRepository, gymRepository, userId, gymId, pending, JoinSource.Code, referredByUserId, cancellationToken);
 
         // Only a path without this lock (a staff add, an invite) can have won here. If it left a waiting request, this
         // one is "waiting" too; else 409.

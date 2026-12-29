@@ -1586,6 +1586,9 @@ Built so far: the listing columns (M1.21-B), opening hours and amenities (M1.21-
 4. **Blocks.** `GymBlocks` has one row per gym and person. It stops directory requests and code joins.
 5. The public directory reads across gyms, so it uses `ITenantScope.Bypass` with an explicit projection to the public fields.
 
+## SaaS billing (V2, not built)
+Gyms are the platform's paying customers. V2 records each gym's subscription (plan, status, paid-until date), see #665. It is separate from the membership plans and dues a gym charges its members (module 2). V1 has no billing, and the Billing tab is a placeholder.
+
 ## Still unknown (verify)
 - VPS size and domain.
 - Whether the frontend CI has a deploy step (I read the workflows but did not run them).
