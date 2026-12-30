@@ -42,4 +42,39 @@ public sealed class PostRepository(CoreDbContext dbContext) : IPostRepository
             .Select(p => new VisiblePost(p.Id, p.Type, p.AuthorUserId))
             .FirstOrDefaultAsync(cancellationToken);
     }
+
+    // One transaction, as for likes: the primary key lets one of two parallel calls insert, and only that one counts.
+    public Task AddViewAsync(Guid workspaceId, Guid postId, Guid userId, CancellationToken cancellationToken = default) =>
+        dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+            var added = await dbContext.Database.ExecuteSqlAsync(
+                $"""
+                INSERT INTO "StoryViews" ("PostId", "ViewerUserId", "WorkspaceId", "ViewedAt")
+                VALUES ({postId}, {userId}, {workspaceId}, {DateTimeOffset.UtcNow}) ON CONFLICT DO NOTHING
+                """, cancellationToken);
+            if (added > 0)
+            {
+                await dbContext.Posts.Where(p => p.Id == postId)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.ViewCount, p => p.ViewCount + 1), cancellationToken);
+            }
+
+            await transaction.CommitAsync(cancellationToken);
+        });
+
+    public Task<List<StoryViewerRow>> ListViewersAsync(
+        Guid postId, (DateTimeOffset ViewedAt, Guid ViewerUserId)? before, int take, CancellationToken cancellationToken = default)
+    {
+        var views = dbContext.StoryViews.AsNoTracking().Where(v => v.PostId == postId);
+        if (before is { } b)
+            views = views.Where(v => v.ViewedAt < b.ViewedAt || (v.ViewedAt == b.ViewedAt && v.ViewerUserId.CompareTo(b.ViewerUserId) < 0));
+
+        var rows =
+            from v in views
+            join u in dbContext.Users on v.ViewerUserId equals u.Id
+            orderby v.ViewedAt descending, v.ViewerUserId descending
+            select new StoryViewerRow(u.Id, u.FirstName, u.LastName, u.Username, u.ProfilePicUrl, v.ViewedAt);
+
+        return rows.Take(take).ToListAsync(cancellationToken);
+    }
 }
