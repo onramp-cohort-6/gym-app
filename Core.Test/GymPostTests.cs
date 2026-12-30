@@ -1,10 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Core.Application.Common;
 using Core.Application.Common.Features;
+using Core.Application.Common.Paging;
 using Core.Application.Features.Social.Commands.CreatePost;
+using Core.Application.Features.Social.Commands.RecordStoryView;
 using Core.Application.Features.Social.Contracts;
 using Core.Application.Features.Social.Queries.GetFeed;
 using Core.Application.Features.Social.Queries.GetStories;
+using Core.Application.Features.Social.Queries.GetStoryViewers;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Domain.Media;
@@ -16,7 +19,7 @@ using PostType = Core.Application.Features.Social.Contracts.PostType;
 
 namespace Core.Test;
 
-/// <summary>M7.2-B and M7.4-B1 creating posts and stories and listing stories on the real database.</summary>
+/// <summary>M7.2-B and M7.4 creating posts and stories, listing stories and story views on the real database.</summary>
 [Collection("Integration")]
 public sealed class GymPostTests(PgContainerFixture pg) : IntegrationTestBase(pg)
 {
@@ -176,6 +179,91 @@ public sealed class GymPostTests(PgContainerFixture pg) : IntegrationTestBase(pg
         Assert.False(groups[1].HasUnseen);
         Assert.True(Assert.Single(groups[1].Stories).Seen);
         Assert.Empty(await StoriesAsync(outsider, otherGym.Id));
+    }
+
+    private async Task<Result> ViewAsync(User user, Guid gymId, Guid storyId)
+    {
+        await using var ctx = As(user.Id, user.Email!, workspaceId: gymId);
+        return await ctx.Sender.Send(new RecordStoryViewCommand(storyId));
+    }
+
+    private async Task<Result<CursorPage<StoryViewerDto>>> ViewersAsync(
+        User user, Guid gymId, Guid storyId, string? cursor = null, int? take = null)
+    {
+        await using var ctx = As(user.Id, user.Email!, workspaceId: gymId);
+        return await ctx.Sender.Send(new GetStoryViewersQuery(storyId, cursor, take));
+    }
+
+    private async Task<int> ViewCountAsync(Guid postId)
+    {
+        await using var db = SeedDb();
+        return await db.Posts.IgnoreQueryFilters().Where(p => p.Id == postId).Select(p => p.ViewCount).SingleAsync();
+    }
+
+    /// <summary>A viewer counts once, also with repeated and parallel calls; the owner is never counted.</summary>
+    [Fact]
+    public async Task A_story_view_counts_once_per_viewer_and_never_the_owner()
+    {
+        var gym = await SeedGymAsync();
+        var author = await SeedMemberAsync(gym.Id);
+        var viewer = await SeedMemberAsync(gym.Id);
+        var story = await PostStoryAsync(author, gym.Id);
+
+        var parallel = await Task.WhenAll(ViewAsync(viewer, gym.Id, story), ViewAsync(viewer, gym.Id, story));
+        var again = await ViewAsync(viewer, gym.Id, story);
+        var own = await ViewAsync(author, gym.Id, story);
+
+        Assert.All([.. parallel, again, own], r => Assert.True(r.IsSuccess, r.Error.Code));
+        Assert.Equal(1, await ViewCountAsync(story));
+        var page = (await ViewersAsync(author, gym.Id, story)).Value!;
+        Assert.Equal(viewer.Id, Assert.Single(page.Items).Member.UserId);
+        Assert.Null(page.NextCursor);
+        Assert.True(Assert.Single(Assert.Single(await StoriesAsync(viewer, gym.Id)).Stories).Seen);
+    }
+
+    /// <summary>Viewers come latest first in cursor pages, and only the author may read them.</summary>
+    [Fact]
+    public async Task Story_viewers_are_paged_for_the_author_only()
+    {
+        var gym = await SeedGymAsync();
+        var author = await SeedMemberAsync(gym.Id);
+        var first = await SeedMemberAsync(gym.Id);
+        var second = await SeedMemberAsync(gym.Id);
+        var story = await PostStoryAsync(author, gym.Id);
+        await ViewAsync(first, gym.Id, story);
+        await ViewAsync(second, gym.Id, story);
+
+        var newest = (await ViewersAsync(author, gym.Id, story, take: 1)).Value!;
+        var oldest = (await ViewersAsync(author, gym.Id, story, newest.NextCursor, 1)).Value!;
+
+        Assert.Equal(second.Id, Assert.Single(newest.Items).Member.UserId);
+        Assert.Equal(first.Id, Assert.Single(oldest.Items).Member.UserId);
+        Assert.Null(oldest.NextCursor);
+        Assert.Equal("Post.NotAuthor", (await ViewersAsync(first, gym.Id, story)).Error.Code);
+    }
+
+    /// <summary>Another gym's story, an expired story and a post that is not a story are not found on both routes.</summary>
+    [Fact]
+    public async Task Views_of_anything_but_an_active_story_of_the_gym_are_not_found()
+    {
+        var gym = await SeedGymAsync();
+        var otherGym = await SeedGymAsync();
+        var author = await SeedMemberAsync(gym.Id);
+        var outsider = await SeedMemberAsync(otherGym.Id);
+        var story = await PostStoryAsync(author, gym.Id);
+        var expired = await PostStoryAsync(author, gym.Id);
+        var post = (await CreateAsync(author, gym.Id, await SeedAssetAsync(gym.Id, author.Id, MediaStatus.Ready))).Value!.Id;
+        await using (var db = SeedDb())
+            await db.Posts.IgnoreQueryFilters().Where(p => p.Id == expired)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.ExpiresAt, DateTimeOffset.UtcNow.AddMinutes(-1)));
+
+        foreach (var (user, gymId, id) in new[] { (outsider, otherGym.Id, story), (author, gym.Id, expired), (author, gym.Id, post) })
+        {
+            Assert.Equal("Post.NotFound", (await ViewAsync(user, gymId, id)).Error.Code);
+            Assert.Equal("Post.NotFound", (await ViewersAsync(user, gymId, id)).Error.Code);
+        }
+
+        Assert.Equal(0, await ViewCountAsync(story));
     }
 
     /// <summary>A post with media that is not Ready answers Pending and stays out of the feed until the media is Ready.</summary>
