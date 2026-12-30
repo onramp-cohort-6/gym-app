@@ -13,3 +13,20 @@ public interface IGymDashboardRepository
     Task<GymDashboardCounts> GetCountsAsync(
         Guid workspaceId, DateOnly today, DateTimeOffset dayStartUtc, DateTimeOffset dayEndUtc, CancellationToken cancellationToken = default);
 }
+
+/// <summary>The counts of the staff shortcuts; a count is null when it was not asked for.</summary>
+public sealed record StaffShortcutCounts(int? PendingBookings, int? OpenReservations, int? TodaysCheckIns, int? PendingJoinRequests);
+
+/// <summary>Which shortcut counts to read (one flag per permission the caller holds).</summary>
+public sealed record StaffShortcutWanted(bool Bookings, bool Reservations, bool CheckIns, bool JoinRequests);
+
+public interface IStaffShortcutsRepository
+{
+    /// <summary>
+    /// Counts for one gym: Requested bookings of Scheduled sessions that have not started, Reserved shop reservations (the
+    /// staff queue's open ones), accepted check-ins on <paramref name="today"/> and Pending join requests.
+    /// Only the wanted counts are read.
+    /// </summary>
+    Task<StaffShortcutCounts> GetCountsAsync(
+        Guid workspaceId, StaffShortcutWanted wanted, DateOnly today, DateTimeOffset now, CancellationToken cancellationToken = default);
+}

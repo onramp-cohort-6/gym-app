@@ -19,5 +19,9 @@ public sealed record MemberProfileDto(
     bool IsPartner,
     Guid? ConversationId);
 
-/// <summary>Counts for the staff home screen; each is null when the caller lacks the matching permission.</summary>
-public sealed record StaffShortcutsDto(int? PendingBookings, int? OpenReservations, int? TodaysCheckIns);
+/// <summary>
+/// Counts for the staff home screen; each is null when the caller lacks the matching permission (<c>bookings.manage</c>,
+/// <c>shop.fulfil</c>, <c>checkin.manage</c>; the join requests count needs <c>checkin.manage</c> too). The list behind
+/// <c>PendingJoinRequests</c> is <c>GET /gyms/mine/join-requests</c>.
+/// </summary>
+public sealed record StaffShortcutsDto(int? PendingBookings, int? OpenReservations, int? TodaysCheckIns, int? PendingJoinRequests);

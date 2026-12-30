@@ -32613,7 +32613,8 @@
         "required": [
           "pendingBookings",
           "openReservations",
-          "todaysCheckIns"
+          "todaysCheckIns",
+          "pendingJoinRequests"
         ],
         "type": "object",
         "properties": {
@@ -32632,6 +32633,13 @@
             "format": "int32"
           },
           "todaysCheckIns": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "pendingJoinRequests": {
             "type": [
               "null",
               "integer"

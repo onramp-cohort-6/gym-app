@@ -6030,6 +6030,8 @@ export interface components {
             openReservations: null | number
             /** Format: int32 */
             todaysCheckIns: null | number
+            /** Format: int32 */
+            pendingJoinRequests: null | number
         }
         StoryDto: {
             /** Format: uuid */
