@@ -17,7 +17,13 @@ public sealed class GetConversationQueryHandler(
         if (!scope.IsSuccess)
             return Result<ConversationDto>.Failure(scope.Error);
 
-        var participant = await chatRepository.GetParticipantAsync(request.Id, scope.Value!.Membership.UserId, cancellationToken);
-        return Result<ConversationDto>.Success(ChatMapping.ToGeneralDto(scope.Value.Conversation, participant?.IsMuted ?? false));
+        var (membership, conversation) = (scope.Value!.Membership, scope.Value.Conversation);
+        var participant = await chatRepository.GetParticipantAsync(request.Id, membership.UserId, cancellationToken);
+        var isMuted = participant?.IsMuted ?? false;
+        if (conversation.Type == Domain.Chat.ConversationType.GymChannel)
+            return Result<ConversationDto>.Success(ChatMapping.ToGeneralDto(conversation, isMuted));
+
+        var partner = await chatRepository.GetPartnerDetailAsync(conversation.Id, membership.UserId, cancellationToken);
+        return Result<ConversationDto>.Success(ChatMapping.ToDirectDto(conversation, partner, isMuted));
     }
 }

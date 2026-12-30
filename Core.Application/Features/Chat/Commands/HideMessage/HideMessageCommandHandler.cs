@@ -38,7 +38,7 @@ public sealed class HideMessageCommandHandler(
             await activityLogService.LogAsync(
                 userId: caller.UserId, workspaceId: message.WorkspaceId, entityType: "Message", entityId: message.Id,
                 action: "Hidden", metadata: ModerationLookup.Metadata(message, request.Reason.Trim()), cancellationToken: cancellationToken);
-            await eventPublisher.MessageDeletedAsync(message.WorkspaceId, message.ConversationId, message.Id, MessageStatus.Hidden, cancellationToken);
+            await eventPublisher.MessageDeletedAsync(message.WorkspaceId, message.ConversationId, message.Id, MessageStatus.Hidden, cancellationToken: cancellationToken);
         }
 
         return Result<MessageModerationResultDto>.Success(new MessageModerationResultDto(message.Id, ChatMapping.ToContract(message.Status)));

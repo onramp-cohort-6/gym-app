@@ -10,7 +10,8 @@ namespace Core.Application.Features.Chat.Queries.GetMessages;
 public sealed class GetMessagesQueryHandler(
     ICallerContextService callerContextService,
     IWorkspaceMembershipRepository membershipRepository,
-    IChatRepository chatRepository) : IRequestHandler<GetMessagesQuery, Result<CursorPage<ChatMessageDto>>>
+    IChatRepository chatRepository,
+    IMediaStorage mediaStorage) : IRequestHandler<GetMessagesQuery, Result<CursorPage<ChatMessageDto>>>
 {
     public async Task<Result<CursorPage<ChatMessageDto>>> Handle(GetMessagesQuery request, CancellationToken cancellationToken)
     {
@@ -27,6 +28,7 @@ public sealed class GetMessagesQueryHandler(
 
         var page = rows.Take(take).ToList();
         var next = rows.Count > take ? CursorCodec.Encode(page[^1].SentAt, page[^1].Id) : null;
-        return Result<CursorPage<ChatMessageDto>>.Success(new CursorPage<ChatMessageDto>([.. page.Select(ChatMapping.ToDto)], next));
+        var stories = await ChatMapping.LoadStoriesAsync(chatRepository, mediaStorage, page, cancellationToken);
+        return Result<CursorPage<ChatMessageDto>>.Success(new CursorPage<ChatMessageDto>([.. page.Select(r => ChatMapping.ToDto(r, stories))], next));
     }
 }

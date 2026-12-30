@@ -28,7 +28,10 @@ public sealed class DeleteMessageCommandHandler(
         // (DeletedAt), so a later restore goes to Deleted and never brings the text back.
         var status = await chatRepository.DeleteBySenderAsync(message.Id, DateTimeOffset.UtcNow, cancellationToken);
         if (status == MessageStatus.Deleted)
-            await eventPublisher.MessageDeletedAsync(conversation.WorkspaceId, conversation.Id, message.Id, MessageStatus.Deleted, cancellationToken);
+        {
+            var audience = await ChatAccess.AudienceAsync(chatRepository, conversation, cancellationToken);
+            await eventPublisher.MessageDeletedAsync(conversation.WorkspaceId, conversation.Id, message.Id, MessageStatus.Deleted, audience, cancellationToken);
+        }
         return Result.Success();
     }
 }

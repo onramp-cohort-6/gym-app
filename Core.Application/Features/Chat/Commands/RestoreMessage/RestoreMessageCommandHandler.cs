@@ -37,7 +37,7 @@ public sealed class RestoreMessageCommandHandler(
             await activityLogService.LogAsync(
                 userId: caller.UserId, workspaceId: message.WorkspaceId, entityType: "Message", entityId: message.Id,
                 action: "Restored", metadata: ModerationLookup.Metadata(message, null), cancellationToken: cancellationToken);
-            await eventPublisher.MessageDeletedAsync(message.WorkspaceId, message.ConversationId, message.Id, status, cancellationToken);
+            await eventPublisher.MessageDeletedAsync(message.WorkspaceId, message.ConversationId, message.Id, status, cancellationToken: cancellationToken);
         }
 
         return Result<MessageModerationResultDto>.Success(new MessageModerationResultDto(message.Id, ChatMapping.ToContract(status)));

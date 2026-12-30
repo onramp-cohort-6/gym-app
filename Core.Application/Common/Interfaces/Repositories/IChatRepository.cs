@@ -1,4 +1,6 @@
 using Core.Domain.Chat;
+using Core.Domain.Media;
+using Core.Domain.Social;
 
 namespace Core.Application.Common.Interfaces.Repositories;
 
@@ -12,7 +14,8 @@ public sealed record ChatMessageRow(
     string? AvatarUrl,
     string Body,
     MessageStatus Status,
-    DateTimeOffset SentAt);
+    DateTimeOffset SentAt,
+    Guid? ReplyToStoryId = null);
 
 /// <summary>One conversation of the chats list: the unread count is already capped at 99.</summary>
 public sealed record ChatListRow(
@@ -20,6 +23,13 @@ public sealed record ChatListRow(
 
 /// <summary>The other person of a direct chat.</summary>
 public sealed record ChatPartnerRow(Guid ConversationId, Guid UserId, string? FirstName, string? LastName, string? Username, string? AvatarUrl);
+
+/// <summary>The other person of a direct chat with the time they last read it (for seen ticks).</summary>
+public sealed record ChatPartnerDetail(ChatPartnerRow Partner, DateTimeOffset? LastReadAt);
+
+/// <summary>A story a direct message replies to: what the app needs for the small preview. Object keys are not public URLs yet.</summary>
+public sealed record StoryReplyRow(
+    Guid StoryId, Guid AuthorUserId, PostStatus Status, DateTimeOffset? ExpiresAt, string? ObjectKey, string? ThumbnailKey, MediaKind? Kind);
 
 /// <summary>Chat reads and writes for the session gym (the gym filter applies to every query).</summary>
 public interface IChatRepository
@@ -90,6 +100,15 @@ public interface IChatRepository
 
     /// <summary>Unread messages over all my conversations, counted only after <paramref name="activeSince"/>, capped at 99. One statement.</summary>
     Task<int> CountUnreadAsync(Guid userId, DateTimeOffset activeSince, CancellationToken cancellationToken = default);
+
+    /// <summary>The ids of everyone in the conversation (both partners of a direct chat), read only.</summary>
+    Task<List<Guid>> GetParticipantIdsAsync(Guid conversationId, CancellationToken cancellationToken = default);
+
+    /// <summary>The other person of a direct chat and when they last read it, or null.</summary>
+    Task<ChatPartnerDetail?> GetPartnerDetailAsync(Guid conversationId, Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>The stories of the session gym among <paramref name="storyIds"/> (any status), in one statement.</summary>
+    Task<List<StoryReplyRow>> GetStoriesAsync(IReadOnlyCollection<Guid> storyIds, CancellationToken cancellationToken = default);
 
     void AddMessage(Message message);
 

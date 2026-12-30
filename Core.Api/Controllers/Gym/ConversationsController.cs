@@ -15,7 +15,7 @@ using Core.Application.Features.Chat.Queries.GetMessages;
 
 namespace Core.Api.Controllers.Gym;
 
-/// <summary>M8 one conversation (feature <c>gym.chat</c>): active members of the session gym; the General channel only, a direct chat id is 404 until #196.</summary>
+/// <summary>M8 one conversation (feature <c>gym.chat</c>): active members of the session gym; the General channel, or a direct chat for its two partners only.</summary>
 [ApiController]
 [Route("api/v1/conversations/{id:guid}")]
 [Authorize]
@@ -35,7 +35,7 @@ public sealed class ConversationsController(IMediator mediator) : ControllerBase
         Guid id, [FromQuery] string? cursor = null, [FromQuery] int? take = null, CancellationToken cancellationToken = default) =>
         this.ToActionResult(await mediator.Send(new GetMessagesQuery(id, cursor, take), cancellationToken));
 
-    /// <summary>Send a message (up to 2000 characters); a story reply is for partners only and not allowed in General.</summary>
+    /// <summary>Send a message (up to 2000 characters); a story reply is for partners only (direct chat) and not allowed in General.</summary>
     [HttpPost("messages")]
     [ProducesResponseType<BaseResponse<ChatMessageDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Send(Guid id, [FromBody] SendMessageRequest request, CancellationToken cancellationToken) =>
