@@ -228,7 +228,7 @@ export const protectedRoutes: Routes = [
         key: 'membershipPlans',
         path: '/gym/membership-plans',
         component: lazyFeature(
-            FEATURE_KEYS.gymAccounting,
+            FEATURE_KEYS.gymMemberships,
             () => import('@/features/gym/membership-plans'),
         ),
         authority: [PERMISSION.membershipsManage],
@@ -237,7 +237,7 @@ export const protectedRoutes: Routes = [
         key: 'subscriptions',
         path: '/gym/subscriptions',
         component: lazyFeature(
-            FEATURE_KEYS.gymAccounting,
+            FEATURE_KEYS.gymMemberships,
             () => import('@/features/gym/subscriptions'),
         ),
         authority: [PERMISSION.membershipsManage],

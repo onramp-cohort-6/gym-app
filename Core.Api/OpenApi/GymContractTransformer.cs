@@ -38,7 +38,7 @@ internal sealed class GymContractTransformer : IOpenApiDocumentTransformer, IOpe
     private static readonly ModuleTag[] ModuleTags =
     [
         new(M1, "Accounts, gyms and joining a gym.", [], "Gym.InvalidJoinCode"),
-        new(M2, "Membership plans, subscriptions and gym accounting.", [FeatureRegistry.Keys.GymAccounting], "Subscription.NotActive"),
+        new(M2, "Membership plans, subscriptions and gym accounting.", [FeatureRegistry.Keys.GymMemberships, FeatureRegistry.Keys.GymAccounting], "Subscription.NotActive"),
         new(M3, "Gym services, schedules and booking.", [FeatureRegistry.Keys.GymServices], "Booking.SlotFull"),
         new(M4, "Check-in, points, badges and leaderboards.", [FeatureRegistry.Keys.GymCheckIn], "CheckIn.TooFar"),
         new(M5, "Gym challenges and participation.", [FeatureRegistry.Keys.GymChallenges], "Challenge.NotActive"),

@@ -58,7 +58,8 @@ public static class FeatureRegistry
 
         public const string Tickets = "tickets";
 
-        // Gym modules (docs/gym/er-diagrams.md). No switch row means on, AI keys included.
+        // Gym modules (docs/gym/er-diagrams.md). No switch row means on, AI keys included; gym.memberships and
+        // gym.accounting start off through a platform row (migrations TurnMembershipsOffByDefault, TurnAccountingOffByDefault).
         public const string GymCheckIn = "gym.checkIn";
         public const string GymChallenges = "gym.challenges";
         public const string GymShop = "gym.shop";
@@ -71,6 +72,7 @@ public static class FeatureRegistry
         public const string GymAiAssistant = "gym.ai.assistant";
         public const string GymAiBuddyMatching = "gym.ai.buddyMatching";
         public const string GymAiCoach = "gym.ai.coach";
+        public const string GymMemberships = "gym.memberships";
         public const string GymAccounting = "gym.accounting";
     }
 
@@ -134,6 +136,7 @@ public static class FeatureRegistry
         new(Keys.GymAiAssistant, "AI assistant", "Gym AI"),
         new(Keys.GymAiBuddyMatching, "AI buddy matching", "Gym AI"),
         new(Keys.GymAiCoach, "AI coach", "Gym AI"),
+        new(Keys.GymMemberships, "Membership plans and subscriptions", "Gym"),
         new(Keys.GymAccounting, "Accounting", "Gym"),
     ];
 

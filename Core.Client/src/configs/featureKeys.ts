@@ -34,6 +34,7 @@ export const FEATURE_KEYS = {
     gymAiAssistant: 'gym.ai.assistant',
     gymAiBuddyMatching: 'gym.ai.buddyMatching',
     gymAiCoach: 'gym.ai.coach',
+    gymMemberships: 'gym.memberships',
     gymAccounting: 'gym.accounting',
 } as const
 
@@ -51,8 +52,8 @@ export const NAVIGATION_FEATURES: Record<string, FeatureKey> = {
     'gym.shopProducts': FEATURE_KEYS.gymShop,
     'gym.checkInLog': FEATURE_KEYS.gymCheckIn,
     'gym.shopCategories': FEATURE_KEYS.gymShop,
-    'gym.plans': FEATURE_KEYS.gymAccounting,
-    'gym.subscriptions': FEATURE_KEYS.gymAccounting,
+    'gym.plans': FEATURE_KEYS.gymMemberships,
+    'gym.subscriptions': FEATURE_KEYS.gymMemberships,
     'gym.knowledge': FEATURE_KEYS.gymAiAssistant,
     'gym.escalations': FEATURE_KEYS.gymAiAssistant,
     'userManagement.users': FEATURE_KEYS.users,

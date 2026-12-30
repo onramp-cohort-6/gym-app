@@ -19,9 +19,9 @@ export default function useMemberDetails(): MemberDetailsState {
     const [status, setStatus] = useState<MemberDetailsStatus>('loading')
     const [member, setMember] = useState<GymMemberDetailDto | null>(null)
     const currency = useGymCurrency()
-    const showAccounting = useMePolicy().isFeatureEnabled(
-        FEATURE_KEYS.gymAccounting,
-    )
+    const { isFeatureEnabled } = useMePolicy()
+    const showSubscription = isFeatureEnabled(FEATURE_KEYS.gymMemberships)
+    const showDues = isFeatureEnabled(FEATURE_KEYS.gymAccounting)
     const [version, setVersion] = useState(0)
 
     useEffect(() => {
@@ -41,5 +41,5 @@ export default function useMemberDetails(): MemberDetailsState {
 
     const reload = useCallback(() => setVersion((v) => v + 1), [])
 
-    return { status, member, currency, showAccounting, reload }
+    return { status, member, currency, showSubscription, showDues, reload }
 }

@@ -98,6 +98,7 @@ public sealed class GymRoleSeedTests(PgContainerFixture pg) : IntegrationTestBas
         Assert.Equal(keys.Count, keys.Distinct().Count());
         Assert.True(FeatureRegistry.IsKnown(FeatureRegistry.Keys.GymCheckIn));
         Assert.True(FeatureRegistry.IsKnown(FeatureRegistry.Keys.GymAiCoach));
-        Assert.Equal(13, FeatureRegistry.All.Count(f => f.Group.StartsWith("Gym", StringComparison.Ordinal)));
+        Assert.True(FeatureRegistry.IsKnown(FeatureRegistry.Keys.GymMemberships));
+        Assert.Equal(14, FeatureRegistry.All.Count(f => f.Group.StartsWith("Gym", StringComparison.Ordinal)));
     }
 }

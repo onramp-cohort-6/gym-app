@@ -267,7 +267,7 @@ public sealed class FeatureSwitchesTests(PgContainerFixture pg) : IntegrationTes
         Assert.Equal(true, row[nameof(AppSettings.SetupCompleted)]);
     }
 
-    /// <summary>With no switch rows at all, a member has all 13 gym features: a missing row means "on".</summary>
+    /// <summary>With no switch rows at all, a member has all 14 gym features: a missing row means "on".</summary>
     [Fact]
     public async Task All_gym_features_are_on_without_switch_rows()
     {
@@ -280,7 +280,7 @@ public sealed class FeatureSwitchesTests(PgContainerFixture pg) : IntegrationTes
         var features = (await ctx.Sender.Send(new GetMyPolicyQuery())).Value!.Features!;
 
         var gymKeys = FeatureRegistry.All.Select(f => f.Key).Where(k => k.StartsWith("gym.", StringComparison.Ordinal)).ToList();
-        Assert.Equal(13, gymKeys.Count);
+        Assert.Equal(14, gymKeys.Count);
         Assert.All(gymKeys, k => Assert.Contains(k, features));
     }
 
