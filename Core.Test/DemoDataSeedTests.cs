@@ -11,6 +11,8 @@ using Core.Application.Common.Interfaces;
 using Core.Domain.Bookings;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
+using Core.Domain.Media;
+using Core.Domain.Social;
 using Core.Infrastructure.Identity;
 using Core.Infrastructure.Persistence;
 using Core.Infrastructure.Persistence.Demo;
@@ -638,6 +640,125 @@ public sealed class DemoDataSeedTests(PgContainerFixture pg) : IntegrationTestBa
             Assert.Equal(before, Count(db));
             Assert.Equal(10, await db.ComebackCases.IgnoreQueryFilters().CountAsync());
         }
+    }
+
+    private sealed class FakeStorage(bool available = true, bool fails = false) : IMediaStorage
+    {
+        public Dictionary<string, (byte[] Content, string Type)> Objects { get; } = [];
+        public int Uploads { get; private set; }
+        public bool IsAvailable => available;
+
+        public Task UploadAsync(string objectKey, byte[] content, string contentType, CancellationToken cancellationToken = default)
+        {
+            if (fails)
+                throw new HttpRequestException("storage is down");
+            Uploads++;
+            Objects[objectKey] = (content, contentType);
+            return Task.CompletedTask;
+        }
+
+        public Task<PresignedUpload> CreatePresignedPutAsync(string objectKey, string contentType, TimeSpan lifetime, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<StoredObjectInfo?> HeadAsync(string objectKey, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Func<string, string>?> GetPublicUrlBuilderAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<byte[]?> DownloadAsync(string objectKey, long maxBytes, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<bool> DownloadToFileAsync(string objectKey, string filePath, long maxBytes, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task UploadFileAsync(string objectKey, string filePath, string contentType, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task DeleteObjectAsync(string objectKey, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    }
+
+    private static async Task<DemoSeedResult> RunSocialSeedAsync(FreshDb fresh, IMediaStorage storage, DateTimeOffset now, ILogger? logger = null)
+    {
+        var scope = new TenantScope(Microsoft.Extensions.Logging.Abstractions.NullLogger<TenantScope>.Instance);
+        await using var db = fresh.Open(scope);
+        return await DemoSocialSeeder.RunAsync(db, scope, storage, now, logger ?? Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+    }
+
+    /// <summary>30 posts, 8 reels and 6 live stories in the three gyms, each with a ready, uploaded asset of its own gym; a second run adds and uploads nothing.</summary>
+    [Fact]
+    public async Task Social_seed_fills_the_feed_with_ready_media_and_runs_again_without_duplicates()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        var storage = new FakeStorage();
+
+        var first = await RunSocialSeedAsync(fresh, storage, Monday);
+
+        Assert.Equal(44, first.Created);
+        await using var db = fresh.Open();
+        var posts = await db.Posts.IgnoreQueryFilters().AsNoTracking().ToListAsync();
+        var assets = await db.MediaAssets.IgnoreQueryFilters().AsNoTracking().ToDictionaryAsync(a => a.Id);
+        Assert.Equal(30, posts.Count(p => p.Type == PostType.Post));
+        Assert.Equal(8, posts.Count(p => p.Type == PostType.Reel));
+        Assert.Equal(6, posts.Count(p => p.Type == PostType.Story && p.ExpiresAt == Monday.AddHours(24)));
+        Assert.Equal(3, posts.Select(p => p.WorkspaceId).Distinct().Count());
+        Assert.Contains(posts, p => p.Caption!.Any(c => c is >= '\u0600' and <= '\u06FF'));
+        Assert.All(posts, p =>
+        {
+            var asset = assets[p.MediaAssetId!.Value];
+            Assert.Equal((PostStatus.Published, MediaStatus.Ready, p.WorkspaceId), (p.Status, asset.Status, asset.WorkspaceId));
+            Assert.Equal(p.Type == PostType.Reel ? MediaKind.Video : MediaKind.Image, asset.Kind);
+            Assert.Equal((asset.SizeBytes, asset.MimeType), (storage.Objects[asset.ObjectKey].Content.Length, storage.Objects[asset.ObjectKey].Type));
+            Assert.True(storage.Objects.ContainsKey(asset.ThumbnailKey!));
+        });
+
+        var uploads = storage.Uploads;
+        var second = await RunSocialSeedAsync(fresh, storage, Monday);
+
+        Assert.Equal((0, 44), (second.Created, second.AlreadyThere));
+        Assert.Equal(uploads, storage.Uploads);
+        Assert.Equal(44, await db.Posts.IgnoreQueryFilters().CountAsync());
+    }
+
+    /// <summary>A later run gives demo stories another 24 hours, brings an expired one back and leaves deleted stories and other people's stories alone.</summary>
+    [Fact]
+    public async Task Social_seed_renews_only_demo_stories()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        await RunSocialSeedAsync(fresh, new FakeStorage(), Monday);
+        Guid Story(int i) => DemoIds.For($"post:social:forge:Story:{i}");
+        var (expired, deleted, own) = (Story(0), Story(1), Guid.NewGuid());
+        await using (var db = fresh.Open(new TenantScope(Microsoft.Extensions.Logging.Abstractions.NullLogger<TenantScope>.Instance)))
+        {
+            await db.Posts.IgnoreQueryFilters().Where(p => p.Id == expired)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, PostStatus.Expired));
+            await db.Posts.IgnoreQueryFilters().Where(p => p.Id == deleted)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, PostStatus.Deleted));
+            db.Posts.Add(new Post
+            {
+                Id = own, WorkspaceId = DemoIds.GymId(DemoIds.Gyms[0]), AuthorUserId = DemoIds.For($"user:{DemoIds.DemoMemberEmail}"),
+                Type = PostType.Story, Status = PostStatus.Published, ExpiresAt = Monday.AddHours(24),
+            });
+            await db.SaveChangesAsync();
+        }
+
+        await RunSocialSeedAsync(fresh, new FakeStorage(), Monday.AddDays(3));
+
+        await using var check = fresh.Open();
+        var stories = await check.Posts.IgnoreQueryFilters().Where(p => p.Type == PostType.Story).ToDictionaryAsync(p => p.Id);
+        Assert.Equal((PostStatus.Published, Monday.AddDays(4)), (stories[Story(0)].Status, stories[Story(0)].ExpiresAt!.Value));
+        Assert.Equal((PostStatus.Deleted, Monday.AddHours(24)), (stories[Story(1)].Status, stories[Story(1)].ExpiresAt!.Value));
+        Assert.Equal(Monday.AddHours(24), stories[own].ExpiresAt);
+        Assert.Equal(7, stories.Count);
+    }
+
+    /// <summary>Without media storage, or when an upload fails, no social row is written and the log says why.</summary>
+    [Theory]
+    [InlineData(false, false, "not configured")]
+    [InlineData(true, true, "upload failed")]
+    public async Task Social_seed_writes_nothing_without_working_storage(bool available, bool fails, string reason)
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        var log = new CapturingLogger();
+
+        var result = await RunSocialSeedAsync(fresh, new FakeStorage(available, fails), Monday, log);
+
+        Assert.Equal(0, result.Created);
+        Assert.Contains(log.Messages, m => m.Contains(reason));
+        await using var db = fresh.Open();
+        Assert.Equal(0, await db.Posts.IgnoreQueryFilters().CountAsync());
+        Assert.Equal(0, await db.MediaAssets.IgnoreQueryFilters().CountAsync());
     }
 
     private sealed class CapturingLogger : ILogger

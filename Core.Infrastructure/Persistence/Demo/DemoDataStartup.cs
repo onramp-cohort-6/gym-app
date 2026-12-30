@@ -72,6 +72,8 @@ public static class DemoDataStartup
         logger.LogInformation("Demo data ready: {Created} rows created, {Existing} already there.", result.Created, result.AlreadyThere);
         await DemoBookingSeeder.RunAsync(db, tenant, now, logger, cancellationToken);
         await DemoSeedBSeeder.RunAsync(db, tenant, now, logger, cancellationToken);
+        var storage = scope.ServiceProvider.GetRequiredService<IMediaStorage>();
+        await DemoSocialSeeder.RunAsync(db, tenant, storage, now, logger, cancellationToken);
         return true;
     }
 
