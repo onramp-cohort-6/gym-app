@@ -53,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<IGymMemberQueryRepository, GymMemberQueryRepository>();
         services.AddScoped<IGymBlockRepository, GymBlockRepository>();
         services.AddScoped<IGymDashboardRepository, GymDashboardRepository>();
+        services.AddScoped<Core.Application.Features.Ai.Usage.IAiUsageRepository, AiUsageRepository>();
         services.AddScoped<IStaffShortcutsRepository, StaffShortcutsRepository>();
         services.AddScoped<IMemberProfileRepository, MemberProfileRepository>();
         services.AddScoped<IGymServiceRepository, GymServiceRepository>();
