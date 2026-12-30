@@ -4,9 +4,11 @@ using Core.Application.Common.Features;
 using Core.Application.Features.Social.Commands.CreatePost;
 using Core.Application.Features.Social.Contracts;
 using Core.Application.Features.Social.Queries.GetFeed;
+using Core.Application.Features.Social.Queries.GetStories;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Domain.Media;
+using Core.Domain.Social;
 using Core.Test.Infrastructure;
 using Xunit;
 using PostStatus = Core.Application.Features.Social.Contracts.PostStatus;
@@ -14,7 +16,7 @@ using PostType = Core.Application.Features.Social.Contracts.PostType;
 
 namespace Core.Test;
 
-/// <summary>M7.2-B creating a post with one image on the real database.</summary>
+/// <summary>M7.2-B and M7.4-B1 creating posts and stories and listing stories on the real database.</summary>
 [Collection("Integration")]
 public sealed class GymPostTests(PgContainerFixture pg) : IntegrationTestBase(pg)
 {
@@ -50,14 +52,14 @@ public sealed class GymPostTests(PgContainerFixture pg) : IntegrationTestBase(pg
     }
 
     private async Task<Guid> SeedAssetAsync(
-        Guid gymId, Guid ownerId, MediaStatus status = MediaStatus.Uploaded, MediaKind kind = MediaKind.Image)
+        Guid gymId, Guid ownerId, MediaStatus status = MediaStatus.Uploaded, MediaKind kind = MediaKind.Image, int height = 1440)
     {
         var id = Guid.NewGuid();
         await using var db = SeedDb();
         db.MediaAssets.Add(new MediaAsset
         {
             Id = id, WorkspaceId = gymId, OwnerUserId = ownerId, Kind = kind, Status = status,
-            ObjectKey = $"media/{id:N}.jpg", MimeType = "image/jpeg", SizeBytes = 10, Width = 1080, Height = 1440,
+            ObjectKey = $"media/{id:N}.jpg", MimeType = "image/jpeg", SizeBytes = 10, Width = 1080, Height = height,
         });
         await db.SaveChangesAsync();
         return id;
@@ -76,6 +78,104 @@ public sealed class GymPostTests(PgContainerFixture pg) : IntegrationTestBase(pg
         var result = await ctx.Sender.Send(new GetFeedQuery(null, null));
         Assert.True(result.IsSuccess, result.Error.Code);
         return result.Value!.Items;
+    }
+
+    private async Task<IReadOnlyList<StoryGroupDto>> StoriesAsync(User user, Guid gymId)
+    {
+        await using var ctx = As(user.Id, user.Email!, workspaceId: gymId);
+        var result = await ctx.Sender.Send(new GetStoriesQuery());
+        Assert.True(result.IsSuccess, result.Error.Code);
+        return result.Value!.Items;
+    }
+
+    private async Task<Guid> PostStoryAsync(User user, Guid gymId, MediaKind kind = MediaKind.Image)
+    {
+        var assetId = await SeedAssetAsync(gymId, user.Id, MediaStatus.Ready, kind, height: 1920);
+        var created = await CreateAsync(user, gymId, assetId, PostType.Story);
+        Assert.True(created.IsSuccess, created.Error.Code);
+        return created.Value!.Id;
+    }
+
+    /// <summary>A story expires 24 h after it was made; it is listed until then and never shown in the feed.</summary>
+    [Fact]
+    public async Task A_story_lives_24_hours_outside_the_feed()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym.Id);
+        var assetId = await SeedAssetAsync(gym.Id, member.Id, MediaStatus.Ready, MediaKind.Video, height: 1920);
+
+        var story = (await CreateAsync(member, gym.Id, assetId, PostType.Story)).Value!;
+
+        Assert.Equal(PostType.Story, story.Type);
+        Assert.Equal(PostStatus.Published, story.Status);
+        Assert.InRange(story.ExpiresAt!.Value - story.CreatedAt, TimeSpan.FromHours(24) - TimeSpan.FromMinutes(1), TimeSpan.FromHours(24) + TimeSpan.FromMinutes(1));
+        Assert.Equal(story.Id, Assert.Single(Assert.Single(await StoriesAsync(member, gym.Id)).Stories).Id);
+        Assert.Empty(await FeedAsync(member, gym.Id));
+
+        await using (var db = SeedDb())
+            await db.Posts.IgnoreQueryFilters().Where(p => p.Id == story.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.ExpiresAt, DateTimeOffset.UtcNow.AddSeconds(-1)));
+
+        Assert.Empty(await StoriesAsync(member, gym.Id));
+    }
+
+    /// <summary>A story takes a video only once it is Ready (a post takes none); an image story that is not Ready stays unlisted.</summary>
+    [Fact]
+    public async Task Only_ready_media_is_listed()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym.Id);
+        var video = await SeedAssetAsync(gym.Id, member.Id, MediaStatus.Uploaded, MediaKind.Video);
+        var image = await SeedAssetAsync(gym.Id, member.Id);
+
+        Assert.Equal("Media.NotFound", (await CreateAsync(member, gym.Id, video, PostType.Story)).Error.Code);
+        Assert.Equal(PostStatus.Pending, (await CreateAsync(member, gym.Id, image, PostType.Story)).Value!.Status);
+        Assert.Empty(await StoriesAsync(member, gym.Id));
+    }
+
+    /// <summary>A 1080x1920 image makes a story but not a normal post.</summary>
+    [Fact]
+    public async Task A_tall_image_is_a_story_not_a_post()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym.Id);
+        var assetId = await SeedAssetAsync(gym.Id, member.Id, height: 1920);
+
+        Assert.Equal("Post.ImageTooTall", (await CreateAsync(member, gym.Id, assetId)).Error.Code);
+        Assert.True((await CreateAsync(member, gym.Id, assetId, PostType.Story)).IsSuccess);
+    }
+
+    /// <summary>Groups are per author with unseen ones first; another gym sees nothing, and hidden authors are left out.</summary>
+    [Fact]
+    public async Task Stories_are_grouped_unseen_first_and_stay_in_their_gym()
+    {
+        var gym = await SeedGymAsync();
+        var otherGym = await SeedGymAsync();
+        var reader = await SeedMemberAsync(gym.Id);
+        var seenAuthor = await SeedMemberAsync(gym.Id);
+        var unseenAuthor = await SeedMemberAsync(gym.Id);
+        var hidden = await SeedMemberAsync(gym.Id);
+        var outsider = await SeedMemberAsync(otherGym.Id);
+        var first = await PostStoryAsync(unseenAuthor, gym.Id);
+        var second = await PostStoryAsync(unseenAuthor, gym.Id, MediaKind.Video);
+        var seen = await PostStoryAsync(seenAuthor, gym.Id);
+        await PostStoryAsync(hidden, gym.Id);
+        await using (var db = SeedDb())
+        {
+            db.StoryViews.Add(new StoryView { PostId = seen, ViewerUserId = reader.Id, WorkspaceId = gym.Id, ViewedAt = DateTimeOffset.UtcNow });
+            await db.SaveChangesAsync();
+            await db.WorkspaceMemberships.IgnoreQueryFilters().Where(w => w.UserId == hidden.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(w => w.ContentHiddenAt, DateTimeOffset.UtcNow));
+        }
+
+        var groups = await StoriesAsync(reader, gym.Id);
+
+        Assert.Equal([unseenAuthor.Id, seenAuthor.Id], groups.Select(g => g.Author.UserId));
+        Assert.True(groups[0].HasUnseen);
+        Assert.Equal([first, second], groups[0].Stories.Select(s => s.Id));
+        Assert.False(groups[1].HasUnseen);
+        Assert.True(Assert.Single(groups[1].Stories).Seen);
+        Assert.Empty(await StoriesAsync(outsider, otherGym.Id));
     }
 
     /// <summary>A post with media that is not Ready answers Pending and stays out of the feed until the media is Ready.</summary>
@@ -116,7 +216,7 @@ public sealed class GymPostTests(PgContainerFixture pg) : IntegrationTestBase(pg
         Assert.Equal(PostStatus.Published, created.Value!.Status);
     }
 
-    /// <summary>Another gym's asset, another member's, a video, a failed or an unknown one is 404 Media.NotFound.</summary>
+    /// <summary>Another gym's asset, another member's, a video for a post, a failed or an unknown one is 404 Media.NotFound.</summary>
     [Fact]
     public async Task An_asset_the_caller_cannot_use_is_refused()
     {
@@ -155,7 +255,7 @@ public sealed class GymPostTests(PgContainerFixture pg) : IntegrationTestBase(pg
         Assert.Equal("Media.NotFound", (await CreateAsync(member, gym.Id, assetId)).Error.Code);
     }
 
-    /// <summary>Reels, stories, a missing image and a too long caption are validation errors.</summary>
+    /// <summary>Reels, a missing image and a too long caption are validation errors.</summary>
     [Fact]
     public async Task Invalid_requests_are_refused()
     {
@@ -166,7 +266,6 @@ public sealed class GymPostTests(PgContainerFixture pg) : IntegrationTestBase(pg
         Result<PostDto>[] results =
         [
             await CreateAsync(member, gym.Id, assetId, PostType.Reel),
-            await CreateAsync(member, gym.Id, assetId, PostType.Story),
             await CreateAsync(member, gym.Id, null),
             await CreateAsync(member, gym.Id, assetId, caption: new string('a', 2001)),
         ];

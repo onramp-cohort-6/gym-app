@@ -8,6 +8,11 @@ public sealed record FeedPostRow(
     string? Caption, Guid MediaAssetId, string ObjectKey, string? ThumbnailKey, int Width, int Height, DateTimeOffset CreatedAt,
     DateTimeOffset? ExpiresAt, int LikeCount, int CommentCount, int ViewCount, bool LikedByMe);
 
+/// <summary>One active story with its author; <c>Seen</c> is for the reader (their own stories count as seen).</summary>
+public sealed record StoryRow(
+    Guid Id, Guid AuthorUserId, string? FirstName, string? LastName, string? Username, string? AvatarUrl,
+    string? Caption, string ObjectKey, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt, bool Seen);
+
 /// <summary>Reads of the social feed in the session gym (the global tenancy filter applies).</summary>
 public interface ISocialFeedRepository
 {
@@ -17,4 +22,10 @@ public interface ISocialFeedRepository
     /// </summary>
     Task<List<FeedPostRow>> ListFeedAsync(
         Guid userId, (DateTimeOffset CreatedAt, Guid Id)? before, int take, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Published stories not expired at <paramref name="now"/> whose media is Ready and belongs to the same gym, oldest first. Authors
+    /// whose gym content is hidden are left out.
+    /// </summary>
+    Task<List<StoryRow>> ListActiveStoriesAsync(Guid userId, DateTimeOffset now, CancellationToken cancellationToken = default);
 }

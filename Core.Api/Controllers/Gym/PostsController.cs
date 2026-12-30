@@ -20,7 +20,7 @@ namespace Core.Api.Controllers.Gym;
 [GymModule(GymModuleTag.M7)]
 public sealed class PostsController(IMediator mediator) : ControllerBase
 {
-    /// <summary>Create a Post with a caption and one image mediaAssetId; Pending until the media is Ready. Any member.</summary>
+    /// <summary>Create a Post (caption, one image up to 1080x1440) or a 24 h Story (image up to 1080x1920 or Ready video); Pending until the media is Ready. Any member.</summary>
     [HttpPost]
     [ProducesResponseType<BaseResponse<PostDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Create([FromBody] CreatePostRequest request, CancellationToken cancellationToken = default) =>

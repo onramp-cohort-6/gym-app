@@ -112,7 +112,9 @@ public sealed class MediaProcessor(
         if (content.Length > _options.MaxImageBytes)
             return await FailAsync(asset, TooLarge, cancellationToken);
 
-        var processed = imageProcessor.ProcessMedia(content, asset.MimeType, _options.MaxImageWidth, _options.MaxImageHeight);
+        // A file declared as post sized stays post sized: POST /posts trusts the declared height before the file is processed.
+        var maxHeight = asset.Height > _options.MaxPostImageHeight ? _options.MaxImageHeight : _options.MaxPostImageHeight;
+        var processed = imageProcessor.ProcessMedia(content, asset.MimeType, _options.MaxImageWidth, maxHeight);
         if (!processed.IsSuccess)
             return await FailAsync(asset, processed.Error.Message, cancellationToken);
 

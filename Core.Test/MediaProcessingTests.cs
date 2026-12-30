@@ -191,6 +191,24 @@ public sealed class MediaProcessingTests(PgContainerFixture pg) : IntegrationTes
         Assert.Equal((asset.OwnerUserId, asset.Id, MediaStatus.Ready, (string?)null), Assert.Single(events.Sent));
     }
 
+    /// <summary>A file declared as post sized cannot turn out story sized; a declared story sized one is accepted.</summary>
+    [Theory]
+    [InlineData(1440, MediaStatus.Failed)]
+    [InlineData(1920, MediaStatus.Ready)]
+    public async Task A_tall_file_must_have_been_declared_tall(int declaredHeight, MediaStatus expected)
+    {
+        var storage = new FakeStorage();
+        var asset = await SeedAsync(storage, Jpeg(1080, 1920));
+        await using (var db = SeedDb())
+            await db.MediaAssets.IgnoreQueryFilters().Where(a => a.Id == asset.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(a => a.Height, declaredHeight));
+        await using var ctx = AsAnon();
+
+        await Processor(ctx, storage, new Events()).ProcessAsync(asset.Id);
+
+        Assert.Equal(expected, (await ReloadAsync(asset)).Status);
+    }
+
     /// <summary>The EXIF orientation is applied to the pixels before the metadata is dropped, for all eight values.</summary>
     [Theory]
     [InlineData(1, false, false, false)]

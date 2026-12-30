@@ -9,12 +9,12 @@ public sealed class CreatePostCommandValidator : AbstractValidator<CreatePostCom
 
     public CreatePostCommandValidator()
     {
-        // Reels (#239) and stories (#241) are not built yet.
+        // Reels (#239) are not built yet.
         RuleFor(x => x.Post.Type)
-            .Equal(PostType.Post).WithMessage("Only posts can be created for now.")
+            .Must(type => type is PostType.Post or PostType.Story).WithMessage("Only posts and stories can be created for now.")
             .OverridePropertyName("Type");
         RuleFor(x => x.Post.MediaAssetId)
-            .NotEmpty().WithMessage("A post needs an image.")
+            .NotEmpty().WithMessage("A post or story needs media.")
             .OverridePropertyName("MediaAssetId");
         RuleFor(x => x.Post.Caption)
             .Must(caption => caption is null || caption.Trim().Length <= CaptionMaxLength)
