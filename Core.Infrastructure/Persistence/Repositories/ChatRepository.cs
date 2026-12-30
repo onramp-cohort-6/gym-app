@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Domain.Chat;
+using Core.Domain.Media;
+using Core.Domain.Social;
 
 namespace Core.Infrastructure.Persistence.Repositories;
 
@@ -206,7 +208,7 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
                 m.ConversationId,
                 Row = new ChatMessageRow(
                     m.Id, m.SenderUserId, u.FirstName, u.LastName, u.Username, u.ProfilePicUrl,
-                    m.Status == MessageStatus.Sent ? m.Body : "", m.Status, m.SentAt),
+                    m.Status == MessageStatus.Sent ? m.Body : "", m.Status, m.SentAt, m.ReplyToStoryId),
             })
             .ToListAsync(cancellationToken);
         return [.. rows.Select(r => (r.ConversationId, r.Row))];
@@ -232,6 +234,29 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
         return Math.Min(unread, UnreadCap);
     }
 
+    public Task<List<Guid>> GetParticipantIdsAsync(Guid conversationId, CancellationToken cancellationToken = default)
+        => dbContext.ConversationParticipants.AsNoTracking()
+            .Where(p => p.ConversationId == conversationId).Select(p => p.UserId).ToListAsync(cancellationToken);
+
+    public async Task<ChatPartnerDetail?> GetPartnerDetailAsync(Guid conversationId, Guid userId, CancellationToken cancellationToken = default)
+        => (await dbContext.ConversationParticipants.AsNoTracking()
+            .Where(p => p.ConversationId == conversationId && p.UserId != userId)
+            .Join(dbContext.Users, p => p.UserId, u => u.Id, (p, u) => new ChatPartnerDetail(
+                new ChatPartnerRow(p.ConversationId, u.Id, u.FirstName, u.LastName, u.Username, u.ProfilePicUrl), p.LastReadAt))
+            .Take(1).ToListAsync(cancellationToken)).FirstOrDefault();
+
+    public Task<List<StoryReplyRow>> GetStoriesAsync(IReadOnlyCollection<Guid> storyIds, CancellationToken cancellationToken = default)
+        => (from p in dbContext.Posts.AsNoTracking()
+            where storyIds.Contains(p.Id) && p.Type == PostType.Story
+            join a in dbContext.MediaAssets.AsNoTracking() on p.MediaAssetId equals (Guid?)a.Id into media
+            from a in media.DefaultIfEmpty()
+            // Same rule as the feed: a story its author posted during a stay they left with the content hidden is not live (Hidden).
+            let hiddenByLeave = dbContext.WorkspaceMemberships.Any(w =>
+                w.UserId == p.AuthorUserId && w.WorkspaceId == p.WorkspaceId && w.ContentHiddenAt != null
+                && p.CreatedAt >= w.JoinedAt && p.CreatedAt <= (w.LeftAt ?? w.ContentHiddenAt))
+            select new StoryReplyRow(p.Id, p.AuthorUserId, hiddenByLeave ? PostStatus.Hidden : p.Status, p.ExpiresAt, a.ObjectKey, a.ThumbnailKey, (MediaKind?)a.Kind))
+            .ToListAsync(cancellationToken);
+
     public void AddMessage(Message message) => dbContext.Messages.Add(message);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) => dbContext.SaveChangesAsync(cancellationToken);
@@ -255,5 +280,5 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
     private IQueryable<ChatMessageRow> Project(IQueryable<Message> messages)
         => messages.Join(dbContext.Users, m => m.SenderUserId, u => u.Id, (m, u) => new ChatMessageRow(
             m.Id, m.SenderUserId, u.FirstName, u.LastName, u.Username, u.ProfilePicUrl,
-            m.Status == MessageStatus.Sent ? m.Body : "", m.Status, m.SentAt));
+            m.Status == MessageStatus.Sent ? m.Body : "", m.Status, m.SentAt, m.ReplyToStoryId));
 }
