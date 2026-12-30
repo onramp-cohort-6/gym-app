@@ -13,6 +13,9 @@ internal static class PartnerErrors
     public static readonly Error RequestNotFound = Error.NotFound("Partner.RequestNotFound", "Request not found.");
     public static readonly Error RequestNotPending = Error.Conflict("Partner.RequestNotPending", "This request is no longer waiting for an answer.");
 
+    public static readonly Error PartnershipNotFound = Error.NotFound("Partner.PartnershipNotFound", "Partnership not found.");
+    public static readonly Error AlreadyEnded = Error.Conflict("Partner.AlreadyEnded", "This partnership has already ended.");
+
     public static Error DeclineWaitActive(DateTimeOffset canRequestFrom) => Error.Conflict(
         "Partner.DeclineWaitActive", $"This member declined your request. You can ask again from {canRequestFrom:ddMMyyyy HH:mm} UTC.");
 }
