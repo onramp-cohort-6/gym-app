@@ -145,6 +145,8 @@ public sealed class CoreDbContext : DbContext, IApplicationDbContext, IDataProte
     public DbSet<AssistantCitation> AssistantCitations => Set<AssistantCitation>();
     public DbSet<EscalationRequest> EscalationRequests => Set<EscalationRequest>();
     public DbSet<AiUsageLog> AiUsageLogs => Set<AiUsageLog>();
+    public DbSet<MemberProfileVector> MemberProfileVectors => Set<MemberProfileVector>();
+    public DbSet<BuddySuggestion> BuddySuggestions => Set<BuddySuggestion>();
     public DbSet<Level> Levels => Set<Level>();
     public DbSet<Badge> Badges => Set<Badge>();
 

@@ -1,3 +1,4 @@
+using Core.Application.Features.Ai.Buddy;
 using Core.Application.Features.Ai.Knowledge;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -332,6 +333,12 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         services.Replace(ServiceDescriptor.Scoped<IChatEventPublisher>(sp => sp.GetRequiredService<CapturingChatEventPublisher>()));
 
         // Gym notices are recorded by a fake so other features' tests can see who would be told; GymNotifierTests uses the real notifier.
+        // No network for the AI features: buddy matching embeds profiles and asks a chat model for the reason.
+        services.AddScoped<FakeEmbeddingClient>();
+        services.Replace(ServiceDescriptor.Scoped<IEmbeddingClient>(sp => sp.GetRequiredService<FakeEmbeddingClient>()));
+        services.AddScoped<FakeBuddyExplainer>();
+        services.Replace(ServiceDescriptor.Scoped<IBuddyExplainer>(sp => sp.GetRequiredService<FakeBuddyExplainer>()));
+
         services.AddScoped<CapturingGymNotifier>();
         services.Replace(ServiceDescriptor.Scoped<IGymNotifier>(sp => sp.GetRequiredService<CapturingGymNotifier>()));
 
