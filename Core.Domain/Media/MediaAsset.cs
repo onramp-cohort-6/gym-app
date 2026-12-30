@@ -6,6 +6,9 @@ public enum MediaKind
 {
     Image = 1,
     Video = 2,
+
+    /// <summary>A PDF for the knowledge base. Never a post, shop or cover image.</summary>
+    Document = 3,
 }
 
 public enum MediaStatus
@@ -27,7 +30,7 @@ public enum MediaStatus
 }
 
 /// <summary>
-/// An uploaded image or video. The client uploads straight to Cloudflare R2 with a presigned URL; the API never receives the bytes.
+/// An uploaded image, video or PDF. The client uploads straight to Cloudflare R2 with a presigned URL; the API never receives the bytes.
 /// Gym scoped: the global tenancy filter applies. Only the owner can mark it uploaded or read its status.
 /// </summary>
 public sealed class MediaAsset : AuditableEntity, IGymScoped

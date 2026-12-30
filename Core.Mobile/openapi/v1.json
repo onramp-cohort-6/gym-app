@@ -27827,7 +27827,8 @@
       "MediaKind": {
         "enum": [
           "Image",
-          "Video"
+          "Video",
+          "Document"
         ]
       },
       "MediaStatus": {

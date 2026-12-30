@@ -263,6 +263,7 @@ public static class DependencyInjection
         }
 
         services.AddScoped<IImageProcessor, ImageProcessor>();
+        services.AddSingleton<IPdfReader, PdfPigReader>();
 
         var storageProvider = configuration["FileStorage:Provider"] ?? "Local";
         if (storageProvider.Equals("Cloudflare", StringComparison.OrdinalIgnoreCase))

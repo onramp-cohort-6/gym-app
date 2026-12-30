@@ -141,7 +141,7 @@ Story replies go through the DM route (P.6L) with a `replyToStoryId` field, part
 
 | Method | Route | Who | Notes |
 |---|---|---|---|
-| POST | `/media/uploads` | member | Existing. Adds kind `Video` and `durationSeconds` (max 60; 422 `Media.VideoTooLong`); reels and stories 1080x1920 |
+| POST | `/media/uploads` | member | Existing. Adds kind `Video` and `durationSeconds` (max 60; 422 `Media.VideoTooLong`); reels and stories 1080x1920. Kind `Document` (`application/pdf`, max 10 MB, `width` and `height` 0) needs `knowledge.manage` (403 `Media.DocumentNotAllowed`); the worker ends it `Ready`, or `Failed` when it is not a readable PDF |
 | POST | `/media/{id}/uploaded` | owner | Existing |
 | GET | `/media/{id}` | owner | Existing; `Processing` and `Ready` once the worker lands |
 
@@ -152,9 +152,9 @@ Permission `knowledge.manage` (in `PermissionCatalog`): held by Admin and Manage
 | Method | Route | Who | Notes |
 |---|---|---|---|
 | GET | `/knowledge/documents` | `knowledge.manage` | Offset page; title, source type, language, `status` (`Draft`, `Indexing`, `Indexed`, `Failed`), indexed at |
-| POST | `/knowledge/documents` | `knowledge.manage` | Text (`title`, `content`, `language`) or PDF (`mediaAssetId`) |
+| POST | `/knowledge/documents` | `knowledge.manage` | Text (`title`, `content`, `language`) or PDF (`mediaAssetId`, `sourceType` `Upload`, no `content`). The asset is your own `Document` (404 `Media.NotFound`) and `Ready` (409 `Media.NotReady`, 422 `Media.Rejected`). No readable text, over 100 pages or 100,000 characters: the document is `Failed` |
 | GET | `/knowledge/documents/{id}` | `knowledge.manage` | With chunk count |
-| PUT | `/knowledge/documents/{id}` | `knowledge.manage` | Re-indexes only when the content hash changes |
+| PUT | `/knowledge/documents/{id}` | `knowledge.manage` | Re-indexes only when the content hash changes. An uploaded document keeps its file (422 `Knowledge.FileNotChangeable`) |
 | DELETE | `/knowledge/documents/{id}` | `knowledge.manage` | Removes its chunks |
 | POST | `/knowledge/documents/{id}/reindex` | `knowledge.manage` | 202; status goes to `Indexing` |
 | POST | `/knowledge/search` | `knowledge.manage` | Test search: query in, ranked chunks with scores out; this gym's chunks only |

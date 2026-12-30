@@ -4,6 +4,7 @@ using Core.Application.Common;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Options;
+using Core.Domain.Identity;
 using Core.Domain.Media;
 
 namespace Core.Application.Features.Media.Commands.CreateMediaUpload;
@@ -25,6 +26,11 @@ public sealed class CreateMediaUploadCommandHandler(
             return Result<MediaUploadDto>.Failure(callerResult.Error);
         var caller = callerResult.Value!;
 
+        // PDFs are only for the knowledge base.
+        var isDocument = request.Kind == MediaKind.Document;
+        if (isDocument && !caller.PermissionNames.Contains(PermissionCatalog.Names.KnowledgeManage))
+            return Result<MediaUploadDto>.Failure(Error.Forbidden("Media.DocumentNotAllowed", "You cannot upload documents."));
+
         // Media never goes to local disk: without R2 there is nowhere to upload to.
         if (!storage.IsAvailable)
             return Result<MediaUploadDto>.Failure(Error.Conflict("Media.StorageNotConfigured", "Media upload is not available: file storage is not set to Cloudflare R2."));
@@ -39,8 +45,8 @@ public sealed class CreateMediaUploadCommandHandler(
             ObjectKey = $"media/{caller.WorkspaceId:N}/{id:N}{ExtensionFor(request.MimeType)}",
             MimeType = request.MimeType.ToLowerInvariant(),
             SizeBytes = request.SizeBytes,
-            Width = request.Width,
-            Height = request.Height,
+            Width = isDocument ? 0 : request.Width,
+            Height = isDocument ? 0 : request.Height,
             DurationSeconds = isVideo ? request.DurationSeconds : null,
         };
 
@@ -58,6 +64,7 @@ public sealed class CreateMediaUploadCommandHandler(
         "image/png" => ".png",
         "video/mp4" => ".mp4",
         "video/quicktime" => ".mov",
+        MediaOptions.DocumentType => ".pdf",
         _ => ".webp",
     };
 }

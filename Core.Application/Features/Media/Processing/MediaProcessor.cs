@@ -13,6 +13,7 @@ public sealed class MediaProcessor(
     IMediaStorage storage,
     IImageProcessor imageProcessor,
     IVideoProcessor videoProcessor,
+    IPdfReader pdfReader,
     IMediaEventPublisher publisher,
     ITenantScope tenantScope,
     IOptions<MediaOptions> options,
@@ -71,9 +72,12 @@ public sealed class MediaProcessor(
         var written = new List<string>();
         try
         {
-            return asset.Kind == MediaKind.Video
-                ? await ProcessVideoAsync(asset, written, cancellationToken)
-                : await ProcessImageAsync(asset, written, cancellationToken);
+            return asset.Kind switch
+            {
+                MediaKind.Video => await ProcessVideoAsync(asset, written, cancellationToken),
+                MediaKind.Document => await ProcessDocumentAsync(asset, written, cancellationToken),
+                _ => await ProcessImageAsync(asset, written, cancellationToken),
+            };
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
@@ -119,6 +123,25 @@ public sealed class MediaProcessor(
 
         return await CompleteAsync(asset,
             new CompletedMedia(key, image.ContentType, image.Content.Length, image.Width, image.Height), written, cancellationToken);
+    }
+
+    /// <summary>A PDF is kept as it is, under a new key the upload URL cannot overwrite.</summary>
+    private async Task<Outcome> ProcessDocumentAsync(MediaAsset asset, List<string> written, CancellationToken cancellationToken)
+    {
+        var content = await storage.DownloadAsync(asset.ObjectKey, _options.MaxDocumentBytes, cancellationToken);
+        if (content is null)
+            return await FailAsync(asset, Missing, cancellationToken);
+        if (content.Length > _options.MaxDocumentBytes)
+            return await FailAsync(asset, TooLarge, cancellationToken);
+        if (!pdfReader.IsPdf(content))
+            return await FailAsync(asset, "The file is not a readable PDF.", cancellationToken);
+
+        var key = NewKey(asset, ".pdf");
+        written.Add(key);
+        await storage.UploadAsync(key, content, MediaOptions.DocumentType, cancellationToken);
+
+        return await CompleteAsync(asset,
+            new CompletedMedia(key, MediaOptions.DocumentType, content.Length, 0, 0), written, cancellationToken);
     }
 
     /// <summary>A video is never held in memory: it goes from storage to a temporary folder and back.</summary>

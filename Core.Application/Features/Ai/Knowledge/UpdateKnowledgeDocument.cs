@@ -10,7 +10,7 @@ using MediatR;
 
 namespace Core.Application.Features.Ai.Knowledge;
 
-/// <summary><c>PUT /knowledge/documents/{id}</c> for text. The controller requires <c>knowledge.manage</c>.</summary>
+/// <summary><c>PUT /knowledge/documents/{id}</c>. The file of an uploaded document cannot be swapped. The controller requires <c>knowledge.manage</c>.</summary>
 [RequiresFeature(FeatureRegistry.Keys.GymAiAssistant)]
 public sealed record UpdateKnowledgeDocumentCommand(Guid Id, UpdateKnowledgeDocumentRequest Document) : ICommand<KnowledgeDocumentDto>;
 
@@ -21,9 +21,7 @@ public sealed class UpdateKnowledgeDocumentCommandValidator : AbstractValidator<
         RuleFor(x => x.Document.Title).NotEmpty().MaximumLength(KnowledgeDocument.TitleMaxLength);
         RuleFor(x => x.Document.Language).Must(l => l is "en" or "ar").WithMessage("Language must be 'en' or 'ar'.");
         RuleFor(x => x.Document.Content).NotEmpty().MaximumLength(CreateKnowledgeDocumentCommandValidator.ContentMaxLength);
-        RuleFor(x => x.Document.SourceType).IsInEnum().NotEqual(KnowledgeSourceType.Upload)
-            .WithMessage("File upload is not supported yet.");
-        RuleFor(x => x.Document.MediaAssetId).Null().WithMessage("File upload is not supported yet.");
+        RuleFor(x => x.Document.SourceType).IsInEnum();
     }
 }
 
@@ -46,6 +44,12 @@ public sealed class UpdateKnowledgeDocumentCommandHandler(
         var document = await repository.FindForChangeAsync(request.Id, cancellationToken);
         if (document is null)
             return Result<KnowledgeDocumentDto>.Failure(KnowledgeErrors.NotFound);
+
+        // Only a document made from a file can stay Upload, and only with that same file.
+        if ((request.Document.SourceType == KnowledgeSourceType.Upload && document.SourceType != KnowledgeSource.Upload)
+            || (request.Document.MediaAssetId is { } assetId && assetId != document.MediaAssetId))
+            return Result<KnowledgeDocumentDto>.Failure(
+                Error.Validation("Knowledge.FileNotChangeable", "Add a new document to use another file."));
 
         // Same text, same hash: the chunks stay as they are.
         var changed = !string.Equals(document.Content, request.Document.Content, StringComparison.Ordinal);
