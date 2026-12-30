@@ -1,4 +1,6 @@
+using Core.Application.Features.Ai.Assistant;
 using Core.Application.Features.Ai.Buddy;
+using Core.Application.Features.Ai.Chat;
 using Core.Application.Features.Ai.Knowledge;
 using Core.Infrastructure.Ai;
 using Microsoft.AspNetCore.DataProtection;
@@ -97,6 +99,9 @@ public static class DependencyInjection
         // Knowledge base indexing (F27).
         services.Configure<OpenRouterOptions>(configuration.GetSection(OpenRouterOptions.SectionName));
         services.AddScoped<IEmbeddingClient, OpenRouterEmbeddingClient>();
+        services.AddScoped<IChatModelClient, OpenRouterChatClient>();
+        services.AddScoped<IAiUsageWriter, AiUsageWriter>();
+        services.AddScoped<IAssistantRepository, AssistantRepository>();
         services.AddScoped<IKnowledgeIndexRepository, KnowledgeIndexRepository>();
         services.AddScoped<IKnowledgeIndexer, KnowledgeIndexer>();
         services.AddScoped<IKnowledgeDocumentRepository, KnowledgeDocumentRepository>();

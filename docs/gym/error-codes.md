@@ -110,3 +110,5 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Report.AlreadyReported` | 409 | M9 | Member | You already reported this. | لقد أبلغت عن هذا من قبل. |
 | `Comeback.CaseNotPending` | 409 | M10 | Staff | This case was already handled. | تمت معالجة هذه الحالة من قبل. |
 | `Assistant.RateLimited` | 429 | M11 | Member | Try again in a minute. | حاول مرة أخرى بعد دقيقة. |
+| `Assistant.ConversationNotFound` | 404 | M11 | Member | This conversation was not found. | لم يتم العثور على هذه المحادثة. |
+| `Assistant.Unavailable` | 503 | M11 | Member | The assistant is not available right now. Try again later. | المساعد غير متاح حالياً. حاول مرة أخرى لاحقاً. |
