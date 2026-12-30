@@ -615,6 +615,31 @@ public sealed class DemoDataSeedTests(PgContainerFixture pg) : IntegrationTestBa
         Assert.Equal(0, second.Created);
     }
 
+    /// <summary>Seed B run on later days adds nothing: the Comeback check-ins do not grow with the date.</summary>
+    [Fact]
+    public async Task Seed_b_comeback_adds_no_check_ins_when_started_on_a_later_day()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        await RunBookingSeedAsync(fresh, Monday);
+        await RunSeedBAsync(fresh, Monday);
+
+        await using (var db = fresh.Open())
+            Assert.True(await db.CheckIns.IgnoreQueryFilters().CountAsync() > 0);
+        int Count(CoreDbContext db) => db.CheckIns.IgnoreQueryFilters().Count();
+        int before;
+        await using (var db = fresh.Open())
+            before = Count(db);
+
+        foreach (var days in new[] { 1, 2, 7 })
+        {
+            await RunSeedBAsync(fresh, Monday.AddDays(days));
+            await using var db = fresh.Open();
+            Assert.Equal(before, Count(db));
+            Assert.Equal(10, await db.ComebackCases.IgnoreQueryFilters().CountAsync());
+        }
+    }
+
     private sealed class CapturingLogger : ILogger
     {
         public List<string> Messages { get; } = [];

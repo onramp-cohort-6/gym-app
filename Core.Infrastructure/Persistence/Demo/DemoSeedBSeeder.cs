@@ -410,6 +410,9 @@ public static class DemoSeedBSeeder
             return id;
         }
 
+        // The dates move with today, so a case that is already stored is never rebuilt: its check-ins would get new ids.
+        var storedCaseUsers = (await db.ComebackCases.IgnoreQueryFilters()
+            .Where(c => c.WorkspaceId == gymId && c.RuleId == rule.Id).Select(c => c.UserId).ToListAsync(cancellationToken)).ToHashSet();
         var returned = new[] { true, true, true, true, true, false, false, false, true, false };
         var cases2 = new List<ComebackCase>();
         var notices = new List<Notification>();
@@ -417,7 +420,7 @@ public static class DemoSeedBSeeder
         for (var i = 0; i < comeback.Count; i++)
         {
             var user = M(comeback[i]);
-            if (!activeIds.Contains(user))
+            if (!activeIds.Contains(user) || storedCaseUsers.Contains(user))
                 continue;
             var holdout = i >= 8;
             var lastDate = today.AddDays(-45 - i);
