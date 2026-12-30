@@ -250,7 +250,11 @@ public sealed class ChatRepository(CoreDbContext dbContext) : IChatRepository
             where storyIds.Contains(p.Id) && p.Type == PostType.Story
             join a in dbContext.MediaAssets.AsNoTracking() on p.MediaAssetId equals (Guid?)a.Id into media
             from a in media.DefaultIfEmpty()
-            select new StoryReplyRow(p.Id, p.AuthorUserId, p.Status, p.ExpiresAt, a.ObjectKey, a.ThumbnailKey, (MediaKind?)a.Kind))
+            // Same rule as the feed: a story its author posted during a stay they left with the content hidden is not live (Hidden).
+            let hiddenByLeave = dbContext.WorkspaceMemberships.Any(w =>
+                w.UserId == p.AuthorUserId && w.WorkspaceId == p.WorkspaceId && w.ContentHiddenAt != null
+                && p.CreatedAt >= w.JoinedAt && p.CreatedAt <= (w.LeftAt ?? w.ContentHiddenAt))
+            select new StoryReplyRow(p.Id, p.AuthorUserId, hiddenByLeave ? PostStatus.Hidden : p.Status, p.ExpiresAt, a.ObjectKey, a.ThumbnailKey, (MediaKind?)a.Kind))
             .ToListAsync(cancellationToken);
 
     public void AddMessage(Message message) => dbContext.Messages.Add(message);

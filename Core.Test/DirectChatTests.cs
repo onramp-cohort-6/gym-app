@@ -72,7 +72,7 @@ public sealed class DirectChatTests(PgContainerFixture pg) : IntegrationTestBase
 
     private async Task<Post> SeedStoryAsync(Guid gymId, Guid authorId, DateTimeOffset expiresAt, PostStatus status = PostStatus.Published)
     {
-        var story = new Post { Id = Guid.NewGuid(), WorkspaceId = gymId, AuthorUserId = authorId, Type = PostType.Story, Status = status, ExpiresAt = expiresAt };
+        var story = new Post { Id = Guid.NewGuid(), WorkspaceId = gymId, AuthorUserId = authorId, Type = PostType.Story, Status = status, ExpiresAt = expiresAt, CreatedAt = DateTimeOffset.UtcNow };
         await using var db = SeedDb();
         db.Posts.Add(story);
         await db.SaveChangesAsync();
@@ -250,5 +250,27 @@ public sealed class DirectChatTests(PgContainerFixture pg) : IntegrationTestBase
         var reply = Assert.Single((await ctx.Sender.Send(new GetMessagesQuery(s.Chat.Id, null, null))).Value!.Items).ReplyToStory;
         Assert.True(reply!.IsExpired);
         Assert.Null(reply.ThumbnailUrl);
+    }
+
+    /// <summary>A story its author posted during a stay they left with the content hidden is not live: a new reply is 404 Story.NotFound and an old reply shows expired with no picture.</summary>
+    [Fact]
+    public async Task A_story_of_an_author_who_left_with_hidden_content_is_not_live()
+    {
+        var s = await SeedPartnersAsync();
+        var story = await SeedStoryAsync(s.Gym.Id, s.B.Id, DateTimeOffset.UtcNow.AddHours(5));
+        await SendAsync(s, s.A, "before they left", story.Id);
+
+        await using (var db = SeedDb())
+            await db.WorkspaceMemberships.IgnoreQueryFilters().Where(w => w.UserId == s.B.Id && w.WorkspaceId == s.Gym.Id)
+                .ExecuteUpdateAsync(u => u
+                    .SetProperty(w => w.LeftAt, DateTimeOffset.UtcNow)
+                    .SetProperty(w => w.ContentHiddenAt, DateTimeOffset.UtcNow));
+
+        await using var ctx = As(s.A.Id, s.A.Email!, workspaceId: s.Gym.Id);
+        var again = await ctx.Sender.Send(new SendMessageCommand(s.Chat.Id, new SendMessageRequest("still there?", story.Id)));
+        Assert.Equal("Story.NotFound", again.Error.Code);
+        var old = (await ctx.Sender.Send(new GetMessagesQuery(s.Chat.Id, null, null))).Value!.Items.Single(m => m.ReplyToStory is not null).ReplyToStory!;
+        Assert.True(old.IsExpired);
+        Assert.Null(old.ThumbnailUrl);
     }
 }
