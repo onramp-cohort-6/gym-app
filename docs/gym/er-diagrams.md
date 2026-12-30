@@ -992,7 +992,7 @@ erDiagram
     uuid Id PK
     uuid WorkspaceId FK
     uuid OwnerUserId FK
-    varchar Kind "Image or Video"
+    varchar Kind "Image, Video or Document (PDF, knowledge base only)"
     varchar Status "Pending, Uploaded, Processing, Ready, Failed"
     varchar ObjectKey "Cloudflare R2 key"
     varchar ThumbnailKey "nullable"

@@ -2,7 +2,8 @@
 
 enum MediaKindValue {
   image("Image"),
-  video("Video");
+  video("Video"),
+  document("Document");
 
   const MediaKindValue(this.value);
   final Object value;
@@ -12,6 +13,7 @@ sealed class MediaKind {
   const MediaKind();
   static const image = MediaKindKnown(MediaKindValue.image);
   static const video = MediaKindKnown(MediaKindValue.video);
+  static const document = MediaKindKnown(MediaKindValue.document);
   factory MediaKind.fromJson(Object? json) {
     if (!(json is String || (json is num && json.isFinite) || json is bool)) {
       throw ArgumentError.value(json, "MediaKind");

@@ -101,7 +101,7 @@ public sealed class MediaProcessingTests(PgContainerFixture pg) : IntegrationTes
 
     private static MediaProcessor Processor(TestContext ctx, FakeStorage storage, Events events, MediaOptions? options = null,
         IVideoProcessor? video = null) =>
-        new(ctx.Get<IMediaAssetRepository>(), storage, ctx.Get<IImageProcessor>(), video ?? new FakeVideo(), events, ctx.Get<ITenantScope>(),
+        new(ctx.Get<IMediaAssetRepository>(), storage, ctx.Get<IImageProcessor>(), video ?? new FakeVideo(), ctx.Get<IPdfReader>(), events, ctx.Get<ITenantScope>(),
             Options.Create(options ?? new MediaOptions { RetryDelaySeconds = 0 }), NullLogger<MediaProcessor>.Instance);
 
     /// <summary>A gym with one member and one image asset whose object holds <paramref name="content"/>.</summary>

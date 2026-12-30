@@ -4862,7 +4862,7 @@ export interface components {
             items: components['schemas']['StoryGroupDto'][]
         }
         /** @enum {unknown} */
-        MediaKind: 'Image' | 'Video'
+        MediaKind: 'Image' | 'Video' | 'Document'
         /** @enum {unknown} */
         MediaStatus: 'Pending' | 'Uploaded' | 'Processing' | 'Ready' | 'Failed'
         MediaStatusDto: {

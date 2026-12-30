@@ -30,6 +30,14 @@ public sealed class MediaOptions
 
     public const int VideoToolRuns = 4;
 
+    public const string DocumentType = "application/pdf";
+
+    /// <summary>Largest PDF file, in bytes (10 MB).</summary>
+    public long MaxDocumentBytes { get; init; } = 10_485_760;
+
+    /// <summary>A longer PDF is stored, but its knowledge document ends as Failed.</summary>
+    public int MaxDocumentPages { get; init; } = 100;
+
     /// <summary>How long the presigned URL works.</summary>
     public int UploadUrlMinutes { get; init; } = 15;
 

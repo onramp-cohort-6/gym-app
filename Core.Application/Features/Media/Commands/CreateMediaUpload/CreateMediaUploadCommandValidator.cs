@@ -20,6 +20,13 @@ public sealed class CreateMediaUploadCommandValidator : AbstractValidator<Create
             RuleFor(x => x.Width).InclusiveBetween(1, media.MaxImageWidth);
             RuleFor(x => x.Height).InclusiveBetween(1, media.MaxImageHeight);
         });
+        // A document has no dimensions: whatever is declared is ignored.
+        When(x => x.Kind == MediaKind.Document, () =>
+        {
+            RuleFor(x => x.MimeType).NotEmpty().Must(t => string.Equals(t, MediaOptions.DocumentType, StringComparison.OrdinalIgnoreCase))
+                .WithMessage("The file type is not allowed. Use PDF.");
+            RuleFor(x => x.SizeBytes).LessThanOrEqualTo(media.MaxDocumentBytes).WithMessage($"The PDF must be at most {media.MaxDocumentBytes} bytes.");
+        });
         When(x => x.Kind == MediaKind.Video, () =>
         {
             RuleFor(x => x.MimeType).NotEmpty().Must(t => media.AllowedVideoTypes.Contains(t, StringComparer.OrdinalIgnoreCase))
