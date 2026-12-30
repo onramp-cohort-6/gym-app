@@ -1,16 +1,28 @@
 # ER diagrams - Gym Community Platform (OnRamp)
 
-Date: 2026-12-19. Version 4.2 (P.5: invite codes, notification switches, comeback rule, review decisions; see "Changes in v4.2"). Version 4.1 (2026-12-07) matched the starter code: Workspace.TimeZone, Workspace.LogoUrl, PushDevices. Status: PROPOSED draft for review, with the foundation below already built (checked against the code on 2026-12-09). Everything not listed as built is still proposed.
+Date: 2026-12-30. Version 4.3 (built status checked against the migrations on 2026-12-30; memberships and accounting moved to V2, see decision 3). Version 4.2 (2026-12-19, P.5: invite codes, notification switches, comeback rule, review decisions; see "Changes in v4.2"). Version 4.1 (2026-12-07) matched the starter code: Workspace.TimeZone, Workspace.LogoUrl, PushDevices. Status: modules 1 and 3 to 11 and gym discovery are built (list below). Module 2 (memberships and accounting), the coach plan tables of module 11 and SaaS billing are not built and stay as drawn here. The as-built table list is `docs/er-diagram.md`.
 
-## Built so far (foundation)
+## Built so far
+Checked against `Core.Infrastructure/Persistence/Migrations` on `development` (2026-12-30).
+
 - Tenancy: `IGymScoped` (`Core.Domain/Common`) and one global query filter on `WorkspaceId` (`Core.Infrastructure/Persistence/TenantQueryFilter.cs`, session workspace from `ITenantScope`; no workspace means no rows).
 - Architecture test: `TenancyArchitectureTests` fails the build when a table is neither `IGymScoped` nor classified (gym explicit, user, global, other).
-- Gym tables (module 1): `GymSettings`, `GymPolicies`, `MemberProfiles`, `GymOpeningHours`, `GymAmenities`, `GymBlocks` (all `IGymScoped`), with the join code and gym discovery endpoints.
-- Gym permissions (14) and the gym roles Manager, Coach, Front desk, Member, seeded by migration `AddGymPermissionsAndRoles`; `dashboard.access` and `knowledge.manage` (Admin and Manager) came with later migrations.
-- `OutboxEvents` (domain outbox, nullable `WorkspaceId`, no FK) and the push delivery handler base class built on it.
-- `MediaAssets` (`IGymScoped`): presigned upload to Cloudflare R2 only; processing to `Ready` is not built.
-- `PushDevices` (starter table) and a nullable `WorkspaceId` on the notification tables.
-- Not built: every other new table of modules 2 to 11 (memberships and accounting, services and booking, check-in and points, challenges, shop, social feed, chat, moderation, the rest of notifications and the Comeback Engine, AI). In module 7 only `MediaAssets` exists, in module 10 only `OutboxEvents`.
+- Module 1, identity, gyms, roles: `GymSettings`, `GymPolicies`, `MemberProfiles` (`AddGymSettingsPoliciesMemberProfile`), the 14 gym permissions and the gym roles Manager, Coach, Front desk, Member (`AddGymPermissionsAndRoles`; `dashboard.access` and `knowledge.manage` came with later migrations), `IdempotencyRecords` (`AddIdempotencyRecords`, `AddIdempotencyLeaseId`), membership status, approval and invite codes (`AddMembershipStatusAndInviteCode`).
+- Gym discovery (M1.21 to M1.23): `GymOpeningHours`, `GymAmenities`, `GymBlocks` and the listing and join source columns (`AddGymListing`, `AddGymHoursAmenities`, `AddJoinSource`, `AddGymBlocks`).
+- Module 3, services and booking: `Spaces`, `SpaceHours`, `Services`, `SessionSeries`, `Sessions`, `Bookings`, `CoachAvailability`, `CoachTimeOff` (`AddBookingTables`, `AddGymBookingCancelWindow`, `AddBookingJobs`).
+- Module 4, check-in, points, badges, leaderboards: `Levels`, `Badges` (`AddLevelsAndBadges`), `CheckIns`, `PointRules`, `PointTransactions`, `MemberPoints`, `UserBadges`, `DoublePointsWindows`, `LeaderboardSnapshots`, `LeaderboardEntries` (`AddCheckInsAndPoints`, `AddPointsJobs`, `AddPointsBadgeCheckJob`).
+- Module 5, challenges: `Challenges`, `ChallengeRewards`, `ChallengeParticipants` (`AddChallengeTables`).
+- Module 6, gym shop: `ShopCategories`, `ShopItems`, `ShopReservations` (`AddShopTables`, `AddShopReservationExpiryJob`).
+- Module 7, social feed: `MediaAssets` (presigned upload to Cloudflare R2; `AddMediaAssets`, `AddMediaProcessing`), `Posts`, `Comments`, `PostLikes`, `CommentLikes`, `StoryViews` (`AddSocialTables`).
+- Module 8, chat and train together: `Conversations`, `ConversationParticipants`, `Messages` (`AddChatAndModerationTables`), `TrainTogetherRequests`, `Partnerships` (`AddTrainTogether`).
+- Module 9, reports and moderation: `ReportCases`, `Reports`, `ModerationActions` (`AddChatAndModerationTables`).
+- Module 10, notifications, outbox, Comeback Engine: `OutboxEvents` (`AddOutboxEvents`; nullable `WorkspaceId`, no FK; the push delivery handler base class is built on it), a nullable `WorkspaceId` on the starter notification tables (`AddNotificationWorkspaceId`), the notification switches on `MemberProfiles` (`AddNotificationSwitches`), the notification entity link (`AddNotificationEntity`), `ComebackRules`, `ComebackCases` (`AddComeback`).
+- Module 11, AI: `KnowledgeDocuments`, `KnowledgeChunks`, `AssistantConversations`, `AssistantMessages`, `AssistantCitations`, `EscalationRequests`, `AiUsageLogs` (`AddAiKnowledgeAssistantTables`, `SizeKnowledgeEmbeddings`), `MemberProfileVectors`, `BuddySuggestions` (`AddBuddyMatching`).
+- `PushDevices` (starter table, `AddPushDevices`).
+- Not built:
+  - Module 2, memberships and accounting (`MembershipPlans`, `MemberSubscriptions`, `Dues`, `PaymentRecords`): V2, see decision 3, #432 and #433. `TurnAccountingOffByDefault` switches `gym.accounting` off.
+  - Module 11 coach plans (`CoachPlans`, `CoachPlanItems`): see #232 and #233.
+  - SaaS billing: V2, see "SaaS billing" below and #665.
 
 ## How to use
 - Open https://mermaid.live , paste ONE diagram block (without the ``` lines).
@@ -447,11 +459,11 @@ erDiagram
 ```
 
 ## Module 2 - Memberships and accounting
-Plans, subscriptions, dues, staff-recorded payments, receipts. PROPOSED, not confirmed.
+Plans, subscriptions, dues, staff-recorded payments, receipts. V2, not built (moved from V1 on 2026-12-24, see decision 3; #432, #433).
 
 ```mermaid
 erDiagram
-  %% MODULE 2 - Memberships and accounting (PROPOSED, accounting v1 not yet confirmed by the team)
+  %% MODULE 2 - Memberships and accounting (V2, not built; see decision 3)
   %% Money is recorded by staff. No payments inside the app.
   %% Linked by UserId, so history stays after a member leaves the gym.
 
@@ -1551,7 +1563,7 @@ erDiagram
 ## Decisions taken (my recommendations, adopted on your request 2026-12-06)
 1. **Attendance** = the member's accepted QR check-in on that day (`Bookings.CheckInId`). Staff can still mark or correct by hand (check-in Method `StaffCorrection`). The scheduling spec doc must be updated to match.
 2. **Buddy session (train together)** = both partners have an accepted check-in in the same gym on the same gym-local day. No new table. A point rule `BuddyDay` gives points once per partnership per day (idempotency key = partnership id + date). The TrainingBuddy badge counts these days.
-3. **Accounting v1 (module 2)** stays in v1 as drawn: plans, subscriptions, dues, payments recorded by staff, receipts. No in-app payments.
+3. **Accounting (module 2) moves to V2** (team decision, 2026-12-24; it stayed in v1 until then). The tables stay as drawn: plans, subscriptions, dues, payments recorded by staff, receipts. No in-app payments. None of them is built in V1, and the migration `TurnAccountingOffByDefault` (#434) switches `gym.accounting` off at platform level, so its pages stay hidden. Tables: #432 and #433.
 4. **Message retention**: v1 keeps all messages. A deleted message keeps its row, and its body is blanked 30 days after deletion. A retention setting per gym is V2.
 5. **.NET version**: the repo targets .NET 11 everywhere (all csproj files and the Docker images, checked). Docs and project notes use .NET 11.
 6. **Gym timezone**: the starter field `Workspace.TimeZone` (IANA id, e.g. Asia/Beirut), required for gyms. Every daily rule (one check-in per day, streaks, leaderboards, comeback days) uses the gym-local date; stored times stay UTC.
