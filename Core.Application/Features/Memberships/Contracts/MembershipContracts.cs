@@ -27,7 +27,8 @@ public sealed record SubscriptionDto(
 
 public sealed record CreateSubscriptionRequest(Guid UserId, Guid PlanId, DateOnly StartsOn, decimal? DiscountAmount);
 
-public sealed record SubscriptionCreatedDto(SubscriptionDto Subscription, DueDto Due);
+/// <summary>A new or renewed subscription and its due. <c>Due</c> is null while <c>gym.accounting</c> is off (#432).</summary>
+public sealed record SubscriptionCreatedDto(SubscriptionDto Subscription, DueDto? Due);
 
 public sealed record DueDto(Guid Id, MemberRef Member, Guid? SubscriptionId, decimal Amount, DateOnly DueOn, DueStatus Status, Guid? PaymentId, string? WaivedReason);
 

@@ -28,7 +28,7 @@ public sealed class SubscriptionsStubsController : ControllerBase
             MembershipSamples.Subscriptions.Where(s => (userId is null || s.Member.UserId == userId) && (status is null || s.Status == status)).ToList(),
             page, pageSize));
 
-    /// <summary>Assign a plan to a member (user, plan, start date, discount); creates the due.</summary>
+    /// <summary>Assign a plan to a member (user, plan, start date, discount); creates the due while gym.accounting is on, else due is null.</summary>
     [HttpPost]
     [Stub]
     [ProducesResponseType<BaseResponse<SubscriptionCreatedDto>>(StatusCodes.Status200OK)]
@@ -66,7 +66,7 @@ public sealed class SubscriptionsStubsController : ControllerBase
     [ProducesResponseType<BaseResponse<SubscriptionDto>>(StatusCodes.Status200OK)]
     public ActionResult<BaseResponse<SubscriptionDto>> Cancel(Guid id) => this.StubOk(Find(id) with { Status = SubscriptionStatus.Cancelled });
 
-    /// <summary>Renew: a new subscription with RenewedFromId, starting the day after the old one ends, and its due.</summary>
+    /// <summary>Renew: a new subscription with RenewedFromId, starting the day after the old one ends; its due follows the same rule as assigning.</summary>
     [HttpPost("{id:guid}/renew")]
     [Stub]
     [ProducesResponseType<BaseResponse<SubscriptionCreatedDto>>(StatusCodes.Status200OK)]

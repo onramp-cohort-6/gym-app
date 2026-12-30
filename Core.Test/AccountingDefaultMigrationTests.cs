@@ -12,28 +12,33 @@ using Xunit;
 namespace Core.Test;
 
 /// <summary>
-/// <c>TurnAccountingOffByDefault</c> on its own database: the shared test database's switch table is emptied by other
-/// tests, so the row a migration writes can only be checked on a database that was just migrated.
+/// <c>TurnAccountingOffByDefault</c> and <c>TurnMembershipsOffByDefault</c> on their own database: the shared test database's
+/// switch table is emptied by other tests, so the rows a migration writes can only be checked on a database that was just migrated.
 /// </summary>
 [Collection("Integration")]
 public sealed class AccountingDefaultMigrationTests(PgContainerFixture pg) : IntegrationTestBase(pg)
 {
     private const string PreMigration = "20261222194556_AddLevelsAndBadges";
+    private const string PreMembershipsMigration = "20261229154603_AddBuddyMatching";
 
-    /// <summary>A fresh database ends with accounting off for the platform and no other switch row for a gym feature.</summary>
+    /// <summary>
+    /// A fresh database ends with accounting and memberships off for the platform and no other switch row for a gym feature.
+    /// </summary>
     [Fact]
-    public async Task A_fresh_database_has_only_accounting_off()
+    public async Task A_fresh_database_has_only_accounting_and_memberships_off()
     {
         await WithDatabaseAsync(async db =>
         {
             await db.GetService<IMigrator>().MigrateAsync();
 
-            var rows = await db.FeatureSwitches.AsNoTracking().Where(x => x.Key.StartsWith("gym.")).ToListAsync();
-            var row = Assert.Single(rows);
-            Assert.Equal(FeatureRegistry.Keys.GymAccounting, row.Key);
-            Assert.Equal(FeatureLevel.Platform, row.Level);
-            Assert.Equal(Guid.Empty, row.ScopeId);
-            Assert.False(row.Enabled);
+            var rows = await db.FeatureSwitches.AsNoTracking().Where(x => x.Key.StartsWith("gym.")).OrderBy(x => x.Key).ToListAsync();
+            Assert.Equal(new[] { FeatureRegistry.Keys.GymAccounting, FeatureRegistry.Keys.GymMemberships }, rows.Select(x => x.Key));
+            Assert.All(rows, row =>
+            {
+                Assert.Equal(FeatureLevel.Platform, row.Level);
+                Assert.Equal(Guid.Empty, row.ScopeId);
+                Assert.False(row.Enabled);
+            });
         });
     }
 
@@ -56,6 +61,30 @@ public sealed class AccountingDefaultMigrationTests(PgContainerFixture pg) : Int
 
             var row = Assert.Single(await db.FeatureSwitches.AsNoTracking()
                 .Where(x => x.Key == FeatureRegistry.Keys.GymAccounting).ToListAsync());
+            Assert.Equal(saved.Id, row.Id);
+            Assert.False(row.Enabled);
+        });
+    }
+
+    /// <summary>A memberships platform row an admin already saved as on is turned off, without adding a second row.</summary>
+    [Fact]
+    public async Task A_saved_memberships_row_is_turned_off()
+    {
+        await WithDatabaseAsync(async db =>
+        {
+            await db.GetService<IMigrator>().MigrateAsync(PreMembershipsMigration);
+            var saved = new FeatureSwitch
+            {
+                Id = Guid.NewGuid(), Key = FeatureRegistry.Keys.GymMemberships, Level = FeatureLevel.Platform,
+                ScopeId = Guid.Empty, Enabled = true, UpdatedAt = DateTimeOffset.UtcNow,
+            };
+            db.FeatureSwitches.Add(saved);
+            await db.SaveChangesAsync();
+
+            await db.GetService<IMigrator>().MigrateAsync();
+
+            var row = Assert.Single(await db.FeatureSwitches.AsNoTracking()
+                .Where(x => x.Key == FeatureRegistry.Keys.GymMemberships).ToListAsync());
             Assert.Equal(saved.Id, row.Id);
             Assert.False(row.Enabled);
         });
