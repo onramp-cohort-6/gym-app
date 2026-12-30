@@ -124,20 +124,20 @@ public sealed class MediaUploadTests(PgContainerFixture pg) : IntegrationTestBas
     [InlineData("application/pdf", 1000, 1080, 1080)]
     [InlineData("image/jpeg", 6_000_000, 1080, 1080)]
     [InlineData("image/jpeg", 1000, 1081, 1080)]
-    [InlineData("image/jpeg", 1000, 1080, 1441)]
+    [InlineData("image/jpeg", 1000, 1080, 1921)]
     [InlineData("image/jpeg", 0, 1080, 1080)]
     public void Declared_values_over_the_limits_are_invalid(string type, long size, int width, int height)
     {
         var validator = new CreateMediaUploadCommandValidator(Options.Create(new MediaOptions()));
 
         Assert.False(validator.Validate(Declare(size, type, width, height)).IsValid);
-        Assert.True(validator.Validate(Declare(1000, "image/png", 1080, 1440)).IsValid);
+        Assert.True(validator.Validate(Declare(1000, "image/png", 1080, 1920)).IsValid);
     }
 
     private static CreateMediaUploadCommand DeclareVideo(int? seconds = 30, long size = 1000, string type = "video/mp4", int w = 1080, int h = 1920) =>
         new(MediaKind.Video, type, size, w, h, seconds);
 
-    /// <summary>Video limits: MP4 or QuickTime, up to 100 MB and 1080x1920, with a duration. Image limits are unchanged.</summary>
+    /// <summary>Video limits: MP4 or QuickTime, up to 100 MB and 1080x1920, with a duration. A video is not accepted as an image type.</summary>
     [Theory]
     [InlineData("video/webm", 1000, 1080, 1920, 30)]
     [InlineData("image/jpeg", 1000, 1080, 1920, 30)]

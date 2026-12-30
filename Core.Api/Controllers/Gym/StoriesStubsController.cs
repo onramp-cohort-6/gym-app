@@ -9,20 +9,13 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Core.Api.Controllers.Gym;
 
-/// <summary>M7 stories (contract "M7 Social feed"). Stubs.</summary>
+/// <summary>M7 story views and viewers (contract "M7 Social feed"). Stubs; the list is in <see cref="StoriesController"/>.</summary>
 [ApiController]
 [Route("api/v1/stories")]
 [Authorize]
 [GymModule(GymModuleTag.M7)]
 public sealed class StoriesStubsController : ControllerBase
 {
-    /// <summary>Active stories grouped by author, unseen first. Any member.</summary>
-    [HttpGet]
-    [Stub]
-    [ProducesResponseType<BaseResponse<ListResponse<StoryGroupDto>>>(StatusCodes.Status200OK)]
-    public ActionResult<BaseResponse<ListResponse<StoryGroupDto>>> GetStories() =>
-        this.StubOk(new ListResponse<StoryGroupDto>(SocialSamples.StoryGroups(SocialSamples.SeenStories)));
-
     /// <summary>Record that the caller viewed a story; idempotent, and the owner's own view is not counted. Any member.</summary>
     [HttpPost("{id:guid}/views")]
     [Stub]

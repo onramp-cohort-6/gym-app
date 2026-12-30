@@ -7,14 +7,19 @@ namespace Core.Application.Features.Social;
 
 internal static class SocialMapping
 {
+    public static MemberRef Author(Guid userId, string? firstName, string? lastName, string? username, string? avatarUrl)
+    {
+        var name = $"{firstName} {lastName}".Trim();
+        return new MemberRef(userId, name.Length > 0 ? name : username ?? string.Empty, avatarUrl);
+    }
+
     public static PostDto ToDto(FeedPostRow r, Func<string, string>? publicUrl)
     {
-        var name = $"{r.FirstName} {r.LastName}".Trim();
         var mediaUrl = publicUrl?.Invoke(r.ObjectKey);
         return new PostDto(
             r.Id,
-            r.Type == DomainPostType.Reel ? PostType.Reel : PostType.Post,
-            new MemberRef(r.AuthorUserId, name.Length > 0 ? name : r.Username ?? string.Empty, r.AvatarUrl),
+            r.Type switch { DomainPostType.Reel => PostType.Reel, DomainPostType.Story => PostType.Story, _ => PostType.Post },
+            Author(r.AuthorUserId, r.FirstName, r.LastName, r.Username, r.AvatarUrl),
             r.Caption,
             r.MediaAssetId,
             mediaUrl,
@@ -30,12 +35,8 @@ internal static class SocialMapping
             r.LikedByMe);
     }
 
-    public static CommentDto ToDto(CommentRow r)
-    {
-        var name = $"{r.FirstName} {r.LastName}".Trim();
-        return new CommentDto(
-            r.Id, r.PostId, r.ParentCommentId,
-            new MemberRef(r.AuthorUserId, name.Length > 0 ? name : r.Username ?? string.Empty, r.AvatarUrl),
-            r.Body, CommentStatus.Published, r.CreatedAt, r.LikeCount, r.ReplyCount, r.LikedByMe);
-    }
+    public static CommentDto ToDto(CommentRow r) => new(
+        r.Id, r.PostId, r.ParentCommentId,
+        Author(r.AuthorUserId, r.FirstName, r.LastName, r.Username, r.AvatarUrl),
+        r.Body, CommentStatus.Published, r.CreatedAt, r.LikeCount, r.ReplyCount, r.LikedByMe);
 }

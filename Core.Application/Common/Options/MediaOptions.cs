@@ -10,9 +10,12 @@ public sealed class MediaOptions
     /// <summary>Largest image file, in bytes (the image processing default of 5 MB).</summary>
     public long MaxImageBytes { get; init; } = 5_242_880;
 
-    /// <summary>Largest declared image: 1080 wide and 1440 tall (the 1080x1440 portrait format).</summary>
+    /// <summary>Largest declared image: 1080 wide and 1920 tall (the 1080x1920 story format).</summary>
     public int MaxImageWidth { get; init; } = 1080;
-    public int MaxImageHeight { get; init; } = 1440;
+    public int MaxImageHeight { get; init; } = 1920;
+
+    /// <summary>Tallest image of a normal post (the 1080x1440 portrait format).</summary>
+    public int MaxPostImageHeight { get; init; } = 1440;
 
     public string[] AllowedVideoTypes { get; init; } = ["video/mp4", "video/quicktime"];
 
