@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Core.Application.Common.Interfaces.Repositories;
 using Core.Domain.Bookings;
 using Core.Domain.CheckIns;
+using Core.Domain.Comeback;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Domain.Moderation;
@@ -14,7 +15,8 @@ public sealed class GymDashboardRepository(
     ILogger<GymDashboardRepository> logger) : IGymDashboardRepository
 {
     public async Task<GymDashboardCounts> GetCountsAsync(
-        Guid workspaceId, DateOnly today, DateTimeOffset dayStartUtc, DateTimeOffset dayEndUtc, CancellationToken cancellationToken = default)
+        Guid workspaceId, DateOnly today, DateTimeOffset dayStartUtc, DateTimeOffset dayEndUtc, bool includeComeback,
+        CancellationToken cancellationToken = default)
     {
         try
         {
@@ -38,7 +40,19 @@ public sealed class GymDashboardRepository(
                 r => r.WorkspaceId == workspaceId && (r.Status == ReportCaseStatus.Open || r.Status == ReportCaseStatus.InReview),
                 cancellationToken);
 
-            return new GymDashboardCounts(members, checkIns, bookings, openReports);
+            int returned = 0, tracking = 0;
+            if (includeComeback)
+            {
+                // Only approved cases are results: a case that returned while still waiting for approval has no ApprovedAt.
+                var approved = dbContext.ComebackCases.Where(c => c.WorkspaceId == workspaceId && c.ApprovedAt != null);
+                returned = await approved.CountAsync(c => c.Status == ComebackCaseStatus.Returned, cancellationToken);
+                tracking = await approved.CountAsync(
+                    c => c.Status == ComebackCaseStatus.Approved || c.Status == ComebackCaseStatus.Sent
+                        || c.Status == ComebackCaseStatus.Tracking,
+                    cancellationToken);
+            }
+
+            return new GymDashboardCounts(members, checkIns, bookings, openReports, returned, tracking);
         }
         catch (Exception ex)
         {

@@ -1,9 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Core.Application.Common.Features;
 using Core.Application.Common.GymTime;
 using Core.Application.Features.Gyms.Contracts;
 using Core.Application.Features.Gyms.Queries.GetGymDashboard;
 using Core.Domain.Bookings;
 using Core.Domain.CheckIns;
+using Core.Domain.Comeback;
+using Core.Domain.Features;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Domain.Moderation;
@@ -104,6 +107,24 @@ public sealed class GymDashboardTests(PgContainerFixture pg) : IntegrationTestBa
         await db.SaveChangesAsync();
     }
 
+    /// <summary>One case per status, each for its own member; the approved ones carry <c>ApprovedAt</c>.</summary>
+    private async Task AddComebackCasesAsync(Workspace gym, params (ComebackCaseStatus Status, bool Approved)[] cases)
+    {
+        var rule = new ComebackRule { Id = Guid.NewGuid(), WorkspaceId = gym.Id, Name = "Away", MessageTemplate = "We miss you" };
+        var rows = new List<ComebackCase>();
+        foreach (var (status, approved) in cases)
+            rows.Add(new ComebackCase
+            {
+                Id = Guid.NewGuid(), WorkspaceId = gym.Id, UserId = (await AddUserAsync(gym, GymRoles.MemberId)).Id, RuleId = rule.Id,
+                DetectedAt = DateTimeOffset.UtcNow.AddDays(-20), LastCheckInDate = GymTime.Today(DateTimeOffset.UtcNow, GymZone).AddDays(-40),
+                Status = status, ApprovedAt = approved ? DateTimeOffset.UtcNow.AddDays(-19) : null,
+            });
+        await using var db = SeedDb();
+        db.ComebackRules.Add(rule);
+        db.ComebackCases.AddRange(rows);
+        await db.SaveChangesAsync();
+    }
+
     private async Task<GymDashboardDto> GetAsync(User caller, Workspace gym)
     {
         await using var ctx = As(caller.Id, caller.Email!, workspaceId: gym.Id);
@@ -114,7 +135,7 @@ public sealed class GymDashboardTests(PgContainerFixture pg) : IntegrationTestBa
 
     /// <summary>
     /// Only Active, not-left memberships with the Member role, accepted check-ins of today, place-holding bookings of
-    /// non-cancelled sessions and Open or InReview cases are counted; the unbuilt tiles are 0.
+    /// non-cancelled sessions and Open or InReview cases are counted; dues and comeback are 0 with no rows.
     /// </summary>
     [Fact]
     public async Task Counts_members_check_ins_bookings_and_open_reports()
@@ -195,6 +216,48 @@ public sealed class GymDashboardTests(PgContainerFixture pg) : IntegrationTestBa
 
         Assert.Equal(1, dashboard.CheckInsToday);
         Assert.Equal(2, dashboard.BookingsToday);
+    }
+
+    /// <summary>
+    /// Returned counts approved cases that came back; Tracking counts approved cases still Approved, Sent or Tracking. Pending,
+    /// Rejected, NotReturned, a return before approval and another gym's cases are not counted.
+    /// </summary>
+    [Fact]
+    public async Task Counts_approved_comeback_cases()
+    {
+        var gym = await AddWorkspaceAsync();
+        var staff = await AddUserAsync(gym, AdminRoleId);
+        await AddComebackCasesAsync(gym,
+            (ComebackCaseStatus.Returned, true), (ComebackCaseStatus.Returned, true), (ComebackCaseStatus.Returned, false),
+            (ComebackCaseStatus.Approved, true), (ComebackCaseStatus.Sent, true), (ComebackCaseStatus.Tracking, true),
+            (ComebackCaseStatus.PendingApproval, false), (ComebackCaseStatus.Rejected, false), (ComebackCaseStatus.NotReturned, true));
+        await AddComebackCasesAsync(await AddWorkspaceAsync(), (ComebackCaseStatus.Returned, true), (ComebackCaseStatus.Tracking, true));
+
+        var dashboard = await GetAsync(staff, gym);
+
+        Assert.Equal((2, 3), (dashboard.ComebackReturned, dashboard.ComebackTracking));
+    }
+
+    /// <summary>With <c>gym.comeback</c> switched off for the gym, both comeback tiles are 0 although cases exist.</summary>
+    [Fact]
+    public async Task Comeback_tiles_are_zero_while_the_feature_is_off()
+    {
+        var gym = await AddWorkspaceAsync();
+        var staff = await AddUserAsync(gym, AdminRoleId);
+        await AddComebackCasesAsync(gym, (ComebackCaseStatus.Returned, true), (ComebackCaseStatus.Tracking, true));
+        await using (var db = SeedDb())
+        {
+            db.FeatureSwitches.Add(new FeatureSwitch
+            {
+                Id = Guid.NewGuid(), Key = FeatureRegistry.Keys.GymComeback, Level = FeatureLevel.Organisation, ScopeId = gym.Id,
+                Enabled = false, UpdatedAt = DateTimeOffset.UtcNow,
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var dashboard = await GetAsync(staff, gym);
+
+        Assert.Equal((0, 0), (dashboard.ComebackReturned, dashboard.ComebackTracking));
     }
 
     /// <summary>Another gym's members, check-ins, bookings and report cases are never counted.</summary>
