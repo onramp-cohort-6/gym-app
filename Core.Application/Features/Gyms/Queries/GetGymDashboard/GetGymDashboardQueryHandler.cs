@@ -1,5 +1,6 @@
 using MediatR;
 using Core.Application.Common;
+using Core.Application.Common.Features;
 using Core.Application.Common.GymTime;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Interfaces.Repositories;
@@ -12,6 +13,7 @@ public sealed class GetGymDashboardQueryHandler(
     ICallerContextService callerContextService,
     IWorkspaceRepository workspaceRepository,
     IGymTimeZoneProvider gymTimeZoneProvider,
+    IFeatureGate featureGate,
     IGymDashboardRepository dashboardRepository) : IRequestHandler<GetGymDashboardQuery, Result<GymDashboardDto>>
 {
     public async Task<Result<GymDashboardDto>> Handle(GetGymDashboardQuery request, CancellationToken cancellationToken)
@@ -35,9 +37,10 @@ public sealed class GetGymDashboardQueryHandler(
 
         var today = GymTime.Today(DateTimeOffset.UtcNow, zone.Value!);
         var (startUtc, endUtc) = GymTime.LocalDayRangeUtc(today, zone.Value!);
-        var counts = await dashboardRepository.GetCountsAsync(caller.WorkspaceId, today, startUtc, endUtc, cancellationToken);
+        var comeback = await featureGate.IsWorkspaceEnabledAsync(FeatureRegistry.Keys.GymComeback, caller.WorkspaceId, cancellationToken);
+        var counts = await dashboardRepository.GetCountsAsync(caller.WorkspaceId, today, startUtc, endUtc, comeback, cancellationToken);
 
         return Result<GymDashboardDto>.Success(new GymDashboardDto(
-            counts.Members, counts.CheckIns, counts.Bookings, OverdueDues: 0, counts.OpenReports, ComebackReturned: 0, ComebackTracking: 0));
+            counts.Members, counts.CheckIns, counts.Bookings, OverdueDues: 0, counts.OpenReports, counts.ComebackReturned, counts.ComebackTracking));
     }
 }
