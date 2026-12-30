@@ -35,7 +35,8 @@ class _JoinGymPendingPageState extends ConsumerState<JoinGymPendingPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final gym = ref.watch(pendingGymProvider);
+    final gym =
+        ref.watch(waitingGymProvider).value ?? ref.watch(pendingGymProvider);
     final isRejected = gym?.isRejected ?? false;
     final logo = gym?.logoUrl;
     return Scaffold(

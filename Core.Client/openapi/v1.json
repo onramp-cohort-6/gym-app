@@ -8724,8 +8724,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/buddy-suggestions/{id}/dismiss": {
@@ -8771,10 +8770,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Buddy.NotFound"
         ]
       }
     },
@@ -32618,7 +32613,8 @@
         "required": [
           "pendingBookings",
           "openReservations",
-          "todaysCheckIns"
+          "todaysCheckIns",
+          "pendingJoinRequests"
         ],
         "type": "object",
         "properties": {
@@ -32637,6 +32633,13 @@
             "format": "int32"
           },
           "todaysCheckIns": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "pendingJoinRequests": {
             "type": [
               "null",
               "integer"

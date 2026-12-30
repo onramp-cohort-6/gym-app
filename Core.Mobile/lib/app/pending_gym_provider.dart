@@ -13,7 +13,7 @@ class PendingGym {
   /// The gym id `POST /gyms/join` answered.
   final String gymId;
 
-  /// The join answer has no name and the app has no preview step, so this is null until the gym list shows it.
+  /// The join answer has no name, so this is null until the waiting screen reads it from the member's join requests.
   final String? name;
   final String? logoUrl;
 

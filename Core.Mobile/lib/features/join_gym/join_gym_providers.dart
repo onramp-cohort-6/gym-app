@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/app/pending_gym_provider.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/gym_directory/join_requests_providers.dart';
 import 'package:gymhive/features/join_gym/join_gym_models.dart';
 import 'package:gymhive/features/join_gym/join_gym_repository.dart';
 import 'package:gymhive/infrastructure/api/auth_api.dart';
@@ -179,3 +180,29 @@ void leaveRejectedRequest(WidgetRef ref) {
         ),
       );
 }
+
+/// The gym the waiting screen shows. It is the one in memory when that has a
+/// name. A restart, or a join that answered only the gym id, leaves the name and
+/// logo out, so they are read from `GET /me/join-requests`. If that fails or
+/// finds nothing, the screen shows without them.
+final waitingGymProvider = FutureProvider.autoDispose<PendingGym?>((ref) async {
+  final gym = ref.watch(pendingGymProvider);
+  if (gym?.name != null) return gym;
+  try {
+    final requests = await ref.watch(joinRequestRepositoryProvider).mine();
+    // Newest first. With a known gym, its own request; else the latest one.
+    for (final request in requests) {
+      if (gym == null || request.gymId == gym.gymId) {
+        return PendingGym(
+          gymId: request.gymId,
+          name: request.gymName,
+          logoUrl: request.logoUrl,
+          isRejected: gym?.isRejected ?? false,
+        );
+      }
+    }
+  } on Object {
+    // No name and logo: the plain waiting screen.
+  }
+  return gym;
+}, retry: (_, _) => null);

@@ -22,6 +22,11 @@ public sealed record PartnerTargetRow(Guid UserId, bool LookingForPartner);
 public sealed record PartnerRequestLink(
     Guid RequesterUserId, Guid TargetUserId, TrainTogetherStatus Status, DateTimeOffset ExpiresAt, DateTimeOffset? RespondedAt);
 
+/// <summary>One partnership of the caller with the other person's name fields.</summary>
+public sealed record PartnershipRow(
+    Guid Id, Guid PartnerUserId, string? FirstName, string? LastName, string? Username, string? AvatarUrl,
+    PartnershipState Status, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, Guid ConversationId);
+
 /// <summary>Train-together reads and writes for the session gym (the gym filter applies to every query).</summary>
 public interface IPartnerRepository
 {
@@ -69,4 +74,16 @@ public interface IPartnerRepository
     /// the request was answered or expired first, or the pair already trains together (nothing is saved then).
     /// </summary>
     Task<Partnership?> TryAcceptAsync(TrainTogetherRequest request, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>A partnership of the session gym (read only), or null for an unknown or another gym's id.</summary>
+    Task<Partnership?> GetPartnershipAsync(Guid partnershipId, CancellationToken cancellationToken = default);
+
+    /// <summary>My partnerships, Active first, then by start time (newest first).</summary>
+    Task<List<PartnershipRow>> ListPartnershipsAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Ends an Active partnership and makes its chat read-only in ONE transaction. False when it had already ended
+    /// (a parallel end won); the history of the chat is untouched.
+    /// </summary>
+    Task<bool> TryEndAsync(Partnership partnership, Guid endedByUserId, DateTimeOffset now, CancellationToken cancellationToken = default);
 }

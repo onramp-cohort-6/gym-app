@@ -5,12 +5,15 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/app/session_provider.dart';
+import 'package:gymhive/features/gym_directory/join_requests_providers.dart';
+import 'package:gymhive/features/gym_directory/join_requests_repository.dart';
 import 'package:gymhive/features/join_gym/join_gym_models.dart';
 import 'package:gymhive/features/join_gym/join_gym_providers.dart';
 import 'package:gymhive/features/join_gym/join_gym_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_join_gym_repository.dart';
+import 'support/fake_join_request_repository.dart';
 
 /// Pumps the app for a signed-in member who has no gym yet.
 Future<ProviderContainer> pumpNoGym(
@@ -19,10 +22,14 @@ Future<ProviderContainer> pumpNoGym(
   MembershipStatus status = MembershipStatus.none,
   JoinGymRepository? repository,
   bool approvalCheck = true,
+  JoinRequestRepository? requests,
 }) async {
   final container = ProviderContainer(
     overrides: [
       approvalCheckAvailableProvider.overrideWithValue(approvalCheck),
+      joinRequestRepositoryProvider.overrideWithValue(
+        requests ?? FakeJoinRequestRepository(latency: Duration.zero),
+      ),
       joinGymRepositoryProvider.overrideWithValue(
         repository ?? FakeJoinGymRepository(latency: Duration.zero),
       ),
@@ -177,6 +184,33 @@ void main() {
       find.text('Not approved yet. We will let you know.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the waiting screen loads the gym name when none is in memory', (
+    tester,
+  ) async {
+    // After a restart the session says pending but nothing is in memory.
+    await pumpNoGym(
+      tester,
+      status: MembershipStatus.pending,
+      requests: FakeJoinRequestRepository(
+        latency: Duration.zero,
+        requests: [FakeJoinRequestRepository.sampleCodeRequest],
+      ),
+    );
+    expect(find.text('Demo Gym (approval)'), findsWidgets);
+    expect(
+      find.textContaining('Staff at Demo Gym (approval) will review'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the waiting screen still shows when the name cannot load', (
+    tester,
+  ) async {
+    await pumpNoGym(tester, status: MembershipStatus.pending);
+    expect(find.text('Your request was sent'), findsOneWidget);
+    expect(find.text('Demo Gym (approval)'), findsNothing);
   });
 
   testWidgets('the code is upper-cased and the allowed characters are named', (

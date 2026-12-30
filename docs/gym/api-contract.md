@@ -559,7 +559,7 @@ Feature key: none.
 
 | Method | Route | Who | Request | Response | Errors |
 |---|---|---|---|---|---|
-| GET | `/staff/shortcuts` | `bookings.manage`, `shop.fulfil` or `checkin.manage` | | pendingBookings, openReservations, todaysCheckIns (counts; null without that permission) | |
+| GET | `/staff/shortcuts` | `bookings.manage`, `shop.fulfil` or `checkin.manage` | | pendingBookings, openReservations, todaysCheckIns, pendingJoinRequests (counts; null without that permission; the join requests count needs `checkin.manage`, its list is `GET /gyms/mine/join-requests`) | 403 `Staff.NoShortcuts`, 403 `Gym.NotAGym` |
 | GET | `/gyms/mine/members/{userId}/profile` | member | | userId, displayName, avatarUrl, bio, goals, experienceLevel, preferredTimes, lookingForPartner, level, badges[], isPartner, conversationId (partners only) | 404 `Member.NotFound` |
 
 ### M8 Train together (F23)

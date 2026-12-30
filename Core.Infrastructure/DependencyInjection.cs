@@ -1,3 +1,4 @@
+using Core.Application.Features.Ai.Buddy;
 using Core.Application.Features.Ai.Knowledge;
 using Core.Infrastructure.Ai;
 using Microsoft.AspNetCore.DataProtection;
@@ -53,6 +54,7 @@ public static class DependencyInjection
         services.AddScoped<IGymBlockRepository, GymBlockRepository>();
         services.AddScoped<IGymDashboardRepository, GymDashboardRepository>();
         services.AddScoped<Core.Application.Features.Ai.Usage.IAiUsageRepository, AiUsageRepository>();
+        services.AddScoped<IStaffShortcutsRepository, StaffShortcutsRepository>();
         services.AddScoped<IMemberProfileRepository, MemberProfileRepository>();
         services.AddScoped<IGymServiceRepository, GymServiceRepository>();
         services.AddScoped<ICheckInRepository, CheckInRepository>();
@@ -60,6 +62,8 @@ public static class DependencyInjection
         services.AddScoped<ISpaceRepository, SpaceRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
         services.AddScoped<IPartnerRepository, PartnerRepository>();
+        services.AddScoped<IBuddyRepository, BuddyRepository>();
+        services.AddScoped<IBuddyExplainer, UnavailableBuddyExplainer>();
         // Defaults for hosts without SignalR; Core.Api's Program.cs replaces them with the hub versions.
         services.AddScoped<IChatEventPublisher, NullChatEventPublisher>();
         services.AddScoped<IGymGroupEviction, NullGymGroupEviction>();
