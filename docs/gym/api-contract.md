@@ -28,7 +28,7 @@ Status: P.6A skeleton (2026-12-17). Ali owns this file (F19) and its follow-up i
 | Tag | Feature key | Owner |
 |---|---|---|
 | M1 Identity and gyms | (none) | Yasser, Ali (gym admin) |
-| M2 Memberships and accounting | `gym.accounting` | Ali |
+| M2 Memberships and accounting | `gym.memberships` (plans and subscriptions), `gym.accounting` (dues, payments, receipts) | Ali |
 | M3 Services and booking | `gym.services` | Yasser |
 | M4 Check-in, points, badges, leaderboards | `gym.checkIn` | Layla |
 | M5 Challenges | `gym.challenges` | Ali |
@@ -60,7 +60,7 @@ permission (the platform admin keeps theirs). Routes that check the kind themsel
 | PUT | `/gyms/mine/settings` | gym admin | Same fields; every field required: a missing `joinRequiresApproval` is a 422 `Validation.Failed` and changes nothing (never read as false); radius 25 to 1000 m (422 `GymSettings.RadiusOutOfRange`); booking cancel window 0 to 168 h, partner request expiry 1 to 30 days, decline wait 0 to 90 days |
 | POST | `/gyms/mine/join-code/regenerate` | gym admin | Existing |
 | GET | `/gyms/mine/members` | `users.read` | Offset page; `search`, `status` (Pending, Active, Rejected, Left; ER v4.2 `WorkspaceMemberships.Status`), `role`. Row: name, avatar, role, points, last visit, subscription status. Default `status` is Active; `search` matches name, username and member number; ordered by name. Subscription status stays null until the membership tables (M2) exist; last visit is the newest accepted check-in. 403 `Gym.NotAGym` in a Personal workspace |
-| GET | `/gyms/mine/members/{userId}` | `users.read` | Profile, points, level, last visit, current subscription, open dues (subscription null and dues empty until the membership tables (M2) exist). Any status; a user with no membership in this gym is 404 `Member.NotFound`; 403 `Gym.NotAGym` in a Personal workspace |
+| GET | `/gyms/mine/members/{userId}` | `users.read` | Profile, points, level, last visit, current subscription, open dues (subscription null and dues empty until the membership tables (M2) exist; afterwards the subscription follows `gym.memberships` and the dues `gym.accounting`). Any status; a user with no membership in this gym is 404 `Member.NotFound`; 403 `Gym.NotAGym` in a Personal workspace |
 | GET | `/gyms/mine/members/lookup` | `users.read`, `checkin.manage` or `payments.record` | `search` (min 2 chars, else 422 `Validation.Failed`; wildcards are literal), max 20 results, Active members of this gym only, ordered by name. Returns only id, name, photo and member number, so Front desk can find a member without `users.read`. A person with none of the three permissions gets 403 |
 | GET | `/gyms/mine/join-requests` | `checkin.manage` | Join approval (ER v4.2, built in M1.17-C): with `GymSettings.JoinRequiresApproval` on, a join waits here. Offset page; `status` (Pending, Rejected; default Pending). Row: userId, displayName, avatarUrl, requestedAt, status, referredByName? (the member whose invite code was used), decidedAt?, decidedByName?, isBlocked (see "M1 Gym discovery"). Its own route with `checkin.manage` (Admin, Manager, Front desk), because Front desk has no `users.read` for the members list 422 `JoinRequests.StatusInvalid` when `status` is Active or Left |
 | POST | `/gyms/mine/members/{userId}/approve` | `checkin.manage` | Approves a Pending join: status Active, sets `ApprovedByUserId` and `ApprovedAt`. Returns userId, status, decidedAt. 404 `Member.NotFound`, 409 `Member.NotPending` |
@@ -74,6 +74,11 @@ Staff invites, roles and per-gym feature switches use the existing workspace mem
 
 ### M2 Memberships and accounting (F14)
 
+Feature keys: `gym.memberships` for the plan and subscription routes and the plan part of `/me/membership`; `gym.accounting` for dues, payments and receipts. Decided on #432 (2026-12-30), so a gym can use plans before it records money.
+
+- Both keys start off until the module 2 tables ship in V2 (`gym.accounting` through the `TurnAccountingOffByDefault` migration). A platform admin can turn `gym.memberships` on alone.
+- **The due is optional.** Assigning or renewing a subscription creates its due only while `gym.accounting` is on. Otherwise no due is written and `SubscriptionCreatedDto.due` is null. Turning `gym.accounting` on later does not create dues for subscriptions sold before.
+
 | Method | Route | Who | Notes |
 |---|---|---|---|
 | GET | `/membership-plans` | member | Active plans; `memberships.manage` also sees archived ones |
@@ -81,17 +86,17 @@ Staff invites, roles and per-gym feature switches use the existing workspace mem
 | PUT | `/membership-plans/{id}` | `memberships.manage` | Price changes never touch sold subscriptions |
 | POST | `/membership-plans/{id}/archive` | `memberships.manage` | Sets `IsActive` false; no delete |
 | GET | `/subscriptions` | `memberships.manage` | Offset page; `userId`, `status` (`Active`, `Frozen`, `Expired`, `Cancelled`) |
-| POST | `/subscriptions` | `memberships.manage` | Assign: user, plan, start date, discount. Creates the due |
+| POST | `/subscriptions` | `memberships.manage` | Assign: user, plan, start date, discount. Creates the due while `gym.accounting` is on; `due` is null otherwise |
 | POST | `/subscriptions/{id}/freeze` | `memberships.manage` | 409 `Subscription.NotActive` |
 | POST | `/subscriptions/{id}/unfreeze` | `memberships.manage` | Moves the end date by the frozen days |
 | POST | `/subscriptions/{id}/cancel` | `memberships.manage` | |
-| POST | `/subscriptions/{id}/renew` | `memberships.manage` | New subscription with `RenewedFromId` |
+| POST | `/subscriptions/{id}/renew` | `memberships.manage` | New subscription with `RenewedFromId`. Its due follows the same rule as assigning |
 | GET | `/dues` | `memberships.manage` | Offset page; `status` (`Open`, `Paid`, `Overdue`, `Waived`), `userId` |
 | POST | `/dues/{id}/waive` | `memberships.manage` | Reason required |
 | POST | `/payments` | `payments.record` | Amount, method, kind, due ids; closes the dues it pays, returns the receipt number. `Idempotency-Key` header |
 | GET | `/payments` | `payments.record` | Offset page; `userId`, date range |
 | GET | `/payments/{id}/receipt` | `payments.record` or the paying member | Printable receipt data, numbered per gym |
-| GET | `/me/membership` | member | Current plan, end date, open dues, recent receipts |
+| GET | `/me/membership` | member | `gym.memberships`: current plan, end date. Open dues and recent receipts are empty while `gym.accounting` is off |
 
 ### M5 Challenges (F15)
 
