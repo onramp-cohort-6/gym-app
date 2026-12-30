@@ -22,6 +22,7 @@ public sealed class RecordStoryViewCommandHandler(
         if (story is null || story.Type != PostType.Story)
             return Result.Failure(Error.NotFound("Post.NotFound", "Post not found."));
 
+        // The owner's own view is not recorded or counted; the call still succeeds.
         if (story.AuthorUserId != membership.Value!.UserId)
             await postRepository.AddViewAsync(membership.Value.WorkspaceId, story.Id, membership.Value.UserId, cancellationToken);
 
