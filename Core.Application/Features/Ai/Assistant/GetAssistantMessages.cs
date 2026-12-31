@@ -6,6 +6,7 @@ using Core.Application.Common.Interfaces.Repositories;
 using Core.Application.Common.Paging;
 using Core.Application.Features.Ai.Contracts;
 using Core.Application.Features.Gyms.MyProfile;
+using FluentValidation;
 using MediatR;
 
 namespace Core.Application.Features.Ai.Assistant;
@@ -42,5 +43,15 @@ public sealed class GetAssistantMessagesQueryHandler(
         var next = rows.Count > take ? CursorCodec.Encode(page[^1].CreatedAt, page[^1].Id) : null;
         return Result<CursorPage<AssistantMessageDto>>.Success(
             new CursorPage<AssistantMessageDto>(page.Select(m => AssistantMapping.ToDto(m, citations)).ToList(), next));
+    }
+}
+
+public sealed class GetAssistantMessagesQueryValidator : AbstractValidator<GetAssistantMessagesQuery>
+{
+    public GetAssistantMessagesQueryValidator()
+    {
+        RuleFor(x => x.Cursor)
+            .Must(cursor => string.IsNullOrEmpty(cursor) || CursorCodec.TryDecode(cursor, out _, out _))
+            .WithMessage("The cursor is not valid.");
     }
 }

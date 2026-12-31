@@ -34,7 +34,7 @@ internal static class AssistantMapping
             .ToList();
 
         // Only an answer of the assistant can be doubted; a question or a staff reply cannot.
-        var canEscalate = message.Role == AssistantMessageRole.Assistant && AssistantAnswering.IsLowConfidence(message.TopScore, own.Count);
+        var canEscalate = message.Role == AssistantMessageRole.Assistant && AssistantAnswering.IsLowConfidence(message.TopScore);
         return new AssistantMessageDto(message.Id, ToContract(message.Role), message.Content, message.CreatedAt, own, canEscalate);
     }
 }

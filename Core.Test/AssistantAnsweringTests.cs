@@ -42,11 +42,12 @@ public sealed class AssistantAnsweringTests
         Assert.Empty(AssistantAnswering.Fuse([]));
     }
 
-    /// <summary>A weak vector match that shares a word is still a source.</summary>
+    /// <summary>A shared word alone (a stop word like "the") does not make a source; only the similarity floor does.</summary>
     [Fact]
-    public void A_shared_word_makes_a_source_even_with_a_low_similarity()
+    public void A_shared_word_alone_is_not_a_source()
     {
-        Assert.Single(AssistantAnswering.Fuse([Match("w", vector: 0.05, text: 0.2)]));
+        Assert.Empty(AssistantAnswering.Fuse([Match("w", vector: 0.05, text: 0.2)]));
+        Assert.Single(AssistantAnswering.Fuse([Match("v", vector: AssistantAnswering.RelevanceFloor, text: 0)]));
     }
 
     /// <summary>Numbers outside 1..count, zero and numbers too large for an int are removed; valid ones are listed once, in order.</summary>
@@ -56,6 +57,16 @@ public sealed class AssistantAnsweringTests
     [InlineData("Free [0] [3].", 3, "Free [3].", new[] { 3 }, 1)]
     [InlineData("Huge [99999999999999999999].", 3, "Huge.", new int[0], 1)]
     [InlineData("No markers at all.", 3, "No markers at all.", new int[0], 0)]
+    [InlineData("Both [1, 9].", 2, "Both [1].", new[] { 1 }, 1)]
+    [InlineData("Both [1,2].", 2, "Both [1][2].", new[] { 1, 2 }, 0)]
+    [InlineData("Range [1-9].", 2, "Range [1][2].", new[] { 1, 2 }, 1)]
+    [InlineData("Range [2-1].", 2, "Range.", new int[0], 1)]
+    [InlineData("Word [Source 9].", 2, "Word.", new int[0], 1)]
+    [InlineData("Word [Source 2].", 2, "Word [2].", new[] { 2 }, 0)]
+    [InlineData("Mixed [1; 2, 3].", 2, "Mixed [1][2].", new[] { 1, 2 }, 1)]
+    [InlineData("Arabic [\u0661] and [\u0662, \u0669].", 2, "Arabic [1] and [2].", new[] { 1, 2 }, 1)]
+    [InlineData("Persian [\u06F1].", 2, "Persian [1].", new[] { 1 }, 0)]
+    [InlineData("Not a citation [optional] stays.", 2, "Not a citation [optional] stays.", new int[0], 0)]
     public void Citations_outside_the_retrieved_set_are_rejected(string text, int sources, string expected, int[] cited, int rejected)
     {
         var result = AssistantAnswering.CheckCitations(text, sources);
@@ -65,14 +76,13 @@ public sealed class AssistantAnsweringTests
         Assert.Equal(rejected, result.Rejected);
     }
 
-    /// <summary>Low confidence: no score, a score under the threshold, or no citation.</summary>
+    /// <summary>Low confidence: no score (the answer cited nothing) or a score under the threshold.</summary>
     [Theory]
-    [InlineData(null, 1, true)]
-    [InlineData(0.30, 1, true)]
-    [InlineData(0.80, 0, true)]
-    [InlineData(0.80, 2, false)]
-    public void Low_confidence_rule(double? score, int citations, bool expected) =>
-        Assert.Equal(expected, AssistantAnswering.IsLowConfidence(score is null ? null : (decimal)score, citations));
+    [InlineData(null, true)]
+    [InlineData(0.30, true)]
+    [InlineData(0.80, false)]
+    public void Low_confidence_rule(double? score, bool expected) =>
+        Assert.Equal(expected, AssistantAnswering.IsLowConfidence(score is null ? null : (decimal)score));
 
     /// <summary>Snippets and titles are one line and cut at their length.</summary>
     [Fact]

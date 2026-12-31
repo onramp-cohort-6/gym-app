@@ -110,7 +110,8 @@ public sealed class SendAssistantMessageCommandHandler(
 
             answerText = checkedAnswer.Text;
             cited = checkedAnswer.Cited;
-            topScore = (decimal)sources.Max(s => s.VectorScore);
+            // The best similarity among the sources the answer really cites; null when it cites none (low confidence).
+            topScore = cited.Count == 0 ? null : (decimal)cited.Max(rank => sources[rank - 1].VectorScore);
             model = chat.Model;
             promptTokens = response.PromptTokens;
             completionTokens = response.CompletionTokens;
