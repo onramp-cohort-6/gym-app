@@ -2,9 +2,12 @@ using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Core.Application.Common.Interfaces;
 using Core.Application.Common.Options;
 using Core.Application.Common.Validation;
+using Core.Application.Features.Ai.Knowledge;
+using Core.Infrastructure.Ai;
 
 namespace Core.Infrastructure.Persistence.Demo;
 
@@ -74,6 +77,9 @@ public static class DemoDataStartup
         await DemoSeedBSeeder.RunAsync(db, tenant, now, logger, cancellationToken);
         var storage = scope.ServiceProvider.GetRequiredService<IMediaStorage>();
         await DemoSocialSeeder.RunAsync(db, tenant, storage, now, logger, cancellationToken);
+        var openRouter = scope.ServiceProvider.GetRequiredService<IOptions<OpenRouterOptions>>().Value;
+        var indexer = string.IsNullOrWhiteSpace(openRouter.ApiKey) ? null : scope.ServiceProvider.GetRequiredService<IKnowledgeIndexer>();
+        await DemoKnowledgeChallengeSeeder.RunAsync(db, tenant, indexer, now, logger, cancellationToken);
         return true;
     }
 
