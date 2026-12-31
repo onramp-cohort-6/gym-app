@@ -346,6 +346,69 @@ public sealed class AssistantChatTests(PgContainerFixture pg) : IntegrationTestB
         Assert.Null((await ctx.Sender.Send(new GetAssistantConversationQuery(older))).Value!.Escalation);
     }
 
+    /// <summary>An off-topic question that shares only a stop word with the gym's documents gets the fixed answer and no model call.</summary>
+    [Fact]
+    public async Task Off_topic_question_sharing_a_stop_word_calls_no_model()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym.Id);
+        await SeedDocumentAsync(gym.Id, "Parking", "Parking is behind the hall.", axis: 2);
+
+        await using var ctx = As(member.Id, member.Email!, workspaceId: gym.Id);
+        ctx.Get<FakeEmbeddingClient>().VectorFor = _ => FakeEmbeddingClient.Axis(5);
+        var conversation = await NewConversationAsync(ctx);
+
+        var result = await ctx.Sender.Send(new SendAssistantMessageCommand(conversation, "What is the capital of France?"));
+
+        Assert.Equal(AssistantAnswering.NoSourcesAnswer, result.Value!.AssistantMessage.Content);
+        Assert.Empty(ctx.Get<FakeChatModelClient>().Calls);
+    }
+
+    /// <summary>
+    /// A grounded answer stays grounded after its document is re-indexed (the old chunk and its citation are deleted): the stored
+    /// score, not the citation count, says whether it can be escalated. An answer that cited nothing stays escalatable.
+    /// </summary>
+    [Fact]
+    public async Task Escalation_flag_survives_re_indexing_of_the_source()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym.Id);
+        var document = await SeedDocumentAsync(gym.Id, "Sauna hours", "The sauna is open from 07:00.", axis: 1);
+
+        await using var ctx = As(member.Id, member.Email!, workspaceId: gym.Id);
+        ctx.Get<FakeEmbeddingClient>().VectorFor = _ => FakeEmbeddingClient.Axis(1);
+        var chat = ctx.Get<FakeChatModelClient>();
+        var conversation = await NewConversationAsync(ctx);
+        var grounded = (await ctx.Sender.Send(new SendAssistantMessageCommand(conversation, "When is the sauna open?"))).Value!.AssistantMessage;
+        chat.Respond = (_, _) => ChatResponse.Text("I am not sure about that.", 10, 5, 0);
+        var ungrounded = (await ctx.Sender.Send(new SendAssistantMessageCommand(conversation, "Is there a steam room?"))).Value!.AssistantMessage;
+        Assert.False(grounded.CanEscalate);
+        Assert.True(ungrounded.CanEscalate);
+
+        await using (var db = SeedDb())
+        {
+            // What re-indexing does: the document's chunks go, and their citations with them.
+            await db.KnowledgeChunks.IgnoreQueryFilters().Where(c => c.DocumentId == document).ExecuteDeleteAsync();
+        }
+
+        var messages = (await ctx.Sender.Send(new GetAssistantMessagesQuery(conversation, null, 10))).Value!.Items;
+        Assert.False(messages.Single(m => m.Id == grounded.Id).CanEscalate);
+        Assert.True(messages.Single(m => m.Id == ungrounded.Id).CanEscalate);
+    }
+
+    /// <summary>A cursor that is not one of ours is a 422 on both cursor routes, not a silent first page.</summary>
+    [Fact]
+    public async Task Bad_cursor_is_refused()
+    {
+        var gym = await SeedGymAsync();
+        var member = await SeedMemberAsync(gym.Id);
+        await using var ctx = As(member.Id, member.Email!, workspaceId: gym.Id);
+        var conversation = await NewConversationAsync(ctx);
+
+        Assert.Equal(ErrorType.Validation, (await ctx.Sender.Send(new GetAssistantConversationsQuery("garbage", null))).Error.Type);
+        Assert.Equal(ErrorType.Validation, (await ctx.Sender.Send(new GetAssistantMessagesQuery(conversation, "garbage", null))).Error.Type);
+    }
+
     /// <summary>
     /// The right source is cited for at least 80% of 24 questions. The vectors are fake (a question and its document share an
     /// axis), so this checks the pipeline (search, fusion, citation check, storage), not the quality of a real embedding model.
