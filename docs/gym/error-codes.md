@@ -112,3 +112,7 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Assistant.RateLimited` | 429 | M11 | Member | Try again in a minute. | حاول مرة أخرى بعد دقيقة. |
 | `Assistant.ConversationNotFound` | 404 | M11 | Member | This conversation was not found. | لم يتم العثور على هذه المحادثة. |
 | `Assistant.Unavailable` | 503 | M11 | Member | The assistant is not available right now. Try again later. | المساعد غير متاح حالياً. حاول مرة أخرى لاحقاً. |
+| `Coach.NoMatchingSessions` | 422 | M11 | Member | No upcoming session fits this request. Try other times or another goal. | لا توجد جلسة قادمة تناسب طلبك. جرّب أوقاتاً أخرى أو هدفاً مختلفاً. |
+| `Coach.PlanNotFound` | 404 | M11 | Member | This plan was not found. | لم يتم العثور على هذه الخطة. |
+| `Coach.RateLimited` | 429 | M11 | Member | Try again in a minute. | حاول مرة أخرى بعد دقيقة. |
+| `Coach.Unavailable` | 503 | M11 | Member | The coach is not available right now. Try again later. | المدرب غير متاح حالياً. حاول مرة أخرى لاحقاً. |

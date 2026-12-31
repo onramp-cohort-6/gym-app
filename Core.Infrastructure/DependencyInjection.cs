@@ -1,6 +1,7 @@
 using Core.Application.Features.Ai.Assistant;
 using Core.Application.Features.Ai.Buddy;
 using Core.Application.Features.Ai.Chat;
+using Core.Application.Features.Ai.Coach;
 using Core.Application.Features.Ai.Knowledge;
 using Core.Infrastructure.Ai;
 using Microsoft.AspNetCore.DataProtection;
@@ -102,6 +103,7 @@ public static class DependencyInjection
         services.AddScoped<IChatModelClient, OpenRouterChatClient>();
         services.AddScoped<IAiUsageWriter, AiUsageWriter>();
         services.AddScoped<IAssistantRepository, AssistantRepository>();
+        services.AddScoped<ICoachPlanRepository, CoachPlanRepository>();
         services.AddScoped<IKnowledgeIndexRepository, KnowledgeIndexRepository>();
         services.AddScoped<IKnowledgeIndexer, KnowledgeIndexer>();
         services.AddScoped<IKnowledgeDocumentRepository, KnowledgeDocumentRepository>();

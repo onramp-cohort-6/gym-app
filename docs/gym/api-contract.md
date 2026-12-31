@@ -622,12 +622,14 @@ P2, so S0.1 can leave these out.
 
 | Method | Route | Who | Request | Response | Errors |
 |---|---|---|---|---|---|
-| POST | `/coach/plans` | member | goal, experienceLevel, preferredTimes, notes? | id, status, goal, summary, disclaimer, items[] (id, title, note, serviceId, sessionId, startsAt, coachName, price, requiresApproval) | 422 `Coach.NoMatchingSessions` |
+| POST | `/coach/plans` | member | goal, experienceLevel, preferredTimes, notes? | id, status, goal, summary, disclaimer, items[] (id, title, note, serviceId, sessionId, startsAt, coachName, price, requiresApproval) | 422 `Coach.NoMatchingSessions`, 429 `Coach.RateLimited`, 503 `Coach.Unavailable` |
 | GET | `/coach/plans/{id}` | member (own) | | Same as create | 404 `Coach.PlanNotFound` |
 | POST | `/coach/plans/{id}/accept` | member (own) | | id, status | 404 `Coach.PlanNotFound`, 409 `Coach.PlanNotDraft` |
 | POST | `/coach/plans/{id}/decline` | member (own) | | id, status | 404 `Coach.PlanNotFound`, 409 `Coach.PlanNotDraft` |
 | POST | `/coach/plans/{id}/bookings` | member (own) | Key. itemIds[] | results[]: itemId, bookingId, bookingStatus, errorCode | 404 `Coach.PlanNotFound`, 409 `Coach.PlanNotAccepted` |
 | GET | `/ai-usage` | gym admin | from, to | totals, items[]: date, feature, requests, promptTokens, completionTokens, costUsd | 403 `Workspace.NotAdmin` |
+
+**Plan your week** (M11.8-B, #232; `POST` and `GET /coach/plans/{id}` are real, accept, decline and bookings are #233). Any active member of the session gym with `gym.ai.coach` on. The model gets three tools that read only this gym (`list_services`: active services; `list_sessions`: upcoming sessions with a free place, optionally one service and the next 1 to 14 days, with gym-local day and time; `get_my_profile`: goals, level and preferred times) and may call them at most 4 times in all; after the fourth call the model is called once more without tools and has to answer. It answers with JSON (`summary` and picked `sessionId`s with a note). A pick counts only if `list_sessions` showed that session to the model, each session once, at most 7, soonest first; anything else is dropped, so a plan never holds another gym's service or an invented session. `title` is the service name. With no valid pick the answer is 422 `Coach.NoMatchingSessions` and nothing is saved; a model that is missing, down or answers something that is not a plan is 503 `Coach.Unavailable`, a provider refusal is 429 `Coach.RateLimited`. The plan is saved as `Draft` with its items; `disclaimer` is always the same fixed text. One `AiUsageLogs` row (feature Coach) holds the summed tokens and cost of the whole run, also a failed one. A gym with no time zone is 422 `Gym.TimeZoneRequired`. Not built: a per-member rate limit and budget (#203), a Langfuse trace id.
 
 ## SignalR events
 
