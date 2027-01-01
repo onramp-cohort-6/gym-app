@@ -508,40 +508,6 @@ class M8ChatAndTrainTogetherClient {
     );
   }
 
-  Future<models.BaseResponseOfListResponseOfPartnershipDto> myPartnershipsGet({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/me/partnerships",
-      options: _options,
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfListResponseOfPartnershipDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
   Future<models.BaseResponseOfCursorPageOfPartnerRequestDto>
   partnerRequestsGet({
     Map<String, Object?> extra = const {
@@ -585,7 +551,7 @@ class M8ChatAndTrainTogetherClient {
     );
   }
 
-  Future<models.BaseResponseOfPartnerRequestCreatedDto> partnerRequestsCreate({
+  Future<models.BaseResponseOfPartnerRequestCreatedDto> partnersCreate({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"Bearer": []},
@@ -627,7 +593,55 @@ class M8ChatAndTrainTogetherClient {
     );
   }
 
-  Future<models.BaseResponseOfPartnerRequestAcceptedDto> partnerRequestsAccept({
+  Future<models.BaseResponseOfCursorPageOfPartnerSearchRowDto> partnersSearch({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    String? search,
+    String? goal,
+    models.ExperienceLevel? level,
+    String? time,
+    String? cursor,
+    int? take,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/partners/search",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (search != null) "search": search,
+        if (goal != null) "goal": goal,
+        if (level != null) "level": level.toJson(),
+        if (time != null) "time": time,
+        if (cursor != null) "cursor": cursor,
+        if (take != null) "take": take,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfCursorPageOfPartnerSearchRowDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfPartnerRequestAcceptedDto> partnersAccept({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"Bearer": []},
@@ -665,7 +679,7 @@ class M8ChatAndTrainTogetherClient {
     );
   }
 
-  Future<models.BaseResponseOfPartnerRequestStateDto> partnerRequestsDecline({
+  Future<models.BaseResponseOfPartnerRequestStateDto> partnersDecline({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"Bearer": []},
@@ -703,7 +717,7 @@ class M8ChatAndTrainTogetherClient {
     );
   }
 
-  Future<models.BaseResponseOfPartnerRequestStateDto> partnerRequestsCancel({
+  Future<models.BaseResponseOfPartnerRequestStateDto> partnersCancel({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"Bearer": []},
@@ -779,7 +793,7 @@ class M8ChatAndTrainTogetherClient {
     );
   }
 
-  Future<models.BaseResponseOfCursorPageOfPartnerSearchRowDto> partnersSearch({
+  Future<models.BaseResponseOfListResponseOfPartnershipDto> myPartnershipsGet({
     Map<String, Object?> extra = const {
       "openapi.security": [
         {"Bearer": []},
@@ -795,12 +809,6 @@ class M8ChatAndTrainTogetherClient {
     },
     CancelToken? cancelToken,
     Options? options,
-    String? search,
-    String? goal,
-    models.ExperienceLevel? level,
-    String? time,
-    String? cursor,
-    int? take,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -810,19 +818,11 @@ class M8ChatAndTrainTogetherClient {
       validateStatus: (status) => status != null && (status == 200),
     );
     final response = await _transport.request<dynamic>(
-      "/api/v1/partners/search",
+      "/api/v1/me/partnerships",
       options: _options,
-      queryParameters: <String, Object?>{
-        if (search != null) "search": search,
-        if (goal != null) "goal": goal,
-        if (level != null) "level": level.toJson(),
-        if (time != null) "time": time,
-        if (cursor != null) "cursor": cursor,
-        if (take != null) "take": take,
-      },
       cancelToken: cancelToken,
     );
-    return models.BaseResponseOfCursorPageOfPartnerSearchRowDto.fromJson(
+    return models.BaseResponseOfListResponseOfPartnershipDto.fromJson(
       response.data as Map<String, Object?>,
     );
   }
