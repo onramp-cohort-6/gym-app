@@ -112,6 +112,10 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Assistant.RateLimited` | 429 | M11 | Member | Try again in a minute. | حاول مرة أخرى بعد دقيقة. |
 | `Assistant.ConversationNotFound` | 404 | M11 | Member | This conversation was not found. | لم يتم العثور على هذه المحادثة. |
 | `Assistant.Unavailable` | 503 | M11 | Member | The assistant is not available right now. Try again later. | المساعد غير متاح حالياً. حاول مرة أخرى لاحقاً. |
+| `Escalation.AlreadyOpen` | 409 | M11 | Member | This question is already with the staff. | هذا السؤال لدى الفريق بالفعل. |
+| `Escalation.QuestionNotFound` | 404 | M11 | Member | This question was not found in the conversation. | لم يتم العثور على هذا السؤال في المحادثة. |
+| `Escalation.NotFound` | 404 | M11 | Staff | This escalation was not found. | لم يتم العثور على هذا التصعيد. |
+| `Escalation.NotOpen` | 409 | M11 | Staff | This escalation is no longer open. | لم يعد هذا التصعيد مفتوحاً. |
 | `Coach.NoMatchingSessions` | 422 | M11 | Member | No upcoming session fits this request. Try other times or another goal. | لا توجد جلسة قادمة تناسب طلبك. جرّب أوقاتاً أخرى أو هدفاً مختلفاً. |
 | `Coach.PlanNotFound` | 404 | M11 | Member | This plan was not found. | لم يتم العثور على هذه الخطة. |
 | `Coach.RateLimited` | 429 | M11 | Member | Try again in a minute. | حاول مرة أخرى بعد دقيقة. |
