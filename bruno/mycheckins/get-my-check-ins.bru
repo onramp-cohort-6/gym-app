@@ -1,0 +1,16 @@
+# My accepted check-ins, newest first, with their points. Cursor page (cursor, take). Any member.
+# 422 Cursor.Invalid.
+meta {
+  name: Get My Check-ins
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/me/check-ins?take=20
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

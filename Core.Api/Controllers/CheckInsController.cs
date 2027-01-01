@@ -8,6 +8,7 @@ using Core.Api.OpenApi;
 using Core.Application.Features.CheckIn.Commands.CorrectCheckIn;
 using Core.Application.Features.CheckIn.Commands.CreateCheckIn;
 using Core.Application.Features.CheckIn.Contracts;
+using Core.Application.Features.CheckIn.Queries.GetCheckInStatus;
 using Core.Application.Features.CheckIn.Queries.GetStaffCheckIns;
 using Core.Domain.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -15,8 +16,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 namespace Core.Api.Controllers;
 
 /// <summary>
-/// M4 check-in (contract "M4 Check-in", feature key <c>gym.checkIn</c>). <c>POST /check-ins</c>, the staff log and the correction are real here; the other
-/// check-in routes are still stubs (<c>CheckInsStubsController</c>).
+/// M4 check-in (contract "M4 Check-in", feature key <c>gym.checkIn</c>).
 /// </summary>
 [ApiController]
 [Route("api/v1/check-ins")]
@@ -24,6 +24,12 @@ namespace Core.Api.Controllers;
 [GymModule(GymModuleTag.M4)]
 public sealed class CheckInsController(IMediator mediator) : ControllerBase
 {
+    /// <summary>Whether I checked in today (and when), plus the gym location and radius. Any member.</summary>
+    [HttpGet("status")]
+    [ProducesResponseType<BaseResponse<CheckInStatusDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetStatus(CancellationToken cancellationToken)
+        => this.ToActionResult(await mediator.Send(new GetCheckInStatusQuery(), cancellationToken));
+
     /// <summary>Check in with the gym QR and my location; returns the check-in, the week and new badges. Idempotency-Key header. Any member.</summary>
     [HttpPost]
     [Idempotent]

@@ -1,0 +1,16 @@
+# The gym join code and whether it is active. Needs checkin.manage.
+# 404 Gym.SettingsNotFound.
+meta {
+  name: Get Join Code
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/api/v1/gyms/mine/join-code
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

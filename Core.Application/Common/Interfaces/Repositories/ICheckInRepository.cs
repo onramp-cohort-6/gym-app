@@ -10,11 +10,21 @@ public sealed record StaffCheckInRecord(
     CheckInStatus Status, CheckInRefusalReason? RefusalReason, CheckInMethod Method, int? DistanceMeters,
     string? CorrectorFirstName, string? CorrectorLastName, string? CorrectorUsername, string? CorrectionReason);
 
+/// <summary>One accepted check-in of a member with the points the ledger holds for it.</summary>
+public sealed record MyCheckInRecord(Guid Id, DateTimeOffset CheckedInAt, int PointsEarned);
+
 /// <summary>Check-ins of the session gym. Subject to the tenancy filter: only the session gym is visible.</summary>
 public interface ICheckInRepository
 {
     /// <summary>True when the member already has an accepted check-in on this gym-local day.</summary>
     Task<bool> AcceptedExistsAsync(Guid userId, DateOnly localDate, CancellationToken cancellationToken = default);
+
+    /// <summary>When the member's accepted check-in of this gym-local day was made; null when there is none.</summary>
+    Task<DateTimeOffset?> GetAcceptedAtAsync(Guid userId, DateOnly localDate, CancellationToken cancellationToken = default);
+
+    /// <summary>The member's accepted check-ins, newest first, after the given position. One query, points included.</summary>
+    Task<List<MyCheckInRecord>> ListAcceptedAsync(
+        Guid userId, (DateTimeOffset At, Guid Id)? after, int take, CancellationToken cancellationToken = default);
 
     /// <summary>Number of accepted check-ins of the member between two gym-local dates, both included.</summary>
     Task<int> CountAcceptedAsync(Guid userId, DateOnly fromLocalDate, DateOnly toLocalDate, CancellationToken cancellationToken = default);

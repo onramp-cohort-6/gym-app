@@ -1,0 +1,15 @@
+# Whether I checked in on the gym-local day and when, plus the gym location and radius. Any member.
+meta {
+  name: Get Check-in Status
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/check-ins/status
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
