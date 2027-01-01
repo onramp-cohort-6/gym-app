@@ -756,5 +756,15 @@
             "prev": "上一页",
             "next": "下一页"
         }
+    },
+    "gym": {
+        "knowledge": {
+            "uploadPdf": "上传 PDF",
+            "uploadedFileHint": "此文档的文本来自上传的文件。",
+            "removeFile": "移除文件",
+            "notPdf": "请选择 PDF 文件。",
+            "pdfTooLarge": "PDF 不能超过 {{max}} MB。",
+            "uploadFailed": "PDF 未添加。请点击“保存”重试。"
+        }
     }
 }
