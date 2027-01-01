@@ -77,6 +77,13 @@ public static class DemoSeedBMembersSeeder
         var today = GymTime.Today(now, timeZone);
         var lastWeekStart = GymTime.StartOfWeek(today).AddDays(-7);
 
+        // The history windows (lapsed members, the two long breaks, the finished challenge) hang on one date that must not move
+        // between runs: the day the challenge was first stored, or today on the very first run. Starting the app on a later day
+        // then only adds new days and never rewrites finished history.
+        var storedChallenge = await db.Challenges.IgnoreQueryFilters().AsNoTracking()
+            .SingleOrDefaultAsync(c => c.Id == ChallengeId, cancellationToken);
+        var anchor = storedChallenge is null ? today : GymTime.ToLocal(storedChallenge.StartsAt, timeZone).Date.AddDays(49);
+
         var created = 0;
         var existing = 0;
         async Task Add<T>(IEnumerable<T> rows) where T : Core.Domain.Common.Entity
@@ -106,9 +113,9 @@ public static class DemoSeedBMembersSeeder
             if (n == DemoIds.ReferralWaitingMemberNumber)
                 return false; // joined a few days ago and has not checked in yet
             if (n is >= FirstLapsedMember and <= LastLapsedMember)
-                return date <= today.AddDays(-46); // away since the comeback campaign
+                return date <= anchor.AddDays(-46); // away since the comeback campaign
             if (n is 9 or 10)
-                return date <= today.AddDays(-54) || date >= today.AddDays(-12); // a long break, then back
+                return date <= anchor.AddDays(-54) || date >= anchor.AddDays(-12); // a long break, then back
             if (n is 1 or 2)
                 return date < today; // the two demo accounts keep today free to check in live
             return date < today || Hash($"today:{n}:{date:yyyyMMdd}") % 2 == 0;
@@ -199,6 +206,7 @@ public static class DemoSeedBMembersSeeder
         };
         await Add(new[] { window });
 
+        var userIds0 = wanted.Values.ToList();
         var ledger = new List<PointTransaction>();
         PointTransaction Tx(string key, Guid user, int points, PointReason reason, DateTimeOffset at, string? ruleCode = null,
             string? sourceType = null, Guid? sourceId = null, string? note = null, int? original = null, decimal? multiplier = null,
@@ -263,8 +271,8 @@ public static class DemoSeedBMembersSeeder
         }
 
         // ---- 4. One finished challenge, its bonuses and the badges it earns ---------------------------------------
-        var challengeStart = today.AddDays(-49);
-        var challengeEnd = today.AddDays(-21);
+        var challengeStart = anchor.AddDays(-49);
+        var challengeEnd = anchor.AddDays(-21);
         var challengeFrom = GymTime.LocalDayRangeUtc(challengeStart, timeZone).StartUtc;
         var challengeTo = GymTime.LocalDayRangeUtc(challengeEnd, timeZone).EndUtc;
         var scores = byUser.Where(p => activeIds.Contains(p.Key) && joinedAt[p.Key] <= challengeTo.AddDays(-7))
@@ -284,13 +292,16 @@ public static class DemoSeedBMembersSeeder
             Id = DemoIds.For($"challengereward:forge:seedb:{i + 1}"), WorkspaceId = gymId, ChallengeId = ChallengeId, Rank = i + 1,
             BonusPoints = bonus, BadgeId = podiumBadge.Id, CreatedBy = Author,
         }).ToList();
-        var participants = scores.Select((s, i) => new ChallengeParticipant
+        var participants = storedChallenge is not null
+            ? await db.ChallengeParticipants.IgnoreQueryFilters().AsNoTracking()
+                .Where(p => p.ChallengeId == ChallengeId).OrderBy(p => p.FinalRank).ToListAsync(cancellationToken)
+            : scores.Select((s, i) => new ChallengeParticipant
         {
             Id = DemoIds.For($"challengeparticipant:forge:seedb:{s.User}"), WorkspaceId = gymId, ChallengeId = ChallengeId, UserId = s.User,
             JoinedAt = challengeFrom > joinedAt[s.User] ? challengeFrom : joinedAt[s.User], Score = s.Score, FinalRank = i + 1,
             RewardTransactionId = i < 3 ? DemoIds.For($"pointtx:challenge:{ChallengeId}:{s.User}") : null, CreatedBy = Author,
         }).ToList();
-        if (participants.Count >= 3)
+        if (storedChallenge is null && participants.Count >= 3)
         {
             foreach (var p in participants.Take(3))
                 Tx($"challenge:{ChallengeId}:{p.UserId}", p.UserId, rewards[p.FinalRank!.Value - 1].BonusPoints, PointReason.ChallengeBonus,
@@ -424,7 +435,9 @@ public static class DemoSeedBMembersSeeder
         await Add(categories.Values);
         await Add(items.Values.Where(i => newItemIds.Contains(i.Id)));
         await Add(reservations);
-        await Add(ledger);
+        var storedKeys = (await db.PointTransactions.IgnoreQueryFilters()
+            .Where(t => t.WorkspaceId == gymId && userIds0.Contains(t.UserId)).Select(t => t.IdempotencyKey).ToListAsync(cancellationToken)).ToHashSet();
+        await Add(ledger.Where(t => !storedKeys.Contains(t.IdempotencyKey)));
         if (reservations.Count > 0)
             settings.NextReservationNumber = nextNumber;
 
@@ -471,7 +484,9 @@ public static class DemoSeedBMembersSeeder
                 Award(p.UserId, "Podium", challengeTo);
         }
 
-        await Add(userBadges.Select(b => b.Row));
+        var heldBadges = (await db.UserBadges.IgnoreQueryFilters().Where(b => b.WorkspaceId == gymId)
+            .Select(b => new { b.UserId, b.BadgeId }).ToListAsync(cancellationToken)).Select(b => (b.UserId, b.BadgeId)).ToHashSet();
+        await Add(userBadges.Select(b => b.Row).Where(b => !heldBadges.Contains((b.UserId, b.BadgeId))));
 
         // ---- 7. Notifications: a few for every member -----------------------------------------------------------------
         var notices = new List<(Notification Notice, UserNotification Recipient)>();
@@ -488,7 +503,7 @@ public static class DemoSeedBMembersSeeder
                     read: Hash($"read:{n}:double") % 4 != 0, TargetScope.ByWorkspace));
             // Two tips a day or two after joining, so even a new member has a few notices.
             notices.Add(Notice(gymId, adminId, user, $"tip:invite:{user}", NotificationType.Info, "Invite a friend",
-                "Share your invite code from the profile page. You both get a head start when they join.", null, null,
+                "Share your invite code from the profile page and train together.", null, null,
                 joined.AddDays(2) < now ? joined.AddDays(2) : now.AddHours(-1), read: Hash($"read:{n}:invite") % 2 == 0));
             notices.Add(Notice(gymId, adminId, user, $"tip:streak:{user}", NotificationType.Info, "Build a streak",
                 "Train at least three times a week to grow your streak and earn bonus points.", null, null,

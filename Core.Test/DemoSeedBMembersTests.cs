@@ -216,4 +216,83 @@ public sealed class DemoSeedBMembersTests(PgContainerFixture pg) : IntegrationTe
         Assert.Equal(0, again.Created);
         Assert.Equal(0, againPartners.Created);
     }
+
+    /// <summary>
+    /// Rows written by the live app (random ids, same unique keys) never make the next start fail: the seed skips a ledger key
+    /// and a badge that are already stored.
+    /// </summary>
+    [Fact]
+    public async Task A_run_after_live_activity_does_not_fail_or_duplicate()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunAllAsync(fresh, Monday);
+        var gymId = DemoIds.GymId(DemoIds.Gyms[0]);
+        var user = Member(1);
+        var badge = PointsCatalog.Badges.First();
+        int ledgerBefore;
+        await using (var db = fresh.Open())
+        {
+            db.ChangeTracker.Clear();
+            var seededKey = await db.PointTransactions.IgnoreQueryFilters().Where(t => t.WorkspaceId == gymId && t.UserId == user)
+                .Select(t => t.IdempotencyKey).FirstAsync();
+            var seeded = await db.PointTransactions.IgnoreQueryFilters().AsNoTracking().FirstAsync(t => t.IdempotencyKey == seededKey);
+            // The same key under another id, as a live check-in would write it after its row was removed and made again.
+            db.PointTransactions.Remove(await db.PointTransactions.IgnoreQueryFilters().FirstAsync(t => t.Id == seeded.Id));
+            db.PointTransactions.Add(new PointTransaction
+            {
+                Id = Guid.NewGuid(), WorkspaceId = gymId, UserId = user, Points = seeded.Points, Reason = seeded.Reason,
+                IdempotencyKey = seededKey, OccurredAt = seeded.OccurredAt, CreatedBy = "live",
+            });
+            var held = await db.UserBadges.IgnoreQueryFilters().Where(b => b.WorkspaceId == gymId && b.UserId == user && b.BadgeId == badge.Id).ToListAsync();
+            db.UserBadges.RemoveRange(held);
+            db.UserBadges.Add(new UserBadge { Id = Guid.NewGuid(), WorkspaceId = gymId, UserId = user, BadgeId = badge.Id, AwardedAt = Monday, CreatedBy = "live" });
+            await db.SaveChangesAsync();
+            ledgerBefore = await db.PointTransactions.IgnoreQueryFilters().CountAsync(t => t.WorkspaceId == gymId);
+        }
+
+        await RunAllAsync(fresh, Monday);
+
+        await using var check = fresh.Open();
+        Assert.Equal(ledgerBefore, await check.PointTransactions.IgnoreQueryFilters().CountAsync(t => t.WorkspaceId == gymId));
+        Assert.Equal(1, await check.UserBadges.IgnoreQueryFilters().CountAsync(b => b.WorkspaceId == gymId && b.UserId == user && b.BadgeId == badge.Id));
+    }
+
+    /// <summary>
+    /// A start on a later day leaves the finished challenge, its ranks and the lapsed members as they were; it only adds new days.
+    /// </summary>
+    [Fact]
+    public async Task A_run_on_a_later_day_keeps_finished_history()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunAllAsync(fresh, Monday);
+        var gymId = DemoIds.GymId(DemoIds.Gyms[0]);
+
+        async Task<(List<(Guid, int?, int)> Challenge, List<(Guid, DateOnly)> Lapsed)> Snapshot()
+        {
+            await using var db = fresh.Open();
+            var challenge = (await db.ChallengeParticipants.IgnoreQueryFilters().AsNoTracking().Where(p => p.WorkspaceId == gymId).ToListAsync())
+                .Select(p => (p.UserId, p.FinalRank, p.Score)).OrderBy(x => x.UserId).ToList();
+            var lapsedIds = Enumerable.Range(23, 8).Select(Member).ToList();
+            var last = (await db.CheckIns.IgnoreQueryFilters().AsNoTracking()
+                    .Where(c => c.WorkspaceId == gymId && c.Status == CheckInStatus.Accepted && lapsedIds.Contains(c.UserId)).ToListAsync())
+                .GroupBy(c => c.UserId).Select(g => (g.Key, g.Max(c => c.LocalDate))).OrderBy(x => x.Key).ToList();
+            return (challenge, last);
+        }
+
+        var before = await Snapshot();
+        Assert.NotEmpty(before.Challenge);
+        foreach (var days in new[] { 1, 30 })
+        {
+            var scope = new TenantScope(NullLogger<TenantScope>.Instance);
+            await using (var db = fresh.Open(scope))
+                await DemoSeedBMembersSeeder.RunAsync(db, scope, Monday.AddDays(days), NullLogger.Instance);
+            var after = await Snapshot();
+            Assert.Equal(before.Challenge, after.Challenge);
+            Assert.Equal(before.Lapsed, after.Lapsed);
+        }
+
+        await using var final = fresh.Open();
+        var ranks = await final.ChallengeParticipants.IgnoreQueryFilters().Where(p => p.WorkspaceId == gymId).Select(p => p.FinalRank).ToListAsync();
+        Assert.Equal(ranks.Count, ranks.Distinct().Count());
+    }
 }
