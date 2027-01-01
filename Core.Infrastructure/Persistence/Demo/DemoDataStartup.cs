@@ -72,6 +72,8 @@ public static class DemoDataStartup
         logger.LogInformation("Demo data ready: {Created} rows created, {Existing} already there.", result.Created, result.AlreadyThere);
         await DemoBookingSeeder.RunAsync(db, tenant, now, logger, cancellationToken);
         await DemoSeedBSeeder.RunAsync(db, tenant, now, logger, cancellationToken);
+        await DemoSeedBMembersSeeder.RunAsync(db, tenant, now, logger, cancellationToken);
+        await DemoSeedBPartnersSeeder.RunAsync(db, tenant, now, logger, cancellationToken);
         return true;
     }
 
