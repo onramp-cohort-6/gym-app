@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using NpgsqlTypes;
 using Pgvector;
 using Core.Domain.Ai;
+using Core.Domain.Bookings;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
 using Core.Domain.Media;
@@ -166,5 +167,45 @@ public sealed class AiUsageLogConfiguration : IEntityTypeConfiguration<AiUsageLo
         builder.Property(x => x.TraceId).HasMaxLength(100);
 
         builder.HasIndex(x => new { x.WorkspaceId, x.CreatedAt });
+    }
+}
+
+public sealed class CoachPlanConfiguration : IEntityTypeConfiguration<CoachPlan>
+{
+    public void Configure(EntityTypeBuilder<CoachPlan> builder)
+    {
+        builder.ToTable("CoachPlans");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.HasOne<Workspace>().WithMany().HasForeignKey(x => x.WorkspaceId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+
+        builder.Property(x => x.Goal).HasMaxLength(CoachPlan.GoalMaxLength).IsRequired();
+        builder.Property(x => x.Summary).HasMaxLength(CoachPlan.SummaryMaxLength).IsRequired();
+        builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired().HasDefaultValue(CoachPlanState.Draft);
+        builder.Property(x => x.TraceId).HasMaxLength(100);
+
+        // A member's own plans.
+        builder.HasIndex(x => new { x.WorkspaceId, x.UserId, x.CreatedAt });
+    }
+}
+
+public sealed class CoachPlanItemConfiguration : IEntityTypeConfiguration<CoachPlanItem>
+{
+    public void Configure(EntityTypeBuilder<CoachPlanItem> builder)
+    {
+        builder.ToTable("CoachPlanItems");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.HasOne<Workspace>().WithMany().HasForeignKey(x => x.WorkspaceId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<CoachPlan>().WithMany().HasForeignKey(x => x.PlanId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<Service>().WithMany().HasForeignKey(x => x.ServiceId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<Session>().WithMany().HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<Booking>().WithMany().HasForeignKey(x => x.BookingId).OnDelete(DeleteBehavior.NoAction);
+
+        builder.Property(x => x.Note).HasMaxLength(CoachPlanItem.NoteMaxLength).IsRequired();
+
+        builder.HasIndex(x => new { x.PlanId, x.SortOrder });
+        builder.HasIndex(x => x.WorkspaceId);
     }
 }

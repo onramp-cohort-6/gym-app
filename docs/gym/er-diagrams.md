@@ -17,11 +17,10 @@ Checked against `Core.Infrastructure/Persistence/Migrations` on `development` (2
 - Module 8, chat and train together: `Conversations`, `ConversationParticipants`, `Messages` (`AddChatAndModerationTables`), `TrainTogetherRequests`, `Partnerships` (`AddTrainTogether`).
 - Module 9, reports and moderation: `ReportCases`, `Reports`, `ModerationActions` (`AddChatAndModerationTables`).
 - Module 10, notifications, outbox, Comeback Engine: `OutboxEvents` (`AddOutboxEvents`; nullable `WorkspaceId`, no FK; the push delivery handler base class is built on it), a nullable `WorkspaceId` on the starter notification tables (`AddNotificationWorkspaceId`), the notification switches on `MemberProfiles` (`AddNotificationSwitches`), the notification entity link (`AddNotificationEntity`), `ComebackRules`, `ComebackCases` (`AddComeback`).
-- Module 11, AI: `KnowledgeDocuments`, `KnowledgeChunks`, `AssistantConversations`, `AssistantMessages`, `AssistantCitations`, `EscalationRequests`, `AiUsageLogs` (`AddAiKnowledgeAssistantTables`, `SizeKnowledgeEmbeddings`), `MemberProfileVectors`, `BuddySuggestions` (`AddBuddyMatching`).
+- Module 11, AI: `KnowledgeDocuments`, `KnowledgeChunks`, `AssistantConversations`, `AssistantMessages`, `AssistantCitations`, `EscalationRequests`, `AiUsageLogs` (`AddAiKnowledgeAssistantTables`, `SizeKnowledgeEmbeddings`), `MemberProfileVectors`, `BuddySuggestions` (`AddBuddyMatching`), `CoachPlans`, `CoachPlanItems` (`AddCoachPlans`).
 - `PushDevices` (starter table, `AddPushDevices`).
 - Not built:
   - Module 2, memberships and accounting (`MembershipPlans`, `MemberSubscriptions`, `Dues`, `PaymentRecords`): V2, see decision 3, #432 and #433. `TurnAccountingOffByDefault` switches `gym.accounting` off.
-  - Module 11 coach plans (`CoachPlans`, `CoachPlanItems`): see #232 and #233.
   - SaaS billing: V2, see "SaaS billing" below and #665.
 
 ## How to use
