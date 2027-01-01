@@ -19,8 +19,8 @@ docs/backend/                                                               back
 
 ## Guides (read before changing code in that area)
 
-- Backend: @docs/backend/CLAUDE.md (full guide: `docs/backend/README.md`)
-- Client: @Core.Client/CLAUDE.md
+- Backend: docs/backend/CLAUDE.md (full guide: `docs/backend/README.md`)
+- Client: Core.Client/CLAUDE.md
 - Mobile: `Core.Mobile/CLAUDE.md`
 - Where the code came from and how to take starter updates: `STARTERS.md`
 
@@ -183,3 +183,12 @@ update, ask Claude to compare the starter's `stage` branch with the commit recor
 port the relevant changes by hand, build and test, then update the recorded commit. To send a fix back,
 make one isolated `fix(starter):` commit without project code, and open a pull request in the starter;
 never push to its `stage`, `main` or `development` directly.
+
+## Docs travel with the change
+Every change updates its matching docs in the same PR. The PR body lists what was updated, or says "no doc change" and why.
+- Route, request, response or permission: docs/gym/api-contract.md, bruno/, postman/collection.json, Core.Client/openapi/v1.json and Core.Mobile/openapi/v1.json with their generated clients, docs/backend/CLAUDE.md (endpoint table and feature section).
+- Error code: docs/gym/error-codes.md (and app_en.arb, app_ar.arb if a member sees it).
+- SignalR event: "SignalR events" in the contract.
+- Table or column: docs/gym/er-diagrams.md and docs/er-diagram.md.
+- Config key, job, command or rule: that layer's CLAUDE.md and README.
+Fix any stale line you find in a doc you are editing.
