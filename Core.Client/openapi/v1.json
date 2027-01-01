@@ -15119,8 +15119,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "delete": {
         "tags": [
@@ -15164,8 +15163,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/reels": {
@@ -15217,8 +15215,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/report-cases": {

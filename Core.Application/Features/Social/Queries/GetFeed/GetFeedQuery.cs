@@ -5,6 +5,6 @@ using Core.Application.Features.Social.Contracts;
 
 namespace Core.Application.Features.Social.Queries.GetFeed;
 
-/// <summary>A cursor page of the gym feed, newest first (<c>GET /feed</c>).</summary>
+/// <summary>A cursor page of the gym feed (<c>GET /feed</c>) or of its reels only (<c>GET /reels</c>), newest first.</summary>
 [RequiresFeature(FeatureRegistry.Keys.GymSocial)]
-public sealed record GetFeedQuery(string? Cursor, int? Take) : IQuery<CursorPage<PostDto>>;
+public sealed record GetFeedQuery(string? Cursor, int? Take, bool ReelsOnly = false) : IQuery<CursorPage<PostDto>>;

@@ -1,0 +1,21 @@
+# Cursor page of Reels, newest first; only Published with Ready media. Any member. Needs the gym.social feature.
+meta {
+  name: Get Reels
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/reels?take=20
+  body: none
+  auth: bearer
+}
+
+params:query {
+  take: 20
+  ~cursor: 
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

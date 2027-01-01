@@ -24,6 +24,9 @@ public interface IPostRepository
     /// </summary>
     Task<VisiblePost?> GetVisibleAsync(Guid postId, CancellationToken cancellationToken = default);
 
+    /// <summary>Marks the post Deleted when <paramref name="userId"/> wrote it; false for anyone else's or an already deleted one.</summary>
+    Task<bool> TryDeleteOwnAsync(Guid postId, Guid userId, CancellationToken cancellationToken = default);
+
     /// <summary>Records the view and adds one to the story's view count; nothing when this person already viewed it.</summary>
     Task AddViewAsync(Guid workspaceId, Guid postId, Guid userId, CancellationToken cancellationToken = default);
 

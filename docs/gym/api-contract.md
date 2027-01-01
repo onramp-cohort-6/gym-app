@@ -117,7 +117,7 @@ Feature keys: `gym.memberships` for the plan and subscription routes and the pla
 | Method | Route | Who | Notes |
 |---|---|---|---|
 | GET | `/feed` | member | Cursor page of Posts and Reels, newest first, only `Published` with `Ready` media; not the posts a member made during a stay whose gym content is hidden (posts from another stay, such as after a re-join, show) |
-| GET | `/reels` | member | Cursor page of Reels |
+| GET | `/reels` | member | Cursor page of Reels, newest first; same visibility rules as `/feed` |
 | GET | `/stories` | member | Active stories grouped by author, unseen first |
 | POST | `/posts` | member | `type` (`Post`, `Reel`, `Story`), `caption`, `mediaAssetId`. `Pending` until media is `Ready` |
 | GET | `/posts/{id}` | member | Post with my like flag |
@@ -135,6 +135,8 @@ Feature keys: `gym.memberships` for the plan and subscription routes and the pla
 | POST | `/moderation/comments/{id}/hide`, `/moderation/comments/{id}/restore` | `moderation.manage` | Same |
 
 A post (feed, reels, `GET /posts/{id}`, `POST /posts`) carries `mediaWidth` and `mediaHeight`: the pixels of the file behind `mediaUrl` (`MediaAssets.Width` and `Height`), integers, null when `mediaUrl` is null. The app reserves the space before the image loads. Display rule: photos are cropped at upload to 1:1 or 3:4 and shown uncropped, full width, in the feed.
+
+**Reels and single posts (M7.3-B, #239).** `POST /posts` with `type` `Reel` takes a video asset of the caller's own (an image is 404 `Media.NotFound`); it may still be processing, and the answer is then `Pending`. `GET /posts/{id}` returns a post, reel or live story that members can see. Its author also reads it while the media is not `Ready` (`status` `Pending`, `mediaUrl` null). Another gym's, a deleted, hidden or expired post, and someone else's unready one, are 404 `Post.NotFound`. `DELETE /posts/{id}` is a soft delete by the author: 403 `Post.NotAuthor` for a post the caller can see, else 404 `Post.NotFound` (also for a repeat).
 
 **Comments (M7.6-B, #189).** `GET /posts/{id}/comments` and `GET /comments/{id}/replies` are cursor pages, newest first, of Published comments; comments written during a stay whose gym content is hidden are left out (same rule as the feed). `POST /posts/{id}/comments` trims the body (1 to 1000 characters, else 422) and answers the new `CommentDto`; `parentCommentId` must be a published top-level comment of the same post (404 `Comment.NotFound` otherwise, 422 `Comment.ReplyTooDeep` for a reply). A post that members cannot see (another gym, hidden, deleted, media not Ready) and every story is 404 `Post.NotFound`. `DELETE /comments/{id}` is the author's only (403 `Comment.NotAuthor`, 404 `Comment.NotFound` also for a repeat); a deleted top-level comment takes its replies with it. Deleting a reply whose top-level comment was already deleted changes no count. `commentCount` of a post counts comments and replies; `replyCount` of a comment counts its published replies. A comment sends the author of the post a push and an in-app notice, a reply the author of the comment, never the writer (kind `Comment`, entity `Post`). The `comment.created` live event waits for the shared gym sender (#192).
 
