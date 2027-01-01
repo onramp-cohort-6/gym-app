@@ -19,7 +19,6 @@ Future<ProviderContainer> openAssistant(
 }) async {
   final container = ProviderContainer(
     overrides: [
-      assistantEscalationAvailableProvider.overrideWithValue(true),
       assistantRepositoryProvider.overrideWithValue(
         repository ?? FakeAssistantRepository(latency: Duration.zero),
       ),

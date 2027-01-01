@@ -148,4 +148,99 @@ void main() {
     );
     expect(await failure(404, 'Assistant.ConversationNotFound'), isNotNull);
   });
+
+  /// An adapter for a conversation with one question and a staff request.
+  FakeHttpAdapter staff({
+    required String status,
+    bool conflict = false,
+    String question = 'When do you open?',
+  }) => FakeHttpAdapter((request) {
+    final path = request.path;
+    if (request.method == 'POST' && path.endsWith('/escalations')) {
+      return conflict
+          ? jsonBody(409, {
+              'status': false,
+              'message': 'x',
+              'code': 'Escalation.AlreadyOpen',
+              'errors': null,
+              'payload': null,
+            })
+          : jsonBody(
+              200,
+              ok({
+                'id': 'e-1',
+                'status': 'Open',
+                'reason': 'UserAsked',
+                'createdAt': '21122026 08:01:00',
+              }),
+            );
+    }
+    if (path.endsWith('/messages')) {
+      return jsonBody(
+        200,
+        ok({
+          'items': [
+            if (status == 'Answered')
+              {
+                ..._message('s-1', 'Staff', 'We open at 5:30.'),
+                'createdAt': '21122026 09:00:00',
+              },
+            _message('q-1', 'User', 'When do you open?'),
+          ],
+          'nextCursor': null,
+        }),
+      );
+    }
+    return jsonBody(
+      200,
+      ok({
+        'id': 'conv-1',
+        'title': 'Hours',
+        'status': 'Escalated',
+        'escalation': {
+          'id': 'e-1',
+          'status': status,
+          'question': question,
+          'createdAt': '21122026 08:01:00',
+          'answeredAt': status == 'Answered' ? '21122026 09:00:00' : null,
+        },
+      }),
+    );
+  });
+
+  test('sending a question to staff returns the open request', () async {
+    final adapter = staff(status: 'Open');
+
+    final e = await repo(adapter).escalate('conv-1', messageId: 'q-1');
+
+    expect(e.status, EscalationStatus.open);
+    expect(e.question, 'When do you open?');
+    expect(
+      adapter.requests.first.path,
+      '/api/v1/assistant/conversations/conv-1/escalations',
+    );
+  });
+
+  test('a second send for the same question returns the request', () async {
+    final e = await repo(staff(status: 'Open', conflict: true))
+        .escalate('conv-1', messageId: 'q-1');
+
+    expect(e.status, EscalationStatus.open);
+  });
+
+  test('an answered request carries the staff reply', () async {
+    final e = await repo(staff(status: 'Answered'))
+        .escalation('conv-1', messageId: 'q-1');
+
+    expect(e!.status, EscalationStatus.answered);
+    expect(e.reply, 'We open at 5:30.');
+    expect(e.answeredAt, DateTime.utc(2026, 12, 21, 9));
+  });
+
+  test('another question has no request', () async {
+    final e = await repo(staff(status: 'Open', question: 'Something else'))
+        .escalation('conv-1', messageId: 'q-1');
+
+    expect(e, isNull);
+  });
 }

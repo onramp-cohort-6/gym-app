@@ -25,7 +25,6 @@ class AssistantPage extends ConsumerWidget {
     final chat = ref.watch(provider);
     final notifier = ref.read(provider.notifier);
     final id = chat.conversationId;
-    final canAskStaff = ref.watch(assistantEscalationAvailableProvider);
 
     String suggestion(String key) => switch (key) {
       'hours' => l10n.assistantSuggestHours,
@@ -123,21 +122,16 @@ class AssistantPage extends ConsumerWidget {
                                 ),
                           // The contract's `messageId` is the member's question:
                           // the one this answer replies to.
-                          onAskStaff: !canAskStaff
-                              ? null
-                              : () {
-                                  final question = _questionBefore(
-                                    chat.messages,
-                                    m,
-                                  );
-                                  if (id == null || question == null) return;
-                                  context.push(
-                                    AppRoutes.assistantEscalation(
-                                      id,
-                                      messageId: question.id,
-                                    ),
-                                  );
-                                },
+                          onAskStaff: () {
+                            final question = _questionBefore(chat.messages, m);
+                            if (id == null || question == null) return;
+                            context.push(
+                              AppRoutes.assistantEscalation(
+                                id,
+                                messageId: question.id,
+                              ),
+                            );
+                          },
                         ),
                     ],
                   ),
