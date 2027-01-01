@@ -19,7 +19,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229154603_AddBuddyMatching";
+    public override string LastMigrationId => "20261230233252_AddCoachPlans";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -824,6 +824,102 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     {
                         t.HasCheckConstraint("CK_BuddySuggestions_NotSelf", "\"UserId\" <> \"SuggestedUserId\"");
                     });
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.CoachPlan", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text");
+
+                b.Property<string>("Goal")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("Draft");
+
+                b.Property<string>("Summary")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<string>("TraceId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WorkspaceId", "UserId", "CreatedAt");
+
+                b.ToTable("CoachPlans");
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.CoachPlanItem", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("BookingId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Note")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<Guid>("PlanId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("ServiceId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("SessionId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("SortOrder")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("WorkspaceId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BookingId");
+
+                b.HasIndex("ServiceId");
+
+                b.HasIndex("SessionId");
+
+                b.HasIndex("WorkspaceId");
+
+                b.HasIndex("PlanId", "SortOrder");
+
+                b.ToTable("CoachPlanItems");
             });
 
         modelBuilder.Entity("Core.Domain.Ai.EscalationRequest", b =>
@@ -7057,6 +7153,51 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.CoachPlan", b =>
+            {
+                b.HasOne("Core.Domain.Identity.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Identity.Workspace", null)
+                    .WithMany()
+                    .HasForeignKey("WorkspaceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Core.Domain.Ai.CoachPlanItem", b =>
+            {
+                b.HasOne("Core.Domain.Bookings.Booking", null)
+                    .WithMany()
+                    .HasForeignKey("BookingId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Ai.CoachPlan", null)
+                    .WithMany()
+                    .HasForeignKey("PlanId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Core.Domain.Bookings.Service", null)
+                    .WithMany()
+                    .HasForeignKey("ServiceId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Core.Domain.Bookings.Session", null)
+                    .WithMany()
+                    .HasForeignKey("SessionId")
+                    .OnDelete(DeleteBehavior.NoAction);
 
                 b.HasOne("Core.Domain.Identity.Workspace", null)
                     .WithMany()

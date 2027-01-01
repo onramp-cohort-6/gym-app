@@ -14,6 +14,7 @@ class StaffShortcutsDto {
     required this.pendingBookings,
     required this.openReservations,
     required this.todaysCheckIns,
+    required this.pendingJoinRequests,
     this.additionalProperties = const {},
   });
 
@@ -41,10 +42,18 @@ class StaffShortcutsDto {
   )
   final int? todaysCheckIns;
 
+  @JsonKey(
+    required: true,
+    fromJson: StaffShortcutsDto._read_pendingJoinRequests,
+    toJson: StaffShortcutsDto._write_pendingJoinRequests,
+  )
+  final int? pendingJoinRequests;
+
   static const _knownKeys = <String>{
     "pendingBookings",
     "openReservations",
     "todaysCheckIns",
+    "pendingJoinRequests",
   };
 
   @JsonKey(
@@ -65,6 +74,10 @@ class StaffShortcutsDto {
   static int? _read_todaysCheckIns(Object? value) => value as int?;
 
   static Object? _write_todaysCheckIns(int? value) => value;
+
+  static int? _read_pendingJoinRequests(Object? value) => value as int?;
+
+  static Object? _write_pendingJoinRequests(int? value) => value;
 
   static Object? _extras(Map<Object?, Object?> map, String _) => {
     for (final entry in map.entries)

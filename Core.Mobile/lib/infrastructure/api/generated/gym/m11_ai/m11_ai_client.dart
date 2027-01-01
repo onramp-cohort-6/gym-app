@@ -10,6 +10,9 @@ import '../m10_notifications_and_comeback/models/base_response.dart'
 import 'models/answer_escalation_request.dart'
     as models
     show AnswerEscalationRequest;
+import 'models/base_response_of_ai_usage_dto.dart'
+    as models
+    show BaseResponseOfAiUsageDto;
 import 'models/base_response_of_assistant_conversation_created_dto.dart'
     as models
     show BaseResponseOfAssistantConversationCreatedDto;
@@ -82,6 +85,46 @@ class M11AiClient {
   M11AiClient(this._transport);
 
   final Dio _transport;
+
+  Future<models.BaseResponseOfAiUsageDto> aiUsageGetAiUsage({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    String? from,
+    String? to,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/ai-usage",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (from != null) "from": from,
+        if (to != null) "to": to,
+      },
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfAiUsageDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
 
   Future<models.BaseResponseOfPagedResponseOfEscalationRowDto>
   assistantEscalationsGetEscalations({

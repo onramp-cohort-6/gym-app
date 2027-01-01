@@ -13,6 +13,7 @@ StaffShortcutsDto _$StaffShortcutsDtoFromJson(Map<String, dynamic> json) {
       'pendingBookings',
       'openReservations',
       'todaysCheckIns',
+      'pendingJoinRequests',
     ],
   );
   return StaffShortcutsDto(
@@ -24,6 +25,9 @@ StaffShortcutsDto _$StaffShortcutsDtoFromJson(Map<String, dynamic> json) {
     ),
     todaysCheckIns: StaffShortcutsDto._read_todaysCheckIns(
       json['todaysCheckIns'],
+    ),
+    pendingJoinRequests: StaffShortcutsDto._read_pendingJoinRequests(
+      json['pendingJoinRequests'],
     ),
     additionalProperties:
         StaffShortcutsDto._extras(json, 'additionalProperties') == null
@@ -44,5 +48,8 @@ Map<String, dynamic> _$StaffShortcutsDtoToJson(StaffShortcutsDto instance) =>
       ),
       'todaysCheckIns': StaffShortcutsDto._write_todaysCheckIns(
         instance.todaysCheckIns,
+      ),
+      'pendingJoinRequests': StaffShortcutsDto._write_pendingJoinRequests(
+        instance.pendingJoinRequests,
       ),
     };

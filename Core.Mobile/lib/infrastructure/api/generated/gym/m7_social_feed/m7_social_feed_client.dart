@@ -335,51 +335,6 @@ class M7SocialFeedClient {
     );
   }
 
-  Future<models.BaseResponseOfPagedResponseOfModeratedContentDto>
-  contentModerationGetContent({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    int? page,
-    int? pageSize,
-    models.ModerationContentType? type,
-    models.ModerationContentStatus? status,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/moderation/content",
-      options: _options,
-      queryParameters: <String, Object?>{
-        if (page != null) "page": page,
-        if (pageSize != null) "pageSize": pageSize,
-        if (type != null) "type": type.toJson(),
-        if (status != null) "status": status.toJson(),
-      },
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfPagedResponseOfModeratedContentDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
   Future<models.BaseResponseOfModerationResultDto> contentModerationHidePost({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -444,7 +399,8 @@ class M7SocialFeedClient {
     CancelToken? cancelToken,
     Options? options,
     required String id,
-    required models.RestoreContentRequest body,
+    models.RestoreContentRequest? body,
+    bool sendNullBody = false,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -465,7 +421,7 @@ class M7SocialFeedClient {
     final response = await _transport.request<dynamic>(
       "/api/v1/moderation/posts/" + Uri.encodeComponent(id) + "/restore",
       options: _options,
-      data: convert.jsonEncode(body),
+      data: body == null && !sendNullBody ? null : convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
     return models.BaseResponseOfModerationResultDto.fromJson(
@@ -538,7 +494,8 @@ class M7SocialFeedClient {
     CancelToken? cancelToken,
     Options? options,
     required String id,
-    required models.RestoreContentRequest body,
+    models.RestoreContentRequest? body,
+    bool sendNullBody = false,
   }) async {
     if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
       throw ArgumentError('Invalid path segment.');
@@ -559,10 +516,55 @@ class M7SocialFeedClient {
     final response = await _transport.request<dynamic>(
       "/api/v1/moderation/comments/" + Uri.encodeComponent(id) + "/restore",
       options: _options,
-      data: convert.jsonEncode(body),
+      data: body == null && !sendNullBody ? null : convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
     return models.BaseResponseOfModerationResultDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfPagedResponseOfModeratedContentDto>
+  contentModerationGetContent({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    int? page,
+    int? pageSize,
+    models.ModerationContentType? type,
+    models.ModerationContentStatus? status,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/moderation/content",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (page != null) "page": page,
+        if (pageSize != null) "pageSize": pageSize,
+        if (type != null) "type": type.toJson(),
+        if (status != null) "status": status.toJson(),
+      },
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfPagedResponseOfModeratedContentDto.fromJson(
       response.data as Map<String, Object?>,
     );
   }
@@ -645,156 +647,6 @@ class M7SocialFeedClient {
       cancelToken: cancelToken,
     );
     return models.BaseResponseOfPostDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfPostDto> postsGetPost({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    required String id,
-  }) async {
-    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
-      throw ArgumentError('Invalid path segment.');
-    }
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/posts/" + Uri.encodeComponent(id),
-      options: _options,
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfPostDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponse> postsDelete({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    required String id,
-  }) async {
-    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
-      throw ArgumentError('Invalid path segment.');
-    }
-    final _options = (options ?? Options()).copyWith(
-      method: "DELETE",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/posts/" + Uri.encodeComponent(id),
-      options: _options,
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponse.fromJson(response.data as Map<String, Object?>);
-  }
-
-  Future<models.BaseResponseOfLikeStateDto> postsLike({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    required String id,
-  }) async {
-    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
-      throw ArgumentError('Invalid path segment.');
-    }
-    final _options = (options ?? Options()).copyWith(
-      method: "PUT",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/posts/" + Uri.encodeComponent(id) + "/like",
-      options: _options,
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfLikeStateDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfLikeStateDto> postsUnlike({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    required String id,
-  }) async {
-    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
-      throw ArgumentError('Invalid path segment.');
-    }
-    final _options = (options ?? Options()).copyWith(
-      method: "DELETE",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/posts/" + Uri.encodeComponent(id) + "/like",
-      options: _options,
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfLikeStateDto.fromJson(
       response.data as Map<String, Object?>,
     );
   }
@@ -887,6 +739,156 @@ class M7SocialFeedClient {
     return models.BaseResponseOfCommentDto.fromJson(
       response.data as Map<String, Object?>,
     );
+  }
+
+  Future<models.BaseResponseOfLikeStateDto> postsLike({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/posts/" + Uri.encodeComponent(id) + "/like",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfLikeStateDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfLikeStateDto> postsUnlike({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/posts/" + Uri.encodeComponent(id) + "/like",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfLikeStateDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfPostDto> postsGetPost({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/posts/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfPostDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponse> postsDelete({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/posts/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponse.fromJson(response.data as Map<String, Object?>);
   }
 
   Future<models.BaseResponseOfCursorPageOfPostDto> reelsGetReels({

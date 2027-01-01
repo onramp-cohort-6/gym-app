@@ -8,5 +8,7 @@ public enum ErrorType
     Conflict = 3,
     Unauthorized = 4,
     Forbidden = 5,
-    TooManyRequests = 6
+    TooManyRequests = 6,
+    /// <summary>A service the request depends on (for example the AI provider) is down: 503.</summary>
+    ServiceUnavailable = 7
 }

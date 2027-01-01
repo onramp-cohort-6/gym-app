@@ -3,9 +3,11 @@ using Core.Application.Common;
 using Core.Application.Common.Features;
 using Core.Application.Common.Paging;
 using Core.Application.Features.Social.Commands.CreatePost;
+using Core.Application.Features.Social.Commands.DeletePost;
 using Core.Application.Features.Social.Commands.RecordStoryView;
 using Core.Application.Features.Social.Contracts;
 using Core.Application.Features.Social.Queries.GetFeed;
+using Core.Application.Features.Social.Queries.GetPost;
 using Core.Application.Features.Social.Queries.GetStories;
 using Core.Application.Features.Social.Queries.GetStoryViewers;
 using Core.Domain.Gyms;
@@ -343,7 +345,7 @@ public sealed class GymPostTests(PgContainerFixture pg) : IntegrationTestBase(pg
         Assert.Equal("Media.NotFound", (await CreateAsync(member, gym.Id, assetId)).Error.Code);
     }
 
-    /// <summary>Reels, a missing image and a too long caption are validation errors.</summary>
+    /// <summary>An unknown type, missing media and a too long caption are validation errors.</summary>
     [Fact]
     public async Task Invalid_requests_are_refused()
     {
@@ -353,12 +355,91 @@ public sealed class GymPostTests(PgContainerFixture pg) : IntegrationTestBase(pg
 
         Result<PostDto>[] results =
         [
-            await CreateAsync(member, gym.Id, assetId, PostType.Reel),
+            await CreateAsync(member, gym.Id, assetId, (PostType)9),
             await CreateAsync(member, gym.Id, null),
             await CreateAsync(member, gym.Id, assetId, caption: new string('a', 2001)),
         ];
 
         Assert.All(results, r => Assert.Equal(ErrorType.Validation, r.Error.Type));
+    }
+
+    private async Task<Result<PostDto>> GetAsync(User user, Guid gymId, Guid postId)
+    {
+        await using var ctx = As(user.Id, user.Email!, workspaceId: gymId);
+        return await ctx.Sender.Send(new GetPostQuery(postId));
+    }
+
+    private async Task<Result> DeleteAsync(User user, Guid gymId, Guid postId)
+    {
+        await using var ctx = As(user.Id, user.Email!, workspaceId: gymId);
+        return await ctx.Sender.Send(new DeletePostCommand(postId));
+    }
+
+    private async Task<IReadOnlyList<PostDto>> ReelsAsync(User user, Guid gymId)
+    {
+        await using var ctx = As(user.Id, user.Email!, workspaceId: gymId);
+        var result = await ctx.Sender.Send(new GetFeedQuery(null, null, ReelsOnly: true));
+        Assert.True(result.IsSuccess, result.Error.Code);
+        return result.Value!.Items;
+    }
+
+    /// <summary>A reel takes the caller's video only; others read and list it once the media is Ready, the author also before.</summary>
+    [Fact]
+    public async Task A_reel_is_a_video_listed_once_ready()
+    {
+        var gym = await SeedGymAsync();
+        var author = await SeedMemberAsync(gym.Id);
+        var reader = await SeedMemberAsync(gym.Id);
+        var image = await SeedAssetAsync(gym.Id, author.Id, MediaStatus.Ready);
+        var video = await SeedAssetAsync(gym.Id, author.Id, MediaStatus.Uploaded, MediaKind.Video, height: 1920);
+        await CreateAsync(author, gym.Id, image);
+
+        Assert.Equal("Media.NotFound", (await CreateAsync(author, gym.Id, image, PostType.Reel)).Error.Code);
+        var reel = (await CreateAsync(author, gym.Id, video, PostType.Reel)).Value!;
+
+        Assert.Equal((PostType.Reel, PostStatus.Pending), (reel.Type, reel.Status));
+        Assert.Null(reel.ExpiresAt);
+        var own = (await GetAsync(author, gym.Id, reel.Id)).Value!;
+        Assert.Equal(PostStatus.Pending, own.Status);
+        Assert.Null(own.MediaUrl);
+        Assert.Equal("Post.NotFound", (await GetAsync(reader, gym.Id, reel.Id)).Error.Code);
+        Assert.Equal("Post.NotFound", (await DeleteAsync(reader, gym.Id, reel.Id)).Error.Code);
+        Assert.Empty(await ReelsAsync(author, gym.Id));
+
+        await using (var db = SeedDb())
+            await db.MediaAssets.IgnoreQueryFilters().Where(a => a.Id == video)
+                .ExecuteUpdateAsync(s => s.SetProperty(a => a.Status, MediaStatus.Ready));
+
+        Assert.Equal(reel.Id, Assert.Single(await ReelsAsync(reader, gym.Id)).Id);
+        Assert.Equal(PostStatus.Published, (await GetAsync(reader, gym.Id, reel.Id)).Value!.Status);
+    }
+
+    /// <summary>Only the author deletes; another gym gets 404 on read and delete; a deleted or hidden post is not readable.</summary>
+    [Fact]
+    public async Task Read_and_delete_keep_to_the_gym_and_the_author()
+    {
+        var gym = await SeedGymAsync();
+        var otherGym = await SeedGymAsync();
+        var author = await SeedMemberAsync(gym.Id);
+        var other = await SeedMemberAsync(gym.Id);
+        var outsider = await SeedMemberAsync(otherGym.Id);
+        var id = (await CreateAsync(author, gym.Id, await SeedAssetAsync(gym.Id, author.Id, MediaStatus.Ready))).Value!.Id;
+        var hidden = (await CreateAsync(author, gym.Id, await SeedAssetAsync(gym.Id, author.Id, MediaStatus.Ready))).Value!.Id;
+        await using (var db = SeedDb())
+            await db.Posts.IgnoreQueryFilters().Where(p => p.Id == hidden)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, Core.Domain.Social.PostStatus.Hidden));
+
+        Assert.Equal("Post.NotFound", (await GetAsync(outsider, otherGym.Id, id)).Error.Code);
+        Assert.Equal("Post.NotFound", (await DeleteAsync(outsider, otherGym.Id, id)).Error.Code);
+        Assert.Equal("Post.NotFound", (await GetAsync(other, gym.Id, hidden)).Error.Code);
+        Assert.Equal("Post.NotAuthor", (await DeleteAsync(other, gym.Id, id)).Error.Code);
+        Assert.True((await GetAsync(other, gym.Id, id)).IsSuccess);
+
+        Assert.True((await DeleteAsync(author, gym.Id, id)).IsSuccess);
+
+        Assert.Equal("Post.NotFound", (await GetAsync(author, gym.Id, id)).Error.Code);
+        Assert.Equal("Post.NotFound", (await DeleteAsync(author, gym.Id, id)).Error.Code);
+        Assert.Empty(await FeedAsync(author, gym.Id));
     }
 
     /// <summary>With the social feature off the command answers 403 Feature.Disabled.</summary>

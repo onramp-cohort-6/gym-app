@@ -117,7 +117,7 @@ Feature keys: `gym.memberships` for the plan and subscription routes and the pla
 | Method | Route | Who | Notes |
 |---|---|---|---|
 | GET | `/feed` | member | Cursor page of Posts and Reels, newest first, only `Published` with `Ready` media; not the posts a member made during a stay whose gym content is hidden (posts from another stay, such as after a re-join, show) |
-| GET | `/reels` | member | Cursor page of Reels |
+| GET | `/reels` | member | Cursor page of Reels, newest first; same visibility rules as `/feed` |
 | GET | `/stories` | member | Active stories grouped by author, unseen first |
 | POST | `/posts` | member | `type` (`Post`, `Reel`, `Story`), `caption`, `mediaAssetId`. `Pending` until media is `Ready` |
 | GET | `/posts/{id}` | member | Post with my like flag |
@@ -135,6 +135,8 @@ Feature keys: `gym.memberships` for the plan and subscription routes and the pla
 | POST | `/moderation/comments/{id}/hide`, `/moderation/comments/{id}/restore` | `moderation.manage` | Same |
 
 A post (feed, reels, `GET /posts/{id}`, `POST /posts`) carries `mediaWidth` and `mediaHeight`: the pixels of the file behind `mediaUrl` (`MediaAssets.Width` and `Height`), integers, null when `mediaUrl` is null. The app reserves the space before the image loads. Display rule: photos are cropped at upload to 1:1 or 3:4 and shown uncropped, full width, in the feed.
+
+**Reels and single posts (M7.3-B, #239).** `POST /posts` with `type` `Reel` takes a video asset of the caller's own (an image is 404 `Media.NotFound`); it may still be processing, and the answer is then `Pending`. `GET /posts/{id}` returns a post, reel or live story that members can see. Its author also reads it while the media is not `Ready` (`status` `Pending`, `mediaUrl` null). Another gym's, a deleted, hidden or expired post, and someone else's unready one, are 404 `Post.NotFound`. `DELETE /posts/{id}` is a soft delete by the author: 403 `Post.NotAuthor` for a post the caller can see, else 404 `Post.NotFound` (also for a repeat).
 
 **Comments (M7.6-B, #189).** `GET /posts/{id}/comments` and `GET /comments/{id}/replies` are cursor pages, newest first, of Published comments; comments written during a stay whose gym content is hidden are left out (same rule as the feed). `POST /posts/{id}/comments` trims the body (1 to 1000 characters, else 422) and answers the new `CommentDto`; `parentCommentId` must be a published top-level comment of the same post (404 `Comment.NotFound` otherwise, 422 `Comment.ReplyTooDeep` for a reply). A post that members cannot see (another gym, hidden, deleted, media not Ready) and every story is 404 `Post.NotFound`. `DELETE /comments/{id}` is the author's only (403 `Comment.NotAuthor`, 404 `Comment.NotFound` also for a repeat); a deleted top-level comment takes its replies with it. Deleting a reply whose top-level comment was already deleted changes no count. `commentCount` of a post counts comments and replies; `replyCount` of a comment counts its published replies. A comment sends the author of the post a push and an in-app notice, a reply the author of the comment, never the writer (kind `Comment`, entity `Post`). The `comment.created` live event waits for the shared gym sender (#192).
 
@@ -454,9 +456,11 @@ The suggested questions on the assistant screen are client text, so they have no
 
 Citation numbers outside the retrieved set are rejected on the server, so every `rank` in a message points to a real source.
 
+**Conversations and questions** (M11.4-B, #184). Conversation routes are the caller's own (another member's id, another gym's id and an unknown id are all 404 `Assistant.ConversationNotFound`); every route needs an active member of the session gym and the `gym.ai.assistant` feature. A question is sent as: (1) with earlier messages in the conversation, a model call rewrites it as a standalone question (a failed rewrite falls back to the member's own words); (2) the hybrid search (vector plus words) returns up to 20 chunks of this gym; (3) reciprocal rank fusion (k = 60) over the vector ranking and the word ranking keeps the best 5 as numbered sources, and a chunk with a vector similarity under 0.25 is not a source (a shared word is not enough: the word search keeps stop words); (4) with no source the answer is a fixed text and no model is called; otherwise the model answers from the sources only and cites them as `[n]`; (5) every cited number outside `1..sources` is removed from the text and never stored; `[1, 2]`, `[1-3]`, `[Source 2]` and Arabic-Indic digits are read too and written back as `[1][2]`... in Western digits. `canEscalate` is true for an answer whose best CITED source similarity (stored as `TopScore`, null when nothing valid is cited) is under 0.45, or that cites nothing, or that had no source; it does not depend on the chunks still existing, so re-indexing a document does not change it (an old answer's `[1]` can then point to a removed chunk and show no citation: needs its own ticket). A cursor that is not ours is 422 `Validation.Failed`. The question and the answer are stored together, and only after the whole answer succeeded: a provider failure is 429 `Assistant.RateLimited` (the provider said "too many") or 503 `Assistant.Unavailable` (no model set up, the provider is down or refused, or its answer was empty) and leaves the conversation unchanged. The first question names the conversation. Each model call writes an `AiUsageLogs` row (feature Assistant), also a failed one. `Assistant.BudgetExceeded` and the per-member rate limit are not built (#203); no trace id is written yet (Langfuse is not wired) and so nothing is masked. The 20 to 30 question quality check needs the real model and key: `AssistantChatTests` runs 24 questions with fake vectors and checks the pipeline only.
+
 ### Points for Ali (from P.6Y)
 
-- HTTP 429 and 503 are not in the conventions yet; the assistant routes use both.
+- HTTP 429 and 503 are in the conventions and in `ResultToActionResultMapper` (`ErrorType.TooManyRequests`, `ErrorType.ServiceUnavailable`); the assistant routes use both.
 - Time-of-day values (`HH:mm`, gym-local) need a line in the Times convention, like the date-only values.
 - The conversation type is `General` in the API; ER v4.2 names the column value `GymChannel`.
 - `ModerationActions.Action` needs the value `Note`; `ComebackCases.StudyGroup` must be nullable.
@@ -620,12 +624,14 @@ P2, so S0.1 can leave these out.
 
 | Method | Route | Who | Request | Response | Errors |
 |---|---|---|---|---|---|
-| POST | `/coach/plans` | member | goal, experienceLevel, preferredTimes, notes? | id, status, goal, summary, disclaimer, items[] (id, title, note, serviceId, sessionId, startsAt, coachName, price, requiresApproval) | 422 `Coach.NoMatchingSessions` |
+| POST | `/coach/plans` | member | goal, experienceLevel, preferredTimes, notes? | id, status, goal, summary, disclaimer, items[] (id, title, note, serviceId, sessionId, startsAt, coachName, price, requiresApproval) | 422 `Coach.NoMatchingSessions`, 429 `Coach.RateLimited`, 503 `Coach.Unavailable` |
 | GET | `/coach/plans/{id}` | member (own) | | Same as create | 404 `Coach.PlanNotFound` |
 | POST | `/coach/plans/{id}/accept` | member (own) | | id, status | 404 `Coach.PlanNotFound`, 409 `Coach.PlanNotDraft` |
 | POST | `/coach/plans/{id}/decline` | member (own) | | id, status | 404 `Coach.PlanNotFound`, 409 `Coach.PlanNotDraft` |
 | POST | `/coach/plans/{id}/bookings` | member (own) | Key. itemIds[] | results[]: itemId, bookingId, bookingStatus, errorCode | 404 `Coach.PlanNotFound`, 409 `Coach.PlanNotAccepted` |
 | GET | `/ai-usage` | gym admin | from, to | totals, items[]: date, feature, requests, promptTokens, completionTokens, costUsd | 403 `Workspace.NotAdmin` |
+
+**Plan your week** (M11.8-B, #232; `POST` and `GET /coach/plans/{id}` are real, accept, decline and bookings are #233). Any active member of the session gym with `gym.ai.coach` on. The model gets three tools that read only this gym (`list_services`: active services; `list_sessions`: upcoming sessions with a free place, optionally one service and the next 1 to 14 days, with gym-local day and time; `get_my_profile`: goals, level and preferred times) and may call them at most 4 times in all; after the fourth call the model is called once more without tools and has to answer. It answers with JSON (`summary` and picked `sessionId`s with a note). A pick counts only if `list_sessions` showed that session to the model, each session once, at most 7, soonest first; anything else is dropped, so a plan never holds another gym's service or an invented session. `title` is the service name. With no valid pick the answer is 422 `Coach.NoMatchingSessions` and nothing is saved; a model that is missing, down or answers something that is not a plan is 503 `Coach.Unavailable`, a provider refusal is 429 `Coach.RateLimited`. The plan is saved as `Draft` with its items; `disclaimer` is always the same fixed text. One `AiUsageLogs` row (feature Coach) holds the summed tokens and cost of the whole run, also a failed one. A gym with no time zone is 422 `Gym.TimeZoneRequired`. Not built: a per-member rate limit and budget (#203), a Langfuse trace id.
 
 ## SignalR events
 

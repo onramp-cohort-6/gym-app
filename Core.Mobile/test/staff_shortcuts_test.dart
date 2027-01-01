@@ -20,6 +20,7 @@ Map<String, Object?> _counts({
   'pendingBookings': bookings,
   'openReservations': reservations,
   'todaysCheckIns': checkIns,
+  'pendingJoinRequests': null,
 };
 
 Future<ProviderContainer> _open(

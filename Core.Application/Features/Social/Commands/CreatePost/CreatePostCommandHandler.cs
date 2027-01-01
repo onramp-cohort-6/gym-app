@@ -29,17 +29,28 @@ public sealed class CreatePostCommandHandler(
             return Result<PostDto>.Failure(membership.Error);
         var userId = membership.Value!.UserId;
 
-        var isStory = request.Post.Type == Contracts.PostType.Story;
+        var type = request.Post.Type switch
+        {
+            Contracts.PostType.Reel => PostType.Reel,
+            Contracts.PostType.Story => PostType.Story,
+            _ => PostType.Post,
+        };
+        var isStory = type == PostType.Story;
 
-        // Another gym's or member's asset, a failed one, a used one, and a video that is not a Ready story video all answer the same.
+        // Another gym's or member's asset, a failed one, a used one, a wrong kind and a story video that is not Ready all answer the same.
         var notUsable = Error.NotFound("Media.NotFound", "Media not found.");
         var asset = await mediaRepository.GetOwnedAsync(request.Post.MediaAssetId!.Value, userId, cancellationToken);
         if (asset is null || asset.Status == MediaStatus.Failed
-            || !(asset.Kind == MediaKind.Image || (isStory && asset.Kind == MediaKind.Video && asset.Status == MediaStatus.Ready))
+            || !(type switch
+            {
+                PostType.Reel => asset.Kind == MediaKind.Video,
+                PostType.Story => asset.Kind == MediaKind.Image || (asset.Kind == MediaKind.Video && asset.Status == MediaStatus.Ready),
+                _ => asset.Kind == MediaKind.Image,
+            })
             || await postRepository.IsMediaUsedAsync(asset.Id, cancellationToken))
             return Result<PostDto>.Failure(notUsable);
         var maxPostHeight = mediaOptions.Value.MaxPostImageHeight;
-        if (!isStory && asset.Height > maxPostHeight)
+        if (type == PostType.Post && asset.Height > maxPostHeight)
             return Result<PostDto>.Failure(Error.Validation("Post.ImageTooTall", $"A post image can be at most {maxPostHeight} pixels high."));
 
         // Stored as Published: the feed lists it only once its media is Ready, so nothing has to move it later.
@@ -48,7 +59,7 @@ public sealed class CreatePostCommandHandler(
             Id = Guid.NewGuid(),
             WorkspaceId = membership.Value.WorkspaceId,
             AuthorUserId = userId,
-            Type = isStory ? PostType.Story : PostType.Post,
+            Type = type,
             ExpiresAt = isStory ? DateTimeOffset.UtcNow.AddHours(24) : null,
             Status = PostStatus.Published,
             Caption = string.IsNullOrWhiteSpace(request.Post.Caption) ? null : request.Post.Caption.Trim(),
@@ -62,7 +73,7 @@ public sealed class CreatePostCommandHandler(
         var row = new FeedPostRow(
             post.Id, post.Type, userId, author.FirstName, author.LastName, author.Username, author.ProfilePicUrl,
             post.Caption, asset.Id, asset.ObjectKey, asset.ThumbnailKey, asset.Width, asset.Height, post.CreatedAt,
-            post.ExpiresAt, post.LikeCount, post.CommentCount, post.ViewCount, LikedByMe: false);
+            post.ExpiresAt, post.LikeCount, post.CommentCount, post.ViewCount, LikedByMe: false, asset.Status == MediaStatus.Ready);
         // The resolver gives the file's URL; a video's thumbnail sits under the same public base address.
         var dto = SocialMapping.ToDto(row, urls.TryGetValue(asset.Id, out var url)
             ? key => key == asset.ObjectKey ? url : url[..^asset.ObjectKey.Length] + key

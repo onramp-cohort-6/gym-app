@@ -24,5 +24,7 @@ public sealed record Error(
 
     public static Error TooManyRequests(string code, string message) => new(code, message, ErrorType.TooManyRequests, null);
 
+    public static Error ServiceUnavailable(string code, string message) => new(code, message, ErrorType.ServiceUnavailable, null);
+
     public static Error Failure(string code, string message) => new(code, message, ErrorType.Failure, null);
 }
