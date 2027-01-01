@@ -7,24 +7,38 @@ using Core.Api.OpenApi;
 using Core.Application.Common.Paging;
 using Core.Application.Features.Social.Commands.AddComment;
 using Core.Application.Features.Social.Commands.CreatePost;
+using Core.Application.Features.Social.Commands.DeletePost;
 using Core.Application.Features.Social.Commands.SetPostLike;
 using Core.Application.Features.Social.Contracts;
+using Core.Application.Features.Social.Queries.GetPost;
 using Core.Application.Features.Social.Queries.GetPostComments;
 
 namespace Core.Api.Controllers.Gym;
 
-/// <summary>M7 posts (feature <c>gym.social</c>): active members of the session gym. The other post routes are still stubs.</summary>
+/// <summary>M7 posts (feature <c>gym.social</c>): active members of the session gym.</summary>
 [ApiController]
 [Route("api/v1/posts")]
 [Authorize]
 [GymModule(GymModuleTag.M7)]
 public sealed class PostsController(IMediator mediator) : ControllerBase
 {
-    /// <summary>Create a Post (caption, one image up to 1080x1440) or a 24 h Story (image up to 1080x1920 or Ready video); Pending until the media is Ready. Any member.</summary>
+    /// <summary>Create a Post (caption, one image up to 1080x1440), a Reel (one video up to 60 s) or a 24 h Story (image up to 1080x1920 or Ready video); Pending until the media is Ready. Any member.</summary>
     [HttpPost]
     [ProducesResponseType<BaseResponse<PostDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Create([FromBody] CreatePostRequest request, CancellationToken cancellationToken = default) =>
         this.ToActionResult(await mediator.Send(new CreatePostCommand(request), cancellationToken));
+
+    /// <summary>One post, reel or story with my like flag; the author also sees it while the media is Pending. Any member.</summary>
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType<BaseResponse<PostDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetPost(Guid id, CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await mediator.Send(new GetPostQuery(id), cancellationToken));
+
+    /// <summary>Soft delete. Author only (403 Post.NotAuthor).</summary>
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType<BaseResponse>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await mediator.Send(new DeletePostCommand(id), cancellationToken));
 
     /// <summary>Top-level comments of a post, cursor page, newest first. Any member.</summary>
     [HttpGet("{id:guid}/comments")]

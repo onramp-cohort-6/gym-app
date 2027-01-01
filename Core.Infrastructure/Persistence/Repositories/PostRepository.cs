@@ -43,6 +43,11 @@ public sealed class PostRepository(CoreDbContext dbContext) : IPostRepository
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<bool> TryDeleteOwnAsync(Guid postId, Guid userId, CancellationToken cancellationToken = default) =>
+        await dbContext.Posts
+            .Where(p => p.Id == postId && p.AuthorUserId == userId && p.Status != PostStatus.Deleted)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, PostStatus.Deleted), cancellationToken) > 0;
+
     // One transaction, as for likes: the primary key lets one of two parallel calls insert, and only that one counts.
     public Task AddViewAsync(Guid workspaceId, Guid postId, Guid userId, CancellationToken cancellationToken = default) =>
         dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>

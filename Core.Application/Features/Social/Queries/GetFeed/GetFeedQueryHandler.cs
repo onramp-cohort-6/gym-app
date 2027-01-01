@@ -25,7 +25,7 @@ public sealed class GetFeedQueryHandler(
             before = (createdAt, id);
 
         var take = CursorPage<PostDto>.ClampTake(request.Take);
-        var rows = await feedRepository.ListFeedAsync(membership.Value!.UserId, before, take + 1, cancellationToken);
+        var rows = await feedRepository.ListFeedAsync(membership.Value!.UserId, before, take + 1, request.ReelsOnly, cancellationToken);
 
         var page = rows.Take(take).ToList();
         var next = rows.Count > take ? CursorCodec.Encode(page[^1].CreatedAt, page[^1].Id) : null;
