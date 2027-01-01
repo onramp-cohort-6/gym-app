@@ -21,11 +21,11 @@ final joinGymRepositoryProvider = Provider<JoinGymRepository>(
 final approvalCheckAvailableProvider = Provider<bool>((ref) => false);
 
 /// `joined` is a member now and the app is in the gym; `pending` waits for staff approval.
-enum JoinStatus { idle, joining, joined, pending, failure }
+enum JoinStatus { idle, finding, found, joining, joined, pending, failure }
 
 /// Where the join screen stands.
 class JoinState {
-  const JoinState(this.status, {this.failure, this.gymId});
+  const JoinState(this.status, {this.failure, this.gymId, this.preview});
 
   const JoinState.idle() : this(JoinStatus.idle);
 
@@ -35,7 +35,12 @@ class JoinState {
   /// The gym the member joined but the session could not move to ([JoinFailure.notOpened]).
   final String? gymId;
 
-  bool get isBusy => status == JoinStatus.joining;
+  /// The gym the code belongs to, while the member decides ([JoinStatus.found], and [JoinStatus.joining] after
+  /// the confirm).
+  final GymPreview? preview;
+
+  bool get isBusy =>
+      status == JoinStatus.joining || status == JoinStatus.finding;
 }
 
 JoinFailure _failureOf(Object error) =>
@@ -50,9 +55,29 @@ class JoinGymNotifier extends Notifier<JoinState> {
   @override
   JoinState build() => const JoinState.idle();
 
+  /// Looks the code up. Nothing is joined until [confirm].
+  Future<void> find(String code) async {
+    if (state.isBusy) return;
+    state = const JoinState(JoinStatus.finding);
+    try {
+      final preview = await ref.read(joinGymRepositoryProvider).preview(code);
+      state = JoinState(JoinStatus.found, preview: preview);
+    } on Object catch (error) {
+      state = JoinState(JoinStatus.failure, failure: _failureOf(error));
+    }
+  }
+
+  /// The member confirmed the gym they were shown.
+  Future<void> confirm() async {
+    final preview = state.preview;
+    if (preview == null || state.isBusy) return;
+    await join(preview.code);
+  }
+
   Future<void> join(String code) async {
     if (state.isBusy) return;
-    state = const JoinState(JoinStatus.joining);
+    final preview = state.preview;
+    state = JoinState(JoinStatus.joining, preview: preview);
     // A member who already has a gym keeps it while a second gym reviews the
     // request: only a member with no gym waits on the waiting screen.
     final hadGym = ref.read(sessionProvider).hasGym;
@@ -71,7 +96,11 @@ class JoinGymNotifier extends Notifier<JoinState> {
         );
       }
     } on Object catch (error) {
-      state = JoinState(JoinStatus.failure, failure: _failureOf(error));
+      state = JoinState(
+        JoinStatus.failure,
+        failure: _failureOf(error),
+        preview: preview,
+      );
     }
   }
 

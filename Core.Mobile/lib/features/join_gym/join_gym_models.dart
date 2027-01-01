@@ -37,3 +37,25 @@ class JoinResult {
   final JoinOutcome outcome;
   final bool opened;
 }
+
+/// The gym behind a code, as `POST /gyms/join/preview` shows it before the member joins. [code] is the code that
+/// was looked up; the join uses it again.
+class GymPreview {
+  const GymPreview({
+    required this.code,
+    required this.name,
+    this.logoUrl,
+    this.address,
+    this.description,
+    this.requiresApproval = false,
+  });
+
+  final String code;
+  final String name;
+  final String? logoUrl;
+  final String? address;
+  final String? description;
+
+  /// Staff approve the member before they get in.
+  final bool requiresApproval;
+}

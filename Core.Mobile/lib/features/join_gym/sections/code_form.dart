@@ -3,12 +3,18 @@ import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The join code field and the Join gym button.
+/// The join code field and the Find gym button. Changing the code calls [onChanged], so a shown preview goes.
 class CodeForm extends StatefulWidget {
-  const CodeForm({required this.isLoading, required this.onSubmit, super.key});
+  const CodeForm({
+    required this.isLoading,
+    required this.onSubmit,
+    this.onChanged,
+    super.key,
+  });
 
   final bool isLoading;
   final ValueChanged<String> onSubmit;
+  final VoidCallback? onChanged;
 
   @override
   State<CodeForm> createState() => _CodeFormState();
@@ -48,6 +54,7 @@ class _CodeFormState extends State<CodeForm> {
                 (_, value) => value.copyWith(text: value.text.toUpperCase()),
               ),
             ],
+            onChanged: (_) => widget.onChanged?.call(),
             onSubmitted: (_) => _submit(),
             validator: (v) => (v == null || v.trim().isEmpty)
                 ? l10n.validationRequired
@@ -55,7 +62,8 @@ class _CodeFormState extends State<CodeForm> {
           ),
           const SizedBox(height: AppSpacing.xl),
           AppButton(
-            label: l10n.joinSubmit,
+            label: l10n.joinFind,
+            variant: AppButtonVariant.secondary,
             isLoading: widget.isLoading,
             onPressed: _submit,
           ),

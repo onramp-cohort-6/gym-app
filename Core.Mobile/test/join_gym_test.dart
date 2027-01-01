@@ -51,9 +51,19 @@ Future<ProviderContainer> pumpNoGym(
   return container;
 }
 
-Future<void> joinWith(WidgetTester tester, String code) async {
+/// Looks the code up and stops at the preview (or at the error).
+Future<void> findGym(WidgetTester tester, String code) async {
   await tester.enterText(find.byType(TextFormField), code);
-  await tester.tap(find.widgetWithText(FilledButton, 'Join gym'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Find gym'));
+  await tester.pumpAndSettle();
+}
+
+/// Looks the code up and, when the gym is shown, confirms it.
+Future<void> joinWith(WidgetTester tester, String code) async {
+  await findGym(tester, code);
+  final confirm = find.textContaining(RegExp('^Confirm and'));
+  if (confirm.evaluate().isEmpty) return;
+  await tester.tap(confirm);
   await tester.pumpAndSettle();
 }
 
@@ -67,7 +77,7 @@ void main() {
   testWidgets('an empty code is refused and nothing is sent', (tester) async {
     final repository = FakeJoinGymRepository(latency: Duration.zero);
     await pumpNoGym(tester, repository: repository);
-    await tester.tap(find.widgetWithText(FilledButton, 'Join gym'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Find gym'));
     await tester.pumpAndSettle();
     expect(find.text('This field is required.'), findsOneWidget);
     expect(repository.joined, isEmpty);
@@ -81,10 +91,63 @@ void main() {
       ),
     );
     await tester.enterText(find.byType(TextFormField), 'ABC123');
-    await tester.tap(find.widgetWithText(FilledButton, 'Join gym'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Find gym'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await tester.pumpAndSettle();
+    await tester.tap(find.textContaining(RegExp('^Confirm and')));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  /// A code shows the gym first; nothing is joined until the member confirms.
+  testWidgets('a code shows the gym and joins nothing until confirmed', (
+    tester,
+  ) async {
+    final repository = FakeJoinGymRepository(latency: Duration.zero);
+    await pumpNoGym(tester, repository: repository);
+    await findGym(tester, 'abc123');
+    expect(find.text('Foundry Athletic'), findsOneWidget);
+    expect(find.text('420 Harbor Rd, District 4'), findsOneWidget);
+    expect(repository.previewed, ['ABC123']);
+    expect(repository.joined, isEmpty);
+    await tester.tap(find.text('Confirm and join gym'));
+    await tester.pumpAndSettle();
+    expect(repository.joined, ['ABC123']);
+  });
+
+  /// Going back to the code field joins nothing.
+  testWidgets('changing the code drops the gym and joins nothing', (
+    tester,
+  ) async {
+    final repository = FakeJoinGymRepository(latency: Duration.zero);
+    await pumpNoGym(tester, repository: repository);
+    await findGym(tester, 'abc123');
+    await tester.enterText(find.byType(TextFormField), 'ABC12');
+    await tester.pump();
+    expect(find.text('Foundry Athletic'), findsNothing);
+    expect(repository.joined, isEmpty);
+  });
+
+  /// A gym where staff approve says so before the member sends the request.
+  testWidgets('a gym that needs approval says so on the preview', (
+    tester,
+  ) async {
+    await pumpNoGym(tester);
+    await findGym(tester, 'approve');
+    expect(find.textContaining('Staff approve new members'), findsOneWidget);
+    expect(find.text('Confirm and send request'), findsOneWidget);
+  });
+
+  /// Arabic: the gym is shown with Arabic labels and the screen mirrors.
+  testWidgets('the preview shows in Arabic', (tester) async {
+    await pumpNoGym(tester, language: 'ar');
+    await tester.enterText(find.byType(TextFormField), 'ABC123');
+    await tester.tap(find.text('البحث عن النادي'));
+    await tester.pumpAndSettle();
+    expect(find.text('تأكيد والانضمام إلى النادي'), findsOneWidget);
+    expect(find.text('Foundry Athletic'), findsOneWidget);
   });
 
   testWidgets('an invalid code shows the error and keeps the field', (
@@ -326,7 +389,7 @@ void main() {
     tester,
   ) async {
     await pumpNoGym(tester, language: 'ar');
-    expect(find.text('انضمام إلى النادي'), findsOneWidget);
+    expect(find.text('البحث عن النادي'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'denied');
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();

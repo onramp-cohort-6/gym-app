@@ -4,6 +4,10 @@ import 'package:gymhive/infrastructure/api/gyms_api.dart';
 
 /// The join calls the screens need. The app uses [RealJoinGymRepository]; the fake lives in the tests.
 abstract interface class JoinGymRepository {
+  /// Looks the code up and writes nothing. Throws [JoinException] for a wrong or inactive code, a gym the member
+  /// already belongs to, too many tries or no connection.
+  Future<GymPreview> preview(String code);
+
   /// Joins with the code. [JoinOutcome.pendingApproval] when staff must approve; an active join also moves the
   /// session to the gym.
   Future<JoinResult> join(String code);
@@ -15,12 +19,30 @@ abstract interface class JoinGymRepository {
   Future<RequestStatus> requestStatus();
 }
 
-/// `POST /gyms/join`, then `POST /auth/switch-workspace` for an active join.
+/// `POST /gyms/join/preview`, then `POST /gyms/join`, then `POST /auth/switch-workspace` for an active join.
 class RealJoinGymRepository implements JoinGymRepository {
   RealJoinGymRepository(this._gyms, this._sessions);
 
   final GymsApi _gyms;
   final SessionApi _sessions;
+
+  @override
+  Future<GymPreview> preview(String code) async {
+    final trimmed = code.trim();
+    try {
+      final dto = await _gyms.preview(trimmed);
+      return GymPreview(
+        code: trimmed,
+        name: dto.gymName,
+        logoUrl: dto.logoUrl,
+        address: dto.address,
+        description: dto.description,
+        requiresApproval: dto.requiresApproval,
+      );
+    } on ApiException catch (error) {
+      throw JoinException(_failure(error));
+    }
+  }
 
   @override
   Future<JoinResult> join(String code) async {

@@ -470,7 +470,8 @@ void main() {
       ],
     );
     await tester.enterText(find.byType(TextFormField), 'APPROVE');
-    await _tap(tester, _button('Join gym'));
+    await _tap(tester, _button('Find gym'));
+    await _tap(tester, _button('Confirm and send request'));
     expect(_path(container), AppRoutes.joinGymPending);
     expect(container.read(pendingGymProvider)?.gymId, 'g4');
 

@@ -287,7 +287,9 @@ void main() {
     // Joining sets the active gym again (the fakes are not linked: the leave
     // fake is told about the new membership).
     await tester.enterText(find.byType(TextFormField), 'abc123');
-    await tester.tap(find.widgetWithText(FilledButton, 'Join gym'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Find gym'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm and join gym'));
     await tester.pumpAndSettle();
     repository.memberOf.add('g2');
     expect(container.read(activeGymIdProvider), 'g2');
