@@ -29,7 +29,7 @@ internal static class KnowledgeMapping
         _ => KnowledgeStatus.Failed,
     };
 
-    private static KnowledgeSourceType ToContract(KnowledgeSource source) => source switch
+    public static KnowledgeSourceType ToContract(KnowledgeSource source) => source switch
     {
         KnowledgeSource.Text => KnowledgeSourceType.Text,
         KnowledgeSource.Faq => KnowledgeSourceType.Faq,

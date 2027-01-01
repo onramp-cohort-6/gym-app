@@ -336,6 +336,8 @@ public abstract class IntegrationTestBase(PgContainerFixture pg)
         // No network for the AI features: buddy matching embeds profiles and asks a chat model for the reason.
         services.AddScoped<FakeEmbeddingClient>();
         services.Replace(ServiceDescriptor.Scoped<IEmbeddingClient>(sp => sp.GetRequiredService<FakeEmbeddingClient>()));
+        services.AddScoped<FakeChatModelClient>();
+        services.Replace(ServiceDescriptor.Scoped<Core.Application.Features.Ai.Chat.IChatModelClient>(sp => sp.GetRequiredService<FakeChatModelClient>()));
         services.AddScoped<FakeBuddyExplainer>();
         services.Replace(ServiceDescriptor.Scoped<IBuddyExplainer>(sp => sp.GetRequiredService<FakeBuddyExplainer>()));
 

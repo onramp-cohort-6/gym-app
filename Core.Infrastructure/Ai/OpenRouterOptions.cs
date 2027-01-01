@@ -12,4 +12,10 @@ public sealed class OpenRouterOptions
     public string EmbeddingModel { get; set; } = "baai/bge-m3";
 
     public int TimeoutSeconds { get; set; } = 30;
+
+    /// <summary>The chat model of the assistant and the coach (any OpenRouter model id that supports tool calls).</summary>
+    public string ChatModel { get; set; } = "openai/gpt-4o-mini";
+
+    /// <summary>A chat call writes an answer and may wait on a tool round, so it gets more time than an embedding.</summary>
+    public int ChatTimeoutSeconds { get; set; } = 60;
 }
