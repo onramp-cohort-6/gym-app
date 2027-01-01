@@ -21,16 +21,11 @@ class AssistantPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    if (!ref.watch(assistantAvailableProvider)) {
-      return Scaffold(
-        appBar: AppTopBar(title: l10n.screenAiAssistant),
-        body: const AppStateView.comingSoon(),
-      );
-    }
     final provider = assistantChatProvider(conversationId);
     final chat = ref.watch(provider);
     final notifier = ref.read(provider.notifier);
     final id = chat.conversationId;
+    final canAskStaff = ref.watch(assistantEscalationAvailableProvider);
 
     String suggestion(String key) => switch (key) {
       'hours' => l10n.assistantSuggestHours,
@@ -128,16 +123,21 @@ class AssistantPage extends ConsumerWidget {
                                 ),
                           // The contract's `messageId` is the member's question:
                           // the one this answer replies to.
-                          onAskStaff: () {
-                            final question = _questionBefore(chat.messages, m);
-                            if (id == null || question == null) return;
-                            context.push(
-                              AppRoutes.assistantEscalation(
-                                id,
-                                messageId: question.id,
-                              ),
-                            );
-                          },
+                          onAskStaff: !canAskStaff
+                              ? null
+                              : () {
+                                  final question = _questionBefore(
+                                    chat.messages,
+                                    m,
+                                  );
+                                  if (id == null || question == null) return;
+                                  context.push(
+                                    AppRoutes.assistantEscalation(
+                                      id,
+                                      messageId: question.id,
+                                    ),
+                                  );
+                                },
                         ),
                     ],
                   ),

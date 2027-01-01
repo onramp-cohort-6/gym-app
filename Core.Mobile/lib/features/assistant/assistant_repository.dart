@@ -1,8 +1,9 @@
 import 'package:gymhive/features/assistant/assistant_models.dart';
+import 'package:gymhive/infrastructure/api/assistant_api.dart'
+    hide AssistantRole, EscalationStatus;
 
-/// The assistant calls. No assistant endpoint exists in the S0.1 stubs; the
-/// shapes follow `AssistantConversations`, `AssistantMessages` and
-/// `AssistantCitations` of the ER v4.2.
+/// The assistant calls the screens use. [ApiAssistantRepository] answers them
+/// from the API; tests use a fake.
 abstract interface class AssistantRepository {
   /// Asks a question. A null [conversationId] starts a new conversation.
   /// Returns the conversation with the new answer. Throws when it fails.
@@ -30,182 +31,125 @@ abstract interface class AssistantRepository {
   });
 }
 
-/// Stands in for the API. It answers from three fake documents by keyword and
-/// answers "not sure" for anything else, which is the low-confidence path.
-class FakeAssistantRepository implements AssistantRepository {
-  FakeAssistantRepository({
-    this.latency = const Duration(milliseconds: 900),
-    this.failures = 0,
-    this.failWith = AssistantFailure.offline,
-  });
+/// The assistant over the API (`/assistant/conversations`, M11.4-B).
+///
+/// Only the chat and its sources are connected. Sending a question to staff
+/// waits for the escalation routes (M11.5-B, PR 734): the screens do not offer
+/// it while [assistantEscalationAvailableProvider] is false, so [escalation]
+/// and [escalate] are not reached.
+class ApiAssistantRepository implements AssistantRepository {
+  ApiAssistantRepository(this._api);
 
-  final Duration latency;
+  final AssistantApi _api;
 
-  /// The next [failures] calls to [ask] throw an [AssistantException] with
-  /// [failWith].
-  int failures;
-  final AssistantFailure failWith;
+  /// Messages read per page, and the most pages one conversation loads.
+  static const _pageSize = 50;
+  static const _maxPages = 10;
 
-  final _conversations = <String, List<AssistantMessage>>{};
-
-  /// Requests by the id of the question they were sent for.
-  final _escalations = <String, Escalation>{};
-  int _next = 1;
-
-  static const _hours = Citation(
-    rank: 1,
-    title: 'Opening hours',
-    kind: 'FAQ',
-    excerpt:
-        'The gym is open Monday through Saturday from 5:30 AM to 11:00 PM, '
-        'and Sunday from 7:00 AM to 9:00 PM.',
-  );
-  static const _policy = Citation(
-    rank: 2,
-    title: 'Membership policy',
-    kind: 'Policy',
-    excerpt:
-        'Pending class and personal training requests may be withdrawn at '
-        'any time. Approved bookings need a cancellation request for staff '
-        'review.',
-  );
-  static const _points = Citation(
-    rank: 1,
-    title: 'Points and rewards guide',
-    kind: 'Guide',
-    excerpt:
-        'Members earn points from accepted QR check-ins (one per day), '
-        'weekly attendance milestones and challenges.',
-  );
-
-  AssistantMessage _answer(String question, int id) {
-    final q = question.toLowerCase();
-    final now = DateTime.now();
-    if (q.contains('hour') || q.contains('open') || q.contains('cancel')) {
-      return AssistantMessage(
-        id: 'a$id',
-        role: AssistantRole.assistant,
-        createdAt: now,
-        content:
-            'The gym is open Monday to Saturday from 5:30 AM to 11:00 PM and '
-            'Sunday from 7:00 AM to 9:00 PM [1]. Approved bookings need a '
-            'cancellation request for staff review [2].',
-        citations: const [_hours, _policy],
-      );
-    }
-    if (q.contains('point') || q.contains('earn')) {
-      return AssistantMessage(
-        id: 'a$id',
-        role: AssistantRole.assistant,
-        createdAt: now,
-        content:
-            'You earn points from accepted check-ins, one per day, from '
-            'weekly attendance milestones and from challenges [1].',
-        citations: const [_points],
-      );
-    }
-    return AssistantMessage(
-      id: 'a$id',
-      role: AssistantRole.assistant,
-      createdAt: now,
-      content:
-          "I could not find enough reliable information in your gym's "
-          'documents to answer that.',
-      isLowConfidence: true,
-    );
-  }
+  /// The messages last seen per conversation, for when an answer arrived but
+  /// the list could not be read again.
+  final _known = <String, List<AssistantMessage>>{};
 
   @override
   Future<AssistantConversation> ask({
     required String? conversationId,
     required String question,
   }) async {
-    await Future<void>.delayed(latency);
-    if (failures > 0) {
-      failures--;
-      throw AssistantException(failWith);
+    final ({String conversationId, AssistantReplyDto reply}) sent;
+    try {
+      sent = await _api.ask(conversationId: conversationId, question: question);
+    } on ApiException catch (error) {
+      throw AssistantException(_failureOf(error));
     }
-    final id = conversationId ?? 'c${_next++}';
-    final messages = _conversations.putIfAbsent(id, () => []);
-    final n = messages.length;
-    messages
-      ..add(
+    final id = sent.conversationId;
+    try {
+      return await conversation(id);
+    } on Object {
+      // The answer is saved on the server: show it rather than ask again.
+      final messages = [
+        ...?_known[id],
         AssistantMessage(
-          id: 'u$n',
+          id: sent.reply.userMessageId,
           role: AssistantRole.user,
           content: question,
-          createdAt: DateTime.now(),
+          createdAt: DateTime.now().toUtc(),
         ),
-      )
-      ..add(_answer(question, n + 1));
-    return AssistantConversation(id: id, messages: List.of(messages));
+        _message(sent.reply.assistantMessage),
+      ];
+      _known[id] = messages;
+      return AssistantConversation(id: id, messages: messages);
+    }
   }
 
   @override
   Future<AssistantConversation> conversation(String id) async {
-    await Future<void>.delayed(latency);
-    final messages = _conversations[id];
-    if (messages == null) throw StateError('not found');
-    return AssistantConversation(id: id, messages: List.of(messages));
+    final newestFirst = <AssistantMessageDto>[];
+    String? cursor;
+    for (var page = 0; page < _maxPages; page++) {
+      final result = await _api.messages(id, cursor: cursor, take: _pageSize);
+      newestFirst.addAll(result.items);
+      cursor = result.nextCursor;
+      if (cursor == null) break;
+    }
+    final messages = [for (final m in newestFirst.reversed) _message(m)];
+    _known[id] = messages;
+    return AssistantConversation(id: id, messages: messages);
   }
 
   @override
   Future<Escalation?> escalation(
     String conversationId, {
     required String messageId,
-  }) async {
-    await Future<void>.delayed(latency);
-    return _escalations[messageId];
-  }
+  }) async => null;
 
   @override
   Future<Escalation> escalate(
     String conversationId, {
     required String messageId,
-  }) async {
-    await Future<void>.delayed(latency);
-    if (failures > 0) {
-      failures--;
-      throw StateError('offline');
+  }) => throw UnsupportedError('Staff requests are not connected yet.');
+
+  static AssistantMessage _message(AssistantMessageDto dto) {
+    final role = switch (dto.role) {
+      AssistantRoleKnown(:final value) => switch (value) {
+        AssistantRoleValue.user => AssistantRole.user,
+        AssistantRoleValue.staff => AssistantRole.staff,
+        AssistantRoleValue.assistant => AssistantRole.assistant,
+      },
+      _ => AssistantRole.assistant,
+    };
+    return AssistantMessage(
+      id: dto.id,
+      role: role,
+      content: dto.content,
+      createdAt: dto.createdAtUtc,
+      citations: [
+        for (final c in dto.citations)
+          Citation(
+            rank: c.rank,
+            title: c.title,
+            kind: _kind(c.sourceType),
+            excerpt: c.snippet,
+          ),
+      ],
+      isLowConfidence: role == AssistantRole.assistant && dto.canEscalate,
+    );
+  }
+
+  static String _kind(KnowledgeSourceType type) => switch (type) {
+    KnowledgeSourceTypeKnown(:final value) => value.value.toString(),
+    KnowledgeSourceTypeUnknown(:final rawValue) => rawValue.toString(),
+  };
+
+  static AssistantFailure _failureOf(ApiException error) {
+    final status = error.status;
+    if (status == 429) {
+      return error.code == 'Assistant.BudgetExceeded'
+          ? AssistantFailure.budgetExceeded
+          : AssistantFailure.rateLimited;
     }
-    final existing = _escalations[messageId];
-    if (existing != null) return existing;
-    return _escalations[messageId] = Escalation(
-      status: EscalationStatus.open,
-      question: _questionOf(conversationId, messageId),
-    );
-  }
-
-  /// The text of the member's question [messageId].
-  String _questionOf(String conversationId, String messageId) {
-    final question = _conversations[conversationId]?.where(
-      (m) => m.id == messageId && m.role == AssistantRole.user,
-    );
-    if (question == null || question.isEmpty) throw StateError('not found');
-    return question.first.content;
-  }
-
-  /// A staff member answers the request for the question [messageId]. Used by
-  /// tests and Dev tools.
-  void simulateStaffAnswer(String messageId, String reply) {
-    final e = _escalations[messageId];
-    if (e == null) return;
-    _escalations[messageId] = Escalation(
-      status: EscalationStatus.answered,
-      question: e.question,
-      staffName: 'Coach Tariq',
-      reply: reply,
-      answeredAt: DateTime.now(),
-    );
-  }
-
-  /// Staff close the request without a reply.
-  void simulateClosed(String messageId) {
-    final e = _escalations[messageId];
-    if (e == null) return;
-    _escalations[messageId] = Escalation(
-      status: EscalationStatus.closed,
-      question: e.question,
-    );
+    if (status != null && (status >= 500 || status == 403)) {
+      return AssistantFailure.unavailable;
+    }
+    return AssistantFailure.offline;
   }
 }

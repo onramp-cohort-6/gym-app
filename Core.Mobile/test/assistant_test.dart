@@ -6,7 +6,9 @@ import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/assistant/assistant_models.dart';
 import 'package:gymhive/features/assistant/assistant_providers.dart';
-import 'package:gymhive/features/assistant/assistant_repository.dart';
+
+import 'support/fake_assistant_repository.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 Future<ProviderContainer> openAssistant(
@@ -17,6 +19,7 @@ Future<ProviderContainer> openAssistant(
 }) async {
   final container = ProviderContainer(
     overrides: [
+      assistantEscalationAvailableProvider.overrideWithValue(true),
       assistantRepositoryProvider.overrideWithValue(
         repository ?? FakeAssistantRepository(latency: Duration.zero),
       ),

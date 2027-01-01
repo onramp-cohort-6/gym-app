@@ -8,7 +8,6 @@ import 'package:gymhive/app/push/push_registration.dart';
 import 'package:gymhive/app/push/push_token_source.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/app/session_provider.dart';
-import 'package:gymhive/features/assistant/assistant_providers.dart';
 import 'package:gymhive/features/report/report_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,10 +36,7 @@ class _Tokens implements PushTokenSource {
 void main() {
   Future<void> open(WidgetTester tester, String route, String language) async {
     final container = ProviderContainer(
-      overrides: [
-        reportAvailableProvider.overrideWithValue(false),
-        assistantAvailableProvider.overrideWithValue(false),
-      ],
+      overrides: [reportAvailableProvider.overrideWithValue(false)],
     );
     addTearDown(container.dispose);
     container.read(localeProvider.notifier).select(Locale(language));
@@ -57,8 +53,6 @@ void main() {
 
   final routes = {
     'report content': AppRoutes.reportContent(type: 'post', targetId: 'p1'),
-    'assistant': AppRoutes.assistant,
-    'assistant sources': AppRoutes.assistantSources('c1', messageId: 'm1'),
     'ask staff': AppRoutes.assistantEscalation('c1', messageId: 'm1'),
   };
   for (final MapEntry(:key, :value) in routes.entries) {
@@ -70,7 +64,11 @@ void main() {
   }
 
   testWidgets('the Arabic coming soon state does not overflow', (tester) async {
-    await open(tester, AppRoutes.assistant, 'ar');
+    await open(
+      tester,
+      AppRoutes.assistantEscalation('c1', messageId: 'm1'),
+      'ar',
+    );
     expect(tester.takeException(), isNull);
     expect(find.text('قريبًا'), findsOneWidget);
   });

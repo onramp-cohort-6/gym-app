@@ -20,12 +20,6 @@ class SourcesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    if (!ref.watch(assistantAvailableProvider)) {
-      return Scaffold(
-        appBar: AppTopBar(title: l10n.screenSourceCitations),
-        body: const AppStateView.comingSoon(),
-      );
-    }
     final conversation = ref.watch(
       assistantConversationProvider(conversationId),
     );
