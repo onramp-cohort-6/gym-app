@@ -8,6 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using Core.Application.Common.Interfaces;
+using Core.Application.Features.Ai.Knowledge;
+using Core.Domain.Ai;
+using Core.Domain.Challenges;
 using Core.Domain.Bookings;
 using Core.Domain.Gyms;
 using Core.Domain.Identity;
@@ -16,6 +19,7 @@ using Core.Domain.Social;
 using Core.Infrastructure.Identity;
 using Core.Infrastructure.Persistence;
 using Core.Infrastructure.Persistence.Demo;
+using Core.Infrastructure.Persistence.Repositories;
 using Core.Test.Infrastructure;
 using Xunit;
 
@@ -759,6 +763,68 @@ public sealed class DemoDataSeedTests(PgContainerFixture pg) : IntegrationTestBa
         await using var db = fresh.Open();
         Assert.Equal(0, await db.Posts.IgnoreQueryFilters().CountAsync());
         Assert.Equal(0, await db.MediaAssets.IgnoreQueryFilters().CountAsync());
+    }
+
+    private static async Task<DemoSeedResult> RunKnowledgeSeedAsync(FreshDb fresh, FakeEmbeddingClient? embeddings)
+    {
+        var scope = new TenantScope(Microsoft.Extensions.Logging.Abstractions.NullLogger<TenantScope>.Instance);
+        await using var db = fresh.Open(scope);
+        var indexer = embeddings is null ? null : new KnowledgeIndexer(new KnowledgeIndexRepository(db, scope), embeddings,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<KnowledgeIndexer>.Instance);
+        return await DemoKnowledgeChallengeSeeder.RunAsync(db, scope, indexer, Monday, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+    }
+
+    /// <summary>Ten Draft documents in two languages and three challenges, ranks only on the ended one, no points, and a second run adds nothing.</summary>
+    [Fact]
+    public async Task Knowledge_and_challenge_seed_writes_drafts_and_three_challenges_once()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+
+        var first = await RunKnowledgeSeedAsync(fresh, embeddings: null);
+        var second = await RunKnowledgeSeedAsync(fresh, embeddings: null);
+
+        Assert.True(first.Created > 20);
+        Assert.Equal(0, second.Created);
+        await using var db = fresh.Open();
+        var documents = await db.KnowledgeDocuments.IgnoreQueryFilters().ToListAsync();
+        Assert.Equal(10, documents.Count);
+        Assert.Equal(["ar", "en"], documents.Select(d => d.Language).Distinct().Order());
+        Assert.All(documents, d => Assert.Equal(KnowledgeStatus.Draft, d.Status));
+
+        var challenges = await db.Challenges.IgnoreQueryFilters().ToListAsync();
+        Assert.Equal(2, challenges.Count(c => c.Status == ChallengeStatus.Active && c.StartsAt < Monday && c.EndsAt > Monday));
+        var ended = Assert.Single(challenges, c => c.Status == ChallengeStatus.Ended);
+        Assert.All(challenges, c => Assert.Null(c.MediaAssetId));
+
+        var participants = await db.ChallengeParticipants.IgnoreQueryFilters().ToListAsync();
+        var demoMember = DemoIds.For($"user:{DemoIds.DemoMemberEmail}");
+        Assert.Single(participants, p => p.UserId == demoMember && p.ChallengeId != ended.Id);
+        var ranked = participants.Where(p => p.ChallengeId == ended.Id).OrderByDescending(p => p.Score).ToList();
+        Assert.Equal(Enumerable.Range(1, ranked.Count), ranked.Select(p => p.FinalRank!.Value));
+        Assert.All(participants.Where(p => p.ChallengeId != ended.Id), p => Assert.Null(p.FinalRank));
+        Assert.All(participants, p => Assert.Null(p.RewardTransactionId));
+        Assert.Equal(0, await db.PointTransactions.IgnoreQueryFilters().CountAsync());
+    }
+
+    /// <summary>With an embedding client the documents are indexed, including the drafts of an earlier start without a key, and only once.</summary>
+    [Fact]
+    public async Task Knowledge_seed_indexes_drafts_once_a_key_is_there()
+    {
+        await using var fresh = await FreshDbAsync();
+        await RunSeedAsync(fresh, NewPassword());
+        await RunKnowledgeSeedAsync(fresh, embeddings: null);
+        var embeddings = new FakeEmbeddingClient();
+
+        await RunKnowledgeSeedAsync(fresh, embeddings);
+        var calls = embeddings.Calls.Count;
+        await RunKnowledgeSeedAsync(fresh, embeddings);
+
+        Assert.Equal(10, calls);
+        Assert.Equal(calls, embeddings.Calls.Count);
+        await using var db = fresh.Open();
+        Assert.Equal(10, await db.KnowledgeDocuments.IgnoreQueryFilters().CountAsync(d => d.Status == KnowledgeStatus.Indexed));
+        Assert.Equal(10, await db.KnowledgeChunks.IgnoreQueryFilters().CountAsync());
     }
 
     private sealed class CapturingLogger : ILogger
