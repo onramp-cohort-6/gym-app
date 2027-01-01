@@ -83,7 +83,7 @@ public sealed class CreateBookingCommandHandler(
                 Status = service.RequiresApproval ? DomainBookingStatus.Requested : DomainBookingStatus.Approved,
                 DecidedAt = service.RequiresApproval ? null : now,
                 Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim(),
-                Source = DomainBookingSource.Member,
+                Source = command.FromCoach ? DomainBookingSource.AiCoach : DomainBookingSource.Member,
             };
             sessions.Add(booking);
             await sessions.SaveChangesAsync(cancellationToken);
