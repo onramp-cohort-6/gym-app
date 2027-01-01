@@ -19,6 +19,22 @@ export interface paths {
         patch?: never
         trace?: never
     }
+    '/api/v1/check-ins/corrections': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put?: never
+        post: operations['CheckIns_Correct']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
     '/api/v1/gyms/mine/check-in-qr': {
         parameters: {
             query?: never
@@ -51,6 +67,38 @@ export interface paths {
         patch?: never
         trace?: never
     }
+    '/api/v1/gyms/mine/members/{userId}/points': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['GymMemberPoints_Get']
+        put?: never
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/gyms/mine/members/{userId}/points/adjustments': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put?: never
+        post: operations['GymMemberPoints_Adjust']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
     '/api/v1/Gyms/join': {
         parameters: {
             query?: never
@@ -77,6 +125,22 @@ export interface paths {
         get?: never
         put?: never
         post: operations['Gyms_RegenerateJoinCode']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/leaderboards': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['Leaderboards_Get']
+        put?: never
+        post?: never
         delete?: never
         options?: never
         head?: never
@@ -139,6 +203,22 @@ export interface paths {
             cookie?: never
         }
         get: operations['MyPoints_GetPoints']
+        put?: never
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/me/badges': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['MyPoints_GetBadges']
         put?: never
         post?: never
         delete?: never
@@ -307,6 +387,70 @@ export interface paths {
         patch?: never
         trace?: never
     }
+    '/api/v1/point-rules': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['PointRules_GetRules']
+        put?: never
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/point-rules/{code}': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put: operations['PointRules_UpdateRule']
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/double-points-windows': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['PointRules_GetWindows']
+        put?: never
+        post: operations['PointRules_CreateWindow']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/double-points-windows/{id}': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put: operations['PointRules_UpdateWindow']
+        post?: never
+        delete: operations['PointRules_DeleteWindow']
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
     '/api/v1/shop/categories': {
         parameters: {
             query?: never
@@ -364,6 +508,22 @@ export interface paths {
         }
         get: operations['ShopItems_GetItem']
         put: operations['ShopItems_Update']
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/ai-usage': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['AiUsage_GetAiUsage']
+        put?: never
         post?: never
         delete?: never
         options?: never
@@ -691,22 +851,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/check-ins/corrections': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get?: never
-        put?: never
-        post: operations['CheckIns_Correct']
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/coaches': {
         parameters: {
             query?: never
@@ -915,22 +1059,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/moderation/content': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['ContentModeration_GetContent']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/moderation/posts/{id}/hide': {
         parameters: {
             query?: never
@@ -989,6 +1117,22 @@ export interface paths {
         get?: never
         put?: never
         post: operations['ContentModeration_RestoreComment']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/moderation/content': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['ContentModeration_GetContent']
+        put?: never
+        post?: never
         delete?: never
         options?: never
         head?: never
@@ -1150,38 +1294,6 @@ export interface paths {
         put?: never
         post?: never
         delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/double-points-windows': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['DoublePointsWindows_GetWindows']
-        put?: never
-        post: operations['DoublePointsWindows_Create']
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/double-points-windows/{id}': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get?: never
-        put: operations['DoublePointsWindows_Update']
-        post?: never
-        delete: operations['DoublePointsWindows_Delete']
         options?: never
         head?: never
         patch?: never
@@ -1555,54 +1667,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/leaderboards': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['Leaderboards_Get']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/gyms/mine/members/{userId}/points': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['MemberPoints_Get']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/gyms/mine/members/{userId}/points/adjustments': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get?: never
-        put?: never
-        post: operations['MemberPoints_Adjust']
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/gyms/mine/members/{userId}/profile': {
         parameters: {
             query?: never
@@ -1779,38 +1843,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/me/partnerships': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['MyPartnerships_Get']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/me/badges': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['MyPoints_GetBadges']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/me/profile': {
         parameters: {
             query?: never
@@ -1884,7 +1916,23 @@ export interface paths {
         }
         get: operations['PartnerRequests_Get']
         put?: never
-        post: operations['PartnerRequests_Create']
+        post: operations['Partners_Create']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/partners/search': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['Partners_Search']
+        put?: never
+        post?: never
         delete?: never
         options?: never
         head?: never
@@ -1900,7 +1948,7 @@ export interface paths {
         }
         get?: never
         put?: never
-        post: operations['PartnerRequests_Accept']
+        post: operations['Partners_Accept']
         delete?: never
         options?: never
         head?: never
@@ -1916,7 +1964,7 @@ export interface paths {
         }
         get?: never
         put?: never
-        post: operations['PartnerRequests_Decline']
+        post: operations['Partners_Decline']
         delete?: never
         options?: never
         head?: never
@@ -1932,7 +1980,7 @@ export interface paths {
         }
         get?: never
         put?: never
-        post: operations['PartnerRequests_Cancel']
+        post: operations['Partners_Cancel']
         delete?: never
         options?: never
         head?: never
@@ -1955,14 +2003,14 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/partners/search': {
+    '/api/v1/me/partnerships': {
         parameters: {
             query?: never
             header?: never
             path?: never
             cookie?: never
         }
-        get: operations['Partners_Search']
+        get: operations['MyPartnerships_Get']
         put?: never
         post?: never
         delete?: never
@@ -2003,38 +2051,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/point-rules': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['PointRules_GetRules']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/point-rules/{code}': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get?: never
-        put: operations['PointRules_Update']
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/posts': {
         parameters: {
             query?: never
@@ -2051,17 +2067,17 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/posts/{id}': {
+    '/api/v1/posts/{id}/comments': {
         parameters: {
             query?: never
             header?: never
             path?: never
             cookie?: never
         }
-        get: operations['Posts_GetPost']
+        get: operations['Posts_GetComments']
         put?: never
-        post?: never
-        delete: operations['Posts_Delete']
+        post: operations['Posts_AddComment']
+        delete?: never
         options?: never
         head?: never
         patch?: never
@@ -2083,17 +2099,17 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/posts/{id}/comments': {
+    '/api/v1/posts/{id}': {
         parameters: {
             query?: never
             header?: never
             path?: never
             cookie?: never
         }
-        get: operations['Posts_GetComments']
+        get: operations['Posts_GetPost']
         put?: never
-        post: operations['Posts_AddComment']
-        delete?: never
+        post?: never
+        delete: operations['Posts_Delete']
         options?: never
         head?: never
         patch?: never
@@ -2526,6 +2542,33 @@ export interface components {
             /** Format: int32 */
             multiplier: number
         }
+        AiUsageDto: {
+            totals: components['schemas']['AiUsageTotalsDto']
+            items: components['schemas']['AiUsageItemDto'][]
+        }
+        AiUsageItemDto: {
+            /** @description Gym-local date, ddMMyyyy */
+            date: string
+            feature: string
+            /** Format: int32 */
+            requests: number
+            /** Format: int64 */
+            promptTokens: number
+            /** Format: int64 */
+            completionTokens: number
+            /** Format: double */
+            costUsd: number
+        }
+        AiUsageTotalsDto: {
+            /** Format: int32 */
+            requests: number
+            /** Format: int64 */
+            promptTokens: number
+            /** Format: int64 */
+            completionTokens: number
+            /** Format: double */
+            costUsd: number
+        }
         AnswerEscalationRequest: {
             content: string
         }
@@ -2611,6 +2654,15 @@ export interface components {
             items: components['schemas']['BadgeDto'][]
         }
         BaseResponse: {
+            status?: boolean
+            message?: null | string
+            errors?: null | {
+                [key: string]: string[]
+            }
+            code?: null | string
+        }
+        BaseResponseOfAiUsageDto: {
+            payload?: null | components['schemas']['AiUsageDto']
             status?: boolean
             message?: null | string
             errors?: null | {
@@ -6280,6 +6332,34 @@ export interface operations {
             }
         }
     }
+    CheckIns_Correct: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['CheckInCorrectionRequest']
+                'text/json': components['schemas']['CheckInCorrectionRequest']
+                'application/*+json': components['schemas']['CheckInCorrectionRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfCheckInCorrectionDto']
+                    'application/json': components['schemas']['BaseResponseOfCheckInCorrectionDto']
+                    'text/json': components['schemas']['BaseResponseOfCheckInCorrectionDto']
+                }
+            }
+        }
+    }
     GymCheckInSetup_GetQr: {
         parameters: {
             query?: never
@@ -6320,6 +6400,65 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfCheckInQrDto']
                     'application/json': components['schemas']['BaseResponseOfCheckInQrDto']
                     'text/json': components['schemas']['BaseResponseOfCheckInQrDto']
+                }
+            }
+        }
+    }
+    GymMemberPoints_Get: {
+        parameters: {
+            query?: {
+                cursor?: string
+                take?: number
+            }
+            header?: never
+            path: {
+                userId: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfMemberPointsDto']
+                    'application/json': components['schemas']['BaseResponseOfMemberPointsDto']
+                    'text/json': components['schemas']['BaseResponseOfMemberPointsDto']
+                }
+            }
+        }
+    }
+    GymMemberPoints_Adjust: {
+        parameters: {
+            query?: never
+            header?: {
+                'Idempotency-Key'?: string
+            }
+            path: {
+                userId: string
+            }
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['PointsAdjustmentRequest']
+                'text/json': components['schemas']['PointsAdjustmentRequest']
+                'application/*+json': components['schemas']['PointsAdjustmentRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfPointsAdjustmentDto']
+                    'application/json': components['schemas']['BaseResponseOfPointsAdjustmentDto']
+                    'text/json': components['schemas']['BaseResponseOfPointsAdjustmentDto']
                 }
             }
         }
@@ -6370,6 +6509,30 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfJoinCodeDto']
                     'application/json': components['schemas']['BaseResponseOfJoinCodeDto']
                     'text/json': components['schemas']['BaseResponseOfJoinCodeDto']
+                }
+            }
+        }
+    }
+    Leaderboards_Get: {
+        parameters: {
+            query?: {
+                period?: components['schemas']['LeaderboardPeriod']
+            }
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfLeaderboardDto']
+                    'application/json': components['schemas']['BaseResponseOfLeaderboardDto']
+                    'text/json': components['schemas']['BaseResponseOfLeaderboardDto']
                 }
             }
         }
@@ -6468,6 +6631,28 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfPointsSummaryDto']
                     'application/json': components['schemas']['BaseResponseOfPointsSummaryDto']
                     'text/json': components['schemas']['BaseResponseOfPointsSummaryDto']
+                }
+            }
+        }
+    }
+    MyPoints_GetBadges: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfBadgesDto']
+                    'application/json': components['schemas']['BaseResponseOfBadgesDto']
+                    'text/json': components['schemas']['BaseResponseOfBadgesDto']
                 }
             }
         }
@@ -6726,6 +6911,162 @@ export interface operations {
             }
         }
     }
+    PointRules_GetRules: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfListResponseOfPointRuleDto']
+                    'application/json': components['schemas']['BaseResponseOfListResponseOfPointRuleDto']
+                    'text/json': components['schemas']['BaseResponseOfListResponseOfPointRuleDto']
+                }
+            }
+        }
+    }
+    PointRules_UpdateRule: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                code: string
+            }
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['UpdatePointRuleRequest']
+                'text/json': components['schemas']['UpdatePointRuleRequest']
+                'application/*+json': components['schemas']['UpdatePointRuleRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfPointRuleDto']
+                    'application/json': components['schemas']['BaseResponseOfPointRuleDto']
+                    'text/json': components['schemas']['BaseResponseOfPointRuleDto']
+                }
+            }
+        }
+    }
+    PointRules_GetWindows: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfListResponseOfDoublePointsWindowDto']
+                    'application/json': components['schemas']['BaseResponseOfListResponseOfDoublePointsWindowDto']
+                    'text/json': components['schemas']['BaseResponseOfListResponseOfDoublePointsWindowDto']
+                }
+            }
+        }
+    }
+    PointRules_CreateWindow: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['SaveDoublePointsWindowRequest']
+                'text/json': components['schemas']['SaveDoublePointsWindowRequest']
+                'application/*+json': components['schemas']['SaveDoublePointsWindowRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfDoublePointsWindowDto']
+                    'application/json': components['schemas']['BaseResponseOfDoublePointsWindowDto']
+                    'text/json': components['schemas']['BaseResponseOfDoublePointsWindowDto']
+                }
+            }
+        }
+    }
+    PointRules_UpdateWindow: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['SaveDoublePointsWindowRequest']
+                'text/json': components['schemas']['SaveDoublePointsWindowRequest']
+                'application/*+json': components['schemas']['SaveDoublePointsWindowRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfDoublePointsWindowDto']
+                    'application/json': components['schemas']['BaseResponseOfDoublePointsWindowDto']
+                    'text/json': components['schemas']['BaseResponseOfDoublePointsWindowDto']
+                }
+            }
+        }
+    }
+    PointRules_DeleteWindow: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponse']
+                    'application/json': components['schemas']['BaseResponse']
+                    'text/json': components['schemas']['BaseResponse']
+                }
+            }
+        }
+    }
     ShopCategories_GetCategories: {
         parameters: {
             query?: never
@@ -6910,6 +7251,31 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfShopItemDto']
                     'application/json': components['schemas']['BaseResponseOfShopItemDto']
                     'text/json': components['schemas']['BaseResponseOfShopItemDto']
+                }
+            }
+        }
+    }
+    AiUsage_GetAiUsage: {
+        parameters: {
+            query?: {
+                from?: string
+                to?: string
+            }
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfAiUsageDto']
+                    'application/json': components['schemas']['BaseResponseOfAiUsageDto']
+                    'text/json': components['schemas']['BaseResponseOfAiUsageDto']
                 }
             }
         }
@@ -7619,34 +7985,6 @@ export interface operations {
             }
         }
     }
-    CheckIns_Correct: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['CheckInCorrectionRequest']
-                'text/json': components['schemas']['CheckInCorrectionRequest']
-                'application/*+json': components['schemas']['CheckInCorrectionRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfCheckInCorrectionDto']
-                    'application/json': components['schemas']['BaseResponseOfCheckInCorrectionDto']
-                    'text/json': components['schemas']['BaseResponseOfCheckInCorrectionDto']
-                }
-            }
-        }
-    }
     Coaches_GetCoaches: {
         parameters: {
             query?: never
@@ -8066,33 +8404,6 @@ export interface operations {
             }
         }
     }
-    ContentModeration_GetContent: {
-        parameters: {
-            query?: {
-                page?: number
-                pageSize?: number
-                type?: components['schemas']['ModerationContentType']
-                status?: components['schemas']['ModerationContentStatus']
-            }
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfPagedResponseOfModeratedContentDto']
-                    'application/json': components['schemas']['BaseResponseOfPagedResponseOfModeratedContentDto']
-                    'text/json': components['schemas']['BaseResponseOfPagedResponseOfModeratedContentDto']
-                }
-            }
-        }
-    }
     ContentModeration_HidePost: {
         parameters: {
             query?: never
@@ -8132,11 +8443,14 @@ export interface operations {
             }
             cookie?: never
         }
-        requestBody: {
+        requestBody?: {
             content: {
-                'application/json': components['schemas']['RestoreContentRequest']
-                'text/json': components['schemas']['RestoreContentRequest']
-                'application/*+json': components['schemas']['RestoreContentRequest']
+                'application/json':
+                    null | components['schemas']['RestoreContentRequest']
+                'text/json':
+                    null | components['schemas']['RestoreContentRequest']
+                'application/*+json':
+                    null | components['schemas']['RestoreContentRequest']
             }
         }
         responses: {
@@ -8192,11 +8506,14 @@ export interface operations {
             }
             cookie?: never
         }
-        requestBody: {
+        requestBody?: {
             content: {
-                'application/json': components['schemas']['RestoreContentRequest']
-                'text/json': components['schemas']['RestoreContentRequest']
-                'application/*+json': components['schemas']['RestoreContentRequest']
+                'application/json':
+                    null | components['schemas']['RestoreContentRequest']
+                'text/json':
+                    null | components['schemas']['RestoreContentRequest']
+                'application/*+json':
+                    null | components['schemas']['RestoreContentRequest']
             }
         }
         responses: {
@@ -8209,6 +8526,33 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfModerationResultDto']
                     'application/json': components['schemas']['BaseResponseOfModerationResultDto']
                     'text/json': components['schemas']['BaseResponseOfModerationResultDto']
+                }
+            }
+        }
+    }
+    ContentModeration_GetContent: {
+        parameters: {
+            query?: {
+                page?: number
+                pageSize?: number
+                type?: components['schemas']['ModerationContentType']
+                status?: components['schemas']['ModerationContentStatus']
+            }
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfPagedResponseOfModeratedContentDto']
+                    'application/json': components['schemas']['BaseResponseOfPagedResponseOfModeratedContentDto']
+                    'text/json': components['schemas']['BaseResponseOfPagedResponseOfModeratedContentDto']
                 }
             }
         }
@@ -8509,110 +8853,6 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfDirectoryGymDto']
                     'application/json': components['schemas']['BaseResponseOfDirectoryGymDto']
                     'text/json': components['schemas']['BaseResponseOfDirectoryGymDto']
-                }
-            }
-        }
-    }
-    DoublePointsWindows_GetWindows: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfListResponseOfDoublePointsWindowDto']
-                    'application/json': components['schemas']['BaseResponseOfListResponseOfDoublePointsWindowDto']
-                    'text/json': components['schemas']['BaseResponseOfListResponseOfDoublePointsWindowDto']
-                }
-            }
-        }
-    }
-    DoublePointsWindows_Create: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['SaveDoublePointsWindowRequest']
-                'text/json': components['schemas']['SaveDoublePointsWindowRequest']
-                'application/*+json': components['schemas']['SaveDoublePointsWindowRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfDoublePointsWindowDto']
-                    'application/json': components['schemas']['BaseResponseOfDoublePointsWindowDto']
-                    'text/json': components['schemas']['BaseResponseOfDoublePointsWindowDto']
-                }
-            }
-        }
-    }
-    DoublePointsWindows_Update: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['SaveDoublePointsWindowRequest']
-                'text/json': components['schemas']['SaveDoublePointsWindowRequest']
-                'application/*+json': components['schemas']['SaveDoublePointsWindowRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfDoublePointsWindowDto']
-                    'application/json': components['schemas']['BaseResponseOfDoublePointsWindowDto']
-                    'text/json': components['schemas']['BaseResponseOfDoublePointsWindowDto']
-                }
-            }
-        }
-    }
-    DoublePointsWindows_Delete: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponse']
-                    'application/json': components['schemas']['BaseResponse']
-                    'text/json': components['schemas']['BaseResponse']
                 }
             }
         }
@@ -9375,89 +9615,6 @@ export interface operations {
             }
         }
     }
-    Leaderboards_Get: {
-        parameters: {
-            query?: {
-                period?: components['schemas']['LeaderboardPeriod']
-            }
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfLeaderboardDto']
-                    'application/json': components['schemas']['BaseResponseOfLeaderboardDto']
-                    'text/json': components['schemas']['BaseResponseOfLeaderboardDto']
-                }
-            }
-        }
-    }
-    MemberPoints_Get: {
-        parameters: {
-            query?: {
-                cursor?: string
-                take?: number
-            }
-            header?: never
-            path: {
-                userId: string
-            }
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfMemberPointsDto']
-                    'application/json': components['schemas']['BaseResponseOfMemberPointsDto']
-                    'text/json': components['schemas']['BaseResponseOfMemberPointsDto']
-                }
-            }
-        }
-    }
-    MemberPoints_Adjust: {
-        parameters: {
-            query?: never
-            header?: {
-                'Idempotency-Key'?: string
-            }
-            path: {
-                userId: string
-            }
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['PointsAdjustmentRequest']
-                'text/json': components['schemas']['PointsAdjustmentRequest']
-                'application/*+json': components['schemas']['PointsAdjustmentRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfPointsAdjustmentDto']
-                    'application/json': components['schemas']['BaseResponseOfPointsAdjustmentDto']
-                    'text/json': components['schemas']['BaseResponseOfPointsAdjustmentDto']
-                }
-            }
-        }
-    }
     MemberProfile_Get: {
         parameters: {
             query?: never
@@ -9787,50 +9944,6 @@ export interface operations {
             }
         }
     }
-    MyPartnerships_Get: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfListResponseOfPartnershipDto']
-                    'application/json': components['schemas']['BaseResponseOfListResponseOfPartnershipDto']
-                    'text/json': components['schemas']['BaseResponseOfListResponseOfPartnershipDto']
-                }
-            }
-        }
-    }
-    MyPoints_GetBadges: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfBadgesDto']
-                    'application/json': components['schemas']['BaseResponseOfBadgesDto']
-                    'text/json': components['schemas']['BaseResponseOfBadgesDto']
-                }
-            }
-        }
-    }
     MyProfile_GetProfile: {
         parameters: {
             query?: never
@@ -9983,7 +10096,7 @@ export interface operations {
             }
         }
     }
-    PartnerRequests_Create: {
+    Partners_Create: {
         parameters: {
             query?: never
             header?: never
@@ -10011,7 +10124,36 @@ export interface operations {
             }
         }
     }
-    PartnerRequests_Accept: {
+    Partners_Search: {
+        parameters: {
+            query?: {
+                search?: string
+                goal?: string
+                level?: components['schemas']['ExperienceLevel']
+                time?: string
+                cursor?: string
+                take?: number
+            }
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfCursorPageOfPartnerSearchRowDto']
+                    'application/json': components['schemas']['BaseResponseOfCursorPageOfPartnerSearchRowDto']
+                    'text/json': components['schemas']['BaseResponseOfCursorPageOfPartnerSearchRowDto']
+                }
+            }
+        }
+    }
+    Partners_Accept: {
         parameters: {
             query?: never
             header?: never
@@ -10035,7 +10177,7 @@ export interface operations {
             }
         }
     }
-    PartnerRequests_Decline: {
+    Partners_Decline: {
         parameters: {
             query?: never
             header?: never
@@ -10059,7 +10201,7 @@ export interface operations {
             }
         }
     }
-    PartnerRequests_Cancel: {
+    Partners_Cancel: {
         parameters: {
             query?: never
             header?: never
@@ -10107,16 +10249,9 @@ export interface operations {
             }
         }
     }
-    Partners_Search: {
+    MyPartnerships_Get: {
         parameters: {
-            query?: {
-                search?: string
-                goal?: string
-                level?: components['schemas']['ExperienceLevel']
-                time?: string
-                cursor?: string
-                take?: number
-            }
+            query?: never
             header?: never
             path?: never
             cookie?: never
@@ -10129,9 +10264,9 @@ export interface operations {
                     [name: string]: unknown
                 }
                 content: {
-                    'text/plain': components['schemas']['BaseResponseOfCursorPageOfPartnerSearchRowDto']
-                    'application/json': components['schemas']['BaseResponseOfCursorPageOfPartnerSearchRowDto']
-                    'text/json': components['schemas']['BaseResponseOfCursorPageOfPartnerSearchRowDto']
+                    'text/plain': components['schemas']['BaseResponseOfListResponseOfPartnershipDto']
+                    'application/json': components['schemas']['BaseResponseOfListResponseOfPartnershipDto']
+                    'text/json': components['schemas']['BaseResponseOfListResponseOfPartnershipDto']
                 }
             }
         }
@@ -10218,58 +10353,6 @@ export interface operations {
             }
         }
     }
-    PointRules_GetRules: {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfListResponseOfPointRuleDto']
-                    'application/json': components['schemas']['BaseResponseOfListResponseOfPointRuleDto']
-                    'text/json': components['schemas']['BaseResponseOfListResponseOfPointRuleDto']
-                }
-            }
-        }
-    }
-    PointRules_Update: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                code: string
-            }
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['UpdatePointRuleRequest']
-                'text/json': components['schemas']['UpdatePointRuleRequest']
-                'application/*+json': components['schemas']['UpdatePointRuleRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfPointRuleDto']
-                    'application/json': components['schemas']['BaseResponseOfPointRuleDto']
-                    'text/json': components['schemas']['BaseResponseOfPointRuleDto']
-                }
-            }
-        }
-    }
     Posts_Create: {
         parameters: {
             query?: never
@@ -10294,102 +10377,6 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfPostDto']
                     'application/json': components['schemas']['BaseResponseOfPostDto']
                     'text/json': components['schemas']['BaseResponseOfPostDto']
-                }
-            }
-        }
-    }
-    Posts_GetPost: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfPostDto']
-                    'application/json': components['schemas']['BaseResponseOfPostDto']
-                    'text/json': components['schemas']['BaseResponseOfPostDto']
-                }
-            }
-        }
-    }
-    Posts_Delete: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponse']
-                    'application/json': components['schemas']['BaseResponse']
-                    'text/json': components['schemas']['BaseResponse']
-                }
-            }
-        }
-    }
-    Posts_Like: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfLikeStateDto']
-                    'application/json': components['schemas']['BaseResponseOfLikeStateDto']
-                    'text/json': components['schemas']['BaseResponseOfLikeStateDto']
-                }
-            }
-        }
-    }
-    Posts_Unlike: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfLikeStateDto']
-                    'application/json': components['schemas']['BaseResponseOfLikeStateDto']
-                    'text/json': components['schemas']['BaseResponseOfLikeStateDto']
                 }
             }
         }
@@ -10447,6 +10434,102 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfCommentDto']
                     'application/json': components['schemas']['BaseResponseOfCommentDto']
                     'text/json': components['schemas']['BaseResponseOfCommentDto']
+                }
+            }
+        }
+    }
+    Posts_Like: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfLikeStateDto']
+                    'application/json': components['schemas']['BaseResponseOfLikeStateDto']
+                    'text/json': components['schemas']['BaseResponseOfLikeStateDto']
+                }
+            }
+        }
+    }
+    Posts_Unlike: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfLikeStateDto']
+                    'application/json': components['schemas']['BaseResponseOfLikeStateDto']
+                    'text/json': components['schemas']['BaseResponseOfLikeStateDto']
+                }
+            }
+        }
+    }
+    Posts_GetPost: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfPostDto']
+                    'application/json': components['schemas']['BaseResponseOfPostDto']
+                    'text/json': components['schemas']['BaseResponseOfPostDto']
+                }
+            }
+        }
+    }
+    Posts_Delete: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponse']
+                    'application/json': components['schemas']['BaseResponse']
+                    'text/json': components['schemas']['BaseResponse']
                 }
             }
         }

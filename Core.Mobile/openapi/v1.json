@@ -2694,8 +2694,62 @@
           {
             "Bearer": [ ]
           }
+        ]
+      }
+    },
+    "/api/v1/check-ins/corrections": {
+      "post": {
+        "tags": [
+          "M4 Check-in, points, badges, leaderboards"
         ],
-        "x-stub": true
+        "operationId": "CheckIns_Correct",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInCorrectionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInCorrectionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInCorrectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfCheckInCorrectionDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfCheckInCorrectionDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfCheckInCorrectionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       }
     },
     "/api/v1/platform/features": {
@@ -3012,6 +3066,141 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BaseResponseOfCheckInQrDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/gyms/mine/members/{userId}/points": {
+      "get": {
+        "tags": [
+          "M4 Check-in, points, badges, leaderboards"
+        ],
+        "operationId": "GymMemberPoints_Get",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfMemberPointsDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfMemberPointsDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfMemberPointsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/gyms/mine/members/{userId}/points/adjustments": {
+      "post": {
+        "tags": [
+          "M4 Check-in, points, badges, leaderboards"
+        ],
+        "operationId": "GymMemberPoints_Adjust",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PointsAdjustmentRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PointsAdjustmentRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PointsAdjustmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPointsAdjustmentDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPointsAdjustmentDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPointsAdjustmentDto"
                 }
               }
             }
@@ -3788,6 +3977,51 @@
         ]
       }
     },
+    "/api/v1/leaderboards": {
+      "get": {
+        "tags": [
+          "M4 Check-in, points, badges, leaderboards"
+        ],
+        "operationId": "Leaderboards_Get",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "schema": {
+              "default": "Month",
+              "$ref": "#/components/schemas/LeaderboardPeriod"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfLeaderboardDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfLeaderboardDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfLeaderboardDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/Media/uploads": {
       "post": {
         "tags": [
@@ -3993,6 +4227,41 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BaseResponseOfPointsSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/me/badges": {
+      "get": {
+        "tags": [
+          "M4 Check-in, points, badges, leaderboards"
+        ],
+        "operationId": "MyPoints_GetBadges",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfBadgesDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfBadgesDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfBadgesDto"
                 }
               }
             }
@@ -4954,6 +5223,304 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/point-rules": {
+      "get": {
+        "tags": [
+          "M4 Check-in, points, badges, leaderboards"
+        ],
+        "operationId": "PointRules_GetRules",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfPointRuleDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfPointRuleDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfPointRuleDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/point-rules/{code}": {
+      "put": {
+        "tags": [
+          "M4 Check-in, points, badges, leaderboards"
+        ],
+        "operationId": "PointRules_UpdateRule",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePointRuleRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePointRuleRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePointRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPointRuleDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPointRuleDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPointRuleDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/double-points-windows": {
+      "get": {
+        "tags": [
+          "M4 Check-in, points, badges, leaderboards"
+        ],
+        "operationId": "PointRules_GetWindows",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfDoublePointsWindowDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfDoublePointsWindowDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfDoublePointsWindowDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "M4 Check-in, points, badges, leaderboards"
+        ],
+        "operationId": "PointRules_CreateWindow",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDoublePointsWindowRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDoublePointsWindowRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDoublePointsWindowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfDoublePointsWindowDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfDoublePointsWindowDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfDoublePointsWindowDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/double-points-windows/{id}": {
+      "put": {
+        "tags": [
+          "M4 Check-in, points, badges, leaderboards"
+        ],
+        "operationId": "PointRules_UpdateWindow",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDoublePointsWindowRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDoublePointsWindowRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDoublePointsWindowRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfDoublePointsWindowDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfDoublePointsWindowDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfDoublePointsWindowDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "M4 Check-in, points, badges, leaderboards"
+        ],
+        "operationId": "PointRules_DeleteWindow",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -7761,6 +8328,61 @@
         ]
       }
     },
+    "/api/v1/ai-usage": {
+      "get": {
+        "tags": [
+          "M11 AI"
+        ],
+        "operationId": "AiUsage_GetAiUsage",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "pattern": "^\\d{8}$",
+              "type": "string",
+              "description": "Gym-local date, ddMMyyyy"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "pattern": "^\\d{8}$",
+              "type": "string",
+              "description": "Gym-local date, ddMMyyyy"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfAiUsageDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfAiUsageDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfAiUsageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/assistant/escalations": {
       "get": {
         "tags": [
@@ -8724,8 +9346,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/buddy-suggestions/{id}/dismiss": {
@@ -8771,10 +9392,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Buddy.NotFound"
         ]
       }
     },
@@ -9274,67 +9891,6 @@
         "x-stub": true
       }
     },
-    "/api/v1/check-ins/corrections": {
-      "post": {
-        "tags": [
-          "M4 Check-in, points, badges, leaderboards"
-        ],
-        "operationId": "CheckIns_Correct",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CheckInCorrectionRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CheckInCorrectionRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CheckInCorrectionRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfCheckInCorrectionDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfCheckInCorrectionDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfCheckInCorrectionDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Member.NotFound",
-          "CheckIn.AlreadyToday",
-          "CheckIn.DateInFuture"
-        ]
-      }
-    },
     "/api/v1/coaches": {
       "get": {
         "tags": [
@@ -9633,8 +10189,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "post": {
         "tags": [
@@ -9687,10 +10242,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Comeback.InvalidRule"
         ]
       }
     },
@@ -9757,11 +10308,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Comeback.RuleNotFound",
-          "Comeback.InvalidRule"
         ]
       }
     },
@@ -9832,8 +10378,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/comeback/cases/approve": {
@@ -10078,8 +10623,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/comments/{id}": {
@@ -10125,8 +10669,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/comments/{id}/like": {
@@ -10172,8 +10715,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "delete": {
         "tags": [
@@ -10217,78 +10759,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
-      }
-    },
-    "/api/v1/moderation/content": {
-      "get": {
-        "tags": [
-          "M7 Social feed"
-        ],
-        "operationId": "ContentModeration_GetContent",
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 1
-            }
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 50
-            }
-          },
-          {
-            "name": "type",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/ModerationContentType"
-            }
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/ModerationContentStatus"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPagedResponseOfModeratedContentDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPagedResponseOfModeratedContentDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPagedResponseOfModeratedContentDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/moderation/posts/{id}/hide": {
@@ -10354,8 +10825,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/moderation/posts/{id}/restore": {
@@ -10379,21 +10849,41 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RestoreContentRequest"
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RestoreContentRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/RestoreContentRequest"
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RestoreContentRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/RestoreContentRequest"
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RestoreContentRequest"
+                  }
+                ]
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -10421,8 +10911,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/moderation/comments/{id}/hide": {
@@ -10488,8 +10977,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/moderation/comments/{id}/restore": {
@@ -10513,21 +11001,41 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RestoreContentRequest"
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RestoreContentRequest"
+                  }
+                ]
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/RestoreContentRequest"
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RestoreContentRequest"
+                  }
+                ]
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/RestoreContentRequest"
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RestoreContentRequest"
+                  }
+                ]
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -10546,6 +11054,75 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BaseResponseOfModerationResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/moderation/content": {
+      "get": {
+        "tags": [
+          "M7 Social feed"
+        ],
+        "operationId": "ContentModeration_GetContent",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ModerationContentType"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ModerationContentStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPagedResponseOfModeratedContentDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPagedResponseOfModeratedContentDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPagedResponseOfModeratedContentDto"
                 }
               }
             }
@@ -11169,218 +11746,6 @@
           {
             "Bearer": [ ]
           }
-        ]
-      }
-    },
-    "/api/v1/double-points-windows": {
-      "get": {
-        "tags": [
-          "M4 Check-in, points, badges, leaderboards"
-        ],
-        "operationId": "DoublePointsWindows_GetWindows",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfDoublePointsWindowDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfDoublePointsWindowDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfDoublePointsWindowDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true
-      },
-      "post": {
-        "tags": [
-          "M4 Check-in, points, badges, leaderboards"
-        ],
-        "operationId": "DoublePointsWindows_Create",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SaveDoublePointsWindowRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SaveDoublePointsWindowRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/SaveDoublePointsWindowRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfDoublePointsWindowDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfDoublePointsWindowDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfDoublePointsWindowDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "DoublePoints.Overlaps"
-        ]
-      }
-    },
-    "/api/v1/double-points-windows/{id}": {
-      "put": {
-        "tags": [
-          "M4 Check-in, points, badges, leaderboards"
-        ],
-        "operationId": "DoublePointsWindows_Update",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SaveDoublePointsWindowRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SaveDoublePointsWindowRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/SaveDoublePointsWindowRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfDoublePointsWindowDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfDoublePointsWindowDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfDoublePointsWindowDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "DoublePoints.NotFound",
-          "DoublePoints.Overlaps"
-        ]
-      },
-      "delete": {
-        "tags": [
-          "M4 Check-in, points, badges, leaderboards"
-        ],
-        "operationId": "DoublePointsWindows_Delete",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "DoublePoints.NotFound"
         ]
       }
     },
@@ -12950,196 +13315,6 @@
         ]
       }
     },
-    "/api/v1/leaderboards": {
-      "get": {
-        "tags": [
-          "M4 Check-in, points, badges, leaderboards"
-        ],
-        "operationId": "Leaderboards_Get",
-        "parameters": [
-          {
-            "name": "period",
-            "in": "query",
-            "schema": {
-              "default": "Month",
-              "$ref": "#/components/schemas/LeaderboardPeriod"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfLeaderboardDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfLeaderboardDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfLeaderboardDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true
-      }
-    },
-    "/api/v1/gyms/mine/members/{userId}/points": {
-      "get": {
-        "tags": [
-          "M4 Check-in, points, badges, leaderboards"
-        ],
-        "operationId": "MemberPoints_Get",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "take",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfMemberPointsDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfMemberPointsDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfMemberPointsDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Member.NotFound"
-        ]
-      }
-    },
-    "/api/v1/gyms/mine/members/{userId}/points/adjustments": {
-      "post": {
-        "tags": [
-          "M4 Check-in, points, badges, leaderboards"
-        ],
-        "operationId": "MemberPoints_Adjust",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PointsAdjustmentRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PointsAdjustmentRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/PointsAdjustmentRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPointsAdjustmentDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPointsAdjustmentDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPointsAdjustmentDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Member.NotFound",
-          "Points.InsufficientBalance"
-        ]
-      }
-    },
     "/api/v1/gyms/mine/members/{userId}/profile": {
       "get": {
         "tags": [
@@ -13183,10 +13358,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Member.NotFound"
         ]
       }
     },
@@ -13789,78 +13960,6 @@
         "x-stub": true
       }
     },
-    "/api/v1/me/partnerships": {
-      "get": {
-        "tags": [
-          "M8 Chat and train together"
-        ],
-        "operationId": "MyPartnerships_Get",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfPartnershipDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfPartnershipDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfPartnershipDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true
-      }
-    },
-    "/api/v1/me/badges": {
-      "get": {
-        "tags": [
-          "M4 Check-in, points, badges, leaderboards"
-        ],
-        "operationId": "MyPoints_GetBadges",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfBadgesDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfBadgesDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfBadgesDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true
-      }
-    },
     "/api/v1/me/profile": {
       "get": {
         "tags": [
@@ -14096,73 +14195,10 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/partner-requests": {
-      "post": {
-        "tags": [
-          "M8 Chat and train together"
-        ],
-        "operationId": "PartnerRequests_Create",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePartnerRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePartnerRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePartnerRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestCreatedDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestCreatedDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestCreatedDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Member.NotFound",
-          "Partner.RequestPending",
-          "Partner.DeclineWaitActive",
-          "Partner.AlreadyPartners",
-          "Partner.NotLooking",
-          "Partner.SelfRequest"
-        ]
-      },
       "get": {
         "tags": [
           "M8 Chat and train together"
@@ -14221,42 +14257,49 @@
           }
         ],
         "x-stub": true
-      }
-    },
-    "/api/v1/partner-requests/{id}/accept": {
+      },
       "post": {
         "tags": [
           "M8 Chat and train together"
         ],
-        "operationId": "PartnerRequests_Accept",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
+        "operationId": "Partners_Create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePartnerRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePartnerRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePartnerRequest"
+              }
             }
-          }
-        ],
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestAcceptedDto"
+                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestCreatedDto"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestAcceptedDto"
+                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestCreatedDto"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestAcceptedDto"
+                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestCreatedDto"
                 }
               }
             }
@@ -14266,164 +14309,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Partner.RequestNotFound",
-          "Partner.RequestNotPending"
-        ]
-      }
-    },
-    "/api/v1/partner-requests/{id}/decline": {
-      "post": {
-        "tags": [
-          "M8 Chat and train together"
-        ],
-        "operationId": "PartnerRequests_Decline",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestStateDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestStateDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestStateDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Partner.RequestNotFound",
-          "Partner.RequestNotPending"
-        ]
-      }
-    },
-    "/api/v1/partner-requests/{id}/cancel": {
-      "post": {
-        "tags": [
-          "M8 Chat and train together"
-        ],
-        "operationId": "PartnerRequests_Cancel",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestStateDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestStateDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestStateDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Partner.RequestNotFound",
-          "Partner.RequestNotPending"
-        ]
-      }
-    },
-    "/api/v1/partnerships/{id}/end": {
-      "post": {
-        "tags": [
-          "M8 Chat and train together"
-        ],
-        "operationId": "Partnerships_End",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnershipEndedDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnershipEndedDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPartnershipEndedDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Partner.PartnershipNotFound",
-          "Partner.AlreadyEnded"
         ]
       }
     },
@@ -14506,8 +14391,226 @@
           {
             "Bearer": [ ]
           }
+        ]
+      }
+    },
+    "/api/v1/partner-requests/{id}/accept": {
+      "post": {
+        "tags": [
+          "M8 Chat and train together"
         ],
-        "x-stub": true
+        "operationId": "Partners_Accept",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestAcceptedDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestAcceptedDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestAcceptedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/partner-requests/{id}/decline": {
+      "post": {
+        "tags": [
+          "M8 Chat and train together"
+        ],
+        "operationId": "Partners_Decline",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestStateDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestStateDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestStateDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/partner-requests/{id}/cancel": {
+      "post": {
+        "tags": [
+          "M8 Chat and train together"
+        ],
+        "operationId": "Partners_Cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestStateDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestStateDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPartnerRequestStateDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/partnerships/{id}/end": {
+      "post": {
+        "tags": [
+          "M8 Chat and train together"
+        ],
+        "operationId": "Partnerships_End",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPartnershipEndedDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPartnershipEndedDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfPartnershipEndedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/me/partnerships": {
+      "get": {
+        "tags": [
+          "M8 Chat and train together"
+        ],
+        "operationId": "MyPartnerships_Get",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfPartnershipDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfPartnershipDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfPartnershipDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       }
     },
     "/api/v1/payments": {
@@ -14703,111 +14806,6 @@
         "x-stub": true
       }
     },
-    "/api/v1/point-rules": {
-      "get": {
-        "tags": [
-          "M4 Check-in, points, badges, leaderboards"
-        ],
-        "operationId": "PointRules_GetRules",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfPointRuleDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfPointRuleDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfListResponseOfPointRuleDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true
-      }
-    },
-    "/api/v1/point-rules/{code}": {
-      "put": {
-        "tags": [
-          "M4 Check-in, points, badges, leaderboards"
-        ],
-        "operationId": "PointRules_Update",
-        "parameters": [
-          {
-            "name": "code",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePointRuleRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePointRuleRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePointRuleRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPointRuleDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPointRuleDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfPointRuleDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "PointRule.NotFound"
-        ]
-      }
-    },
     "/api/v1/posts": {
       "post": {
         "tags": [
@@ -14851,6 +14849,221 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BaseResponseOfPostDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/posts/{id}/comments": {
+      "get": {
+        "tags": [
+          "M7 Social feed"
+        ],
+        "operationId": "Posts_GetComments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfCursorPageOfCommentDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfCursorPageOfCommentDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfCursorPageOfCommentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "M7 Social feed"
+        ],
+        "operationId": "Posts_AddComment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfCommentDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfCommentDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfCommentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/posts/{id}/like": {
+      "put": {
+        "tags": [
+          "M7 Social feed"
+        ],
+        "operationId": "Posts_Like",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfLikeStateDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfLikeStateDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfLikeStateDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "M7 Social feed"
+        ],
+        "operationId": "Posts_Unlike",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfLikeStateDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfLikeStateDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseOfLikeStateDto"
                 }
               }
             }
@@ -14953,234 +15166,6 @@
           }
         ],
         "x-stub": true
-      }
-    },
-    "/api/v1/posts/{id}/like": {
-      "put": {
-        "tags": [
-          "M7 Social feed"
-        ],
-        "operationId": "Posts_Like",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfLikeStateDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfLikeStateDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfLikeStateDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Post.StoryNotLikeable"
-        ]
-      },
-      "delete": {
-        "tags": [
-          "M7 Social feed"
-        ],
-        "operationId": "Posts_Unlike",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfLikeStateDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfLikeStateDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfLikeStateDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Post.StoryNotLikeable"
-        ]
-      }
-    },
-    "/api/v1/posts/{id}/comments": {
-      "get": {
-        "tags": [
-          "M7 Social feed"
-        ],
-        "operationId": "Posts_GetComments",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "take",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfCursorPageOfCommentDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfCursorPageOfCommentDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfCursorPageOfCommentDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true
-      },
-      "post": {
-        "tags": [
-          "M7 Social feed"
-        ],
-        "operationId": "Posts_AddComment",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCommentRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCommentRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCommentRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfCommentDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfCommentDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponseOfCommentDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": [ ]
-          }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Comment.ReplyTooDeep"
-        ]
       }
     },
     "/api/v1/reels": {
@@ -16193,14 +16178,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Shop.ItemNotFound",
-          "Shop.OutOfStock",
-          "Shop.QuantityAboveMax",
-          "Shop.InsufficientPoints",
-          "Shop.PointsNotAccepted"
         ]
       },
       "get": {
@@ -16261,8 +16238,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/shop/reservations/{id}/cancel": {
@@ -16308,12 +16284,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Shop.ReservationNotFound",
-          "Shop.CancelNotAllowed",
-          "Shop.ReservationNotOpen"
         ]
       }
     },
@@ -16360,11 +16330,6 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true,
-        "x-error-codes": [
-          "Shop.ReservationNotFound",
-          "Shop.ReservationNotOpen"
         ]
       }
     },
@@ -16554,8 +16519,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       }
     },
     "/api/v1/stories": {
@@ -17244,6 +17208,88 @@
           }
         }
       },
+      "AiUsageDto": {
+        "required": [
+          "totals",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "totals": {
+            "$ref": "#/components/schemas/AiUsageTotalsDto"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiUsageItemDto"
+            }
+          }
+        }
+      },
+      "AiUsageItemDto": {
+        "required": [
+          "date",
+          "feature",
+          "requests",
+          "promptTokens",
+          "completionTokens",
+          "costUsd"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "pattern": "^\\d{8}$",
+            "type": "string",
+            "description": "Gym-local date, ddMMyyyy"
+          },
+          "feature": {
+            "type": "string"
+          },
+          "requests": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "promptTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "completionTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "costUsd": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "AiUsageTotalsDto": {
+        "required": [
+          "requests",
+          "promptTokens",
+          "completionTokens",
+          "costUsd"
+        ],
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "promptTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "completionTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "costUsd": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "AnswerEscalationRequest": {
         "required": [
           "content"
@@ -17644,6 +17690,48 @@
       "BaseResponse": {
         "type": "object",
         "properties": {
+          "status": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "BaseResponseOfAiUsageDto": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AiUsageDto"
+              }
+            ]
+          },
           "status": {
             "type": "boolean"
           },
@@ -32627,7 +32715,8 @@
         "required": [
           "pendingBookings",
           "openReservations",
-          "todaysCheckIns"
+          "todaysCheckIns",
+          "pendingJoinRequests"
         ],
         "type": "object",
         "properties": {
@@ -32646,6 +32735,13 @@
             "format": "int32"
           },
           "todaysCheckIns": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "pendingJoinRequests": {
             "type": [
               "null",
               "integer"

@@ -14,6 +14,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Core.Api.Controllers.Gym;
 
+using Core.Application.Common.Paging;
+
 /// <summary>M6 shop reservations: a member reserves a product (contract "M6 Gym shop"). the counter queue, fulfil and cancel.</summary>
 [ApiController]
 [Route("api/v1/shop/reservations")]

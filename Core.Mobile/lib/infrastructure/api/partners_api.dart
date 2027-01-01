@@ -83,7 +83,7 @@ class PartnersApi {
     String? message,
   }) => guard(
     () async => requirePayload(
-      (await _client.partnerRequestsCreate(
+      (await _client.partnersCreate(
         body: CreatePartnerRequest(
           targetUserId: targetUserId,
           suggestedTime: suggestedTime == null
@@ -113,23 +113,20 @@ class PartnersApi {
 
   /// The receiver accepts: a partnership and its chat start.
   Future<PartnerRequestAcceptedDto> accept(String requestId) => guard(
-    () async => requirePayload(
-      (await _client.partnerRequestsAccept(id: requestId)).payload,
-    ),
+    () async =>
+        requirePayload((await _client.partnersAccept(id: requestId)).payload),
   );
 
   /// The receiver declines.
   Future<PartnerRequestStateDto> decline(String requestId) => guard(
-    () async => requirePayload(
-      (await _client.partnerRequestsDecline(id: requestId)).payload,
-    ),
+    () async =>
+        requirePayload((await _client.partnersDecline(id: requestId)).payload),
   );
 
   /// The sender cancels.
   Future<PartnerRequestStateDto> cancel(String requestId) => guard(
-    () async => requirePayload(
-      (await _client.partnerRequestsCancel(id: requestId)).payload,
-    ),
+    () async =>
+        requirePayload((await _client.partnersCancel(id: requestId)).payload),
   );
 
   /// The member's partnerships. A member can have several active ones.

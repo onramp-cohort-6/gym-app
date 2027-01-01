@@ -134,6 +134,7 @@ void main() {
                 pendingBookings: 1234,
                 openReservations: 2,
                 todaysCheckIns: 41,
+                pendingJoinRequests: 5,
               ),
             ),
           ],
