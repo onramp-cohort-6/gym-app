@@ -1,0 +1,16 @@
+# Soft delete, author only (403 Post.NotAuthor). Needs the gym.social feature.
+meta {
+  name: Delete Post
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/posts/{{postId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

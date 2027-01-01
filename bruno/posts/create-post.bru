@@ -1,0 +1,24 @@
+# type is Post (image asset), Reel (video asset, up to 60 s) or Story (image or Ready video). Pending until the media is Ready. Any member. Needs the gym.social feature. Store the asset id as {{mediaAssetId}}.
+meta {
+  name: Create Post
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/posts
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "type": "Reel",
+    "caption": "Example caption",
+    "mediaAssetId": "{{mediaAssetId}}"
+  }
+}

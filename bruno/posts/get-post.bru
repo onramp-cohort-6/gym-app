@@ -1,0 +1,16 @@
+# One post, reel or live story with my like flag; the author also sees it while Pending. Any member. Needs the gym.social feature. Store a post id as {{postId}}.
+meta {
+  name: Get Post
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/posts/{{postId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
