@@ -1227,6 +1227,14 @@
                 "Pending": "بانتظار الموافقة",
                 "Rejected": "مرفوض"
             }
+        },
+        "knowledge": {
+            "uploadPdf": "رفع ملف PDF",
+            "uploadedFileHint": "يأتي نص هذا المستند من الملف المرفوع.",
+            "removeFile": "إزالة الملف",
+            "notPdf": "اختر ملف PDF.",
+            "pdfTooLarge": "يجب ألا يتجاوز حجم ملف PDF {{max}} ميغابايت.",
+            "uploadFailed": "لم تتم إضافة ملف PDF. اضغط حفظ للمحاولة مرة أخرى."
         }
     },
     "reportCases": {

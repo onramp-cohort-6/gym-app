@@ -760,5 +760,15 @@
             "prev": "Anterior",
             "next": "Siguiente"
         }
+    },
+    "gym": {
+        "knowledge": {
+            "uploadPdf": "Subir un PDF",
+            "uploadedFileHint": "El texto de este documento procede del archivo subido.",
+            "removeFile": "Quitar archivo",
+            "notPdf": "Elige un archivo PDF.",
+            "pdfTooLarge": "El PDF debe ocupar {{max}} MB como máximo.",
+            "uploadFailed": "No se añadió el PDF. Pulsa Guardar para volver a intentarlo."
+        }
     }
 }

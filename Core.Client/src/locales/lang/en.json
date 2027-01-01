@@ -1480,7 +1480,11 @@
             "testRun": "Search",
             "searchFailed": "The search did not work. Try again.",
             "noHits": "Nothing found. Add a document that answers this question.",
-            "hitMeta": "Part {{part}}, score {{score}}"
+            "hitMeta": "Part {{part}}, score {{score}}",
+            "removeFile": "Remove file",
+            "notPdf": "Choose a PDF file.",
+            "pdfTooLarge": "The PDF must be {{max}} MB or smaller.",
+            "uploadFailed": "The PDF was not added. Press Save to try again."
         },
         "plans": {
             "title": "Membership plans",
