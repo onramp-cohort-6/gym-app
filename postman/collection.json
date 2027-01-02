@@ -142,6 +142,18 @@
     {
       "key": "shopItemId",
       "value": ""
+    },
+    {
+      "key": "conversationId",
+      "value": ""
+    },
+    {
+      "key": "messageId",
+      "value": ""
+    },
+    {
+      "key": "escalationId",
+      "value": ""
     }
   ],
   "item": [
@@ -7997,6 +8009,184 @@
                   "disabled": true
                 }
               ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assistant",
+      "item": [
+        {
+          "name": "Escalate Question",
+          "description": "Send one of my questions to staff. Own conversations only. Needs the gym.ai.assistant feature. 404 Assistant.ConversationNotFound, 404 Escalation.QuestionNotFound, 409 Escalation.AlreadyOpen. Store the returned id as {{escalationId}}.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assistant/conversations/{{conversationId}}/escalations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assistant",
+                "conversations",
+                "{{conversationId}}",
+                "escalations"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messageId\": \"{{messageId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assistant Escalations",
+      "item": [
+        {
+          "name": "Get Escalations",
+          "description": "Offset page of escalations, open ones first; status is Open, Answered or Closed. knowledge.manage; needs the gym.ai.assistant feature.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assistant/escalations?page=1&pageSize=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assistant",
+                "escalations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                },
+                {
+                  "key": "status",
+                  "value": "Open",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Escalation",
+          "description": "One escalation with the AI draft reply and the conversation's recent messages. knowledge.manage; needs the gym.ai.assistant feature.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assistant/escalations/{{escalationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assistant",
+                "escalations",
+                "{{escalationId}}"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Answer Escalation",
+          "description": "Answer the member; the answer is added to the conversation and the member is notified. knowledge.manage; needs the gym.ai.assistant feature.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assistant/escalations/{{escalationId}}/answer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assistant",
+                "escalations",
+                "{{escalationId}}",
+                "answer"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Example answer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Close Escalation",
+          "description": "Close an escalation without answering; reason is optional. knowledge.manage; needs the gym.ai.assistant feature.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/assistant/escalations/{{escalationId}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "assistant",
+                "escalations",
+                "{{escalationId}}",
+                "close"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }

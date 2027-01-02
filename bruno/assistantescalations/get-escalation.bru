@@ -1,0 +1,16 @@
+# One escalation with the AI draft reply and the conversation's recent messages. knowledge.manage; needs the gym.ai.assistant feature.
+meta {
+  name: Get Escalation
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/assistant/escalations/{{escalationId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

@@ -1,0 +1,22 @@
+# Send one of my questions to staff. Own conversations only. Needs the gym.ai.assistant feature. 404 Assistant.ConversationNotFound, 404 Escalation.QuestionNotFound, 409 Escalation.AlreadyOpen. Store the returned id as {{escalationId}}.
+meta {
+  name: Escalate Question
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/assistant/conversations/{{conversationId}}/escalations
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "messageId": "{{messageId}}"
+  }
+}
