@@ -13,6 +13,27 @@ public sealed class CheckInRepository(CoreDbContext dbContext) : ICheckInReposit
     public Task<bool> AcceptedExistsAsync(Guid userId, DateOnly localDate, CancellationToken cancellationToken = default) =>
         dbContext.CheckIns.AnyAsync(c => c.UserId == userId && c.LocalDate == localDate && c.Status == CheckInStatus.Accepted, cancellationToken);
 
+    public Task<DateTimeOffset?> GetAcceptedAtAsync(Guid userId, DateOnly localDate, CancellationToken cancellationToken = default) =>
+        dbContext.CheckIns
+            .Where(c => c.UserId == userId && c.LocalDate == localDate && c.Status == CheckInStatus.Accepted)
+            .Select(c => (DateTimeOffset?)c.CheckedInAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<List<MyCheckInRecord>> ListAcceptedAsync(
+        Guid userId, (DateTimeOffset At, Guid Id)? after, int take, CancellationToken cancellationToken = default)
+    {
+        var query = dbContext.CheckIns.AsNoTracking().Where(c => c.UserId == userId && c.Status == CheckInStatus.Accepted);
+        if (after is { } cursor)
+            query = query.Where(c => c.CheckedInAt < cursor.At || (c.CheckedInAt == cursor.At && c.Id.CompareTo(cursor.Id) < 0));
+
+        // The check-in and visit bonus rows have source "CheckIn"; the comeback job pays with "Comeback" and the same check-in id.
+        return query.OrderByDescending(c => c.CheckedInAt).ThenByDescending(c => c.Id).Take(take)
+            .Select(c => new MyCheckInRecord(c.Id, c.CheckedInAt, dbContext.PointTransactions
+                .Where(t => t.UserId == userId && t.SourceId == c.Id && (t.SourceType == "CheckIn" || t.SourceType == "Comeback"))
+                .Sum(t => t.Points)))
+            .ToListAsync(cancellationToken);
+    }
+
     public Task<int> CountAcceptedAsync(Guid userId, DateOnly fromLocalDate, DateOnly toLocalDate, CancellationToken cancellationToken = default) =>
         dbContext.CheckIns.CountAsync(
             c => c.UserId == userId && c.Status == CheckInStatus.Accepted && c.LocalDate >= fromLocalDate && c.LocalDate <= toLocalDate,

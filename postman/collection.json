@@ -6916,6 +6916,28 @@
               ]
             }
           }
+        },
+        {
+          "name": "Get Join Code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gyms/mine/join-code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gyms",
+                "mine",
+                "join-code"
+              ]
+            },
+            "description": "Needs checkin.manage. 404 Gym.SettingsNotFound."
+          },
+          "response": []
         }
       ]
     },
@@ -7781,6 +7803,59 @@
               }
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "MyCheckIns",
+      "item": [
+        {
+          "name": "Get Check-in Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/check-ins/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "check-ins",
+                "status"
+              ]
+            },
+            "description": "Any member."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Check-ins",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/check-ins?take=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me",
+                "check-ins"
+              ],
+              "query": [
+                {
+                  "key": "take",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Accepted check-ins, newest first. 422 Cursor.Invalid."
+          },
+          "response": []
         }
       ]
     },

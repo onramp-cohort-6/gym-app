@@ -5,6 +5,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Core.Api.Controllers;
 using Core.Api.Controllers.Gym;
 using Core.Api.Idempotency;
 using Core.Application.Common.Interfaces;
@@ -90,7 +91,7 @@ public sealed class IdempotencyHttpTests(PgContainerFixture pg) : IntegrationTes
     [Fact]
     public void Every_action_that_accepts_the_header_is_idempotent()
     {
-        var actions = typeof(CheckInsStubsController).Assembly.GetTypes()
+        var actions = typeof(CheckInsController).Assembly.GetTypes()
             .Where(t => typeof(ControllerBase).IsAssignableFrom(t))
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
             .Where(m => m.GetParameters().Any(p => p.GetCustomAttribute<FromHeaderAttribute>()?.Name == "Idempotency-Key"))
