@@ -18,6 +18,7 @@ import { showApiErrorToast } from '@/utils/apiErrorToast'
 import useEditedDocument from './useEditedDocument'
 import useIndexingWatch from './useIndexingWatch'
 import useTestSearch from './useTestSearch'
+import { uploadPdf } from './uploadPdf'
 import type { ColumnDef } from '@tanstack/react-table'
 import type {
     KnowledgeDocumentRowDto,
@@ -88,13 +89,24 @@ export default function useKnowledge(): KnowledgeState {
                 search,
                 status: filters.status || undefined,
             }),
-        create: (values) =>
-            apiCreateKnowledgeDocument({ ...values, mediaAssetId: null }),
-        update: (row, values) =>
+        create: async ({ file, ...values }) =>
+            apiCreateKnowledgeDocument(
+                file
+                    ? {
+                          ...values,
+                          sourceType: 'Upload',
+                          content: null,
+                          mediaAssetId: await uploadPdf(file),
+                      }
+                    : { ...values, mediaAssetId: null },
+            ),
+        update: (row, { title, sourceType, language, content }) =>
             apiUpdateKnowledgeDocument(row.id, {
-                ...values,
+                title,
+                sourceType,
+                language,
                 // An uploaded file keeps its file and has no text of its own.
-                content: row.sourceType === 'Upload' ? null : values.content,
+                content: row.sourceType === 'Upload' ? null : content,
                 mediaAssetId: edited.document?.mediaAssetId ?? null,
             }),
         remove: (row) => apiDeleteKnowledgeDocument(row.id),

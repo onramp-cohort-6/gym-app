@@ -27,6 +27,8 @@ export interface DocumentValues {
     sourceType: KnowledgeSourceType
     language: string
     content: string
+    /** A chosen PDF. It replaces the type and the text. */
+    file: File | null
 }
 
 export type KnowledgeListState = ListPageState<
