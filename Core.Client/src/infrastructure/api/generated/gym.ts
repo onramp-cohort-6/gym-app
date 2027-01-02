@@ -531,70 +531,6 @@ export interface paths {
         patch?: never
         trace?: never
     }
-    '/api/v1/assistant/escalations': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['AssistantEscalations_GetEscalations']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/assistant/escalations/{id}': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['AssistantEscalations_GetEscalation']
-        put?: never
-        post?: never
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/assistant/escalations/{id}/answer': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get?: never
-        put?: never
-        post: operations['AssistantEscalations_Answer']
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/assistant/escalations/{id}/close': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get?: never
-        put?: never
-        post: operations['AssistantEscalations_Close']
-        delete?: never
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
     '/api/v1/assistant/conversations': {
         parameters: {
             query?: never
@@ -653,6 +589,70 @@ export interface paths {
         get?: never
         put?: never
         post: operations['Assistant_Escalate']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/assistant/escalations': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['AssistantEscalations_GetEscalations']
+        put?: never
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/assistant/escalations/{id}': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['AssistantEscalations_GetEscalation']
+        put?: never
+        post?: never
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/assistant/escalations/{id}/answer': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put?: never
+        post: operations['AssistantEscalations_Answer']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/assistant/escalations/{id}/close': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put?: never
+        post: operations['AssistantEscalations_Close']
         delete?: never
         options?: never
         head?: never
@@ -910,6 +910,38 @@ export interface paths {
         put?: never
         post?: never
         delete: operations['Coaches_RemoveTimeOff']
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/coach/plans': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put?: never
+        post: operations['CoachPlans_Create']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/coach/plans/{id}': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['CoachPlans_Get']
+        put?: never
+        post?: never
+        delete?: never
         options?: never
         head?: never
         patch?: never
@@ -2067,6 +2099,22 @@ export interface paths {
         patch?: never
         trace?: never
     }
+    '/api/v1/posts/{id}': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get: operations['Posts_GetPost']
+        put?: never
+        post?: never
+        delete: operations['Posts_Delete']
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
     '/api/v1/posts/{id}/comments': {
         parameters: {
             query?: never
@@ -2094,22 +2142,6 @@ export interface paths {
         put: operations['Posts_Like']
         post?: never
         delete: operations['Posts_Unlike']
-        options?: never
-        head?: never
-        patch?: never
-        trace?: never
-    }
-    '/api/v1/posts/{id}': {
-        parameters: {
-            query?: never
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        get: operations['Posts_GetPost']
-        put?: never
-        post?: never
-        delete: operations['Posts_Delete']
         options?: never
         head?: never
         patch?: never
@@ -2799,6 +2831,15 @@ export interface components {
         }
         BaseResponseOfCoachAvailabilityDto: {
             payload?: null | components['schemas']['CoachAvailabilityDto']
+            status?: boolean
+            message?: null | string
+            errors?: null | {
+                [key: string]: string[]
+            }
+            code?: null | string
+        }
+        BaseResponseOfCoachPlanDto: {
+            payload?: null | components['schemas']['CoachPlanDto']
             status?: boolean
             message?: null | string
             errors?: null | {
@@ -4156,6 +4197,33 @@ export interface components {
             weekly: components['schemas']['AvailabilitySlotDto'][]
             timeOff: components['schemas']['TimeOffDto'][]
         }
+        CoachPlanDto: {
+            /** Format: uuid */
+            id: string
+            status: components['schemas']['CoachPlanStatus']
+            goal: string
+            summary: string
+            disclaimer: string
+            items: components['schemas']['CoachPlanItemDto'][]
+        }
+        CoachPlanItemDto: {
+            /** Format: uuid */
+            id: string
+            title: string
+            note: string
+            /** Format: uuid */
+            serviceId: string
+            /** Format: uuid */
+            sessionId: string
+            /** @description UTC timestamp, ddMMyyyy HH:mm:ss */
+            startsAt: string
+            coachName: null | string
+            /** Format: double */
+            price: null | number
+            requiresApproval: boolean
+        }
+        /** @enum {unknown} */
+        CoachPlanStatus: 'Draft' | 'Accepted' | 'Declined'
         CoachRef: {
             /** Format: uuid */
             userId: string
@@ -4309,6 +4377,12 @@ export interface components {
             latitude: null | number
             /** Format: double */
             longitude: null | number
+        }
+        CreateCoachPlanRequest: {
+            goal: string
+            experienceLevel: components['schemas']['ExperienceLevel']
+            preferredTimes: components['schemas']['PreferredTimeSlot'][]
+            notes: null | string
         }
         CreateCommentRequest: {
             body: string
@@ -7280,116 +7354,6 @@ export interface operations {
             }
         }
     }
-    AssistantEscalations_GetEscalations: {
-        parameters: {
-            query?: {
-                page?: number
-                pageSize?: number
-                status?: components['schemas']['EscalationStatus']
-            }
-            header?: never
-            path?: never
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfPagedResponseOfEscalationRowDto']
-                    'application/json': components['schemas']['BaseResponseOfPagedResponseOfEscalationRowDto']
-                    'text/json': components['schemas']['BaseResponseOfPagedResponseOfEscalationRowDto']
-                }
-            }
-        }
-    }
-    AssistantEscalations_GetEscalation: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfEscalationDto']
-                    'application/json': components['schemas']['BaseResponseOfEscalationDto']
-                    'text/json': components['schemas']['BaseResponseOfEscalationDto']
-                }
-            }
-        }
-    }
-    AssistantEscalations_Answer: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['AnswerEscalationRequest']
-                'text/json': components['schemas']['AnswerEscalationRequest']
-                'application/*+json': components['schemas']['AnswerEscalationRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfEscalationAnsweredDto']
-                    'application/json': components['schemas']['BaseResponseOfEscalationAnsweredDto']
-                    'text/json': components['schemas']['BaseResponseOfEscalationAnsweredDto']
-                }
-            }
-        }
-    }
-    AssistantEscalations_Close: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody: {
-            content: {
-                'application/json': components['schemas']['CloseEscalationRequest']
-                'text/json': components['schemas']['CloseEscalationRequest']
-                'application/*+json': components['schemas']['CloseEscalationRequest']
-            }
-        }
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfEscalationClosedDto']
-                    'application/json': components['schemas']['BaseResponseOfEscalationClosedDto']
-                    'text/json': components['schemas']['BaseResponseOfEscalationClosedDto']
-                }
-            }
-        }
-    }
     Assistant_GetConversations: {
         parameters: {
             query?: {
@@ -7516,6 +7480,28 @@ export interface operations {
                     'text/json': components['schemas']['BaseResponseOfAssistantReplyDto']
                 }
             }
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponse']
+                    'application/json': components['schemas']['BaseResponse']
+                    'text/json': components['schemas']['BaseResponse']
+                }
+            }
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponse']
+                    'application/json': components['schemas']['BaseResponse']
+                    'text/json': components['schemas']['BaseResponse']
+                }
+            }
         }
     }
     Assistant_Escalate: {
@@ -7544,6 +7530,116 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfEscalationCreatedDto']
                     'application/json': components['schemas']['BaseResponseOfEscalationCreatedDto']
                     'text/json': components['schemas']['BaseResponseOfEscalationCreatedDto']
+                }
+            }
+        }
+    }
+    AssistantEscalations_GetEscalations: {
+        parameters: {
+            query?: {
+                page?: number
+                pageSize?: number
+                status?: components['schemas']['EscalationStatus']
+            }
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfPagedResponseOfEscalationRowDto']
+                    'application/json': components['schemas']['BaseResponseOfPagedResponseOfEscalationRowDto']
+                    'text/json': components['schemas']['BaseResponseOfPagedResponseOfEscalationRowDto']
+                }
+            }
+        }
+    }
+    AssistantEscalations_GetEscalation: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfEscalationDto']
+                    'application/json': components['schemas']['BaseResponseOfEscalationDto']
+                    'text/json': components['schemas']['BaseResponseOfEscalationDto']
+                }
+            }
+        }
+    }
+    AssistantEscalations_Answer: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['AnswerEscalationRequest']
+                'text/json': components['schemas']['AnswerEscalationRequest']
+                'application/*+json': components['schemas']['AnswerEscalationRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfEscalationAnsweredDto']
+                    'application/json': components['schemas']['BaseResponseOfEscalationAnsweredDto']
+                    'text/json': components['schemas']['BaseResponseOfEscalationAnsweredDto']
+                }
+            }
+        }
+    }
+    AssistantEscalations_Close: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['CloseEscalationRequest']
+                'text/json': components['schemas']['CloseEscalationRequest']
+                'application/*+json': components['schemas']['CloseEscalationRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfEscalationClosedDto']
+                    'application/json': components['schemas']['BaseResponseOfEscalationClosedDto']
+                    'text/json': components['schemas']['BaseResponseOfEscalationClosedDto']
                 }
             }
         }
@@ -8112,6 +8208,80 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponse']
                     'application/json': components['schemas']['BaseResponse']
                     'text/json': components['schemas']['BaseResponse']
+                }
+            }
+        }
+    }
+    CoachPlans_Create: {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['CreateCoachPlanRequest']
+                'text/json': components['schemas']['CreateCoachPlanRequest']
+                'application/*+json': components['schemas']['CreateCoachPlanRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfCoachPlanDto']
+                    'application/json': components['schemas']['BaseResponseOfCoachPlanDto']
+                    'text/json': components['schemas']['BaseResponseOfCoachPlanDto']
+                }
+            }
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponse']
+                    'application/json': components['schemas']['BaseResponse']
+                    'text/json': components['schemas']['BaseResponse']
+                }
+            }
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponse']
+                    'application/json': components['schemas']['BaseResponse']
+                    'text/json': components['schemas']['BaseResponse']
+                }
+            }
+        }
+    }
+    CoachPlans_Get: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfCoachPlanDto']
+                    'application/json': components['schemas']['BaseResponseOfCoachPlanDto']
+                    'text/json': components['schemas']['BaseResponseOfCoachPlanDto']
                 }
             }
         }
@@ -10381,6 +10551,54 @@ export interface operations {
             }
         }
     }
+    Posts_GetPost: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfPostDto']
+                    'application/json': components['schemas']['BaseResponseOfPostDto']
+                    'text/json': components['schemas']['BaseResponseOfPostDto']
+                }
+            }
+        }
+    }
+    Posts_Delete: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponse']
+                    'application/json': components['schemas']['BaseResponse']
+                    'text/json': components['schemas']['BaseResponse']
+                }
+            }
+        }
+    }
     Posts_GetComments: {
         parameters: {
             query?: {
@@ -10482,54 +10700,6 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfLikeStateDto']
                     'application/json': components['schemas']['BaseResponseOfLikeStateDto']
                     'text/json': components['schemas']['BaseResponseOfLikeStateDto']
-                }
-            }
-        }
-    }
-    Posts_GetPost: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponseOfPostDto']
-                    'application/json': components['schemas']['BaseResponseOfPostDto']
-                    'text/json': components['schemas']['BaseResponseOfPostDto']
-                }
-            }
-        }
-    }
-    Posts_Delete: {
-        parameters: {
-            query?: never
-            header?: never
-            path: {
-                id: string
-            }
-            cookie?: never
-        }
-        requestBody?: never
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown
-                }
-                content: {
-                    'text/plain': components['schemas']['BaseResponse']
-                    'application/json': components['schemas']['BaseResponse']
-                    'text/json': components['schemas']['BaseResponse']
                 }
             }
         }

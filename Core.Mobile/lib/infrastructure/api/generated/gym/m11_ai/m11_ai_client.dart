@@ -22,6 +22,9 @@ import 'models/base_response_of_assistant_conversation_dto.dart'
 import 'models/base_response_of_assistant_reply_dto.dart'
     as models
     show BaseResponseOfAssistantReplyDto;
+import 'models/base_response_of_coach_plan_dto.dart'
+    as models
+    show BaseResponseOfCoachPlanDto;
 import 'models/base_response_of_cursor_page_of_assistant_conversation_row_dto.dart'
     as models
     show BaseResponseOfCursorPageOfAssistantConversationRowDto;
@@ -61,6 +64,9 @@ import 'models/base_response_of_paged_response_of_knowledge_document_row_dto.dar
 import 'models/close_escalation_request.dart'
     as models
     show CloseEscalationRequest;
+import 'models/create_coach_plan_request.dart'
+    as models
+    show CreateCoachPlanRequest;
 import 'models/create_escalation_request.dart'
     as models
     show CreateEscalationRequest;
@@ -122,180 +128,6 @@ class M11AiClient {
       cancelToken: cancelToken,
     );
     return models.BaseResponseOfAiUsageDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfPagedResponseOfEscalationRowDto>
-  assistantEscalationsGetEscalations({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    int? page,
-    int? pageSize,
-    models.EscalationStatus? status,
-  }) async {
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/assistant/escalations",
-      options: _options,
-      queryParameters: <String, Object?>{
-        if (page != null) "page": page,
-        if (pageSize != null) "pageSize": pageSize,
-        if (status != null) "status": status.toJson(),
-      },
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfPagedResponseOfEscalationRowDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfEscalationDto> assistantEscalationsGetEscalation({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    required String id,
-  }) async {
-    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
-      throw ArgumentError('Invalid path segment.');
-    }
-    final _options = (options ?? Options()).copyWith(
-      method: "GET",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/assistant/escalations/" + Uri.encodeComponent(id),
-      options: _options,
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfEscalationDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfEscalationAnsweredDto>
-  assistantEscalationsAnswer({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    required String id,
-    required models.AnswerEscalationRequest body,
-  }) async {
-    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
-      throw ArgumentError('Invalid path segment.');
-    }
-    final _options = (options ?? Options()).copyWith(
-      method: "POST",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      contentType: "application/json",
-      headers: {
-        for (final entry
-            in (options?.headers ?? const <String, Object?>{}).entries)
-          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
-        'Accept': "application/json",
-      },
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/assistant/escalations/" + Uri.encodeComponent(id) + "/answer",
-      options: _options,
-      data: convert.jsonEncode(body),
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfEscalationAnsweredDto.fromJson(
-      response.data as Map<String, Object?>,
-    );
-  }
-
-  Future<models.BaseResponseOfEscalationClosedDto> assistantEscalationsClose({
-    Map<String, Object?> extra = const {
-      "openapi.security": [
-        {"Bearer": []},
-      ],
-      "openapi.securitySchemes": {
-        "Bearer": {
-          "type": "http",
-          "scheme": "bearer",
-          "bearerFormat": "JWT",
-          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
-        },
-      },
-    },
-    CancelToken? cancelToken,
-    Options? options,
-    required String id,
-    required models.CloseEscalationRequest body,
-  }) async {
-    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
-      throw ArgumentError('Invalid path segment.');
-    }
-    final _options = (options ?? Options()).copyWith(
-      method: "POST",
-      responseType: ResponseType.json,
-      extra: {...?options?.extra, ...extra},
-      contentType: "application/json",
-      headers: {
-        for (final entry
-            in (options?.headers ?? const <String, Object?>{}).entries)
-          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
-        'Accept': "application/json",
-      },
-      validateStatus: (status) => status != null && (status == 200),
-    );
-    final response = await _transport.request<dynamic>(
-      "/api/v1/assistant/escalations/" + Uri.encodeComponent(id) + "/close",
-      options: _options,
-      data: convert.jsonEncode(body),
-      cancelToken: cancelToken,
-    );
-    return models.BaseResponseOfEscalationClosedDto.fromJson(
       response.data as Map<String, Object?>,
     );
   }
@@ -558,6 +390,180 @@ class M11AiClient {
     );
   }
 
+  Future<models.BaseResponseOfPagedResponseOfEscalationRowDto>
+  assistantEscalationsGetEscalations({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    int? page,
+    int? pageSize,
+    models.EscalationStatus? status,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/assistant/escalations",
+      options: _options,
+      queryParameters: <String, Object?>{
+        if (page != null) "page": page,
+        if (pageSize != null) "pageSize": pageSize,
+        if (status != null) "status": status.toJson(),
+      },
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfPagedResponseOfEscalationRowDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfEscalationDto> assistantEscalationsGetEscalation({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/assistant/escalations/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfEscalationDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfEscalationAnsweredDto>
+  assistantEscalationsAnswer({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.AnswerEscalationRequest body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/assistant/escalations/" + Uri.encodeComponent(id) + "/answer",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfEscalationAnsweredDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfEscalationClosedDto> assistantEscalationsClose({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required models.CloseEscalationRequest body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/assistant/escalations/" + Uri.encodeComponent(id) + "/close",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfEscalationClosedDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
   Future<models.BaseResponseOfListResponseOfBuddySuggestionDto>
   buddySuggestionsGet({
     Map<String, Object?> extra = const {
@@ -627,6 +633,86 @@ class M11AiClient {
       cancelToken: cancelToken,
     );
     return models.BaseResponse.fromJson(response.data as Map<String, Object?>);
+  }
+
+  Future<models.BaseResponseOfCoachPlanDto> coachPlansCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.CreateCoachPlanRequest body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/coach/plans",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfCoachPlanDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfCoachPlanDto> coachPlansGet({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/coach/plans/" + Uri.encodeComponent(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfCoachPlanDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
   }
 
   Future<models.BaseResponseOfPagedResponseOfKnowledgeDocumentRowDto>

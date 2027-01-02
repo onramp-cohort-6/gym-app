@@ -1,0 +1,22 @@
+# Offset page of escalations, open ones first; status is Open, Answered or Closed. knowledge.manage; needs the gym.ai.assistant feature.
+meta {
+  name: Get Escalations
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/assistant/escalations?page=1&pageSize=50
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  page: 1
+  pageSize: 50
+  ~status: Open
+}

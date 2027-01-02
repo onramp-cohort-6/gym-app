@@ -1,0 +1,22 @@
+# Answer the member; the answer is added to the conversation and the member is notified. knowledge.manage; needs the gym.ai.assistant feature.
+meta {
+  name: Answer Escalation
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/assistant/escalations/{{escalationId}}/answer
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "content": "Example answer"
+  }
+}

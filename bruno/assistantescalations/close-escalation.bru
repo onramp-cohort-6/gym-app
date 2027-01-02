@@ -1,0 +1,22 @@
+# Close an escalation without answering; reason is optional. knowledge.manage; needs the gym.ai.assistant feature.
+meta {
+  name: Close Escalation
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/assistant/escalations/{{escalationId}}/close
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "reason": "Example reason"
+  }
+}

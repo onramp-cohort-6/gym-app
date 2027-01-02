@@ -13,7 +13,7 @@ namespace Core.Api.Controllers.Gym;
 /// <summary>
 /// M11 the member's assistant (contract "M11 Assistant and escalations", feature key <c>gym.ai.assistant</c>): conversations and
 /// questions answered from the gym's knowledge base with citations. Own conversations only (another member's id is a 404).
-/// Escalations are still stubs (<see cref="AssistantStubsController"/>).
+/// Sending a question to staff is here too; the staff side is <see cref="AssistantEscalationsController"/>.
 /// </summary>
 [ApiController]
 [Route("api/v1/assistant/conversations")]
@@ -57,4 +57,13 @@ public sealed class AssistantController(IMediator mediator) : ControllerBase
     [ProducesResponseType<BaseResponse>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> Send(Guid id, [FromBody] SendAssistantMessageRequest request, CancellationToken cancellationToken) =>
         this.ToActionResult(await mediator.Send(new SendAssistantMessageCommand(id, request.Content), cancellationToken));
+
+    /// <summary>
+    /// Send one of my questions to staff. 404 <c>Assistant.ConversationNotFound</c>, 404 <c>Escalation.QuestionNotFound</c>,
+    /// 409 <c>Escalation.AlreadyOpen</c>.
+    /// </summary>
+    [HttpPost("{id:guid}/escalations")]
+    [ProducesResponseType<BaseResponse<EscalationCreatedDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Escalate(Guid id, [FromBody] CreateEscalationRequest request, CancellationToken cancellationToken) =>
+        this.ToActionResult(await mediator.Send(new EscalateAssistantQuestionCommand(id, request.MessageId), cancellationToken));
 }
