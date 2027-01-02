@@ -8191,6 +8191,155 @@
           }
         }
       ]
+    },
+    {
+      "name": "Coach Plans",
+      "item": [
+        {
+          "name": "Get Coach Plan",
+          "description": "One of my plans. Any active member; needs the gym.ai.coach feature. 404 Coach.PlanNotFound.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/coach/plans/{{planId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coach",
+                "plans",
+                "{{planId}}"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Create Coach Plan",
+          "description": "Draft a plan from this gym's sessions with the AI coach. Any active member; needs the gym.ai.coach feature. Store the plan id as {{planId}} and an item id as {{planItemId}}. 422 Coach.NoMatchingSessions, 429 Coach.RateLimited, 503 Coach.Unavailable.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/coach/plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coach",
+                "plans"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"goal\": \"Build strength\",\n  \"experienceLevel\": \"Beginner\",\n  \"preferredTimes\": [\n    {\n      \"day\": \"Monday\",\n      \"from\": \"18:00\",\n      \"to\": \"20:00\"\n    }\n  ],\n  \"notes\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Accept Coach Plan",
+          "description": "Confirm a draft plan; nothing is booked yet. Any active member; needs the gym.ai.coach feature. 404 Coach.PlanNotFound, 409 Coach.PlanNotDraft.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/coach/plans/{{planId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coach",
+                "plans",
+                "{{planId}}",
+                "accept"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Decline Coach Plan",
+          "description": "Turn a draft plan down. Any active member; needs the gym.ai.coach feature. 404 Coach.PlanNotFound, 409 Coach.PlanNotDraft.",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/coach/plans/{{planId}}/decline",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coach",
+                "plans",
+                "{{planId}}",
+                "decline"
+              ],
+              "query": []
+            }
+          }
+        },
+        {
+          "name": "Book Coach Plan",
+          "description": "Book the confirmed items (1 to 7) of an accepted plan; one result per item. Idempotency-Key makes a retry safe. Any active member; needs the gym.ai.coach feature. 404 Coach.PlanNotFound, 409 Coach.PlanNotAccepted.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/coach/plans/{{planId}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "coach",
+                "plans",
+                "{{planId}}",
+                "bookings"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemIds\": [\n    \"{{planItemId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   ]
 }

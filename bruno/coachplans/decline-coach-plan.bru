@@ -1,0 +1,16 @@
+# Turn a draft plan down. Any active member; needs the gym.ai.coach feature. 404 Coach.PlanNotFound, 409 Coach.PlanNotDraft.
+meta {
+  name: Decline Coach Plan
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/coach/plans/{{planId}}/decline
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

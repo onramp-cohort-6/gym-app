@@ -1,0 +1,31 @@
+# Draft a plan from this gym's sessions with the AI coach. Any active member; needs the gym.ai.coach feature. Store the plan id as {{planId}} and an item id as {{planItemId}}. 422 Coach.NoMatchingSessions, 429 Coach.RateLimited, 503 Coach.Unavailable.
+meta {
+  name: Create Coach Plan
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/coach/plans
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "goal": "Build strength",
+    "experienceLevel": "Beginner",
+    "preferredTimes": [
+      {
+        "day": "Monday",
+        "from": "18:00",
+        "to": "20:00"
+      }
+    ],
+    "notes": null
+  }
+}

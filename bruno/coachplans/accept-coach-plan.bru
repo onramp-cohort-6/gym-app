@@ -1,0 +1,16 @@
+# Confirm a draft plan; nothing is booked yet. Any active member; needs the gym.ai.coach feature. 404 Coach.PlanNotFound, 409 Coach.PlanNotDraft.
+meta {
+  name: Accept Coach Plan
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/coach/plans/{{planId}}/accept
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
