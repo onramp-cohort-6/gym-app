@@ -42,6 +42,36 @@ Future<void> ask(WidgetTester tester, String question) async {
   await tester.pumpAndSettle();
 }
 
+/// Answers every question with a low-confidence answer that has a source.
+class _UnsureWithSource extends FakeAssistantRepository {
+  _UnsureWithSource() : super(latency: Duration.zero);
+
+  AssistantConversation? _last;
+
+  @override
+  Future<AssistantConversation> ask({
+    required String? conversationId,
+    required String question,
+  }) async => _last = AssistantConversation(
+    id: 'c1',
+    messages: [
+      AssistantMessage(
+        id: 'a1',
+        role: AssistantRole.assistant,
+        content: 'Guest passes may be included [1].',
+        createdAt: DateTime.utc(2027),
+        citations: const [
+          Citation(rank: 1, title: 'Guest rules', kind: 'Faq', excerpt: '-'),
+        ],
+        isLowConfidence: true,
+      ),
+    ],
+  );
+
+  @override
+  Future<AssistantConversation> conversation(String id) async => _last!;
+}
+
 void main() {
   testWidgets('an empty chat offers suggested questions', (tester) async {
     await openAssistant(tester);
@@ -82,9 +112,40 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Ask gym staff'), findsOneWidget);
+    expect(find.textContaining('may not be complete'), findsNothing);
     await tester.tap(find.text('Ask gym staff'));
     await tester.pumpAndSettle();
     expect(find.text('ASK STAFF'), findsOneWidget);
+  });
+
+  testWidgets('a low-confidence answer with sources says to check them', (
+    tester,
+  ) async {
+    await openAssistant(tester, repository: _UnsureWithSource());
+    await ask(tester, 'Are guest passes included?');
+    expect(find.text('Guest passes may be included [1].'), findsOneWidget);
+    expect(
+      find.text('This answer may not be complete. Check the sources.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('could not find enough reliable'), findsNothing);
+  });
+
+  testWidgets('the sources page shows the source type in Arabic', (
+    tester,
+  ) async {
+    await openAssistant(
+      tester,
+      language: 'ar',
+      repository: _UnsureWithSource(),
+    );
+    await tester.enterText(find.byType(TextField), 'هل توجد تصاريح للضيوف؟');
+    await tester.tap(find.byTooltip('إرسال'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('[1] Guest rules'));
+    await tester.pumpAndSettle();
+    expect(find.text('أسئلة شائعة'), findsOneWidget);
+    expect(find.text('Faq'), findsNothing);
   });
 
   testWidgets('a failed question shows the error and Try again recovers', (

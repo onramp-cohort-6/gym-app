@@ -16,6 +16,16 @@ class SourcesPage extends ConsumerWidget {
   final String conversationId;
   final String? messageId;
 
+  /// The API's source type in the app's language; another value as it is.
+  static String _kindLabel(AppLocalizations l10n, String kind) =>
+      switch (kind) {
+        'Upload' => l10n.sourcesKindUpload,
+        'Text' => l10n.sourcesKindText,
+        'Faq' => l10n.sourcesKindFaq,
+        'Policy' => l10n.sourcesKindPolicy,
+        _ => kind,
+      };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -61,7 +71,7 @@ class SourcesPage extends ConsumerWidget {
                               ),
                             ),
                             AppStatusBadge(
-                              label: c.kind,
+                              label: _kindLabel(l10n, c.kind),
                               status: AppStatus.neutral,
                             ),
                           ],

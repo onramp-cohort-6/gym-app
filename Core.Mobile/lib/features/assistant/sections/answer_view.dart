@@ -75,8 +75,16 @@ class AnswerView extends StatelessWidget {
                   message: l10n.assistantLowConfidence,
                   status: AppStatus.warning,
                 )
-              else
+              else ...[
                 Text(message.content, style: textTheme.bodyMedium),
+                if (message.isLowConfidence) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  AppBanner(
+                    message: l10n.assistantLowConfidenceWithSources,
+                    status: AppStatus.warning,
+                  ),
+                ],
+              ],
               if (message.citations.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Wrap(
