@@ -1,0 +1,23 @@
+# Posts, reels, stories and comments of the gym for staff, newest first. Optional type (Post, Reel, Story, Comment) and status (Published, Hidden, Deleted) filters. Needs moderation.manage and the gym.social feature.
+meta {
+  name: Get Moderation Content
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/moderation/content?page=1&pageSize=50
+  body: none
+  auth: bearer
+}
+
+params:query {
+  page: 1
+  pageSize: 50
+  ~type: Comment
+  ~status: Hidden
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
