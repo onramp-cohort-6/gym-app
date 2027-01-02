@@ -118,5 +118,8 @@ One example per module to start. Each owner adds their codes in their own ticket
 | `Escalation.NotOpen` | 409 | M11 | Staff | This escalation is no longer open. | لم يعد هذا التصعيد مفتوحاً. |
 | `Coach.NoMatchingSessions` | 422 | M11 | Member | No upcoming session fits this request. Try other times or another goal. | لا توجد جلسة قادمة تناسب طلبك. جرّب أوقاتاً أخرى أو هدفاً مختلفاً. |
 | `Coach.PlanNotFound` | 404 | M11 | Member | This plan was not found. | لم يتم العثور على هذه الخطة. |
+| `Coach.ItemNotFound` | 404 | M11 | Member | This item is not part of the plan. | هذا العنصر ليس جزءاً من الخطة. |
+| `Coach.PlanNotAccepted` | 409 | M11 | Member | Accept the plan before booking its sessions. | اقبل الخطة قبل حجز جلساتها. |
+| `Coach.PlanNotDraft` | 409 | M11 | Member | This plan was already accepted or declined. | تم قبول هذه الخطة أو رفضها من قبل. |
 | `Coach.RateLimited` | 429 | M11 | Member | Try again in a minute. | حاول مرة أخرى بعد دقيقة. |
 | `Coach.Unavailable` | 503 | M11 | Member | The coach is not available right now. Try again later. | المدرب غير متاح حالياً. حاول مرة أخرى لاحقاً. |

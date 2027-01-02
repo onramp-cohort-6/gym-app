@@ -1,0 +1,16 @@
+# One of my plans. Any active member; needs the gym.ai.coach feature. 404 Coach.PlanNotFound.
+meta {
+  name: Get Coach Plan
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/coach/plans/{{planId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

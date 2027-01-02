@@ -22,9 +22,15 @@ import 'models/base_response_of_assistant_conversation_dto.dart'
 import 'models/base_response_of_assistant_reply_dto.dart'
     as models
     show BaseResponseOfAssistantReplyDto;
+import 'models/base_response_of_coach_bookings_dto.dart'
+    as models
+    show BaseResponseOfCoachBookingsDto;
 import 'models/base_response_of_coach_plan_dto.dart'
     as models
     show BaseResponseOfCoachPlanDto;
+import 'models/base_response_of_coach_plan_state_dto.dart'
+    as models
+    show BaseResponseOfCoachPlanStateDto;
 import 'models/base_response_of_cursor_page_of_assistant_conversation_row_dto.dart'
     as models
     show BaseResponseOfCursorPageOfAssistantConversationRowDto;
@@ -64,6 +70,9 @@ import 'models/base_response_of_paged_response_of_knowledge_document_row_dto.dar
 import 'models/close_escalation_request.dart'
     as models
     show CloseEscalationRequest;
+import 'models/create_coach_bookings_request.dart'
+    as models
+    show CreateCoachBookingsRequest;
 import 'models/create_coach_plan_request.dart'
     as models
     show CreateCoachPlanRequest;
@@ -711,6 +720,130 @@ class M11AiClient {
       cancelToken: cancelToken,
     );
     return models.BaseResponseOfCoachPlanDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfCoachPlanStateDto> coachPlansAccept({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/coach/plans/" + Uri.encodeComponent(id) + "/accept",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfCoachPlanStateDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfCoachPlanStateDto> coachPlansDecline({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/coach/plans/" + Uri.encodeComponent(id) + "/decline",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfCoachPlanStateDto.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.BaseResponseOfCoachBookingsDto> coachPlansBook({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"Bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "Bearer": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Paste the access token returned by POST /api/v1/auth/login (no \"Bearer \" prefix needed).",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    String? idempotencyKey,
+    required models.CreateCoachBookingsRequest body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+        if (idempotencyKey != null) "Idempotency-Key": idempotencyKey,
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/coach/plans/" + Uri.encodeComponent(id) + "/bookings",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.BaseResponseOfCoachBookingsDto.fromJson(
       response.data as Map<String, Object?>,
     );
   }

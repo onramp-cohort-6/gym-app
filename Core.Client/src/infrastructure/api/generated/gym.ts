@@ -947,6 +947,54 @@ export interface paths {
         patch?: never
         trace?: never
     }
+    '/api/v1/coach/plans/{id}/accept': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put?: never
+        post: operations['CoachPlans_Accept']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/coach/plans/{id}/decline': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put?: never
+        post: operations['CoachPlans_Decline']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
+    '/api/v1/coach/plans/{id}/bookings': {
+        parameters: {
+            query?: never
+            header?: never
+            path?: never
+            cookie?: never
+        }
+        get?: never
+        put?: never
+        post: operations['CoachPlans_Book']
+        delete?: never
+        options?: never
+        head?: never
+        patch?: never
+        trace?: never
+    }
     '/api/v1/comeback/rules': {
         parameters: {
             query?: never
@@ -2838,8 +2886,26 @@ export interface components {
             }
             code?: null | string
         }
+        BaseResponseOfCoachBookingsDto: {
+            payload?: null | components['schemas']['CoachBookingsDto']
+            status?: boolean
+            message?: null | string
+            errors?: null | {
+                [key: string]: string[]
+            }
+            code?: null | string
+        }
         BaseResponseOfCoachPlanDto: {
             payload?: null | components['schemas']['CoachPlanDto']
+            status?: boolean
+            message?: null | string
+            errors?: null | {
+                [key: string]: string[]
+            }
+            code?: null | string
+        }
+        BaseResponseOfCoachPlanStateDto: {
+            payload?: null | components['schemas']['CoachPlanStateDto']
             status?: boolean
             message?: null | string
             errors?: null | {
@@ -4197,6 +4263,17 @@ export interface components {
             weekly: components['schemas']['AvailabilitySlotDto'][]
             timeOff: components['schemas']['TimeOffDto'][]
         }
+        CoachBookingResultDto: {
+            /** Format: uuid */
+            itemId: string
+            /** Format: uuid */
+            bookingId: null | string
+            bookingStatus: null | components['schemas']['BookingStatus']
+            errorCode: null | string
+        }
+        CoachBookingsDto: {
+            results: components['schemas']['CoachBookingResultDto'][]
+        }
         CoachPlanDto: {
             /** Format: uuid */
             id: string
@@ -4221,6 +4298,11 @@ export interface components {
             /** Format: double */
             price: null | number
             requiresApproval: boolean
+        }
+        CoachPlanStateDto: {
+            /** Format: uuid */
+            id: string
+            status: components['schemas']['CoachPlanStatus']
         }
         /** @enum {unknown} */
         CoachPlanStatus: 'Draft' | 'Accepted' | 'Declined'
@@ -4377,6 +4459,9 @@ export interface components {
             latitude: null | number
             /** Format: double */
             longitude: null | number
+        }
+        CreateCoachBookingsRequest: {
+            itemIds: string[]
         }
         CreateCoachPlanRequest: {
             goal: string
@@ -8282,6 +8367,86 @@ export interface operations {
                     'text/plain': components['schemas']['BaseResponseOfCoachPlanDto']
                     'application/json': components['schemas']['BaseResponseOfCoachPlanDto']
                     'text/json': components['schemas']['BaseResponseOfCoachPlanDto']
+                }
+            }
+        }
+    }
+    CoachPlans_Accept: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfCoachPlanStateDto']
+                    'application/json': components['schemas']['BaseResponseOfCoachPlanStateDto']
+                    'text/json': components['schemas']['BaseResponseOfCoachPlanStateDto']
+                }
+            }
+        }
+    }
+    CoachPlans_Decline: {
+        parameters: {
+            query?: never
+            header?: never
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody?: never
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfCoachPlanStateDto']
+                    'application/json': components['schemas']['BaseResponseOfCoachPlanStateDto']
+                    'text/json': components['schemas']['BaseResponseOfCoachPlanStateDto']
+                }
+            }
+        }
+    }
+    CoachPlans_Book: {
+        parameters: {
+            query?: never
+            header?: {
+                'Idempotency-Key'?: string
+            }
+            path: {
+                id: string
+            }
+            cookie?: never
+        }
+        requestBody: {
+            content: {
+                'application/json': components['schemas']['CreateCoachBookingsRequest']
+                'text/json': components['schemas']['CreateCoachBookingsRequest']
+                'application/*+json': components['schemas']['CreateCoachBookingsRequest']
+            }
+        }
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown
+                }
+                content: {
+                    'text/plain': components['schemas']['BaseResponseOfCoachBookingsDto']
+                    'application/json': components['schemas']['BaseResponseOfCoachBookingsDto']
+                    'text/json': components['schemas']['BaseResponseOfCoachBookingsDto']
                 }
             }
         }
