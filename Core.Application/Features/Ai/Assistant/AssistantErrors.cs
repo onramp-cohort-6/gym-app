@@ -15,4 +15,20 @@ public static class AssistantErrors
     /// <summary>429: the provider says there were too many calls.</summary>
     public static readonly Error RateLimited =
         Error.TooManyRequests("Assistant.RateLimited", "Try again in a minute.");
+
+    /// <summary>404: the escalation does not exist in this gym.</summary>
+    public static readonly Error EscalationNotFound =
+        Error.NotFound("Escalation.NotFound", "This escalation was not found.");
+
+    /// <summary>409: someone already answered or closed it.</summary>
+    public static readonly Error EscalationNotOpen =
+        Error.Conflict("Escalation.NotOpen", "This escalation is no longer open.");
+
+    /// <summary>409: the conversation already has an open escalation.</summary>
+    public static readonly Error EscalationAlreadyOpen =
+        Error.Conflict("Escalation.AlreadyOpen", "This question is already with the staff.");
+
+    /// <summary>404: the message is not a question of the member in this conversation.</summary>
+    public static readonly Error QuestionNotFound =
+        Error.NotFound("Escalation.QuestionNotFound", "This question was not found in the conversation.");
 }
