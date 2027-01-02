@@ -10,6 +10,7 @@ using Core.Application.Features.Chat.Commands.CancelPartnerRequest;
 using Core.Application.Features.Chat.Commands.DeclinePartnerRequest;
 using Core.Application.Features.Chat.Commands.SendPartnerRequest;
 using Core.Application.Features.Chat.Contracts;
+using Core.Application.Features.Chat.Queries.ListPartnerRequests;
 using Core.Application.Features.Chat.Queries.SearchPartners;
 using Core.Application.Features.Gyms.Contracts;
 
@@ -17,7 +18,7 @@ namespace Core.Api.Controllers.Gym;
 
 /// <summary>
 /// M8 train together (contract "M8 Train together", feature key <c>gym.trainTogether</c>): partner search and sending a request, any active
-/// member of the session gym. Accept, decline and cancel answer a request (#195); the list is still in <c>PartnerRequestsStubsController</c>.
+/// member of the session gym. Accept, decline and cancel answer a request (#195).
 /// </summary>
 [ApiController]
 [Authorize]
@@ -32,6 +33,15 @@ public sealed class PartnersController(IMediator mediator) : ControllerBase
         [FromQuery] TimeOnly? time = null, [FromQuery] string? cursor = null, [FromQuery] int? take = null,
         CancellationToken cancellationToken = default) =>
         this.ToActionResult(await mediator.Send(new SearchPartnersQuery(search, goal, level, time, cursor, take), cancellationToken));
+
+    /// <summary>Cursor page of my incoming or outgoing requests. Any member.</summary>
+    [HttpGet("api/v1/partner-requests")]
+    [EndpointName("PartnerRequests_Get")] // the name the stub published; generated clients use it
+    [ProducesResponseType<BaseResponse<CursorPage<PartnerRequestDto>>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Get(
+        [FromQuery] PartnerRequestDirection direction = PartnerRequestDirection.Incoming, [FromQuery] string? cursor = null,
+        [FromQuery] int? take = null, CancellationToken cancellationToken = default) =>
+        this.ToActionResult(await mediator.Send(new ListPartnerRequestsQuery(direction, cursor, take), cancellationToken));
 
     /// <summary>Ask a member to train together, with a suggested time (empty means my own times) and a message.</summary>
     [HttpPost("api/v1/partner-requests")]

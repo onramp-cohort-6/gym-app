@@ -1,0 +1,21 @@
+# My train-together requests, cursor page, newest first. direction: incoming (default) or outgoing; userId is the other member. An expired Pending request reads as Expired. Any active member; needs the gym.trainTogether feature.
+meta {
+  name: List Partner Requests
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/partner-requests?direction=incoming&take=20
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+params:query {
+  direction: incoming
+  take: 20
+}

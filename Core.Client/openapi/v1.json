@@ -14562,8 +14562,7 @@
           {
             "Bearer": [ ]
           }
-        ],
-        "x-stub": true
+        ]
       },
       "post": {
         "tags": [

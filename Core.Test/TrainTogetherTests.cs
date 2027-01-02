@@ -7,6 +7,7 @@ using Core.Application.Features.Chat.Commands.CancelPartnerRequest;
 using Core.Application.Features.Chat.Commands.DeclinePartnerRequest;
 using Core.Application.Features.Chat.Commands.SendPartnerRequest;
 using Core.Application.Features.Chat.Contracts;
+using Core.Application.Features.Chat.Queries.ListPartnerRequests;
 using Core.Application.Features.Chat.Queries.SearchPartners;
 using Core.Domain.Chat;
 using Core.Domain.Gyms;
@@ -567,5 +568,106 @@ public sealed class TrainTogetherTests(PgContainerFixture pg) : IntegrationTestB
         {
             await ResetFeatureSwitchesAsync();
         }
+    }
+
+    private async Task<Application.Common.Paging.CursorPage<PartnerRequestDto>> ListAsync(
+        User me, Guid gymId, PartnerRequestDirection direction, string? cursor = null, int? take = null)
+    {
+        var result = await AsAsync(me, gymId, new ListPartnerRequestsQuery(direction, cursor, take));
+        Assert.True(result.IsSuccess, result.Error.Code);
+        return result.Value!;
+    }
+
+    /// <summary>Incoming lists what I received and outgoing what I sent, each with the other person's id and name; nobody else's and no other gym's requests.</summary>
+    [Fact]
+    public async Task List_returns_only_my_requests_in_this_gym()
+    {
+        var gym = await SeedGymAsync();
+        var otherGym = await SeedGymAsync();
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var sender = await SeedMemberAsync(gym.Id, "Sender");
+        var target = await SeedMemberAsync(gym.Id, "Target");
+        var incoming = await SeedRequestAsync(gym.Id, sender.Id, me.Id, TrainTogetherStatus.Pending);
+        var outgoing = await SeedRequestAsync(gym.Id, me.Id, target.Id, TrainTogetherStatus.Accepted);
+        await SeedRequestAsync(gym.Id, sender.Id, target.Id, TrainTogetherStatus.Pending);
+        await SeedRequestAsync(otherGym.Id, sender.Id, me.Id, TrainTogetherStatus.Declined);
+        await SeedRequestAsync(otherGym.Id, me.Id, sender.Id, TrainTogetherStatus.Declined);
+
+        var received = Assert.Single((await ListAsync(me, gym.Id, PartnerRequestDirection.Incoming)).Items);
+        var sent = Assert.Single((await ListAsync(me, gym.Id, PartnerRequestDirection.Outgoing)).Items);
+
+        Assert.Equal((incoming.Id, sender.Id, "Sender Test", PartnerRequestStatus.Pending), (received.Id, received.UserId, received.DisplayName, received.Status));
+        Assert.Equal((outgoing.Id, target.Id, "Target Test", PartnerRequestStatus.Accepted), (sent.Id, sent.UserId, sent.DisplayName, sent.Status));
+    }
+
+    /// <summary>A cursor page walks newest first without repeating or skipping, also when two requests were created at the same moment.</summary>
+    [Fact]
+    public async Task List_pages_with_a_cursor()
+    {
+        var gym = await SeedGymAsync();
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var target = await SeedMemberAsync(gym.Id, "Target");
+        var start = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var ids = new List<Guid>();
+        foreach (var minute in new[] { 5, 4, 3, 3, 1 })
+        {
+            var request = await SeedRequestAsync(gym.Id, me.Id, target.Id, TrainTogetherStatus.Cancelled);
+            await using var db = SeedDb();
+            await db.TrainTogetherRequests.IgnoreQueryFilters().Where(r => r.Id == request.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.CreatedAt, start.AddMinutes(minute)));
+            ids.Add(request.Id);
+        }
+
+        var seen = new List<PartnerRequestDto>();
+        string? cursor = null;
+        do
+        {
+            var page = await ListAsync(me, gym.Id, PartnerRequestDirection.Outgoing, cursor, take: 2);
+            seen.AddRange(page.Items);
+            cursor = page.NextCursor;
+        } while (cursor is not null);
+
+        Assert.Equal(ids.Order(), seen.Select(r => r.Id).Order());
+        Assert.Equal(seen.OrderByDescending(r => r.CreatedAt).Select(r => r.CreatedAt), seen.Select(r => r.CreatedAt));
+    }
+
+    /// <summary>canRequestFrom is set only on my declined request while the wait runs, never for the person who declined.</summary>
+    [Fact]
+    public async Task List_sets_can_request_from_while_the_decline_wait_runs()
+    {
+        var gym = await SeedGymAsync(waitDays: 14);
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var waiting = await SeedMemberAsync(gym.Id, "Waiting");
+        var over = await SeedMemberAsync(gym.Id, "Over");
+        var declinedAt = DateTimeOffset.UtcNow.AddDays(-3);
+        await SeedRequestAsync(gym.Id, me.Id, waiting.Id, TrainTogetherStatus.Declined, respondedAt: declinedAt);
+        await SeedRequestAsync(gym.Id, me.Id, over.Id, TrainTogetherStatus.Declined, respondedAt: DateTimeOffset.UtcNow.AddDays(-20));
+
+        var rows = (await ListAsync(me, gym.Id, PartnerRequestDirection.Outgoing)).Items.ToDictionary(r => r.UserId);
+
+        Assert.Equal(declinedAt.AddDays(14), rows[waiting.Id].CanRequestFrom!.Value, TimeSpan.FromSeconds(1));
+        Assert.Null(rows[over.Id].CanRequestFrom);
+        Assert.Null(Assert.Single((await ListAsync(waiting, gym.Id, PartnerRequestDirection.Incoming)).Items).CanRequestFrom);
+    }
+
+    /// <summary>A waiting request with someone who left is left out, an answered one stays, and an expired one reads as Expired without a write.</summary>
+    [Fact]
+    public async Task List_hides_a_left_members_waiting_request_and_shows_expired()
+    {
+        var gym = await SeedGymAsync();
+        var me = await SeedMemberAsync(gym.Id, "Me");
+        var gone = await SeedMemberAsync(gym.Id, "Gone", status: MembershipStatus.Left);
+        var sender = await SeedMemberAsync(gym.Id, "Sender");
+        await SeedRequestAsync(gym.Id, gone.Id, me.Id, TrainTogetherStatus.Pending);
+        await SeedRequestAsync(gym.Id, me.Id, gone.Id, TrainTogetherStatus.Pending);
+        var answered = await SeedRequestAsync(gym.Id, gone.Id, me.Id, TrainTogetherStatus.Declined);
+        var expired = await SeedRequestAsync(gym.Id, sender.Id, me.Id, TrainTogetherStatus.Pending, expiresAt: DateTimeOffset.UtcNow.AddMinutes(-1));
+
+        var incoming = (await ListAsync(me, gym.Id, PartnerRequestDirection.Incoming)).Items.ToDictionary(r => r.Id, r => r.Status);
+
+        Assert.Equal(new[] { answered.Id, expired.Id }.Order(), incoming.Keys.Order());
+        Assert.Equal(PartnerRequestStatus.Expired, incoming[expired.Id]);
+        Assert.Equal(TrainTogetherStatus.Pending, (await ReadRequestAsync(expired.Id)).Status);
+        Assert.Empty((await ListAsync(me, gym.Id, PartnerRequestDirection.Outgoing)).Items);
     }
 }

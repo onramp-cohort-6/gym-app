@@ -590,6 +590,8 @@ Feature key: `gym.trainTogether`.
 
 A member can have several active partnerships.
 
+`GET /partner-requests` lists every status, newest first; `userId` is the other member. A Pending request past `expiresAt` is returned as `Expired`. A Pending request from or to someone who is no longer an active member is left out.
+
 ### M8 Direct chat (F23)
 
 Feature key: `gym.chat`.

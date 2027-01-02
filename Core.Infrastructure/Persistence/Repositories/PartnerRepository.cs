@@ -97,6 +97,34 @@ public sealed class PartnerRepository(CoreDbContext dbContext) : IPartnerReposit
 
     public void Add(TrainTogetherRequest request) => dbContext.TrainTogetherRequests.Add(request);
 
+    public Task<List<PartnerRequestRow>> ListRequestsAsync(
+        Guid workspaceId, Guid callerUserId, bool outgoing, DateTimeOffset now,
+        (DateTimeOffset CreatedAt, Guid Id)? before, int take, CancellationToken cancellationToken = default)
+    {
+        var query = from r in dbContext.TrainTogetherRequests.AsNoTracking()
+                    where outgoing ? r.RequesterUserId == callerUserId : r.TargetUserId == callerUserId
+                    join u in dbContext.Users.AsNoTracking() on (outgoing ? r.TargetUserId : r.RequesterUserId) equals u.Id
+                    where r.Status != TrainTogetherStatus.Pending || r.ExpiresAt <= now
+                          || (u.IsActive && !u.IsDeleted && dbContext.WorkspaceMemberships.Any(m =>
+                              m.WorkspaceId == workspaceId && m.UserId == u.Id && m.Status == MembershipStatus.Active && m.IsActive))
+                    select new { r, u };
+
+        if (before is { } b)
+            query = query.Where(x => x.r.CreatedAt < b.CreatedAt || (x.r.CreatedAt == b.CreatedAt && x.r.Id.CompareTo(b.Id) < 0));
+
+        return query
+            .OrderByDescending(x => x.r.CreatedAt).ThenByDescending(x => x.r.Id)
+            .Take(take)
+            .Select(x => new PartnerRequestRow(
+                x.r.Id, x.u.Id, x.u.FirstName, x.u.LastName, x.u.Username, x.u.ProfilePicUrl, x.r.Message,
+                x.r.SuggestedTime, x.r.Status, x.r.CreatedAt, x.r.ExpiresAt,
+                dbContext.TrainTogetherRequests
+                    .Where(d => d.RequesterUserId == x.r.RequesterUserId && d.TargetUserId == x.r.TargetUserId
+                                && d.Status == TrainTogetherStatus.Declined)
+                    .Max(d => d.RespondedAt)))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<bool> TrySaveRequestAsync(CancellationToken cancellationToken = default)
     {
         try
