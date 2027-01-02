@@ -63,10 +63,13 @@ class JoinGymPage extends ConsumerWidget {
                 )
               else
                 CodeForm(
-                  isLoading: state.status == JoinStatus.finding,
+                  // A join with no gym shown has only this button to show it is running.
+                  isLoading: state.isBusy && state.preview == null,
                   onSubmit: notifier.find,
                   // A new code means the gym shown is no longer the one asked for.
-                  onChanged: state.preview == null ? null : notifier.reset,
+                  onChanged: state.preview == null || state.isBusy
+                      ? null
+                      : notifier.reset,
                 ),
               if (state.preview != null &&
                   state.failure != JoinFailure.notOpened) ...[

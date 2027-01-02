@@ -63,7 +63,15 @@ class JoinGymNotifier extends Notifier<JoinState> {
       final preview = await ref.read(joinGymRepositoryProvider).preview(code);
       state = JoinState(JoinStatus.found, preview: preview);
     } on Object catch (error) {
-      state = JoinState(JoinStatus.failure, failure: _failureOf(error));
+      final failure = _failureOf(error);
+      if (failure == JoinFailure.alreadyMember) {
+        // The preview also answers this to someone waiting for approval, while
+        // the join answers pending for them: only the join can tell.
+        state = const JoinState.idle();
+        await join(code);
+        return;
+      }
+      state = JoinState(JoinStatus.failure, failure: failure);
     }
   }
 

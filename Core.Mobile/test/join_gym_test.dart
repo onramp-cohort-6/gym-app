@@ -130,6 +130,25 @@ void main() {
     expect(repository.joined, isEmpty);
   });
 
+  testWidgets('typing while the join runs keeps the gym and the spinner', (
+    tester,
+  ) async {
+    await pumpNoGym(
+      tester,
+      repository: FakeJoinGymRepository(
+        latency: const Duration(milliseconds: 400),
+      ),
+    );
+    await findGym(tester, 'abc123');
+    await tester.tap(find.text('Confirm and join gym'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.enterText(find.byType(TextFormField), 'ABC12');
+    await tester.pump();
+    expect(find.text('Foundry Athletic'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
   /// A gym where staff approve says so before the member sends the request.
   testWidgets('a gym that needs approval says so on the preview', (
     tester,
@@ -163,9 +182,39 @@ void main() {
   });
 
   testWidgets('a gym the member already belongs to says so', (tester) async {
-    await pumpNoGym(tester);
+    final repository = FakeJoinGymRepository(latency: Duration.zero);
+    await pumpNoGym(tester, repository: repository);
     await joinWith(tester, 'member');
     expect(find.text('You are already a member of this gym.'), findsOneWidget);
+    // The lookup cannot tell an active member from a waiting one: the join is asked too.
+    expect(repository.joined, ['MEMBER']);
+  });
+
+  /// The lookup says "already a member" to someone waiting for approval; the join says pending.
+  testWidgets(
+    'entering the code again while waiting shows the waiting screen',
+    (tester) async {
+      final repository = FakeJoinGymRepository(latency: Duration.zero);
+      final container = await pumpNoGym(tester, repository: repository);
+      await findGym(tester, 'waiting');
+      expect(repository.joined, ['WAITING']);
+      expect(
+        container.read(sessionProvider).membershipStatus,
+        MembershipStatus.pending,
+      );
+      expect(find.text('WAITING FOR STAFF APPROVAL'), findsOneWidget);
+      expect(find.textContaining('already a member'), findsNothing);
+    },
+  );
+
+  testWidgets('no other lookup failure calls the join', (tester) async {
+    final repository = FakeJoinGymRepository(latency: Duration.zero);
+    await pumpNoGym(tester, repository: repository);
+    for (final code in ['wrong', 'denied', 'limit', 'offline']) {
+      await findGym(tester, code);
+    }
+    expect(repository.previewed, ['WRONG', 'DENIED', 'LIMIT', 'OFFLINE']);
+    expect(repository.joined, isEmpty);
   });
 
   testWidgets('a refused account and a rate limit have their own messages', (
