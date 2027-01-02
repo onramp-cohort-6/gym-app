@@ -4,7 +4,9 @@ import 'package:gymhive/app/app.dart';
 import 'package:gymhive/app/locale_provider.dart';
 import 'package:gymhive/app/router.dart';
 import 'package:gymhive/features/assistant/assistant_providers.dart';
-import 'package:gymhive/features/assistant/assistant_repository.dart';
+
+import 'support/fake_assistant_repository.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the assistant, asks a question the documents do not cover and taps
@@ -15,7 +17,10 @@ Future<ProviderContainer> openEscalation(
   String language = 'en',
 }) async {
   final container = ProviderContainer(
-    overrides: [assistantRepositoryProvider.overrideWithValue(repository)],
+    overrides: [
+      assistantEscalationAvailableProvider.overrideWithValue(true),
+      assistantRepositoryProvider.overrideWithValue(repository),
+    ],
   );
   addTearDown(container.dispose);
   container.read(localeProvider.notifier).select(Locale(language));

@@ -1,22 +1,20 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gymhive/app/active_gym_provider.dart';
 import 'package:gymhive/features/assistant/assistant_models.dart';
 import 'package:gymhive/features/assistant/assistant_repository.dart';
+import 'package:gymhive/infrastructure/api/assistant_api.dart'
+    show assistantApiProvider;
 
-/// Whether the assistant has a data source. There is no real one yet (#517), so
-/// a release build shows coming soon and sends nothing.
-final assistantAvailableProvider = Provider<bool>((ref) => kDebugMode);
+/// Whether a member can send a question to staff. The escalation routes are
+/// not built yet (M11.5-B, PR 734), so the screens do not offer it. Switch to
+/// true when they are, and connect [AssistantRepository.escalate].
+final assistantEscalationAvailableProvider = Provider<bool>((ref) => false);
 
 /// The assistant answers from the active gym's documents: a gym switch gets a
 /// new repository, so the conversations of the gym that was left are dropped.
 final assistantRepositoryProvider = Provider<AssistantRepository>((ref) {
   ref.watch(activeGymIdProvider);
-  if (!ref.watch(assistantAvailableProvider)) {
-    throw StateError('No assistant data source.');
-  }
-  // No delay in the fake: screens that open it must not leave timers behind.
-  return FakeAssistantRepository(latency: Duration.zero);
+  return ApiAssistantRepository(ref.watch(assistantApiProvider));
 });
 
 /// A saved conversation, for the sources page.
