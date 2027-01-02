@@ -8051,6 +8051,47 @@
               "query": []
             }
           }
+        },
+        {
+          "name": "Get Moderation Content",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Posts, reels, stories and comments of the gym for staff, newest first. Optional type (Post, Reel, Story, Comment) and status (Published, Hidden, Deleted) filters. Needs moderation.manage and the gym.social feature.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/moderation/content?page=1&pageSize=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "moderation",
+                "content"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                },
+                {
+                  "key": "type",
+                  "value": "Comment",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "Hidden",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },

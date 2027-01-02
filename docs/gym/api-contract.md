@@ -130,7 +130,7 @@ Feature keys: `gym.memberships` for the plan and subscription routes and the pla
 | PUT, DELETE | `/comments/{id}/like` | member | Idempotent |
 | POST | `/stories/{id}/views` | member | Idempotent; the owner's own view is not counted |
 | GET | `/stories/{id}/viewers` | story author | Cursor page; 403 `Post.NotAuthor` for anyone else |
-| GET | `/moderation/content` | `moderation.manage` | Offset page; `type` (`Post`, `Reel`, `Story`, `Comment`), `status` |
+| GET | `/moderation/content` | `moderation.manage` | Offset page, newest first; `type` (`Post`, `Reel`, `Story`, `Comment`), `status` (`Published`, `Hidden`, `Deleted`, which includes expired stories). `preview` is cut at 120 characters; `hiddenReason` is the staff reason, else null |
 | POST | `/moderation/posts/{id}/hide`, `/moderation/posts/{id}/restore` | `moderation.manage` | Reason; hidden content leaves the app at once |
 | POST | `/moderation/comments/{id}/hide`, `/moderation/comments/{id}/restore` | `moderation.manage` | Same |
 
