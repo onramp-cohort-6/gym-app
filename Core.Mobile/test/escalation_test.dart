@@ -17,10 +17,7 @@ Future<ProviderContainer> openEscalation(
   String language = 'en',
 }) async {
   final container = ProviderContainer(
-    overrides: [
-      assistantEscalationAvailableProvider.overrideWithValue(true),
-      assistantRepositoryProvider.overrideWithValue(repository),
-    ],
+    overrides: [assistantRepositoryProvider.overrideWithValue(repository)],
   );
   addTearDown(container.dispose);
   container.read(localeProvider.notifier).select(Locale(language));

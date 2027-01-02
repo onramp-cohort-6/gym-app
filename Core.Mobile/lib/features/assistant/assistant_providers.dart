@@ -5,11 +5,6 @@ import 'package:gymhive/features/assistant/assistant_repository.dart';
 import 'package:gymhive/infrastructure/api/assistant_api.dart'
     show assistantApiProvider;
 
-/// Whether a member can send a question to staff. The escalation routes are
-/// not built yet (M11.5-B, PR 734), so the screens do not offer it. Switch to
-/// true when they are, and connect [AssistantRepository.escalate].
-final assistantEscalationAvailableProvider = Provider<bool>((ref) => false);
-
 /// The assistant answers from the active gym's documents: a gym switch gets a
 /// new repository, so the conversations of the gym that was left are dropped.
 final assistantRepositoryProvider = Provider<AssistantRepository>((ref) {

@@ -18,9 +18,7 @@ class AnswerView extends StatelessWidget {
 
   /// Opens the sources page for this message.
   final VoidCallback onOpenSource;
-
-  /// Null while staff requests are not available: the button is not shown.
-  final VoidCallback? onAskStaff;
+  final VoidCallback onAskStaff;
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +99,7 @@ class AnswerView extends StatelessWidget {
                   ],
                 ),
               ],
-              if (message.isLowConfidence && onAskStaff != null) ...[
+              if (message.isLowConfidence) ...[
                 const SizedBox(height: AppSpacing.sm),
                 AppButton(
                   label: l10n.assistantAskStaff,

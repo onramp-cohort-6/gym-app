@@ -31,12 +31,12 @@ abstract interface class AssistantRepository {
   });
 }
 
-/// The assistant over the API (`/assistant/conversations`, M11.4-B).
+/// The assistant over the API (`/assistant/conversations`, M11.4-B and
+/// M11.5-B).
 ///
-/// Only the chat and its sources are connected. Sending a question to staff
-/// waits for the escalation routes (M11.5-B, PR 734): the screens do not offer
-/// it while [assistantEscalationAvailableProvider] is false, so [escalation]
-/// and [escalate] are not reached.
+/// A conversation has one open staff request at a time, and its summary
+/// (`escalation`) is the latest one, with the text of the question but not its
+/// message id: [escalation] matches it to a question by that text.
 class ApiAssistantRepository implements AssistantRepository {
   ApiAssistantRepository(this._api);
 
@@ -100,13 +100,54 @@ class ApiAssistantRepository implements AssistantRepository {
   Future<Escalation?> escalation(
     String conversationId, {
     required String messageId,
-  }) async => null;
+  }) async {
+    final summary = (await _api.conversation(conversationId)).escalation;
+    if (summary == null) return null;
+    final messages = (await conversation(conversationId)).messages;
+    final question = messages
+        .where((m) => m.id == messageId && m.role == AssistantRole.user)
+        .firstOrNull;
+    if (question == null || question.content != summary.question) return null;
+    final status = switch (summary.status) {
+      EscalationStatusKnown(:final value) => switch (value) {
+        EscalationStatusValue.open => EscalationStatus.open,
+        EscalationStatusValue.answered => EscalationStatus.answered,
+        EscalationStatusValue.closed => EscalationStatus.closed,
+      },
+      _ => EscalationStatus.open,
+    };
+    final reply = status == EscalationStatus.answered
+        ? messages
+              .where(
+                (m) =>
+                    m.role == AssistantRole.staff &&
+                    !m.createdAt.isBefore(question.createdAt),
+              )
+              .lastOrNull
+        : null;
+    return Escalation(
+      status: status,
+      question: question.content,
+      reply: reply?.content,
+      answeredAt: summary.answeredAtUtc,
+    );
+  }
 
   @override
   Future<Escalation> escalate(
     String conversationId, {
     required String messageId,
-  }) => throw UnsupportedError('Staff requests are not connected yet.');
+  }) async {
+    try {
+      await _api.escalate(conversationId, messageId: messageId);
+    } on ApiException catch (error) {
+      // A second call for the same question returns the request it made.
+      if (error.code != 'Escalation.AlreadyOpen') rethrow;
+    }
+    final sent = await escalation(conversationId, messageId: messageId);
+    if (sent == null) throw StateError('The request was not found.');
+    return sent;
+  }
 
   static AssistantMessage _message(AssistantMessageDto dto) {
     final role = switch (dto.role) {

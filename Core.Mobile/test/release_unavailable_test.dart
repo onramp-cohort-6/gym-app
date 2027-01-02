@@ -53,7 +53,6 @@ void main() {
 
   final routes = {
     'report content': AppRoutes.reportContent(type: 'post', targetId: 'p1'),
-    'ask staff': AppRoutes.assistantEscalation('c1', messageId: 'm1'),
   };
   for (final MapEntry(:key, :value) in routes.entries) {
     testWidgets('$key shows coming soon in a release build', (tester) async {
@@ -66,7 +65,7 @@ void main() {
   testWidgets('the Arabic coming soon state does not overflow', (tester) async {
     await open(
       tester,
-      AppRoutes.assistantEscalation('c1', messageId: 'm1'),
+      AppRoutes.reportContent(type: 'post', targetId: 'p1'),
       'ar',
     );
     expect(tester.takeException(), isNull);
