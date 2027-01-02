@@ -8415,6 +8415,40 @@
           }
         }
       ]
+    },
+    {
+      "name": "Partners",
+      "item": [
+        {
+          "name": "List Partner Requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/partner-requests?direction=incoming&take=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "partner-requests"
+              ],
+              "query": [
+                {
+                  "key": "direction",
+                  "value": "incoming"
+                },
+                {
+                  "key": "take",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "My train-together requests, cursor page, newest first. direction: incoming (default) or outgoing; userId is the other member. An expired Pending request reads as Expired. Any active member; needs the gym.trainTogether feature."
+          }
+        }
+      ]
     }
   ]
 }

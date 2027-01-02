@@ -27,6 +27,12 @@ public sealed record PartnershipRow(
     Guid Id, Guid PartnerUserId, string? FirstName, string? LastName, string? Username, string? AvatarUrl,
     PartnershipState Status, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, Guid ConversationId);
 
+/// <summary>One request with the other person's name; <see cref="LastDeclinedAt"/>: the target's latest decline of the requester.</summary>
+public sealed record PartnerRequestRow(
+    Guid Id, Guid OtherUserId, string? FirstName, string? LastName, string? Username, string? AvatarUrl, string? Message,
+    DateTimeOffset? SuggestedTime, TrainTogetherStatus Status, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt,
+    DateTimeOffset? LastDeclinedAt);
+
 /// <summary>Train-together reads and writes for the session gym (the gym filter applies to every query).</summary>
 public interface IPartnerRepository
 {
@@ -53,6 +59,14 @@ public interface IPartnerRepository
     Task<DateTimeOffset?> GetLastDeclinedAtAsync(Guid requesterUserId, Guid targetUserId, CancellationToken cancellationToken = default);
 
     void Add(TrainTogetherRequest request);
+
+    /// <summary>
+    /// Requests the caller sent (<paramref name="outgoing"/>) or received, newest first, after <paramref name="before"/>
+    /// (created at, id). A request still open at <paramref name="now"/> is left out when the other person is no longer an active member.
+    /// </summary>
+    Task<List<PartnerRequestRow>> ListRequestsAsync(
+        Guid workspaceId, Guid callerUserId, bool outgoing, DateTimeOffset now,
+        (DateTimeOffset CreatedAt, Guid Id)? before, int take, CancellationToken cancellationToken = default);
 
     /// <summary>Saves; false when the open-pair unique index says the same request is already pending (a parallel send won).</summary>
     Task<bool> TrySaveRequestAsync(CancellationToken cancellationToken = default);
