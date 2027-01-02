@@ -22,7 +22,8 @@ void main() {
     int switchStatus = 200,
   }) async {
     adapter = FakeHttpAdapter((request) {
-      if (request.path == '/api/v1/Gyms/join') {
+      if (request.path == '/api/v1/Gyms/join' ||
+          request.path == '/api/v1/gyms/join/preview') {
         return joinStatus == 200
             ? jsonBody(200, ok(joinPayload))
             : jsonBody(joinStatus, {'status': false, 'code': joinCode});
@@ -149,5 +150,25 @@ void main() {
 
     await build(joinPayload: const {}, joinStatus: 500);
     expect(await failureOf('x'), JoinFailure.failed);
+  });
+
+  /// The lookup posts the code to the preview route and maps the answer; it never calls the join route.
+  test('a preview reads the gym and joins nothing', () async {
+    await build(
+      joinPayload: {
+        'gymName': 'Foundry',
+        'logoUrl': null,
+        'address': 'Harbor Rd',
+        'description': null,
+        'codeKind': 'Gym',
+        'requiresApproval': true,
+      },
+    );
+    final preview = await repository.preview(' abcd2345 ');
+    expect(preview.name, 'Foundry');
+    expect(preview.address, 'Harbor Rd');
+    expect(preview.requiresApproval, isTrue);
+    expect(preview.code, 'abcd2345');
+    expect(paths(), ['/api/v1/gyms/join/preview']);
   });
 }

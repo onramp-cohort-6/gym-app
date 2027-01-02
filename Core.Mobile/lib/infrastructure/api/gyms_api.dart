@@ -61,7 +61,7 @@ class MyGymEntry {
 /// The member's gyms and gym profile (M1). Every method throws [ApiException] on failure.
 ///
 /// Serves:
-/// - `JoinGymRepository` (#505): `join` is [join]. There is no preview step in the app yet, so [preview] is unused.
+/// - `JoinGymRepository` (#505): `preview` is [preview] (the gym shown before joining) and `join` is [join].
 ///   `requestStatus` has no route yet.
 /// - `GymSwitcherRepository.myGyms` (#72) through [myGyms] (`GET /auth/my-workspaces`). Every row has a
 ///   `membershipStatus`: a gym whose request still waits is `Pending` ([MyGymRow.isPendingApproval], #268) and
@@ -89,7 +89,7 @@ class GymsApi {
     ),
   );
 
-  /// Joins with a gym code (`POST /gyms/join`, no preview step). 404 `Gym.InvalidJoinCode`, 409
+  /// Joins with a gym code (`POST /gyms/join`), after the member confirmed the preview. 404 `Gym.InvalidJoinCode`, 409
   /// `Gym.AlreadyMember`, 403 `Gym.JoinNotAllowed`, 429 after 5 tries in a minute.
   ///
   /// Read by hand, not through the generated client, so it works with both answers of the route: a bare gym id

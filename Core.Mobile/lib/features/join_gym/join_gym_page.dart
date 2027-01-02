@@ -5,11 +5,12 @@ import 'package:gymhive/app/session_provider.dart';
 import 'package:gymhive/features/join_gym/join_gym_models.dart';
 import 'package:gymhive/features/join_gym/join_gym_providers.dart';
 import 'package:gymhive/features/join_gym/sections/code_form.dart';
+import 'package:gymhive/features/join_gym/sections/gym_preview_card.dart';
 import 'package:gymhive/kit/kit.dart';
 import 'package:gymhive/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Join a gym with its code: enter the code and join. There is no preview step yet (#170).
+/// Join a gym with its code: enter the code, see the gym, confirm. Nothing is joined before the confirm.
 class JoinGymPage extends ConsumerWidget {
   const JoinGymPage({super.key});
 
@@ -61,7 +62,24 @@ class JoinGymPage extends ConsumerWidget {
                   onPressed: notifier.openJoinedGym,
                 )
               else
-                CodeForm(isLoading: state.isBusy, onSubmit: notifier.join),
+                CodeForm(
+                  // A join with no gym shown has only this button to show it is running.
+                  isLoading: state.isBusy && state.preview == null,
+                  onSubmit: notifier.find,
+                  // A new code means the gym shown is no longer the one asked for.
+                  onChanged: state.preview == null || state.isBusy
+                      ? null
+                      : notifier.reset,
+                ),
+              if (state.preview != null &&
+                  state.failure != JoinFailure.notOpened) ...[
+                const SizedBox(height: AppSpacing.lg),
+                GymPreviewCard(
+                  preview: state.preview!,
+                  isLoading: state.status == JoinStatus.joining,
+                  onConfirm: notifier.confirm,
+                ),
+              ],
               const SizedBox(height: AppSpacing.md),
               TextButton(
                 onPressed: () => context.push(AppRoutes.directory),
